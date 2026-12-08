@@ -1,9 +1,13 @@
 // Deck builder, shared by the phone (full screen) and the table (inside a seat, rotated with it).
 //
-//   const builder = openDeckBuilder(hostElement, { deckUuid, format, keyboard, onSaved, onClose });
+//   const builder = openDeckBuilder(hostElement, { deckUuid, format, keyboard, draftKey, onSaved, onClose });
 //
 // deckUuid: edit a saved deck (omit for a new one). format: lobby GameFormat, for copy-limit/legality hints.
 // keyboard: show an on-screen keyboard (the table: the OS keyboard doesn't rotate for the far side).
+// draftKey: keep the deck in progress in localStorage under this key (one per builder: the phone, each table seat),
+// so a page refresh doesn't lose it. While the builder is open the draft says so (open: true): the page reopens it
+// on load. Unsaved changes are restored the next time the builder opens on the same deck; the Close button
+// (after "close without saving?") throws them away.
 
 import { esc, getJson, postJson, putJson } from '/common.js';
 import { attachKeyboard } from '/keyboard.js';
@@ -34,8 +38,27 @@ function groupOf(card) {
     return GROUP_ORDER.find(t => front.includes(t)) ?? 'Other';
 }
 
-export function openDeckBuilder(host, { deckUuid = null, format = 'Commander', keyboard = false, onSaved, onClose } = {}) {
+const draftStorageKey = key => `deckDraft:${key}`;
+
+/** The saved draft for `key`: { deckUuid, name, entries, dirty, open }, or null. */
+export function loadDraft(key) {
+    try {
+        return key ? JSON.parse(localStorage.getItem(draftStorageKey(key))) : null;
+    } catch {
+        return null;
+    }
+}
+
+export function openDeckBuilder(host, { deckUuid = null, format = 'Commander', keyboard = false, draftKey = null, onSaved, onClose } = {}) {
     const rules = FORMAT[format] ?? FORMAT.Commander;
+    // Unsaved changes to some other deck: go back to those unless the player really wants them gone.
+    let draft = loadDraft(draftKey);
+    if (draft?.dirty && (draft.deckUuid ?? null) !== (deckUuid ?? null)) {
+        if (confirm(`You have unsaved changes to ${draft.name ? `"${draft.name}"` : 'a new deck'}. Go back to them?\n\nCancel throws them away.`))
+            deckUuid = draft.deckUuid ?? null;
+        else draft = null;
+    }
+    if (!draft?.dirty || (draft.deckUuid ?? null) !== (deckUuid ?? null)) draft = null;
     const st = {
         deckUuid,
         entries: [], // { name, count, artUuid, card }; the same card can appear once per art
@@ -43,7 +66,7 @@ export function openDeckBuilder(host, { deckUuid = null, format = 'Commander', k
         q: '', colors: new Set(), types: new Set(),
         results: [], total: 0, searching: false, seq: 0,
         tab: 'search',
-        preview: null, // { card, artUuid, back, printings, showPrintings }
+        preview: null, // { card, artUuid, back, printings, showPrintings, from: 'results'|'deck', pos, loadingMore }
     };
     const printingsCache = new Map();
 
@@ -63,7 +86,7 @@ export function openDeckBuilder(host, { deckUuid = null, format = 'Commander', k
     </nav>
     <div class="db-body">
         <section class="db-search">
-            <input class="db-q" type="search" placeholder="Search name or text, t:creature mv<=3 id:wu"
+            <input class="db-q" type="search" placeholder="Search name or text, t:creature mv<=3 id:wu s:dmu a:mschf"
                    autocomplete="off" ${keyboard ? 'inputmode="none"' : ''}>
             <div class="db-filters">
                 ${COLORS.map(c => `<button data-color="${c}" title="Color identity"><i class="pip pip-${c}">${c}</i></button>`).join('')}
@@ -123,7 +146,22 @@ export function openDeckBuilder(host, { deckUuid = null, format = 'Commander', k
         renderDeck();
         renderBadges();
         renderPreview();
+        saveDraft();
     }
+
+    // ---- Draft (see the top of the file) ----
+
+    function saveDraft(open = true) {
+        if (!draftKey) return;
+        try {
+            localStorage.setItem(draftStorageKey(draftKey), JSON.stringify({
+                deckUuid: st.deckUuid, name: nameInput.value, open, dirty: st.dirty,
+                entries: st.dirty ? st.entries : [], // a saved deck is reloaded from the server
+            }));
+        } catch { /* storage full or blocked: carry on without a draft */ }
+    }
+
+    const clearDraft = () => draftKey && localStorage.removeItem(draftStorageKey(draftKey));
 
     // ---- Search ----
 
@@ -141,14 +179,22 @@ export function openDeckBuilder(host, { deckUuid = null, format = 'Commander', k
                 offset: more ? st.results.length : 0,
                 limit: PAGE,
             });
+            let ok = false;
             try {
                 const res = await getJson(`/api/V1/cards/search?${params}`);
                 if (seq !== st.seq) return;
                 st.results = more ? st.results.concat(res.cards) : res.cards;
                 st.total = res.total;
                 if (!more) q('.db-results').scrollTop = 0;
+                ok = true;
             } finally {
                 if (seq === st.seq) st.searching = false;
+                // "Next" ran off the end of the loaded results: carry on to the first new card.
+                const p = st.preview;
+                if (more && p?.loadingMore) {
+                    p.loadingMore = false;
+                    ok ? step(+1) : renderPreview();
+                }
             }
             renderResults();
         }, more ? 0 : 200);
@@ -196,6 +242,16 @@ export function openDeckBuilder(host, { deckUuid = null, format = 'Commander', k
         return out.join(' · ');
     }
 
+    // Entry indexes grouped by type, then by mana value and name: the order the deck list shows.
+    function deckGroups() {
+        const groups = new Map(GROUP_ORDER.map(g => [g, []]));
+        st.entries.forEach((e, i) => groups.get(groupOf(e.card)).push(i));
+        for (const idx of groups.values())
+            idx.sort((a, b) => (st.entries[a].card?.manaValue ?? 0) - (st.entries[b].card?.manaValue ?? 0)
+                || st.entries[a].name.localeCompare(st.entries[b].name));
+        return groups;
+    }
+
     function renderDeck() {
         renderHeader();
         const n = total();
@@ -216,11 +272,7 @@ export function openDeckBuilder(host, { deckUuid = null, format = 'Commander', k
             return;
         }
 
-        const groups = new Map(GROUP_ORDER.map(g => [g, []]));
-        st.entries.forEach((e, i) => groups.get(groupOf(e.card)).push(i));
-        q('.db-list').innerHTML = [...groups].filter(([, idx]) => idx.length).map(([group, idx]) => {
-            idx.sort((a, b) => (st.entries[a].card?.manaValue ?? 0) - (st.entries[b].card?.manaValue ?? 0)
-                || st.entries[a].name.localeCompare(st.entries[b].name));
+        q('.db-list').innerHTML = [...deckGroups()].filter(([, idx]) => idx.length).map(([group, idx]) => {
             const count = idx.reduce((s, i) => s + st.entries[i].count, 0);
             return `<h4>${group} (${count})</h4>` + idx.map(i => {
                 const e = st.entries[i];
@@ -246,46 +298,107 @@ export function openDeckBuilder(host, { deckUuid = null, format = 'Commander', k
         const all = countOf(c.name);
         const stats = [c.power != null && `${c.power}/${c.toughness}`, c.loyalty != null && `Loyalty ${c.loyalty}`].filter(Boolean);
         const issue = all ? problems({ card: c }) : (c.legal[format.toLowerCase()] === 'Legal' ? '' : `Not legal in ${format}`);
+        const nav = previewNav(p);
 
-        // Re-rendering replaces the art strip; keep where the player had scrolled to.
+        // Re-rendering replaces the art strip and text; keep where the player had scrolled to.
         const stripScroll = box.querySelector('.db-printings')?.scrollLeft ?? 0;
+        const hadArts = !!box.querySelector('.db-printings [data-art]');
+        const descScroll = box.querySelector('.db-preview-desc')?.scrollTop ?? 0;
         const boxScroll = box.scrollTop;
+        const focused = box.contains(document.activeElement) && document.activeElement.dataset.act;
 
         box.innerHTML = `
         <div class="db-preview-inner">
             <div class="db-preview-art">
                 <img src="${thumb(p.artUuid, p.back)}" alt="${esc(c.name)}">
-                ${c.doubleFaced ? `<button data-act="flip">Flip ↻</button>` : ''}
+                <div class="db-nav">
+                    <button data-act="prev" aria-label="Previous card" ${nav.prev < 0 ? 'disabled' : ''}>‹ Prev</button>
+                    <span class="muted">${nav.i < 0 ? '–' : nav.i + 1} / ${nav.of}</span>
+                    ${c.doubleFaced ? `<button data-act="flip">Flip ↻</button>` : ''}
+                    <button data-act="next" aria-label="Next card" ${nav.hasNext ? '' : 'disabled'}>${p.loadingMore ? 'Loading…' : 'Next ›'}</button>
+                </div>
             </div>
             <div class="db-preview-info">
-                <h3>${esc(c.name)} <span class="db-cost">${manaHtml(c.manaCost)}</span></h3>
-                <div class="muted">${esc(c.type)}</div>
-                <p class="db-text">${manaHtml(c.text ?? '').replace(/\n/g, '<br>')}</p>
-                ${stats.length ? `<div>${stats.join(' · ')}</div>` : ''}
-                ${issue ? `<div class="db-warn">⚠ ${esc(issue)}</div>` : ''}
-                <div class="db-qty">
-                    <button data-act="preview-dec" ${here ? '' : 'disabled'}>−</button>
-                    <b>${here}</b>${all !== here ? `<span class="muted">(${all} total)</span>` : ''}
-                    <button data-act="preview-inc" class="primary">+ Add</button>
+                <div class="db-preview-desc">
+                    <h3>${esc(c.name)} <span class="db-cost">${manaHtml(c.manaCost)}</span></h3>
+                    <div class="muted">${esc(c.type)}</div>
+                    <p class="db-text">${manaHtml(c.text ?? '').replace(/\n/g, '<br>')}</p>
+                    ${stats.length ? `<div>${stats.join(' · ')}</div>` : ''}
+                    ${issue ? `<div class="db-warn">⚠ ${esc(issue)}</div>` : ''}
                 </div>
-                ${c.printingCount > 1 ? `<button data-act="printings">${p.showPrintings ? 'Hide arts' : `Change art (${c.printingCount})`}</button>` : ''}
                 ${p.showPrintings ? `<div class="db-printings">${(p.printings ?? []).map(pr => `
-                    <button data-art="${pr.artUuid}" class="${pr.artUuid === p.artUuid ? 'selected' : ''}" title="${esc(pr.setName)} #${esc(pr.number)}">
+                    <button data-art="${pr.artUuid}" class="${pr.artUuid === p.artUuid ? 'selected' : ''}" title="${esc(pr.setName)} #${esc(pr.number)}${pr.artist ? ` · art by ${esc(pr.artist)}` : ''}">
                         <img loading="lazy" src="${thumb(pr.artUuid)}" alt=""><span>${esc(pr.setCode)} ${esc(pr.number)}</span>
                     </button>`).join('') || '<span class="muted">Loading…</span>'}</div>` : ''}
-                <button data-act="close-preview">Done</button>
+                <div class="db-preview-controls">
+                    <div class="db-qty">
+                        <button data-act="preview-dec" ${here ? '' : 'disabled'}>−</button>
+                        <b>${here}</b>
+                        <button data-act="preview-inc" class="primary">+ Add</button>
+                        ${all !== here ? `<span class="muted">(${all} total)</span>` : ''}
+                    </div>
+                    <button data-act="printings" ${c.printingCount > 1 ? '' : 'disabled'}>${c.printingCount <= 1 ? 'Only one art'
+                        : p.showPrintings ? 'Hide arts' : `Change art (${c.printingCount})`}</button>
+                    <button data-act="close-preview">Done</button>
+                </div>
             </div>
         </div>`;
 
         const strip = box.querySelector('.db-printings');
-        if (strip) strip.scrollLeft = stripScroll;
+        // The arts just appeared: start with the chosen one in the middle. (offsetLeft, not screen
+        // positions: on the table the builder may be rotated.)
+        const chosen = strip?.querySelector('.selected');
+        if (strip) strip.scrollLeft = !hadArts && chosen ? chosen.offsetLeft - (strip.clientWidth - chosen.offsetWidth) / 2 : stripScroll;
+        box.querySelector('.db-preview-desc').scrollTop = descScroll;
         box.scrollTop = boxScroll;
+        if (focused) box.querySelector(`[data-act="${focused}"]:not(:disabled)`)?.focus({ preventScroll: true });
     }
 
-    function openPreview(card, artUuid) {
-        st.preview = { card, artUuid: artUuid ?? findEntry(card.name)?.artUuid ?? card.artUuid, back: false, showPrintings: false };
+    // from: which list Prev/Next steps through, the search results or the deck (in list order); pos: index in it.
+    function openPreview(card, artUuid, from, pos = 0) {
+        st.preview = { card, artUuid: artUuid ?? findEntry(card.name)?.artUuid ?? card.artUuid, back: false, showPrintings: false, from, pos };
         q('.db-preview').innerHTML = ''; // a new card starts scrolled to the top
         renderPreview();
+    }
+
+    const deckCards = () => [...deckGroups().values()].flat().map(i => st.entries[i]).filter(e => e.card);
+
+    // Where the previewed card sits in its list. The deck can change under the preview (a card removed,
+    // re-sorted), so look it up again each time; a card no longer in the deck keeps its old slot.
+    function previewNav(p) {
+        const list = p.from === 'deck' ? deckCards() : st.results;
+        const i = p.from === 'deck' ? list.findIndex(e => e.name === p.card.name && e.artUuid === p.artUuid) : p.pos;
+        if (i >= 0) p.pos = i;
+        const next = i >= 0 ? i + 1 : p.pos;
+        const more = p.from === 'results' && st.results.length < st.total;
+        return {
+            list, i, next,
+            prev: (i >= 0 ? i : p.pos) - 1,
+            hasNext: next < list.length || more,
+            of: p.from === 'deck' ? list.length : st.total,
+        };
+    }
+
+    function step(delta) {
+        const p = st.preview;
+        if (!p || p.loadingMore) return;
+        const { list, prev, next } = previewNav(p);
+        const to = delta < 0 ? prev : next;
+        if (to < 0) return;
+        if (to >= list.length) {
+            if (p.from === 'results' && st.results.length < st.total) {
+                p.loadingMore = true;
+                renderPreview();
+                search(true);
+            }
+            return;
+        }
+        const item = list[to];
+        const hadFocus = q('.db-preview').contains(document.activeElement);
+        if (p.from === 'deck') openPreview(item.card, item.artUuid, 'deck', to);
+        else openPreview(item, null, 'results', to);
+        // Keep focus on the button so tapping it (or the arrow keys) keeps stepping.
+        if (hadFocus) q(`.db-preview [data-act="${delta < 0 ? 'prev' : 'next'}"]:not(:disabled)`)?.focus({ preventScroll: true });
     }
 
     async function showPrintings() {
@@ -320,6 +433,7 @@ export function openDeckBuilder(host, { deckUuid = null, format = 'Commander', k
     nameInput.addEventListener('input', () => {
         st.dirty = true;
         q('.db-saved').textContent = '';
+        saveDraft();
     });
 
     root.addEventListener('click', e => {
@@ -331,11 +445,11 @@ export function openDeckBuilder(host, { deckUuid = null, format = 'Commander', k
         const act = t.closest('[data-act]')?.dataset.act;
 
         if (t.closest('[data-add]')) return change(result, null, +1);
-        if (result) return openPreview(result);
+        if (result) return openPreview(result, null, 'results', +resultEl.dataset.result);
 
         if (entry && act === 'inc') return change(entry.card ?? entry, entry.artUuid, +1);
         if (entry && act === 'dec') return change(entry.card ?? entry, entry.artUuid, -1);
-        if (entry && act === 'open') return entry.card ? openPreview(entry.card, entry.artUuid) : undefined;
+        if (entry && act === 'open') return entry.card ? openPreview(entry.card, entry.artUuid, 'deck') : undefined;
 
         const tab = t.closest('.db-tabs [data-tab]')?.dataset.tab;
         if (tab) {
@@ -369,10 +483,23 @@ export function openDeckBuilder(host, { deckUuid = null, format = 'Commander', k
             case 'save-copy': return save(true);
             case 'close': return close();
             case 'close-preview': return closePreview();
+            case 'prev': return step(-1);
+            case 'next': return step(+1);
             case 'flip': p.back = !p.back; return renderPreview();
             case 'printings': return showPrintings();
             case 'preview-inc': return change(p.card, p.artUuid, +1);
             case 'preview-dec': return change(p.card, p.artUuid, -1);
+        }
+    });
+
+    // Arrow keys step through cards too (once a preview button has focus, e.g. after tapping Next).
+    root.addEventListener('keydown', e => {
+        if (!st.preview || e.target.matches('input')) return;
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+            e.preventDefault();
+            step(e.key === 'ArrowLeft' ? -1 : +1);
+        } else if (e.key === 'Escape') {
+            closePreview();
         }
     });
 
@@ -402,11 +529,15 @@ export function openDeckBuilder(host, { deckUuid = null, format = 'Commander', k
         st.dirty = false;
         q('.db-saved').textContent = copy ? 'Saved a copy ✓' : 'Saved ✓';
         renderHeader();
+        saveDraft();
         onSaved?.(info);
     }
 
     function close(force = false) {
         if (!force && st.dirty && !confirm('Close without saving your changes?')) return;
+        // Forced (the phone's back button): keep unsaved changes for next time. Otherwise they're gone.
+        if (force && st.dirty) saveDraft(false);
+        else clearDraft();
         clearTimeout(timer);
         st.seq++;
         host.innerHTML = '';
@@ -418,7 +549,15 @@ export function openDeckBuilder(host, { deckUuid = null, format = 'Commander', k
 
     renderDeck();
     search();
-    if (deckUuid) {
+    if (draft) {
+        nameInput.value = draft.name ?? '';
+        st.entries = draft.entries ?? [];
+        st.dirty = true;
+        st.tab = 'deck';
+        q('.db-saved').textContent = 'Unsaved changes restored';
+        renderDeck();
+        saveDraft();
+    } else if (deckUuid) {
         nameInput.placeholder = 'Loading…';
         getJson(`/api/V1/decks/${deckUuid}`).then(deck => {
             nameInput.value = deck.name;
@@ -428,6 +567,9 @@ export function openDeckBuilder(host, { deckUuid = null, format = 'Commander', k
             renderDeck();
             renderBadges();
         });
+        saveDraft();
+    } else {
+        saveDraft();
     }
 
     return { close };

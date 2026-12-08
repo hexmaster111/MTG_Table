@@ -88,14 +88,18 @@
         <div id="hand" class="hand"></div>
     </section>
 
-    <!-- Battlefields: your lands (tap them to pay for spells) and permanents, or anyone else's, to look closely. -->
+    <!-- Battlefields and the other open zones: your lands (tap them to pay for spells) and permanents, your
+         graveyard / exile / command zone, or anyone else's, to look closely. -->
     <section class="panel">
         <div class="row-between">
-            <h2>Battlefield</h2>
+            <h2 id="bf-title">Battlefield</h2>
             <div id="bf-tabs" class="cols-picker"></div>
         </div>
-        <div id="bf-mana"></div>
-        <div id="bf-cards"></div>
+        <div class="row-between">
+            <div id="bf-zones" class="cols-picker"></div>
+            <span id="bf-counts" class="muted small"></span>
+        </div>
+        <div id="bf-view"></div>
     </section>
 
     <section class="panel">
@@ -111,6 +115,7 @@
     <section class="panel">
         <h2>Actions</h2>
         <div id="player-actions" class="options"></div>
+        <div class="options"><button id="pick-open">Pick cards from players…</button></div>
     </section>
 
     <section class="panel">

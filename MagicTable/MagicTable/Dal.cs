@@ -193,6 +193,27 @@ public static class Dal
         return command.ExecuteScalar() is string { Length: > 0 } cardBackUuid ? cardBackUuid : null;
     });
 
+    /// <summary>Card (or token) name for a Scryfall scryfallId, for log lines; null if unknown.</summary>
+    public static string? GetNameOfArtUuid(string? artUuid) => TryOrDefault(() =>
+    {
+        if (string.IsNullOrWhiteSpace(artUuid)) return null;
+        // lang=sql
+        const string qry =
+            """
+            SELECT name FROM (
+            	SELECT c.name FROM cardIdentifiers i JOIN cards c ON c.uuid = i.uuid WHERE i.scryfallId = @art_uuid
+            	UNION ALL
+            	SELECT t.name || ' token' FROM tokenIdentifiers i JOIN tokens t ON t.uuid = i.uuid WHERE i.scryfallId = @art_uuid
+            ) LIMIT 1
+            """;
+        using var connection = new SqliteConnection(ConnectionString);
+        connection.Open();
+        using var command = connection.CreateCommand();
+        command.CommandText = qry;
+        command.Parameters.AddWithValue("@art_uuid", artUuid);
+        return command.ExecuteScalar() as string;
+    });
+
     /// <summary>Scryfall scryfallId (art) for the MTGJson <paramref name="cardUuid"/>.</summary>
     public static string? GetArtUuid(string? cardUuid) => TryOrDefault(() =>
     {

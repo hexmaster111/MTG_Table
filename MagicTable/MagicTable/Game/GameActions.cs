@@ -27,6 +27,8 @@ namespace MagicTable.Game;
 [JsonDerivedType(typeof(TokenAction), "token")]
 [JsonDerivedType(typeof(RollAction), "roll")]
 [JsonDerivedType(typeof(RevealAction), "reveal")]
+[JsonDerivedType(typeof(LookAction), "look")]
+[JsonDerivedType(typeof(PickAction), "pick")]
 [JsonDerivedType(typeof(CommanderDamageAction), "commanderDamage")]
 [JsonDerivedType(typeof(CommanderTaxAction), "commanderTax")]
 [JsonDerivedType(typeof(ScryAction), "scry")]
@@ -77,7 +79,8 @@ public record DrawAction(int Count = 1) : GameAction
     }
 }
 
-/// <param name="ToSeat">Battlefield only: whose battlefield (control). Other zones always belong to the card's owner.</param>
+/// <param name="ToSeat">Battlefield: whose battlefield (control). Hand: whose hand (taking another player's card into
+/// your own). Other zones always belong to the card's owner.</param>
 /// <param name="Bottom">Library only: bottom instead of top.</param>
 /// <param name="X">Battlefield only: drop position; omit to let the game pick a spot (lands go to the mana bar).</param>
 /// <param name="Tapped">Battlefield only: enters tapped.</param>
@@ -102,9 +105,12 @@ public record MoveAction(int CardId, Zone To, int? ToSeat = null, bool Bottom = 
             }
         }
 
-        var to = To == Zone.Battlefield
-            ? g.Player(ToSeat ?? (fromZone == Zone.Battlefield ? from.Seat : card.Owner))
-            : g.Player(card.Owner);
+        var to = To switch
+        {
+            Zone.Battlefield => g.Player(ToSeat ?? (fromZone == Zone.Battlefield ? from.Seat : card.Owner)),
+            Zone.Hand => g.Player(ToSeat ?? card.Owner),
+            _ => g.Player(card.Owner),
+        };
         from.Cards(fromZone).Remove(card);
         var dest = to.Cards(To);
 
@@ -132,23 +138,28 @@ public record MoveAction(int CardId, Zone To, int? ToSeat = null, bool Bottom = 
 
         var isHidden = !IsPublic(To) || To == Zone.Battlefield && card.FaceDown;
         var what = wasHidden && isHidden ? "a card" : card.Id.Name;
+        // Another player's zone is named: "from Bob's hand", "into Bob's graveyard".
+        string Whose(GamePlayer p) => p.Seat == Seat ? "their" : $"{p.Name}'s";
         var into = To switch
         {
-            Zone.Library => Bottom ? "on the bottom of their library" : "on top of their library",
-            Zone.Battlefield => "onto the battlefield",
+            Zone.Library => Bottom ? $"on the bottom of {Whose(to)} library" : $"on top of {Whose(to)} library",
+            Zone.Battlefield => to.Seat == Seat ? "onto the battlefield" : $"onto {to.Name}'s battlefield",
             Zone.Exile => "into exile",
             Zone.Command => "into the command zone",
-            Zone.Sideboard => "into their sideboard",
-            _ => $"into their {To.ToString().ToLowerInvariant()}",
+            _ => $"into {Whose(to)} {To.ToString().ToLowerInvariant()}",
         };
+        var fromText = from.Seat != Seat && fromZone is not (Zone.Battlefield or Zone.Exile or Zone.Command)
+            ? $"from {from.Name}'s {fromZone.ToString().ToLowerInvariant()}"
+            : FromZone(fromZone);
+        var own = from.Seat == Seat;
 
         if (fromZone == Zone.Battlefield && To == Zone.Battlefield)
             return to == from ? $"{actor} moved {what}" : $"{actor} gave {to.Name} control of {what}";
-        if (fromZone == Zone.Hand && To == Zone.Battlefield)
+        if (own && fromZone == Zone.Hand && To == Zone.Battlefield && to.Seat == Seat)
             return card.FaceDown ? $"{actor} played a card face down{(card.Tapped ? " (tapped)" : "")}"
                 : $"{actor} played {what}{(card.Tapped ? " tapped" : "")}";
-        if (fromZone == Zone.Hand && To == Zone.Graveyard) return $"{actor} discarded {what}";
-        return $"{actor} put {what} {FromZone(fromZone)} {into}";
+        if (own && fromZone == Zone.Hand && To == Zone.Graveyard) return $"{actor} discarded {what}";
+        return $"{actor} put {what} {fromText} {into}";
     }
 }
 
@@ -470,6 +481,96 @@ public record RevealAction(int CardId) : GameAction
         shown.FaceDown = false;
         g.Revealed = new RevealedCard(Seat, shown, ++g.RevealCount);
         return $"{g.Name(Seat)} revealed {card.Id.Name} {FromZone(zone)}";
+    }
+}
+
+/// <summary>
+/// Looked at another player's hand or library (picking a card from it, on the phone). Changes nothing; it is an
+/// action so it shows in the log for everyone. Looking again at the same zone right away is one log line.
+/// </summary>
+public record LookAction(int Target, Zone Zone) : GameAction
+{
+    public override string Apply(GameState g)
+    {
+        if (Zone is not (Zone.Hand or Zone.Library)) throw new GameRuleException("Only a hand or library is hidden");
+        var target = g.Player(Target);
+        if (Target == Seat) throw new GameRuleException("That's your own");
+        return $"{g.Name(Seat)} looked at {target.Name}'s {Zone.ToString().ToLowerInvariant()}";
+    }
+
+    public override GameAction? Merge(GameAction next) => next == this ? this : null;
+}
+
+[JsonConverter(typeof(JsonStringEnumConverter<PickMode>))]
+public enum PickMode { Chosen, Random, Top }
+
+/// <summary>
+/// The phone's "pick N cards from players' zone" menu, as one action and one log line: up to
+/// <paramref name="Count"/> cards from each of <paramref name="Targets"/>' <paramref name="From"/> zone, put
+/// <paramref name="To"/> (a hand or battlefield: <paramref name="ToSeat"/>'s; other zones: each card's owner's).
+/// Random: picked here, from <paramref name="Seed"/>, so nobody sees the hidden ones and replays pick the same.
+/// Top: the top cards of each library. Chosen: exactly <paramref name="CardIds"/>, picked by looking (the phone
+/// posts a <see cref="LookAction"/> before showing another player's hand or library).
+/// </summary>
+public record PickAction(int[] Targets, Zone From, Zone To, int Count = 1, PickMode Mode = PickMode.Chosen,
+    int[]? CardIds = null, int? ToSeat = null, bool Bottom = false, int Seed = 0) : GameAction
+{
+    public override GameAction Prepare() => Mode == PickMode.Random ? this with { Seed = Random.Shared.Next() } : this;
+
+    public override string Apply(GameState g)
+    {
+        if (Targets is not { Length: > 0 }) throw new GameRuleException("Pick at least one player");
+        if (From == Zone.Sideboard || To == Zone.Sideboard) throw new GameRuleException("Not the sideboard");
+        if (Mode == PickMode.Top && From != Zone.Library) throw new GameRuleException("Only a library has a top");
+        var n = Number(Count);
+
+        var picked = new List<(GamePlayer From, GameCard Card)>();
+        foreach (var p in Targets.Distinct().Select(g.Player))
+        {
+            var zone = p.Cards(From);
+            List<GameCard> cards;
+            if (Mode == PickMode.Random)
+            {
+                cards = zone.ToList();
+                GameState.Shuffle(cards, Seed ^ (p.Seat * 7919));
+                cards = cards.Take(n).ToList();
+            }
+            else cards = Mode == PickMode.Top ? zone.Take(n).ToList() : zone.Where(c => CardIds?.Contains(c.CardId) == true).ToList();
+            picked.AddRange(cards.Select(c => (p, c)));
+        }
+        if (Mode == PickMode.Chosen && picked.Count != (CardIds?.Distinct().Count() ?? 0))
+            throw new GameRuleException("Some of those cards are no longer there");
+        if (picked.Count == 0) throw new GameRuleException("There were no cards to pick");
+
+        // Names before moving (moving turns face-down cards up). Hidden there and hidden where they go: not named.
+        var named = picked.All(x => (IsPublic(From) && !(From == Zone.Battlefield && x.Card.FaceDown)) || IsPublic(To));
+        var names = picked.Select(x => x.Card.Id.Name).ToList();
+        var owners = picked.Select(x => x.Card.Owner).Distinct().ToList();
+        foreach (var (_, card) in picked)
+            new MoveAction(card.CardId, To, ToSeat, Bottom) { Seat = Seat }.Apply(g);
+
+        string Whose(GamePlayer p) => p.Seat == Seat ? "their" : $"{p.Name}'s";
+        var ownerWhose = owners.Count == 1 ? Whose(g.Player(owners[0])) : "their owners'";
+        var zoneWord = From switch { Zone.Command => "command zone", _ => From.ToString().ToLowerInvariant() };
+        var sources = string.Join(" and ", picked.Select(x => x.From).Distinct().Select(p => $"{Whose(p)} {zoneWord}"));
+        var what = !named ? Plural(picked.Count, "card")
+            : names.Count <= 8 ? string.Join(", ", names) : $"{string.Join(", ", names.Take(8))} and {names.Count - 8} more";
+        var into = To switch
+        {
+            Zone.Hand => $"into {(ToSeat is { } h ? Whose(g.Player(h)) : ownerWhose)} hand",
+            Zone.Battlefield => ToSeat is { } b && b != Seat ? $"onto {g.Name(b)}'s battlefield" : "onto the battlefield",
+            Zone.Library => Bottom ? $"on the bottom of {ownerWhose} library" : $"on top of {ownerWhose} library",
+            Zone.Exile => "into exile",
+            Zone.Command => "into the command zone",
+            _ => $"into {ownerWhose} {To.ToString().ToLowerInvariant()}",
+        };
+        var how = Mode switch
+        {
+            PickMode.Random => $"{what} at random from {sources}",
+            PickMode.Top => $"{what} from the top of {sources}",
+            _ => $"{what} from {sources}",
+        };
+        return $"{g.Name(Seat)} took {how} and put {(picked.Count == 1 ? "it" : "them")} {into}";
     }
 }
 

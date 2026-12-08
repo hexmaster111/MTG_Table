@@ -14,7 +14,7 @@
 - [x] some dragy droppy way to attack players where the cards can be close and engague (see screenshot on chromebook) 
 - [x] make the top of the battlefield linked so any card there is visable from any other battlefield to make attachking feel better
 - [x] cards touching the top indiate attacking
-- [x] move the log lines to the phones, only show last 3 lines
+- [x] move the log lines to the phones, only show the last line (Show more for the rest)
 - [x] dont show what undo and redo do
 - [x] show tapped and untapped mana space
 - [x] a quick way to move between cards in a stack

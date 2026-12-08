@@ -293,6 +293,19 @@ public static class TableGame
             return _state is { } g ? g.Players.FirstOrDefault(p => p.Seat == seat)?.Library.Select(c => View(g, c, seat)).ToArray() : null;
     }
 
+    /// <summary>
+    /// A seat's hand or library (top first), for another player picking a card from it. The picker's phone posts a
+    /// <see cref="LookAction"/> first, so the log shows who looked.
+    /// </summary>
+    public static CardView[]? HiddenZone(int seat, Zone zone)
+    {
+        lock (Gate)
+        {
+            if (_state is not { } g || zone is not (Zone.Hand or Zone.Library)) return null;
+            return g.Players.FirstOrDefault(p => p.Seat == seat)?.Cards(zone).Select(c => View(g, c, seat)).ToArray();
+        }
+    }
+
     /// <summary>Names of every card the seat owns, wherever it is (tokens left out). For suggesting the tokens a deck makes.</summary>
     public static string[]? CardNames(int seat)
     {

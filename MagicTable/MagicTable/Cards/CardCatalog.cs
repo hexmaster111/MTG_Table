@@ -24,7 +24,7 @@ public record CardSummary(
     int PrintingCount,
     Dictionary<string, string> Legal); // format (lower case) -> "Legal" / "Banned" / "Restricted"; missing = not legal
 
-public record Printing(string CardUuid, string ArtUuid, string SetCode, string SetName, string Number, string? ReleaseDate);
+public record Printing(string CardUuid, string ArtUuid, string SetCode, string SetName, string Number, string? ReleaseDate, string? Artist);
 
 public record SearchResult(int Total, CardSummary[] Cards);
 
@@ -42,7 +42,7 @@ public static class CardCatalog
         public required Printing[] Printings;
     }
 
-    private sealed record Catalog(Entry[] Entries, Dictionary<string, Entry> ByName);
+    private sealed record Catalog(Entry[] Entries, Dictionary<string, Entry> ByName, HashSet<string> SetCodes);
 
     private static readonly Logger Log = new("CardCatalog");
     private static readonly Lazy<Task<Catalog>> Loaded = new(() => Task.Run(Load));
@@ -58,7 +58,7 @@ public static class CardCatalog
         string Name, string? Side, string CardUuid, string ArtUuid, string Layout, string? ManaCost, double ManaValue,
         string Type, string? Text, string? Colors, string? ColorIdentity, string? Rarity, string? Power, string? Toughness,
         string? Loyalty, string? Supertypes, string SetCode, string SetName, string Number, string? ReleaseDate,
-        bool IsPromo, bool Fancy, int? EdhrecRank, string? Commander, string? Standard);
+        bool IsPromo, bool Fancy, int? EdhrecRank, string? Commander, string? Standard, string? Artist);
 
     private static Catalog Load()
     {
@@ -70,7 +70,7 @@ public static class CardCatalog
                    c.colorIdentity, c.rarity, c.power, c.toughness, c.loyalty, c.supertypes, c.setCode, s.name, c.number,
                    s.releaseDate, c.isPromo,
                    (c.frameEffects IS NOT NULL OR c.isFullArt = 1 OR c.borderColor <> 'black') AS fancy,
-                   c.edhrecRank, l.commander, l.standard
+                   c.edhrecRank, l.commander, l.standard, c.artist
             FROM cards c
             JOIN cardIdentifiers i ON i.uuid = c.uuid
             JOIN sets s ON s.code = c.setCode
@@ -92,7 +92,7 @@ public static class CardCatalog
                 rows.Add(new Row(r.GetString(0), S(1), r.GetString(2), r.GetString(3), S(4) ?? "normal", S(5),
                     r.IsDBNull(6) ? 0 : r.GetDouble(6), S(7) ?? "", S(8), S(9), S(10), S(11), S(12), S(13), S(14), S(15),
                     r.GetString(16), S(17) ?? "", S(18) ?? "", S(19), !r.IsDBNull(20) && r.GetBoolean(20),
-                    !r.IsDBNull(21) && r.GetBoolean(21), r.IsDBNull(22) ? null : r.GetInt32(22), S(23), S(24)));
+                    !r.IsDBNull(21) && r.GetBoolean(21), r.IsDBNull(22) ? null : r.GetInt32(22), S(23), S(24), S(25)));
         }
 
         // Reversible printings ("Sol Ring // Sol Ring") are the same card with art on both sides: fold the front in
@@ -113,7 +113,7 @@ public static class CardCatalog
             var printings = fronts
                 .OrderBy(r => r.IsPromo).ThenBy(r => r.Fancy).ThenByDescending(r => r.ReleaseDate)
                 .ThenBy(r => r.Number.Length).ThenBy(r => r.Number)
-                .Select(r => new Printing(r.CardUuid, r.ArtUuid, r.SetCode, r.SetName, r.Number, r.ReleaseDate))
+                .Select(r => new Printing(r.CardUuid, r.ArtUuid, r.SetCode, r.SetName, r.Number, r.ReleaseDate, r.Artist))
                 .DistinctBy(p => p.ArtUuid)
                 .ToArray();
             var front = fronts.First(r => r.CardUuid == printings[0].CardUuid);
@@ -160,8 +160,9 @@ public static class CardCatalog
         foreach (var e in entries.Where(e => e.Card.Name.Contains('"')))
             byName.TryAdd(e.Card.Name.Replace("\"", ""), e);
 
+        var setCodes = entries.SelectMany(e => e.Printings).Select(p => p.SetCode.ToLowerInvariant()).ToHashSet();
         Log.Write(LogLevel.Information, $"Loaded {entries.Count} cards in {(DateTime.UtcNow - started).TotalSeconds:0.0}s");
-        return new Catalog(entries.ToArray(), byName);
+        return new Catalog(entries.ToArray(), byName, setCodes);
     }
 
     public static async Task<CardSummary?> Find(string? name) =>
@@ -172,7 +173,9 @@ public static class CardCatalog
 
     // ---- Search ----
 
-    // Scryfall-ish syntax: bare words match the name or rules text; t: o: c: id: mv r: f: is:commander; "-" negates; "quoted words".
+    // Scryfall-ish syntax: bare words match the name or rules text; t: o: c: id: mv r: f: s: is:commander; "-" negates; "quoted words".
+    // s: / set: / e: takes a set code (s:dmu) or part of a set name (set:"dominaria united"); a: / artist: part of an
+    // artist's name (a:mschf). Either one shows the matching printing's art; by set, in collector-number order.
     private static readonly Regex Token = new(
         """(?<neg>-)?(?:(?<key>[a-zA-Z]+)(?<op><=|>=|!=|:|=|<|>))?(?:"(?<val>[^"]*)"?|(?<val>\S+))""");
 
@@ -184,6 +187,8 @@ public static class CardCatalog
         var catalog = await Loaded.Value;
         var filters = new List<Func<Entry, bool>>();
         var words = new List<string>(); // bare words: each must be in the name or the rules text
+        Func<Printing, bool>? printingFilter = null; // s: / a: (not negated): show the printing they pick
+        var bySet = false;
 
         foreach (Match m in Token.Matches(q ?? ""))
         {
@@ -191,6 +196,23 @@ public static class CardCatalog
             var key = m.Groups["key"].Value.ToLowerInvariant();
             var op = m.Groups["op"].Value;
             var val = m.Groups["val"].Value.ToLowerInvariant();
+            var isSet = key is "s" or "set" or "e" or "edition";
+            if ((isSet || key is "a" or "artist") && op == ":" && val.Length > 0)
+            {
+                // A known set code matches only that set; anything else is looked for in the set names.
+                Func<Printing, bool> match = !isSet ? p => p.Artist?.Contains(val, StringComparison.OrdinalIgnoreCase) ?? false
+                    : catalog.SetCodes.Contains(val) ? p => p.SetCode.Equals(val, StringComparison.OrdinalIgnoreCase)
+                    : p => p.SetName.Contains(val, StringComparison.OrdinalIgnoreCase);
+                if (neg) filters.Add(e => !e.Printings.Any(match));
+                else
+                {
+                    // Every s: / a: must hold for the same printing (a:mschf s:sld = MSCHF's Secret Lair cards).
+                    var before = printingFilter;
+                    printingFilter = before == null ? match : p => before(p) && match(p);
+                    bySet |= isSet;
+                }
+                continue;
+            }
             var filter = Filter(key, op, val);
             if (filter == null)
             {
@@ -218,8 +240,11 @@ public static class CardCatalog
         }
 
         foreach (var w in words) filters.Add(e => e.NameLower.Contains(w) || e.TextLower.Contains(w));
+        var shown = printingFilter;
+        if (shown != null) filters.Add(e => e.Printings.Any(shown));
 
         // Name matches first (best name match on top), then cards that only match in their rules text.
+        // Filtered by set: then in collector-number order, so a set can be browsed like a binder.
         var phrase = string.Join(' ', words);
         var matches = catalog.Entries.Where(e => filters.All(f => f(e)))
             .OrderBy(e => phrase.Length == 0 ? 0
@@ -230,13 +255,26 @@ public static class CardCatalog
                 : words.All(e.NameLower.Contains) ? 4
                 : words.Any(e.NameLower.Contains) ? 5
                 : 6)
+            .ThenBy(e => shown == null || !bySet ? (0, "") : CollectorOrder(e.Printings.First(shown).Number))
             .ThenBy(e => e.Rank)
             .ThenBy(e => e.Card.Name)
             .ToList();
 
         limit = Math.Clamp(limit, 1, 100);
         offset = Math.Max(0, offset);
-        return new SearchResult(matches.Count, matches.Skip(offset).Take(limit).Select(e => e.Card).ToArray());
+        return new SearchResult(matches.Count, matches.Skip(offset).Take(limit).Select(e =>
+        {
+            if (shown == null) return e.Card;
+            var p = e.Printings.First(shown);
+            return e.Card with { ArtUuid = p.ArtUuid, CardUuid = p.CardUuid };
+        }).ToArray());
+    }
+
+    // "12" < "12a" < "13" < "S5": numbers by value, then whatever follows.
+    private static (int, string) CollectorOrder(string number)
+    {
+        var digits = new string(number.TakeWhile(char.IsDigit).ToArray());
+        return (digits.Length > 0 && int.TryParse(digits, out var n) ? n : int.MaxValue, number);
     }
 
     private static Func<Entry, bool>? Filter(string key, string op, string val)

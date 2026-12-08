@@ -23,6 +23,9 @@ public static class GameApi
         app.MapGet("/api/V1/game/seat/{seatIndex:int}/library", (int seatIndex) =>
             TableGame.Library(seatIndex) is { } cards ? Results.Ok(cards) : Results.NotFound());
 
+        app.MapGet("/api/V1/game/seat/{seatIndex:int}/zone/{zone}", (int seatIndex, Zone zone) =>
+            TableGame.HiddenZone(seatIndex, zone) is { } cards ? Results.Ok(cards) : Results.NotFound());
+
         app.MapPost("/api/V1/game/seat/{seatIndex:int}/action", async (int seatIndex, GameAction action) =>
         {
             if (action is TokenAction t)

@@ -223,5 +223,12 @@ function paintTallies() {
         const cls = `tally ${sum > 0 ? 'up' : 'down'}`;
         if (badge.className !== cls) badge.className = cls;
         if (badge.textContent !== text) badge.textContent = text;
+        // Tucked right under the number (the stepper's non-button child), overlapping its bottom a little.
+        const num = [...el.children].find(c => c.tagName !== 'BUTTON' && c !== badge);
+        if (num) {
+            const left = `${num.offsetLeft + num.offsetWidth / 2}px`, top = `${num.offsetTop + num.offsetHeight * 0.78}px`;
+            if (badge.style.left !== left) badge.style.left = left;
+            if (badge.style.top !== top) badge.style.top = top;
+        }
     }
 }

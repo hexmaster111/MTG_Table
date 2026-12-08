@@ -272,23 +272,50 @@ body.phone.building { overflow: hidden; }
 .pip-G { background: #9bd3ae; }
 .pip-C { background: #d6d0cb; }
 
-.db-preview { position: absolute; inset: 0; z-index: 4; display: flex; padding: .8rem; overflow: auto; background: rgb(0 0 0 / .82); }
-.db-preview-inner { margin: auto; display: flex; flex-wrap: wrap; gap: 1rem; justify-content: center; max-width: 100%; }
-.db-preview-art { display: flex; flex-direction: column; gap: .4rem; align-items: center; }
+/* The preview fits the builder (a size container, so 100cqh is the space actually visible, after the
+   browser's bars): the art is sized from what's left, and the text column is exactly as tall as the art,
+   so only the rules text scrolls and the controls never move. */
+.db-preview {
+    --pad: .8rem;
+    --nav: 2.9rem; /* the Prev/Next row under the art, with its gap */
+    /* Side by side: the art as tall as fits, leaving at least 16rem beside it for the text. */
+    --art-h: min(40rem, calc(100cqh - 2 * var(--pad) - var(--nav)), calc((100cqw - 2 * var(--pad) - 1rem - 16rem) * 680 / 488));
+    position: absolute; inset: 0; z-index: 4; display: flex; padding: var(--pad); overflow: auto; background: rgb(0 0 0 / .82);
+}
+.db-preview-inner { margin: auto; display: flex; gap: 1rem; justify-content: center; max-width: 100%; }
+.db-preview-art { flex: none; display: flex; flex-direction: column; gap: .4rem; align-items: center; }
+.db-nav { display: flex; gap: .4rem; align-items: center; justify-content: center; width: 100%; }
+.db-nav [data-act="prev"], .db-nav [data-act="next"] { min-width: 5.5rem; }
+.db-nav span { min-width: 4.5rem; text-align: center; font-variant-numeric: tabular-nums; }
 .db-preview-art img {
-    width: min(20rem, 90cqw);
-    max-height: 75cqh;
-    aspect-ratio: 488 / 680;
+    height: var(--art-h);
+    width: calc(var(--art-h) * 488 / 680);
     object-fit: contain;
     border-radius: 4.75% / 3.5%;
     background: #1c1c1c;
 }
-.db-preview-info { flex: 1 1 16rem; max-width: 28rem; display: flex; flex-direction: column; gap: .5rem; }
-.db-preview-info h3 { margin: 0; }
+.db-preview-info {
+    flex: 1 1 16rem; max-width: 28rem; min-width: 0; display: flex; flex-direction: column; gap: .5rem;
+    height: calc(var(--art-h) + var(--nav));
+}
+.db-preview-desc { flex: 1 1 0; min-height: 3rem; overflow-y: auto; display: flex; flex-direction: column; gap: .5rem; }
+.db-preview-desc h3 { margin: 0; }
+.db-preview-controls { flex: none; display: flex; flex-direction: column; gap: .5rem; }
+
+/* Narrow (a phone held upright): art on top, text and controls below, all on one screen. */
+@container (max-aspect-ratio: 1 / 1) {
+    .db-preview-inner { flex-direction: column; align-items: center; width: 100%; height: 100%; margin: 0 auto; gap: .6rem; }
+    .db-preview { --art-h: min(52cqh, calc((100cqw - 2 * var(--pad)) * 680 / 488)); }
+    .db-preview-info { flex: 1 1 0; height: auto; max-height: none; min-height: 0; width: 100%; max-width: 32rem; }
+    .db-preview-controls { flex-direction: row; flex-wrap: wrap; align-items: center; }
+    .db-preview-controls .db-qty { flex: 1 0 100%; }
+    .db-preview-controls > button { flex: 1; }
+}
 .db-text { margin: 0; line-height: 1.5; }
 .db-qty { display: flex; align-items: center; gap: .6rem; font-size: 1.2rem; }
 .db-qty button { min-width: 3rem; }
-.db-printings { display: flex; gap: .4rem; overflow-x: auto; padding-bottom: .3rem; }
+.db-qty b { min-width: 2ch; text-align: center; }
+.db-printings { position: relative; /* offsetParent for scrolling to the chosen art */ flex: none; display: flex; gap: .4rem; overflow-x: auto; padding-bottom: .3rem; }
 .db .db-printings button {
     flex: 0 0 5.5rem; padding: 0; background: none; border: 3px solid transparent; border-radius: 8px;
     display: flex; flex-direction: column; font-size: .7rem; color: var(--muted);
@@ -363,6 +390,9 @@ body.phone.building { overflow: hidden; }
     transition: rotate .15s;
 }
 .field > .card.tapped { rotate: 90deg; }
+/* In combat (on the front line), with "Big front-line cards" on in the player menu: bigger, easier to read.
+   Anchored nearer its top so it grows down into the field instead of off the far edge (front-line cards sit at y = 0.16). */
+.big-front .field > .card.combat:not(.dragging) { height: 40cqh; translate: -50% -40%; }
 .field > .card.dragging { transition: none; z-index: 99999 !important; box-shadow: 0 0 1rem var(--gold); cursor: grabbing; }
 
 .zones {
@@ -401,16 +431,15 @@ body.phone.building { overflow: hidden; }
 .overlay-cards .card { height: 32cqh; cursor: pointer; }
 .overlay .options button { padding: .5rem .8rem; touch-action: manipulation; }
 
-#game-head {
-    flex: 1 1 32rem; align-self: stretch; min-height: 0;
-    display: flex; flex-direction: column; gap: .3rem;
-}
+#game-head { padding: .5rem 1rem; }
+/* While playing the head strip only holds the turn and Undo/Redo, so it shrinks to one row of buttons;
+   it stays full size whenever a prompt ("who starts?") needs the room. */
+body.table:has(#game-head:not([hidden])):not(:has(#prompt:not([hidden]))) { --head: 4.5rem; }
+body.table:has(#game-head:not([hidden])) #head-inner { flex-wrap: nowrap; }
 .game-buttons { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
 #turn { font-size: 1.3rem; margin-right: auto; }
 .small { font-size: .8rem; }
-#log, #game-log { list-style: none; }
-/* contain: size so the log never sizes the head strip (it grew it, pushing New Game along as entries came in);
-   it just fills whatever height #game-head has and scrolls. */
+#game-log { list-style: none; }
 
 
 /* ---- Playing (phone) ---- */
@@ -435,7 +464,7 @@ body.phone .life-box button { padding: .4rem 1.1rem; }
     background: #0f2f23;
 }
 .sheet-close { align-self: flex-start; }
-.sheet-card { width: min(28rem, 100%, 50vh); align-self: center; } /* 50vh wide = about 70vh tall */
+.sheet-card { width: min(28rem, 100%, 50vh); align-self: center; flex: none; } /* 50vh wide = about 70vh tall; flex: none so a long sheet scrolls instead of squashing the card */
 
 /* Card shown to everyone: over the seats, one copy facing each long side of the table. */
 #reveal {
@@ -488,6 +517,14 @@ body.phone .life-box button { padding: .4rem 1.1rem; }
     background: #0b241b; border-top: 1px solid var(--line); box-shadow: 0 -.5rem 1rem rgb(0 0 0 / .4);
 }
 .sheet-bar .primary { flex: 1; }
+/* Pick a card from a player: player and zone tabs scroll sideways rather than wrap. */
+.pick-tabs { flex: none; max-width: 100%; overflow-x: auto; }
+.pick-tabs button { white-space: nowrap; padding: .35rem .65rem; }
+.bf-pick { margin-bottom: .5rem; }
+.pick-row { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+.pick-row .life-box b { min-width: 2ch; text-align: center; font-size: 1.2rem; }
+.pick-summary { margin: .4rem 0; font-size: 1.05rem; }
+.sheet .card.picked { outline: 4px solid var(--gold); outline-offset: 2px; }
 
 /* Table: a player is looking at their library on their phone. */
 .browsing-note {
@@ -530,9 +567,10 @@ body.phone .life-box button { padding: .4rem 1.1rem; }
 }
 .token-tile { position: relative; }
 .art-badge {
-    position: absolute; top: .3rem; right: .3rem; padding: .15rem .45rem; font-size: .8rem;
-    background: rgb(0 0 0 / .7); border-radius: 99px; touch-action: manipulation;
+    position: absolute; top: .3rem; right: .3rem; padding: .3rem .6rem; font-size: .85rem; font-weight: 600;
+    background: rgb(0 0 0 / .8); border: 1px solid var(--gold); color: var(--gold); border-radius: 99px; touch-action: manipulation;
 }
+.token-art.chosen .card { outline: 3px solid var(--gold); outline-offset: 2px; border-radius: 6px; }
 
 /* Token picker on the table: fills the seat's overlay and scrolls; the on-screen keyboard sticks to the bottom. */
 .overlay .token-picker {
@@ -585,7 +623,9 @@ body.phone .life-box button { padding: .4rem 1.1rem; }
 [data-stepper] { position: relative; }
 .stepper { display: inline-flex; align-items: center; gap: .3rem; }
 .tally {
-    position: absolute; top: -.7em; right: -.4em; z-index: 3; pointer-events: none;
+    /* Centred just under the number; common.js sets left/top from the number's box. */
+    position: absolute; top: 80%; left: 50%; translate: -50% 0; z-index: 3; pointer-events: none;
+    white-space: nowrap;
     padding: 0 .45em; border-radius: 99px; font-size: .8rem; font-weight: 700; line-height: 1.5;
     box-shadow: 0 1px 4px #000; animation: tally-pop .15s ease-out;
 }
@@ -612,19 +652,25 @@ body.phone .life-box button { padding: .4rem 1.1rem; }
 /* ---- Front line: the far edge of each battlefield ---- */
 .frontline {
     position: absolute; left: 0; right: 0; top: 0; height: 30%; z-index: 0; pointer-events: none;
-    border-bottom: 2px dashed rgb(224 96 79 / .35);
-    background: linear-gradient(rgb(224 96 79 / .12), transparent);
+    display: flex; border-bottom: 2px dashed rgb(224 96 79 / .35);
 }
+/* One lane per opponent: dropping a card in it on your turn attacks that player. */
+.lane { position: relative; flex: 1; min-width: 0; background: linear-gradient(rgb(224 96 79 / .12), transparent); }
+.lane + .lane { border-left: 2px dashed rgb(224 96 79 / .35); }
+.lane.attacked { background: linear-gradient(rgb(224 96 79 / .28), transparent); }
+.lane.hover { background: linear-gradient(rgb(224 96 79 / .5), rgb(224 96 79 / .1)); }
+.lane.hover .frontline-label { color: #fff; }
 .frontline-label {
     position: absolute; left: .4rem; top: .2rem; font-size: .7rem; letter-spacing: .08em; text-transform: uppercase;
-    color: rgb(255 180 170 / .7);
+    color: rgb(255 180 170 / .7); max-width: calc(100% - .8rem); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-.field.front-hover .frontline { background: linear-gradient(rgb(224 96 79 / .4), rgb(224 96 79 / .08)); border-bottom-color: #e0604f; }
+.field.front-hover .lane { background: linear-gradient(rgb(224 96 79 / .4), rgb(224 96 79 / .08)); border-bottom-color: #e0604f; }
 .ghosts { position: absolute; inset: 0; display: flex; gap: .5rem; justify-content: center; align-items: flex-start; padding-top: 1%; }
 .ghost {
     position: relative; height: 26cqh; flex: none; pointer-events: auto; cursor: zoom-in;
     opacity: .9; box-shadow: 0 0 0 2px #e0604f, 0 2px 6px rgb(0 0 0 / .6);
 }
+.big-front .ghost { height: 40cqh; }
 .ghost.blocking { box-shadow: 0 0 0 2px #5b9be0, 0 2px 6px rgb(0 0 0 / .6); }
 .ghost.at-me { box-shadow: 0 0 0 3px #ff5a43, 0 0 1rem #ff5a43; opacity: 1; }
 .ghost.tapped { rotate: 15deg; }
@@ -700,16 +746,20 @@ body.phone .life-box button { padding: .4rem 1.1rem; }
 /* ---- Phone: battlefield and mana ---- */
 #bf-tabs button { padding: .3rem .7rem; max-width: 8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #bf-tabs { flex-wrap: wrap; justify-content: flex-end; }
+#bf-zones { flex: 1 1 auto; min-width: 0; overflow-x: auto; margin: .3rem 0; }
+#bf-zones button { padding: .3rem .6rem; white-space: nowrap; }
+#bf-zones + #bf-counts { flex: none; margin-left: .5rem; }
+#bf-view h3 { margin: .8rem 0 .4rem; }
 .phone-mana { display: flex; gap: .5rem; height: 6.5rem; }
 .phone-mana .mb-untapped { flex: 1; overflow-x: auto; }
 .phone-mana .mb-tapped { max-width: 55%; }
-#bf-cards .card.is-tapped { opacity: .6; }
-#bf-cards .card.is-tapped::after {
+#bf-view .card.is-tapped { opacity: .6; }
+#bf-view .card.is-tapped::after {
     content: 'Tapped'; position: absolute; left: 50%; top: 40%; translate: -50% 0;
     background: rgb(0 0 0 / .75); padding: .1rem .5rem; border-radius: 99px; font-size: .75rem;
 }
-#bf-cards .card.combat { box-shadow: 0 0 0 2px #e0604f; }
-#bf-cards .card { cursor: pointer; }
+#bf-view .card.combat { box-shadow: 0 0 0 2px #e0604f; }
+#bf-view .card { cursor: pointer; }
 #log-more { padding: .2rem .6rem; }
 .log-panel #game-log li { padding: .1rem 0; }
 .log-panel #game-log li:first-child { color: var(--text); font-weight: 600; }

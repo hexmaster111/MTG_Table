@@ -70,11 +70,11 @@
 | CardId           | A physical card or token in the current game (int, unique per game); `Game/GameState.cs` |
 | Zone             | `Library` (index 0 = top), `Hand`, `Battlefield`, `Graveyard`, `Exile`, `Command` |
 | GameAction       | Everything players do: `{kind, ...}` POSTed to `/api/V1/game/seat/{SeatIndex}/action` (`Game/GameActions.cs`). Game = `GameSetup` + replay of the action list, so undo/redo replays; randomness (shuffles, dice) is a seed stored on the action |
-| Game events      | `/api/V1/game/events` (table) or `?seat={SeatIndex}` (that phone, which also gets its hand); `/api/V1/game/seat/{SeatIndex}/library` for searching |
+| Game events      | `/api/V1/game/events` (table) or `?seat={SeatIndex}` (that phone, which also gets its hand); `/api/V1/game/seat/{SeatIndex}/library` for searching; `/api/V1/game/seat/{SeatIndex}/zone/{Hand\|Library}` for another player picking a card from them (the phone posts a `look` action first, so it is logged). The phone's "Pick cards" menu is one `pick` action: N cards from each target's zone, `Chosen` (card ids), `Random` (server seed) or `Top` |
 | Battlefield x/y  | Card center, 0..1 across the controller's field as that player sees it (y = 1 is their edge) |
 | Head of table    | Left short edge. Table-wide info and dialogs (config, status, Start, "who starts?", Wi-Fi) go here, rotated -90° so it faces into the table, toward the players |
 | Mana bar         | Strip along a player's edge of their battlefield. Lands played without a drop spot are `Docked` there, stacked by name; tapping a stack taps one card. The tapped side adds up the mana made (`Produces` on each card, from its type line/text) |
-| Front line       | Far edge of each battlefield (card center y ≤ `GameState.CombatLine`): the card is in combat (attacking on its controller's turn, blocking otherwise). Every battlefield shows the other front lines. Dropping a card on another player's front line attacks them (`AttackTarget`). Next turn pulls cards back |
+| Front line       | Far edge of each battlefield (card center y ≤ `GameState.CombatLine`): the card is in combat (attacking on its controller's turn, blocking otherwise). Split into one lane per opponent, ordered as the player sees them sit; each lane shows that opponent's cards in combat. Dropping a card in a lane on your turn (or on that player's own front line) attacks them (`AttackTarget`). Next turn pulls cards back |
 | Boost            | Temporary +P/+T on a card; with `SourceCardId` it lasts while that card is on the battlefield, without one until end of turn |
 | AttachedTo       | Card an aura/equipment hangs on; it is tucked under the host and moves with it |
 

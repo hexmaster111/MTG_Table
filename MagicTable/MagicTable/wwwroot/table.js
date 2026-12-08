@@ -1,5 +1,5 @@
 import { art, deleteJson, esc, getJson, installSteppers, pasteDeck, postJson, seatName, setHtml, uploadMany, watchLobby } from '/common.js';
-import { openDeckBuilder } from '/deckbuilder.js';
+import { loadDraft, openDeckBuilder } from '/deckbuilder.js';
 import { openTokenPicker } from '/tokenpicker.js';
 import { attachKeyboard } from '/keyboard.js';
 import { act, actionButtons, boostText, bulkActions, cardActions, changeCounter, COUNTER_PRESETS, counterName, recentCounters, cardHtml, closeReveal, commanderDamage, commanderDamageBadges, commanderDamageHtml, commanderTax, commanderTaxBadges, commanderTaxHtml, groupByType, libraryActions, manaGroups, manaPipsHtml, playerActions, ptOf, quickCountersHtml, redo, tappedMana, undo, watchGame } from '/game.js';
@@ -125,6 +125,7 @@ function openBuilder(seatIndex, deckUuid) {
         deckUuid,
         format: snap.config.format,
         keyboard: true,
+        draftKey: `table-seat-${seatIndex}`,
         onClose: () => {
             building.delete(seatIndex);
             el.classList.remove('building');
@@ -140,8 +141,8 @@ function openBuilder(seatIndex, deckUuid) {
 // ---- Playing: each seat is that player's playfield ----
 //
 // .field is the battlefield (cards placed by x/y, 0..1 as the player sees it; y = 1 is their edge). Its far edge is
-// the front line: cards touching it are in combat, and every battlefield's front line also shows the cards on the
-// other front lines ("ghosts"), so attackers and blockers can be lined up against each other. .manabar holds the
+// the front line: cards touching it are in combat. It is split into a lane per opponent (which player an attack goes
+// at), and each lane shows that opponent's cards in combat ("ghosts"), so attackers and blockers can be lined up. .manabar holds the
 // player's lands, stacked by name, untapped on one side and tapped on the other. .zones is the strip along the
 // player's edge (library, hand, graveyard, exile, command zone, inspect, tokens, life), .overlay is a menu that
 // opens over the seat. All of it lives inside the seat, so it turns with it and faces that player.
@@ -152,6 +153,8 @@ const FRONT_Y = 0.16; // where a card on the front line sits
 const sleeveOf = seatIndex => snap.seats.find(s => s.seatIndex === seatIndex)?.sleeveUuid;
 const overlays = new Map(); // SeatIndex -> { type: 'card' | 'zone' | 'library' | 'player' | 'bulk' | 'counters' | 'tokens' | 'inspect' | 'attach', ... }
 const zoneSort = new Map(); // SeatIndex -> 'type' when its graveyard / exile list is grouped by card type
+// Seats that want bigger cards on their front line (player menu; off by default, remembered on this TV).
+const bigFront = new Set(JSON.parse(localStorage.getItem('bigFrontSeats') ?? '[]'));
 
 // Cards picked with the rectangle selection, per seat. Only cards on that seat's own battlefield; that seat does the bulk actions.
 const selections = new Map(); // SeatIndex -> Set(cardId)
@@ -178,6 +181,7 @@ const playerName = seat => game.players.find(p => p.seat === seat)?.name ?? `Sea
 
 function renderPlay(el, p) {
     el.classList.toggle('active', game.activeSeat === p.seat);
+    el.classList.toggle('big-front', bigFront.has(p.seat));
     // Cards that left the battlefield (or were undone away) drop out of the selection.
     const sel = selectedIn(p.seat);
     const onField = p.battlefield.filter(c => sel.has(c.cardId) && !c.docked);
@@ -255,19 +259,44 @@ function syncField(field, p) {
     for (const ce of field.querySelectorAll(':scope > .card')) if (!seen.has(ce.dataset.card) && !ce.classList.contains('floating')) ce.remove();
 }
 
-// The front line: what the other players have in combat, lined up along this field's far edge. Tap one to look
-// at it closely. Cards attacking this player are marked.
+// The front line is split into one lane per opponent, in the order they sit as this player sees the table (the
+// one on their left gets the left lane). Dropping a card in a lane on your turn attacks that player. Each lane also
+// shows what that opponent has in combat ("ghosts"), so attackers and blockers can be lined up against each other;
+// tap one to look at it closely. Cards attacking this player are marked.
+function opponentsOf(seat) {
+    const centre = s => {
+        const r = seatEls.get(s)?.getBoundingClientRect();
+        return r ? r.left + r.width / 2 : s;
+    };
+    // Players in the top row face the other way, so their left is the screen's right.
+    const flip = seatEls.get(seat)?.closest('.seat-row.top') ? -1 : 1;
+    return game.players.filter(o => o.seat !== seat).sort((a, b) => flip * (centre(a.seat) - centre(b.seat)) || a.seat - b.seat);
+}
+
+function laneAt(seat, x) {
+    const opps = opponentsOf(seat);
+    return opps.length ? opps[Math.min(opps.length - 1, Math.max(0, Math.floor(x * opps.length)))].seat : null;
+}
+
+// Who a card of `seat` placed at x on its own front line attacks: the lane's player, on that seat's turn only.
+const attackTargetAt = (seat, x) => game.activeSeat === seat ? laneAt(seat, x) ?? undefined : undefined;
+
 function renderFrontLine(box, p) {
-    const ghosts = game.players.filter(o => o.seat !== p.seat).flatMap(o => o.battlefield.filter(c => c.inCombat).map(c => ({ c, o })))
-        .sort((a, b) => (b.o.seat === game.activeSeat) - (a.o.seat === game.activeSeat) || a.o.seat - b.o.seat || a.c.x - b.c.x);
-    box.classList.toggle('has-ghosts', ghosts.length > 0);
-    setHtml(box, `<span class="frontline-label">Front line</span><div class="ghosts">${ghosts.map(({ c, o }) => {
+    const opps = opponentsOf(p.seat);
+    box.classList.toggle('has-ghosts', opps.some(o => o.battlefield.some(c => c.inCombat)));
+    const ghost = (c, o) => {
         const attacking = o.seat === game.activeSeat;
         const atMe = attacking && c.attackTarget === p.seat;
         return `<div class="card ghost ${attacking ? 'attacking' : 'blocking'}${atMe ? ' at-me' : ''}${c.tapped ? ' tapped' : ''}" data-inspect="${c.cardId}">
             ${cardHtml(c, { sleeveUuid: sleeveOf(c.owner), stats: true })}
-            <span class="ghost-tag" title="${esc(o.name)}${c.attackTarget ? ` → ${esc(playerName(c.attackTarget))}` : ''}">${attacking ? `⚔ ${atMe ? 'you' : c.attackTarget ? esc(playerName(c.attackTarget)) : esc(o.name)}` : `🛡 ${esc(o.name)}`}</span></div>`;
-    }).join('')}</div>`);
+            <span class="ghost-tag" title="${esc(o.name)}${c.attackTarget ? ` → ${esc(playerName(c.attackTarget))}` : ''}">${attacking ? `⚔ ${atMe ? 'you' : c.attackTarget ? esc(playerName(c.attackTarget)) : esc(o.name)}` : '🛡'}</span></div>`;
+    };
+    const myTurn = game.activeSeat === p.seat;
+    const attackingLane = o => p.battlefield.some(c => c.inCombat && c.attackTarget === o.seat);
+    setHtml(box, opps.length ? opps.map(o => `<div class="lane${myTurn && attackingLane(o) ? ' attacked' : ''}" data-lane="${o.seat}">
+        <span class="frontline-label">${myTurn ? '⚔ Attack ' : ''}${esc(o.name)}</span>
+        <div class="ghosts">${o.battlefield.filter(c => c.inCombat).sort((a, b) => a.x - b.x).map(c => ghost(c, o)).join('')}</div></div>`).join('')
+        : '<div class="lane"><span class="frontline-label">Front line</span></div>');
 }
 
 // ---- Mana bar ----
@@ -371,12 +400,19 @@ let hovered = null;
 
 function hoverDrop(e, ignore) {
     const t = e ? dropTarget(e, ignore) : null;
-    const front = t?.dataset.drop === 'Battlefield' && localPoint(t, e).y <= FRONT;
+    const pt = t?.dataset.drop === 'Battlefield' ? localPoint(t, e) : null;
+    const front = !!pt && pt.y <= FRONT;
+    // On the dragging player's own field the front line lights up only in the lane (the player) it would attack.
+    const own = front && t.closest('.seat') === document.querySelector('.seat.drag-src');
+    const lane = own ? laneAt(+t.closest('.seat').dataset.seat, pt.x) : null;
     if (hovered && (hovered !== t || !front)) hovered.classList.remove('front-hover');
     if (hovered && hovered !== t) hovered.classList.remove('drop-hover');
+    for (const l of document.querySelectorAll('.lane.hover'))
+        if (l.closest('.field') !== t || +l.dataset.lane !== lane) l.classList.remove('hover');
     hovered = t;
     t?.classList.add('drop-hover');
-    t?.classList.toggle('front-hover', front);
+    t?.classList.toggle('front-hover', front && !own);
+    if (lane != null) t.querySelector(`.lane[data-lane="${lane}"]`)?.classList.add('hover');
 }
 
 /**
@@ -403,7 +439,9 @@ function dropCard(seat, card, e, ignore) {
             : act(seat, { kind: 'move', cardId, to: 'Battlefield', toSeat, docked: true });
     if (to === 'Battlefield') {
         const { x, y } = localPoint(target, e);
-        if (toSeat === seat) return act(seat, { kind: 'place', cardId, x, y: y <= FRONT ? Math.min(y, FRONT_Y) : y });
+        if (toSeat === seat) return act(seat, y <= FRONT
+            ? { kind: 'place', cardId, x, y: Math.min(y, FRONT_Y), attackTarget: attackTargetAt(seat, x) }
+            : { kind: 'place', cardId, x, y });
         if (y <= FRONT) return act(seat, { kind: 'place', cardId, x: card.docked ? 0.5 : card.x, y: FRONT_Y, attackTarget: toSeat });
         return act(seat, { kind: 'move', cardId, to, toSeat, x, y });
     }
@@ -596,7 +634,10 @@ function dropGroup(seat, cards, grabbed, delta, e, ignore) {
         actions = cards.map(c => ({ kind: 'place', cardId: c.cardId, x: c.x, y: c.y, docked: true }));
     } else if (to === 'Battlefield' && toSeat === seat) {
         label = 'moved';
-        actions = cards.map(c => ({ kind: 'place', cardId: c.cardId, x: clamp(c.x + delta.x), y: clamp(c.y + delta.y) }));
+        actions = cards.map(c => {
+            const x = clamp(c.x + delta.x);
+            return { kind: 'place', cardId: c.cardId, x, y: clamp(c.y + delta.y), attackTarget: attackTargetAt(seat, x) };
+        });
     } else if (to === 'Battlefield' && localPoint(target, e).y <= FRONT) {
         label = `attacked ${seatName(snap, toSeat)} with`;
         actions = cards.map(c => ({ kind: 'place', cardId: c.cardId, x: c.x, y: FRONT_Y, attackTarget: toSeat }));
@@ -768,6 +809,7 @@ function renderOverlay(el, p) {
             ...playerActions,
         ];
         html = `<h3>${esc(p.name)}</h3><div class="options">${actionButtons(actions)}</div>
+                <div class="options"><button data-big-front class="${bigFront.has(p.seat) ? 'on' : ''}">Big front-line cards: ${bigFront.has(p.seat) ? 'On' : 'Off'}</button></div>
                 <h3>Commander tax</h3>${commanderTaxHtml(game, p.seat)}
                 <h3>Commander damage taken</h3>${commanderDamageHtml(game, p)}`;
     }
@@ -900,7 +942,7 @@ function onPlayClick(e) {
     if (!seatEl || !game) return;
     const seat = +seatEl.dataset.seat;
     if (e.target.classList.contains('overlay')) return closeOverlay(seat); // tapped outside the menu
-    const t = e.target.closest('[data-life],[data-open],[data-action],[data-pick],[data-close],[data-cmd-dmg],[data-cmd-tax],[data-more],[data-more-card],[data-counter],[data-bulk],[data-bulk-more],[data-bulk-clear],[data-inspect],[data-nav],[data-sort],[data-attach-to],[data-boost-step],[data-boost-source],[data-boost-pick],[data-boost-apply],[data-boost-remove],[data-untap-mana]');
+    const t = e.target.closest('[data-life],[data-open],[data-action],[data-pick],[data-close],[data-cmd-dmg],[data-cmd-tax],[data-more],[data-more-card],[data-counter],[data-bulk],[data-bulk-more],[data-bulk-clear],[data-inspect],[data-nav],[data-sort],[data-attach-to],[data-boost-step],[data-boost-source],[data-boost-pick],[data-boost-apply],[data-boost-remove],[data-untap-mana],[data-big-front]');
     if (!t) return;
     const o = overlays.get(seat);
 
@@ -931,6 +973,11 @@ function onPlayClick(e) {
     }
     if (t.dataset.sort) {
         zoneSort.set(seat, t.dataset.sort);
+        return render();
+    }
+    if (t.dataset.bigFront !== undefined) {
+        if (!bigFront.delete(seat)) bigFront.add(seat);
+        localStorage.setItem('bigFrontSeats', JSON.stringify([...bigFront]));
         return render();
     }
     if (t.dataset.attachTo) return act(seat, { kind: 'attach', cardId: o.cardId, targetCardId: +t.dataset.attachTo }).then(() => closeOverlay(seat));
@@ -1215,11 +1262,21 @@ watchGame(null, g => {
     if (!animating) render();
 });
 
+let draftsChecked = false;
 watchLobby(s => {
     const libraryChanged = snap && s.libraryVersion !== snap.libraryVersion;
     snap = s;
     if (library.open && libraryChanged) loadLibrary(); // a phone uploaded or a deck was saved
     if (!animating) render();
+    // The page was reloaded with deck builders open: open them again, with any unsaved changes.
+    if (!draftsChecked && !animating) {
+        draftsChecked = true;
+        if (s.phase === 'Lobby')
+            for (const seat of s.seats.filter(seat => seat.joined && !building.has(seat.seatIndex))) {
+                const draft = loadDraft(`table-seat-${seat.seatIndex}`);
+                if (draft?.open && seatEls.has(seat.seatIndex)) openBuilder(seat.seatIndex, draft.deckUuid ?? null);
+            }
+    }
     if (s.phase === 'Choosing' && lastPhase === 'Lobby') animateChoosing().then(render);
     lastPhase = s.phase;
 });

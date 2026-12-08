@@ -1,5 +1,5 @@
 import { art, esc, getJson, installSteppers, pasteDeck, postJson, seatName, setHtml, uploadMany, watchLobby } from '/common.js';
-import { openDeckBuilder } from '/deckbuilder.js';
+import { loadDraft, openDeckBuilder } from '/deckbuilder.js';
 import { openTokenPicker } from '/tokenpicker.js';
 import { act, actionButtons, boostText, cardActions, cardHtml, changeCounter, commanderDamage, commanderDamageBadges, commanderDamageHtml, commanderTax, commanderTaxBadges, commanderTaxHtml, libraryActions, manaGroups, manaPipsHtml, playerActions, ptOf, quickCountersHtml, redo, tappedMana, undo, watchGame } from '/game.js';
 
@@ -71,11 +71,14 @@ onUpload('sleeve-file', '/api/V1/sleeves', r => postJson(`${seatApi}/sleeve`, r)
 
 // ---- Deck builder (full screen over the page) ----
 
+let builder = null; // the open deck builder ({ close }), for the back button
+
 function openBuilder(deckUuid) {
     document.body.classList.add('building');
-    openDeckBuilder($('builder'), {
+    builder = openDeckBuilder($('builder'), {
         deckUuid,
         format: snap.config.format,
+        draftKey: 'phone',
         onClose: () => document.body.classList.remove('building'),
         onSaved: async info => {
             // Sit down with the deck you just built (deck choice is locked once the game starts).
@@ -185,6 +188,8 @@ function setColumns(n) {
 }
 
 let bfSeat = seatIndex; // whose battlefield the Battlefield section shows
+let bfZone = 'Battlefield'; // and which zone: Battlefield, Graveyard, Exile, Command, or All of them
+const OPEN_ZONES = ['Battlefield', 'Graveyard', 'Exile', 'Command'];
 let logOpen = false, fullLog = null;
 
 function renderGame() {
@@ -220,8 +225,8 @@ function renderGame() {
     $('side-count').textContent = `(${mine.sideboard?.length ?? 0})`;
     setHtml($('player-actions'), actionButtons(playerActions.filter(a => a.id !== 'nextTurn' || game.activeSeat === seatIndex)));
 
-    // The last few lines; "Show more" fetches the whole log.
-    const lines = logOpen && fullLog ? fullLog : game.log.slice(-3);
+    // Just the latest line; "Show more" fetches the whole log.
+    const lines = logOpen && fullLog ? fullLog : game.log.slice(-1);
     setHtml($('game-log'), lines.slice().reverse().map(l => `<li>${esc(l.text)}</li>`).join(''));
     $('log-more').textContent = logOpen ? 'Show less' : 'Show more';
     if (logOpen && fullLog && fullLog.at(-1)?.index !== game.log.at(-1)?.index) loadFullLog();
@@ -240,9 +245,9 @@ $('log-more').onclick = () => {
     else render();
 };
 
-// ---- Battlefield on the phone: tabs for each player. Mine: the mana bar (tap a stack to tap one of it, so lands
-// can be tapped right before casting from the hand) and my other permanents (tap for what to do). Anyone else's:
-// to look at their cards closely.
+// ---- Battlefield on the phone: tabs for each player, and for each open zone (battlefield, graveyard, exile,
+// command zone, or all of them). Mine: the mana bar (tap a stack to tap one of it, so lands can be tapped right
+// before casting from the hand) and my other cards (tap for what to do). Anyone else's: to look at them closely.
 
 function renderBattlefield() {
     if (!game.players.some(p => p.seat === bfSeat)) bfSeat = seatIndex;
@@ -250,22 +255,43 @@ function renderBattlefield() {
     const mineShown = bfSeat === seatIndex;
     setHtml($('bf-tabs'), game.players.map(pl => `<button data-bf-seat="${pl.seat}" class="${pl.seat === bfSeat ? 'on' : ''}">${
         pl.seat === seatIndex ? 'You' : esc(pl.name)}</button>`).join(''));
+    const label = z => z === 'Command' ? 'Command zone' : z;
+    setHtml($('bf-zones'), [...OPEN_ZONES, 'All'].map(z => `<button data-bf-zone="${z}" class="${z === bfZone ? 'on' : ''}">${
+        z}${z === 'Battlefield' || z === 'All' ? '' : ` (${p[z.toLowerCase()].length})`}</button>`).join(''));
+    $('bf-title').textContent = bfZone === 'All' ? 'Every zone' : label(bfZone);
+    $('bf-counts').textContent = `Hand ${p.handCount} · Library ${p.libraryCount}`;
 
+    const pick = mineShown ? '' : `<div class="bf-pick"><button data-bf-pick>Pick cards from ${esc(p.name)}…</button></div>`;
+    const section = z => bfZone === 'All' ? `<h3>${label(z)}${z === 'Battlefield' ? '' : ` (${p[z.toLowerCase()].length})`}</h3>` : '';
+    setHtml($('bf-view'), pick + (bfZone === 'All' ? OPEN_ZONES : [bfZone])
+        .map(z => section(z) + (z === 'Battlefield' ? battlefieldHtml(p, mineShown) : pileHtml(p, z, mineShown))).join(''));
+}
+
+// Graveyard, exile or command zone, top (most recent) first.
+function pileHtml(p, zone, mineShown) {
+    const cards = p[zone.toLowerCase()].slice().reverse();
+    return cards.length
+        ? `<div class="hand">${cards.map(c => `<div class="card" data-bf-card="${c.cardId}" data-bf-zone="${zone}">${
+            cardHtml(c, { large: columns <= 2, peek: mineShown })}</div>`).join('')}</div>`
+        : `<div class="muted small">Nothing in ${zone === 'Command' ? 'the command zone' : `the ${zone.toLowerCase()}`}.</div>`;
+}
+
+function battlefieldHtml(p, mineShown) {
     const docked = p.battlefield.filter(c => c.docked);
     const groups = manaGroups(docked);
     const group = g => `<div class="mgroup${g.tapped ? ' tapped' : ''}" data-mgroup="${esc(g.key)}" style="--n:${Math.min(4, g.cards.length)}">
         ${g.cards.slice(0, 4).map((c, i) => `<div class="card" style="--i:${i}">${cardHtml(c)}</div>`).join('')}
         ${g.cards.length > 1 ? `<span class="mcount">×${g.cards.length}</span>` : ''}</div>`;
-    setHtml($('bf-mana'), docked.length ? `<div class="phone-mana">
+    const mana = docked.length ? `<div class="phone-mana">
         <div class="mb-side mb-untapped">${groups.filter(g => !g.tapped).map(group).join('') || '<span class="muted small">All tapped</span>'}</div>
         <div class="mb-side mb-tapped"><div class="mb-sum"><span class="muted">Tapped</span> ${manaPipsHtml(tappedMana(docked))}
             ${mineShown && groups.some(g => g.tapped) ? '<button data-untap-mana>Untap lands</button>' : ''}</div>
             ${groups.filter(g => g.tapped).map(group).join('')}</div></div>
         ${mineShown ? '<div class="muted small">Tap a stack to tap one land; tap the tapped side to untap one.</div>' : ''}`
-        : '<div class="muted small">No lands yet.</div>');
+        : '<div class="muted small">No lands yet.</div>';
 
     const cards = p.battlefield.filter(c => !c.docked).sort((a, b) => (a.inCombat === b.inCombat ? 0 : a.inCombat ? -1 : 1) || a.y - b.y || a.x - b.x);
-    setHtml($('bf-cards'), cards.length
+    return mana + (cards.length
         ? `<div class="hand">${cards.map(c => `<div class="card${c.tapped ? ' is-tapped' : ''}${c.inCombat ? ' combat' : ''}" data-bf-card="${c.cardId}">${
             cardHtml(c, { large: columns <= 2, stats: true, peek: mineShown })}</div>`).join('')}</div>`
         : '<div class="muted small">No other permanents.</div>');
@@ -277,6 +303,7 @@ let libraryStamp = null;
 
 async function refreshSheet() {
     if ((sheet.type === 'library' || sheet.type === 'scry' || sheet.back) && mine.libraryStamp !== libraryStamp) await fetchLibrary();
+    if (sheet?.type === 'pick') await loadPick(false);
     renderSheet();
 }
 
@@ -288,14 +315,19 @@ async function fetchLibrary() {
 const runAction = (list, id) => list.find(a => a.id === id)?.run(seatIndex);
 
 $('game').onclick = e => {
-    const t = e.target.closest('[data-life],[data-card],[data-action],[data-start],[data-browse],[data-cmd-dmg],[data-cmd-tax],[data-cols],[data-bf-seat],[data-bf-card],[data-mgroup],[data-untap-mana]');
+    const t = e.target.closest('[data-life],[data-card],[data-action],[data-start],[data-browse],[data-cmd-dmg],[data-cmd-tax],[data-cols],[data-bf-seat],[data-bf-zone],[data-bf-card],[data-bf-pick],[data-mgroup],[data-untap-mana]');
     if (!t) return;
     if (t.dataset.cols) return setColumns(+t.dataset.cols);
     if (t.dataset.bfSeat) {
         bfSeat = +t.dataset.bfSeat;
         return render();
     }
-    if (t.dataset.bfCard) return openSheet({ type: 'card', cardId: +t.dataset.bfCard, zone: 'Battlefield', seat: bfSeat });
+    if (t.dataset.bfCard) return openSheet({ type: 'card', cardId: +t.dataset.bfCard, zone: t.dataset.bfZone ?? 'Battlefield', seat: bfSeat });
+    if (t.dataset.bfZone) {
+        bfZone = t.dataset.bfZone;
+        return render();
+    }
+    if (t.dataset.bfPick !== undefined) return openPick({ targets: [bfSeat], from: bfZone });
     if (t.dataset.mgroup) {
         if (bfSeat !== seatIndex) return;
         const g = manaGroups(mine.battlefield.filter(c => c.docked)).find(g => g.key === t.dataset.mgroup);
@@ -329,6 +361,8 @@ $('game').onclick = e => {
     if (t.dataset.action) runAction(t.closest('#library-actions') ? libraryActions : playerActions, t.dataset.action);
 };
 
+$('pick-open').onclick = () => openPick();
+
 $('token-open').onclick = () => {
     document.body.classList.add('building'); // don't reload the page under the picker
     openTokenPicker($('token-sheet'), { seat: seatIndex, onClose: () => document.body.classList.remove('building') });
@@ -340,6 +374,7 @@ $('g-redo').onclick = () => redo();
 // ---- Sheet: one card's actions, or the library (search / top N) ----
 
 let sheet = null; // { type: 'card', cardId, zone, seat?, back? } | { type: 'library', top, commander? } | { type: 'scry', top: [], bottom: [] } | { type: 'sideboard' }
+                  // | { type: 'pick', step: 'menu' | 'choose', count, targets, from, mode, to, hidden, looked, chosen }
 let library = null; // my library, top first, fetched when the sheet opens and after each change while it's open
 let sheetActions = [];
 
@@ -430,7 +465,8 @@ function renderSheet() {
     } else if (sheet.type === 'card') {
         const owner = sheet.seat ?? seatIndex, own = owner === seatIndex;
         const onField = sheet.zone === 'Battlefield';
-        const c = onField ? game.players.find(p => p.seat === owner)?.battlefield.find(c => c.cardId === sheet.cardId)
+        const c = OPEN_ZONES.includes(sheet.zone)
+            ? game.players.find(p => p.seat === owner)?.[sheet.zone.toLowerCase()].find(c => c.cardId === sheet.cardId)
             : findMine(sheet.cardId, sheet.zone);
         if (!c) return sheet.back ? openSheet(sheet.back) : closeSheet();
         // Panels that only exist on the table (counters, attach) are left out; counters get quick −/+ rows here.
@@ -442,6 +478,11 @@ function renderSheet() {
                 ${onField ? (c.boosts ?? []).map(b => `<div class="small">${esc(boostText(b))}</div>`).join('') : ''}
                 ${onField && own ? quickCountersHtml(c) : ''}
                 <div class="options">${actionButtons(sheetActions)}</div>`;
+    } else if (sheet.type === 'pick') {
+        // Cards picked that are gone now (someone else moved them) drop out.
+        if (sheet.step === 'choose')
+            for (const [id, t] of sheet.chosen) if (!pickCards(sheet, t).some(c => c.cardId === id)) sheet.chosen.delete(id);
+        html = pickHtml();
     } else if (sheet.type === 'sideboard') {
         const cards = mine.sideboard ?? [];
         html = `<h2>Your sideboard (${cards.length})</h2>
@@ -480,8 +521,9 @@ function renderSheet() {
 }
 
 $('sheet').onclick = async e => {
-    const t = e.target.closest('[data-close],[data-card],[data-action],[data-cols],[data-scry-move],[data-scry-shift],[data-scry-done],[data-shuffle-close],[data-show-all],[data-to-command],[data-counter]');
+    const t = e.target.closest('[data-close],[data-card],[data-action],[data-cols],[data-scry-move],[data-scry-shift],[data-scry-done],[data-shuffle-close],[data-show-all],[data-to-command],[data-counter],[data-pick-count],[data-pick-target],[data-pick-from],[data-pick-mode],[data-pick-to],[data-pick-go],[data-pick-back],[data-pick-card],[data-pick-done]');
     if (!t) return;
+    if (sheet?.type === 'pick' && t.dataset.close === undefined && t.dataset.cols === undefined) return onPickClick(t);
     if (t.dataset.counter) return changeCounter(seatIndex, sheet.cardId, t.dataset.counter, +t.dataset.delta);
     if (t.dataset.showAll !== undefined) {
         sheet.showAll = !sheet.showAll;
@@ -503,6 +545,186 @@ $('sheet').onclick = async e => {
     if (sheet.back) return openSheet(sheet.back); // moved a card out of the library / sideboard: back to the list
     if (!/^(plus|minus|loyalty|charge|counter)/.test(a.id)) closeSheet();
 };
+
+// ---- Pick cards: a menu, "pick N cards from each of these players' <zone>, by choosing / at random / from the top,
+// then put them <somewhere>". Random and top are done by the server (one "pick" action), so nobody sees the hidden
+// cards. Choosing shows the cards first; another player's hand or library is logged as looked at ("look" action).
+
+const PICK_ZONES = ['Hand', 'Library', 'Graveyard', 'Exile', 'Battlefield', 'Command'];
+const HIDDEN = ['Hand', 'Library'];
+const PICK_MODES = { Chosen: 'Choose', Random: 'At random', Top: 'From the top' };
+const PICK_TO = {
+    myHand: { label: 'Your hand', to: 'Hand', mine: true },
+    myField: { label: 'Your battlefield', to: 'Battlefield', mine: true },
+    hand: { label: "Owner's hand", to: 'Hand' },
+    graveyard: { label: "Owner's graveyard", to: 'Graveyard' },
+    exile: { label: 'Exile', to: 'Exile' },
+    top: { label: 'Top of library', to: 'Library' },
+    bottom: { label: 'Bottom of library', to: 'Library', bottom: true },
+    look: { label: 'Nowhere, just look' }, // choosing only
+};
+const zoneName = z => z === 'Command' ? 'command zone' : z.toLowerCase();
+// The last menu settings, so doing the same thing again is one tap.
+let pickPrefs = { count: 1, from: 'Hand', mode: 'Chosen', to: 'myHand', targets: null };
+
+function openPick({ targets, from } = {}) {
+    const players = game.players.map(p => p.seat);
+    const keep = (pickPrefs.targets ?? []).filter(t => players.includes(t));
+    const opponent = players.find(t => t !== seatIndex) ?? seatIndex;
+    return openSheet({
+        type: 'pick', step: 'menu', ...pickPrefs,
+        from: PICK_ZONES.includes(from) ? from : pickPrefs.from,
+        targets: new Set(targets ?? (keep.length ? keep : [opponent])),
+        hidden: {}, looked: new Set(), chosen: new Map(), // cardId -> target seat
+    });
+}
+
+function fixPick(s) {
+    if (s.mode === 'Top' && s.from !== 'Library') s.mode = 'Chosen';
+    if (s.to === 'look' && s.mode !== 'Chosen') s.to = 'myHand';
+    pickPrefs = { count: s.count, from: s.from, mode: s.mode, to: s.to, targets: [...s.targets] };
+}
+
+// Choosing from hidden zones: fetch them. look: the player is opening them now (log each once per visit);
+// otherwise it's a refresh after some change, of what was already looked at.
+async function loadPick(look, s = sheet) {
+    if (s.step !== 'choose' || !HIDDEN.includes(s.from)) return;
+    for (const t of s.targets) {
+        if (t === seatIndex && s.from === 'Hand') continue; // mine.hand
+        const key = `${t}:${s.from}`;
+        if (look && t !== seatIndex && !s.looked.has(key)) {
+            s.looked.add(key);
+            await act(seatIndex, { kind: 'look', target: t, zone: s.from });
+        }
+        if (s.looked.has(key) || t === seatIndex) s.hidden[key] = await getJson(`/api/V1/game/seat/${t}/zone/${s.from}`);
+    }
+}
+
+function pickCards(s, target) {
+    const p = game.players.find(p => p.seat === target);
+    if (!p) return [];
+    if (s.from === 'Hand' && target === seatIndex) return mine.hand;
+    if (HIDDEN.includes(s.from)) return s.hidden[`${target}:${s.from}`] ?? [];
+    const cards = p[s.from.toLowerCase()];
+    return s.from === 'Battlefield' ? cards : cards.slice().reverse(); // piles: most recent first
+}
+
+const whoseName = seat => seat === seatIndex ? 'your' : `${game.players.find(p => p.seat === seat)?.name ?? `Seat ${seat}`}'s`;
+const zoneCount = (p, z) => z === 'Hand' ? p.handCount : z === 'Library' ? p.libraryCount : p[z.toLowerCase()].length;
+
+/** "Take 1 card at random from Bob's hand, into your hand." */
+function pickSummary(s) {
+    const n = `${s.count} card${s.count === 1 ? '' : 's'}`;
+    const who = [...s.targets].map(t => esc(whoseName(t))).join(' and ');
+    const how = s.mode === 'Random' ? ' at random' : '';
+    const from = s.mode === 'Top' ? `the top ${n} of ${who} ${zoneName(s.from)}` : `${n}${how} from ${who} ${zoneName(s.from)}`;
+    const where = s.to === 'look' ? '' : `, into ${PICK_TO[s.to].label.toLowerCase().replace("owner's", "its owner's")}`;
+    return `${s.mode === 'Chosen' ? (s.to === 'look' ? 'Look at' : 'Choose') : 'Take'} ${from}${s.targets.size > 1 && s.mode !== 'Top' ? ' (each)' : ''}${where}.`;
+}
+
+function pickMenuHtml() {
+    const s = sheet;
+    const chips = (attr, items, isOn) => `<div class="cols-picker pick-tabs">${items.map(([v, label]) =>
+        `<button ${attr}="${v}" class="${isOn(v) ? 'on' : ''}">${label}</button>`).join('')}</div>`;
+    const players = game.players.map(p => [p.seat, p.seat === seatIndex ? 'You' : esc(p.name)]);
+    const opponents = game.players.filter(p => p.seat !== seatIndex).map(p => p.seat);
+    const total = z => game.players.filter(p => s.targets.has(p.seat)).reduce((n, p) => n + zoneCount(p, z), 0);
+    return `<h2>Pick cards</h2>
+        <div class="pick-row"><span>Pick</span>
+            <div class="life-box"><button data-pick-count="-1">−</button><b>${s.count}</b><button data-pick-count="1">+</button></div>
+            <span>card${s.count === 1 ? '' : 's'}${s.targets.size > 1 ? ' from each' : ''}</span></div>
+        <h3>From</h3>
+        <div class="pick-row">${chips('data-pick-target', players, v => s.targets.has(v))}
+            ${opponents.length > 1 ? '<button data-pick-target="opponents">Each opponent</button>' : ''}</div>
+        <h3>In</h3>${chips('data-pick-from', PICK_ZONES.map(z => [z, `${z === 'Command' ? 'Command' : z} (${total(z)})`]), v => v === s.from)}
+        <h3>How</h3>${chips('data-pick-mode', Object.entries(PICK_MODES).filter(([m]) => m !== 'Top' || s.from === 'Library'), v => v === s.mode)}
+        <h3>Then put ${s.count === 1 ? 'it' : 'them'}</h3>${chips('data-pick-to',
+            Object.entries(PICK_TO).filter(([k]) => k !== 'look' || s.mode === 'Chosen').map(([k, d]) => [k, d.label]), v => v === s.to)}
+        <p class="pick-summary">${pickSummary(s)}${s.mode === 'Chosen' && HIDDEN.includes(s.from) && [...s.targets].some(t => t !== seatIndex)
+            ? `<br><span class="muted small">Looking at another player's ${zoneName(s.from)} shows in the log.</span>` : ''}</p>
+        <div class="sheet-bar"><button data-close>Close</button>
+            <button class="primary" data-pick-go ${s.targets.size ? '' : 'disabled'}>${s.mode === 'Chosen' ? 'Show the cards…' : 'Do it'}</button></div>`;
+}
+
+function pickChooseHtml() {
+    const s = sheet;
+    const groups = [...s.targets].map(t => {
+        const cards = pickCards(s, t);
+        const picked = [...s.chosen.values()].filter(x => x === t).length;
+        const title = `${esc(whoseName(t)).replace(/^./, c => c.toUpperCase())} ${zoneName(s.from)} (${cards.length})`;
+        return `<h3>${title}${s.to === 'look' ? '' : ` <small class="muted">${picked} of ${s.count} picked</small>`}</h3>`
+            + (cards.length
+                ? `<div class="hand">${cards.map(c => `<div class="card${s.chosen.has(c.cardId) ? ' picked' : ''}${c.tapped ? ' is-tapped' : ''}" data-pick-card="${c.cardId}" data-target="${t}">${
+                    cardHtml(c, { large: columns <= 2, peek: c.owner === seatIndex, stats: s.from === 'Battlefield' })}</div>`).join('')}</div>`
+                : '<div class="muted small">Empty.</div>');
+    }).join('');
+    const n = s.chosen.size;
+    return `<h2>${s.to === 'look' ? 'Look' : 'Choose cards'}</h2>
+        <div class="row-between"><span class="muted small">${s.to === 'look' ? '' : `Tap up to ${s.count} from each. `}${
+            s.from === 'Library' ? 'Top card first.' : ''}</span>${columnPicker()}</div>
+        ${groups}
+        <div class="sheet-bar"><button data-pick-back>Back</button>${s.to === 'look'
+            ? '<button class="primary" data-close>Done</button>'
+            : `<button class="primary" data-pick-done ${n ? '' : 'disabled'}>Put ${n || ''} ${n === 1 ? 'card' : 'cards'} into ${
+                PICK_TO[s.to].label.toLowerCase().replace("owner's", "its owner's")}</button>`}</div>`;
+}
+
+const pickHtml = () => sheet.step === 'choose' ? pickChooseHtml() : pickMenuHtml();
+
+function pickAction(s, extra) {
+    const d = PICK_TO[s.to];
+    return { kind: 'pick', targets: [...s.targets], from: s.from, to: d.to, count: s.count, mode: s.mode,
+        toSeat: d.mine ? seatIndex : null, bottom: !!d.bottom, ...extra };
+}
+
+async function onPickClick(t) {
+    const s = sheet;
+    const d = t.dataset;
+    if (d.pickCount) s.count = Math.min(30, Math.max(1, s.count + +d.pickCount));
+    else if (d.pickTarget === 'opponents') s.targets = new Set(game.players.map(p => p.seat).filter(x => x !== seatIndex));
+    else if (d.pickTarget) {
+        const seat = +d.pickTarget;
+        s.targets.has(seat) ? s.targets.delete(seat) : s.targets.add(seat);
+    }
+    else if (d.pickFrom) s.from = d.pickFrom;
+    else if (d.pickMode) s.mode = d.pickMode;
+    else if (d.pickTo) s.to = d.pickTo;
+    else if (d.pickBack !== undefined) {
+        s.step = 'menu';
+        s.chosen.clear();
+    } else if (d.pickGo !== undefined) {
+        if (s.mode !== 'Chosen') {
+            try {
+                await act(seatIndex, pickAction(s));
+                return closeSheet();
+            } catch (err) {
+                return alert(err.message);
+            }
+        }
+        s.step = 'choose';
+        s.chosen.clear();
+        await loadPick(true);
+    } else if (d.pickCard) {
+        if (s.to === 'look') return;
+        const id = +d.pickCard, target = +d.target;
+        if (s.chosen.has(id)) s.chosen.delete(id);
+        else {
+            // Already picked enough from this player: the earliest one makes room.
+            const mineHere = [...s.chosen].filter(([, x]) => x === target);
+            if (mineHere.length >= s.count) s.chosen.delete(mineHere[0][0]);
+            s.chosen.set(id, target);
+        }
+    } else if (d.pickDone !== undefined) {
+        try {
+            await act(seatIndex, pickAction(s, { cardIds: [...s.chosen.keys()], count: s.count }));
+            return closeSheet();
+        } catch (err) {
+            return alert(err.message);
+        }
+    }
+    fixPick(s);
+    renderSheet();
+}
 
 // ---- Beep when it becomes my turn ----
 // Phones only allow sound after the page has been touched, so the audio is unlocked on the first tap.
@@ -566,4 +788,52 @@ watchLobby(s => {
     render();
     // Reload the deck/playfield/sleeve lists on sitting down, and whenever someone uploads or deletes one.
     if (me?.joined && (!wasJoined || s.libraryVersion !== oldLibrary)) loadLibrary();
+    // The page was reloaded with the deck builder open: open it again, with any unsaved changes.
+    if (!draftChecked && me) {
+        draftChecked = true;
+        const draft = loadDraft('phone');
+        if (me.joined && draft?.open) openBuilder(draft.deckUuid ?? null);
+    }
 });
+let draftChecked = false;
+
+// ---- Browser back button: backs out of the open dialog instead of leaving the page ----
+// While any dialog is open there is one extra history entry. Back pops it, and that presses the topmost dialog's own
+// back / close button (a card opened from the library list goes back to the list). In the deck builder back closes
+// a card preview, otherwise cancels the builder outright (unsaved changes are dropped without asking).
+// If something is still open afterwards the entry is pushed again; closing the last dialog by hand removes it.
+const dialogs = ['builder', 'token-sheet', 'sheet'].map(id => $(id)); // topmost first
+const visible = el => el && el.offsetParent !== null;
+const backButtons = {
+    builder: '[data-act="close-preview"]',
+    'token-sheet': '[data-arts-back], [data-close]',
+    sheet: '[data-close]',
+};
+let backGuard = false, ownBacks = 0;
+
+function syncBackGuard() {
+    const open = dialogs.some(d => !d.hidden);
+    if (open && !backGuard) {
+        backGuard = true;
+        history.pushState({ dialog: true }, '');
+    } else if (!open && backGuard) {
+        backGuard = false;
+        ownBacks++;
+        history.back();
+    }
+}
+
+addEventListener('popstate', () => {
+    if (ownBacks) return void ownBacks--; // our own history.back() after a dialog was closed by hand
+    if (!backGuard) return;
+    backGuard = false;
+    const top = dialogs.find(d => !d.hidden);
+    const button = top && [...top.querySelectorAll(backButtons[top.id])].find(visible);
+    if (button) button.click();
+    else if (top?.id === 'builder') builder?.close(true);
+    // Let the click's handlers (some async) settle, then guard again if a dialog is still open.
+    setTimeout(syncBackGuard, 50);
+});
+
+const guardWatch = new MutationObserver(() => syncBackGuard());
+for (const d of dialogs) guardWatch.observe(d, { attributes: true, attributeFilter: ['hidden'] });
