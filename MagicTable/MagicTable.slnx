@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="MTGJSONGetKeywords.cs" />
+  </Folder>
+  <Project Path="MagicTable/MagicTable.csproj" />
+</Solution>

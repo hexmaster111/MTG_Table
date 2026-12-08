@@ -1,0 +1,179 @@
+// Token menu: every way to create a token. One-tap presets, the tokens this seat made recently and the ones its
+// deck makes, then every token by search, picked by its art.
+// Each token can be made with any of its printings' art ("Other art"). Typing a name nobody printed a token for
+// still works: "Blank token" makes a named blank card.
+
+import { esc, getJson } from '/common.js';
+import { act, cardArt, tokenPresets } from '/game.js';
+import { attachKeyboard } from '/keyboard.js';
+
+const colorNames = { W: 'white', U: 'blue', B: 'black', R: 'red', G: 'green' };
+
+/** "2/2 black Zombie" */
+const label = t => (t.power != null && t.toughness != null ? `${t.power}/${t.toughness} ` : '') + t.name;
+const describe = t => {
+    const colors = t.colors ? [...t.colors].map(c => colorNames[c]).join(' ') : 'colorless';
+    return `${colors} · ${t.type.replace(/^Token /, '')}`;
+};
+
+const tile = (t, attrs) => `<div class="scry-card token-tile">
+    <div class="card" ${attrs}><img src="${cardArt.thumb(t.artUuid, t.back)}" alt="${esc(label(t))}" loading="lazy" draggable="false"></div>
+    <div class="token-caption"><b>${esc(label(t))}</b><small class="muted">${esc(describe(t))}</small>
+    ${t.text ? `<small class="token-text">${esc(t.text)}</small>` : ''}</div>
+    ${t.printingCount > 1 ? `<button class="art-badge" data-arts="${t.tokenUuid}" title="Other art">🎨 ${t.printingCount}</button>` : ''}
+</div>`;
+
+// Recently made tokens, per seat (the table is one device for every seat), newest first.
+const recentKey = seat => `recentTokens:${seat}`;
+function recentTokens(seat) {
+    try { return JSON.parse(localStorage.getItem(recentKey(seat))) ?? []; } catch { return []; }
+}
+function rememberToken(seat, token) {
+    const list = [token, ...recentTokens(seat).filter(t => t.tokenUuid !== token.tokenUuid)].slice(0, 6);
+    localStorage.setItem(recentKey(seat), JSON.stringify(list));
+}
+
+/**
+ * Open the picker in `el` (a full-screen .sheet on the phone, a seat's overlay on the table). Creates the tokens
+ * for `seat`; calls onClose when it is closed or a token was made.
+ * keyboard: use the on-screen keyboard (the table, where the TV's keyboard doesn't face the player).
+ */
+export function openTokenPicker(el, { seat, onClose, keyboard = false }) {
+    let q = '', count = 1, results = null, deckTokens = [], arts = null; // arts = { token, printings } when picking art
+    let searchSeq = 0;
+
+    el.hidden = false;
+    el.innerHTML = `
+        <button class="sheet-close" data-close>Close</button>
+        <h2>Create a token</h2>
+        <div class="row token-search">
+            <input type="search" placeholder="Search tokens: Zombie, 1/1, Treasure, flying…" autocomplete="off" enterkeyhint="search"${keyboard ? ' inputmode="none"' : ''}>
+        </div>
+        <div class="row-between">
+            <span class="muted small">Tap a token to create it.</span>
+            <div class="life-box token-count" aria-label="How many">
+                <button data-count="-1">−</button><b></b><button data-count="1">+</button>
+            </div>
+        </div>
+        <div class="token-results"></div>
+        ${keyboard ? '<div class="cp-kb token-kb" hidden></div>' : ''}`;
+    const input = el.querySelector('input');
+    if (keyboard) attachKeyboard(el, el.querySelector('.token-kb'), { isTarget: t => t === input, symbols: ['/'] });
+    const resultsEl = el.querySelector('.token-results');
+    const countEl = el.querySelector('.token-count b');
+
+    function render() {
+        countEl.textContent = `×${count}`;
+        if (arts) {
+            resultsEl.innerHTML = `<h3>${esc(label(arts.token))} <small class="muted">pick the art</small></h3>
+                <div class="hand">${arts.printings.map(p => `<div class="scry-card">
+                    <div class="card" data-make="${p.tokenUuid}"><img src="${cardArt.thumb(p.artUuid, p.back)}" alt="" loading="lazy" draggable="false"></div>
+                    <small class="muted">${esc(p.setName)}</small></div>`).join('')}</div>
+                <div><button data-arts-back>Back</button></div>`;
+            return;
+        }
+        const parts = [];
+        if (!q) {
+            parts.push(`<div class="options token-quick">${tokenPresets.map(name =>
+                `<button data-quick="${esc(name)}">${esc(name)}</button>`).join('')}</div>`);
+            const recent = recentTokens(seat);
+            if (recent.length)
+                parts.push(`<h3>Recent</h3><div class="hand">${recent.map(t => tile(t, `data-make="${t.tokenUuid}"`)).join('')}</div>`);
+        }
+        if (!q && deckTokens.length)
+            parts.push(`<h3>Made by your deck</h3><div class="hand">${deckTokens.map(t => tile(t, `data-make="${t.tokenUuid}"`)).join('')}</div>`);
+        if (q) parts.push(`<div><button data-blank>Blank token “${esc(q)}”</button></div>`);
+        if (results) {
+            parts.push(`<h3>${q ? `Tokens (${results.total})` : 'All tokens'}</h3>`);
+            parts.push(results.tokens.length
+                ? `<div class="hand">${results.tokens.map(t => tile(t, `data-make="${t.tokenUuid}"`)).join('')}</div>`
+                : '<div class="muted">No token by that name. Use “Blank token” to make one anyway.</div>');
+            if (results.tokens.length < results.total) parts.push('<div><button data-more>Show more</button></div>');
+        } else parts.push('<div class="muted">Loading…</div>');
+        resultsEl.innerHTML = parts.join('');
+    }
+
+    async function search(append = false) {
+        const seq = ++searchSeq;
+        const offset = append ? results.tokens.length : 0;
+        const found = await getJson(`/api/V1/tokens/search?q=${encodeURIComponent(q)}&offset=${offset}&limit=60`);
+        if (seq !== searchSeq) return; // a newer search started while this one was out
+        results = append ? { total: found.total, tokens: [...results.tokens, ...found.tokens] } : found;
+        render();
+    }
+
+    function close() {
+        searchSeq++;
+        el.hidden = true;
+        el.innerHTML = '';
+        el.onclick = el.oninput = null;
+        onClose?.();
+    }
+
+    // Every token summary on screen, to remember the one picked.
+    // A printing picked under "Other art" is its token with that art, so Recent shows the art that was chosen.
+    const known = uuid => {
+        const t = [...deckTokens, ...(results?.tokens ?? []), ...recentTokens(seat)].find(t => t.tokenUuid === uuid);
+        if (t) return t;
+        const p = arts?.printings.find(p => p.tokenUuid === uuid);
+        return p && { ...arts.token, tokenUuid: p.tokenUuid, artUuid: p.artUuid, back: p.back };
+    };
+    const make = body => act(seat, { kind: 'token', count, ...body }).then(() => {
+        const t = body.tokenUuid && known(body.tokenUuid);
+        if (t) rememberToken(seat, t);
+        close();
+    });
+
+    let typing = null;
+    const typed = () => {
+        clearTimeout(typing);
+        q = input.value.trim().replace(/\s+/g, ' ');
+        arts = null;
+        return search();
+    };
+    el.oninput = e => {
+        if (e.target !== input) return;
+        clearTimeout(typing);
+        typing = setTimeout(typed, 200);
+    };
+    input.onkeydown = async e => {
+        // Enter: the top result, or a blank token if nothing matches.
+        if (e.key !== 'Enter') return;
+        e.preventDefault();
+        await typed(); // don't act on results from before the last keystrokes
+        const first = q && results?.tokens[0];
+        if (first) make({ tokenUuid: first.tokenUuid });
+        else if (q) make({ name: q.slice(0, 40) });
+    };
+
+    el.onclick = async e => {
+        const t = e.target.closest('[data-close],[data-count],[data-make],[data-quick],[data-arts],[data-arts-back],[data-blank],[data-more]');
+        if (!t) return;
+        if (t.dataset.close !== undefined) return close();
+        if (t.dataset.count) {
+            count = Math.min(30, Math.max(1, count + +t.dataset.count));
+            return render();
+        }
+        if (t.dataset.make) return make({ tokenUuid: t.dataset.make });
+        if (t.dataset.quick) return make({ name: t.dataset.quick });
+        if (t.dataset.blank !== undefined) return make({ name: q.slice(0, 40) });
+        if (t.dataset.more !== undefined) return search(true);
+        if (t.dataset.artsBack !== undefined) {
+            arts = null;
+            return render();
+        }
+        if (t.dataset.arts) {
+            const token = known(t.dataset.arts);
+            arts = { token, printings: await getJson(`/api/V1/tokens/printings?tokenUuid=${t.dataset.arts}`) };
+            render();
+            el.scrollTop = 0;
+        }
+    };
+
+    render();
+    search();
+    getJson(`/api/V1/game/seat/${seat}/tokens`).then(list => {
+        deckTokens = list ?? [];
+        render();
+    }).catch(() => {});
+}

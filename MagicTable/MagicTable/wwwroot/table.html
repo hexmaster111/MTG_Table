@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+    <title>MagicTable</title>
+    <link rel="stylesheet" href="/app.css">
+    <script type="module" src="/table.js"></script>
+</head>
+<body class="table">
+<!-- Head of the table: the left short edge. Table-wide info and dialogs live here, rotated to face that end. -->
+<aside id="head">
+<div id="head-inner">
+    <form id="config" class="panel">
+        <label>Format
+            <select name="format">
+                <option value="Commander">Commander</option>
+                <option value="Standard">Standard</option>
+            </select>
+        </label>
+        <label>Starting life <input name="startingLife" type="number" min="1" max="999"></label>
+        <label>Minutes (0 = none) <input name="gameMinutes" type="number" min="0" max="1440"></label>
+        <label>Seats <input name="seatCount" type="number" min="1" max="8"></label>
+    </form>
+
+    <div id="status"></div>
+    <button id="start" class="primary">Start Game</button>
+    <button id="library-open">Decks &amp; images</button>
+
+    <section id="prompt" class="panel" hidden>
+        <h2 id="prompt-title"></h2>
+        <div id="prompt-options" class="options"></div>
+    </section>
+
+    <section id="game-head" class="panel" hidden>
+        <div class="game-buttons">
+            <b id="turn"></b>
+            <button id="next-turn" class="primary">Next turn</button>
+            <button id="undo">Undo</button>
+            <button id="redo">Redo</button>
+        </div>
+    </section>
+
+    <button id="new-game" hidden>New Game</button>
+    <section id="wifi" class="panel">
+        <div id="wifi-show" hidden>
+            <img id="wifi-qr" class="qr" alt="Wi-Fi QR code">
+            <div>Wi-Fi <b id="wifi-ssid"></b></div>
+            <div id="wifi-password" class="muted"></div>
+            <button id="wifi-edit">Edit Wi-Fi</button>
+        </div>
+        <form id="wifi-form" hidden>
+            <input name="ssid" placeholder="Network name" maxlength="32">
+            <input name="password" placeholder="Password (blank if open)" maxlength="63">
+            <div class="options">
+                <button class="primary">Save</button>
+                <button type="button" id="wifi-cancel">Cancel</button>
+            </div>
+        </form>
+    </section>
+</div>
+</aside>
+
+<!-- Saved decks, backgrounds and sleeves: upload many at once, delete ones nobody is using. Covers the play area,
+     rotated like the head strip so it faces whoever is standing at the head of the table. -->
+<div id="library" hidden>
+<div id="library-inner">
+    <header>
+        <h2>Decks &amp; images</h2>
+        <span id="library-status" class="muted"></span>
+        <button id="library-close" class="primary">Done</button>
+    </header>
+    <section class="panel">
+        <h3>Decks <span id="lib-deck-count" class="muted"></span></h3>
+        <div class="options">
+            <label class="upload">Upload .cod / .dec / .txt decks<input id="lib-deck-file" type="file" accept=".cod,.dec,.txt,.csv" multiple></label>
+            <button id="lib-deck-paste">Paste deck list</button>
+        </div>
+        <ul id="lib-decks"></ul>
+    </section>
+    <section class="panel">
+        <h3>Backgrounds <span id="lib-playfield-count" class="muted"></span></h3>
+        <label class="upload">Upload backgrounds<input id="lib-playfield-file" type="file" accept="image/png,image/jpeg,image/webp" multiple></label>
+        <div id="lib-playfields" class="lib-images"></div>
+    </section>
+    <section class="panel">
+        <h3>Sleeves <span id="lib-sleeve-count" class="muted"></span></h3>
+        <label class="upload">Upload sleeves<input id="lib-sleeve-file" type="file" accept="image/png,image/jpeg,image/webp" multiple></label>
+        <div id="lib-sleeves" class="lib-images"></div>
+    </section>
+</div>
+</div>
+
+<!-- A card shown to everyone: large in the middle of the table, one copy facing each side. Tap to close. -->
+<div id="reveal" hidden></div>
+
+<div id="top" class="seat-row top"></div>
+<div id="bottom" class="seat-row"></div>
+</body>
+</html>

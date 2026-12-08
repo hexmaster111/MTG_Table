@@ -1,0 +1,6 @@
+@MagicTable_HostAddress = http://localhost:5091
+
+GET {{MagicTable_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

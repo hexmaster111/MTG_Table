@@ -1,0 +1,10 @@
+/MagicTable/MagicTable/Storage/Art/
+/MagicTable/MagicTable/Storage/Decks/
+/MagicTable/MagicTable/Storage/PlayFields/
+/MagicTable/MagicTable/Storage/Sleeves/
+/MagicTable/MagicTable/Storage/network.json
+bin/
+obj/
+.idea/
+*.sqlite
+*.cod

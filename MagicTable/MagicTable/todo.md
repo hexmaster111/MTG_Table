@@ -1,0 +1,27 @@
+
+# playtesting info
+- [x] all clients refresh a bit too much, even for just moving a card.
+- [x] be able to tap land from phone to summon from phone
+- [x] add play tapped button next to play face down
+- [x] cards should not be able to spawn stack ontop of one and other
+- [x] graveyard sort by type
+- [x] show current power and toughness in account with the counters
+- [x] a way to add temparary +1/+0 / +1/+1 (any combo including -1) linked to another card being on the battle field (kill the src, counter goes away)
+- [x] show how much manna was tapped 
+- [x] larger cards when looking at stacks
+- [x] be able to just drag card into stacks (grave yard exhial cmdr) from the battle field
+- [x] A place to drag cards into an "inspect" area to make them larger on the table
+- [x] some dragy droppy way to attack players where the cards can be close and engague (see screenshot on chromebook) 
+- [x] make the top of the battlefield linked so any card there is visable from any other battlefield to make attachking feel better
+- [x] cards touching the top indiate attacking
+- [x] move the log lines to the phones, only show last 3 lines
+- [x] dont show what undo and redo do
+- [x] show tapped and untapped mana space
+- [x] a quick way to move between cards in a stack
+- [x] being able to quickly +1/-1 counters on the card prevew would be nice
+- [x] press and hold for quicker number inc
+- [x] all number inc places show a +n/-n indicator for times pressed up or down, showing the delta
+- [x] mana in the magnet bar stacks nice, and tapps nice to do easy mana management
+- [x] a way to switch to oppoents view to see there battle field to be able to look at cards closer
+- [x] add a way to attach cards to another card
+- [ ] needs a way todo take someons card abilitys (unclear: steal control, or "gains all abilities of"?)

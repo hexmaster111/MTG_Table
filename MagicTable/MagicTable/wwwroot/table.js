@@ -1,0 +1,1225 @@
+import { art, deleteJson, esc, getJson, installSteppers, pasteDeck, postJson, seatName, setHtml, uploadMany, watchLobby } from '/common.js';
+import { openDeckBuilder } from '/deckbuilder.js';
+import { openTokenPicker } from '/tokenpicker.js';
+import { attachKeyboard } from '/keyboard.js';
+import { act, actionButtons, boostText, bulkActions, cardActions, changeCounter, COUNTER_PRESETS, counterName, recentCounters, cardHtml, closeReveal, commanderDamage, commanderDamageBadges, commanderDamageHtml, commanderTax, commanderTaxBadges, commanderTaxHtml, groupByType, libraryActions, manaGroups, manaPipsHtml, playerActions, ptOf, quickCountersHtml, redo, tappedMana, undo, watchGame } from '/game.js';
+
+const $ = id => document.getElementById(id);
+const config = $('config');
+const defaultLife = { Commander: 40, Standard: 20 };
+
+let info = { phoneBaseUrl: location.origin };
+let snap = null;
+let game = null; // GameSnapshot while playing (see Game/TableGame.cs)
+let lastPhase = null;
+let animating = false;
+
+// Long-press is our "hold for menu" gesture; don't let Chrome pop its own context menu on top of it.
+document.addEventListener('contextmenu', e => e.preventDefault());
+
+// ---- Config ----
+
+config.addEventListener('change', e => {
+    const f = config.elements;
+    if (e.target.name === 'format') f.startingLife.value = defaultLife[f.format.value];
+    postJson('/api/V1/lobby/config', {
+        format: f.format.value,
+        startingLife: +f.startingLife.value,
+        gameMinutes: +f.gameMinutes.value,
+        seatCount: +f.seatCount.value,
+    }).catch(() => render());
+});
+
+function renderConfig() {
+    config.hidden = snap.phase !== 'Lobby';
+    for (const [name, value] of Object.entries(snap.config)) {
+        const input = config.elements[name];
+        if (input && input !== document.activeElement) input.value = value;
+    }
+}
+
+// ---- Seats ----
+
+// Seat elements are kept between renders (only their .seat-body is redrawn) so an open deck builder survives.
+const seatEls = new Map(); // SeatIndex -> .seat element
+const building = new Set(); // SeatIndex with the deck builder open
+
+// Seats split across the two long edges of the TV: first half on the far side (rotated), rest on the near side.
+function renderSeats() {
+    const half = Math.ceil(snap.seats.length / 2);
+    for (const [seatIndex, el] of seatEls) {
+        if (snap.seats.some(s => s.seatIndex === seatIndex)) continue;
+        el.remove();
+        seatEls.delete(seatIndex);
+        building.delete(seatIndex);
+    }
+    syncRow($('top'), snap.seats.slice(0, half));
+    syncRow($('bottom'), snap.seats.slice(half));
+}
+
+function syncRow(row, seats) {
+    seats.forEach((s, i) => {
+        let el = seatEls.get(s.seatIndex);
+        if (!el) {
+            el = document.createElement('div');
+            el.dataset.seat = s.seatIndex;
+            el.innerHTML = `<div class="seat-body"></div><div class="seat-builder builder-host" hidden></div>
+                <div class="play" hidden><div class="field" data-drop="Battlefield"><div class="frontline"></div></div>
+                <div class="manabar" data-drop="ManaBar"></div><div class="zones"></div>
+                <div class="overlay" hidden></div></div>`;
+            seatEls.set(s.seatIndex, el);
+        }
+        if (row.children[i] !== el) row.insertBefore(el, row.children[i] ?? null);
+
+        el.classList.add('seat');
+        el.classList.toggle('ready', snap.phase === 'Lobby' && s.ready);
+        el.classList.toggle('highlight', snap.phase === 'WhoStarts' && s.seatIndex === snap.chosenSeat);
+        el.classList.toggle('building', building.has(s.seatIndex));
+        el.style.backgroundImage = s.playFieldArtUuid ? `url('${art.playField(s.playFieldArtUuid)}')` : '';
+        const player = snap.phase === 'Playing' ? game?.players.find(p => p.seat === s.seatIndex) : null;
+        el.classList.toggle('playing', !!player);
+        el.querySelector('.play').hidden = !player;
+        el.querySelector('.seat-body').hidden = !!player;
+        if (player) {
+            try {
+                renderPlay(el, player);
+            } catch (err) {
+                console.error(err); // keep the other seats drawing
+            }
+        }
+        else el.querySelector('.seat-body').innerHTML = seatBodyHtml(s);
+    });
+}
+
+function seatBodyHtml(s) {
+
+    let body;
+    if (!s.joined) {
+        body = `<h3>Seat ${s.seatIndex}</h3>
+                <img class="qr" src="/api/V1/qr/seat/${s.seatIndex}" alt="QR code for seat ${s.seatIndex}">
+                <div class="muted">Scan or open on your phone</div>
+                <div class="url">${esc(info.phoneBaseUrl)}/seat/${s.seatIndex}</div>`;
+    } else if (snap.phase === 'Playing') {
+        body = `<div class="name">${esc(s.name)}</div><div class="muted">Setting up…</div>`;
+    } else {
+        body = `<div class="name">${esc(s.name)}</div>
+                <div>${s.deckName ? esc(s.deckName) : '<span class="muted">Picking a deck…</span>'}</div>
+                ${s.sleeveUuid ? `<img class="sleeve" src="${art.sleeve(s.sleeveUuid)}" alt="">` : ''}
+                ${s.ready ? '<span class="badge">Ready</span>' : ''}
+                ${snap.phase === 'Lobby' ? `
+                    <div class="options">
+                        <button data-build="new">Build a deck</button>
+                        ${s.deckUuid ? '<button data-build="edit">Edit deck</button>' : ''}
+                    </div>
+                    <button class="kick" data-kick="${s.seatIndex}">Kick</button>` : ''}`;
+    }
+    return body;
+}
+
+// The deck builder opens over the seat, facing that player, with its own on-screen keyboard.
+function openBuilder(seatIndex, deckUuid) {
+    const el = seatEls.get(seatIndex);
+    building.add(seatIndex);
+    el.classList.add('building');
+    openDeckBuilder(el.querySelector('.seat-builder'), {
+        deckUuid,
+        format: snap.config.format,
+        keyboard: true,
+        onClose: () => {
+            building.delete(seatIndex);
+            el.classList.remove('building');
+        },
+        onSaved: info => {
+            const seat = snap.seats.find(s => s.seatIndex === seatIndex);
+            if (snap.phase === 'Lobby' && seat?.joined && seat.deckUuid !== info.deckUuid)
+                postJson(`/api/V1/seat/${seatIndex}/deck`, { deckUuid: info.deckUuid });
+        },
+    });
+}
+
+// ---- Playing: each seat is that player's playfield ----
+//
+// .field is the battlefield (cards placed by x/y, 0..1 as the player sees it; y = 1 is their edge). Its far edge is
+// the front line: cards touching it are in combat, and every battlefield's front line also shows the cards on the
+// other front lines ("ghosts"), so attackers and blockers can be lined up against each other. .manabar holds the
+// player's lands, stacked by name, untapped on one side and tapped on the other. .zones is the strip along the
+// player's edge (library, hand, graveyard, exile, command zone, inspect, tokens, life), .overlay is a menu that
+// opens over the seat. All of it lives inside the seat, so it turns with it and faces that player.
+
+const FRONT = 0.3; // dropped above this (as the player sees their field) = onto the front line
+const FRONT_Y = 0.16; // where a card on the front line sits
+
+const sleeveOf = seatIndex => snap.seats.find(s => s.seatIndex === seatIndex)?.sleeveUuid;
+const overlays = new Map(); // SeatIndex -> { type: 'card' | 'zone' | 'library' | 'player' | 'bulk' | 'counters' | 'tokens' | 'inspect' | 'attach', ... }
+const zoneSort = new Map(); // SeatIndex -> 'type' when its graveyard / exile list is grouped by card type
+
+// Cards picked with the rectangle selection, per seat. Only cards on that seat's own battlefield; that seat does the bulk actions.
+const selections = new Map(); // SeatIndex -> Set(cardId)
+const selectedIn = seat => selections.get(seat) ?? new Set();
+
+function setSelection(seat, ids) {
+    if (ids.size) selections.set(seat, ids);
+    else {
+        selections.delete(seat);
+        if (overlays.get(seat)?.type === 'bulk') overlays.delete(seat);
+    }
+    render();
+}
+
+function findCard(cardId) {
+    for (const p of game?.players ?? [])
+        for (const zone of ['battlefield', 'graveyard', 'exile', 'command'])
+            for (const card of p[zone])
+                if (card.cardId === cardId) return { card, zone: zone[0].toUpperCase() + zone.slice(1), player: p };
+    return null;
+}
+
+const playerName = seat => game.players.find(p => p.seat === seat)?.name ?? `Seat ${seat}`;
+
+function renderPlay(el, p) {
+    el.classList.toggle('active', game.activeSeat === p.seat);
+    // Cards that left the battlefield (or were undone away) drop out of the selection.
+    const sel = selectedIn(p.seat);
+    const onField = p.battlefield.filter(c => sel.has(c.cardId) && !c.docked);
+    if (onField.length !== sel.size) {
+        if (onField.length) selections.set(p.seat, new Set(onField.map(c => c.cardId)));
+        else selections.delete(p.seat);
+    }
+    syncField(el.querySelector('.field'), p);
+    renderFrontLine(el.querySelector('.frontline'), p);
+    renderManaBar(el.querySelector('.manabar'), p);
+
+    const top = cards => cards.at(-1);
+    const pile = (zone, cards, label) => {
+        const c = top(cards);
+        return `<div class="zone" data-drop="${zone}" data-open="${zone}">
+            <div class="mini">${c ? cardHtml(c, { sleeveUuid: sleeveOf(c.owner) }) : ''}</div>
+            <span>${label} <b>${cards.length}</b></span></div>`;
+    };
+    const counters = Object.entries(p.counters).map(([k, v]) => `<span class="counter">${esc(k)} ${v}</span>`).join('');
+    setHtml(el.querySelector('.zones'), `
+        <div class="zone${game.browsing?.[p.seat] ? ' browsing' : ''}" data-drop="Library" data-open="library">
+            <div class="mini">${p.libraryCount ? cardHtml({ faceDown: true, cardBackUuid: null }, { sleeveUuid: sleeveOf(p.seat) }) : ''}</div>
+            <span>Library <b>${p.libraryCount}</b></span></div>
+        <div class="zone" data-drop="Hand"><div class="mini hand-count">${p.handCount}</div><span>Hand</span></div>
+        ${pile('Graveyard', p.graveyard, 'Grave')}
+        ${pile('Exile', p.exile, 'Exile')}
+        ${pile('Command', p.command, 'Command')}
+        <div class="zone" data-drop="Inspect" data-open="inspect"><div class="mini inspect-zone">🔍</div><span>Inspect</span></div>
+        <div class="zone" data-open="tokens"><div class="mini token-zone">+</div><span>Tokens</span></div>
+        ${onField.length ? bulkBarHtml(p, onField) : `<div class="who" data-open="player">
+            <div class="name">${esc(p.name)}${game.activeSeat === p.seat ? ' <span class="badge">Turn</span>' : ''}</div>
+            <div>${counters}${commanderTaxBadges(game, p.seat)}${commanderDamageBadges(game, p)}</div>
+            ${game.browsing?.[p.seat] ? `<div class="browsing-note">🔍 ${esc(game.browsing[p.seat])}…</div>` : ''}
+        </div>`}
+        <div class="life-box stepper" data-stepper="life:${p.seat}">
+            <button data-life="-1" data-step="-1">−</button><b class="life">${p.life}</b><button data-life="1" data-step="1">+</button>
+        </div>`);
+
+    renderOverlay(el, p);
+}
+
+// Small tag on a card in combat: who it attacks, or that it blocks.
+function combatTag(c, p) {
+    if (!c.inCombat) return '';
+    if (p.seat !== game.activeSeat) return '<span class="combat-tag blocking">Blocking</span>';
+    return `<span class="combat-tag attacking">⚔ ${c.attackTarget ? esc(playerName(c.attackTarget)) : 'Attacking'}</span>`;
+}
+
+// Cards keep their element between renders so a card being dragged (or its image) isn't thrown away.
+function syncField(field, p) {
+    const seen = new Set();
+    for (const c of p.battlefield) {
+        if (c.docked) continue; // in the mana bar
+        seen.add(String(c.cardId));
+        let ce = field.querySelector(`:scope > [data-card="${c.cardId}"]`);
+        if (!ce) {
+            ce = document.createElement('div');
+            ce.className = 'card';
+            ce.dataset.card = c.cardId;
+            field.append(ce);
+        }
+        if (!ce.classList.contains('dragging')) {
+            ce.style.left = `${c.x * 100}%`;
+            ce.style.top = `${c.y * 100}%`;
+        }
+        ce.style.zIndex = c.z;
+        ce.classList.toggle('tapped', c.tapped);
+        ce.classList.toggle('selected', selectedIn(p.seat).has(c.cardId));
+        ce.classList.toggle('attached', c.attachedTo != null);
+        ce.classList.toggle('combat', c.inCombat);
+        ce.classList.toggle('attacking', c.inCombat && p.seat === game.activeSeat);
+        ce.classList.toggle('blocking', c.inCombat && p.seat !== game.activeSeat);
+        setHtml(ce, cardHtml(c, { sleeveUuid: sleeveOf(c.owner), stats: true }) + combatTag(c, p));
+    }
+    for (const ce of field.querySelectorAll(':scope > .card')) if (!seen.has(ce.dataset.card) && !ce.classList.contains('floating')) ce.remove();
+}
+
+// The front line: what the other players have in combat, lined up along this field's far edge. Tap one to look
+// at it closely. Cards attacking this player are marked.
+function renderFrontLine(box, p) {
+    const ghosts = game.players.filter(o => o.seat !== p.seat).flatMap(o => o.battlefield.filter(c => c.inCombat).map(c => ({ c, o })))
+        .sort((a, b) => (b.o.seat === game.activeSeat) - (a.o.seat === game.activeSeat) || a.o.seat - b.o.seat || a.c.x - b.c.x);
+    box.classList.toggle('has-ghosts', ghosts.length > 0);
+    setHtml(box, `<span class="frontline-label">Front line</span><div class="ghosts">${ghosts.map(({ c, o }) => {
+        const attacking = o.seat === game.activeSeat;
+        const atMe = attacking && c.attackTarget === p.seat;
+        return `<div class="card ghost ${attacking ? 'attacking' : 'blocking'}${atMe ? ' at-me' : ''}${c.tapped ? ' tapped' : ''}" data-inspect="${c.cardId}">
+            ${cardHtml(c, { sleeveUuid: sleeveOf(c.owner), stats: true })}
+            <span class="ghost-tag" title="${esc(o.name)}${c.attackTarget ? ` → ${esc(playerName(c.attackTarget))}` : ''}">${attacking ? `⚔ ${atMe ? 'you' : c.attackTarget ? esc(playerName(c.attackTarget)) : esc(o.name)}` : `🛡 ${esc(o.name)}`}</span></div>`;
+    }).join('')}</div>`);
+}
+
+// ---- Mana bar ----
+
+function renderManaBar(bar, p) {
+    const docked = p.battlefield.filter(c => c.docked);
+    const groups = manaGroups(docked);
+    const groupHtml = g => {
+        const shown = g.cards.slice(0, 4);
+        return `<div class="mgroup${g.tapped ? ' tapped' : ''}" data-mgroup="${esc(g.key)}" style="--n:${shown.length}">
+            ${shown.map((c, i) => `<div class="card" style="--i:${i}">${cardHtml(c, { sleeveUuid: sleeveOf(c.owner) })}</div>`).join('')}
+            ${g.cards.length > 1 ? `<span class="mcount">×${g.cards.length}</span>` : ''}</div>`;
+    };
+    const untapped = groups.filter(g => !g.tapped), tapped = groups.filter(g => g.tapped);
+    setHtml(bar, docked.length ? `
+        <div class="mb-side mb-untapped">${untapped.map(groupHtml).join('') || '<span class="muted small">All tapped</span>'}</div>
+        <div class="mb-side mb-tapped">
+            <div class="mb-sum"><div><span class="muted">Tapped</span>
+                ${tapped.length ? '<button data-untap-mana title="Untap all lands">↺</button>' : ''}</div>${manaPipsHtml(tappedMana(docked))}</div>
+            ${tapped.map(groupHtml).join('')}</div>`
+        : '<span class="muted small mb-empty">Lands go here · drag cards in or out</span>');
+}
+
+// Tap a stack to tap one card of it (or untap one, on the tapped side). Hold for that card's menu. Drag to take
+// one card out (onto the field, a zone, ...).
+function onManaPointerDown(e) {
+    const g = e.target.closest('.mgroup');
+    if (!g) return;
+    e.preventDefault();
+    const seatEl = g.closest('.seat');
+    const seat = +seatEl.dataset.seat;
+    const p = game.players.find(p => p.seat === seat);
+    const group = manaGroups(p.battlefield.filter(c => c.docked)).find(x => x.key === g.dataset.mgroup);
+    if (!group) return;
+    const card = group.cards[0];
+    g.setPointerCapture(e.pointerId);
+    const start = { x: e.clientX, y: e.clientY };
+    const field = seatEl.querySelector('.field');
+    let floating = null, held = false;
+    const hold = setTimeout(() => {
+        held = true;
+        openOverlay(seat, { type: 'card', cardId: card.cardId, zone: 'Battlefield' });
+    }, 450);
+
+    const move = ev => {
+        if (!floating && Math.hypot(ev.clientX - start.x, ev.clientY - start.y) < 12) return;
+        if (held) return;
+        clearTimeout(hold);
+        if (!floating) {
+            floating = document.createElement('div');
+            floating.className = 'card dragging floating';
+            floating.innerHTML = cardHtml(card, { sleeveUuid: sleeveOf(card.owner) });
+            field.append(floating);
+            seatEl.classList.add('drag-src');
+        }
+        const raw = rawPoint(field, ev);
+        floating.style.left = `${raw.x * 100}%`;
+        floating.style.top = `${raw.y * 100}%`;
+        hoverDrop(ev, floating);
+    };
+    const up = ev => {
+        clearTimeout(hold);
+        g.removeEventListener('pointermove', move);
+        g.removeEventListener('pointerup', up);
+        g.removeEventListener('pointercancel', up);
+        hoverDrop(null);
+        if (floating) {
+            const done = () => { floating.remove(); seatEl.classList.remove('drag-src'); render(); };
+            if (ev.type === 'pointercancel') return done();
+            dropCard(seat, card, ev, floating).finally(done);
+        } else if (!held && ev.type === 'pointerup') act(seat, { kind: 'tap', cardId: card.cardId, tapped: !card.tapped });
+    };
+    g.addEventListener('pointermove', move);
+    g.addEventListener('pointerup', up);
+    g.addEventListener('pointercancel', up);
+}
+
+// Pointer position as 0..1 inside `box`, from the point of view of the player sitting at it (the top row is upside down).
+function localPoint(box, e) {
+    const { x, y } = rawPoint(box, e);
+    return { x: Math.min(1, Math.max(0, x)), y: Math.min(1, Math.max(0, y)) };
+}
+
+// Same, but not clamped: outside 0..1 means the pointer is off the box.
+function rawPoint(box, e) {
+    const r = box.getBoundingClientRect();
+    let x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+    if (box.closest('.seat-row.top')) [x, y] = [1 - x, 1 - y];
+    return { x, y };
+}
+
+// ---- Dropping cards ----
+
+function dropTarget(e, ignore) {
+    return document.elementsFromPoint(e.clientX, e.clientY)
+        .find(t => t.dataset?.drop && !ignore?.contains(t)) ?? null;
+}
+
+// While dragging: light up what the card would land on (a zone, a mana bar, a battlefield or its front line).
+let hovered = null;
+
+function hoverDrop(e, ignore) {
+    const t = e ? dropTarget(e, ignore) : null;
+    const front = t?.dataset.drop === 'Battlefield' && localPoint(t, e).y <= FRONT;
+    if (hovered && (hovered !== t || !front)) hovered.classList.remove('front-hover');
+    if (hovered && hovered !== t) hovered.classList.remove('drop-hover');
+    hovered = t;
+    t?.classList.add('drop-hover');
+    t?.classList.toggle('front-hover', front);
+}
+
+/**
+ * A card from `seat`'s battlefield dropped at e. Onto a zone: it goes there. Its own field: moved (snapping to the
+ * front line near the far edge). Another player's front line: it attacks them. Elsewhere on another player's field:
+ * they get control of it. Off the board: ask where it should go.
+ */
+function dropCard(seat, card, e, ignore) {
+    const target = dropTarget(e, ignore);
+    const cardId = card.cardId;
+    if (!target) {
+        openOverlay(seat, { type: 'card', cardId, zone: 'Battlefield', movesOnly: true });
+        return Promise.resolve();
+    }
+    const toSeat = +target.closest('.seat').dataset.seat;
+    const to = target.dataset.drop;
+    if (to === 'Inspect') {
+        openOverlay(toSeat, { type: 'inspect', cardId });
+        return Promise.resolve();
+    }
+    if (to === 'ManaBar')
+        return toSeat === seat
+            ? card.docked ? Promise.resolve() : act(seat, { kind: 'place', cardId, x: card.x, y: card.y, docked: true })
+            : act(seat, { kind: 'move', cardId, to: 'Battlefield', toSeat, docked: true });
+    if (to === 'Battlefield') {
+        const { x, y } = localPoint(target, e);
+        if (toSeat === seat) return act(seat, { kind: 'place', cardId, x, y: y <= FRONT ? Math.min(y, FRONT_Y) : y });
+        if (y <= FRONT) return act(seat, { kind: 'place', cardId, x: card.docked ? 0.5 : card.x, y: FRONT_Y, attackTarget: toSeat });
+        return act(seat, { kind: 'move', cardId, to, toSeat, x, y });
+    }
+    return act(seat, { kind: 'move', cardId, to });
+}
+
+// Tap a card to tap/untap it, hold it for its menu, drag it around, onto a zone (graveyard, hand, ...), the mana
+// bar, the front line, or another player's battlefield. Each finger drags its own card, so several players can
+// move cards at once.
+function onCardPointerDown(e) {
+    if (e.target.closest('.mgroup')) return onManaPointerDown(e);
+    if (e.target.classList.contains('field')) return onFieldPointerDown(e);
+    const ce = e.target.closest('.field > .card');
+    if (!ce || ce.classList.contains('floating')) return;
+    e.preventDefault();
+    ce.setPointerCapture(e.pointerId);
+    const field = ce.parentElement;
+    const seatEl = ce.closest('.seat');
+    const seat = +seatEl.dataset.seat;
+    const cardId = +ce.dataset.card;
+    const start = { x: e.clientX, y: e.clientY };
+    const sel = selectedIn(seat);
+    // Dragging a selected card drags the whole selection.
+    if (sel.has(cardId) && sel.size > 1) return dragGroup(e, ce, field, seat, cardId, sel);
+    let dragging = false, held = false;
+    const hold = setTimeout(() => {
+        held = true;
+        openOverlay(seat, { type: 'card', cardId, zone: 'Battlefield' });
+    }, 450);
+
+    const move = ev => {
+        if (!dragging && Math.hypot(ev.clientX - start.x, ev.clientY - start.y) < 12) return;
+        if (held) return;
+        clearTimeout(hold);
+        dragging = true;
+        ce.classList.add('dragging');
+        seatEl.classList.add('drag-src');
+        // The card follows the finger anywhere, even off its own field, so it can be dropped on a zone or another seat.
+        const raw = rawPoint(field, ev);
+        ce.style.left = `${raw.x * 100}%`;
+        ce.style.top = `${raw.y * 100}%`;
+        ce.classList.toggle('off-board', !dropTarget(ev, ce));
+        hoverDrop(ev, ce);
+    };
+    const up = ev => {
+        clearTimeout(hold);
+        ce.removeEventListener('pointermove', move);
+        ce.removeEventListener('pointerup', up);
+        ce.removeEventListener('pointercancel', up);
+        hoverDrop(null);
+        const done = () => { ce.classList.remove('dragging', 'off-board'); seatEl.classList.remove('drag-src'); render(); };
+        if (ev.type === 'pointercancel') dragging = false;
+        const card = findCard(cardId)?.card;
+        if (dragging && card) dropCard(seat, card, ev, ce).finally(done);
+        else if (dragging) done();
+        else if (!held && ev.type === 'pointerup') {
+            // While cards are selected, tapping a card adds it to (or takes it out of) the selection.
+            if (sel.size) {
+                const next = new Set(sel);
+                if (!next.delete(cardId)) next.add(cardId);
+                setSelection(seat, next);
+            } else act(seat, { kind: 'tap', cardId });
+        }
+    };
+    ce.addEventListener('pointermove', move);
+    ce.addEventListener('pointerup', up);
+    ce.addEventListener('pointercancel', up);
+}
+
+// Drag on an empty part of a battlefield: draw a rectangle, and the cards it touches are selected. A tap on empty
+// battlefield clears the selection.
+function onFieldPointerDown(e) {
+    const field = e.target;
+    const seatEl = field.closest('.seat');
+    if (!seatEl.classList.contains('playing')) return;
+    e.preventDefault();
+    field.setPointerCapture(e.pointerId);
+    const seat = +seatEl.dataset.seat;
+    const start = localPoint(field, e), startPx = { x: e.clientX, y: e.clientY };
+    let box = null;
+
+    const move = ev => {
+        if (!box && Math.hypot(ev.clientX - startPx.x, ev.clientY - startPx.y) < 12) return;
+        if (!box) {
+            box = document.createElement('div');
+            box.className = 'marquee';
+            field.append(box);
+        }
+        const pt = localPoint(field, ev);
+        box.style.left = `${Math.min(start.x, pt.x) * 100}%`;
+        box.style.top = `${Math.min(start.y, pt.y) * 100}%`;
+        box.style.width = `${Math.abs(pt.x - start.x) * 100}%`;
+        box.style.height = `${Math.abs(pt.y - start.y) * 100}%`;
+        const r = box.getBoundingClientRect();
+        for (const ce of field.querySelectorAll(':scope > .card')) {
+            const c = ce.getBoundingClientRect();
+            ce.classList.toggle('marquee-hit', c.left < r.right && c.right > r.left && c.top < r.bottom && c.bottom > r.top);
+        }
+    };
+    const up = ev => {
+        field.removeEventListener('pointermove', move);
+        field.removeEventListener('pointerup', up);
+        field.removeEventListener('pointercancel', up);
+        const hits = [...field.querySelectorAll(':scope > .card.marquee-hit')];
+        hits.forEach(ce => ce.classList.remove('marquee-hit'));
+        box?.remove();
+        if (ev.type === 'pointercancel') return;
+        if (box) setSelection(seat, new Set(hits.map(ce => +ce.dataset.card)));
+        else if (selections.has(seat)) setSelection(seat, new Set());
+    };
+    field.addEventListener('pointermove', move);
+    field.addEventListener('pointerup', up);
+    field.addEventListener('pointercancel', up);
+}
+
+// Drag every selected card together, keeping their layout. Dropped on a zone they all go there; on another
+// player's battlefield they all change control (or attack them, on their front line); off the board, the bulk
+// menu asks where they go.
+function dragGroup(e, target, field, seat, grabbedId, sel) {
+    const p = game.players.find(p => p.seat === seat);
+    const cards = p.battlefield.filter(c => sel.has(c.cardId));
+    const grabbed = cards.find(c => c.cardId === grabbedId);
+    const els = new Map(cards.map(c => [c.cardId, field.querySelector(`:scope > [data-card="${c.cardId}"]`)]));
+    const startPt = rawPoint(field, e), startPx = { x: e.clientX, y: e.clientY };
+    const seatEl = field.closest('.seat');
+    let dragging = false, held = false, delta = { x: 0, y: 0 };
+    const hold = setTimeout(() => {
+        held = true;
+        openOverlay(seat, { type: 'bulk' });
+    }, 450);
+
+    const move = ev => {
+        if (!dragging && Math.hypot(ev.clientX - startPx.x, ev.clientY - startPx.y) < 12) return;
+        if (held) return;
+        clearTimeout(hold);
+        if (!dragging) for (const el of els.values()) el?.classList.add('dragging');
+        dragging = true;
+        seatEl.classList.add('drag-src');
+        const raw = rawPoint(field, ev);
+        delta = { x: raw.x - startPt.x, y: raw.y - startPt.y };
+        const off = !dropTarget(ev, target);
+        for (const c of cards) {
+            const el = els.get(c.cardId);
+            if (!el) continue;
+            el.style.left = `${(c.x + delta.x) * 100}%`;
+            el.style.top = `${(c.y + delta.y) * 100}%`;
+            el.classList.toggle('off-board', off);
+        }
+        hoverDrop(ev, target);
+    };
+    const up = ev => {
+        clearTimeout(hold);
+        target.removeEventListener('pointermove', move);
+        target.removeEventListener('pointerup', up);
+        target.removeEventListener('pointercancel', up);
+        hoverDrop(null);
+        const done = () => {
+            for (const el of els.values()) el?.classList.remove('dragging', 'off-board');
+            seatEl.classList.remove('drag-src');
+            render();
+        };
+        if (ev.type === 'pointercancel' || held) return done();
+        if (!dragging) {
+            // A tap on a selected card takes it out of the selection.
+            const next = new Set(sel);
+            next.delete(grabbedId);
+            setSelection(seat, next);
+            return done();
+        }
+        dropGroup(seat, cards, grabbed, delta, ev, target).finally(done);
+    };
+    target.addEventListener('pointermove', move);
+    target.addEventListener('pointerup', up);
+    target.addEventListener('pointercancel', up);
+}
+
+function dropGroup(seat, cards, grabbed, delta, e, ignore) {
+    const clamp = v => Math.min(1, Math.max(0, v));
+    const target = document.elementsFromPoint(e.clientX, e.clientY)
+        .find(t => t.dataset?.drop && !t.closest('.card.dragging') && !ignore.contains(t));
+    if (!target || target.dataset.drop === 'Inspect') {
+        openOverlay(seat, { type: 'bulk', movesOnly: true });
+        return Promise.resolve();
+    }
+    const toSeat = +target.closest('.seat').dataset.seat;
+    const to = target.dataset.drop;
+    let actions, label;
+    if (to === 'ManaBar' && toSeat === seat) {
+        label = 'put in the mana bar';
+        actions = cards.map(c => ({ kind: 'place', cardId: c.cardId, x: c.x, y: c.y, docked: true }));
+    } else if (to === 'Battlefield' && toSeat === seat) {
+        label = 'moved';
+        actions = cards.map(c => ({ kind: 'place', cardId: c.cardId, x: clamp(c.x + delta.x), y: clamp(c.y + delta.y) }));
+    } else if (to === 'Battlefield' && localPoint(target, e).y <= FRONT) {
+        label = `attacked ${seatName(snap, toSeat)} with`;
+        actions = cards.map(c => ({ kind: 'place', cardId: c.cardId, x: c.x, y: FRONT_Y, attackTarget: toSeat }));
+    } else if (to === 'Battlefield' || to === 'ManaBar') {
+        // Same layout around the drop point, as the new controller sees their battlefield.
+        const at = localPoint(target, e);
+        label = `gave ${seatName(snap, toSeat)} control of`;
+        actions = cards.map(c => ({ kind: 'move', cardId: c.cardId, to: 'Battlefield', toSeat, docked: to === 'ManaBar',
+            x: clamp(at.x + c.x - grabbed.x), y: clamp(at.y + c.y - grabbed.y) }));
+    } else {
+        label = `moved to ${to.toLowerCase()}`;
+        actions = cards.map(c => ({ kind: 'move', cardId: c.cardId, to }));
+    }
+    return act(seat, { kind: 'batch', label, actions });
+}
+
+// While cards are selected, the zone strip shows the selection bar (count, common actions, More…, Clear) in place
+// of the player's name, so it never covers the battlefield and the zones stay drop targets.
+const bulkActionMaps = new Map(); // SeatIndex -> Map(actionId -> action), from the most recent render
+
+function bulkBarHtml(p, cards) {
+    const actions = bulkActions(cards);
+    bulkActionMaps.set(p.seat, new Map(actions.map(a => [a.id, a])));
+    return `<div class="bulk"><b>${cards.length} selected</b>${actionButtons(actions.filter(a => a.bar), 'data-bulk')}
+        <button data-bulk-more>More…</button><button data-bulk-clear title="Clear selection">✕</button></div>`;
+}
+
+// ---- Seat overlays: card menu, graveyard/exile/command list, library and player menus ----
+
+function openOverlay(seat, what) {
+    overlays.set(seat, what);
+    render();
+}
+
+function closeOverlay(seat) {
+    overlays.delete(seat);
+    render();
+}
+
+// Overlay actions run from the most recent render, keyed by data-action.
+const overlayActions = new Map(); // SeatIndex -> Map(actionId -> action)
+
+const isPile = zone => ['Graveyard', 'Exile', 'Command'].includes(zone);
+
+// The cards of a pile in the order its list shows them (top card first).
+const pileOrder = (player, zone) => player[zone.toLowerCase()].slice().reverse();
+
+// P/T line with boosts, for the big card views.
+function statsHtml(c) {
+    const pt = ptOf(c);
+    if (!pt && !c.boosts?.length) return '';
+    return `<div class="stats">${pt ? `<span class="pt big ${pt.change}">${esc(pt.power)}/${esc(pt.toughness)}</span>` : ''}
+        ${pt && pt.change ? `<span class="muted small">printed ${esc(c.power)}/${esc(c.toughness)}</span>` : ''}
+        ${(c.boosts ?? []).map(b => `<div class="small boost-line">${esc(boostText(b))}</div>`).join('')}</div>`;
+}
+
+// Attached cards, and what a card is attached to.
+function attachmentsHtml(c) {
+    const host = c.attachedTo != null ? findCard(c.attachedTo)?.card : null;
+    const on = game.players.flatMap(p => p.battlefield).filter(x => x.attachedTo === c.cardId);
+    return (host ? `<div class="small muted">Attached to ${esc(host.name ?? 'a face-down card')}</div>` : '')
+        + (on.length ? `<div class="small muted">With ${on.map(x => esc(x.name ?? 'a face-down card')).join(', ')}</div>` : '');
+}
+
+// Every card on the battlefield, by player, to pick one (attach to, boost source).
+function pickCardsHtml(excludeId, attr) {
+    return game.players.map(pl => {
+        const cards = pl.battlefield.filter(c => c.cardId !== excludeId);
+        if (!cards.length) return '';
+        return `<h4>${esc(pl.name)}</h4><div class="overlay-cards pick-cards">${cards.map(c =>
+            `<div class="card" ${attr}="${c.cardId}">${cardHtml(c, { sleeveUuid: sleeveOf(c.owner), stats: true })}</div>`).join('')}</div>`;
+    }).join('');
+}
+
+function renderOverlay(el, p) {
+    const box = el.querySelector('.overlay');
+    const o = overlays.get(p.seat);
+    if (o?.type === 'counters') return renderCounterPanel(box, p, o);
+    if (o?.type === 'tokens') return renderTokenPanel(box, p);
+    if (box.dataset.panel) {
+        box.dataset.panel = '';
+        box._html = null; // the panel wrote its own HTML
+    }
+    let html = null, actions = [], cardMenu = false;
+
+    if (o?.type === 'card') {
+        const found = findCard(o.cardId);
+        if (found && found.zone === o.zone) {
+            const c = found.card;
+            cardMenu = true;
+            actions = cardActions(c, o.zone);
+            // Dragged off the board: just the places it can go, with the full menu one tap away.
+            if (o.movesOnly) actions = actions.filter(a => /^(to[A-Z]|remove)/.test(a.id));
+            // Graveyard, exile, command zone: step through the pile without going back to the list.
+            let nav = '';
+            if (isPile(o.zone)) {
+                const list = pileOrder(found.player, o.zone);
+                const i = list.findIndex(x => x.cardId === c.cardId);
+                nav = `<div class="pile-nav"><button data-nav="-1"${i > 0 ? '' : ' disabled'}>◀</button>
+                    <span class="muted">${i + 1} of ${list.length}</span>
+                    <button data-nav="1"${i < list.length - 1 ? '' : ' disabled'}>▶</button>
+                    <button data-open="${o.zone}">All</button></div>`;
+            }
+            const onField = o.zone === 'Battlefield';
+            html = `<div class="overlay-card"><div class="card big-card">${cardHtml(c, { sleeveUuid: sleeveOf(c.owner), large: true, stats: onField })}</div>
+                    <div class="overlay-side"><h3>${o.movesOnly ? 'Move ' : ''}${esc(c.name ?? 'face-down card')}${o.movesOnly ? ' to…' : ''}</h3>
+                    ${nav}
+                    ${c.type && !o.movesOnly ? `<div class="muted">${esc(c.type)}</div>` : ''}
+                    ${onField && !o.movesOnly ? statsHtml(c) + attachmentsHtml(c) + quickCountersHtml(c, `${p.seat}:`) : ''}
+                    <div class="options${o.movesOnly ? ' big-options' : ''}">${actionButtons(actions)}</div>
+                    ${o.movesOnly ? '<button data-more>All actions…</button>' : ''}
+                    <button class="overlay-close" data-close>${o.movesOnly ? 'Cancel' : 'Close'}</button></div></div>`;
+        }
+    } else if (o?.type === 'inspect') {
+        // Dropped on Inspect, or a card on another front line tapped: as big as the seat allows.
+        const found = o.cardId != null ? findCard(o.cardId) : null;
+        if (found) {
+            const c = found.card;
+            const mine = found.zone === 'Battlefield' && found.player.seat === p.seat;
+            cardMenu = true;
+            html = `<div class="overlay-card inspect"><div class="card big-card" data-close>${cardHtml(c, { sleeveUuid: sleeveOf(c.owner), large: true, stats: found.zone === 'Battlefield' })}</div>
+                <div class="overlay-side"><h3>${esc(c.name ?? 'face-down card')}</h3>
+                <div class="muted">${esc(found.player.name)}${found.zone !== 'Battlefield' ? ` · ${found.zone.toLowerCase()}` : ''}</div>
+                ${c.type ? `<div class="muted">${esc(c.type)}</div>` : ''}
+                ${found.zone === 'Battlefield' ? statsHtml(c) + attachmentsHtml(c) : ''}
+                ${mine ? quickCountersHtml(c, `${p.seat}:`) + '<button data-more-card>All actions…</button>' : ''}
+                <button class="overlay-close" data-close>Close</button></div></div>`;
+        } else {
+            html = `<h3>Inspect</h3><div class="muted">Drag a card here to look at it up close. Tap a card on the front line to see it too.</div>`;
+        }
+    } else if (o?.type === 'attach') {
+        const found = findCard(o.cardId);
+        if (found?.zone === 'Battlefield') {
+            html = `<h3>Attach ${esc(found.card.name ?? 'face-down card')} to…</h3>
+                <div class="muted small">Tap the card it goes on.</div>${pickCardsHtml(o.cardId, 'data-attach-to')}`;
+        }
+    } else if (o?.type === 'bulk') {
+        const sel = selectedIn(p.seat);
+        const cards = p.battlefield.filter(c => sel.has(c.cardId));
+        if (cards.length) {
+            let list = bulkActions(cards);
+            if (o.movesOnly) list = list.filter(a => /^to[A-Z]/.test(a.id));
+            html = `<h3>${o.movesOnly ? `Move ${cards.length} cards to…` : `${cards.length} selected cards`}</h3>
+                <div class="overlay-cards bulk-cards">${cards.map(c =>
+                    `<div class="card">${cardHtml(c, { sleeveUuid: sleeveOf(c.owner) })}</div>`).join('')}</div>
+                <div class="options${o.movesOnly ? ' big-options' : ''}">${actionButtons(list, 'data-bulk')}</div>
+                ${o.movesOnly ? '<button data-bulk-more>All actions…</button>' : ''}`;
+        }
+    } else if (o?.type === 'zone') {
+        const cards = pileOrder(p, o.zone);
+        const byType = zoneSort.get(p.seat) === 'type' && o.zone !== 'Command';
+        const grid = list => `<div class="overlay-cards pile-cards">${list.map(c =>
+            `<div class="card" data-pick="${c.cardId}">${cardHtml(c, { sleeveUuid: sleeveOf(c.owner) })}</div>`).join('')}</div>`;
+        html = `<div class="row-between"><h3>${o.zone === 'Command' ? 'Command zone' : o.zone} (${cards.length})</h3>
+                ${o.zone !== 'Command' && cards.length > 1 ? `<div class="cols-picker">
+                    <button data-sort="order" class="${byType ? '' : 'on'}">Newest first</button>
+                    <button data-sort="type" class="${byType ? 'on' : ''}">By type</button></div>` : ''}</div>
+                ${!cards.length ? '<span class="muted">Empty</span>'
+                    : byType ? groupByType(cards).map(([t, list]) => `<h4>${t} <span class="muted">${list.length}</span></h4>${grid(list)}`).join('')
+                    : grid(cards)}`;
+    } else if (o?.type === 'library') {
+        actions = libraryActions;
+        html = `<h3>Library (${p.libraryCount})</h3><div class="options">${actionButtons(actions)}</div>
+                <div class="muted">Scry, search your library and look at the top cards on your phone.</div>`;
+    } else if (o?.type === 'player') {
+        actions = [
+            { id: 'life-5', label: '−5 life', run: seat => act(seat, { kind: 'life', delta: -5 }) },
+            { id: 'life+5', label: '+5 life', run: seat => act(seat, { kind: 'life', delta: 5 }) },
+            ...playerActions,
+        ];
+        html = `<h3>${esc(p.name)}</h3><div class="options">${actionButtons(actions)}</div>
+                <h3>Commander tax</h3>${commanderTaxHtml(game, p.seat)}
+                <h3>Commander damage taken</h3>${commanderDamageHtml(game, p)}`;
+    }
+
+    if (html == null) {
+        if (o) overlays.delete(p.seat);
+        box.hidden = true;
+        setHtml(box, '');
+        return;
+    }
+    overlayActions.set(p.seat, new Map(actions.map(a => [a.id, a])));
+    box.hidden = false;
+    // The card menu fills the player's field: card as tall as the field, Close with the buttons beside it.
+    box.classList.toggle('card-menu', cardMenu);
+    setHtml(box, cardMenu ? html : `<div class="overlay-inner">${html}</div><button class="overlay-close" data-close>Close</button>`);
+}
+
+// ---- Counter panel: the counters on one card with − / +, adding any counter (pick a name or type one), and
+// temporary boosts (+P/+T until end of turn, or while some card is on the battlefield).
+// The panel is built once per card and then only its lists are redrawn, so typing a name isn't interrupted
+// by other players' changes.
+
+function renderCounterPanel(box, p, o) {
+    const found = findCard(o.cardId);
+    if (!found || found.zone !== 'Battlefield') {
+        overlays.delete(p.seat);
+        box.hidden = true;
+        box.innerHTML = box.dataset.panel = '';
+        box._html = null;
+        return;
+    }
+    const c = found.card;
+    box.hidden = false;
+    box.classList.add('card-menu');
+    o.draft ??= { power: 1, toughness: 1, source: null, picking: false };
+
+    const key = `counters:${c.cardId}`;
+    if (box.dataset.panel !== key) {
+        box.dataset.panel = key;
+        box._html = null;
+        box.innerHTML = `<div class="counter-panel">
+            <div class="card big-card cp-card"></div>
+            <div class="overlay-side">
+                <h3>${esc(c.name ?? 'face-down card')}</h3>
+                <div class="cp-stats"></div>
+                <form class="cp-custom">
+                    <input name="counter" placeholder="Type a counter name…" maxlength="20" autocomplete="off" inputmode="none">
+                    <button class="primary">Add</button>
+                </form>
+                <div class="cp-current"></div>
+                <div class="muted small">Add a counter</div>
+                <div class="options cp-presets"></div>
+                <h3>Boost</h3>
+                <div class="cp-boost"></div>
+                <button class="overlay-close" data-close>Done</button>
+            </div>
+            <div class="cp-kb" hidden></div>
+            <div class="cp-sources" hidden></div>
+        </div>`;
+        const panel = box.querySelector('.counter-panel');
+        const input = panel.querySelector('input');
+        attachKeyboard(panel, panel.querySelector('.cp-kb'), { isTarget: el => el === input, symbols: ['+', '/'] });
+        // The on-screen keyboard's Done adds the typed counter too.
+        input.addEventListener('change', () => input.value.trim() && panel.querySelector('form').requestSubmit());
+        panel.querySelector('form').onsubmit = e => {
+            e.preventDefault();
+            const name = counterName(input.value);
+            if (!name) return;
+            input.value = '';
+            input.blur();
+            changeCounter(p.seat, c.cardId, name, 1);
+        };
+    }
+
+    setHtml(box.querySelector('.cp-card'), cardHtml(c, { sleeveUuid: sleeveOf(c.owner), large: true, stats: true }));
+    setHtml(box.querySelector('.cp-stats'), statsHtml(c));
+
+    setHtml(box.querySelector('.cp-current'), quickCountersHtml(c, `${p.seat}:`));
+
+    const names = [...new Set([...recentCounters(), ...COUNTER_PRESETS])].filter(n => !(n in (c.counters ?? {})));
+    setHtml(box.querySelector('.cp-presets'), names.map(n =>
+        `<button data-counter="${esc(n)}" data-delta="1">${esc(n)}</button>`).join(''));
+
+    const d = o.draft;
+    const source = d.source != null ? findCard(d.source) : null;
+    if (d.source != null && source?.zone !== 'Battlefield') d.source = null;
+    const signed = n => n >= 0 ? `+${n}` : `${n}`;
+    setHtml(box.querySelector('.cp-boost'), `
+        ${(c.boosts ?? []).map((b, i) => `<div class="cmd-row"><span class="cmd-name">${esc(boostText(b))}</span>
+            <button data-boost-remove="${i}" title="End it now">✕</button></div>`).join('')}
+        <div class="boost-form">
+            <span class="stepper" data-stepper="${p.seat}:bp" data-stepper-quiet>
+                <button data-boost-step="power" data-step="-1">−</button><b>${signed(d.power)}</b><button data-boost-step="power" data-step="1">+</button></span>
+            <b>/</b>
+            <span class="stepper" data-stepper="${p.seat}:bt" data-stepper-quiet>
+                <button data-boost-step="toughness" data-step="-1">−</button><b>${signed(d.toughness)}</b><button data-boost-step="toughness" data-step="1">+</button></span>
+        </div>
+        <div class="options">
+            <button data-boost-source="eot" class="${d.source == null ? 'on' : ''}">Until end of turn</button>
+            <button data-boost-source="pick" class="${d.source != null ? 'on' : ''}">${source ? `While ${esc(source.card.name ?? 'face-down card')} is out` : 'While a card is out…'}</button>
+            <button class="primary" data-boost-apply${d.power || d.toughness ? '' : ' disabled'}>Apply ${signed(d.power)}/${signed(d.toughness)}</button>
+        </div>`);
+
+    const sources = box.querySelector('.cp-sources');
+    sources.hidden = !d.picking;
+    setHtml(sources, d.picking ? `<h3>Which card gives the boost?</h3>
+        <div class="muted small">It ends when that card leaves the battlefield.</div>
+        ${pickCardsHtml(null, 'data-boost-pick')}
+        <button class="overlay-close" data-boost-source="cancel">Cancel</button>` : '');
+}
+
+// ---- Token picker (tokenpicker.js) in the seat's overlay. Built once, like the counter panel, so searching isn't
+// interrupted by other players' changes; it closes itself after making a token.
+
+function renderTokenPanel(box, p) {
+    box.hidden = false;
+    box.classList.add('card-menu');
+    if (box.dataset.panel === 'tokens') return;
+    box.dataset.panel = 'tokens';
+    box._html = null;
+    box.innerHTML = '<div class="token-picker"></div>';
+    openTokenPicker(box.firstChild, { seat: p.seat, keyboard: true, onClose: () => closeOverlay(p.seat) });
+}
+
+// Actions that are usually done several times in a row keep the card menu open.
+const repeatable = /^(plus1|minus1|unplus1|unminus1|loyalty|charge|counter|life|poison|roll|coin|draw|mill)/;
+
+function onPlayClick(e) {
+    const seatEl = e.target.closest('.seat');
+    if (!seatEl || !game) return;
+    const seat = +seatEl.dataset.seat;
+    if (e.target.classList.contains('overlay')) return closeOverlay(seat); // tapped outside the menu
+    const t = e.target.closest('[data-life],[data-open],[data-action],[data-pick],[data-close],[data-cmd-dmg],[data-cmd-tax],[data-more],[data-more-card],[data-counter],[data-bulk],[data-bulk-more],[data-bulk-clear],[data-inspect],[data-nav],[data-sort],[data-attach-to],[data-boost-step],[data-boost-source],[data-boost-pick],[data-boost-apply],[data-boost-remove],[data-untap-mana]');
+    if (!t) return;
+    const o = overlays.get(seat);
+
+    if (t.dataset.bulkClear !== undefined) return setSelection(seat, new Set());
+    if (t.dataset.bulkMore !== undefined) return openOverlay(seat, { type: 'bulk' });
+    if (t.dataset.bulk) {
+        const a = bulkActionMaps.get(seat)?.get(t.dataset.bulk);
+        if (!a) return;
+        a.run(seat).then(() => { if (overlays.get(seat)?.type === 'bulk' && !repeatable.test(a.id)) closeOverlay(seat); });
+        return;
+    }
+
+    if (t.dataset.untapMana !== undefined) {
+        const p = game.players.find(p => p.seat === seat);
+        const tapped = p.battlefield.filter(c => c.docked && c.tapped);
+        if (tapped.length) act(seat, { kind: 'batch', label: 'untapped', actions: tapped.map(c => ({ kind: 'tap', cardId: c.cardId, tapped: false })) });
+        return;
+    }
+    if (t.dataset.inspect) return openOverlay(seat, { type: 'inspect', cardId: +t.dataset.inspect });
+    if (t.dataset.moreCard !== undefined) return openOverlay(seat, { type: 'card', cardId: o.cardId, zone: 'Battlefield' });
+    if (t.dataset.nav) {
+        const found = findCard(o.cardId);
+        if (!found) return;
+        const list = pileOrder(found.player, o.zone);
+        const next = list[list.findIndex(c => c.cardId === o.cardId) + +t.dataset.nav];
+        if (next) openOverlay(seat, { ...o, cardId: next.cardId });
+        return;
+    }
+    if (t.dataset.sort) {
+        zoneSort.set(seat, t.dataset.sort);
+        return render();
+    }
+    if (t.dataset.attachTo) return act(seat, { kind: 'attach', cardId: o.cardId, targetCardId: +t.dataset.attachTo }).then(() => closeOverlay(seat));
+
+    if (o?.type === 'counters') {
+        const d = o.draft;
+        if (t.dataset.boostStep) {
+            d[t.dataset.boostStep] = Math.max(-20, Math.min(20, d[t.dataset.boostStep] + +t.dataset.step));
+            return render();
+        }
+        if (t.dataset.boostSource) {
+            if (t.dataset.boostSource === 'eot') d.source = null;
+            d.picking = t.dataset.boostSource === 'pick';
+            return render();
+        }
+        if (t.dataset.boostPick) {
+            d.source = +t.dataset.boostPick;
+            d.picking = false;
+            return render();
+        }
+        if (t.dataset.boostApply !== undefined)
+            return act(seat, { kind: 'boost', cardId: o.cardId, power: d.power, toughness: d.toughness, sourceCardId: d.source });
+        if (t.dataset.boostRemove) return act(seat, { kind: 'removeBoost', cardId: o.cardId, index: +t.dataset.boostRemove });
+    }
+
+    if (t.dataset.more !== undefined) return openOverlay(seat, { ...o, movesOnly: false });
+    if (t.dataset.cmdDmg) return commanderDamage(seat, seat, t);
+    if (t.dataset.cmdTax) return commanderTax(seat, t);
+    if (t.dataset.life) return act(seat, { kind: 'life', delta: +t.dataset.life });
+    if (t.dataset.open) {
+        const what = t.dataset.open;
+        return openOverlay(seat, ['library', 'player', 'tokens', 'inspect'].includes(what) ? { type: what } : { type: 'zone', zone: what });
+    }
+    if (t.dataset.pick) return openOverlay(seat, { type: 'card', cardId: +t.dataset.pick, zone: o.zone });
+    if (t.dataset.counter) return changeCounter(seat, o.cardId, t.dataset.counter, +t.dataset.delta);
+    if (t.dataset.action) {
+        const a = overlayActions.get(seat)?.get(t.dataset.action);
+        if (!a) return;
+        if (a.ui) return openOverlay(seat, { type: a.ui, cardId: a.cardId });
+        a.run(seat).then(() => { if (!repeatable.test(a.id)) closeOverlay(seat); });
+        return;
+    }
+    if (t.dataset.close !== undefined) closeOverlay(seat);
+}
+
+for (const row of [$('top'), $('bottom')]) {
+    row.addEventListener('pointerdown', onCardPointerDown);
+    row.addEventListener('click', onPlayClick);
+}
+installSteppers();
+
+// ---- Head of the table while playing: turn, undo/redo ----
+// The log is on the phones.
+
+function renderGameHead() {
+    const playing = snap.phase === 'Playing' && game;
+    $('game-head').hidden = !playing;
+    if (!playing) return;
+    $('turn').textContent = `Turn ${game.turn} · ${seatName(snap, game.activeSeat)}`;
+    $('undo').disabled = !game.canUndo;
+    $('redo').disabled = !game.canRedo;
+}
+
+// ---- Card shown to everyone ----
+
+function renderReveal() {
+    const r = snap.phase === 'Playing' ? game?.reveal : null;
+    const box = $('reveal');
+    box.hidden = !r;
+    if (!r) {
+        box.innerHTML = '';
+        box.dataset.key = '';
+        return;
+    }
+    const key = JSON.stringify(r);
+    if (box.dataset.key === key) return; // don't reload the big image on unrelated changes
+    box.dataset.key = key;
+    const one = cls => `<figure class="${cls}">
+        <div class="card">${cardHtml(r.card, { large: true })}</div>
+        <figcaption>${esc(seatName(snap, r.seat))} shows <b>${esc(r.card.name)}</b> · tap to close</figcaption></figure>`;
+    box.innerHTML = one('far') + one('near');
+}
+
+$('reveal').onclick = () => closeReveal();
+
+$('next-turn').onclick = () => act(game.activeSeat, { kind: 'nextTurn' });
+$('undo').onclick = () => undo();
+$('redo').onclick = () => redo();
+
+// ---- Start: spin the highlight around the joined seats, slowing down, landing on chosenSeat ----
+
+async function animateChoosing() {
+    animating = true;
+    const order = snap.seats.filter(s => s.joined).map(s => s.seatIndex);
+    const end = order.indexOf(snap.chosenSeat);
+    let steps = 20;
+    while (steps % order.length !== end) steps++;
+
+    for (let i = 0; i <= steps; i++) {
+        document.querySelectorAll('.seat').forEach(el =>
+            el.classList.toggle('highlight', +el.dataset.seat === order[i % order.length]));
+        await new Promise(r => setTimeout(r, 40 + 300 * (i / steps) ** 2));
+    }
+    animating = false;
+}
+
+// ---- Center: status, start, who-starts prompt ----
+
+function renderCenter() {
+    const joined = snap.seats.filter(s => s.joined);
+    const waitingOn = joined.filter(s => !s.ready);
+    const start = $('start');
+    start.hidden = snap.phase !== 'Lobby';
+    start.disabled = joined.length === 0 || waitingOn.length > 0;
+
+    const status = {
+        Lobby: joined.length === 0 ? 'Waiting for players to sit down'
+            : waitingOn.length ? `Waiting on ${waitingOn.map(s => s.name).join(', ')}`
+            : 'Everyone is ready',
+        Choosing: 'Choosing a player…',
+        WhoStarts: `${seatName(snap, snap.chosenSeat)}, who starts?`,
+        Playing: game ? '' : 'Setting up the game…',
+    }[snap.phase];
+    $('status').textContent = status;
+
+    // The chosen player can answer here (at the head of the table) or on their phone.
+    const prompt = $('prompt');
+    prompt.hidden = snap.phase !== 'WhoStarts';
+    if (!prompt.hidden) {
+        $('prompt-title').textContent = `${seatName(snap, snap.chosenSeat)}: who starts?`;
+        $('prompt-options').innerHTML = joined.map(s =>
+            `<button data-seat="${s.seatIndex}">${esc(s.name)}</button>`).join('');
+    }
+
+    $('new-game').hidden = snap.phase !== 'Playing';
+    // Everyone is connected once the game starts; give the head of the table back to the game.
+    $('wifi').hidden = snap.phase !== 'Lobby';
+}
+
+// Kick: same as the player leaving from their phone (lobby only).
+for (const row of [$('top'), $('bottom')]) row.onclick = e => {
+    const seat = e.target.dataset?.kick;
+    if (seat && confirm(`Kick ${seatName(snap, +seat)}?`)) postJson(`/api/V1/seat/${seat}/leave`);
+
+    const build = e.target.dataset?.build;
+    if (build) {
+        const seatIndex = +e.target.closest('.seat').dataset.seat;
+        const deckUuid = build === 'edit' ? snap.seats.find(s => s.seatIndex === seatIndex)?.deckUuid : null;
+        openBuilder(seatIndex, deckUuid);
+    }
+};
+
+$('start').onclick =() => postJson('/api/V1/lobby/start');
+$('new-game').onclick = () => confirm('End this game?') && postJson('/api/V1/lobby/new-game');
+$('prompt-options').onclick = e => {
+    const seat = e.target.dataset?.seat;
+    if (seat) postJson('/api/V1/lobby/who-starts', { seatIndex: +seat });
+};
+
+// ---- Game clock ----
+
+setInterval(() => {
+    if (snap?.phase !== 'Playing' || !snap.endsAt) return;
+    const left = Math.max(0, Math.round((new Date(snap.endsAt) - Date.now()) / 1000));
+    const mm = Math.floor(left / 60), ss = String(left % 60).padStart(2, '0');
+    $('status').textContent = left ? `${mm}:${ss} left` : 'Time!';
+}, 1000);
+
+// ---- Wiring ----
+
+function render() {
+    if (!snap) return;
+    renderConfig();
+    renderSeats();
+    renderCenter();
+    renderGameHead();
+    renderReveal();
+    $('library-open').hidden = snap.phase !== 'Lobby';
+    if (library.open) renderLibrary(); // "in use by" follows seats picking things
+}
+
+// ---- Library: saved decks, backgrounds and sleeves ----
+
+const library = { open: false, decks: [], playFields: [], sleeves: [] };
+
+async function loadLibrary() {
+    [library.decks, library.playFields, library.sleeves] = await Promise.all([
+        getJson('/api/V1/decks'), getJson('/api/V1/playfields'), getJson('/api/V1/sleeves')]);
+    renderLibrary();
+}
+
+// Who has this deck/image picked (they can't be deleted while in use).
+const usedBy = uuid => snap?.seats.find(s => s.joined && [s.deckUuid, s.playFieldArtUuid, s.sleeveUuid].includes(uuid))?.name;
+
+function renderLibrary() {
+    $('library').hidden = !library.open;
+    if (!library.open) return;
+    const del = (kind, id, label) => {
+        const who = usedBy(id);
+        return who ? `<span class="muted small">${esc(who)}</span>`
+            : `<button class="danger" data-del="${kind}" data-id="${id}" data-label="${esc(label)}">Delete</button>`;
+    };
+    $('lib-deck-count').textContent = `(${library.decks.length})`;
+    $('lib-decks').innerHTML = library.decks.map(d => `<li><span>${esc(d.name)} <span class="muted">${d.cardCount} cards</span></span>
+        ${del('decks', d.deckUuid, d.name)}</li>`).join('') || '<li class="muted">No decks yet</li>';
+    const images = (ids, kind, url, label) => ids.map(id => `<figure><img src="${url(id)}" alt="">${del(kind, id, label)}</figure>`).join('')
+        || '<span class="muted">None yet</span>';
+    $('lib-playfield-count').textContent = `(${library.playFields.length})`;
+    $('lib-playfields').innerHTML = images(library.playFields, 'playfields', art.playField, 'this background');
+    $('lib-sleeve-count').textContent = `(${library.sleeves.length})`;
+    $('lib-sleeves').innerHTML = images(library.sleeves, 'sleeves', art.sleeve, 'these sleeves');
+}
+
+$('library-open').onclick = () => {
+    library.open = true;
+    renderLibrary();
+    loadLibrary();
+};
+$('library-close').onclick = () => {
+    library.open = false;
+    renderLibrary();
+};
+
+$('library').onclick = async e => {
+    const b = e.target.closest('[data-del]');
+    if (!b || !confirm(`Delete ${b.dataset.label}?`)) return;
+    await deleteJson(`/api/V1/${b.dataset.del}/${b.dataset.id}`).catch(() => {});
+    loadLibrary();
+};
+
+for (const [input, url] of [['lib-deck-file', '/api/V1/decks'], ['lib-playfield-file', '/api/V1/playfields'], ['lib-sleeve-file', '/api/V1/sleeves']]) {
+    $(input).onchange = async e => {
+        const files = [...e.target.files];
+        e.target.value = '';
+        if (!files.length) return;
+        await uploadMany(url, files, (f, i, n) => $('library-status').textContent = `Uploading ${i + 1} of ${n}: ${f.name}…`);
+        $('library-status').textContent = '';
+        loadLibrary();
+    };
+}
+
+$('lib-deck-paste').onclick = async () => {
+    if (await pasteDeck($('library-inner'))) loadLibrary();
+};
+
+// ---- Wi-Fi network phones join (QR at the head of the table) ----
+
+const wifiForm = $('wifi-form');
+
+function showNetwork(net) {
+    const set = !!net.ssid;
+    $('wifi-show').hidden = !set;
+    wifiForm.hidden = set;
+    $('wifi-cancel').hidden = !set;
+    if (!set) return;
+    $('wifi-qr').src = `/api/V1/qr/wifi?t=${Date.now()}`; // bust cache after edits
+    $('wifi-ssid').textContent = net.ssid;
+    $('wifi-password').textContent = net.password ? `Password: ${net.password}` : 'Open network';
+    wifiForm.elements.ssid.value = net.ssid;
+    wifiForm.elements.password.value = net.password ?? '';
+}
+
+$('wifi-edit').onclick = () => { $('wifi-show').hidden = true; wifiForm.hidden = false; };
+$('wifi-cancel').onclick = () => getJson('/api/V1/network').then(showNetwork);
+wifiForm.onsubmit = e => {
+    e.preventDefault();
+    postJson('/api/V1/network', {
+        ssid: wifiForm.elements.ssid.value,
+        password: wifiForm.elements.password.value,
+    }).then(showNetwork);
+};
+
+getJson('/api/V1/network').then(showNetwork);
+getJson('/api/V1/table-info').then(i => {
+    info = i;
+    render();
+});
+
+watchGame(null, g => {
+    game = g;
+    if (!g) selections.clear(); // card ids start again from 1 in the next game
+    if (!animating) render();
+});
+
+watchLobby(s => {
+    const libraryChanged = snap && s.libraryVersion !== snap.libraryVersion;
+    snap = s;
+    if (library.open && libraryChanged) loadLibrary(); // a phone uploaded or a deck was saved
+    if (!animating) render();
+    if (s.phase === 'Choosing' && lastPhase === 'Lobby') animateChoosing().then(render);
+    lastPhase = s.phase;
+});
