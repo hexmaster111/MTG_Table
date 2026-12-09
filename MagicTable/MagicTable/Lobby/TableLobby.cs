@@ -122,17 +122,17 @@ public static class TableLobby
 
     private static string? EditSeat(int seatIndex, bool lobbyOnly, Func<Seat, string?> act) => Edit(() =>
     {
-        if (FindSeat(seatIndex) is not { } seat) return $"There is no seat {seatIndex}";
-        if (lobbyOnly && _phase != LobbyPhase.Lobby) return "The game has already started";
+        if (FindSeat(seatIndex) is not { } seat) return Strings.Get("error.noSeat", new { seat = seatIndex });
+        if (lobbyOnly && _phase != LobbyPhase.Lobby) return Strings.Get("error.alreadyStarted");
         return act(seat);
     });
 
     public static string? Configure(LobbyConfig config) => Edit(() =>
     {
-        if (_phase != LobbyPhase.Lobby) return "The game has already started";
-        if (config.SeatCount is < 1 or > MaxSeats) return $"Seats must be 1-{MaxSeats}";
-        if (config.StartingLife is < 1 or > 999) return "Starting life must be 1-999";
-        if (config.GameMinutes is < 0 or > 24 * 60) return "Game time must be 0-1440 minutes";
+        if (_phase != LobbyPhase.Lobby) return Strings.Get("error.alreadyStarted");
+        if (config.SeatCount is < 1 or > MaxSeats) return Strings.Get("error.seatCount", new { max = MaxSeats });
+        if (config.StartingLife is < 1 or > 999) return Strings.Get("error.startingLife");
+        if (config.GameMinutes is < 0 or > 24 * 60) return Strings.Get("error.gameTime");
         _config = config;
         _seats = MakeSeats(config.SeatCount, _seats);
         return null;
@@ -141,7 +141,7 @@ public static class TableLobby
     public static string? Join(int seatIndex, string? name) => EditSeat(seatIndex, lobbyOnly: true, seat =>
     {
         name = name?.Trim();
-        if (string.IsNullOrEmpty(name) || name.Length > 24) return "Name must be 1-24 characters";
+        if (string.IsNullOrEmpty(name) || name.Length > 24) return Strings.Get("error.nameLength");
         seat.Name = name;
         return null;
     });
@@ -155,7 +155,7 @@ public static class TableLobby
     public static string? SetDeck(int seatIndex, string deckUuid, string deckName) =>
         EditSeat(seatIndex, lobbyOnly: true, seat =>
         {
-            if (!seat.Joined) return "Sit down first";
+            if (!seat.Joined) return Strings.Get("error.sitDownFirst");
             (seat.DeckUuid, seat.DeckName) = (deckUuid, deckName);
             return null;
         });
@@ -182,14 +182,14 @@ public static class TableLobby
         {
             var seat = _seats.FirstOrDefault(s => new[] { s.DeckUuid, s.PlayFieldArtUuid, s.SleeveUuid }
                 .Any(u => string.Equals(u, uuid, StringComparison.OrdinalIgnoreCase)));
-            return seat == null ? null : seat.Name ?? $"Seat {seat.SeatIndex}";
+            return seat == null ? null : seat.Name ?? Strings.Get("seat.default", new { seat = seat.SeatIndex });
         }
     }
 
     public static string? SetPlayFieldArt(int seatIndex, string? playFieldArtUuid) =>
         EditSeat(seatIndex, lobbyOnly: false, seat =>
         {
-            if (!seat.Joined) return "Sit down first";
+            if (!seat.Joined) return Strings.Get("error.sitDownFirst");
             seat.PlayFieldArtUuid = playFieldArtUuid;
             return null;
         });
@@ -197,7 +197,7 @@ public static class TableLobby
     public static string? SetSleeve(int seatIndex, string? sleeveUuid) =>
         EditSeat(seatIndex, lobbyOnly: false, seat =>
         {
-            if (!seat.Joined) return "Sit down first";
+            if (!seat.Joined) return Strings.Get("error.sitDownFirst");
             seat.SleeveUuid = sleeveUuid;
             return null;
         });
@@ -205,10 +205,10 @@ public static class TableLobby
     /// <summary>Start button: randomly pick the seat that decides who starts, and give the table time to animate it.</summary>
     public static string? Start() => Edit(() =>
     {
-        if (_phase != LobbyPhase.Lobby) return "The game has already started";
+        if (_phase != LobbyPhase.Lobby) return Strings.Get("error.alreadyStarted");
         var joined = _seats.Where(s => s.Joined).ToList();
-        if (joined.Count == 0) return "Nobody is sitting at the table";
-        if (joined.FirstOrDefault(s => !s.Ready) is { } notReady) return $"{notReady.Name} has not picked a deck";
+        if (joined.Count == 0) return Strings.Get("error.nobodySitting");
+        if (joined.FirstOrDefault(s => !s.Ready) is { } notReady) return Strings.Get("error.noDeck", new { name = notReady.Name });
 
         _chosenSeat = joined[Random.Shared.Next(joined.Count)].SeatIndex;
         _phase = LobbyPhase.Choosing;
@@ -229,8 +229,8 @@ public static class TableLobby
 
     public static string? ChooseStartingSeat(int startingSeat) => Edit(() =>
     {
-        if (_phase != LobbyPhase.WhoStarts) return "Not waiting on who starts";
-        if (FindSeat(startingSeat) is not { Joined: true }) return $"Nobody is sitting in seat {startingSeat}";
+        if (_phase != LobbyPhase.WhoStarts) return Strings.Get("error.notWaitingWhoStarts");
+        if (FindSeat(startingSeat) is not { Joined: true }) return Strings.Get("error.nobodyInSeatSitting", new { seat = startingSeat });
 
         _startingSeat = startingSeat;
         _endsAt = _config.GameMinutes > 0 ? DateTimeOffset.UtcNow.AddMinutes(_config.GameMinutes) : null;

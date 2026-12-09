@@ -20,8 +20,8 @@ public static class NetworkApi
         app.MapPost("/api/V1/network", (NetworkInfo info, IWebHostEnvironment env) =>
         {
             var ssid = info.Ssid?.Trim();
-            if (ssid is { Length: > 32 }) return Results.BadRequest("Network name must be 32 characters or less");
-            if (info.Password is { Length: > 63 }) return Results.BadRequest("Password must be 63 characters or less");
+            if (ssid is { Length: > 32 }) return Results.BadRequest(Strings.Get("error.ssidLength"));
+            if (info.Password is { Length: > 63 }) return Results.BadRequest(Strings.Get("error.passwordLength"));
 
             var saved = new NetworkInfo(string.IsNullOrEmpty(ssid) ? null : ssid,
                 string.IsNullOrEmpty(info.Password) ? null : info.Password);

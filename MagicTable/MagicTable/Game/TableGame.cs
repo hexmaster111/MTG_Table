@@ -132,7 +132,7 @@ public static class TableGame
     {
         lock (Gate)
         {
-            if (_state == null) return "No game is being played";
+            if (_state == null) return Strings.Get("error.noGame");
             var now = DateTimeOffset.UtcNow;
 
             // Quick repeats (tapping +1 life five times, nudging a card) become one log entry / one undo step.
@@ -183,8 +183,8 @@ public static class TableGame
     {
         lock (Gate)
         {
-            if (_state == null) return "No game is being played";
-            if (_done.Count == 0) return "Nothing to undo";
+            if (_state == null) return Strings.Get("error.noGame");
+            if (_done.Count == 0) return Strings.Get("error.nothingToUndo");
             _undone.Push(_done[^1]);
             _done.RemoveAt(_done.Count - 1);
             Rebuild();
@@ -196,8 +196,8 @@ public static class TableGame
     {
         lock (Gate)
         {
-            if (_state == null) return "No game is being played";
-            if (_undone.Count == 0) return "Nothing to redo";
+            if (_state == null) return Strings.Get("error.noGame");
+            if (_undone.Count == 0) return Strings.Get("error.nothingToRedo");
             _done.Add(_undone.Pop());
             try
             {
@@ -223,15 +223,15 @@ public static class TableGame
     {
         lock (Gate)
         {
-            if (_state == null) return "No game is being played";
-            if (_state.Players.All(p => p.Seat != seat)) return $"Nobody is playing in seat {seat}";
+            if (_state == null) return Strings.Get("error.noGame");
+            if (_state.Players.All(p => p.Seat != seat)) return Strings.Get("error.nobodyInSeat", new { seat });
             string? text = kind switch
             {
                 null => null,
-                "search" => "Searching their library",
-                "top" => $"Looking at the top {Math.Clamp(count, 1, 100)} of their library",
-                "scry" => $"Scrying {Math.Clamp(count, 1, 100)}",
-                _ => throw new GameRuleException("Unknown kind"),
+                "search" => Strings.Get("browsing.search"),
+                "top" => Strings.Get("browsing.top", new { n = Math.Clamp(count, 1, 100) }),
+                "scry" => Strings.Get("browsing.scry", new { n = Math.Clamp(count, 1, 100) }),
+                _ => throw new GameRuleException(Strings.Get("error.unknownKind")),
             };
             if (_browsing.GetValueOrDefault(seat) == text) return null;
             if (text == null) _browsing.Remove(seat);
@@ -245,7 +245,7 @@ public static class TableGame
     {
         lock (Gate)
         {
-            if (_state?.Revealed is not { } r || r.Seq <= _closedReveal) return "No card is being shown";
+            if (_state?.Revealed is not { } r || r.Seq <= _closedReveal) return Strings.Get("error.noReveal");
             _closedReveal = r.Seq;
             return Changed();
         }
@@ -257,8 +257,12 @@ public static class TableGame
         _state = GameState.Create(_setup!);
         _log.Clear();
         _log.Add(new LogEntry(0, _setup!.StartingSeat,
-            $"Game started. {_state.Name(_setup.StartingSeat)} goes first. Libraries shuffled: " +
-            string.Join(", ", _state.Players.Select(p => $"{p.Name} #{p.LibraryHash()}")), _startedAt));
+            Strings.Get("log.gameStarted", new
+            {
+                player = _state.Name(_setup.StartingSeat),
+                libraries = string.Join(Strings.Get("list.comma"),
+                    _state.Players.Select(p => Strings.Get("log.gameStarted.library", new { player = p.Name, hash = p.LibraryHash() }))),
+            }), _startedAt));
         foreach (var d in _done)
             _log.Add(new LogEntry(_log.Count, d.Action.Seat, d.Action.Apply(_state), d.At));
     }
@@ -349,7 +353,7 @@ public static class TableGame
         var back = c.Transformed && c.Id.IsDoubleFaced;
         string? Name(int id) =>
             g.Players.SelectMany(p => p.Battlefield).FirstOrDefault(x => x.CardId == id) is { } s
-                ? s.FaceDown ? "a face-down card" : s.Id.Name
+                ? s.FaceDown ? Strings.Get("card.aFaceDown") : s.Id.Name
                 : null;
         return new CardView(c.CardId, c.Owner,
             hidden ? null : c.Id.Name,

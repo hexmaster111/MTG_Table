@@ -1,0 +1,1282 @@
+// Every piece of text the program shows: the table, the phones, the game log and error messages.
+//
+// Edit the text on the right; leave the key on the left alone (the code looks text up by its key).
+// {name} is filled in by the program: keep the placeholders that are in a line, move them where the sentence needs them.
+// {{tax}} shows the value inside braces, like a mana symbol: {4}.
+// Keys ending in .one / .other are the same text for exactly one thing and for any other count ({n}).
+// The server picks up changes to this file while it is running; reload the pages to see them there.
+{
+    // ==== Shared words ====
+
+    // Default name for a seat nobody has named yet
+    "seat.default": "Seat {seat}",
+    // Close button on menus and sheets
+    "button.close": "Close",
+    // Cancel button
+    "button.cancel": "Cancel",
+    // Done button that finishes a dialog
+    "button.done": "Done",
+    // Back button that returns to the previous view
+    "button.back": "Back",
+    // Save button
+    "button.save": "Save",
+    // Delete button
+    "button.delete": "Delete",
+    // Undo the last game action
+    "button.undo": "Undo",
+    // Redo the last undone game action
+    "button.redo": "Redo",
+    // Load more items in a list
+    "button.showMore": "Show more",
+    // Open more actions
+    "button.more": "More…",
+    // Shown while something is loading
+    "common.loading": "Loading…",
+    // A setting that is turned on
+    "common.on": "On",
+    // A setting that is turned off
+    "common.off": "Off",
+    // Joins the last two items of a list ("Bob and Alice")
+    "list.and": " and ",
+    // Joins items of a list ("Bolt, Shock")
+    "list.comma": ", ",
+    // Game format: Commander
+    "format.Commander": "Commander",
+    // Game format: Standard
+    "format.Standard": "Standard",
+    // Status while the table picks who decides the starting player
+    "status.choosing": "Choosing a player…",
+    // Status while decks are loaded for a new game
+    "status.settingUp": "Setting up the game…",
+    // Badge on a player who is ready to start
+    "badge.ready": "Ready",
+    // Badge on the player whose turn it is
+    "badge.turn": "Turn",
+    // Turn number and whose turn it is
+    "game.turnLine": "Turn {turn} · {name}",
+    // Pass the turn to the next player
+    "game.nextTurn": "Next turn",
+
+    // ==== Zone names ====
+
+    // Hand, inside a sentence
+    "zone.Hand": "hand",
+    // Library, inside a sentence
+    "zone.Library": "library",
+    // Graveyard, inside a sentence
+    "zone.Graveyard": "graveyard",
+    // Exile, inside a sentence
+    "zone.Exile": "exile",
+    // Battlefield, inside a sentence
+    "zone.Battlefield": "battlefield",
+    // Command zone, inside a sentence
+    "zone.Command": "command zone",
+    // Sideboard, inside a sentence
+    "zone.Sideboard": "sideboard",
+    // Hand tab / chip label
+    "zoneTab.Hand": "Hand",
+    // Library tab / chip label
+    "zoneTab.Library": "Library",
+    // Graveyard tab / chip label
+    "zoneTab.Graveyard": "Graveyard",
+    // Exile tab / chip label
+    "zoneTab.Exile": "Exile",
+    // Battlefield tab / chip label
+    "zoneTab.Battlefield": "Battlefield",
+    // Command zone tab / chip label
+    "zoneTab.Command": "Command",
+    // Tab showing every open zone at once
+    "zoneTab.All": "All",
+    // Graveyard heading
+    "zoneTitle.Graveyard": "Graveyard",
+    // Exile heading
+    "zoneTitle.Exile": "Exile",
+    // Battlefield heading
+    "zoneTitle.Battlefield": "Battlefield",
+    // Command zone heading
+    "zoneTitle.Command": "Command zone",
+    // Heading when every zone is shown
+    "zoneTitle.All": "Every zone",
+    // A zone heading with how many cards are in it
+    "zone.withCount": "{zone} ({count})",
+    // Whose zone it is, when it is the phone's own player
+    "whose.your": "your",
+    // Whose zone it is, when it belongs to the player doing it (game log)
+    "whose.their": "their",
+    // Whose zone it is, when it belongs to another player
+    "whose.player": "{name}'s",
+    // Whose zone, when the cards belong to several players (game log)
+    "whose.owners": "their owners'",
+
+    // ==== Cards ====
+
+    // Title of a face-down card
+    "card.faceDownTitle": "Face-down card",
+    // A face-down card, in headings ("Attach face-down card to…")
+    "card.faceDownLower": "face-down card",
+    // A face-down card, in a sentence
+    "card.aFaceDown": "a face-down card",
+    // A face-down card, starting a sentence
+    "card.aFaceDownStart": "A face-down card",
+    // A hidden card whose name can't be shown, in a sentence
+    "card.aCard": "a card",
+    // Label on a token, or a token without art
+    "card.token": "Token",
+    // Tag on your own face-down card
+    "card.faceDownTag": "Face down",
+    // Commander tax badge on a card
+    "card.taxBadge": "Tax +{tax}",
+    // The card's printed power/toughness, next to the changed one
+    "card.printed": "printed {power}/{toughness}",
+    // What a card is attached to
+    "card.attachedTo": "Attached to {name}",
+    // Cards attached to this card
+    "card.with": "With {names}",
+    // A temporary boost that lasts while a card is on the battlefield
+    "boost.while": "{pt} while {source} is out",
+    // A temporary boost until end of turn
+    "boost.eot": "{pt} until end of turn",
+
+    // ==== Mana bar ====
+
+    // Mana bar when every land is tapped
+    "mana.allTapped": "All tapped",
+    // Label over the tapped lands and the mana they made
+    "mana.tapped": "Tapped",
+    // No mana tapped yet
+    "mana.none": "none",
+    // Mana symbol tooltip: any color
+    "mana.any": "any color",
+    // Mana symbol tooltip: a land that makes one of several colors
+    "mana.multi": "one of several colors",
+    // Phone button: untap all lands
+    "mana.untapLands": "Untap lands",
+    // Table button tooltip: untap all lands
+    "mana.untapAllTitle": "Untap all lands",
+    // Phone hint under the mana bar
+    "mana.phoneHelp": "Tap a stack to tap one land; tap the tapped side to untap one.",
+    // Phone: no lands in the mana bar
+    "mana.noLands": "No lands yet.",
+    // Table: empty mana bar hint
+    "mana.emptyHint": "Lands go here · drag cards in or out",
+
+    // ==== Card actions (menus on the table and phone) ====
+
+    // Tap a card
+    "action.tap": "Tap",
+    // Untap a card
+    "action.untap": "Untap",
+    // Open the counters and boosts panel
+    "action.counters": "Counters & boosts…",
+    // Attach this card to another
+    "action.attach": "Attach to…",
+    // Move an attached card to another card
+    "action.attachAnother": "Attach to another…",
+    // Take an attached card off
+    "action.detach": "Unattach",
+    // Move a card out of the mana bar
+    "action.undock": "Out of mana bar",
+    // Move a card into the mana bar
+    "action.dock": "Into mana bar",
+    // Turn a double-faced card over
+    "action.transform": "Transform",
+    // Turn a face-down card face up
+    "action.faceUp": "Turn face up",
+    // Turn a card face down
+    "action.faceDown": "Turn face down",
+    // Make a token copy of a card
+    "action.copy": "Token copy",
+    // Make token copies of the selected cards
+    "action.copies": "Token copies",
+    // Put a card onto the battlefield
+    "action.play": "Play",
+    // Put a card onto the battlefield tapped
+    "action.playTapped": "Play tapped",
+    // Put a card onto the battlefield face down
+    "action.playFaceDown": "Play face down",
+    // Show a card big in the middle of the table
+    "action.reveal": "Show everyone",
+    // Count one more cast of a commander
+    "action.taxUp": "Commander tax +2 ({tax})",
+    // Take back one cast of a commander
+    "action.taxDown": "Commander tax −2",
+    // Remove a token from the game
+    "action.removeToken": "Remove token",
+    // Put a card from hand into the graveyard
+    "action.discard": "Discard",
+    // Move a card to its owner's hand
+    "action.toHand": "To hand",
+    // Move a card to the graveyard
+    "action.toGraveyard": "To graveyard",
+    // Move a card to exile (single card menu)
+    "action.toExile": "To exile",
+    // Move selected cards to exile
+    "action.exile": "Exile",
+    // Move a card to the command zone
+    "action.toCommand": "To command zone",
+    // Put a card on top of its library
+    "action.libraryTop": "Top of library",
+    // Put a card on the bottom of its library
+    "action.libraryBottom": "Bottom of library",
+    // Put a +1/+1 counter on each selected card
+    "action.plus1": "+1/+1 counter",
+    // Put a -1/-1 counter on each selected card
+    "action.minus1": "−1/−1 counter",
+    // Draw a card
+    "action.draw": "Draw",
+    // Shuffle the library
+    "action.shuffle": "Shuffle",
+    // Mill one card
+    "action.mill": "Mill 1",
+    // Draw an opening hand, or mulligan
+    "action.openingHand": "Draw 7 / mulligan",
+    // Untap all your permanents
+    "action.untapAll": "Untap all",
+    // Add a poison counter
+    "action.poisonUp": "Poison +1",
+    // Remove a poison counter
+    "action.poisonDown": "Poison −1",
+    // Roll a six-sided die
+    "action.rollD6": "Roll d6",
+    // Roll a twenty-sided die
+    "action.rollD20": "Roll d20",
+    // Flip a coin
+    "action.coin": "Flip a coin",
+    // Lose 5 life
+    "action.lifeMinus5": "−5 life",
+    // Gain 5 life
+    "action.lifePlus5": "+5 life",
+
+    // ==== Several cards at once (log text after the player's name, "Bob tapped: 5 cards") ====
+
+    // Selected cards were tapped
+    "batch.tapped": "tapped",
+    // Selected cards were untapped
+    "batch.untapped": "untapped",
+    // A +1/+1 counter went on each selected card
+    "batch.plus1": "put a +1/+1 counter on",
+    // A -1/-1 counter went on each selected card
+    "batch.minus1": "put a -1/-1 counter on",
+    // Selected cards were turned face down
+    "batch.faceDown": "turned face down",
+    // Selected cards were turned face up
+    "batch.faceUp": "turned face up",
+    // Selected cards were copied
+    "batch.copied": "copied",
+    // Selected cards went to the graveyard
+    "batch.toGraveyard": "put into the graveyard",
+    // Selected cards were exiled
+    "batch.exiled": "exiled",
+    // Selected cards went back to hand
+    "batch.toHand": "returned to hand",
+    // Selected cards went on top of the library
+    "batch.libraryTop": "put on top of the library",
+    // Selected cards went to the bottom of the library
+    "batch.libraryBottom": "put on the bottom of the library",
+    // Selected cards went to the command zone
+    "batch.toCommand": "put into the command zone",
+    // Selected cards went into the mana bar
+    "batch.toManaBar": "put in the mana bar",
+    // Selected cards were moved on the battlefield
+    "batch.moved": "moved",
+    // Selected cards attacked a player
+    "batch.attacked": "attacked {name} with",
+    // Selected cards were given to another player
+    "batch.gaveControl": "gave {name} control of",
+    // Selected cards were dropped on a zone
+    "batch.movedTo": "moved to {zone}",
+
+    // ==== Commander ====
+
+    // Heading for commander tax
+    "commander.taxHeading": "Commander tax",
+    // Heading for commander damage taken
+    "commander.damageHeading": "Commander damage taken",
+    // Commander damage list before any commander is out
+    "commander.damageEmpty": "Opposing commanders show up here once they are in a command zone.",
+    // Tooltip on a commander damage badge
+    "commander.damageTitle": "Commander damage",
+    // Commander tax list before your commander is out
+    "commander.taxEmpty": "Your commander shows up here once it is in the command zone.",
+    // How often a commander was cast and the extra cost
+    "commander.castCount": "Cast {times}×, costs {{tax}} more",
+    // A commander that hasn't been cast
+    "commander.notCast": "Not cast yet",
+    // Tooltip on a commander tax badge
+    "commander.taxBadgeTitle": "Commander tax: {name}",
+    // Commander tax badge next to a player's name
+    "commander.taxBadge": "Tax {name} +{tax}",
+    // Look through the library for your commander
+    "commander.find": "Find your commander",
+    // Put this card in the command zone
+    "commander.toCommandZone": "Command zone",
+    // Find your commander: legendary creatures in the library
+    "commander.legends": "Legendary creatures in your library ({count}).",
+    // Find your commander: legendary creatures in the library and sideboard
+    "commander.legendsWithSideboard": "Legendary creatures in your library and sideboard ({count}).",
+    // Find your commander: every card in the library
+    "commander.all": "Every card in your library ({count}).",
+    // Find your commander: every card in the library and sideboard
+    "commander.allWithSideboard": "Every card in your library and sideboard ({count}).",
+    // Show every card, not just legendary creatures
+    "commander.showAll": "Show all cards",
+    // Show only legendary creatures
+    "commander.legendsOnly": "Legendary creatures only",
+    // No legendary creatures found
+    "commander.noLegends": "No legendary creatures in your library. Use “Show all cards” if your commander is something else.",
+
+    // ==== Pages and lobby ====
+
+    // Browser tab title of the table page
+    "page.table": "MagicTable",
+    // Browser tab title of the phone page
+    "page.seat": "MagicTable seat",
+    // Phone heading with the player's name
+    "seat.titleNamed": "{name} · Seat {seat}",
+    // Heading of the join form
+    "join.heading": "Sit down",
+    // Name box in the join form
+    "join.namePlaceholder": "Your name",
+    // Join the seat
+    "join.button": "Join",
+    // Heading when this phone's player picks who starts
+    "whoStarts.heading": "Who starts?",
+    // Deck section heading
+    "setup.deck": "Deck",
+    // Playfield background section heading
+    "setup.playfield": "Playfield",
+    // Sleeves section heading
+    "setup.sleeves": "Sleeves",
+    // Open the deck builder for a new deck
+    "deck.build": "Build a deck",
+    // Open the deck builder on the picked deck (phone)
+    "deck.editThis": "Edit this deck",
+    // Open the deck builder on the picked deck (table)
+    "deck.edit": "Edit deck",
+    // Paste a deck list from another app
+    "deck.paste": "Paste deck list",
+    // First entry in the deck list
+    "deck.pick": "Pick a deck…",
+    // A deck in the deck list, with its card count
+    "deck.option": "{name} ({count})",
+    // Upload deck files
+    "upload.decks": "Upload .cod / .dec / .txt decks",
+    // Upload playfield backgrounds
+    "upload.backgrounds": "Upload backgrounds",
+    // Upload card sleeves
+    "upload.sleeves": "Upload sleeves",
+    // Uploading a single file
+    "upload.progressOne": "Uploading {file}…",
+    // Uploading one of several files
+    "upload.progressMany": "Uploading {i} of {n}: {file}…",
+    // Some uploads failed
+    "upload.failed": "{failed} of {total} didn't upload:\n\n{list}",
+    // Leave this seat
+    "seat.leave": "Leave seat",
+    // Confirm leaving the seat
+    "seat.leaveConfirm": "Leave this seat?",
+    // The phone's link is for a seat the table doesn't have
+    "seat.noSuchSeat": "This table only has {count} seats.",
+    // The phone failed to draw the game
+    "seat.renderError": "Couldn't show the game ({error}). Try reloading the page.",
+    // Phone status: not sitting yet
+    "seat.status.enterName": "Enter your name to take this seat.",
+    // Phone status: deck picked, waiting for the game
+    "seat.status.ready": "Ready. Waiting for Start Game on the table.",
+    // Phone status: still needs a deck
+    "seat.status.pickDeck": "Pick a deck to be ready.",
+    // Phone status: this player picks who starts
+    "seat.status.picked": "You were picked!",
+    // Phone status: someone else picks who starts
+    "seat.status.waitingOnPick": "Waiting on {name} to pick who starts.",
+    // Phone status: a game is on and this phone isn't in it
+    "seat.status.gameInProgress": "A game is being played.",
+
+    // Paste deck dialog heading
+    "pasteDeck.title": "Paste a deck list",
+    // Example text in the paste deck box
+    "pasteDeck.placeholder": "4 Lightning Bolt\n1x Sol Ring (C21) 263\n…",
+    // Optional name box in the paste deck dialog
+    "pasteDeck.name": "Deck name (optional)",
+    // Import the pasted list
+    "pasteDeck.import": "Import",
+    // While the pasted list is imported
+    "pasteDeck.importing": "Importing…",
+
+    // ==== Table: head of the table ====
+
+    // Format picker label
+    "config.format": "Format",
+    // Starting life box label
+    "config.startingLife": "Starting life",
+    // Game time box label
+    "config.minutes": "Minutes (0 = none)",
+    // Number of seats box label
+    "config.seats": "Seats",
+    // Start the game
+    "table.start": "Start Game",
+    // Open the saved decks and images
+    "table.libraryOpen": "Decks & images",
+    // End the game and go back to the lobby
+    "table.newGame": "New Game",
+    // Confirm ending the game
+    "table.endConfirm": "End this game?",
+    // Table status: nobody has sat down
+    "table.status.empty": "Waiting for players to sit down",
+    // Table status: waiting on players to pick decks
+    "table.status.waitingOn": "Waiting on {names}",
+    // Table status: everyone is ready
+    "table.status.allReady": "Everyone is ready",
+    // Table status: the chosen player picks who starts
+    "table.status.whoStarts": "{name}, who starts?",
+    // Heading of the who-starts buttons
+    "table.promptTitle": "{name}: who starts?",
+    // Game clock
+    "clock.left": "{mm}:{ss} left",
+    // Game clock ran out
+    "clock.timeUp": "Time!",
+    // Wi-Fi QR code image description
+    "wifi.qrAlt": "Wi-Fi QR code",
+    // Label before the Wi-Fi network name
+    "wifi.label": "Wi-Fi",
+    // Wi-Fi password line
+    "wifi.password": "Password: {password}",
+    // Wi-Fi network without a password
+    "wifi.open": "Open network",
+    // Change the Wi-Fi details
+    "wifi.edit": "Edit Wi-Fi",
+    // Wi-Fi network name box
+    "wifi.ssidPlaceholder": "Network name",
+    // Wi-Fi password box
+    "wifi.passwordPlaceholder": "Password (blank if open)",
+
+    // ==== Table: saved decks and images ====
+
+    // Heading of the saved decks and images screen
+    "library.title": "Decks & images",
+    // Saved decks heading
+    "library.decks": "Decks",
+    // Saved backgrounds heading
+    "library.backgrounds": "Backgrounds",
+    // Saved sleeves heading
+    "library.sleeves": "Sleeves",
+    // How many cards a saved deck has
+    "library.deckCards": "{count} cards",
+    // No saved decks
+    "library.noDecks": "No decks yet",
+    // No saved images
+    "library.noneYet": "None yet",
+    // A background, in the delete question
+    "library.thisBackground": "this background",
+    // Sleeves, in the delete question
+    "library.theseSleeves": "these sleeves",
+    // Confirm deleting a deck or image
+    "library.deleteConfirm": "Delete {what}?",
+
+    // ==== Table: seats ====
+
+    // QR code image description
+    "table.qrAlt": "QR code for seat {seat}",
+    // Under the seat's QR code
+    "table.scan": "Scan or open on your phone",
+    // Seat while the game loads
+    "table.settingUp": "Setting up…",
+    // Seat without a deck yet
+    "table.pickingDeck": "Picking a deck…",
+    // Remove a player from their seat
+    "table.kick": "Kick",
+    // Confirm removing a player
+    "table.kickConfirm": "Kick {name}?",
+    // Library pile in the zone strip
+    "strip.Library": "Library",
+    // Hand in the zone strip
+    "strip.Hand": "Hand",
+    // Graveyard pile in the zone strip
+    "strip.Graveyard": "Grave",
+    // Exile pile in the zone strip
+    "strip.Exile": "Exile",
+    // Command zone pile in the zone strip
+    "strip.Command": "Command",
+    // Drop a card here to look at it closely
+    "strip.Inspect": "Inspect",
+    // Open the token picker
+    "strip.Tokens": "Tokens",
+    // A card in combat that blocks
+    "combat.blocking": "Blocking",
+    // A card in combat that attacks
+    "combat.attacking": "Attacking",
+    // Ghost card attacking this player
+    "combat.you": "you",
+    // Lane of the front line on your turn
+    "frontline.attack": "⚔ Attack {name}",
+    // Front line with no opponents
+    "frontline.label": "Front line",
+    // Number of selected cards on the selection bar
+    "bulk.selected": "{count} selected",
+    // Tooltip: clear the selection
+    "bulk.clear": "Clear selection",
+    // Bulk menu heading
+    "bulk.title": "{count} selected cards",
+    // Bulk menu heading after dragging cards off the board
+    "bulk.moveTitle": "Move {count} cards to…",
+    // Card menu heading after dragging a card off the board
+    "overlay.moveTitle": "Move {name} to…",
+    // Open every action for the card
+    "overlay.allActions": "All actions…",
+    // Position in a pile while stepping through it
+    "pile.position": "{i} of {count}",
+    // Go back to the whole pile
+    "pile.all": "All",
+    // Empty pile on the table
+    "pile.emptyShort": "Empty",
+    // Sort a pile with the newest card first
+    "sort.newest": "Newest first",
+    // Sort a pile by card type
+    "sort.byType": "By type",
+    // Inspect heading
+    "inspect.title": "Inspect",
+    // Inspect: whose card and where it is
+    "inspect.inZone": "{player} · {zone}",
+    // Inspect when no card is being looked at
+    "inspect.help": "Drag a card here to look at it up close. Tap a card on the front line to see it too.",
+    // Attach menu heading
+    "attach.title": "Attach {name} to…",
+    // Attach menu hint
+    "attach.help": "Tap the card it goes on.",
+    // Library menu heading on the table
+    "library.titleCount": "Library ({count})",
+    // Library menu hint on the table
+    "library.phoneHint": "Scry, search your library and look at the top cards on your phone.",
+    // Toggle bigger cards on the front line
+    "player.bigFront": "Big front-line cards: {state}",
+    // Counter name box
+    "counters.placeholder": "Type a counter name…",
+    // Add the typed counter
+    "counters.add": "Add",
+    // Heading above the counter names to pick from
+    "counters.addHeading": "Add a counter",
+    // Boost section heading
+    "boost.heading": "Boost",
+    // Tooltip: end a boost now
+    "boost.endNow": "End it now",
+    // Boost lasts until end of turn
+    "boost.untilEot": "Until end of turn",
+    // Boost lasts while a picked card is out
+    "boost.whileOut": "While {name} is out",
+    // Pick a card the boost depends on
+    "boost.whileAny": "While a card is out…",
+    // Apply the boost
+    "boost.apply": "Apply {pt}",
+    // Heading when picking the card that gives the boost
+    "boost.whichCard": "Which card gives the boost?",
+    // Hint when picking the card that gives the boost
+    "boost.endsWhen": "It ends when that card leaves the battlefield.",
+    // Caption of a card shown to everyone
+    "reveal.caption": "{name} shows {card} · tap to close",
+
+    // ==== Phone: playing ====
+
+    // Your own turn, on the phone
+    "seat.yourTurn": "Your turn",
+    // Log heading
+    "log.heading": "Log",
+    // Show the whole log
+    "log.showMore": "Show more",
+    // Show only the latest log line
+    "log.showLess": "Show less",
+    // Hand heading
+    "hand.heading": "Hand",
+    // Draw the opening hand
+    "hand.openingHand": "Draw opening hand (7)",
+    // Library heading
+    "library.heading": "Library",
+    // Start a scry
+    "library.scry": "Scry…",
+    // Search the whole library
+    "library.search": "Search library",
+    // Look at the top cards of the library
+    "library.lookTop": "Look at top…",
+    // Ask how many cards to look at
+    "library.topHowMany": "How many cards from the top?",
+    // Heading when looking at the top cards
+    "library.topN": "Top {count} of your library",
+    // Heading when searching the library
+    "library.yours": "Your library ({count})",
+    // Hint when browsing the library
+    "library.topFirstHelp": "Top card first. Tap a card for what to do with it.",
+    // Shuffle the library and close it
+    "library.shuffleClose": "Shuffle and close",
+    // Sideboard heading
+    "sideboard.heading": "Sideboard",
+    // Open the sideboard
+    "sideboard.open": "Open sideboard",
+    // Sideboard sheet heading
+    "sideboard.title": "Your sideboard ({count})",
+    // Empty sideboard
+    "sideboard.empty": "Your sideboard is empty.",
+    // Hint on lists of cards
+    "sheet.tapCardHelp": "Tap a card for what to do with it.",
+    // Actions section heading
+    "actions.heading": "Actions",
+    // Tokens section heading
+    "tokens.heading": "Tokens",
+    // Open the token picker
+    "tokens.create": "Create token…",
+    // Label for the cards-per-row buttons
+    "cols.label": "Cards per row",
+    // Your own battlefield tab
+    "bf.you": "You",
+    // Hand and library size of the player shown
+    "bf.counts": "Hand {hand} · Library {library}",
+    // Pick cards from the player shown
+    "bf.pickFrom": "Pick cards from {name}…",
+    // No permanents other than lands
+    "bf.noPermanents": "No other permanents.",
+    // Empty graveyard
+    "pile.empty.Graveyard": "Nothing in the graveyard.",
+    // Empty exile
+    "pile.empty.Exile": "Nothing in the exile.",
+    // Empty command zone
+    "pile.empty.Command": "Nothing in the command zone.",
+    // Turn beep is on
+    "beep.on": "🔔 Turn beep",
+    // Turn beep is off
+    "beep.off": "🔕 Turn beep off",
+
+    // Ask how many cards to scry
+    "scry.howMany": "Scry how many?",
+    // Scry heading
+    "scry.title": "Scry {n}",
+    // Scry hint
+    "scry.help": "Send cards to the bottom, use ◀ ▶ to change the order, then Done.",
+    // Top pile heading
+    "scry.topHeading": "Top of library",
+    // Note on the top pile
+    "scry.topNote": "first card is your next draw",
+    // Bottom pile heading
+    "scry.bottomHeading": "Bottom of library",
+    // Note on the bottom pile
+    "scry.bottomNote": "last card is the very bottom",
+    // Move a card to the bottom pile
+    "scry.toBottom": "To bottom",
+    // Move a card to the top pile
+    "scry.toTop": "To top",
+    // Tooltip: move a card earlier
+    "scry.earlier": "Earlier",
+    // Tooltip: move a card later
+    "scry.later": "Later",
+    // Empty scry pile
+    "scry.none": "None",
+
+    // ==== Phone: pick cards from players ====
+
+    // Pick menu heading
+    "pick.title": "Pick cards",
+    // Open the pick menu
+    "pick.open": "Pick cards from players…",
+    // Before the number of cards to pick
+    "pick.pick": "Pick",
+    // After the number of cards to pick
+    "pick.unit.one": "card",
+    // After the number of cards to pick
+    "pick.unit.other": "cards",
+    // After the number of cards, with several players picked
+    "pick.unitEach.one": "card from each",
+    // After the number of cards, with several players picked
+    "pick.unitEach.other": "cards from each",
+    // Whose cards heading
+    "pick.from": "From",
+    // Pick every opponent
+    "pick.eachOpponent": "Each opponent",
+    // Which zone heading
+    "pick.in": "In",
+    // How to pick heading
+    "pick.how": "How",
+    // Where they go heading
+    "pick.thenPut.one": "Then put it",
+    // Where they go heading
+    "pick.thenPut.other": "Then put them",
+    // Pick by choosing the cards
+    "pickMode.Chosen": "Choose",
+    // Pick at random
+    "pickMode.Random": "At random",
+    // Pick from the top of the library
+    "pickMode.Top": "From the top",
+    // Put picked cards into your hand
+    "pickTo.myHand": "Your hand",
+    // Put picked cards onto your battlefield
+    "pickTo.myField": "Your battlefield",
+    // Put picked cards into their owner's hand
+    "pickTo.hand": "Owner's hand",
+    // Put picked cards into their owner's graveyard
+    "pickTo.graveyard": "Owner's graveyard",
+    // Exile the picked cards
+    "pickTo.exile": "Exile",
+    // Put picked cards on top of the library
+    "pickTo.top": "Top of library",
+    // Put picked cards on the bottom of the library
+    "pickTo.bottom": "Bottom of library",
+    // Only look at the cards
+    "pickTo.look": "Nowhere, just look",
+    // Where picked cards go, inside a sentence
+    "pickInto.myHand": "your hand",
+    // Where picked cards go, inside a sentence
+    "pickInto.myField": "your battlefield",
+    // Where picked cards go, inside a sentence
+    "pickInto.hand": "its owner's hand",
+    // Where picked cards go, inside a sentence
+    "pickInto.graveyard": "its owner's graveyard",
+    // Where picked cards go, inside a sentence
+    "pickInto.exile": "exile",
+    // Where picked cards go, inside a sentence
+    "pickInto.top": "top of library",
+    // Where picked cards go, inside a sentence
+    "pickInto.bottom": "bottom of library",
+    // Number of cards in the pick summary
+    "pick.cards.one": "{n} card",
+    // Number of cards in the pick summary
+    "pick.cards.other": "{n} cards",
+    // Pick summary sentence
+    "pick.summary": "{verb} {what}{each}{where}.",
+    // Pick summary: only looking
+    "pick.verb.look": "Look at",
+    // Pick summary: choosing cards
+    "pick.verb.choose": "Choose",
+    // Pick summary: taking random or top cards
+    "pick.verb.take": "Take",
+    // Pick summary: cards from the top
+    "pick.what.top": "the top {cards} of {who} {zone}",
+    // Pick summary: cards at random
+    "pick.what.random": "{cards} at random from {who} {zone}",
+    // Pick summary: chosen cards
+    "pick.what.chosen": "{cards} from {who} {zone}",
+    // Pick summary: from each player picked
+    "pick.each": " (each)",
+    // Pick summary: where the cards go
+    "pick.where": ", into {where}",
+    // Warning that looking at hidden cards is logged
+    "pick.lookLogged": "Looking at another player's {zone} shows in the log.",
+    // Go on to choosing the cards
+    "pick.showCards": "Show the cards…",
+    // Take random or top cards now
+    "pick.doIt": "Do it",
+    // Heading of one player's cards to choose from
+    "pick.groupTitle": "{whose} {zone} ({count})",
+    // How many cards are picked from one player
+    "pick.pickedOf": "{picked} of {count} picked",
+    // A player's zone has no cards
+    "pick.empty": "Empty.",
+    // Heading when only looking
+    "pick.lookTitle": "Look",
+    // Heading when choosing cards
+    "pick.chooseTitle": "Choose cards",
+    // Hint when choosing cards
+    "pick.tapUpTo": "Tap up to {count} from each. ",
+    // Hint that the library list starts at the top
+    "pick.topFirst": "Top card first.",
+    // Move the chosen cards
+    "pick.put.one": "Put 1 card into {where}",
+    // Move the chosen cards
+    "pick.put.other": "Put {n} cards into {where}",
+
+    // ==== Token picker ====
+
+    // White, in a token description
+    "color.W": "white",
+    // Blue, in a token description
+    "color.U": "blue",
+    // Black, in a token description
+    "color.B": "black",
+    // Red, in a token description
+    "color.R": "red",
+    // Green, in a token description
+    "color.G": "green",
+    // Colorless, in a token description
+    "color.none": "colorless",
+    // Token picker heading
+    "token.title": "Create a token",
+    // Token search box
+    "token.searchPlaceholder": "Search tokens: Zombie, 1/1, Treasure, flying…",
+    // Token picker hint
+    "token.help": "Tap a token to create it; 🎨 Art to pick its art.",
+    // Label of the how-many buttons
+    "token.howMany": "How many",
+    // Tooltip on the art button
+    "token.pickArt": "Pick the art",
+    // Art button on a token with several arts
+    "token.artBadge": "🎨 Art · {count}",
+    // Hint when picking a token's art
+    "token.artHelp": "tap an art to create it with that art from now on",
+    // After the name of the default art
+    "token.default": " · default",
+    // Tokens made recently
+    "token.recent": "Recent",
+    // Tokens your deck's cards make
+    "token.fromDeck": "Made by your deck",
+    // Make a blank token with the typed name
+    "token.blank": "Blank token “{name}”",
+    // Search results heading
+    "token.results": "Tokens ({count})",
+    // Heading when nothing is typed
+    "token.all": "All tokens",
+    // No tokens match the search
+    "token.none": "No token by that name. Use “Blank token” to make one anyway.",
+
+    // ==== On-screen keyboard (table) ====
+
+    // Space bar
+    "kb.space": "space",
+    // Clear the box
+    "kb.clear": "Clear",
+
+    // ==== Deck builder ====
+
+    // Asks about unsaved changes to another deck
+    "db.unsavedOther": "You have unsaved changes to {deck}. Go back to them?\n\nCancel throws them away.",
+    // A deck that hasn't been saved yet, in the question above
+    "db.aNewDeck": "a new deck",
+    // A deck's name, in the question above
+    "db.quotedName": "\"{name}\"",
+    // Deck name box
+    "db.namePlaceholder": "Deck name",
+    // Save the deck under a new name
+    "db.saveCopy": "Save copy",
+    // Search tab
+    "db.tabSearch": "Search",
+    // Deck tab
+    "db.tabDeck": "Deck",
+    // Card search box
+    "db.searchPlaceholder": "Search name or text, t:creature mv<=3 id:wu s:dmu a:mschf",
+    // Tooltip on the color filter buttons
+    "db.colorIdentity": "Color identity",
+    // No cards found
+    "db.noMatch": "No cards match.",
+    // Number of cards found
+    "db.found.one": "{count} card",
+    // Number of cards found
+    "db.found.other": "{count} cards",
+    // Note when no search is typed
+    "db.mostPlayed": " · most played first",
+    // Label of the + button on a card
+    "db.add": "Add {name}",
+    // Load more search results
+    "db.moreCards": "More cards",
+    // A card the catalog doesn't know
+    "db.unknownCard": "Unknown card",
+    // A card's legality in the format
+    "db.legality": "{legality} in {format}",
+    // A card that isn't legal
+    "db.notLegal": "Not legal",
+    // Too many copies of a card
+    "db.tooMany.one": "More than {n} copy",
+    // Too many copies of a card
+    "db.tooMany.other": "More than {n} copies",
+    // Deck size and lands
+    "db.total": "{count} / {size} cards · {lands}",
+    // Number of lands in the deck
+    "db.lands.one": "{n} land",
+    // Number of lands in the deck
+    "db.lands.other": "{n} lands",
+    // Tooltip on the mana curve
+    "db.curveTitle": "Mana curve (non-land)",
+    // Empty deck hint
+    "db.emptyDeck": "Tap a card to look at it, or + to add it.",
+    // Label of the − button on a deck row
+    "db.removeOne": "Remove one",
+    // Label of the + button on a deck row
+    "db.addOne": "Add one",
+    // A planeswalker's loyalty
+    "db.loyalty": "Loyalty {n}",
+    // Label of the previous card button
+    "db.prevLabel": "Previous card",
+    // Previous card button
+    "db.prev": "‹ Prev",
+    // Turn a double-faced card over
+    "db.flip": "Flip ↻",
+    // Label of the next card button
+    "db.nextLabel": "Next card",
+    // Next card button
+    "db.next": "Next ›",
+    // Tooltip on a printing: set and number
+    "db.printing": "{set} #{number}",
+    // Tooltip on a printing: set, number and artist
+    "db.printingArtist": "{set} #{number} · art by {artist}",
+    // Add one copy of the card
+    "db.addButton": "+ Add",
+    // Copies of the card with any art
+    "db.totalCount": "({count} total)",
+    // Card with only one art
+    "db.onlyOneArt": "Only one art",
+    // Hide the art choices
+    "db.hideArts": "Hide arts",
+    // Show the art choices
+    "db.changeArt": "Change art ({count})",
+    // Saving without a name
+    "db.needName": "Give the deck a name first.",
+    // Name of a copied deck
+    "db.copyName": "{name} (copy)",
+    // A copy was saved
+    "db.savedCopy": "Saved a copy ✓",
+    // The deck was saved
+    "db.saved": "Saved ✓",
+    // Confirm closing with unsaved changes
+    "db.closeConfirm": "Close without saving your changes?",
+    // Unsaved changes came back after a reload
+    "db.restored": "Unsaved changes restored",
+
+    // ==== Game log (server) ====
+
+    // First log line of a game
+    "log.gameStarted": "Game started. {player} goes first. Libraries shuffled: {libraries}",
+    // One player's library in the first log line
+    "log.gameStarted.library": "{player} #{hash}",
+    // Number of cards, in the log
+    "log.cards.one": "a card",
+    // Number of cards, in the log
+    "log.cards.other": "{n} cards",
+    // Number of permanents, in the log
+    "log.permanents.one": "a permanent",
+    // Number of permanents, in the log
+    "log.permanents.other": "{n} permanents",
+    // Number of counters, in the log
+    "log.counters.one": "a {counter} counter",
+    // Number of counters, in the log
+    "log.counters.other": "{n} {counter} counters",
+    // Leaving the battlefield
+    "from.Battlefield": "from the battlefield",
+    // Leaving exile
+    "from.Exile": "from exile",
+    // Leaving the command zone
+    "from.Command": "from the command zone",
+    // Leaving a zone of the player's own
+    "from.own": "from their {zone}",
+    // Leaving another player's zone
+    "from.other": "from {name}'s {zone}",
+    // Going onto your battlefield
+    "into.battlefield": "onto the battlefield",
+    // Going onto another player's battlefield
+    "into.otherBattlefield": "onto {name}'s battlefield",
+    // Going into exile
+    "into.exile": "into exile",
+    // Going into the command zone
+    "into.command": "into the command zone",
+    // Going on top of a library
+    "into.libraryTop": "on top of {whose} library",
+    // Going to the bottom of a library
+    "into.libraryBottom": "on the bottom of {whose} library",
+    // Going into another zone
+    "into.zone": "into {whose} {zone}",
+    // Drew cards
+    "log.drew": "{player} drew {cards}",
+    // A token left the battlefield
+    "log.removedToken": "{player} removed {card} (token)",
+    // A card moved on the battlefield
+    "log.moved": "{player} moved {card}",
+    // A card went onto another player's battlefield
+    "log.gaveControl": "{player} gave {name} control of {card}",
+    // Played a card face down
+    "log.playedFaceDown": "{player} played a card face down",
+    // Played a card face down and tapped
+    "log.playedFaceDownTapped": "{player} played a card face down (tapped)",
+    // Played a card
+    "log.played": "{player} played {card}",
+    // Played a card tapped
+    "log.playedTapped": "{player} played {card} tapped",
+    // Discarded a card
+    "log.discarded": "{player} discarded {card}",
+    // Moved a card between zones
+    "log.put": "{player} put {card} {from} {into}",
+    // Put a card in the mana bar
+    "log.toManaBar": "{player} put {card} in their mana bar",
+    // Took a card out of the mana bar
+    "log.fromManaBar": "{player} took {card} out of their mana bar",
+    // A card attacks a player
+    "log.attacks": "{card} attacks {target}",
+    // A card attacks
+    "log.attacking": "{card} is attacking",
+    // A card blocks
+    "log.blocking": "{card} is blocking",
+    // A card left combat
+    "log.leftCombat": "{card} left combat",
+    // Tapped a card
+    "log.tapped": "{player} tapped {card}",
+    // Untapped a card
+    "log.untapped": "{player} untapped {card}",
+    // Untapped everything
+    "log.untappedAll": "{player} untapped {permanents}",
+    // Transformed a double-faced card
+    "log.transformed": "{player} transformed {card}",
+    // Turned a card face down
+    "log.turnedFaceDown": "{player} turned {card} face down",
+    // Turned a card face up
+    "log.turnedFaceUp": "{player} turned {card} face up",
+    // Put counters on a card
+    "log.counterAdded": "{player} put {counters} on {card}",
+    // Removed counters from a card
+    "log.counterRemoved": "{player} removed {counters} from {card}",
+    // Gained life
+    "log.lifeGained": "{player} gained {amount} life ({life})",
+    // Lost life
+    "log.lifeLost": "{player} lost {amount} life ({life})",
+    // Changed a player counter (poison, energy, ...)
+    "log.playerCounter": "{player}: {counter} {delta} ({value})",
+    // Shuffled the library
+    "log.shuffled": "{player} shuffled their library (#{hash})",
+    // Milled cards
+    "log.milled": "{player} milled {cards}",
+    // Took a mulligan
+    "log.mulligan": "{player} mulliganed: shuffled (#{hash}) and drew {cards}",
+    // Drew the opening hand
+    "log.openingHand": "{player} shuffled (#{hash}) and drew an opening hand of {n}",
+    // A new turn started
+    "log.turn": "Turn {turn}: {player}",
+    // Made a token copy
+    "log.tokenCopy": "{player} made a token copy of {card}",
+    // Created tokens
+    "log.tokens.one": "{player} created a {name} token",
+    // Created tokens
+    "log.tokens.other": "{player} created {n} {name} tokens",
+    // Flipped a coin
+    "log.coin": "{player} flipped a coin: {result}",
+    // Coin came up heads
+    "log.heads": "heads",
+    // Coin came up tails
+    "log.tails": "tails",
+    // Rolled a die
+    "log.roll": "{player} rolled a d{sides}: {result}",
+    // Showed a card to everyone
+    "log.revealed": "{player} revealed {card} {from}",
+    // Looked at another player's hand or library
+    "log.looked": "{player} looked at {name}'s {zone}",
+    // Took cards with the pick menu
+    "log.pick": "{player} took {how} and put {them} {into}",
+    // One picked card
+    "log.pick.it": "it",
+    // Several picked cards
+    "log.pick.them": "them",
+    // Picked at random
+    "log.pick.random": "{what} at random from {sources}",
+    // Picked from the top
+    "log.pick.top": "{what} from the top of {sources}",
+    // Picked by choosing
+    "log.pick.chosen": "{what} from {sources}",
+    // Where cards were picked from
+    "log.pick.source": "{whose} {zone}",
+    // Long list of picked card names
+    "log.pick.andMore": "{names} and {count} more",
+    // Took commander damage
+    "log.cmdDamage.took": "{player} took {amount} commander damage from {card}",
+    // Took back commander damage
+    "log.cmdDamage.takenBack": "{player}: {amount} commander damage from {card} taken back",
+    // Commander damage totals
+    "log.cmdDamage": "{what} ({total} total, life {life}){lethal}",
+    // 21 commander damage
+    "log.cmdDamage.lethal": " - lethal, {player} loses",
+    // Changed commander tax
+    "log.cmdTax": "{player}: {card} commander tax {change} (now {{tax}} extra)",
+    // Scried
+    "log.scried": "{player} scried {n}: {top} on top, {bottom} on the bottom",
+    // Several actions at once, listed
+    "log.batch": "{player} {actions}",
+    // Between actions in the list above
+    "log.batch.separator": "; ",
+    // Several actions at once, too many to list
+    "log.batch.summary": "{player} {label}: {count} cards",
+    // Took an attached card off
+    "log.unattached": "{player} unattached {card}",
+    // Attached a card
+    "log.attached": "{player} attached {card} to {target}",
+    // A boost lasts until end of turn
+    "log.boost.eot": "until end of turn",
+    // A boost comes from the card itself
+    "log.boost.self": "(from itself)",
+    // A boost lasts while another card is out
+    "log.boost.while": "while {card} is on the battlefield",
+    // Gave a card a boost
+    "log.boost": "{card} gets {pt} {until}",
+    // Ended a boost early
+    "log.boostEnded": "{player} ended {pt} on {card}",
+    // Phone is searching the library (shown on the table)
+    "browsing.search": "Searching their library",
+    // Phone is looking at the top cards (shown on the table)
+    "browsing.top": "Looking at the top {n} of their library",
+    // Phone is scrying (shown on the table)
+    "browsing.scry": "Scrying {n}",
+
+    // ==== Error messages (server) ====
+
+    // A number outside 1-100
+    "error.pickNumber": "Pick a number from 1 to 100",
+    // Drawing from an empty library
+    "error.libraryEmpty": "Your library is empty",
+    // Milling an empty library
+    "error.millEmpty": "The library is empty",
+    // The card was moved before the action arrived
+    "error.cardGone": "That card is no longer there",
+    // The card isn't on the battlefield
+    "error.notOnBattlefield": "That card is not on the battlefield",
+    // Nobody plays in that seat
+    "error.nobodyInSeat": "Nobody is playing in seat {seat}",
+    // Untap all with nothing tapped
+    "error.nothingTapped": "Nothing is tapped",
+    // Transforming a single-faced card
+    "error.noBackFace": "{card} has no back face",
+    // Card counter name too long
+    "error.counterName20": "Counter names are 1-20 characters",
+    // Player counter name too long
+    "error.counterName40": "Counter names are 1-40 characters",
+    // An action that changes nothing
+    "error.nothingToChange": "Nothing to change",
+    // Copying a card that isn't on the battlefield
+    "error.copyOnlyBattlefield": "Only cards on the battlefield can be copied",
+    // Token name too long
+    "error.tokenName": "Token names are 1-40 characters",
+    // Die with a strange number of sides
+    "error.diceSides": "Dice have 2-1000 sides",
+    // Looking at a zone that isn't hidden
+    "error.lookHidden": "Only a hand or library is hidden",
+    // Looking at your own zone
+    "error.ownZone": "That's your own",
+    // Pick menu with no players
+    "error.pickPlayer": "Pick at least one player",
+    // Pick menu with the sideboard
+    "error.notSideboard": "Not the sideboard",
+    // Picking from the top of something other than a library
+    "error.onlyLibraryTop": "Only a library has a top",
+    // Picked cards moved away
+    "error.cardsGone": "Some of those cards are no longer there",
+    // Nothing to pick
+    "error.noCardsToPick": "There were no cards to pick",
+    // Commander action on a card that isn't a commander
+    "error.notCommander": "{card} is not a commander",
+    // Taking back commander damage that isn't there
+    "error.noDamageToTakeBack": "{player} has no damage from {card} to take back",
+    // Taking back commander tax that isn't there
+    "error.noTaxToTakeBack": "{card} has no commander tax to take back",
+    // Scrying more cards than the library has
+    "error.notEnoughLibrary": "There aren't that many cards in your library",
+    // The library changed during a scry
+    "error.scryChanged": "The top of your library changed; scry again",
+    // Several-cards action with nothing selected
+    "error.nothingSelected": "Nothing selected",
+    // Too many cards selected
+    "error.tooManyCards": "Too many cards at once",
+    // An action that can't be done to several cards
+    "error.notBatchable": "That can't be done to several cards at once",
+    // Unattaching a card that isn't attached
+    "error.notAttached": "{card} isn't attached to anything",
+    // Attaching to a card off the battlefield
+    "error.attachOnBattlefield": "Attach it to a card on the battlefield",
+    // Attaching a card to itself
+    "error.attachSelf": "A card can't be attached to itself",
+    // Attaching in a loop
+    "error.attachLoop": "{target} is already attached to {card}",
+    // A huge boost
+    "error.boostTooBig": "That's a bit much",
+    // Ending a boost that already ended
+    "error.boostGone": "That boost is already gone",
+    // No game running
+    "error.noGame": "No game is being played",
+    // Nothing to undo
+    "error.nothingToUndo": "Nothing to undo",
+    // Nothing to redo
+    "error.nothingToRedo": "Nothing to redo",
+    // Phone sent an unknown library view
+    "error.unknownKind": "Unknown kind",
+    // Closing a card that isn't shown
+    "error.noReveal": "No card is being shown",
+    // Seat number the table doesn't have
+    "error.noSeat": "There is no seat {seat}",
+    // Lobby change after the game started
+    "error.alreadyStarted": "The game has already started",
+    // Bad seat count
+    "error.seatCount": "Seats must be 1-{max}",
+    // Bad starting life
+    "error.startingLife": "Starting life must be 1-999",
+    // Bad game time
+    "error.gameTime": "Game time must be 0-1440 minutes",
+    // Bad player name
+    "error.nameLength": "Name must be 1-24 characters",
+    // Picking things before sitting down
+    "error.sitDownFirst": "Sit down first",
+    // Starting with nobody seated
+    "error.nobodySitting": "Nobody is sitting at the table",
+    // Starting before a player picked a deck
+    "error.noDeck": "{name} has not picked a deck",
+    // Answering who starts at the wrong time
+    "error.notWaitingWhoStarts": "Not waiting on who starts",
+    // Picking an empty seat to start
+    "error.nobodyInSeatSitting": "Nobody is sitting in seat {seat}",
+    // Picked deck doesn't exist
+    "error.unknownDeck": "Unknown deck",
+    // Picked background doesn't exist
+    "error.unknownPlayfield": "Unknown playfield",
+    // Picked sleeve doesn't exist
+    "error.unknownSleeve": "Unknown sleeve",
+    // Picked token doesn't exist
+    "error.unknownToken": "Unknown token",
+    // A player's deck couldn't be loaded
+    "error.loadDeck": "Could not load {name}'s deck: {error}",
+    // Deck name too long or empty
+    "error.deckName": "Deck name must be 1-{max} characters",
+    // A card the catalog doesn't know
+    "error.unknownCardNamed": "Unknown card \"{name}\"",
+    // Unknown cards in a pasted or uploaded list
+    "error.unknownCards.one": "Unknown card: {names}",
+    // Unknown cards in a pasted or uploaded list
+    "error.unknownCards.other": "Unknown cards: {names}",
+    // Too many copies of a card
+    "error.copies": "{card}: 1-{max} copies",
+    // Saving an empty deck
+    "error.addCards": "Add some cards first",
+    // Deck too big
+    "error.deckLimit": "Decks are limited to {max} cards",
+    // Saving the deck failed
+    "error.saveDeck": "Could not save deck: {error}",
+    // Deleting something already deleted
+    "error.alreadyDeleted": "Already deleted",
+    // Deleting a deck someone uses
+    "error.deckInUse": "{name} is using this deck",
+    // Deleting an image someone uses
+    "error.imageInUse": "{name} is using it",
+    // Importing an empty paste
+    "error.pasteFirst": "Paste a deck list first",
+    // Pasted text is huge
+    "error.pasteTooLong": "That's too long to be a deck list",
+    // Name for a pasted deck without one
+    "deck.pastedName": "Pasted deck",
+    // Uploading the wrong kind of file
+    "error.deckFileType": "Upload a Cockatrice .cod, or a .dec / .txt / .csv deck list",
+    // Importing a deck failed
+    "error.importDeck": "Could not import deck: {error}",
+    // A deck list without any cards found
+    "error.noCardsInList": "Couldn't find any cards in that list",
+    // Deck file is empty
+    "error.cod.empty": "Empty deck file",
+    // Deck file has a card without a name
+    "error.cod.noName": "Card without a name: {card}",
+    // A deck list line couldn't be read
+    "error.cod.badLine": "Could not read line \"{line}\"",
+    // Broken .cod file
+    "error.cod.invalid": "Not a valid .cod file: {error}",
+    // .cod file without a main deck
+    "error.cod.noMain": "The deck has no main zone cards",
+    // A card in the deck couldn't be loaded
+    "error.cod.loadCard": "Unable to load card {name}",
+    // Card art download failed
+    "error.downloadArt": "Could not download art: {error}",
+    // Bad card art id
+    "error.badArtId": "Not a valid art id",
+    // Bad double-faced card art id
+    "error.badBackFaceId": "Not a double-faced card art id",
+    // Bad card back id
+    "error.badCardBackId": "Not a valid card back id",
+    // Uploading the wrong kind of image
+    "error.imageType": "Upload a png, jpg or webp image",
+    // Image too big
+    "error.imageSize": "Image must be under 20 MB",
+    // Wi-Fi name too long
+    "error.ssidLength": "Network name must be 32 characters or less",
+    // Wi-Fi password too long
+    "error.passwordLength": "Password must be 63 characters or less"
+}

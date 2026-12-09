@@ -49,22 +49,22 @@ public static class LobbyApi
         app.MapPost("/api/V1/seat/{seatIndex:int}/deck", (int seatIndex, DeckRequest r, IWebHostEnvironment env) =>
             DeckPickerApi.FindDeck(env, r.DeckUuid) is { } deck
                 ? Reply(TableLobby.SetDeck(seatIndex, deck.DeckUuid, deck.Name))
-                : Results.BadRequest("Unknown deck"));
+                : Results.BadRequest(Strings.Get("error.unknownDeck")));
         app.MapPost("/api/V1/seat/{seatIndex:int}/playfield", (int seatIndex, PlayFieldRequest r, IWebHostEnvironment env) =>
             r.PlayFieldArtUuid == null || UploadedImages.Find(PlayFieldArtApi.Dir(env), r.PlayFieldArtUuid) != null
                 ? Reply(TableLobby.SetPlayFieldArt(seatIndex, r.PlayFieldArtUuid))
-                : Results.BadRequest("Unknown playfield"));
+                : Results.BadRequest(Strings.Get("error.unknownPlayfield")));
         app.MapPost("/api/V1/seat/{seatIndex:int}/sleeve", (int seatIndex, SleeveRequest r, IWebHostEnvironment env) =>
             r.SleeveUuid == null || UploadedImages.Find(CardSlevesApi.Dir(env), r.SleeveUuid) != null
                 ? Reply(TableLobby.SetSleeve(seatIndex, r.SleeveUuid))
-                : Results.BadRequest("Unknown sleeve"));
+                : Results.BadRequest(Strings.Get("error.unknownSleeve")));
     }
 
     /// <summary>Load everyone's deck, then start playing.</summary>
     private static async Task<IResult> WhoStarts(WhoStartsRequest r, IWebHostEnvironment env)
     {
         var lobby = TableLobby.Snapshot();
-        if (lobby.Phase != LobbyPhase.WhoStarts) return Results.Conflict("Not waiting on who starts");
+        if (lobby.Phase != LobbyPhase.WhoStarts) return Results.Conflict(Strings.Get("error.notWaitingWhoStarts"));
         var (setup, error) = await GameApi.BuildSetup(lobby, r.SeatIndex, env);
         if (setup == null) return Results.Conflict(error);
 

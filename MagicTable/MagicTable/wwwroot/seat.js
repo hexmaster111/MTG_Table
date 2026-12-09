@@ -1,4 +1,4 @@
-import { art, esc, getJson, installSteppers, pasteDeck, postJson, seatName, setHtml, uploadMany, watchLobby } from '/common.js';
+import { art, esc, getJson, installSteppers, pasteDeck, postJson, seatName, setHtml, t, th, thn, uploadMany, watchLobby } from '/common.js';
 import { loadDraft, openDeckBuilder } from '/deckbuilder.js';
 import { openTokenPicker } from '/tokenpicker.js';
 import { act, actionButtons, boostText, cardActions, cardHtml, changeCounter, commanderDamage, commanderDamageBadges, commanderDamageHtml, commanderTax, commanderTaxBadges, commanderTaxHtml, libraryActions, manaGroups, manaPipsHtml, playerActions, ptOf, quickCountersHtml, redo, tappedMana, undo, watchGame } from '/game.js';
@@ -12,7 +12,7 @@ let game = null, mine = null; // GameSnapshot (with my hand) and my PlayerView
 let me = null;
 let decks = [], playFields = [], sleeves = [];
 
-$('title').textContent = `Seat ${seatIndex}`;
+$('title').textContent = t('seat.default', { seat: seatIndex });
 
 // ---- Saved decks / playfields / sleeves ----
 
@@ -27,8 +27,8 @@ let deckOptions = '';
 function renderLibrary() {
     // Only rebuild the options when the list changed. (Not "when the select isn't focused": a phone's select keeps
     // focus after picking, which left new decks missing until a refresh.)
-    const options = `<option value="">Pick a deck…</option>` + decks.map(d =>
-        `<option value="${d.deckUuid}">${esc(d.name)} (${d.cardCount})</option>`).join('');
+    const options = `<option value="">${th('deck.pick')}</option>` + decks.map(d =>
+        `<option value="${d.deckUuid}">${th('deck.option', { name: esc(d.name), count: d.cardCount })}</option>`).join('');
     if (options !== deckOptions) $('deck').innerHTML = deckOptions = options;
     $('deck').value = me.deckUuid ?? '';
 
@@ -57,7 +57,7 @@ function onUpload(inputId, url, select) {
         if (!files.length) return;
         try {
             const uploaded = await uploadMany(url, files, (f, i, n) =>
-                $('status').textContent = n > 1 ? `Uploading ${i + 1} of ${n}: ${f.name}…` : `Uploading ${f.name}…`);
+                $('status').textContent = n > 1 ? t('upload.progressMany', { i: i + 1, n, file: f.name }) : t('upload.progressOne', { file: f.name }));
             if (files.length === 1 && uploaded.length === 1) await select(uploaded[0]);
             await loadLibrary();
         } finally {
@@ -109,7 +109,7 @@ $('join-form').onsubmit = e => {
 };
 $('name').value = localStorage.getItem('name') ?? '';
 
-$('leave').onclick = () => confirm('Leave this seat?') && postJson(`${seatApi}/leave`);
+$('leave').onclick = () => confirm(t('seat.leaveConfirm')) && postJson(`${seatApi}/leave`);
 
 $('prompt-options').onclick = e => {
     const seat = e.target.dataset?.seat;
@@ -124,12 +124,12 @@ function render() {
     const lobby = snap.phase === 'Lobby';
 
     if (!me) {
-        $('status').textContent = `This table only has ${snap.seats.length} seats.`;
+        $('status').textContent = t('seat.noSuchSeat', { count: snap.seats.length });
         $('join').hidden = $('setup').hidden = $('prompt').hidden = true;
         return;
     }
 
-    $('title').textContent = me.name ? `${me.name} · Seat ${seatIndex}` : `Seat ${seatIndex}`;
+    $('title').textContent = me.name ? t('seat.titleNamed', { name: me.name, seat: seatIndex }) : t('seat.default', { seat: seatIndex });
     $('join').hidden = !lobby || me.joined;
     const playing = snap.phase === 'Playing' && !!game && !!mine;
     $('setup').hidden = !me.joined || playing;
@@ -140,7 +140,7 @@ function render() {
         } catch (err) {
             // Don't leave a half-drawn page with a stale status: say what happened.
             console.error(err);
-            $('status').textContent = `Couldn't show the game (${err.message}). Try reloading the page.`;
+            $('status').textContent = t('seat.renderError', { error: err.message });
             return;
         }
     } else $('sheet').hidden = true;
@@ -156,12 +156,12 @@ function render() {
     }
 
     $('status').textContent = {
-        Lobby: !me.joined ? (me.name ? '' : 'Enter your name to take this seat.')
-            : me.ready ? 'Ready. Waiting for Start Game on the table.'
-            : 'Pick a deck to be ready.',
-        Choosing: 'Choosing a player…',
-        WhoStarts: iChoose ? 'You were picked!' : `Waiting on ${seatName(snap, snap.chosenSeat)} to pick who starts.`,
-        Playing: !me.joined ? 'A game is being played.' : game ? '' : 'Setting up the game…',
+        Lobby: !me.joined ? (me.name ? '' : t('seat.status.enterName'))
+            : me.ready ? t('seat.status.ready')
+            : t('seat.status.pickDeck'),
+        Choosing: t('status.choosing'),
+        WhoStarts: iChoose ? t('seat.status.picked') : t('seat.status.waitingOnPick', { name: seatName(snap, snap.chosenSeat) }),
+        Playing: !me.joined ? t('seat.status.gameInProgress') : game ? '' : t('status.settingUp'),
     }[snap.phase];
 }
 
@@ -174,7 +174,7 @@ const sleeve = () => me?.sleeveUuid;
 let columns = +localStorage.getItem('cardColumns') || 3;
 document.body.style.setProperty('--cols', columns);
 
-const columnPicker = () => `<div class="cols-picker" aria-label="Cards per row">${[1, 2, 3, 4].map(n =>
+const columnPicker = () => `<div class="cols-picker" aria-label="${th('cols.label')}">${[1, 2, 3, 4].map(n =>
     `<button data-cols="${n}" class="${n === columns ? 'on' : ''}">${n}</button>`).join('')}</div>`;
 
 const cardGrid = cards => cards.map(c =>
@@ -195,7 +195,7 @@ let logOpen = false, fullLog = null;
 function renderGame() {
     $('my-life').textContent = mine.life;
     const counters = Object.entries(mine.counters).map(([k, v]) => `${k} ${v}`).join(' · ');
-    setHtml($('my-turn'), `Turn ${game.turn} · ${game.activeSeat === seatIndex ? '<b class="gold">Your turn</b>' : esc(seatName(snap, game.activeSeat))}`
+    setHtml($('my-turn'), th('game.turnLine', { turn: game.turn, name: game.activeSeat === seatIndex ? `<b class="gold">${th('seat.yourTurn')}</b>` : esc(seatName(snap, game.activeSeat)) })
         + (counters ? `<div class="muted small">${esc(counters)}</div>` : '')
         + `<div>${commanderTaxBadges(game, seatIndex)}${commanderDamageBadges(game, mine)}</div>`);
     $('cmd-section').hidden = snap.config.format !== 'Commander' && !game.commanders?.length;
@@ -210,17 +210,17 @@ function renderGame() {
 
     // Before the first draw: opening hand, and (Commander) a reminder to put the commander out.
     const start = [];
-    if (game.turn === 1 && mine.hand.length === 0) start.push('<button class="primary" data-start="hand">Draw opening hand (7)</button>');
+    if (game.turn === 1 && mine.hand.length === 0) start.push(`<button class="primary" data-start="hand">${th('hand.openingHand')}</button>`);
     if (snap.config.format === 'Commander' && mine.command.length === 0 && game.turn === 1)
-        start.push('<button data-start="commander">Find your commander</button>');
+        start.push(`<button data-start="commander">${th('commander.find')}</button>`);
     setHtml($('hand-start'), start.join(''));
 
     renderBattlefield();
 
     $('lib-count').textContent = `(${mine.libraryCount})`;
     setHtml($('library-actions'), actionButtons(libraryActions)
-        + '<button data-browse="scry">Scry…</button><button data-browse="all">Search library</button>'
-        + '<button data-browse="top">Look at top…</button>');
+        + `<button data-browse="scry">${th('library.scry')}</button><button data-browse="all">${th('library.search')}</button>`
+        + `<button data-browse="top">${th('library.lookTop')}</button>`);
     $('sideboard-section').hidden = !mine.sideboard?.length;
     $('side-count').textContent = `(${mine.sideboard?.length ?? 0})`;
     setHtml($('player-actions'), actionButtons(playerActions.filter(a => a.id !== 'nextTurn' || game.activeSeat === seatIndex)));
@@ -228,7 +228,7 @@ function renderGame() {
     // Just the latest line; "Show more" fetches the whole log.
     const lines = logOpen && fullLog ? fullLog : game.log.slice(-1);
     setHtml($('game-log'), lines.slice().reverse().map(l => `<li>${esc(l.text)}</li>`).join(''));
-    $('log-more').textContent = logOpen ? 'Show less' : 'Show more';
+    $('log-more').textContent = t(logOpen ? 'log.showLess' : 'log.showMore');
     if (logOpen && fullLog && fullLog.at(-1)?.index !== game.log.at(-1)?.index) loadFullLog();
     if (sheet) refreshSheet();
 }
@@ -254,15 +254,15 @@ function renderBattlefield() {
     const p = game.players.find(p => p.seat === bfSeat);
     const mineShown = bfSeat === seatIndex;
     setHtml($('bf-tabs'), game.players.map(pl => `<button data-bf-seat="${pl.seat}" class="${pl.seat === bfSeat ? 'on' : ''}">${
-        pl.seat === seatIndex ? 'You' : esc(pl.name)}</button>`).join(''));
-    const label = z => z === 'Command' ? 'Command zone' : z;
+        pl.seat === seatIndex ? th('bf.you') : esc(pl.name)}</button>`).join(''));
+    const withCount = (z, name) => z === 'Battlefield' || z === 'All' ? name : th('zone.withCount', { zone: name, count: p[z.toLowerCase()].length });
     setHtml($('bf-zones'), [...OPEN_ZONES, 'All'].map(z => `<button data-bf-zone="${z}" class="${z === bfZone ? 'on' : ''}">${
-        z}${z === 'Battlefield' || z === 'All' ? '' : ` (${p[z.toLowerCase()].length})`}</button>`).join(''));
-    $('bf-title').textContent = bfZone === 'All' ? 'Every zone' : label(bfZone);
-    $('bf-counts').textContent = `Hand ${p.handCount} · Library ${p.libraryCount}`;
+        withCount(z, th(`zoneTab.${z}`))}</button>`).join(''));
+    $('bf-title').textContent = t(`zoneTitle.${bfZone}`);
+    $('bf-counts').textContent = t('bf.counts', { hand: p.handCount, library: p.libraryCount });
 
-    const pick = mineShown ? '' : `<div class="bf-pick"><button data-bf-pick>Pick cards from ${esc(p.name)}…</button></div>`;
-    const section = z => bfZone === 'All' ? `<h3>${label(z)}${z === 'Battlefield' ? '' : ` (${p[z.toLowerCase()].length})`}</h3>` : '';
+    const pick = mineShown ? '' : `<div class="bf-pick"><button data-bf-pick>${th('bf.pickFrom', { name: esc(p.name) })}</button></div>`;
+    const section = z => bfZone === 'All' ? `<h3>${withCount(z, th(`zoneTitle.${z}`))}</h3>` : '';
     setHtml($('bf-view'), pick + (bfZone === 'All' ? OPEN_ZONES : [bfZone])
         .map(z => section(z) + (z === 'Battlefield' ? battlefieldHtml(p, mineShown) : pileHtml(p, z, mineShown))).join(''));
 }
@@ -273,7 +273,7 @@ function pileHtml(p, zone, mineShown) {
     return cards.length
         ? `<div class="hand">${cards.map(c => `<div class="card" data-bf-card="${c.cardId}" data-bf-zone="${zone}">${
             cardHtml(c, { large: columns <= 2, peek: mineShown })}</div>`).join('')}</div>`
-        : `<div class="muted small">Nothing in ${zone === 'Command' ? 'the command zone' : `the ${zone.toLowerCase()}`}.</div>`;
+        : `<div class="muted small">${th(`pile.empty.${zone}`)}</div>`;
 }
 
 function battlefieldHtml(p, mineShown) {
@@ -283,18 +283,18 @@ function battlefieldHtml(p, mineShown) {
         ${g.cards.slice(0, 4).map((c, i) => `<div class="card" style="--i:${i}">${cardHtml(c)}</div>`).join('')}
         ${g.cards.length > 1 ? `<span class="mcount">×${g.cards.length}</span>` : ''}</div>`;
     const mana = docked.length ? `<div class="phone-mana">
-        <div class="mb-side mb-untapped">${groups.filter(g => !g.tapped).map(group).join('') || '<span class="muted small">All tapped</span>'}</div>
-        <div class="mb-side mb-tapped"><div class="mb-sum"><span class="muted">Tapped</span> ${manaPipsHtml(tappedMana(docked))}
-            ${mineShown && groups.some(g => g.tapped) ? '<button data-untap-mana>Untap lands</button>' : ''}</div>
+        <div class="mb-side mb-untapped">${groups.filter(g => !g.tapped).map(group).join('') || `<span class="muted small">${th('mana.allTapped')}</span>`}</div>
+        <div class="mb-side mb-tapped"><div class="mb-sum"><span class="muted">${th('mana.tapped')}</span> ${manaPipsHtml(tappedMana(docked))}
+            ${mineShown && groups.some(g => g.tapped) ? `<button data-untap-mana>${th('mana.untapLands')}</button>` : ''}</div>
             ${groups.filter(g => g.tapped).map(group).join('')}</div></div>
-        ${mineShown ? '<div class="muted small">Tap a stack to tap one land; tap the tapped side to untap one.</div>' : ''}`
-        : '<div class="muted small">No lands yet.</div>';
+        ${mineShown ? `<div class="muted small">${th('mana.phoneHelp')}</div>` : ''}`
+        : `<div class="muted small">${th('mana.noLands')}</div>`;
 
     const cards = p.battlefield.filter(c => !c.docked).sort((a, b) => (a.inCombat === b.inCombat ? 0 : a.inCombat ? -1 : 1) || a.y - b.y || a.x - b.x);
     return mana + (cards.length
         ? `<div class="hand">${cards.map(c => `<div class="card${c.tapped ? ' is-tapped' : ''}${c.inCombat ? ' combat' : ''}" data-bf-card="${c.cardId}">${
             cardHtml(c, { large: columns <= 2, stats: true, peek: mineShown })}</div>`).join('')}</div>`
-        : '<div class="muted small">No other permanents.</div>');
+        : `<div class="muted small">${th('bf.noPermanents')}</div>`);
 }
 
 // Something changed while the sheet is open (maybe the library, from the table): show the current state.
@@ -315,50 +315,50 @@ async function fetchLibrary() {
 const runAction = (list, id) => list.find(a => a.id === id)?.run(seatIndex);
 
 $('game').onclick = e => {
-    const t = e.target.closest('[data-life],[data-card],[data-action],[data-start],[data-browse],[data-cmd-dmg],[data-cmd-tax],[data-cols],[data-bf-seat],[data-bf-zone],[data-bf-card],[data-bf-pick],[data-mgroup],[data-untap-mana]');
-    if (!t) return;
-    if (t.dataset.cols) return setColumns(+t.dataset.cols);
-    if (t.dataset.bfSeat) {
-        bfSeat = +t.dataset.bfSeat;
+    const el = e.target.closest('[data-life],[data-card],[data-action],[data-start],[data-browse],[data-cmd-dmg],[data-cmd-tax],[data-cols],[data-bf-seat],[data-bf-zone],[data-bf-card],[data-bf-pick],[data-mgroup],[data-untap-mana]');
+    if (!el) return;
+    if (el.dataset.cols) return setColumns(+el.dataset.cols);
+    if (el.dataset.bfSeat) {
+        bfSeat = +el.dataset.bfSeat;
         return render();
     }
-    if (t.dataset.bfCard) return openSheet({ type: 'card', cardId: +t.dataset.bfCard, zone: t.dataset.bfZone ?? 'Battlefield', seat: bfSeat });
-    if (t.dataset.bfZone) {
-        bfZone = t.dataset.bfZone;
+    if (el.dataset.bfCard) return openSheet({ type: 'card', cardId: +el.dataset.bfCard, zone: el.dataset.bfZone ?? 'Battlefield', seat: bfSeat });
+    if (el.dataset.bfZone) {
+        bfZone = el.dataset.bfZone;
         return render();
     }
-    if (t.dataset.bfPick !== undefined) return openPick({ targets: [bfSeat], from: bfZone });
-    if (t.dataset.mgroup) {
+    if (el.dataset.bfPick !== undefined) return openPick({ targets: [bfSeat], from: bfZone });
+    if (el.dataset.mgroup) {
         if (bfSeat !== seatIndex) return;
-        const g = manaGroups(mine.battlefield.filter(c => c.docked)).find(g => g.key === t.dataset.mgroup);
+        const g = manaGroups(mine.battlefield.filter(c => c.docked)).find(g => g.key === el.dataset.mgroup);
         const c = g?.cards[0];
         if (c) act(seatIndex, { kind: 'tap', cardId: c.cardId, tapped: !c.tapped });
         return;
     }
-    if (t.dataset.untapMana !== undefined) {
+    if (el.dataset.untapMana !== undefined) {
         const tapped = mine.battlefield.filter(c => c.docked && c.tapped);
-        if (tapped.length) act(seatIndex, { kind: 'batch', label: 'untapped', actions: tapped.map(c => ({ kind: 'tap', cardId: c.cardId, tapped: false })) });
+        if (tapped.length) act(seatIndex, { kind: 'batch', label: t('batch.untapped'), actions: tapped.map(c => ({ kind: 'tap', cardId: c.cardId, tapped: false })) });
         return;
     }
-    if (t.dataset.cmdDmg) return commanderDamage(seatIndex, seatIndex, t);
-    if (t.dataset.cmdTax) return commanderTax(seatIndex, t);
-    if (t.dataset.life) return act(seatIndex, { kind: 'life', delta: +t.dataset.life });
-    if (t.dataset.card) return openSheet({ type: 'card', cardId: +t.dataset.card, zone: 'Hand' });
-    if (t.dataset.start === 'hand') return act(seatIndex, { kind: 'mulligan', count: 7 });
-    if (t.dataset.start === 'commander') return openSheet({ type: 'library', top: null, commander: true });
-    if (t.dataset.browse === 'all') return openSheet({ type: 'library', top: null });
-    if (t.dataset.browse === 'sideboard') return openSheet({ type: 'sideboard' });
-    if (t.dataset.browse === 'scry') {
-        const n = parseInt(prompt('Scry how many?', '1'));
+    if (el.dataset.cmdDmg) return commanderDamage(seatIndex, seatIndex, el);
+    if (el.dataset.cmdTax) return commanderTax(seatIndex, el);
+    if (el.dataset.life) return act(seatIndex, { kind: 'life', delta: +el.dataset.life });
+    if (el.dataset.card) return openSheet({ type: 'card', cardId: +el.dataset.card, zone: 'Hand' });
+    if (el.dataset.start === 'hand') return act(seatIndex, { kind: 'mulligan', count: 7 });
+    if (el.dataset.start === 'commander') return openSheet({ type: 'library', top: null, commander: true });
+    if (el.dataset.browse === 'all') return openSheet({ type: 'library', top: null });
+    if (el.dataset.browse === 'sideboard') return openSheet({ type: 'sideboard' });
+    if (el.dataset.browse === 'scry') {
+        const n = parseInt(prompt(t('scry.howMany'), '1'));
         if (n > 0) openScry(n);
         return;
     }
-    if (t.dataset.browse === 'top') {
-        const n = parseInt(prompt('How many cards from the top?', '3'));
+    if (el.dataset.browse === 'top') {
+        const n = parseInt(prompt(t('library.topHowMany'), '3'));
         if (n > 0) openSheet({ type: 'library', top: n });
         return;
     }
-    if (t.dataset.action) runAction(t.closest('#library-actions') ? libraryActions : playerActions, t.dataset.action);
+    if (el.dataset.action) runAction(el.closest('#library-actions') ? libraryActions : playerActions, el.dataset.action);
 };
 
 $('pick-open').onclick = () => openPick();
@@ -413,31 +413,31 @@ function scryHtml() {
         ? `<div class="hand">${ids.map((id, i) => `<div class="scry-card">
               <div class="card">${cardHtml(card(id), { large: columns <= 2 })}</div>
               <div class="scry-buttons">
-                  <button data-scry-move="${id}">${where === 'top' ? 'To bottom' : 'To top'}</button>
-                  <button data-scry-shift="${id}" data-by="-1" ${i === 0 ? 'disabled' : ''} title="Earlier">◀</button>
-                  <button data-scry-shift="${id}" data-by="1" ${i === ids.length - 1 ? 'disabled' : ''} title="Later">▶</button>
+                  <button data-scry-move="${id}">${th(where === 'top' ? 'scry.toBottom' : 'scry.toTop')}</button>
+                  <button data-scry-shift="${id}" data-by="-1" ${i === 0 ? 'disabled' : ''} title="${th('scry.earlier')}">◀</button>
+                  <button data-scry-shift="${id}" data-by="1" ${i === ids.length - 1 ? 'disabled' : ''} title="${th('scry.later')}">▶</button>
               </div></div>`).join('')}</div>`
-        : '<div class="muted small">None</div>';
+        : `<div class="muted small">${th('scry.none')}</div>`;
     const n = sheet.top.length + sheet.bottom.length;
-    return `<h2>Scry ${n}</h2>
-        <div class="row-between"><span class="muted small">Send cards to the bottom, use ◀ ▶ to change the order, then Done.</span>
+    return `<h2>${th('scry.title', { n })}</h2>
+        <div class="row-between"><span class="muted small">${th('scry.help')}</span>
         ${columnPicker()}</div>
-        <h3>Top of library <small class="muted">first card is your next draw</small></h3>${pile(sheet.top, 'top')}
-        <h3>Bottom of library <small class="muted">last card is the very bottom</small></h3>${pile(sheet.bottom, 'bottom')}
-        <button class="primary" data-scry-done>Done</button>`;
+        <h3>${th('scry.topHeading')} <small class="muted">${th('scry.topNote')}</small></h3>${pile(sheet.top, 'top')}
+        <h3>${th('scry.bottomHeading')} <small class="muted">${th('scry.bottomNote')}</small></h3>${pile(sheet.bottom, 'bottom')}
+        <button class="primary" data-scry-done>${th('button.done')}</button>`;
 }
 
-function onScryClick(t) {
-    const id = +(t.dataset.scryMove ?? t.dataset.scryShift);
-    if (t.dataset.scryMove) {
+function onScryClick(el) {
+    const id = +(el.dataset.scryMove ?? el.dataset.scryShift);
+    if (el.dataset.scryMove) {
         const [from, to] = sheet.top.includes(id) ? [sheet.top, sheet.bottom] : [sheet.bottom, sheet.top];
         from.splice(from.indexOf(id), 1);
         to.push(id);
-    } else if (t.dataset.scryShift) {
+    } else if (el.dataset.scryShift) {
         const list = sheet.top.includes(id) ? sheet.top : sheet.bottom;
-        const i = list.indexOf(id), j = i + +t.dataset.by;
+        const i = list.indexOf(id), j = i + +el.dataset.by;
         if (j >= 0 && j < list.length) [list[i], list[j]] = [list[j], list[i]];
-    } else if (t.dataset.scryDone !== undefined) {
+    } else if (el.dataset.scryDone !== undefined) {
         return act(seatIndex, { kind: 'scry', top: sheet.top, bottom: sheet.bottom }).then(closeSheet);
     }
     renderSheet();
@@ -473,8 +473,8 @@ function renderSheet() {
         sheetActions = own ? cardActions(c, sheet.zone).filter(a => !a.ui) : [];
         const pt = onField ? ptOf(c) : null;
         html = `<div class="card sheet-card">${cardHtml(c, { peek: own, large: true, stats: onField })}</div>
-                <h2>${esc(c.name ?? 'Face-down card')}</h2>${c.type ? `<div class="muted">${esc(c.type)}</div>` : ''}
-                ${pt ? `<div><b class="pt big ${pt.change}">${esc(pt.power)}/${esc(pt.toughness)}</b>${pt.change ? ` <span class="muted small">printed ${esc(c.power)}/${esc(c.toughness)}</span>` : ''}</div>` : ''}
+                <h2>${esc(c.name ?? t('card.faceDownTitle'))}</h2>${c.type ? `<div class="muted">${esc(c.type)}</div>` : ''}
+                ${pt ? `<div><b class="pt big ${pt.change}">${esc(pt.power)}/${esc(pt.toughness)}</b>${pt.change ? ` <span class="muted small">${th('card.printed', { power: esc(c.power), toughness: esc(c.toughness) })}</span>` : ''}</div>` : ''}
                 ${onField ? (c.boosts ?? []).map(b => `<div class="small">${esc(boostText(b))}</div>`).join('') : ''}
                 ${onField && own ? quickCountersHtml(c) : ''}
                 <div class="options">${actionButtons(sheetActions)}</div>`;
@@ -485,10 +485,10 @@ function renderSheet() {
         html = pickHtml();
     } else if (sheet.type === 'sideboard') {
         const cards = mine.sideboard ?? [];
-        html = `<h2>Your sideboard (${cards.length})</h2>
-                <div class="row-between"><span class="muted small">Tap a card for what to do with it.</span>${columnPicker()}</div>
-                ${cards.length ? `<div class="hand">${cardGrid(cards)}</div>` : '<div class="muted">Your sideboard is empty.</div>'}
-                <div class="sheet-bar"><button data-close>Close</button></div>`;
+        html = `<h2>${th('sideboard.title', { count: cards.length })}</h2>
+                <div class="row-between"><span class="muted small">${th('sheet.tapCardHelp')}</span>${columnPicker()}</div>
+                ${cards.length ? `<div class="hand">${cardGrid(cards)}</div>` : `<div class="muted">${th('sideboard.empty')}</div>`}
+                <div class="sheet-bar"><button data-close>${th('button.close')}</button></div>`;
     } else {
         let cards = sheet.top ? library.slice(0, sheet.top) : library;
         // The commander may be kept in the sideboard instead of the main deck: offer those first.
@@ -500,45 +500,45 @@ function renderSheet() {
         const grid = sheet.commander
             ? `<div class="hand">${cards.map(c => `<div class="scry-card">
                   <div class="card" data-card="${c.cardId}"${c.zone ? ` data-zone="${c.zone}"` : ''}>${cardHtml(c, { large: columns <= 2 })}</div>
-                  <button class="primary" data-to-command="${c.cardId}">Command zone</button></div>`).join('')}</div>`
+                  <button class="primary" data-to-command="${c.cardId}">${th('commander.toCommandZone')}</button></div>`).join('')}</div>`
             : `<div class="hand">${cardGrid(cards)}</div>`;
-        html = `<h2>${sheet.commander ? 'Find your commander'
-                    : sheet.top ? `Top ${cards.length} of your library` : `Your library (${library.length})`}</h2>
+        html = `<h2>${sheet.commander ? th('commander.find')
+                    : sheet.top ? th('library.topN', { count: cards.length }) : th('library.yours', { count: library.length })}</h2>
                 <div class="row-between"><span class="muted small">${sheet.commander
-                    ? `${onlyLegends ? 'Legendary creatures' : 'Every card'} in your library${mine.sideboard?.length ? ' and sideboard' : ''} (${cards.length}).`
-                    : 'Top card first. Tap a card for what to do with it.'}</span>
+                    ? th(`commander.${onlyLegends ? 'legends' : 'all'}${mine.sideboard?.length ? 'WithSideboard' : ''}`, { count: cards.length })
+                    : th('library.topFirstHelp')}</span>
                 ${columnPicker()}</div>
-                ${sheet.commander ? `<div><button data-show-all>${onlyLegends ? 'Show all cards' : 'Legendary creatures only'}</button></div>` : ''}
-                ${cards.length ? grid : '<div class="muted">No legendary creatures in your library. Use “Show all cards” if your commander is something else.</div>'}
+                ${sheet.commander ? `<div><button data-show-all>${th(onlyLegends ? 'commander.showAll' : 'commander.legendsOnly')}</button></div>` : ''}
+                ${cards.length ? grid : `<div class="muted">${th('commander.noLegends')}</div>`}
                 <div class="sheet-bar">
-                    <button data-close>Close</button>
+                    <button data-close>${th('button.close')}</button>
                     ${actionButtons(libraryActions.filter(a => a.id === 'shuffle'))}
-                    <button class="primary" data-shuffle-close>Shuffle and close</button>
+                    <button class="primary" data-shuffle-close>${th('library.shuffleClose')}</button>
                 </div>`;
         sheetActions = libraryActions;
     }
-    setHtml($('sheet'), `<button class="sheet-close" data-close>${sheet.back ? 'Back' : 'Close'}</button>${html}`);
+    setHtml($('sheet'), `<button class="sheet-close" data-close>${th(sheet.back ? 'button.back' : 'button.close')}</button>${html}`);
 }
 
 $('sheet').onclick = async e => {
-    const t = e.target.closest('[data-close],[data-card],[data-action],[data-cols],[data-scry-move],[data-scry-shift],[data-scry-done],[data-shuffle-close],[data-show-all],[data-to-command],[data-counter],[data-pick-count],[data-pick-target],[data-pick-from],[data-pick-mode],[data-pick-to],[data-pick-go],[data-pick-back],[data-pick-card],[data-pick-done]');
-    if (!t) return;
-    if (sheet?.type === 'pick' && t.dataset.close === undefined && t.dataset.cols === undefined) return onPickClick(t);
-    if (t.dataset.counter) return changeCounter(seatIndex, sheet.cardId, t.dataset.counter, +t.dataset.delta);
-    if (t.dataset.showAll !== undefined) {
+    const el = e.target.closest('[data-close],[data-card],[data-action],[data-cols],[data-scry-move],[data-scry-shift],[data-scry-done],[data-shuffle-close],[data-show-all],[data-to-command],[data-counter],[data-pick-count],[data-pick-target],[data-pick-from],[data-pick-mode],[data-pick-to],[data-pick-go],[data-pick-back],[data-pick-card],[data-pick-done]');
+    if (!el) return;
+    if (sheet?.type === 'pick' && el.dataset.close === undefined && el.dataset.cols === undefined) return onPickClick(el);
+    if (el.dataset.counter) return changeCounter(seatIndex, sheet.cardId, el.dataset.counter, +el.dataset.delta);
+    if (el.dataset.showAll !== undefined) {
         sheet.showAll = !sheet.showAll;
         return renderSheet();
     }
-    if (t.dataset.toCommand) return act(seatIndex, { kind: 'move', cardId: +t.dataset.toCommand, to: 'Command' }).then(closeSheet);
-    if (t.dataset.shuffleClose !== undefined) return act(seatIndex, { kind: 'shuffle' }).then(closeSheet);
-    if (t.dataset.cols) return setColumns(+t.dataset.cols);
-    if (sheet.type === 'scry' && t.dataset.close === undefined) return onScryClick(t);
-    if (t.dataset.close !== undefined) return sheet.back ? openSheet(sheet.back) : closeSheet();
-    if (t.dataset.card) {
-        const zone = t.dataset.zone ?? (sheet.type === 'sideboard' ? 'Sideboard' : 'Library');
-        return openSheet({ type: 'card', cardId: +t.dataset.card, zone, back: sheet });
+    if (el.dataset.toCommand) return act(seatIndex, { kind: 'move', cardId: +el.dataset.toCommand, to: 'Command' }).then(closeSheet);
+    if (el.dataset.shuffleClose !== undefined) return act(seatIndex, { kind: 'shuffle' }).then(closeSheet);
+    if (el.dataset.cols) return setColumns(+el.dataset.cols);
+    if (sheet.type === 'scry' && el.dataset.close === undefined) return onScryClick(el);
+    if (el.dataset.close !== undefined) return sheet.back ? openSheet(sheet.back) : closeSheet();
+    if (el.dataset.card) {
+        const zone = el.dataset.zone ?? (sheet.type === 'sideboard' ? 'Sideboard' : 'Library');
+        return openSheet({ type: 'card', cardId: +el.dataset.card, zone, back: sheet });
     }
-    const a = sheetActions.find(a => a.id === t.dataset.action);
+    const a = sheetActions.find(a => a.id === el.dataset.action);
     if (!a) return;
     await a.run(seatIndex);
     if (sheet.type === 'library') return openSheet(sheet); // reshuffled: refetch
@@ -552,18 +552,19 @@ $('sheet').onclick = async e => {
 
 const PICK_ZONES = ['Hand', 'Library', 'Graveyard', 'Exile', 'Battlefield', 'Command'];
 const HIDDEN = ['Hand', 'Library'];
-const PICK_MODES = { Chosen: 'Choose', Random: 'At random', Top: 'From the top' };
+const PICK_MODES = ['Chosen', 'Random', 'Top']; // pickMode.* text
+// Where picked cards go. pickTo.* is the button, pickInto.* the same inside a sentence.
 const PICK_TO = {
-    myHand: { label: 'Your hand', to: 'Hand', mine: true },
-    myField: { label: 'Your battlefield', to: 'Battlefield', mine: true },
-    hand: { label: "Owner's hand", to: 'Hand' },
-    graveyard: { label: "Owner's graveyard", to: 'Graveyard' },
-    exile: { label: 'Exile', to: 'Exile' },
-    top: { label: 'Top of library', to: 'Library' },
-    bottom: { label: 'Bottom of library', to: 'Library', bottom: true },
-    look: { label: 'Nowhere, just look' }, // choosing only
+    myHand: { to: 'Hand', mine: true },
+    myField: { to: 'Battlefield', mine: true },
+    hand: { to: 'Hand' },
+    graveyard: { to: 'Graveyard' },
+    exile: { to: 'Exile' },
+    top: { to: 'Library' },
+    bottom: { to: 'Library', bottom: true },
+    look: {}, // choosing only
 };
-const zoneName = z => z === 'Command' ? 'command zone' : z.toLowerCase();
+const zoneName = z => t(`zone.${z}`);
 // The last menu settings, so doing the same thing again is one tap.
 let pickPrefs = { count: 1, from: 'Hand', mode: 'Chosen', to: 'myHand', targets: null };
 
@@ -609,64 +610,68 @@ function pickCards(s, target) {
     return s.from === 'Battlefield' ? cards : cards.slice().reverse(); // piles: most recent first
 }
 
-const whoseName = seat => seat === seatIndex ? 'your' : `${game.players.find(p => p.seat === seat)?.name ?? `Seat ${seat}`}'s`;
+const whoseName = seat => seat === seatIndex ? t('whose.your')
+    : t('whose.player', { name: game.players.find(p => p.seat === seat)?.name ?? t('seat.default', { seat }) });
 const zoneCount = (p, z) => z === 'Hand' ? p.handCount : z === 'Library' ? p.libraryCount : p[z.toLowerCase()].length;
 
 /** "Take 1 card at random from Bob's hand, into your hand." */
 function pickSummary(s) {
-    const n = `${s.count} card${s.count === 1 ? '' : 's'}`;
-    const who = [...s.targets].map(t => esc(whoseName(t))).join(' and ');
-    const how = s.mode === 'Random' ? ' at random' : '';
-    const from = s.mode === 'Top' ? `the top ${n} of ${who} ${zoneName(s.from)}` : `${n}${how} from ${who} ${zoneName(s.from)}`;
-    const where = s.to === 'look' ? '' : `, into ${PICK_TO[s.to].label.toLowerCase().replace("owner's", "its owner's")}`;
-    return `${s.mode === 'Chosen' ? (s.to === 'look' ? 'Look at' : 'Choose') : 'Take'} ${from}${s.targets.size > 1 && s.mode !== 'Top' ? ' (each)' : ''}${where}.`;
+    const who = [...s.targets].map(x => esc(whoseName(x))).join(th('list.and'));
+    const what = th(`pick.what.${s.mode === 'Top' ? 'top' : s.mode === 'Random' ? 'random' : 'chosen'}`,
+        { cards: thn('pick.cards', s.count), who, zone: th(`zone.${s.from}`) });
+    return th('pick.summary', {
+        verb: th(s.mode !== 'Chosen' ? 'pick.verb.take' : s.to === 'look' ? 'pick.verb.look' : 'pick.verb.choose'),
+        what,
+        each: s.targets.size > 1 && s.mode !== 'Top' ? th('pick.each') : '',
+        where: s.to === 'look' ? '' : th('pick.where', { where: th(`pickInto.${s.to}`) }),
+    });
 }
 
 function pickMenuHtml() {
     const s = sheet;
     const chips = (attr, items, isOn) => `<div class="cols-picker pick-tabs">${items.map(([v, label]) =>
         `<button ${attr}="${v}" class="${isOn(v) ? 'on' : ''}">${label}</button>`).join('')}</div>`;
-    const players = game.players.map(p => [p.seat, p.seat === seatIndex ? 'You' : esc(p.name)]);
+    const players = game.players.map(p => [p.seat, p.seat === seatIndex ? th('bf.you') : esc(p.name)]);
     const opponents = game.players.filter(p => p.seat !== seatIndex).map(p => p.seat);
     const total = z => game.players.filter(p => s.targets.has(p.seat)).reduce((n, p) => n + zoneCount(p, z), 0);
-    return `<h2>Pick cards</h2>
-        <div class="pick-row"><span>Pick</span>
+    return `<h2>${th('pick.title')}</h2>
+        <div class="pick-row"><span>${th('pick.pick')}</span>
             <div class="life-box"><button data-pick-count="-1">−</button><b>${s.count}</b><button data-pick-count="1">+</button></div>
-            <span>card${s.count === 1 ? '' : 's'}${s.targets.size > 1 ? ' from each' : ''}</span></div>
-        <h3>From</h3>
+            <span>${thn(s.targets.size > 1 ? 'pick.unitEach' : 'pick.unit', s.count)}</span></div>
+        <h3>${th('pick.from')}</h3>
         <div class="pick-row">${chips('data-pick-target', players, v => s.targets.has(v))}
-            ${opponents.length > 1 ? '<button data-pick-target="opponents">Each opponent</button>' : ''}</div>
-        <h3>In</h3>${chips('data-pick-from', PICK_ZONES.map(z => [z, `${z === 'Command' ? 'Command' : z} (${total(z)})`]), v => v === s.from)}
-        <h3>How</h3>${chips('data-pick-mode', Object.entries(PICK_MODES).filter(([m]) => m !== 'Top' || s.from === 'Library'), v => v === s.mode)}
-        <h3>Then put ${s.count === 1 ? 'it' : 'them'}</h3>${chips('data-pick-to',
-            Object.entries(PICK_TO).filter(([k]) => k !== 'look' || s.mode === 'Chosen').map(([k, d]) => [k, d.label]), v => v === s.to)}
-        <p class="pick-summary">${pickSummary(s)}${s.mode === 'Chosen' && HIDDEN.includes(s.from) && [...s.targets].some(t => t !== seatIndex)
-            ? `<br><span class="muted small">Looking at another player's ${zoneName(s.from)} shows in the log.</span>` : ''}</p>
-        <div class="sheet-bar"><button data-close>Close</button>
-            <button class="primary" data-pick-go ${s.targets.size ? '' : 'disabled'}>${s.mode === 'Chosen' ? 'Show the cards…' : 'Do it'}</button></div>`;
+            ${opponents.length > 1 ? `<button data-pick-target="opponents">${th('pick.eachOpponent')}</button>` : ''}</div>
+        <h3>${th('pick.in')}</h3>${chips('data-pick-from', PICK_ZONES.map(z => [z, th('zone.withCount', { zone: th(`zoneTab.${z}`), count: total(z) })]), v => v === s.from)}
+        <h3>${th('pick.how')}</h3>${chips('data-pick-mode', PICK_MODES.filter(m => m !== 'Top' || s.from === 'Library').map(m => [m, th(`pickMode.${m}`)]), v => v === s.mode)}
+        <h3>${thn('pick.thenPut', s.count)}</h3>${chips('data-pick-to',
+            Object.keys(PICK_TO).filter(k => k !== 'look' || s.mode === 'Chosen').map(k => [k, th(`pickTo.${k}`)]), v => v === s.to)}
+        <p class="pick-summary">${pickSummary(s)}${s.mode === 'Chosen' && HIDDEN.includes(s.from) && [...s.targets].some(x => x !== seatIndex)
+            ? `<br><span class="muted small">${th('pick.lookLogged', { zone: th(`zone.${s.from}`) })}</span>` : ''}</p>
+        <div class="sheet-bar"><button data-close>${th('button.close')}</button>
+            <button class="primary" data-pick-go ${s.targets.size ? '' : 'disabled'}>${th(s.mode === 'Chosen' ? 'pick.showCards' : 'pick.doIt')}</button></div>`;
 }
 
 function pickChooseHtml() {
     const s = sheet;
-    const groups = [...s.targets].map(t => {
-        const cards = pickCards(s, t);
-        const picked = [...s.chosen.values()].filter(x => x === t).length;
-        const title = `${esc(whoseName(t)).replace(/^./, c => c.toUpperCase())} ${zoneName(s.from)} (${cards.length})`;
-        return `<h3>${title}${s.to === 'look' ? '' : ` <small class="muted">${picked} of ${s.count} picked</small>`}</h3>`
+    const groups = [...s.targets].map(target => {
+        const cards = pickCards(s, target);
+        const picked = [...s.chosen.values()].filter(x => x === target).length;
+        const whose = esc(whoseName(target)).replace(/^./, c => c.toUpperCase());
+        const title = th('pick.groupTitle', { whose, zone: th(`zone.${s.from}`), count: cards.length });
+        return `<h3>${title}${s.to === 'look' ? '' : ` <small class="muted">${th('pick.pickedOf', { picked, count: s.count })}</small>`}</h3>`
             + (cards.length
-                ? `<div class="hand">${cards.map(c => `<div class="card${s.chosen.has(c.cardId) ? ' picked' : ''}${c.tapped ? ' is-tapped' : ''}" data-pick-card="${c.cardId}" data-target="${t}">${
+                ? `<div class="hand">${cards.map(c => `<div class="card${s.chosen.has(c.cardId) ? ' picked' : ''}${c.tapped ? ' is-tapped' : ''}" data-pick-card="${c.cardId}" data-target="${target}">${
                     cardHtml(c, { large: columns <= 2, peek: c.owner === seatIndex, stats: s.from === 'Battlefield' })}</div>`).join('')}</div>`
-                : '<div class="muted small">Empty.</div>');
+                : `<div class="muted small">${th('pick.empty')}</div>`);
     }).join('');
     const n = s.chosen.size;
-    return `<h2>${s.to === 'look' ? 'Look' : 'Choose cards'}</h2>
-        <div class="row-between"><span class="muted small">${s.to === 'look' ? '' : `Tap up to ${s.count} from each. `}${
-            s.from === 'Library' ? 'Top card first.' : ''}</span>${columnPicker()}</div>
+    return `<h2>${th(s.to === 'look' ? 'pick.lookTitle' : 'pick.chooseTitle')}</h2>
+        <div class="row-between"><span class="muted small">${s.to === 'look' ? '' : th('pick.tapUpTo', { count: s.count })}${
+            s.from === 'Library' ? th('pick.topFirst') : ''}</span>${columnPicker()}</div>
         ${groups}
-        <div class="sheet-bar"><button data-pick-back>Back</button>${s.to === 'look'
-            ? '<button class="primary" data-close>Done</button>'
-            : `<button class="primary" data-pick-done ${n ? '' : 'disabled'}>Put ${n || ''} ${n === 1 ? 'card' : 'cards'} into ${
-                PICK_TO[s.to].label.toLowerCase().replace("owner's", "its owner's")}</button>`}</div>`;
+        <div class="sheet-bar"><button data-pick-back>${th('button.back')}</button>${s.to === 'look'
+            ? `<button class="primary" data-close>${th('button.done')}</button>`
+            : `<button class="primary" data-pick-done ${n ? '' : 'disabled'}>${thn('pick.put', n, { where: th(`pickInto.${s.to}`) })}</button>`}</div>`;
 }
 
 const pickHtml = () => sheet.step === 'choose' ? pickChooseHtml() : pickMenuHtml();
@@ -677,9 +682,9 @@ function pickAction(s, extra) {
         toSeat: d.mine ? seatIndex : null, bottom: !!d.bottom, ...extra };
 }
 
-async function onPickClick(t) {
+async function onPickClick(el) {
     const s = sheet;
-    const d = t.dataset;
+    const d = el.dataset;
     if (d.pickCount) s.count = Math.min(30, Math.max(1, s.count + +d.pickCount));
     else if (d.pickTarget === 'opponents') s.targets = new Set(game.players.map(p => p.seat).filter(x => x !== seatIndex));
     else if (d.pickTarget) {
@@ -756,7 +761,7 @@ function beep() {
 }
 
 function renderBeepToggle() {
-    $('beep-toggle').textContent = beepOn ? '🔔 Turn beep' : '🔕 Turn beep off';
+    $('beep-toggle').textContent = t(beepOn ? 'beep.on' : 'beep.off');
     $('beep-toggle').classList.toggle('on', beepOn);
 }
 $('beep-toggle').onclick = () => {

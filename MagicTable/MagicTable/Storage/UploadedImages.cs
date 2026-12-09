@@ -21,8 +21,8 @@ public static class UploadedImages
     public static async Task<(string? uuid, string? error)> Save(IFormFile file, string dir)
     {
         var ext = Path.GetExtension(file.FileName).ToLowerInvariant();
-        if (!ContentTypes.ContainsKey(ext)) return (null, "Upload a png, jpg or webp image");
-        if (file.Length is 0 or > MaxBytes) return (null, "Image must be under 20 MB");
+        if (!ContentTypes.ContainsKey(ext)) return (null, Strings.Get("error.imageType"));
+        if (file.Length is 0 or > MaxBytes) return (null, Strings.Get("error.imageSize"));
 
         var uuid = Guid.NewGuid().ToString();
         Directory.CreateDirectory(dir);
@@ -49,8 +49,8 @@ public static class UploadedImages
     /// <summary>Delete an uploaded image unless a seat is using it.</summary>
     public static IResult Delete(string dir, Guid uuid)
     {
-        if (Find(dir, uuid.ToString()) is not { } path) return Results.NotFound("Already deleted");
-        if (TableLobby.UsedBy(uuid.ToString()) is { } who) return Results.Conflict($"{who} is using it");
+        if (Find(dir, uuid.ToString()) is not { } path) return Results.NotFound(Strings.Get("error.alreadyDeleted"));
+        if (TableLobby.UsedBy(uuid.ToString()) is { } who) return Results.Conflict(Strings.Get("error.imageInUse", new { name = who }));
         File.Delete(path);
         TableLobby.LibraryChanged();
         return Results.Ok();

@@ -32,7 +32,7 @@ public static class GameApi
             {
                 // Which token is decided here, not by the client: picked by TokenUuid, else matched by name.
                 var card = t.TokenUuid != null ? await TokenCatalog.Card(t.TokenUuid) : await TokenCatalog.Match(t.Name);
-                if (t.TokenUuid != null && card == null) return Results.BadRequest("Unknown token");
+                if (t.TokenUuid != null && card == null) return Results.BadRequest(Strings.Get("error.unknownToken"));
                 action = t with { Card = card };
             }
             return Reply(TableGame.Act(action with { Seat = seatIndex }));
@@ -64,7 +64,7 @@ public static class GameApi
         var seats = new List<SeatSetup>();
         foreach (var s in lobby.Seats.Where(s => s.Joined))
         {
-            if (s.DeckUuid == null) return (null, $"{s.Name} has not picked a deck");
+            if (s.DeckUuid == null) return (null, Strings.Get("error.noDeck", new { name = s.Name }));
             MtgCardId[]? cards;
             MtgCardId[] side;
             string error;
@@ -77,7 +77,7 @@ public static class GameApi
             {
                 (cards, side, error) = (null, [], ex.Message);
             }
-            if (cards == null) return (null, $"Could not load {s.Name}'s deck: {error}");
+            if (cards == null) return (null, Strings.Get("error.loadDeck", new { name = s.Name, error }));
 
             seats.Add(new SeatSetup(s.SeatIndex, s.Name!, cards, await InfoOf(cards), side, await InfoOf(side)));
         }

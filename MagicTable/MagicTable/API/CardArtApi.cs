@@ -27,7 +27,7 @@ public static class CardArtApi
             }
             catch (HttpRequestException ex)
             {
-                return Results.Problem($"Could not download art: {ex.Message}", statusCode: StatusCodes.Status502BadGateway);
+                return Results.Problem(Strings.Get("error.downloadArt", new { error = ex.Message }), statusCode: StatusCodes.Status502BadGateway);
             }
         }
 
@@ -43,7 +43,7 @@ public static class CardArtApi
 
         if (Dal.IsArtUuidValid(frontArtUuid.ToString()))
             await ArtDownloader.DownloadCardImageAsync(frontArtUuid.ToString(), "png", artFile);
-        else return Results.BadRequest("Not a valid art id");
+        else return Results.BadRequest(Strings.Get("error.badArtId"));
 
         return Results.File(artFile, "image/png");
     }
@@ -55,7 +55,7 @@ public static class CardArtApi
 
         if (Dal.IsDoubleFacedArtUuid(backArtUuid.ToString()))
             await ArtDownloader.DownloadCardImageAsync(backArtUuid.ToString(), "png", artFile, backFace: true);
-        else return Results.BadRequest("Not a double-faced card art id");
+        else return Results.BadRequest(Strings.Get("error.badBackFaceId"));
 
         return Results.File(artFile, "image/png");
     }
@@ -68,7 +68,7 @@ public static class CardArtApi
 
         if (Dal.IsCardBackUuidValid(cardBackUuid.ToString()))
             await ArtDownloader.DownloadCardBackAsync(cardBackUuid.ToString(), artFile);
-        else return Results.BadRequest("Not a valid card back id");
+        else return Results.BadRequest(Strings.Get("error.badCardBackId"));
 
         return Results.File(artFile, "image/png");
     }

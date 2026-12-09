@@ -4,16 +4,14 @@
 // and used from then on wherever that token shows up. Typing a name nobody printed a token for still works:
 // "Blank token" makes a named blank card.
 
-import { esc, getJson } from '/common.js';
+import { esc, getJson, t as text, th } from '/common.js';
 import { act, cardArt, tokenPresets } from '/game.js';
 import { attachKeyboard } from '/keyboard.js';
-
-const colorNames = { W: 'white', U: 'blue', B: 'black', R: 'red', G: 'green' };
 
 /** "2/2 black Zombie" */
 const label = t => (t.power != null && t.toughness != null ? `${t.power}/${t.toughness} ` : '') + t.name;
 const describe = t => {
-    const colors = t.colors ? [...t.colors].map(c => colorNames[c]).join(' ') : 'colorless';
+    const colors = t.colors ? [...t.colors].map(c => text(`color.${c}`)).join(' ') : text('color.none');
     return `${colors} · ${t.type.replace(/^Token /, '')}`;
 };
 
@@ -21,7 +19,7 @@ const tile = (t, attrs) => `<div class="scry-card token-tile">
     <div class="card" ${attrs}><img src="${cardArt.thumb(t.artUuid, t.back)}" alt="${esc(label(t))}" loading="lazy" draggable="false"></div>
     <div class="token-caption"><b>${esc(label(t))}</b><small class="muted">${esc(describe(t))}</small>
     ${t.text ? `<small class="token-text">${esc(t.text)}</small>` : ''}</div>
-    ${t.printingCount > 1 ? `<button class="art-badge" data-arts="${t.kindUuid ?? t.tokenUuid}" title="Pick the art">🎨 Art · ${t.printingCount}</button>` : ''}
+    ${t.printingCount > 1 ? `<button class="art-badge" data-arts="${t.kindUuid ?? t.tokenUuid}" title="${th('token.pickArt')}">${th('token.artBadge', { count: t.printingCount })}</button>` : ''}
 </div>`;
 
 // The art picked for each kind of token, per seat: kind's default tokenUuid -> { tokenUuid, artUuid, back } of
@@ -63,14 +61,14 @@ export function openTokenPicker(el, { seat, onClose, keyboard = false }) {
 
     el.hidden = false;
     el.innerHTML = `
-        <button class="sheet-close" data-close>Close</button>
-        <h2>Create a token</h2>
+        <button class="sheet-close" data-close>${th('button.close')}</button>
+        <h2>${th('token.title')}</h2>
         <div class="row token-search">
-            <input type="search" placeholder="Search tokens: Zombie, 1/1, Treasure, flying…" autocomplete="off" enterkeyhint="search"${keyboard ? ' inputmode="none"' : ''}>
+            <input type="search" placeholder="${th('token.searchPlaceholder')}" autocomplete="off" enterkeyhint="search"${keyboard ? ' inputmode="none"' : ''}>
         </div>
         <div class="row-between">
-            <span class="muted small">Tap a token to create it; 🎨 Art to pick its art.</span>
-            <div class="life-box token-count" aria-label="How many">
+            <span class="muted small">${th('token.help')}</span>
+            <div class="life-box token-count" aria-label="${th('token.howMany')}">
                 <button data-count="-1">−</button><b></b><button data-count="1">+</button>
             </div>
         </div>
@@ -85,11 +83,11 @@ export function openTokenPicker(el, { seat, onClose, keyboard = false }) {
         countEl.textContent = `×${count}`;
         if (arts) {
             const chosen = artPrefs(seat)[arts.token.kindUuid]?.tokenUuid ?? arts.printings[0]?.tokenUuid;
-            resultsEl.innerHTML = `<h3>${esc(label(arts.token))} <small class="muted">tap an art to create it with that art from now on</small></h3>
+            resultsEl.innerHTML = `<h3>${esc(label(arts.token))} <small class="muted">${th('token.artHelp')}</small></h3>
                 <div class="hand">${arts.printings.map((p, i) => `<div class="scry-card token-art${p.tokenUuid === chosen ? ' chosen' : ''}">
                     <div class="card" data-pick-art="${p.tokenUuid}"><img src="${cardArt.thumb(p.artUuid, p.back)}" alt="" loading="lazy" draggable="false"></div>
-                    <small class="muted">${esc(p.setName)}${i === 0 ? ' · default' : ''}${p.tokenUuid === chosen ? ' ✓' : ''}</small></div>`).join('')}</div>
-                <div><button data-arts-back>Back</button></div>`;
+                    <small class="muted">${esc(p.setName)}${i === 0 ? th('token.default') : ''}${p.tokenUuid === chosen ? ' ✓' : ''}</small></div>`).join('')}</div>
+                <div><button data-arts-back>${th('button.back')}</button></div>`;
             return;
         }
         const parts = [];
@@ -98,18 +96,18 @@ export function openTokenPicker(el, { seat, onClose, keyboard = false }) {
                 `<button data-quick="${esc(name)}">${esc(name)}</button>`).join('')}</div>`);
             const recent = recentTokens(seat);
             if (recent.length)
-                parts.push(`<h3>Recent</h3><div class="hand">${shown(recent).map(t => tile(t, `data-make="${t.tokenUuid}"`)).join('')}</div>`);
+                parts.push(`<h3>${th('token.recent')}</h3><div class="hand">${shown(recent).map(t => tile(t, `data-make="${t.tokenUuid}"`)).join('')}</div>`);
         }
         if (!q && deckTokens.length)
-            parts.push(`<h3>Made by your deck</h3><div class="hand">${shown(deckTokens).map(t => tile(t, `data-make="${t.tokenUuid}"`)).join('')}</div>`);
-        if (q) parts.push(`<div><button data-blank>Blank token “${esc(q)}”</button></div>`);
+            parts.push(`<h3>${th('token.fromDeck')}</h3><div class="hand">${shown(deckTokens).map(t => tile(t, `data-make="${t.tokenUuid}"`)).join('')}</div>`);
+        if (q) parts.push(`<div><button data-blank>${th('token.blank', { name: esc(q) })}</button></div>`);
         if (results) {
-            parts.push(`<h3>${q ? `Tokens (${results.total})` : 'All tokens'}</h3>`);
+            parts.push(`<h3>${q ? th('token.results', { count: results.total }) : th('token.all')}</h3>`);
             parts.push(results.tokens.length
                 ? `<div class="hand">${shown(results.tokens).map(t => tile(t, `data-make="${t.tokenUuid}"`)).join('')}</div>`
-                : '<div class="muted">No token by that name. Use “Blank token” to make one anyway.</div>');
-            if (results.tokens.length < results.total) parts.push('<div><button data-more>Show more</button></div>');
-        } else parts.push('<div class="muted">Loading…</div>');
+                : `<div class="muted">${th('token.none')}</div>`);
+            if (results.tokens.length < results.total) parts.push(`<div><button data-more>${th('button.showMore')}</button></div>`);
+        } else parts.push(`<div class="muted">${th('common.loading')}</div>`);
         resultsEl.innerHTML = parts.join('');
     }
 

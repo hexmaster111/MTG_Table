@@ -32,7 +32,7 @@ public static class DeckBuilderApi
 
     private static async Task<IResult> GetDeck(Guid deckUuid, IWebHostEnvironment env)
     {
-        if (DeckPickerApi.FindDeck(env, deckUuid.ToString()) is not { } info) return Results.NotFound("Unknown deck");
+        if (DeckPickerApi.FindDeck(env, deckUuid.ToString()) is not { } info) return Results.NotFound(Strings.Get("error.unknownDeck"));
 
         var (_, main) = CodFile.Read(DeckPickerApi.CodPath(env, info.DeckUuid));
         var cards = new List<DeckCard>();
@@ -57,21 +57,21 @@ public static class DeckBuilderApi
     {
         var name = r.Name?.Trim();
         if (string.IsNullOrEmpty(name) || name.Length > MaxNameLength)
-            return Results.BadRequest($"Deck name must be 1-{MaxNameLength} characters");
+            return Results.BadRequest(Strings.Get("error.deckName", new { max = MaxNameLength }));
 
         var main = new List<CodCard>();
         foreach (var c in r.Cards ?? [])
         {
-            if (await CardCatalog.Find(c.Name) is not { } card) return Results.BadRequest($"Unknown card \"{c.Name}\"");
-            if (c.Count is < 1 or > MaxCopies) return Results.BadRequest($"{card.Name}: 1-{MaxCopies} copies");
+            if (await CardCatalog.Find(c.Name) is not { } card) return Results.BadRequest(Strings.Get("error.unknownCardNamed", new { name = c.Name }));
+            if (c.Count is < 1 or > MaxCopies) return Results.BadRequest(Strings.Get("error.copies", new { card = card.Name, max = MaxCopies }));
             main.Add(new CodCard(card.Name, c.Count, await ArtFor(card, c.ArtUuid)));
         }
 
-        if (main.Count == 0) return Results.BadRequest("Add some cards first");
-        if (main.Sum(c => c.Count) > MaxCards) return Results.BadRequest($"Decks are limited to {MaxCards} cards");
+        if (main.Count == 0) return Results.BadRequest(Strings.Get("error.addCards"));
+        if (main.Sum(c => c.Count) > MaxCards) return Results.BadRequest(Strings.Get("error.deckLimit", new { max = MaxCards }));
 
         if (deckUuid != null && DeckPickerApi.FindDeck(env, deckUuid.ToString()) == null)
-            return Results.NotFound("Unknown deck");
+            return Results.NotFound(Strings.Get("error.unknownDeck"));
 
         var id = (deckUuid ?? Guid.NewGuid()).ToString();
         var codPath = DeckPickerApi.CodPath(env, id);
@@ -95,7 +95,7 @@ public static class DeckBuilderApi
         }
         catch (Exception ex)
         {
-            return Results.BadRequest($"Could not save deck: {ex.Message}");
+            return Results.BadRequest(Strings.Get("error.saveDeck", new { error = ex.Message }));
         }
         finally
         {

@@ -21,7 +21,7 @@ public static class CodFile
     public static (string? deckName, CodCard[] main, CodCard[] side) ReadWithSideboard(string path)
     {
         var doc = XDocument.Load(path);
-        var root = doc.Root ?? throw new Exception("Empty deck file");
+        var root = doc.Root ?? throw new Exception(Strings.Get("error.cod.empty"));
         var deckName = root.Element("deckname")?.Value is { Length: > 0 } n ? n : null;
         return (deckName, Zone(root, MainZone), Zone(root, SideZone));
     }
@@ -33,7 +33,7 @@ public static class CodFile
 
         return zone.Elements("card").Select(c =>
         {
-            var name = (string?)c.Attribute("name") ?? throw new Exception($"Card without a name: {c}");
+            var name = (string?)c.Attribute("name") ?? throw new Exception(Strings.Get("error.cod.noName", new { card = c }));
             var number = (string?)c.Attribute("number");
             if (!int.TryParse(number, out var count))
             {
@@ -190,7 +190,7 @@ public static partial class DecFile
 
             if (ParseLine(line, isCard) is not { } card)
             {
-                throw new Exception($"Could not read line \"{raw.Trim()}\"");
+                throw new Exception(Strings.Get("error.cod.badLine", new { line = raw.Trim() }));
             }
             if (card.Count == 0) continue; // a bare line that isn't a card name: a category title
             var list = toSide ? side : target;
@@ -318,10 +318,10 @@ public static class CodFileImporter
         }
         catch (Exception ex)
         {
-            return (null, [], $"Not a valid .cod file: {ex.Message}");
+            return (null, [], Strings.Get("error.cod.invalid", new { error = ex.Message }));
         }
 
-        if (main.Length == 0) return (null, [], "The deck has no main zone cards");
+        if (main.Length == 0) return (null, [], Strings.Get("error.cod.noMain"));
         return (main.SelectMany(c => CreateCards(c.Name, c.Count, c.ArtUuid)).ToArray(),
             side.SelectMany(c => CreateCards(c.Name, c.Count, c.ArtUuid)).ToArray(), "");
     }
@@ -332,12 +332,12 @@ public static class CodFileImporter
         var cardUuid = Dal.FindCardUuid(name);
         if (!Dal.IsArtUuidValid(artUuid)) artUuid = Dal.GetArtUuid(cardUuid);
 
-        if (name == null || cardUuid == null || artUuid == null) throw new Exception($"Unable to load card {name}");
+        if (name == null || cardUuid == null || artUuid == null) throw new Exception(Strings.Get("error.cod.loadCard", new { name }));
 
         // Double-faced cards show their other face instead of a card back.
         var backFaceCardUuid = Dal.GetBackFaceCardUuid(cardUuid);
         var cardBackUuid = backFaceCardUuid == null ? Dal.GetCardBackUuid(cardUuid) : null;
-        if (backFaceCardUuid == null && cardBackUuid == null) throw new Exception($"Unable to load card {name}");
+        if (backFaceCardUuid == null && cardBackUuid == null) throw new Exception(Strings.Get("error.cod.loadCard", new { name }));
 
         // A cod-supplied art uuid may be a single-faced printing (or vice versa); keep the art consistent with the card.
         if (backFaceCardUuid != null && !Dal.IsDoubleFacedArtUuid(artUuid)) artUuid = Dal.GetArtUuid(cardUuid)!;

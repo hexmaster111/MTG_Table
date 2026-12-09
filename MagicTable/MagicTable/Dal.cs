@@ -11,7 +11,7 @@ public class Logger(string @for)
         [CallerLineNumber] int callerLine = 0,
         [CallerFilePath] string callerFile = "")
     {
-        Console.WriteLine($"{@for}: {callerName} {callerFile}:{callerLine} {level}: {msg}");
+        Console.WriteLine($"{@for}: {callerName} {Path.GetFileName(callerFile)}:{callerLine} {level}: {msg}");
     }
 }
 

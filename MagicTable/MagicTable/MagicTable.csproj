@@ -13,6 +13,11 @@
     </ItemGroup>
 
     <ItemGroup>
+      <!-- All the text players see; read at runtime, so it ships next to the app. -->
+      <None Update="Strings.jsonc" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+
+    <ItemGroup>
       <Folder Include="Storage\Decks\" />
     </ItemGroup>
 

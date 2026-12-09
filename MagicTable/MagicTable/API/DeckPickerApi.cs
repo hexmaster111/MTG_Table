@@ -41,8 +41,8 @@ public static class DeckPickerApi
     private static IResult DeleteDeck(Guid deckUuid, IWebHostEnvironment env)
     {
         var id = deckUuid.ToString();
-        if (!File.Exists(InfoPath(env, id))) return Results.NotFound("Already deleted");
-        if (TableLobby.UsedBy(id) is { } who) return Results.Conflict($"{who} is using this deck");
+        if (!File.Exists(InfoPath(env, id))) return Results.NotFound(Strings.Get("error.alreadyDeleted"));
+        if (TableLobby.UsedBy(id) is { } who) return Results.Conflict(Strings.Get("error.deckInUse", new { name = who }));
         File.Delete(InfoPath(env, id)); // first, so a half-deleted deck no longer lists
         File.Delete(CodPath(env, id));
         TableLobby.LibraryChanged();
@@ -52,12 +52,12 @@ public static class DeckPickerApi
     /// <summary>A deck list pasted from another app (see <see cref="DecFile"/> for the formats read).</summary>
     private static async Task<IResult> PasteDeck(PasteDeckRequest r, IWebHostEnvironment env)
     {
-        if (string.IsNullOrWhiteSpace(r.Text)) return Results.BadRequest("Paste a deck list first");
-        if (r.Text.Length > 200_000) return Results.BadRequest("That's too long to be a deck list");
+        if (string.IsNullOrWhiteSpace(r.Text)) return Results.BadRequest(Strings.Get("error.pasteFirst"));
+        if (r.Text.Length > 200_000) return Results.BadRequest(Strings.Get("error.pasteTooLong"));
         var name = r.Name?.Trim() is { Length: > 0 } n ? n : null;
         if (name?.Length > DeckBuilderApi.MaxNameLength)
-            return Results.BadRequest($"Deck name must be 1-{DeckBuilderApi.MaxNameLength} characters");
-        return await ImportText(env, r.Text, name, "Pasted deck");
+            return Results.BadRequest(Strings.Get("error.deckName", new { max = DeckBuilderApi.MaxNameLength }));
+        return await ImportText(env, r.Text, name, Strings.Get("deck.pastedName"));
     }
 
     private static async Task<IResult> UploadDeck(IFormFile file, IWebHostEnvironment env)
@@ -67,7 +67,7 @@ public static class DeckPickerApi
                      file.FileName.EndsWith(".txt", StringComparison.OrdinalIgnoreCase) ||
                      file.FileName.EndsWith(".csv", StringComparison.OrdinalIgnoreCase);
         if (!isCod && !isText)
-            return Results.BadRequest("Upload a Cockatrice .cod, or a .dec / .txt / .csv deck list");
+            return Results.BadRequest(Strings.Get("error.deckFileType"));
 
         var fileName = Path.GetFileNameWithoutExtension(file.FileName);
         if (isText)
@@ -87,7 +87,7 @@ public static class DeckPickerApi
         catch (Exception ex)
         {
             File.Delete(codPath);
-            return Results.BadRequest($"Could not import deck: {ex.Message}");
+            return Results.BadRequest(Strings.Get("error.importDeck", new { error = ex.Message }));
         }
     }
 
@@ -102,7 +102,7 @@ public static class DeckPickerApi
         {
             await CardCatalog.Find(""); // load the catalog, so the lookups below finish synchronously
             var (listName, main, side) = DecFile.Parse(text, n => FindCard(n).GetAwaiter().GetResult() != null);
-            if (main.Length == 0) return Results.BadRequest("Couldn't find any cards in that list");
+            if (main.Length == 0) return Results.BadRequest(Strings.Get("error.noCardsInList"));
 
             // Use the catalog's spelling; name every unknown card at once rather than failing on the first.
             var unknown = new List<string>();
@@ -119,9 +119,10 @@ public static class DeckPickerApi
             main = await Canonical(main);
             side = await Canonical(side);
             if (unknown.Count > 0)
-                return Results.BadRequest($"Unknown card{(unknown.Count > 1 ? "s" : "")}: {string.Join(", ", unknown.Distinct())}");
+                return Results.BadRequest(Strings.Plural("error.unknownCards", unknown.Distinct().Count(),
+                    new { names = string.Join(Strings.Get("list.comma"), unknown.Distinct()) }));
             if (main.Sum(c => c.Count) > DeckBuilderApi.MaxCards)
-                return Results.BadRequest($"Decks are limited to {DeckBuilderApi.MaxCards} cards");
+                return Results.BadRequest(Strings.Get("error.deckLimit", new { max = DeckBuilderApi.MaxCards }));
 
             var deckName = name ?? listName ?? fallbackName;
             if (deckName.Length > DeckBuilderApi.MaxNameLength) deckName = deckName[..DeckBuilderApi.MaxNameLength].Trim();
@@ -133,7 +134,7 @@ public static class DeckPickerApi
         catch (Exception ex)
         {
             File.Delete(codPath); // no-op when it was never written
-            return Results.BadRequest($"Could not import deck: {ex.Message}");
+            return Results.BadRequest(Strings.Get("error.importDeck", new { error = ex.Message }));
         }
     }
 

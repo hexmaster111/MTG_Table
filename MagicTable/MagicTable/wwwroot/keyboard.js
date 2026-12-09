@@ -9,7 +9,7 @@
 //   Inputs should have inputmode="none" so a phone/OS keyboard doesn't pop up as well.
 //   The keyboard stays up until its Done key is pressed; touching elsewhere (and losing focus) doesn't hide it.
 
-import { esc } from '/common.js';
+import { esc, t } from '/common.js';
 
 const KEY_ROWS = ['1234567890', 'qwertyuiop', 'asdfghjkl\'', 'zxcvbnm,-'];
 
@@ -26,10 +26,10 @@ export function attachKeyboard(root, kbEl, { isTarget, symbols = [], autoShift =
             <div>
                 ${key('shift', '⇧', `wide ${shift ? 'on' : ''}`)}
                 ${symbols.map(k => key(k)).join('')}
-                ${key(' ', 'space', 'space')}
+                ${key(' ', t('kb.space'), 'space')}
                 ${key('back', '⌫', 'wide')}
-                ${key('clear', 'Clear', 'wide')}
-                ${key('done', 'Done', 'wide primary')}
+                ${key('clear', t('kb.clear'), 'wide')}
+                ${key('done', t('button.done'), 'wide primary')}
             </div>`;
     }
 

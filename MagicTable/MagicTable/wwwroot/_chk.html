@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><script>const F=window.fetch;window.fetch=(u,o)=>o&&o.method&&o.method!=='GET'?Promise.resolve(new Response('{}',{status:200,headers:{'Content-Type':'application/json'}})):F(u,o);
+let asked=0,alerts=[];window.confirm=()=>{asked++;return false};window.alert=m=>alerts.push(m);window.onerror=(m,u,l)=>out('ERR '+m+':'+l);
+const R=[];function out(s){R.push(s);document.documentElement.insertAdjacentHTML('afterbegin','<pre style="position:fixed;z-index:99999;background:#000;color:#ff0;font-size:20px;white-space:pre-wrap;top:'+(R.length*30)+'px">'+s+'</pre>')}
+const b=()=>document.getElementById('builder').hidden?'closed':'open';
+setTimeout(()=>{document.getElementById('deck-new').click();},2000);
+setTimeout(()=>{const a=document.querySelector('#builder [data-add]');a&&a.click();out('1 builder '+b()+' added='+!!a);history.back();},3500);
+setTimeout(()=>{out('2 after back: '+b()+' confirms='+asked+' alerts='+alerts.length+' path='+location.pathname);},4300);
+</script>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>MagicTable seat</title>
+    <link rel="stylesheet" href="/app.css">
+    <script type="module" src="/_chk.js"></script>
+</head>
+<body class="phone">
+<h1 id="title">Seat</h1>
+<div id="status" class="muted"></div>
+
+<section id="join" class="panel" hidden>
+    <h2>Sit down</h2>
+    <form id="join-form" class="row">
+        <input id="name" placeholder="Your name" maxlength="24" autocomplete="nickname" required>
+        <button class="primary">Join</button>
+    </form>
+</section>
+
+<section id="prompt" class="panel" hidden>
+    <h2>Who starts?</h2>
+    <div id="prompt-options" class="options"></div>
+</section>
+
+<div id="setup" hidden>
+    <section class="panel">
+        <h2>Deck</h2>
+        <div class="row">
+            <select id="deck"></select>
+        </div>
+        <div class="options">
+            <button id="deck-new">Build a deck</button>
+            <button id="deck-edit">Edit this deck</button>
+            <button id="deck-paste">Paste deck list</button>
+        </div>
+        <label class="upload">Upload .cod / .dec / .txt decks<input id="deck-file" type="file" accept=".cod,.dec,.txt,.csv" multiple></label>
+    </section>
+
+    <section class="panel">
+        <h2>Playfield</h2>
+        <div id="playfields" class="thumbs"></div>
+        <label class="upload">Upload backgrounds<input id="playfield-file" type="file" accept="image/png,image/jpeg,image/webp" multiple></label>
+    </section>
+
+    <section class="panel">
+        <h2>Sleeves</h2>
+        <div id="sleeves" class="thumbs"></div>
+        <label class="upload">Upload sleeves<input id="sleeve-file" type="file" accept="image/png,image/jpeg,image/webp" multiple></label>
+    </section>
+
+    <button id="leave">Leave seat</button>
+</div>
+
+<!-- While playing: your hand and everything that is private to you. The battlefield is on the table. -->
+<div id="game" hidden>
+    <section class="panel game-bar">
+        <div class="life-box stepper" data-stepper="life">
+            <button data-life="-1" data-step="-1">−</button><b id="my-life" class="life"></b><button data-life="1" data-step="1">+</button>
+        </div>
+        <div id="my-turn"></div>
+        <div class="options">
+            <button id="g-undo">Undo</button>
+            <button id="g-redo">Redo</button>
+        </div>
+        <button id="beep-toggle" class="small"></button>
+    </section>
+
+    <section class="panel log-panel">
+        <div class="row-between"><h2>Log</h2><button id="log-more" class="small">Show more</button></div>
+        <ol id="game-log"></ol>
+    </section>
+
+    <section id="cmd-section" class="panel">
+        <h2>Commander tax</h2>
+        <div id="cmd-tax"></div>
+        <h2>Commander damage taken</h2>
+        <div id="cmd-damage"></div>
+    </section>
+
+    <section class="panel">
+        <div class="row-between">
+            <h2>Hand <span id="hand-count" class="muted"></span></h2>
+            <div id="hand-cols"></div>
+        </div>
+        <div id="hand-start" class="options"></div>
+        <div id="hand" class="hand"></div>
+    </section>
+
+    <!-- Battlefields: your lands (tap them to pay for spells) and permanents, or anyone else's, to look closely. -->
+    <section class="panel">
+        <div class="row-between">
+            <h2>Battlefield</h2>
+            <div id="bf-tabs" class="cols-picker"></div>
+        </div>
+        <div id="bf-mana"></div>
+        <div id="bf-cards"></div>
+    </section>
+
+    <section class="panel">
+        <h2>Library <span id="lib-count" class="muted"></span></h2>
+        <div id="library-actions" class="options"></div>
+    </section>
+
+    <section id="sideboard-section" class="panel" hidden>
+        <h2>Sideboard <span id="side-count" class="muted"></span></h2>
+        <div class="options"><button data-browse="sideboard">Open sideboard</button></div>
+    </section>
+
+    <section class="panel">
+        <h2>Actions</h2>
+        <div id="player-actions" class="options"></div>
+    </section>
+
+    <section class="panel">
+        <h2>Tokens</h2>
+        <div class="options"><button id="token-open" class="primary">Create token…</button></div>
+    </section>
+
+</div>
+
+<!-- Full-screen sheet: a card's actions, or browsing the library. -->
+<div id="sheet" class="sheet" hidden></div>
+
+<!-- Token picker (tokenpicker.js). -->
+<div id="token-sheet" class="sheet" hidden></div>
+
+<div id="builder" class="builder-host" hidden></div>
+<img src="http://127.0.0.1:5288/x.gif"></body>
+</html>

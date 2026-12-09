@@ -9,7 +9,7 @@
 // on load. Unsaved changes are restored the next time the builder opens on the same deck; the Close button
 // (after "close without saving?") throws them away.
 
-import { esc, getJson, postJson, putJson } from '/common.js';
+import { esc, getJson, postJson, putJson, t, th, thn, tn } from '/common.js';
 import { attachKeyboard } from '/keyboard.js';
 
 export const thumb = (artUuid, back = false) => `/art/V1/thumb/${artUuid}${back ? '/back' : ''}`;
@@ -54,7 +54,7 @@ export function openDeckBuilder(host, { deckUuid = null, format = 'Commander', k
     // Unsaved changes to some other deck: go back to those unless the player really wants them gone.
     let draft = loadDraft(draftKey);
     if (draft?.dirty && (draft.deckUuid ?? null) !== (deckUuid ?? null)) {
-        if (confirm(`You have unsaved changes to ${draft.name ? `"${draft.name}"` : 'a new deck'}. Go back to them?\n\nCancel throws them away.`))
+        if (confirm(t('db.unsavedOther', { deck: draft.name ? t('db.quotedName', { name: draft.name }) : t('db.aNewDeck') })))
             deckUuid = draft.deckUuid ?? null;
         else draft = null;
     }
@@ -74,22 +74,22 @@ export function openDeckBuilder(host, { deckUuid = null, format = 'Commander', k
     host.innerHTML = `
 <div class="db" data-view="search">
     <header class="db-head">
-        <input class="db-name" placeholder="Deck name" maxlength="60" ${keyboard ? 'inputmode="none"' : ''}>
+        <input class="db-name" placeholder="${th('db.namePlaceholder')}" maxlength="60" ${keyboard ? 'inputmode="none"' : ''}>
         <span class="db-saved muted"></span>
-        <button data-act="save" class="primary">Save</button>
-        <button data-act="save-copy" hidden>Save copy</button>
-        <button data-act="close">Close</button>
+        <button data-act="save" class="primary">${th('button.save')}</button>
+        <button data-act="save-copy" hidden>${th('db.saveCopy')}</button>
+        <button data-act="close">${th('button.close')}</button>
     </header>
     <nav class="db-tabs">
-        <button data-tab="search">Search</button>
-        <button data-tab="deck">Deck <span class="db-tab-count"></span></button>
+        <button data-tab="search">${th('db.tabSearch')}</button>
+        <button data-tab="deck">${th('db.tabDeck')} <span class="db-tab-count"></span></button>
     </nav>
     <div class="db-body">
         <section class="db-search">
-            <input class="db-q" type="search" placeholder="Search name or text, t:creature mv<=3 id:wu s:dmu a:mschf"
+            <input class="db-q" type="search" placeholder="${th('db.searchPlaceholder')}"
                    autocomplete="off" ${keyboard ? 'inputmode="none"' : ''}>
             <div class="db-filters">
-                ${COLORS.map(c => `<button data-color="${c}" title="Color identity"><i class="pip pip-${c}">${c}</i></button>`).join('')}
+                ${COLORS.map(c => `<button data-color="${c}" title="${th('db.colorIdentity')}"><i class="pip pip-${c}">${c}</i></button>`).join('')}
                 ${FILTER_TYPES.map(t => `<button data-type="${t}">${t}</button>`).join('')}
             </div>
             <div class="db-found muted"></div>
@@ -210,16 +210,16 @@ export function openDeckBuilder(host, { deckUuid = null, format = 'Commander', k
     }
 
     function renderResults() {
-        q('.db-found').textContent = st.total === 0 ? 'No cards match.'
-            : `${st.total.toLocaleString()} card${st.total === 1 ? '' : 's'}${st.q || st.colors.size || st.types.size ? '' : ' · most played first'}`;
+        q('.db-found').textContent = st.total === 0 ? t('db.noMatch')
+            : tn('db.found', st.total, { count: st.total.toLocaleString() }) + (st.q || st.colors.size || st.types.size ? '' : t('db.mostPlayed'));
         q('.db-results').innerHTML = st.results.map((c, i) => `
             <div class="db-card" data-result="${i}" data-name="${esc(c.name)}">
                 <span class="db-card-name">${esc(c.name)}</span>
                 <img loading="lazy" src="${thumb(c.artUuid)}" alt="" onerror="this.remove()">
                 <span class="db-badge"></span>
-                <button class="db-add" data-add="${i}" aria-label="Add ${esc(c.name)}">+</button>
+                <button class="db-add" data-add="${i}" aria-label="${th('db.add', { name: esc(c.name) })}">+</button>
             </div>`).join('')
-            + (st.results.length < st.total ? '<button class="db-more" data-act="more">More cards</button>' : '');
+            + (st.results.length < st.total ? `<button class="db-more" data-act="more">${th('db.moreCards')}</button>` : '');
         renderBadges();
     }
 
@@ -234,11 +234,11 @@ export function openDeckBuilder(host, { deckUuid = null, format = 'Commander', k
 
     function problems(entry) {
         const c = entry.card;
-        if (!c) return 'Unknown card';
+        if (!c) return t('db.unknownCard');
         const out = [];
         const legality = c.legal[format.toLowerCase()];
-        if (legality !== 'Legal') out.push(`${legality ?? 'Not legal'} in ${format}`);
-        if (!c.unlimited && countOf(c.name) > rules.copies) out.push(`More than ${rules.copies} cop${rules.copies === 1 ? 'y' : 'ies'}`);
+        if (legality !== 'Legal') out.push(t('db.legality', { legality: legality ?? t('db.notLegal'), format: t(`format.${format}`) }));
+        if (!c.unlimited && countOf(c.name) > rules.copies) out.push(tn('db.tooMany', rules.copies));
         return out.join(' · ');
     }
 
@@ -262,13 +262,13 @@ export function openDeckBuilder(host, { deckUuid = null, format = 'Commander', k
         const lands = n - nonLand.reduce((s, e) => s + e.count, 0);
 
         q('.db-stats').innerHTML = `
-            <div class="db-total ${n === rules.size ? 'good' : ''}"><b>${n}</b> / ${rules.size} cards · ${lands} land${lands === 1 ? '' : 's'}</div>
-            <div class="db-curve" title="Mana curve (non-land)">
+            <div class="db-total ${n === rules.size ? 'good' : ''}">${th('db.total', { count: `<b>${n}</b>`, size: rules.size, lands: thn('db.lands', lands) })}</div>
+            <div class="db-curve" title="${th('db.curveTitle')}">
                 ${curve.map((c, mv) => `<div><span style="height:${(c / peak) * 100}%"></span><small>${mv === 7 ? '7+' : mv}</small><em>${c || ''}</em></div>`).join('')}
             </div>`;
 
         if (!st.entries.length) {
-            q('.db-list').innerHTML = `<p class="muted">Tap a card to look at it, or + to add it.</p>`;
+            q('.db-list').innerHTML = `<p class="muted">${th('db.emptyDeck')}</p>`;
             return;
         }
 
@@ -278,9 +278,9 @@ export function openDeckBuilder(host, { deckUuid = null, format = 'Commander', k
                 const e = st.entries[i];
                 const issue = problems(e);
                 return `<div class="db-row ${issue ? 'warn' : ''}" data-entry="${i}" title="${esc(issue)}">
-                    <button data-act="dec" aria-label="Remove one">−</button>
+                    <button data-act="dec" aria-label="${th('db.removeOne')}">−</button>
                     <b>${e.count}</b>
-                    <button data-act="inc" aria-label="Add one">+</button>
+                    <button data-act="inc" aria-label="${th('db.addOne')}">+</button>
                     <span class="db-row-name" data-act="open">${esc(e.name)}${issue ? ' ⚠' : ''}</span>
                     <span class="db-row-cost">${manaHtml(e.card?.manaCost?.split(' // ')[0])}</span>
                 </div>`;
@@ -296,8 +296,8 @@ export function openDeckBuilder(host, { deckUuid = null, format = 'Commander', k
         const c = p.card;
         const here = findEntry(c.name, p.artUuid)?.count ?? 0;
         const all = countOf(c.name);
-        const stats = [c.power != null && `${c.power}/${c.toughness}`, c.loyalty != null && `Loyalty ${c.loyalty}`].filter(Boolean);
-        const issue = all ? problems({ card: c }) : (c.legal[format.toLowerCase()] === 'Legal' ? '' : `Not legal in ${format}`);
+        const stats = [c.power != null && `${c.power}/${c.toughness}`, c.loyalty != null && th('db.loyalty', { n: esc(c.loyalty) })].filter(Boolean);
+        const issue = all ? problems({ card: c }) : (c.legal[format.toLowerCase()] === 'Legal' ? '' : t('db.legality', { legality: t('db.notLegal'), format: t(`format.${format}`) }));
         const nav = previewNav(p);
 
         // Re-rendering replaces the art strip and text; keep where the player had scrolled to.
@@ -312,10 +312,10 @@ export function openDeckBuilder(host, { deckUuid = null, format = 'Commander', k
             <div class="db-preview-art">
                 <img src="${thumb(p.artUuid, p.back)}" alt="${esc(c.name)}">
                 <div class="db-nav">
-                    <button data-act="prev" aria-label="Previous card" ${nav.prev < 0 ? 'disabled' : ''}>‹ Prev</button>
+                    <button data-act="prev" aria-label="${th('db.prevLabel')}" ${nav.prev < 0 ? 'disabled' : ''}>${th('db.prev')}</button>
                     <span class="muted">${nav.i < 0 ? '–' : nav.i + 1} / ${nav.of}</span>
-                    ${c.doubleFaced ? `<button data-act="flip">Flip ↻</button>` : ''}
-                    <button data-act="next" aria-label="Next card" ${nav.hasNext ? '' : 'disabled'}>${p.loadingMore ? 'Loading…' : 'Next ›'}</button>
+                    ${c.doubleFaced ? `<button data-act="flip">${th('db.flip')}</button>` : ''}
+                    <button data-act="next" aria-label="${th('db.nextLabel')}" ${nav.hasNext ? '' : 'disabled'}>${p.loadingMore ? th('common.loading') : th('db.next')}</button>
                 </div>
             </div>
             <div class="db-preview-info">
@@ -327,19 +327,19 @@ export function openDeckBuilder(host, { deckUuid = null, format = 'Commander', k
                     ${issue ? `<div class="db-warn">⚠ ${esc(issue)}</div>` : ''}
                 </div>
                 ${p.showPrintings ? `<div class="db-printings">${(p.printings ?? []).map(pr => `
-                    <button data-art="${pr.artUuid}" class="${pr.artUuid === p.artUuid ? 'selected' : ''}" title="${esc(pr.setName)} #${esc(pr.number)}${pr.artist ? ` · art by ${esc(pr.artist)}` : ''}">
+                    <button data-art="${pr.artUuid}" class="${pr.artUuid === p.artUuid ? 'selected' : ''}" title="${th(pr.artist ? 'db.printingArtist' : 'db.printing', { set: esc(pr.setName), number: esc(pr.number), artist: esc(pr.artist) })}">
                         <img loading="lazy" src="${thumb(pr.artUuid)}" alt=""><span>${esc(pr.setCode)} ${esc(pr.number)}</span>
-                    </button>`).join('') || '<span class="muted">Loading…</span>'}</div>` : ''}
+                    </button>`).join('') || `<span class="muted">${th('common.loading')}</span>`}</div>` : ''}
                 <div class="db-preview-controls">
                     <div class="db-qty">
                         <button data-act="preview-dec" ${here ? '' : 'disabled'}>−</button>
                         <b>${here}</b>
-                        <button data-act="preview-inc" class="primary">+ Add</button>
-                        ${all !== here ? `<span class="muted">(${all} total)</span>` : ''}
+                        <button data-act="preview-inc" class="primary">${th('db.addButton')}</button>
+                        ${all !== here ? `<span class="muted">${th('db.totalCount', { count: all })}</span>` : ''}
                     </div>
-                    <button data-act="printings" ${c.printingCount > 1 ? '' : 'disabled'}>${c.printingCount <= 1 ? 'Only one art'
-                        : p.showPrintings ? 'Hide arts' : `Change art (${c.printingCount})`}</button>
-                    <button data-act="close-preview">Done</button>
+                    <button data-act="printings" ${c.printingCount > 1 ? '' : 'disabled'}>${c.printingCount <= 1 ? th('db.onlyOneArt')
+                        : p.showPrintings ? th('db.hideArts') : th('db.changeArt', { count: c.printingCount })}</button>
+                    <button data-act="close-preview">${th('button.done')}</button>
                 </div>
             </div>
         </div>`;
@@ -437,45 +437,45 @@ export function openDeckBuilder(host, { deckUuid = null, format = 'Commander', k
     });
 
     root.addEventListener('click', e => {
-        const t = e.target;
-        const resultEl = t.closest('[data-result]');
+        const el = e.target;
+        const resultEl = el.closest('[data-result]');
         const result = resultEl && st.results[+resultEl.dataset.result];
-        const entryEl = t.closest('[data-entry]');
+        const entryEl = el.closest('[data-entry]');
         const entry = entryEl && st.entries[+entryEl.dataset.entry];
-        const act = t.closest('[data-act]')?.dataset.act;
+        const act = el.closest('[data-act]')?.dataset.act;
 
-        if (t.closest('[data-add]')) return change(result, null, +1);
+        if (el.closest('[data-add]')) return change(result, null, +1);
         if (result) return openPreview(result, null, 'results', +resultEl.dataset.result);
 
         if (entry && act === 'inc') return change(entry.card ?? entry, entry.artUuid, +1);
         if (entry && act === 'dec') return change(entry.card ?? entry, entry.artUuid, -1);
         if (entry && act === 'open') return entry.card ? openPreview(entry.card, entry.artUuid, 'deck') : undefined;
 
-        const tab = t.closest('.db-tabs [data-tab]')?.dataset.tab;
+        const tab = el.closest('.db-tabs [data-tab]')?.dataset.tab;
         if (tab) {
             st.tab = tab;
             return renderHeader();
         }
 
-        const color = t.closest('[data-color]')?.dataset.color;
-        const type = t.closest('[data-type]')?.dataset.type;
+        const color = el.closest('[data-color]')?.dataset.color;
+        const type = el.closest('[data-type]')?.dataset.type;
         if (color || type) {
             const set = color ? st.colors : st.types;
             const v = color ?? type;
             set.has(v) ? set.delete(v) : set.add(v);
-            t.closest('button').classList.toggle('on', set.has(v));
+            el.closest('button').classList.toggle('on', set.has(v));
             return search();
         }
 
         const p = st.preview;
-        const art = t.closest('[data-art]')?.dataset.art;
+        const art = el.closest('[data-art]')?.dataset.art;
         if (p && art) {
             setArt(p.card, p.artUuid, art);
             p.artUuid = art;
             p.back = false;
             return renderPreview();
         }
-        if (p && t === q('.db-preview')) return closePreview(); // tapped the dimmed backdrop
+        if (p && el === q('.db-preview')) return closePreview(); // tapped the dimmed backdrop
 
         switch (act) {
             case 'more': return search(true);
@@ -513,12 +513,12 @@ export function openDeckBuilder(host, { deckUuid = null, format = 'Commander', k
     async function save(copy) {
         const name = nameInput.value.trim();
         if (!name) {
-            alert('Give the deck a name first.');
+            alert(t('db.needName'));
             nameInput.focus();
             return;
         }
         const body = {
-            name: copy ? `${name} (copy)`.slice(0, 60) : name,
+            name: copy ? t('db.copyName', { name }).slice(0, 60) : name,
             cards: st.entries.map(e => ({ name: e.name, count: e.count, artUuid: e.artUuid })),
         };
         const info = st.deckUuid && !copy
@@ -527,14 +527,14 @@ export function openDeckBuilder(host, { deckUuid = null, format = 'Commander', k
         st.deckUuid = info.deckUuid;
         nameInput.value = info.name;
         st.dirty = false;
-        q('.db-saved').textContent = copy ? 'Saved a copy ✓' : 'Saved ✓';
+        q('.db-saved').textContent = t(copy ? 'db.savedCopy' : 'db.saved');
         renderHeader();
         saveDraft();
         onSaved?.(info);
     }
 
     function close(force = false) {
-        if (!force && st.dirty && !confirm('Close without saving your changes?')) return;
+        if (!force && st.dirty && !confirm(t('db.closeConfirm'))) return;
         // Forced (the phone's back button): keep unsaved changes for next time. Otherwise they're gone.
         if (force && st.dirty) saveDraft(false);
         else clearDraft();
@@ -554,14 +554,14 @@ export function openDeckBuilder(host, { deckUuid = null, format = 'Commander', k
         st.entries = draft.entries ?? [];
         st.dirty = true;
         st.tab = 'deck';
-        q('.db-saved').textContent = 'Unsaved changes restored';
+        q('.db-saved').textContent = t('db.restored');
         renderDeck();
         saveDraft();
     } else if (deckUuid) {
-        nameInput.placeholder = 'Loading…';
+        nameInput.placeholder = t('common.loading');
         getJson(`/api/V1/decks/${deckUuid}`).then(deck => {
             nameInput.value = deck.name;
-            nameInput.placeholder = 'Deck name';
+            nameInput.placeholder = t('db.namePlaceholder');
             st.entries = deck.cards.map(c => ({ name: c.name, count: c.count, artUuid: c.artUuid, card: c.card }));
             st.tab = 'deck';
             renderDeck();

@@ -2,6 +2,30 @@
 
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
+// ---- Text ----
+// Every piece of text the pages show comes from Strings.jsonc (served by /api/V1/strings), loaded before any page
+// script runs. t('key', { name }) fills its {placeholders}; tn('key', n) picks key.one / key.other.
+// th / thn are the same for building HTML: the text is escaped, the values are put in as they are (escape them first).
+// In the pages' HTML, data-t="key" sets an element's text, data-t-placeholder / data-t-title / data-t-alt /
+// data-t-aria-label set those attributes.
+
+const STRINGS = await fetch('/api/V1/strings').then(r => r.json()).catch(() => ({}));
+
+const fill = (text, vars) => text.replace(/\{(\w+)\}/g, (m, k) => k in vars ? String(vars[k]) : m);
+const pluralKey = (key, n) => `${key}.${n === 1 ? 'one' : 'other'}`;
+
+export const t = (key, vars = {}) => fill(STRINGS[key] ?? key, vars);
+export const tn = (key, n, vars = {}) => t(pluralKey(key, n), { n, ...vars });
+export const th = (key, vars = {}) => fill(esc(STRINGS[key] ?? key), vars);
+export const thn = (key, n, vars = {}) => th(pluralKey(key, n), { n, ...vars });
+
+export function applyStrings(root = document) {
+    for (const el of root.querySelectorAll('[data-t]')) el.textContent = t(el.dataset.t);
+    for (const attr of ['placeholder', 'title', 'alt', 'aria-label'])
+        for (const el of root.querySelectorAll(`[data-t-${attr}]`)) el.setAttribute(attr, t(el.getAttribute(`data-t-${attr}`)));
+}
+applyStrings();
+
 export const art = {
     playField: playFieldArtUuid => `/art/V1/playfield/${playFieldArtUuid}`,
     sleeve: sleeveUuid => `/art/V1/sleeve/${sleeveUuid}`,
@@ -60,7 +84,7 @@ export async function uploadMany(url, files, onProgress) {
             failed.push(`${file.name}: ${err.message}`);
         }
     }
-    if (failed.length) alert(`${failed.length} of ${files.length} didn't upload:\n\n${failed.join('\n')}`);
+    if (failed.length) alert(t('upload.failed', { failed: failed.length, total: files.length, list: failed.join('\n') }));
     return uploaded;
 }
 
@@ -85,7 +109,7 @@ export function watchLobby(onSnapshot) {
 }
 
 export const seatName = (snap, seatIndex) =>
-    snap.seats.find(s => s.seatIndex === seatIndex)?.name ?? `Seat ${seatIndex}`;
+    snap.seats.find(s => s.seatIndex === seatIndex)?.name ?? t('seat.default', { seat: seatIndex });
 
 // "Paste deck list": a box for a list copied from another deck app (Arena, MTGO, Moxfield, Archidekt, CSV...),
 // filled from the clipboard when the browser allows it (secure pages only; otherwise paste by hand).
@@ -95,12 +119,12 @@ export function pasteDeck(host) {
         const box = document.createElement('form');
         box.className = 'paste-deck' + (host === document.body ? ' fixed' : '');
         box.innerHTML = `
-            <h3>Paste a deck list</h3>
-            <textarea name="text" placeholder="4 Lightning Bolt&#10;1x Sol Ring (C21) 263&#10;…" spellcheck="false" autocomplete="off"></textarea>
-            <input name="name" placeholder="Deck name (optional)" maxlength="60" autocomplete="off">
+            <h3>${th('pasteDeck.title')}</h3>
+            <textarea name="text" placeholder="${th('pasteDeck.placeholder')}" spellcheck="false" autocomplete="off"></textarea>
+            <input name="name" placeholder="${th('pasteDeck.name')}" maxlength="60" autocomplete="off">
             <div class="options">
-                <button type="submit" class="primary">Import</button>
-                <button type="button" data-cancel>Cancel</button>
+                <button type="submit" class="primary">${th('pasteDeck.import')}</button>
+                <button type="button" data-cancel>${th('button.cancel')}</button>
                 <span class="muted" data-status></span>
             </div>`;
         host.append(box);
@@ -111,7 +135,7 @@ export function pasteDeck(host) {
             e.preventDefault();
             const submit = box.querySelector('[type=submit]');
             submit.disabled = true;
-            box.querySelector('[data-status]').textContent = 'Importing…';
+            box.querySelector('[data-status]').textContent = t('pasteDeck.importing');
             try {
                 done(await postJson('/api/V1/decks/text', { text: text.value, name: box.elements.name.value }));
             } catch {

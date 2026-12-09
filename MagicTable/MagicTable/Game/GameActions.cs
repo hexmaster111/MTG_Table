@@ -49,20 +49,25 @@ public abstract record GameAction
     /// <summary>Fold <paramref name="next"/> into this action (repeated +1 life taps become one "+5"), or null.</summary>
     public virtual GameAction? Merge(GameAction next) => null;
 
-    protected static string Plural(int n, string what) => n == 1 ? $"a {what}" : $"{n} {what}s";
+    /// <summary>A zone's name inside a sentence ("graveyard", "command zone").</summary>
+    public static string ZoneName(Zone z) => Strings.Get($"zone.{z}");
+
+    /// <summary>The card's name, or "a face-down card".</summary>
+    protected static string Shown(GameCard c) => c.FaceDown ? Strings.Get("card.aFaceDown") : c.Id.Name;
+
+    /// <summary>"their" for the player doing the action, else "Bob's".</summary>
+    protected string Whose(GamePlayer p) => p.Seat == Seat ? Strings.Get("whose.their") : Strings.Get("whose.player", new { name = p.Name });
 
     protected static string FromZone(Zone z) => z switch
     {
-        Zone.Battlefield => "from the battlefield",
-        Zone.Exile => "from exile",
-        Zone.Command => "from the command zone",
-        _ => $"from their {z.ToString().ToLowerInvariant()}",
+        Zone.Battlefield or Zone.Exile or Zone.Command => Strings.Get($"from.{z}"),
+        _ => Strings.Get("from.own", new { zone = ZoneName(z) }),
     };
 
     protected static bool IsPublic(Zone z) => z is not (Zone.Library or Zone.Hand or Zone.Sideboard);
 
     protected static int Number(int n, int max = 100) =>
-        n is >= 1 and <= 100 ? Math.Min(n, max) : throw new GameRuleException("Pick a number from 1 to 100");
+        n is >= 1 and <= 100 ? Math.Min(n, max) : throw new GameRuleException(Strings.Get("error.pickNumber"));
 }
 
 public record DrawAction(int Count = 1) : GameAction
@@ -71,11 +76,11 @@ public record DrawAction(int Count = 1) : GameAction
     {
         var p = g.Player(Seat);
         var n = Number(Count);
-        if (p.Library.Count == 0) throw new GameRuleException("Your library is empty");
+        if (p.Library.Count == 0) throw new GameRuleException(Strings.Get("error.libraryEmpty"));
         n = Math.Min(n, p.Library.Count);
         p.Hand.AddRange(p.Library.Take(n));
         p.Library.RemoveRange(0, n);
-        return $"{p.Name} drew {Plural(n, "card")}";
+        return Strings.Get("log.drew", new { player = p.Name, cards = Strings.Plural("log.cards", n) });
     }
 }
 
@@ -101,7 +106,7 @@ public record MoveAction(int CardId, Zone To, int? ToSeat = null, bool Bottom = 
             if (card.IsToken)
             {
                 from.Battlefield.Remove(card);
-                return $"{actor} removed {card.Id.Name} (token)";
+                return Strings.Get("log.removedToken", new { player = actor, card = card.Id.Name });
             }
         }
 
@@ -137,29 +142,29 @@ public record MoveAction(int CardId, Zone To, int? ToSeat = null, bool Bottom = 
         }
 
         var isHidden = !IsPublic(To) || To == Zone.Battlefield && card.FaceDown;
-        var what = wasHidden && isHidden ? "a card" : card.Id.Name;
+        var what = wasHidden && isHidden ? Strings.Get("card.aCard") : card.Id.Name;
         // Another player's zone is named: "from Bob's hand", "into Bob's graveyard".
-        string Whose(GamePlayer p) => p.Seat == Seat ? "their" : $"{p.Name}'s";
         var into = To switch
         {
-            Zone.Library => Bottom ? $"on the bottom of {Whose(to)} library" : $"on top of {Whose(to)} library",
-            Zone.Battlefield => to.Seat == Seat ? "onto the battlefield" : $"onto {to.Name}'s battlefield",
-            Zone.Exile => "into exile",
-            Zone.Command => "into the command zone",
-            _ => $"into {Whose(to)} {To.ToString().ToLowerInvariant()}",
+            Zone.Library => Strings.Get(Bottom ? "into.libraryBottom" : "into.libraryTop", new { whose = Whose(to) }),
+            Zone.Battlefield => to.Seat == Seat ? Strings.Get("into.battlefield") : Strings.Get("into.otherBattlefield", new { name = to.Name }),
+            Zone.Exile => Strings.Get("into.exile"),
+            Zone.Command => Strings.Get("into.command"),
+            _ => Strings.Get("into.zone", new { whose = Whose(to), zone = ZoneName(To) }),
         };
         var fromText = from.Seat != Seat && fromZone is not (Zone.Battlefield or Zone.Exile or Zone.Command)
-            ? $"from {from.Name}'s {fromZone.ToString().ToLowerInvariant()}"
+            ? Strings.Get("from.other", new { name = from.Name, zone = ZoneName(fromZone) })
             : FromZone(fromZone);
         var own = from.Seat == Seat;
 
         if (fromZone == Zone.Battlefield && To == Zone.Battlefield)
-            return to == from ? $"{actor} moved {what}" : $"{actor} gave {to.Name} control of {what}";
+            return to == from ? Strings.Get("log.moved", new { player = actor, card = what })
+                : Strings.Get("log.gaveControl", new { player = actor, name = to.Name, card = what });
         if (own && fromZone == Zone.Hand && To == Zone.Battlefield && to.Seat == Seat)
-            return card.FaceDown ? $"{actor} played a card face down{(card.Tapped ? " (tapped)" : "")}"
-                : $"{actor} played {what}{(card.Tapped ? " tapped" : "")}";
-        if (own && fromZone == Zone.Hand && To == Zone.Graveyard) return $"{actor} discarded {what}";
-        return $"{actor} put {what} {fromText} {into}";
+            return card.FaceDown ? Strings.Get(card.Tapped ? "log.playedFaceDownTapped" : "log.playedFaceDown", new { player = actor })
+                : Strings.Get(card.Tapped ? "log.playedTapped" : "log.played", new { player = actor, card = what });
+        if (own && fromZone == Zone.Hand && To == Zone.Graveyard) return Strings.Get("log.discarded", new { player = actor, card = what });
+        return Strings.Get("log.put", new { player = actor, card = what, from = fromText, into });
     }
 }
 
@@ -173,8 +178,9 @@ public record PlaceAction(int CardId, double X, double Y, bool Docked = false, i
     public override string Apply(GameState g)
     {
         var (controller, zone, card) = g.Find(CardId);
-        if (zone != Zone.Battlefield) throw new GameRuleException("That card is not on the battlefield");
-        var what = card.FaceDown ? "a face-down card" : card.Id.Name;
+        if (zone != Zone.Battlefield) throw new GameRuleException(Strings.Get("error.notOnBattlefield"));
+        var what = Shown(card);
+        var actor = g.Name(Seat);
         var wasInCombat = card.InCombat;
         var wasDocked = card.Docked;
         card.AttachedTo = null;
@@ -184,7 +190,7 @@ public record PlaceAction(int CardId, double X, double Y, bool Docked = false, i
             card.Docked = true;
             card.AttackTarget = null;
             g.BringToFront(card);
-            return wasDocked ? $"{g.Name(Seat)} moved {what}" : $"{g.Name(Seat)} put {what} in their mana bar";
+            return Strings.Get(wasDocked ? "log.moved" : "log.toManaBar", new { player = actor, card = what });
         }
 
         card.Docked = false;
@@ -197,11 +203,12 @@ public record PlaceAction(int CardId, double X, double Y, bool Docked = false, i
 
         if (card.InCombat)
         {
-            if (card.AttackTarget is { } target && target != controller.Seat) return $"{what} attacks {g.Name(target)}";
-            return controller.Seat == g.ActiveSeat ? $"{what} is attacking" : $"{what} is blocking";
+            if (card.AttackTarget is { } target && target != controller.Seat)
+                return Strings.Get("log.attacks", new { card = what, target = g.Name(target) });
+            return Strings.Get(controller.Seat == g.ActiveSeat ? "log.attacking" : "log.blocking", new { card = what });
         }
-        if (wasInCombat) return $"{what} left combat";
-        return wasDocked ? $"{g.Name(Seat)} took {what} out of their mana bar" : $"{g.Name(Seat)} moved {what}";
+        if (wasInCombat) return Strings.Get("log.leftCombat", new { card = what });
+        return Strings.Get(wasDocked ? "log.fromManaBar" : "log.moved", new { player = actor, card = what });
     }
 
     public override GameAction? Merge(GameAction next) => next is PlaceAction p && p.CardId == CardId ? p : null;
@@ -214,7 +221,7 @@ public record TapAction(int CardId, bool? Tapped = null) : GameAction
     {
         var card = g.FindOnBattlefield(CardId);
         card.Tapped = Tapped ?? !card.Tapped;
-        return $"{g.Name(Seat)} {(card.Tapped ? "tapped" : "untapped")} {(card.FaceDown ? "a face-down card" : card.Id.Name)}";
+        return Strings.Get(card.Tapped ? "log.tapped" : "log.untapped", new { player = g.Name(Seat), card = Shown(card) });
     }
 }
 
@@ -224,9 +231,9 @@ public record UntapAllAction : GameAction
     {
         var p = g.Player(Seat);
         var n = p.Battlefield.Count(c => c.Tapped);
-        if (n == 0) throw new GameRuleException("Nothing is tapped");
+        if (n == 0) throw new GameRuleException(Strings.Get("error.nothingTapped"));
         foreach (var c in p.Battlefield) c.Tapped = false;
-        return $"{p.Name} untapped {Plural(n, "permanent")}";
+        return Strings.Get("log.untappedAll", new { player = p.Name, permanents = Strings.Plural("log.permanents", n) });
     }
 }
 
@@ -236,9 +243,9 @@ public record TransformAction(int CardId) : GameAction
     public override string Apply(GameState g)
     {
         var card = g.FindOnBattlefield(CardId);
-        if (!card.Id.IsDoubleFaced) throw new GameRuleException($"{card.Id.Name} has no back face");
+        if (!card.Id.IsDoubleFaced) throw new GameRuleException(Strings.Get("error.noBackFace", new { card = card.Id.Name }));
         card.Transformed = !card.Transformed;
-        return $"{g.Name(Seat)} transformed {card.Id.Name}";
+        return Strings.Get("log.transformed", new { player = g.Name(Seat), card = card.Id.Name });
     }
 }
 
@@ -248,7 +255,7 @@ public record FaceDownAction(int CardId) : GameAction
     {
         var card = g.FindOnBattlefield(CardId);
         card.FaceDown = !card.FaceDown;
-        return card.FaceDown ? $"{g.Name(Seat)} turned {card.Id.Name} face down" : $"{g.Name(Seat)} turned {card.Id.Name} face up";
+        return Strings.Get(card.FaceDown ? "log.turnedFaceDown" : "log.turnedFaceUp", new { player = g.Name(Seat), card = card.Id.Name });
     }
 }
 
@@ -259,8 +266,8 @@ public record CounterAction(int CardId, string Counter, int Delta) : GameAction
     {
         var card = g.FindOnBattlefield(CardId);
         var name = Counter.Trim();
-        if (name.Length is 0 or > 20) throw new GameRuleException("Counter names are 1-20 characters");
-        if (Delta == 0) throw new GameRuleException("Nothing to change");
+        if (name.Length is 0 or > 20) throw new GameRuleException(Strings.Get("error.counterName20"));
+        if (Delta == 0) throw new GameRuleException(Strings.Get("error.nothingToChange"));
 
         card.Counters[name] = card.Counters.GetValueOrDefault(name) + Delta;
         var opposite = name switch { "+1/+1" => "-1/-1", "-1/-1" => "+1/+1", _ => null };
@@ -273,10 +280,11 @@ public record CounterAction(int CardId, string Counter, int Delta) : GameAction
         foreach (var k in card.Counters.Where(kv => kv.Value <= 0 && kv.Key != "loyalty").Select(kv => kv.Key).ToList())
             card.Counters.Remove(k);
 
-        var what = card.FaceDown ? "a face-down card" : card.Id.Name;
-        return Delta > 0
-            ? $"{g.Name(Seat)} put {Plural(Delta, name + " counter")} on {what}"
-            : $"{g.Name(Seat)} removed {Plural(-Delta, name + " counter")} from {what}";
+        return Strings.Get(Delta > 0 ? "log.counterAdded" : "log.counterRemoved", new
+        {
+            player = g.Name(Seat), card = Shown(card),
+            counters = Strings.Plural("log.counters", Math.Abs(Delta), new { counter = name }),
+        });
     }
 
     public override GameAction? Merge(GameAction next) =>
@@ -291,9 +299,9 @@ public record LifeAction(int Delta, int? Target = null) : GameAction
     public override string Apply(GameState g)
     {
         var p = g.Player(Target ?? Seat);
-        if (Delta == 0) throw new GameRuleException("Nothing to change");
+        if (Delta == 0) throw new GameRuleException(Strings.Get("error.nothingToChange"));
         p.Life += Delta;
-        return $"{p.Name} {(Delta > 0 ? "gained" : "lost")} {Math.Abs(Delta)} life ({p.Life})";
+        return Strings.Get(Delta > 0 ? "log.lifeGained" : "log.lifeLost", new { player = p.Name, amount = Math.Abs(Delta), life = p.Life });
     }
 
     public override GameAction? Merge(GameAction next) =>
@@ -307,12 +315,12 @@ public record PlayerCounterAction(string Counter, int Delta, int? Target = null)
     {
         var p = g.Player(Target ?? Seat);
         var name = Counter.Trim();
-        if (name.Length is 0 or > 40) throw new GameRuleException("Counter names are 1-40 characters");
-        if (Delta == 0) throw new GameRuleException("Nothing to change");
+        if (name.Length is 0 or > 40) throw new GameRuleException(Strings.Get("error.counterName40"));
+        if (Delta == 0) throw new GameRuleException(Strings.Get("error.nothingToChange"));
         var value = Math.Max(0, p.Counters.GetValueOrDefault(name) + Delta);
         if (value == 0) p.Counters.Remove(name);
         else p.Counters[name] = value;
-        return $"{p.Name}: {name} {(Delta > 0 ? "+" : "")}{Delta} ({value})";
+        return Strings.Get("log.playerCounter", new { player = p.Name, counter = name, delta = BoostAction.Signed(Delta), value });
     }
 
     public override GameAction? Merge(GameAction next) =>
@@ -329,7 +337,7 @@ public record ShuffleAction(int Seed = 0) : GameAction
     {
         var p = g.Player(Seat);
         GameState.Shuffle(p.Library, Seed);
-        return $"{p.Name} shuffled their library (#{p.LibraryHash()})";
+        return Strings.Get("log.shuffled", new { player = p.Name, hash = p.LibraryHash() });
     }
 }
 
@@ -338,12 +346,12 @@ public record MillAction(int Count = 1) : GameAction
     public override string Apply(GameState g)
     {
         var p = g.Player(Seat);
-        if (p.Library.Count == 0) throw new GameRuleException("The library is empty");
+        if (p.Library.Count == 0) throw new GameRuleException(Strings.Get("error.millEmpty"));
         var n = Math.Min(Number(Count), p.Library.Count);
         var milled = p.Library.Take(n).ToList();
         p.Library.RemoveRange(0, n);
         p.Graveyard.AddRange(milled);
-        return $"{p.Name} milled {string.Join(", ", milled.Select(c => c.Id.Name))}";
+        return Strings.Get("log.milled", new { player = p.Name, cards = string.Join(Strings.Get("list.comma"), milled.Select(c => c.Id.Name)) });
     }
 }
 
@@ -365,8 +373,8 @@ public record MulliganAction(int Count = 7, int Seed = 0) : GameAction
         p.Hand.AddRange(p.Library.Take(n));
         p.Library.RemoveRange(0, n);
         return hadHand
-            ? $"{p.Name} mulliganed: shuffled (#{hash}) and drew {Plural(n, "card")}"
-            : $"{p.Name} shuffled (#{hash}) and drew an opening hand of {n}";
+            ? Strings.Get("log.mulligan", new { player = p.Name, hash, cards = Strings.Plural("log.cards", n) })
+            : Strings.Get("log.openingHand", new { player = p.Name, hash, n });
     }
 }
 
@@ -389,7 +397,7 @@ public record NextTurnAction : GameAction
         var i = seats.IndexOf(g.ActiveSeat);
         g.ActiveSeat = seats[(i + 1) % seats.Count];
         g.Turn++;
-        return $"Turn {g.Turn}: {g.Name(g.ActiveSeat)}";
+        return Strings.Get("log.turn", new { turn = g.Turn, player = g.Name(g.ActiveSeat) });
     }
 }
 
@@ -399,7 +407,7 @@ public record CopyAction(int CardId) : GameAction
     public override string Apply(GameState g)
     {
         var (controller, zone, card) = g.Find(CardId);
-        if (zone != Zone.Battlefield) throw new GameRuleException("Only cards on the battlefield can be copied");
+        if (zone != Zone.Battlefield) throw new GameRuleException(Strings.Get("error.copyOnlyBattlefield"));
         var copy = card.Clone();
         copy.CardId = g.NextCardId++;
         copy.IsToken = true;
@@ -412,7 +420,7 @@ public record CopyAction(int CardId) : GameAction
         if (!copy.Docked) (copy.X, copy.Y) = g.FreeSpot(controller, copy, card);
         controller.Battlefield.Add(copy);
         g.BringToFront(copy);
-        return $"{g.Name(Seat)} made a token copy of {(card.FaceDown ? "a face-down card" : card.Id.Name)}";
+        return Strings.Get("log.tokenCopy", new { player = g.Name(Seat), card = Shown(card) });
     }
 }
 
@@ -431,7 +439,7 @@ public record TokenAction(string Name = "", int Count = 1, string? TokenUuid = n
     {
         var p = g.Player(Seat);
         var name = Card?.Label ?? Name.Trim();
-        if (name.Length is 0 or > 40) throw new GameRuleException("Token names are 1-40 characters");
+        if (name.Length is 0 or > 40) throw new GameRuleException(Strings.Get("error.tokenName"));
         var n = Number(Count, max: 30);
         var (power, toughness) = Card is { } tc ? (tc.Power, tc.Toughness) : CardInfo.StatsFromName(name);
         var type = Card?.Type ?? "Token";
@@ -452,7 +460,7 @@ public record TokenAction(string Name = "", int Count = 1, string? TokenUuid = n
             g.AutoPlace(p, token);
             g.BringToFront(token);
         }
-        return $"{p.Name} created {(n == 1 ? "a" : n.ToString())} {name} token{(n == 1 ? "" : "s")}";
+        return Strings.Plural("log.tokens", n, new { player = p.Name, name });
     }
 }
 
@@ -463,11 +471,11 @@ public record RollAction(int Sides = 6, int Seed = 0) : GameAction
 
     public override string Apply(GameState g)
     {
-        if (Sides is < 2 or > 1000) throw new GameRuleException("Dice have 2-1000 sides");
+        if (Sides is < 2 or > 1000) throw new GameRuleException(Strings.Get("error.diceSides"));
         var result = new Random(Seed).Next(Sides) + 1;
         return Sides == 2
-            ? $"{g.Name(Seat)} flipped a coin: {(result == 1 ? "heads" : "tails")}"
-            : $"{g.Name(Seat)} rolled a d{Sides}: {result}";
+            ? Strings.Get("log.coin", new { player = g.Name(Seat), result = Strings.Get(result == 1 ? "log.heads" : "log.tails") })
+            : Strings.Get("log.roll", new { player = g.Name(Seat), sides = Sides, result });
     }
 }
 
@@ -480,7 +488,7 @@ public record RevealAction(int CardId) : GameAction
         var shown = card.Clone();
         shown.FaceDown = false;
         g.Revealed = new RevealedCard(Seat, shown, ++g.RevealCount);
-        return $"{g.Name(Seat)} revealed {card.Id.Name} {FromZone(zone)}";
+        return Strings.Get("log.revealed", new { player = g.Name(Seat), card = card.Id.Name, from = FromZone(zone) });
     }
 }
 
@@ -492,10 +500,10 @@ public record LookAction(int Target, Zone Zone) : GameAction
 {
     public override string Apply(GameState g)
     {
-        if (Zone is not (Zone.Hand or Zone.Library)) throw new GameRuleException("Only a hand or library is hidden");
+        if (Zone is not (Zone.Hand or Zone.Library)) throw new GameRuleException(Strings.Get("error.lookHidden"));
         var target = g.Player(Target);
-        if (Target == Seat) throw new GameRuleException("That's your own");
-        return $"{g.Name(Seat)} looked at {target.Name}'s {Zone.ToString().ToLowerInvariant()}";
+        if (Target == Seat) throw new GameRuleException(Strings.Get("error.ownZone"));
+        return Strings.Get("log.looked", new { player = g.Name(Seat), name = target.Name, zone = ZoneName(Zone) });
     }
 
     public override GameAction? Merge(GameAction next) => next == this ? this : null;
@@ -519,9 +527,9 @@ public record PickAction(int[] Targets, Zone From, Zone To, int Count = 1, PickM
 
     public override string Apply(GameState g)
     {
-        if (Targets is not { Length: > 0 }) throw new GameRuleException("Pick at least one player");
-        if (From == Zone.Sideboard || To == Zone.Sideboard) throw new GameRuleException("Not the sideboard");
-        if (Mode == PickMode.Top && From != Zone.Library) throw new GameRuleException("Only a library has a top");
+        if (Targets is not { Length: > 0 }) throw new GameRuleException(Strings.Get("error.pickPlayer"));
+        if (From == Zone.Sideboard || To == Zone.Sideboard) throw new GameRuleException(Strings.Get("error.notSideboard"));
+        if (Mode == PickMode.Top && From != Zone.Library) throw new GameRuleException(Strings.Get("error.onlyLibraryTop"));
         var n = Number(Count);
 
         var picked = new List<(GamePlayer From, GameCard Card)>();
@@ -539,8 +547,8 @@ public record PickAction(int[] Targets, Zone From, Zone To, int Count = 1, PickM
             picked.AddRange(cards.Select(c => (p, c)));
         }
         if (Mode == PickMode.Chosen && picked.Count != (CardIds?.Distinct().Count() ?? 0))
-            throw new GameRuleException("Some of those cards are no longer there");
-        if (picked.Count == 0) throw new GameRuleException("There were no cards to pick");
+            throw new GameRuleException(Strings.Get("error.cardsGone"));
+        if (picked.Count == 0) throw new GameRuleException(Strings.Get("error.noCardsToPick"));
 
         // Names before moving (moving turns face-down cards up). Hidden there and hidden where they go: not named.
         var named = picked.All(x => (IsPublic(From) && !(From == Zone.Battlefield && x.Card.FaceDown)) || IsPublic(To));
@@ -549,28 +557,33 @@ public record PickAction(int[] Targets, Zone From, Zone To, int Count = 1, PickM
         foreach (var (_, card) in picked)
             new MoveAction(card.CardId, To, ToSeat, Bottom) { Seat = Seat }.Apply(g);
 
-        string Whose(GamePlayer p) => p.Seat == Seat ? "their" : $"{p.Name}'s";
-        var ownerWhose = owners.Count == 1 ? Whose(g.Player(owners[0])) : "their owners'";
-        var zoneWord = From switch { Zone.Command => "command zone", _ => From.ToString().ToLowerInvariant() };
-        var sources = string.Join(" and ", picked.Select(x => x.From).Distinct().Select(p => $"{Whose(p)} {zoneWord}"));
-        var what = !named ? Plural(picked.Count, "card")
-            : names.Count <= 8 ? string.Join(", ", names) : $"{string.Join(", ", names.Take(8))} and {names.Count - 8} more";
+        var ownerWhose = owners.Count == 1 ? Whose(g.Player(owners[0])) : Strings.Get("whose.owners");
+        var sources = string.Join(Strings.Get("list.and"), picked.Select(x => x.From).Distinct()
+            .Select(p => Strings.Get("log.pick.source", new { whose = Whose(p), zone = ZoneName(From) })));
+        var comma = Strings.Get("list.comma");
+        var what = !named ? Strings.Plural("log.cards", picked.Count)
+            : names.Count <= 8 ? string.Join(comma, names)
+            : Strings.Get("log.pick.andMore", new { names = string.Join(comma, names.Take(8)), count = names.Count - 8 });
         var into = To switch
         {
-            Zone.Hand => $"into {(ToSeat is { } h ? Whose(g.Player(h)) : ownerWhose)} hand",
-            Zone.Battlefield => ToSeat is { } b && b != Seat ? $"onto {g.Name(b)}'s battlefield" : "onto the battlefield",
-            Zone.Library => Bottom ? $"on the bottom of {ownerWhose} library" : $"on top of {ownerWhose} library",
-            Zone.Exile => "into exile",
-            Zone.Command => "into the command zone",
-            _ => $"into {ownerWhose} {To.ToString().ToLowerInvariant()}",
+            Zone.Hand => Strings.Get("into.zone", new { whose = ToSeat is { } h ? Whose(g.Player(h)) : ownerWhose, zone = ZoneName(To) }),
+            Zone.Battlefield => ToSeat is { } b && b != Seat ? Strings.Get("into.otherBattlefield", new { name = g.Name(b) }) : Strings.Get("into.battlefield"),
+            Zone.Library => Strings.Get(Bottom ? "into.libraryBottom" : "into.libraryTop", new { whose = ownerWhose }),
+            Zone.Exile => Strings.Get("into.exile"),
+            Zone.Command => Strings.Get("into.command"),
+            _ => Strings.Get("into.zone", new { whose = ownerWhose, zone = ZoneName(To) }),
         };
-        var how = Mode switch
+        var how = Strings.Get(Mode switch
         {
-            PickMode.Random => $"{what} at random from {sources}",
-            PickMode.Top => $"{what} from the top of {sources}",
-            _ => $"{what} from {sources}",
-        };
-        return $"{g.Name(Seat)} took {how} and put {(picked.Count == 1 ? "it" : "them")} {into}";
+            PickMode.Random => "log.pick.random",
+            PickMode.Top => "log.pick.top",
+            _ => "log.pick.chosen",
+        }, new { what, sources });
+        return Strings.Get("log.pick", new
+        {
+            player = g.Name(Seat), how, into,
+            them = Strings.Get(picked.Count == 1 ? "log.pick.it" : "log.pick.them"),
+        });
     }
 }
 
@@ -586,21 +599,24 @@ public record CommanderDamageAction(int CommanderCardId, int Delta, int? Target 
     {
         var p = g.Player(Target ?? Seat);
         var (_, _, commander) = g.Find(CommanderCardId);
-        if (!commander.IsCommander) throw new GameRuleException($"{commander.Id.Name} is not a commander");
-        if (Delta == 0) throw new GameRuleException("Nothing to change");
+        if (!commander.IsCommander) throw new GameRuleException(Strings.Get("error.notCommander", new { card = commander.Id.Name }));
+        if (Delta == 0) throw new GameRuleException(Strings.Get("error.nothingToChange"));
 
         var before = p.CommanderDamage.GetValueOrDefault(CommanderCardId);
         var total = Math.Max(0, before + Delta);
         var change = total - before;
-        if (change == 0) throw new GameRuleException($"{p.Name} has no damage from {commander.Id.Name} to take back");
+        if (change == 0) throw new GameRuleException(Strings.Get("error.noDamageToTakeBack", new { player = p.Name, card = commander.Id.Name }));
         if (total == 0) p.CommanderDamage.Remove(CommanderCardId);
         else p.CommanderDamage[CommanderCardId] = total;
         p.Life -= change;
 
-        var what = change > 0
-            ? $"{p.Name} took {change} commander damage from {commander.Id.Name}"
-            : $"{p.Name}: {-change} commander damage from {commander.Id.Name} taken back";
-        return $"{what} ({total} total, life {p.Life}){(total >= Lethal && before < Lethal ? $" - lethal, {p.Name} loses" : "")}";
+        var what = Strings.Get(change > 0 ? "log.cmdDamage.took" : "log.cmdDamage.takenBack",
+            new { player = p.Name, amount = Math.Abs(change), card = commander.Id.Name });
+        return Strings.Get("log.cmdDamage", new
+        {
+            what, total, life = p.Life,
+            lethal = total >= Lethal && before < Lethal ? Strings.Get("log.cmdDamage.lethal", new { player = p.Name }) : "",
+        });
     }
 
     public override GameAction? Merge(GameAction next) =>
@@ -620,13 +636,16 @@ public record CommanderTaxAction(int CardId, int Delta) : GameAction
     public override string Apply(GameState g)
     {
         var (_, _, card) = g.Find(CardId);
-        if (!card.IsCommander) throw new GameRuleException($"{card.Id.Name} is not a commander");
-        if (Delta == 0) throw new GameRuleException("Nothing to change");
+        if (!card.IsCommander) throw new GameRuleException(Strings.Get("error.notCommander", new { card = card.Id.Name }));
+        if (Delta == 0) throw new GameRuleException(Strings.Get("error.nothingToChange"));
         var before = card.TimesCast;
         card.TimesCast = Math.Clamp(before + Delta, 0, 99);
-        if (card.TimesCast == before) throw new GameRuleException($"{card.Id.Name} has no commander tax to take back");
-        return $"{g.Name(Seat)}: {card.Id.Name} commander tax {(card.TimesCast > before ? "+" : "")}{(card.TimesCast - before) * PerCast} " +
-               $"(now {{{card.TimesCast * PerCast}}} extra)";
+        if (card.TimesCast == before) throw new GameRuleException(Strings.Get("error.noTaxToTakeBack", new { card = card.Id.Name }));
+        return Strings.Get("log.cmdTax", new
+        {
+            player = g.Name(Seat), card = card.Id.Name,
+            change = BoostAction.Signed((card.TimesCast - before) * PerCast), tax = card.TimesCast * PerCast,
+        });
     }
 
     public override GameAction? Merge(GameAction next) =>
@@ -645,17 +664,17 @@ public record ScryAction(int[]? Top = null, int[]? Bottom = null) : GameAction
         var p = g.Player(Seat);
         int[] top = Top ?? [], bottom = Bottom ?? [];
         var n = Number(top.Length + bottom.Length);
-        if (n > p.Library.Count) throw new GameRuleException("There aren't that many cards in your library");
+        if (n > p.Library.Count) throw new GameRuleException(Strings.Get("error.notEnoughLibrary"));
 
         var looked = p.Library.Take(n).ToDictionary(c => c.CardId);
         var given = top.Concat(bottom).ToList();
         if (given.Distinct().Count() != n || !given.All(looked.ContainsKey))
-            throw new GameRuleException("The top of your library changed; scry again");
+            throw new GameRuleException(Strings.Get("error.scryChanged"));
 
         p.Library.RemoveRange(0, n);
         p.Library.InsertRange(0, top.Select(id => looked[id]));
         p.Library.AddRange(bottom.Select(id => looked[id]));
-        return $"{p.Name} scried {n}: {top.Length} on top, {bottom.Length} on the bottom";
+        return Strings.Get("log.scried", new { player = p.Name, n, top = top.Length, bottom = bottom.Length });
     }
 }
 
@@ -682,18 +701,18 @@ public record BatchAction(GameAction[] Actions, string Label = "") : GameAction
         if (lines.Count == 1) return lines[0];
         // Each line starts with the actor's name; say it once.
         var parts = lines.Select(l => l.StartsWith(actor + " ") ? l[(actor.Length + 1)..] : l).ToList();
-        var text = string.Join("; ", parts);
+        var text = string.Join(Strings.Get("log.batch.separator"), parts);
         return text.Length <= 300 || Label == ""
-            ? $"{actor} {text}"
-            : $"{actor} {Label.Trim()}: {lines.Count} cards";
+            ? Strings.Get("log.batch", new { player = actor, actions = text })
+            : Strings.Get("log.batch.summary", new { player = actor, label = Label.Trim(), count = lines.Count });
     }
 
     private void Check()
     {
-        if (Actions is not { Length: > 0 }) throw new GameRuleException("Nothing selected");
-        if (Actions.Length > MaxActions) throw new GameRuleException("Too many cards at once");
+        if (Actions is not { Length: > 0 }) throw new GameRuleException(Strings.Get("error.nothingSelected"));
+        if (Actions.Length > MaxActions) throw new GameRuleException(Strings.Get("error.tooManyCards"));
         // Tokens are looked up by the API before they reach the game; batches of batches aren't needed.
-        if (Actions.Any(a => a is BatchAction or TokenAction)) throw new GameRuleException("That can't be done to several cards at once");
+        if (Actions.Any(a => a is BatchAction or TokenAction)) throw new GameRuleException(Strings.Get("error.notBatchable"));
     }
 
     /// <summary>Nudging the same group again (dragging it twice in a row) stays one undo step.</summary>
@@ -710,24 +729,24 @@ public record AttachAction(int CardId, int? TargetCardId) : GameAction
     public override string Apply(GameState g)
     {
         var (controller, zone, card) = g.Find(CardId);
-        if (zone != Zone.Battlefield) throw new GameRuleException("That card is not on the battlefield");
-        var what = card.FaceDown ? "a face-down card" : card.Id.Name;
+        if (zone != Zone.Battlefield) throw new GameRuleException(Strings.Get("error.notOnBattlefield"));
+        var what = Shown(card);
 
         if (TargetCardId is not { } targetId)
         {
-            if (card.AttachedTo is not { } hostId) throw new GameRuleException($"{what} isn't attached to anything");
+            if (card.AttachedTo is not { } hostId) throw new GameRuleException(Strings.Get("error.notAttached", new { card = what }));
             var host = g.Players.SelectMany(p => p.Battlefield).FirstOrDefault(c => c.CardId == hostId);
             card.AttachedTo = null;
             (card.X, card.Y) = g.FreeSpot(controller, card, host != null && controller.Battlefield.Contains(host) ? host : null);
             g.BringToFront(card);
-            return $"{g.Name(Seat)} unattached {what}";
+            return Strings.Get("log.unattached", new { player = g.Name(Seat), card = what });
         }
 
         var (hostController, hostZone, target) = g.Find(targetId);
-        if (hostZone != Zone.Battlefield) throw new GameRuleException("Attach it to a card on the battlefield");
-        if (target == card) throw new GameRuleException("A card can't be attached to itself");
+        if (hostZone != Zone.Battlefield) throw new GameRuleException(Strings.Get("error.attachOnBattlefield"));
+        if (target == card) throw new GameRuleException(Strings.Get("error.attachSelf"));
         for (var c = target; c.AttachedTo is { } up; c = g.Find(up).Card)
-            if (up == card.CardId) throw new GameRuleException($"{target.Id.Name} is already attached to {what}");
+            if (up == card.CardId) throw new GameRuleException(Strings.Get("error.attachLoop", new { target = target.Id.Name, card = what }));
 
         card.AttachedTo = target.CardId;
         card.AttackTarget = null;
@@ -737,7 +756,7 @@ public record AttachAction(int CardId, int? TargetCardId) : GameAction
             foreach (var a in g.AttachedTo(controller, target).OrderBy(c => c.Z).Reverse().ToList()) g.TuckUnder(a, target, i++);
         }
         g.BringToFront(target);
-        return $"{g.Name(Seat)} attached {what} to {(target.FaceDown ? "a face-down card" : target.Id.Name)}";
+        return Strings.Get("log.attached", new { player = g.Name(Seat), card = what, target = Shown(target) });
     }
 }
 
@@ -750,16 +769,20 @@ public record BoostAction(int CardId, int Power, int Toughness, int? SourceCardI
     public override string Apply(GameState g)
     {
         var card = g.FindOnBattlefield(CardId);
-        if (Power == 0 && Toughness == 0) throw new GameRuleException("Nothing to change");
-        if (Math.Abs(Power) > 99 || Math.Abs(Toughness) > 99) throw new GameRuleException("That's a bit much");
-        string until = "until end of turn";
+        if (Power == 0 && Toughness == 0) throw new GameRuleException(Strings.Get("error.nothingToChange"));
+        if (Math.Abs(Power) > 99 || Math.Abs(Toughness) > 99) throw new GameRuleException(Strings.Get("error.boostTooBig"));
+        var until = Strings.Get("log.boost.eot");
         if (SourceCardId is { } src)
         {
             var source = g.FindOnBattlefield(src);
-            until = source == card ? "(from itself)" : $"while {(source.FaceDown ? "a face-down card" : source.Id.Name)} is on the battlefield";
+            until = source == card ? Strings.Get("log.boost.self") : Strings.Get("log.boost.while", new { card = Shown(source) });
         }
         card.Boosts.Add(new Boost(Power, Toughness, SourceCardId));
-        return $"{(card.FaceDown ? "A face-down card" : card.Id.Name)} gets {Signed(Power)}/{Signed(Toughness)} {until}";
+        return Strings.Get("log.boost", new
+        {
+            card = card.FaceDown ? Strings.Get("card.aFaceDownStart") : card.Id.Name,
+            pt = $"{Signed(Power)}/{Signed(Toughness)}", until,
+        });
     }
 
     public static string Signed(int n) => n >= 0 ? $"+{n}" : n.ToString();
@@ -771,9 +794,13 @@ public record RemoveBoostAction(int CardId, int Index) : GameAction
     public override string Apply(GameState g)
     {
         var card = g.FindOnBattlefield(CardId);
-        if (Index < 0 || Index >= card.Boosts.Count) throw new GameRuleException("That boost is already gone");
+        if (Index < 0 || Index >= card.Boosts.Count) throw new GameRuleException(Strings.Get("error.boostGone"));
         var b = card.Boosts[Index];
         card.Boosts.RemoveAt(Index);
-        return $"{g.Name(Seat)} ended {BoostAction.Signed(b.Power)}/{BoostAction.Signed(b.Toughness)} on {(card.FaceDown ? "a face-down card" : card.Id.Name)}";
+        return Strings.Get("log.boostEnded", new
+        {
+            player = g.Name(Seat), card = Shown(card),
+            pt = $"{BoostAction.Signed(b.Power)}/{BoostAction.Signed(b.Toughness)}",
+        });
     }
 }

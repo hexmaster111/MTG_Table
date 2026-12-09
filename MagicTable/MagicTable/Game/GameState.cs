@@ -146,9 +146,9 @@ public sealed class GameState
     }
 
     public GamePlayer Player(int seat) =>
-        Players.FirstOrDefault(p => p.Seat == seat) ?? throw new GameRuleException($"Nobody is playing in seat {seat}");
+        Players.FirstOrDefault(p => p.Seat == seat) ?? throw new GameRuleException(Strings.Get("error.nobodyInSeat", new { seat }));
 
-    public string Name(int seat) => Players.FirstOrDefault(p => p.Seat == seat)?.Name ?? $"Seat {seat}";
+    public string Name(int seat) => Players.FirstOrDefault(p => p.Seat == seat)?.Name ?? Strings.Get("seat.default", new { seat });
 
     public (GamePlayer Player, Zone Zone, GameCard Card) Find(int cardId)
     {
@@ -156,13 +156,13 @@ public sealed class GameState
         foreach (var zone in Enum.GetValues<Zone>())
             if (p.Cards(zone).FirstOrDefault(c => c.CardId == cardId) is { } card)
                 return (p, zone, card);
-        throw new GameRuleException("That card is no longer there");
+        throw new GameRuleException(Strings.Get("error.cardGone"));
     }
 
     public GameCard FindOnBattlefield(int cardId)
     {
         var (_, zone, card) = Find(cardId);
-        return zone == Zone.Battlefield ? card : throw new GameRuleException("That card is not on the battlefield");
+        return zone == Zone.Battlefield ? card : throw new GameRuleException(Strings.Get("error.notOnBattlefield"));
     }
 
     /// <summary>Card centers with y at or above this are on the front line (in combat). A card is 30% of the field

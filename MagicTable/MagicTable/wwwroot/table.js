@@ -1,4 +1,4 @@
-import { art, deleteJson, esc, getJson, installSteppers, pasteDeck, postJson, seatName, setHtml, uploadMany, watchLobby } from '/common.js';
+import { art, deleteJson, esc, getJson, installSteppers, pasteDeck, postJson, seatName, setHtml, t, th, uploadMany, watchLobby } from '/common.js';
 import { loadDraft, openDeckBuilder } from '/deckbuilder.js';
 import { openTokenPicker } from '/tokenpicker.js';
 import { attachKeyboard } from '/keyboard.js';
@@ -95,23 +95,23 @@ function seatBodyHtml(s) {
 
     let body;
     if (!s.joined) {
-        body = `<h3>Seat ${s.seatIndex}</h3>
-                <img class="qr" src="/api/V1/qr/seat/${s.seatIndex}" alt="QR code for seat ${s.seatIndex}">
-                <div class="muted">Scan or open on your phone</div>
+        body = `<h3>${th('seat.default', { seat: s.seatIndex })}</h3>
+                <img class="qr" src="/api/V1/qr/seat/${s.seatIndex}" alt="${th('table.qrAlt', { seat: s.seatIndex })}">
+                <div class="muted">${th('table.scan')}</div>
                 <div class="url">${esc(info.phoneBaseUrl)}/seat/${s.seatIndex}</div>`;
     } else if (snap.phase === 'Playing') {
-        body = `<div class="name">${esc(s.name)}</div><div class="muted">Setting up…</div>`;
+        body = `<div class="name">${esc(s.name)}</div><div class="muted">${th('table.settingUp')}</div>`;
     } else {
         body = `<div class="name">${esc(s.name)}</div>
-                <div>${s.deckName ? esc(s.deckName) : '<span class="muted">Picking a deck…</span>'}</div>
+                <div>${s.deckName ? esc(s.deckName) : `<span class="muted">${th('table.pickingDeck')}</span>`}</div>
                 ${s.sleeveUuid ? `<img class="sleeve" src="${art.sleeve(s.sleeveUuid)}" alt="">` : ''}
-                ${s.ready ? '<span class="badge">Ready</span>' : ''}
+                ${s.ready ? `<span class="badge">${th('badge.ready')}</span>` : ''}
                 ${snap.phase === 'Lobby' ? `
                     <div class="options">
-                        <button data-build="new">Build a deck</button>
-                        ${s.deckUuid ? '<button data-build="edit">Edit deck</button>' : ''}
+                        <button data-build="new">${th('deck.build')}</button>
+                        ${s.deckUuid ? `<button data-build="edit">${th('deck.edit')}</button>` : ''}
                     </div>
-                    <button class="kick" data-kick="${s.seatIndex}">Kick</button>` : ''}`;
+                    <button class="kick" data-kick="${s.seatIndex}">${th('table.kick')}</button>` : ''}`;
     }
     return body;
 }
@@ -177,7 +177,7 @@ function findCard(cardId) {
     return null;
 }
 
-const playerName = seat => game.players.find(p => p.seat === seat)?.name ?? `Seat ${seat}`;
+const playerName = seat => game.players.find(p => p.seat === seat)?.name ?? t('seat.default', { seat });
 
 function renderPlay(el, p) {
     el.classList.toggle('active', game.activeSeat === p.seat);
@@ -194,25 +194,25 @@ function renderPlay(el, p) {
     renderManaBar(el.querySelector('.manabar'), p);
 
     const top = cards => cards.at(-1);
-    const pile = (zone, cards, label) => {
+    const pile = (zone, cards) => {
         const c = top(cards);
         return `<div class="zone" data-drop="${zone}" data-open="${zone}">
             <div class="mini">${c ? cardHtml(c, { sleeveUuid: sleeveOf(c.owner) }) : ''}</div>
-            <span>${label} <b>${cards.length}</b></span></div>`;
+            <span>${th(`strip.${zone}`)} <b>${cards.length}</b></span></div>`;
     };
     const counters = Object.entries(p.counters).map(([k, v]) => `<span class="counter">${esc(k)} ${v}</span>`).join('');
     setHtml(el.querySelector('.zones'), `
         <div class="zone${game.browsing?.[p.seat] ? ' browsing' : ''}" data-drop="Library" data-open="library">
             <div class="mini">${p.libraryCount ? cardHtml({ faceDown: true, cardBackUuid: null }, { sleeveUuid: sleeveOf(p.seat) }) : ''}</div>
-            <span>Library <b>${p.libraryCount}</b></span></div>
-        <div class="zone" data-drop="Hand"><div class="mini hand-count">${p.handCount}</div><span>Hand</span></div>
-        ${pile('Graveyard', p.graveyard, 'Grave')}
-        ${pile('Exile', p.exile, 'Exile')}
-        ${pile('Command', p.command, 'Command')}
-        <div class="zone" data-drop="Inspect" data-open="inspect"><div class="mini inspect-zone">🔍</div><span>Inspect</span></div>
-        <div class="zone" data-open="tokens"><div class="mini token-zone">+</div><span>Tokens</span></div>
+            <span>${th('strip.Library')} <b>${p.libraryCount}</b></span></div>
+        <div class="zone" data-drop="Hand"><div class="mini hand-count">${p.handCount}</div><span>${th('strip.Hand')}</span></div>
+        ${pile('Graveyard', p.graveyard)}
+        ${pile('Exile', p.exile)}
+        ${pile('Command', p.command)}
+        <div class="zone" data-drop="Inspect" data-open="inspect"><div class="mini inspect-zone">🔍</div><span>${th('strip.Inspect')}</span></div>
+        <div class="zone" data-open="tokens"><div class="mini token-zone">+</div><span>${th('strip.Tokens')}</span></div>
         ${onField.length ? bulkBarHtml(p, onField) : `<div class="who" data-open="player">
-            <div class="name">${esc(p.name)}${game.activeSeat === p.seat ? ' <span class="badge">Turn</span>' : ''}</div>
+            <div class="name">${esc(p.name)}${game.activeSeat === p.seat ? ` <span class="badge">${th('badge.turn')}</span>` : ''}</div>
             <div>${counters}${commanderTaxBadges(game, p.seat)}${commanderDamageBadges(game, p)}</div>
             ${game.browsing?.[p.seat] ? `<div class="browsing-note">🔍 ${esc(game.browsing[p.seat])}…</div>` : ''}
         </div>`}
@@ -226,8 +226,8 @@ function renderPlay(el, p) {
 // Small tag on a card in combat: who it attacks, or that it blocks.
 function combatTag(c, p) {
     if (!c.inCombat) return '';
-    if (p.seat !== game.activeSeat) return '<span class="combat-tag blocking">Blocking</span>';
-    return `<span class="combat-tag attacking">⚔ ${c.attackTarget ? esc(playerName(c.attackTarget)) : 'Attacking'}</span>`;
+    if (p.seat !== game.activeSeat) return `<span class="combat-tag blocking">${th('combat.blocking')}</span>`;
+    return `<span class="combat-tag attacking">⚔ ${c.attackTarget ? esc(playerName(c.attackTarget)) : th('combat.attacking')}</span>`;
 }
 
 // Cards keep their element between renders so a card being dragged (or its image) isn't thrown away.
@@ -289,14 +289,14 @@ function renderFrontLine(box, p) {
         const atMe = attacking && c.attackTarget === p.seat;
         return `<div class="card ghost ${attacking ? 'attacking' : 'blocking'}${atMe ? ' at-me' : ''}${c.tapped ? ' tapped' : ''}" data-inspect="${c.cardId}">
             ${cardHtml(c, { sleeveUuid: sleeveOf(c.owner), stats: true })}
-            <span class="ghost-tag" title="${esc(o.name)}${c.attackTarget ? ` → ${esc(playerName(c.attackTarget))}` : ''}">${attacking ? `⚔ ${atMe ? 'you' : c.attackTarget ? esc(playerName(c.attackTarget)) : esc(o.name)}` : '🛡'}</span></div>`;
+            <span class="ghost-tag" title="${esc(o.name)}${c.attackTarget ? ` → ${esc(playerName(c.attackTarget))}` : ''}">${attacking ? `⚔ ${atMe ? th('combat.you') : c.attackTarget ? esc(playerName(c.attackTarget)) : esc(o.name)}` : '🛡'}</span></div>`;
     };
     const myTurn = game.activeSeat === p.seat;
     const attackingLane = o => p.battlefield.some(c => c.inCombat && c.attackTarget === o.seat);
     setHtml(box, opps.length ? opps.map(o => `<div class="lane${myTurn && attackingLane(o) ? ' attacked' : ''}" data-lane="${o.seat}">
-        <span class="frontline-label">${myTurn ? '⚔ Attack ' : ''}${esc(o.name)}</span>
+        <span class="frontline-label">${myTurn ? th('frontline.attack', { name: esc(o.name) }) : esc(o.name)}</span>
         <div class="ghosts">${o.battlefield.filter(c => c.inCombat).sort((a, b) => a.x - b.x).map(c => ghost(c, o)).join('')}</div></div>`).join('')
-        : '<div class="lane"><span class="frontline-label">Front line</span></div>');
+        : `<div class="lane"><span class="frontline-label">${th('frontline.label')}</span></div>`);
 }
 
 // ---- Mana bar ----
@@ -312,12 +312,12 @@ function renderManaBar(bar, p) {
     };
     const untapped = groups.filter(g => !g.tapped), tapped = groups.filter(g => g.tapped);
     setHtml(bar, docked.length ? `
-        <div class="mb-side mb-untapped">${untapped.map(groupHtml).join('') || '<span class="muted small">All tapped</span>'}</div>
+        <div class="mb-side mb-untapped">${untapped.map(groupHtml).join('') || `<span class="muted small">${th('mana.allTapped')}</span>`}</div>
         <div class="mb-side mb-tapped">
-            <div class="mb-sum"><div><span class="muted">Tapped</span>
-                ${tapped.length ? '<button data-untap-mana title="Untap all lands">↺</button>' : ''}</div>${manaPipsHtml(tappedMana(docked))}</div>
+            <div class="mb-sum"><div><span class="muted">${th('mana.tapped')}</span>
+                ${tapped.length ? `<button data-untap-mana title="${th('mana.untapAllTitle')}">↺</button>` : ''}</div>${manaPipsHtml(tappedMana(docked))}</div>
             ${tapped.map(groupHtml).join('')}</div>`
-        : '<span class="muted small mb-empty">Lands go here · drag cards in or out</span>');
+        : `<span class="muted small mb-empty">${th('mana.emptyHint')}</span>`);
 }
 
 // Tap a stack to tap one card of it (or untap one, on the tapped side). Hold for that card's menu. Drag to take
@@ -630,25 +630,25 @@ function dropGroup(seat, cards, grabbed, delta, e, ignore) {
     const to = target.dataset.drop;
     let actions, label;
     if (to === 'ManaBar' && toSeat === seat) {
-        label = 'put in the mana bar';
+        label = t('batch.toManaBar');
         actions = cards.map(c => ({ kind: 'place', cardId: c.cardId, x: c.x, y: c.y, docked: true }));
     } else if (to === 'Battlefield' && toSeat === seat) {
-        label = 'moved';
+        label = t('batch.moved');
         actions = cards.map(c => {
             const x = clamp(c.x + delta.x);
             return { kind: 'place', cardId: c.cardId, x, y: clamp(c.y + delta.y), attackTarget: attackTargetAt(seat, x) };
         });
     } else if (to === 'Battlefield' && localPoint(target, e).y <= FRONT) {
-        label = `attacked ${seatName(snap, toSeat)} with`;
+        label = t('batch.attacked', { name: seatName(snap, toSeat) });
         actions = cards.map(c => ({ kind: 'place', cardId: c.cardId, x: c.x, y: FRONT_Y, attackTarget: toSeat }));
     } else if (to === 'Battlefield' || to === 'ManaBar') {
         // Same layout around the drop point, as the new controller sees their battlefield.
         const at = localPoint(target, e);
-        label = `gave ${seatName(snap, toSeat)} control of`;
+        label = t('batch.gaveControl', { name: seatName(snap, toSeat) });
         actions = cards.map(c => ({ kind: 'move', cardId: c.cardId, to: 'Battlefield', toSeat, docked: to === 'ManaBar',
             x: clamp(at.x + c.x - grabbed.x), y: clamp(at.y + c.y - grabbed.y) }));
     } else {
-        label = `moved to ${to.toLowerCase()}`;
+        label = t('batch.movedTo', { zone: t(`zone.${to}`) });
         actions = cards.map(c => ({ kind: 'move', cardId: c.cardId, to }));
     }
     return act(seat, { kind: 'batch', label, actions });
@@ -661,8 +661,8 @@ const bulkActionMaps = new Map(); // SeatIndex -> Map(actionId -> action), from 
 function bulkBarHtml(p, cards) {
     const actions = bulkActions(cards);
     bulkActionMaps.set(p.seat, new Map(actions.map(a => [a.id, a])));
-    return `<div class="bulk"><b>${cards.length} selected</b>${actionButtons(actions.filter(a => a.bar), 'data-bulk')}
-        <button data-bulk-more>More…</button><button data-bulk-clear title="Clear selection">✕</button></div>`;
+    return `<div class="bulk"><b>${th('bulk.selected', { count: cards.length })}</b>${actionButtons(actions.filter(a => a.bar), 'data-bulk')}
+        <button data-bulk-more>${th('button.more')}</button><button data-bulk-clear title="${th('bulk.clear')}">✕</button></div>`;
 }
 
 // ---- Seat overlays: card menu, graveyard/exile/command list, library and player menus ----
@@ -690,7 +690,7 @@ function statsHtml(c) {
     const pt = ptOf(c);
     if (!pt && !c.boosts?.length) return '';
     return `<div class="stats">${pt ? `<span class="pt big ${pt.change}">${esc(pt.power)}/${esc(pt.toughness)}</span>` : ''}
-        ${pt && pt.change ? `<span class="muted small">printed ${esc(c.power)}/${esc(c.toughness)}</span>` : ''}
+        ${pt && pt.change ? `<span class="muted small">${th('card.printed', { power: esc(c.power), toughness: esc(c.toughness) })}</span>` : ''}
         ${(c.boosts ?? []).map(b => `<div class="small boost-line">${esc(boostText(b))}</div>`).join('')}</div>`;
 }
 
@@ -698,8 +698,8 @@ function statsHtml(c) {
 function attachmentsHtml(c) {
     const host = c.attachedTo != null ? findCard(c.attachedTo)?.card : null;
     const on = game.players.flatMap(p => p.battlefield).filter(x => x.attachedTo === c.cardId);
-    return (host ? `<div class="small muted">Attached to ${esc(host.name ?? 'a face-down card')}</div>` : '')
-        + (on.length ? `<div class="small muted">With ${on.map(x => esc(x.name ?? 'a face-down card')).join(', ')}</div>` : '');
+    return (host ? `<div class="small muted">${th('card.attachedTo', { name: esc(host.name ?? t('card.aFaceDown')) })}</div>` : '')
+        + (on.length ? `<div class="small muted">${th('card.with', { names: on.map(x => esc(x.name ?? t('card.aFaceDown'))).join(th('list.comma')) })}</div>` : '');
 }
 
 // Every card on the battlefield, by player, to pick one (attach to, boost source).
@@ -737,19 +737,19 @@ function renderOverlay(el, p) {
                 const list = pileOrder(found.player, o.zone);
                 const i = list.findIndex(x => x.cardId === c.cardId);
                 nav = `<div class="pile-nav"><button data-nav="-1"${i > 0 ? '' : ' disabled'}>◀</button>
-                    <span class="muted">${i + 1} of ${list.length}</span>
+                    <span class="muted">${th('pile.position', { i: i + 1, count: list.length })}</span>
                     <button data-nav="1"${i < list.length - 1 ? '' : ' disabled'}>▶</button>
-                    <button data-open="${o.zone}">All</button></div>`;
+                    <button data-open="${o.zone}">${th('pile.all')}</button></div>`;
             }
             const onField = o.zone === 'Battlefield';
             html = `<div class="overlay-card"><div class="card big-card">${cardHtml(c, { sleeveUuid: sleeveOf(c.owner), large: true, stats: onField })}</div>
-                    <div class="overlay-side"><h3>${o.movesOnly ? 'Move ' : ''}${esc(c.name ?? 'face-down card')}${o.movesOnly ? ' to…' : ''}</h3>
+                    <div class="overlay-side"><h3>${o.movesOnly ? th('overlay.moveTitle', { name: esc(c.name ?? t('card.faceDownLower')) }) : esc(c.name ?? t('card.faceDownLower'))}</h3>
                     ${nav}
                     ${c.type && !o.movesOnly ? `<div class="muted">${esc(c.type)}</div>` : ''}
                     ${onField && !o.movesOnly ? statsHtml(c) + attachmentsHtml(c) + quickCountersHtml(c, `${p.seat}:`) : ''}
                     <div class="options${o.movesOnly ? ' big-options' : ''}">${actionButtons(actions)}</div>
-                    ${o.movesOnly ? '<button data-more>All actions…</button>' : ''}
-                    <button class="overlay-close" data-close>${o.movesOnly ? 'Cancel' : 'Close'}</button></div></div>`;
+                    ${o.movesOnly ? `<button data-more>${th('overlay.allActions')}</button>` : ''}
+                    <button class="overlay-close" data-close>${th(o.movesOnly ? 'button.cancel' : 'button.close')}</button></div></div>`;
         }
     } else if (o?.type === 'inspect') {
         // Dropped on Inspect, or a card on another front line tapped: as big as the seat allows.
@@ -759,20 +759,20 @@ function renderOverlay(el, p) {
             const mine = found.zone === 'Battlefield' && found.player.seat === p.seat;
             cardMenu = true;
             html = `<div class="overlay-card inspect"><div class="card big-card" data-close>${cardHtml(c, { sleeveUuid: sleeveOf(c.owner), large: true, stats: found.zone === 'Battlefield' })}</div>
-                <div class="overlay-side"><h3>${esc(c.name ?? 'face-down card')}</h3>
-                <div class="muted">${esc(found.player.name)}${found.zone !== 'Battlefield' ? ` · ${found.zone.toLowerCase()}` : ''}</div>
+                <div class="overlay-side"><h3>${esc(c.name ?? t('card.faceDownLower'))}</h3>
+                <div class="muted">${found.zone !== 'Battlefield' ? th('inspect.inZone', { player: esc(found.player.name), zone: th(`zone.${found.zone}`) }) : esc(found.player.name)}</div>
                 ${c.type ? `<div class="muted">${esc(c.type)}</div>` : ''}
                 ${found.zone === 'Battlefield' ? statsHtml(c) + attachmentsHtml(c) : ''}
-                ${mine ? quickCountersHtml(c, `${p.seat}:`) + '<button data-more-card>All actions…</button>' : ''}
-                <button class="overlay-close" data-close>Close</button></div></div>`;
+                ${mine ? quickCountersHtml(c, `${p.seat}:`) + `<button data-more-card>${th('overlay.allActions')}</button>` : ''}
+                <button class="overlay-close" data-close>${th('button.close')}</button></div></div>`;
         } else {
-            html = `<h3>Inspect</h3><div class="muted">Drag a card here to look at it up close. Tap a card on the front line to see it too.</div>`;
+            html = `<h3>${th('inspect.title')}</h3><div class="muted">${th('inspect.help')}</div>`;
         }
     } else if (o?.type === 'attach') {
         const found = findCard(o.cardId);
         if (found?.zone === 'Battlefield') {
-            html = `<h3>Attach ${esc(found.card.name ?? 'face-down card')} to…</h3>
-                <div class="muted small">Tap the card it goes on.</div>${pickCardsHtml(o.cardId, 'data-attach-to')}`;
+            html = `<h3>${th('attach.title', { name: esc(found.card.name ?? t('card.faceDownLower')) })}</h3>
+                <div class="muted small">${th('attach.help')}</div>${pickCardsHtml(o.cardId, 'data-attach-to')}`;
         }
     } else if (o?.type === 'bulk') {
         const sel = selectedIn(p.seat);
@@ -780,38 +780,38 @@ function renderOverlay(el, p) {
         if (cards.length) {
             let list = bulkActions(cards);
             if (o.movesOnly) list = list.filter(a => /^to[A-Z]/.test(a.id));
-            html = `<h3>${o.movesOnly ? `Move ${cards.length} cards to…` : `${cards.length} selected cards`}</h3>
+            html = `<h3>${th(o.movesOnly ? 'bulk.moveTitle' : 'bulk.title', { count: cards.length })}</h3>
                 <div class="overlay-cards bulk-cards">${cards.map(c =>
                     `<div class="card">${cardHtml(c, { sleeveUuid: sleeveOf(c.owner) })}</div>`).join('')}</div>
                 <div class="options${o.movesOnly ? ' big-options' : ''}">${actionButtons(list, 'data-bulk')}</div>
-                ${o.movesOnly ? '<button data-bulk-more>All actions…</button>' : ''}`;
+                ${o.movesOnly ? `<button data-bulk-more>${th('overlay.allActions')}</button>` : ''}`;
         }
     } else if (o?.type === 'zone') {
         const cards = pileOrder(p, o.zone);
         const byType = zoneSort.get(p.seat) === 'type' && o.zone !== 'Command';
         const grid = list => `<div class="overlay-cards pile-cards">${list.map(c =>
             `<div class="card" data-pick="${c.cardId}">${cardHtml(c, { sleeveUuid: sleeveOf(c.owner) })}</div>`).join('')}</div>`;
-        html = `<div class="row-between"><h3>${o.zone === 'Command' ? 'Command zone' : o.zone} (${cards.length})</h3>
+        html = `<div class="row-between"><h3>${th('zone.withCount', { zone: th(`zoneTitle.${o.zone}`), count: cards.length })}</h3>
                 ${o.zone !== 'Command' && cards.length > 1 ? `<div class="cols-picker">
-                    <button data-sort="order" class="${byType ? '' : 'on'}">Newest first</button>
-                    <button data-sort="type" class="${byType ? 'on' : ''}">By type</button></div>` : ''}</div>
-                ${!cards.length ? '<span class="muted">Empty</span>'
+                    <button data-sort="order" class="${byType ? '' : 'on'}">${th('sort.newest')}</button>
+                    <button data-sort="type" class="${byType ? 'on' : ''}">${th('sort.byType')}</button></div>` : ''}</div>
+                ${!cards.length ? `<span class="muted">${th('pile.emptyShort')}</span>`
                     : byType ? groupByType(cards).map(([t, list]) => `<h4>${t} <span class="muted">${list.length}</span></h4>${grid(list)}`).join('')
                     : grid(cards)}`;
     } else if (o?.type === 'library') {
         actions = libraryActions;
-        html = `<h3>Library (${p.libraryCount})</h3><div class="options">${actionButtons(actions)}</div>
-                <div class="muted">Scry, search your library and look at the top cards on your phone.</div>`;
+        html = `<h3>${th('library.titleCount', { count: p.libraryCount })}</h3><div class="options">${actionButtons(actions)}</div>
+                <div class="muted">${th('library.phoneHint')}</div>`;
     } else if (o?.type === 'player') {
         actions = [
-            { id: 'life-5', label: '−5 life', run: seat => act(seat, { kind: 'life', delta: -5 }) },
-            { id: 'life+5', label: '+5 life', run: seat => act(seat, { kind: 'life', delta: 5 }) },
+            { id: 'life-5', label: t('action.lifeMinus5'), run: seat => act(seat, { kind: 'life', delta: -5 }) },
+            { id: 'life+5', label: t('action.lifePlus5'), run: seat => act(seat, { kind: 'life', delta: 5 }) },
             ...playerActions,
         ];
         html = `<h3>${esc(p.name)}</h3><div class="options">${actionButtons(actions)}</div>
-                <div class="options"><button data-big-front class="${bigFront.has(p.seat) ? 'on' : ''}">Big front-line cards: ${bigFront.has(p.seat) ? 'On' : 'Off'}</button></div>
-                <h3>Commander tax</h3>${commanderTaxHtml(game, p.seat)}
-                <h3>Commander damage taken</h3>${commanderDamageHtml(game, p)}`;
+                <div class="options"><button data-big-front class="${bigFront.has(p.seat) ? 'on' : ''}">${th('player.bigFront', { state: th(bigFront.has(p.seat) ? 'common.on' : 'common.off') })}</button></div>
+                <h3>${th('commander.taxHeading')}</h3>${commanderTaxHtml(game, p.seat)}
+                <h3>${th('commander.damageHeading')}</h3>${commanderDamageHtml(game, p)}`;
     }
 
     if (html == null) {
@@ -824,7 +824,7 @@ function renderOverlay(el, p) {
     box.hidden = false;
     // The card menu fills the player's field: card as tall as the field, Close with the buttons beside it.
     box.classList.toggle('card-menu', cardMenu);
-    setHtml(box, cardMenu ? html : `<div class="overlay-inner">${html}</div><button class="overlay-close" data-close>Close</button>`);
+    setHtml(box, cardMenu ? html : `<div class="overlay-inner">${html}</div><button class="overlay-close" data-close>${th('button.close')}</button>`);
 }
 
 // ---- Counter panel: the counters on one card with − / +, adding any counter (pick a name or type one), and
@@ -853,18 +853,18 @@ function renderCounterPanel(box, p, o) {
         box.innerHTML = `<div class="counter-panel">
             <div class="card big-card cp-card"></div>
             <div class="overlay-side">
-                <h3>${esc(c.name ?? 'face-down card')}</h3>
+                <h3>${esc(c.name ?? t('card.faceDownLower'))}</h3>
                 <div class="cp-stats"></div>
                 <form class="cp-custom">
-                    <input name="counter" placeholder="Type a counter name…" maxlength="20" autocomplete="off" inputmode="none">
-                    <button class="primary">Add</button>
+                    <input name="counter" placeholder="${th('counters.placeholder')}" maxlength="20" autocomplete="off" inputmode="none">
+                    <button class="primary">${th('counters.add')}</button>
                 </form>
                 <div class="cp-current"></div>
-                <div class="muted small">Add a counter</div>
+                <div class="muted small">${th('counters.addHeading')}</div>
                 <div class="options cp-presets"></div>
-                <h3>Boost</h3>
+                <h3>${th('boost.heading')}</h3>
                 <div class="cp-boost"></div>
-                <button class="overlay-close" data-close>Done</button>
+                <button class="overlay-close" data-close>${th('button.done')}</button>
             </div>
             <div class="cp-kb" hidden></div>
             <div class="cp-sources" hidden></div>
@@ -899,7 +899,7 @@ function renderCounterPanel(box, p, o) {
     const signed = n => n >= 0 ? `+${n}` : `${n}`;
     setHtml(box.querySelector('.cp-boost'), `
         ${(c.boosts ?? []).map((b, i) => `<div class="cmd-row"><span class="cmd-name">${esc(boostText(b))}</span>
-            <button data-boost-remove="${i}" title="End it now">✕</button></div>`).join('')}
+            <button data-boost-remove="${i}" title="${th('boost.endNow')}">✕</button></div>`).join('')}
         <div class="boost-form">
             <span class="stepper" data-stepper="${p.seat}:bp" data-stepper-quiet>
                 <button data-boost-step="power" data-step="-1">−</button><b>${signed(d.power)}</b><button data-boost-step="power" data-step="1">+</button></span>
@@ -908,17 +908,17 @@ function renderCounterPanel(box, p, o) {
                 <button data-boost-step="toughness" data-step="-1">−</button><b>${signed(d.toughness)}</b><button data-boost-step="toughness" data-step="1">+</button></span>
         </div>
         <div class="options">
-            <button data-boost-source="eot" class="${d.source == null ? 'on' : ''}">Until end of turn</button>
-            <button data-boost-source="pick" class="${d.source != null ? 'on' : ''}">${source ? `While ${esc(source.card.name ?? 'face-down card')} is out` : 'While a card is out…'}</button>
-            <button class="primary" data-boost-apply${d.power || d.toughness ? '' : ' disabled'}>Apply ${signed(d.power)}/${signed(d.toughness)}</button>
+            <button data-boost-source="eot" class="${d.source == null ? 'on' : ''}">${th('boost.untilEot')}</button>
+            <button data-boost-source="pick" class="${d.source != null ? 'on' : ''}">${source ? th('boost.whileOut', { name: esc(source.card.name ?? t('card.faceDownLower')) }) : th('boost.whileAny')}</button>
+            <button class="primary" data-boost-apply${d.power || d.toughness ? '' : ' disabled'}>${th('boost.apply', { pt: `${signed(d.power)}/${signed(d.toughness)}` })}</button>
         </div>`);
 
     const sources = box.querySelector('.cp-sources');
     sources.hidden = !d.picking;
-    setHtml(sources, d.picking ? `<h3>Which card gives the boost?</h3>
-        <div class="muted small">It ends when that card leaves the battlefield.</div>
+    setHtml(sources, d.picking ? `<h3>${th('boost.whichCard')}</h3>
+        <div class="muted small">${th('boost.endsWhen')}</div>
         ${pickCardsHtml(null, 'data-boost-pick')}
-        <button class="overlay-close" data-boost-source="cancel">Cancel</button>` : '');
+        <button class="overlay-close" data-boost-source="cancel">${th('button.cancel')}</button>` : '');
 }
 
 // ---- Token picker (tokenpicker.js) in the seat's overlay. Built once, like the counter panel, so searching isn't
@@ -942,85 +942,85 @@ function onPlayClick(e) {
     if (!seatEl || !game) return;
     const seat = +seatEl.dataset.seat;
     if (e.target.classList.contains('overlay')) return closeOverlay(seat); // tapped outside the menu
-    const t = e.target.closest('[data-life],[data-open],[data-action],[data-pick],[data-close],[data-cmd-dmg],[data-cmd-tax],[data-more],[data-more-card],[data-counter],[data-bulk],[data-bulk-more],[data-bulk-clear],[data-inspect],[data-nav],[data-sort],[data-attach-to],[data-boost-step],[data-boost-source],[data-boost-pick],[data-boost-apply],[data-boost-remove],[data-untap-mana],[data-big-front]');
-    if (!t) return;
+    const el = e.target.closest('[data-life],[data-open],[data-action],[data-pick],[data-close],[data-cmd-dmg],[data-cmd-tax],[data-more],[data-more-card],[data-counter],[data-bulk],[data-bulk-more],[data-bulk-clear],[data-inspect],[data-nav],[data-sort],[data-attach-to],[data-boost-step],[data-boost-source],[data-boost-pick],[data-boost-apply],[data-boost-remove],[data-untap-mana],[data-big-front]');
+    if (!el) return;
     const o = overlays.get(seat);
 
-    if (t.dataset.bulkClear !== undefined) return setSelection(seat, new Set());
-    if (t.dataset.bulkMore !== undefined) return openOverlay(seat, { type: 'bulk' });
-    if (t.dataset.bulk) {
-        const a = bulkActionMaps.get(seat)?.get(t.dataset.bulk);
+    if (el.dataset.bulkClear !== undefined) return setSelection(seat, new Set());
+    if (el.dataset.bulkMore !== undefined) return openOverlay(seat, { type: 'bulk' });
+    if (el.dataset.bulk) {
+        const a = bulkActionMaps.get(seat)?.get(el.dataset.bulk);
         if (!a) return;
         a.run(seat).then(() => { if (overlays.get(seat)?.type === 'bulk' && !repeatable.test(a.id)) closeOverlay(seat); });
         return;
     }
 
-    if (t.dataset.untapMana !== undefined) {
+    if (el.dataset.untapMana !== undefined) {
         const p = game.players.find(p => p.seat === seat);
         const tapped = p.battlefield.filter(c => c.docked && c.tapped);
-        if (tapped.length) act(seat, { kind: 'batch', label: 'untapped', actions: tapped.map(c => ({ kind: 'tap', cardId: c.cardId, tapped: false })) });
+        if (tapped.length) act(seat, { kind: 'batch', label: t('batch.untapped'), actions: tapped.map(c => ({ kind: 'tap', cardId: c.cardId, tapped: false })) });
         return;
     }
-    if (t.dataset.inspect) return openOverlay(seat, { type: 'inspect', cardId: +t.dataset.inspect });
-    if (t.dataset.moreCard !== undefined) return openOverlay(seat, { type: 'card', cardId: o.cardId, zone: 'Battlefield' });
-    if (t.dataset.nav) {
+    if (el.dataset.inspect) return openOverlay(seat, { type: 'inspect', cardId: +el.dataset.inspect });
+    if (el.dataset.moreCard !== undefined) return openOverlay(seat, { type: 'card', cardId: o.cardId, zone: 'Battlefield' });
+    if (el.dataset.nav) {
         const found = findCard(o.cardId);
         if (!found) return;
         const list = pileOrder(found.player, o.zone);
-        const next = list[list.findIndex(c => c.cardId === o.cardId) + +t.dataset.nav];
+        const next = list[list.findIndex(c => c.cardId === o.cardId) + +el.dataset.nav];
         if (next) openOverlay(seat, { ...o, cardId: next.cardId });
         return;
     }
-    if (t.dataset.sort) {
-        zoneSort.set(seat, t.dataset.sort);
+    if (el.dataset.sort) {
+        zoneSort.set(seat, el.dataset.sort);
         return render();
     }
-    if (t.dataset.bigFront !== undefined) {
+    if (el.dataset.bigFront !== undefined) {
         if (!bigFront.delete(seat)) bigFront.add(seat);
         localStorage.setItem('bigFrontSeats', JSON.stringify([...bigFront]));
         return render();
     }
-    if (t.dataset.attachTo) return act(seat, { kind: 'attach', cardId: o.cardId, targetCardId: +t.dataset.attachTo }).then(() => closeOverlay(seat));
+    if (el.dataset.attachTo) return act(seat, { kind: 'attach', cardId: o.cardId, targetCardId: +el.dataset.attachTo }).then(() => closeOverlay(seat));
 
     if (o?.type === 'counters') {
         const d = o.draft;
-        if (t.dataset.boostStep) {
-            d[t.dataset.boostStep] = Math.max(-20, Math.min(20, d[t.dataset.boostStep] + +t.dataset.step));
+        if (el.dataset.boostStep) {
+            d[el.dataset.boostStep] = Math.max(-20, Math.min(20, d[el.dataset.boostStep] + +el.dataset.step));
             return render();
         }
-        if (t.dataset.boostSource) {
-            if (t.dataset.boostSource === 'eot') d.source = null;
-            d.picking = t.dataset.boostSource === 'pick';
+        if (el.dataset.boostSource) {
+            if (el.dataset.boostSource === 'eot') d.source = null;
+            d.picking = el.dataset.boostSource === 'pick';
             return render();
         }
-        if (t.dataset.boostPick) {
-            d.source = +t.dataset.boostPick;
+        if (el.dataset.boostPick) {
+            d.source = +el.dataset.boostPick;
             d.picking = false;
             return render();
         }
-        if (t.dataset.boostApply !== undefined)
+        if (el.dataset.boostApply !== undefined)
             return act(seat, { kind: 'boost', cardId: o.cardId, power: d.power, toughness: d.toughness, sourceCardId: d.source });
-        if (t.dataset.boostRemove) return act(seat, { kind: 'removeBoost', cardId: o.cardId, index: +t.dataset.boostRemove });
+        if (el.dataset.boostRemove) return act(seat, { kind: 'removeBoost', cardId: o.cardId, index: +el.dataset.boostRemove });
     }
 
-    if (t.dataset.more !== undefined) return openOverlay(seat, { ...o, movesOnly: false });
-    if (t.dataset.cmdDmg) return commanderDamage(seat, seat, t);
-    if (t.dataset.cmdTax) return commanderTax(seat, t);
-    if (t.dataset.life) return act(seat, { kind: 'life', delta: +t.dataset.life });
-    if (t.dataset.open) {
-        const what = t.dataset.open;
+    if (el.dataset.more !== undefined) return openOverlay(seat, { ...o, movesOnly: false });
+    if (el.dataset.cmdDmg) return commanderDamage(seat, seat, el);
+    if (el.dataset.cmdTax) return commanderTax(seat, el);
+    if (el.dataset.life) return act(seat, { kind: 'life', delta: +el.dataset.life });
+    if (el.dataset.open) {
+        const what = el.dataset.open;
         return openOverlay(seat, ['library', 'player', 'tokens', 'inspect'].includes(what) ? { type: what } : { type: 'zone', zone: what });
     }
-    if (t.dataset.pick) return openOverlay(seat, { type: 'card', cardId: +t.dataset.pick, zone: o.zone });
-    if (t.dataset.counter) return changeCounter(seat, o.cardId, t.dataset.counter, +t.dataset.delta);
-    if (t.dataset.action) {
-        const a = overlayActions.get(seat)?.get(t.dataset.action);
+    if (el.dataset.pick) return openOverlay(seat, { type: 'card', cardId: +el.dataset.pick, zone: o.zone });
+    if (el.dataset.counter) return changeCounter(seat, o.cardId, el.dataset.counter, +el.dataset.delta);
+    if (el.dataset.action) {
+        const a = overlayActions.get(seat)?.get(el.dataset.action);
         if (!a) return;
         if (a.ui) return openOverlay(seat, { type: a.ui, cardId: a.cardId });
         a.run(seat).then(() => { if (!repeatable.test(a.id)) closeOverlay(seat); });
         return;
     }
-    if (t.dataset.close !== undefined) closeOverlay(seat);
+    if (el.dataset.close !== undefined) closeOverlay(seat);
 }
 
 for (const row of [$('top'), $('bottom')]) {
@@ -1036,7 +1036,7 @@ function renderGameHead() {
     const playing = snap.phase === 'Playing' && game;
     $('game-head').hidden = !playing;
     if (!playing) return;
-    $('turn').textContent = `Turn ${game.turn} · ${seatName(snap, game.activeSeat)}`;
+    $('turn').textContent = t('game.turnLine', { turn: game.turn, name: seatName(snap, game.activeSeat) });
     $('undo').disabled = !game.canUndo;
     $('redo').disabled = !game.canRedo;
 }
@@ -1057,7 +1057,7 @@ function renderReveal() {
     box.dataset.key = key;
     const one = cls => `<figure class="${cls}">
         <div class="card">${cardHtml(r.card, { large: true })}</div>
-        <figcaption>${esc(seatName(snap, r.seat))} shows <b>${esc(r.card.name)}</b> · tap to close</figcaption></figure>`;
+        <figcaption>${th('reveal.caption', { name: esc(seatName(snap, r.seat)), card: `<b>${esc(r.card.name)}</b>` })}</figcaption></figure>`;
     box.innerHTML = one('far') + one('near');
 }
 
@@ -1094,12 +1094,12 @@ function renderCenter() {
     start.disabled = joined.length === 0 || waitingOn.length > 0;
 
     const status = {
-        Lobby: joined.length === 0 ? 'Waiting for players to sit down'
-            : waitingOn.length ? `Waiting on ${waitingOn.map(s => s.name).join(', ')}`
-            : 'Everyone is ready',
-        Choosing: 'Choosing a player…',
-        WhoStarts: `${seatName(snap, snap.chosenSeat)}, who starts?`,
-        Playing: game ? '' : 'Setting up the game…',
+        Lobby: joined.length === 0 ? t('table.status.empty')
+            : waitingOn.length ? t('table.status.waitingOn', { names: waitingOn.map(s => s.name).join(t('list.comma')) })
+            : t('table.status.allReady'),
+        Choosing: t('status.choosing'),
+        WhoStarts: t('table.status.whoStarts', { name: seatName(snap, snap.chosenSeat) }),
+        Playing: game ? '' : t('status.settingUp'),
     }[snap.phase];
     $('status').textContent = status;
 
@@ -1107,7 +1107,7 @@ function renderCenter() {
     const prompt = $('prompt');
     prompt.hidden = snap.phase !== 'WhoStarts';
     if (!prompt.hidden) {
-        $('prompt-title').textContent = `${seatName(snap, snap.chosenSeat)}: who starts?`;
+        $('prompt-title').textContent = t('table.promptTitle', { name: seatName(snap, snap.chosenSeat) });
         $('prompt-options').innerHTML = joined.map(s =>
             `<button data-seat="${s.seatIndex}">${esc(s.name)}</button>`).join('');
     }
@@ -1120,7 +1120,7 @@ function renderCenter() {
 // Kick: same as the player leaving from their phone (lobby only).
 for (const row of [$('top'), $('bottom')]) row.onclick = e => {
     const seat = e.target.dataset?.kick;
-    if (seat && confirm(`Kick ${seatName(snap, +seat)}?`)) postJson(`/api/V1/seat/${seat}/leave`);
+    if (seat && confirm(t('table.kickConfirm', { name: seatName(snap, +seat) }))) postJson(`/api/V1/seat/${seat}/leave`);
 
     const build = e.target.dataset?.build;
     if (build) {
@@ -1131,7 +1131,7 @@ for (const row of [$('top'), $('bottom')]) row.onclick = e => {
 };
 
 $('start').onclick =() => postJson('/api/V1/lobby/start');
-$('new-game').onclick = () => confirm('End this game?') && postJson('/api/V1/lobby/new-game');
+$('new-game').onclick = () => confirm(t('table.endConfirm')) && postJson('/api/V1/lobby/new-game');
 $('prompt-options').onclick = e => {
     const seat = e.target.dataset?.seat;
     if (seat) postJson('/api/V1/lobby/who-starts', { seatIndex: +seat });
@@ -1143,7 +1143,7 @@ setInterval(() => {
     if (snap?.phase !== 'Playing' || !snap.endsAt) return;
     const left = Math.max(0, Math.round((new Date(snap.endsAt) - Date.now()) / 1000));
     const mm = Math.floor(left / 60), ss = String(left % 60).padStart(2, '0');
-    $('status').textContent = left ? `${mm}:${ss} left` : 'Time!';
+    $('status').textContent = left ? t('clock.left', { mm, ss }) : t('clock.timeUp');
 }, 1000);
 
 // ---- Wiring ----
@@ -1178,17 +1178,17 @@ function renderLibrary() {
     const del = (kind, id, label) => {
         const who = usedBy(id);
         return who ? `<span class="muted small">${esc(who)}</span>`
-            : `<button class="danger" data-del="${kind}" data-id="${id}" data-label="${esc(label)}">Delete</button>`;
+            : `<button class="danger" data-del="${kind}" data-id="${id}" data-label="${esc(label)}">${th('button.delete')}</button>`;
     };
     $('lib-deck-count').textContent = `(${library.decks.length})`;
-    $('lib-decks').innerHTML = library.decks.map(d => `<li><span>${esc(d.name)} <span class="muted">${d.cardCount} cards</span></span>
-        ${del('decks', d.deckUuid, d.name)}</li>`).join('') || '<li class="muted">No decks yet</li>';
+    $('lib-decks').innerHTML = library.decks.map(d => `<li><span>${esc(d.name)} <span class="muted">${th('library.deckCards', { count: d.cardCount })}</span></span>
+        ${del('decks', d.deckUuid, d.name)}</li>`).join('') || `<li class="muted">${th('library.noDecks')}</li>`;
     const images = (ids, kind, url, label) => ids.map(id => `<figure><img src="${url(id)}" alt="">${del(kind, id, label)}</figure>`).join('')
-        || '<span class="muted">None yet</span>';
+        || `<span class="muted">${th('library.noneYet')}</span>`;
     $('lib-playfield-count').textContent = `(${library.playFields.length})`;
-    $('lib-playfields').innerHTML = images(library.playFields, 'playfields', art.playField, 'this background');
+    $('lib-playfields').innerHTML = images(library.playFields, 'playfields', art.playField, t('library.thisBackground'));
     $('lib-sleeve-count').textContent = `(${library.sleeves.length})`;
-    $('lib-sleeves').innerHTML = images(library.sleeves, 'sleeves', art.sleeve, 'these sleeves');
+    $('lib-sleeves').innerHTML = images(library.sleeves, 'sleeves', art.sleeve, t('library.theseSleeves'));
 }
 
 $('library-open').onclick = () => {
@@ -1203,7 +1203,7 @@ $('library-close').onclick = () => {
 
 $('library').onclick = async e => {
     const b = e.target.closest('[data-del]');
-    if (!b || !confirm(`Delete ${b.dataset.label}?`)) return;
+    if (!b || !confirm(t('library.deleteConfirm', { what: b.dataset.label }))) return;
     await deleteJson(`/api/V1/${b.dataset.del}/${b.dataset.id}`).catch(() => {});
     loadLibrary();
 };
@@ -1213,7 +1213,7 @@ for (const [input, url] of [['lib-deck-file', '/api/V1/decks'], ['lib-playfield-
         const files = [...e.target.files];
         e.target.value = '';
         if (!files.length) return;
-        await uploadMany(url, files, (f, i, n) => $('library-status').textContent = `Uploading ${i + 1} of ${n}: ${f.name}…`);
+        await uploadMany(url, files, (f, i, n) => $('library-status').textContent = t('upload.progressMany', { i: i + 1, n, file: f.name }));
         $('library-status').textContent = '';
         loadLibrary();
     };
@@ -1235,7 +1235,7 @@ function showNetwork(net) {
     if (!set) return;
     $('wifi-qr').src = `/api/V1/qr/wifi?t=${Date.now()}`; // bust cache after edits
     $('wifi-ssid').textContent = net.ssid;
-    $('wifi-password').textContent = net.password ? `Password: ${net.password}` : 'Open network';
+    $('wifi-password').textContent = net.password ? t('wifi.password', { password: net.password }) : t('wifi.open');
     wifiForm.elements.ssid.value = net.ssid;
     wifiForm.elements.password.value = net.password ?? '';
 }

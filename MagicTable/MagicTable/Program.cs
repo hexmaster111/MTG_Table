@@ -38,6 +38,7 @@ public partial class Program
         builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.AllowOutOfOrderMetadataProperties = true);
 
         var app = builder.Build();
+        Strings.Load(app.Environment.ContentRootPath);
 
         // Configure the HTTP request pipeline.
         if (app.Environment.IsDevelopment())
@@ -55,6 +56,9 @@ public partial class Program
             return next();
         });
         app.UseStaticFiles();
+
+        // Every piece of text the pages show (Strings.jsonc).
+        app.MapGet("/api/V1/strings", () => Strings.All);
 
         LobbyApi.Map(app);
         NetworkApi.Map(app);
