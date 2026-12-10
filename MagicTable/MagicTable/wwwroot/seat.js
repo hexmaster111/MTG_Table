@@ -1,7 +1,7 @@
 import { art, esc, getJson, installSteppers, pasteDeck, postJson, seatName, setHtml, t, th, thn, uploadMany, watchLobby } from '/common.js';
 import { loadDraft, openDeckBuilder } from '/deckbuilder.js';
 import { openTokenPicker } from '/tokenpicker.js';
-import { act, actionButtons, boostText, cardActions, cardHtml, changeCounter, commanderDamage, commanderDamageBadges, commanderDamageHtml, commanderTax, commanderTaxBadges, commanderTaxHtml, libraryActions, manaGroups, manaPipsHtml, playerActions, ptOf, quickCountersHtml, redo, tappedMana, undo, watchGame } from '/game.js';
+import { act, actionButtons, boostText, cardActions, cardHtml, castAction, changeCounter, commanderDamage, commanderDamageBadges, commanderDamageHtml, commanderTax, commanderTaxBadges, commanderTaxHtml, libraryActions, manaGroups, manaPipsHtml, playerActions, ptOf, quickCountersHtml, redo, splitStyle, pipText, tappedMana, undo, watchGame } from '/game.js';
 
 const $ = id => document.getElementById(id);
 const seatIndex = +location.pathname.split('/').pop();
@@ -177,8 +177,78 @@ document.body.style.setProperty('--cols', columns);
 const columnPicker = () => `<div class="cols-picker" aria-label="${th('cols.label')}">${[1, 2, 3, 4].map(n =>
     `<button data-cols="${n}" class="${n === columns ? 'on' : ''}">${n}</button>`).join('')}</div>`;
 
-const cardGrid = cards => cards.map(c =>
-    `<div class="card" data-card="${c.cardId}">${cardHtml(c, { large: columns <= 2 })}</div>`).join('');
+const cardGrid = (cards, highlight = new Set()) => cards.map(c =>
+    `<div class="card${highlight.has(c.cardId) ? ' castable' : ''}" data-card="${c.cardId}">${cardHtml(c, { large: columns <= 2 })}</div>`).join('');
+
+// ---- Hints: what the rules engine suggests doing next (Game/Advisor.cs), as buttons ----
+
+// A card a hint is about: in my hand, command zone or exile, or a graveyard (flashback, Gisa and Geralf, Havengul Lich:
+// anyone's graveyard).
+const hintCard = id => mine.hand.find(c => c.cardId === id) ?? mine.command.find(c => c.cardId === id)
+    ?? game.players.flatMap(p => [...p.exile, ...p.graveyard]).find(c => c.cardId === id);
+
+// ---- Mana: one segment per mana my permanents make; lit ones are still untapped. Tapping a segment makes that
+// card glow on the table, to find it. ----
+
+function renderManaSegments() {
+    const mana = game.mana ?? [];
+    $('mana-section').hidden = !mana.length;
+    if (!mana.length) return;
+    const ready = mana.filter(m => !m.tapped && !m.sick).length;
+    $('mana-left').textContent = t('mana.left', { left: ready, total: mana.length });
+    keepScroll($('mana-section'), ['.mana-segs'], () => setHtml($('mana-bar'), mana.map(m => {
+        // A dual land: one block, split into its colors.
+        const split = m.unit === 'multi' && m.colors.length > 1;
+        const cls = m.unit === '*' ? 'any' : split ? 'split' : m.unit === 'multi' ? 'multi' : m.unit;
+        const label = m.unit === '*' ? pipText('*') : split ? pipText(m.colors) : m.unit === 'multi' ? '?' : pipText(m.unit);
+        const state = m.tapped ? t('mana.segTapped') : m.sick ? t('mana.segSick') : '';
+        return `<button class="seg pip-${cls}${m.tapped ? ' used' : ''}${m.sick ? ' sick' : ''}" ${split ? `style="${splitStyle(m.colors)}"` : ''} data-mana-seg="${m.cardId}" title="${esc(m.name)}${state ? ` (${esc(state)})` : ''}">${label}</button>`;
+    }).join('')));
+}
+
+// ---- What someone just played, small; tap for a large view ----
+
+function renderPlayedBanner() {
+    const pl = game.played;
+    const show = pl && pl.seat !== seatIndex;
+    $('played-section').hidden = !show;
+    if (!show) return;
+    setHtml($('played-section'), `<div class="played-row" data-played-open>
+        ${pl.cards.map(c => `<div class="card">${cardHtml(c)}</div>`).join('')}
+        <span>${th(`played.${pl.kind}`, { name: esc(seatName(snap, pl.seat)), cards: pl.cards.map(c => `<b>${esc(c.name)}</b>`).join(t('list.comma')) })}</span></div>`);
+}
+
+function hintsHtml(hints) {
+    return hints.map((h, i) => {
+        if (h.kind === 'trigger') {
+            // A triggered ability (or a spell's effect) waiting: do it (choosing targets first), skip it, or say it was done by hand.
+            // The same trigger waiting several times (Blood Artist as Squirrels die): one line, "Do all ×n" as well.
+            const many = (h.count ?? 1) > 1;
+            const doIt = h.supported ? `<button class="primary" data-hint-go="${i}">${th('hint.do')}</button>` : '';
+            const doAll = h.supported && many ? `<button class="primary" data-hint-all="${i}">${th('hint.doAll', { n: h.count })}</button>` : '';
+            const skip = h.supported ? (h.optional ? `<button data-hint-skip="${h.pendingId}">${th('hint.skip')}</button>` : '')
+                : `<button data-hint-skip="${h.pendingId}"${many ? ' data-all="1"' : ''}>${th(many ? 'hint.doneByHandAll' : 'hint.doneByHand', { n: h.count })}</button>`;
+            const skipAll = h.supported && h.optional && many ? `<button data-hint-skip="${h.pendingId}" data-all="1">${th('hint.skipAll', { n: h.count })}</button>` : '';
+            return `<div class="hint"><span><b>${th('hint.trigger', { card: esc(h.card ?? '') })}</b>${many ? ` <span class="badge">×${h.count}</span>` : ''} ${esc(h.text)}${h.supported ? '' : ` <i class="muted">${th('hint.byHand')}</i>`}</span>${doIt}${doAll}${skip}${skipAll}</div>`;
+        }
+        if (h.kind === 'ability') return `<div class="hint"><span><b>${esc(h.card ?? '')}:</b> ${esc(h.text)}</span><button class="primary" data-hint-go="${i}">${th('hint.do')}</button></div>`;
+        const cards = h.cardIds.map(hintCard).filter(Boolean).map(c =>
+            `<button class="primary" data-hint-cast="${c.cardId}">${esc(c.name)}${c.manaCost ? ` <span class="small">${esc(c.manaCost)}</span>` : ''}</button>`).join('');
+        const button = { untap: 'action.untapAll', draw: 'action.draw', pass: 'game.nextTurn', combat: 'hint.combatDeal' }[h.kind];
+        return `<div class="hint"><span>${esc(h.text)}</span>${button ? `<button class="primary" data-hint="${h.kind}">${th(button)}</button>` : ''}${cards}</div>`;
+    }).join('');
+}
+
+/** Run a hint's ability: straight away when there's nothing to choose, else open the choose sheet. */
+function runHint(h, all = false) {
+    const submit = h.kind === 'trigger' ? { kind: 'resolve', pendingId: h.pendingId, ...(all ? { all: true } : {}) } : { kind: 'activate', cardId: h.cardIds[0], ability: h.ability };
+    return runChoices(h.card ?? '', h.text, h.choices ?? [], submit, h.kind === 'trigger' ? h.pendingId : null);
+}
+
+function runChoices(card, text, choices, submit, pendingId = null, back = null) {
+    if (!choices.length) return act(seatIndex, { ...submit, choices: [] });
+    return openSheet({ type: 'choose', card, text, choices, submit, pendingId, picks: choices.map(() => []), back });
+}
 
 function setColumns(n) {
     columns = n;
@@ -206,7 +276,14 @@ function renderGame() {
 
     $('hand-count').textContent = `(${mine.hand.length})`;
     setHtml($('hand-cols'), columnPicker());
-    setHtml($('hand'), cardGrid(mine.hand));
+    renderPlayedBanner();
+    renderManaSegments();
+    const hints = game.hints ?? [];
+    $('hints-section').hidden = !hints.length;
+    setHtml($('hints'), hintsHtml(hints));
+    // Hints name one card of each name; every copy in hand lights up.
+    const playable = new Set(hints.filter(h => h.kind === 'cast' || h.kind === 'land').flatMap(h => h.cardIds).map(id => hintCard(id)?.name));
+    setHtml($('hand'), cardGrid(mine.hand, new Set(mine.hand.filter(c => playable.has(c.name)).map(c => c.cardId))));
 
     // Before the first draw: opening hand, and (Commander) a reminder to put the commander out.
     const start = [];
@@ -263,8 +340,15 @@ function renderBattlefield() {
 
     const pick = mineShown ? '' : `<div class="bf-pick"><button data-bf-pick>${th('bf.pickFrom', { name: esc(p.name) })}</button></div>`;
     const section = z => bfZone === 'All' ? `<h3>${withCount(z, th(`zoneTitle.${z}`))}</h3>` : '';
-    setHtml($('bf-view'), pick + (bfZone === 'All' ? OPEN_ZONES : [bfZone])
-        .map(z => section(z) + (z === 'Battlefield' ? battlefieldHtml(p, mineShown) : pileHtml(p, z, mineShown))).join(''));
+    keepScroll($('bf-view'), ['.mb-untapped', '.mb-tapped'], () => setHtml($('bf-view'), pick + (bfZone === 'All' ? OPEN_ZONES : [bfZone])
+        .map(z => section(z) + (z === 'Battlefield' ? battlefieldHtml(p, mineShown) : pileHtml(p, z, mineShown))).join('')));
+}
+
+/** Redraw inside `box` without the sideways strips in it (`selectors`) jumping back to their start. */
+function keepScroll(box, selectors, redraw) {
+    const before = selectors.map(sel => box.querySelector(sel)?.scrollLeft ?? 0);
+    redraw();
+    selectors.forEach((sel, i) => { const el = box.querySelector(sel); if (el && before[i]) el.scrollLeft = before[i]; });
 }
 
 // Graveyard, exile or command zone, top (most recent) first.
@@ -290,10 +374,22 @@ function battlefieldHtml(p, mineShown) {
         ${mineShown ? `<div class="muted small">${th('mana.phoneHelp')}</div>` : ''}`
         : `<div class="muted small">${th('mana.noLands')}</div>`;
 
-    const cards = p.battlefield.filter(c => !c.docked).sort((a, b) => (a.inCombat === b.inCombat ? 0 : a.inCombat ? -1 : 1) || a.y - b.y || a.x - b.x);
-    return mana + (cards.length
-        ? `<div class="hand">${cards.map(c => `<div class="card${c.tapped ? ' is-tapped' : ''}${c.inCombat ? ' combat' : ''}" data-bf-card="${c.cardId}">${
-            cardHtml(c, { large: columns <= 2, stats: true, peek: mineShown })}</div>`).join('')}</div>`
+    // Auras and equipment are shown under what they're attached to (when it is on this battlefield too).
+    const onField = new Set(p.battlefield.map(c => c.cardId));
+    const attachedTo = c => c.attachedTo != null && onField.has(c.attachedTo);
+    const cards = p.battlefield.filter(c => !c.docked && !attachedTo(c)).sort((a, b) => (a.inCombat === b.inCombat ? 0 : a.inCombat ? -1 : 1) || a.y - b.y || a.x - b.x);
+    // Lands in the mana bar with something attached (Wild Growth) are listed too, so it can be seen.
+    const dockedHosts = p.battlefield.filter(c => c.docked && p.battlefield.some(a => a.attachedTo === c.cardId));
+    const tile = c => {
+        const attached = p.battlefield.filter(a => a.attachedTo === c.cardId);
+        return `<div class="bf-tile${attached.length ? ' has-attached' : ''}">
+            <div class="card${c.tapped ? ' is-tapped' : ''}${c.inCombat ? ' combat' : ''}" data-bf-card="${c.cardId}">${cardHtml(c, { large: columns <= 2, stats: true, peek: mineShown })}</div>
+            ${attached.map(a => `<div class="attached-chip" data-bf-card="${a.cardId}"><div class="card mini">${cardHtml(a, { peek: mineShown })}</div>
+                <span>🔗 ${esc(a.name ?? t('card.faceDownTitle'))}</span></div>`).join('')}</div>`;
+    };
+    const all = [...dockedHosts, ...cards];
+    return mana + (all.length
+        ? `<div class="hand">${all.map(tile).join('')}</div>`
         : `<div class="muted small">${th('bf.noPermanents')}</div>`);
 }
 
@@ -315,9 +411,19 @@ async function fetchLibrary() {
 const runAction = (list, id) => list.find(a => a.id === id)?.run(seatIndex);
 
 $('game').onclick = e => {
-    const el = e.target.closest('[data-life],[data-card],[data-action],[data-start],[data-browse],[data-cmd-dmg],[data-cmd-tax],[data-cols],[data-bf-seat],[data-bf-zone],[data-bf-card],[data-bf-pick],[data-mgroup],[data-untap-mana]');
+    const el = e.target.closest('[data-life],[data-card],[data-action],[data-start],[data-browse],[data-cmd-dmg],[data-cmd-tax],[data-cols],[data-bf-seat],[data-bf-zone],[data-bf-card],[data-bf-pick],[data-mgroup],[data-untap-mana],[data-hint],[data-hint-cast],[data-hint-go],[data-hint-all],[data-hint-skip],[data-mana-seg],[data-played-open]');
     if (!el) return;
     if (el.dataset.cols) return setColumns(+el.dataset.cols);
+    if (el.dataset.manaSeg) return postJson(`/api/V1/game/seat/${seatIndex}/highlight`, { cardIds: [+el.dataset.manaSeg] });
+    if (el.dataset.playedOpen !== undefined) return openSheet({ type: 'played' });
+    if (el.dataset.hintGo) return runHint((game.hints ?? [])[+el.dataset.hintGo]);
+    if (el.dataset.hintAll) return runHint((game.hints ?? [])[+el.dataset.hintAll], true);
+    if (el.dataset.hintSkip) return act(seatIndex, { kind: 'resolve', pendingId: +el.dataset.hintSkip, skip: true, ...(el.dataset.all ? { all: true } : {}) });
+    if (el.dataset.hint) return act(seatIndex, { kind: { untap: 'untapAll', draw: 'draw', pass: 'nextTurn', combat: 'combatDamage' }[el.dataset.hint] });
+    if (el.dataset.hintCast) {
+        const c = hintCard(+el.dataset.hintCast);
+        return c && castAction(c).run(seatIndex);
+    }
     if (el.dataset.bfSeat) {
         bfSeat = +el.dataset.bfSeat;
         return render();
@@ -375,6 +481,8 @@ $('g-redo').onclick = () => redo();
 
 let sheet = null; // { type: 'card', cardId, zone, seat?, back? } | { type: 'library', top, commander? } | { type: 'scry', top: [], bottom: [] } | { type: 'sideboard' }
                   // | { type: 'pick', step: 'menu' | 'choose', count, targets, from, mode, to, hidden, looked, chosen }
+                  // | { type: 'played' } (what someone just cast, large)
+                  // | { type: 'choose', card, text, choices: [ChoiceView], picks: [[id]], submit, pendingId } (an ability's targets)
 let library = null; // my library, top first, fetched when the sheet opens and after each change while it's open
 let sheetActions = [];
 
@@ -396,7 +504,7 @@ async function openSheet(s) {
     else if (!s.back) setBrowsing(null);
     $('sheet').hidden = false;
     document.body.classList.add('building');
-    if (s.type === 'library' || s.type === 'scry' || s.back) await fetchLibrary();
+    if (s.type === 'library' || s.type === 'scry' || s.type === 'fetch' || s.back) await fetchLibrary();
     renderSheet();
 }
 
@@ -443,6 +551,73 @@ function onScryClick(el) {
     renderSheet();
 }
 
+// ---- Choose: the targets / cards an ability needs (Game/Rules/Engine.cs ChoiceView), one block per choice. Options
+// with the same label (library cards: "Forest" ×6) are one button; tapping it picks the next copy.
+
+function chooseHtml() {
+    const blocks = sheet.choices.map((ch, i) => {
+        const picks = sheet.picks[i];
+        const groups = new Map();
+        for (const o of ch.options) {
+            if (!groups.has(o.label)) groups.set(o.label, []);
+            groups.get(o.label).push(o.id);
+        }
+        const buttons = [...groups].map(([label, ids]) => {
+            const n = ids.filter(id => picks.includes(id)).length;
+            return `<button class="${n ? 'primary' : ''}" data-choose="${i}" data-label="${esc(label)}">${esc(label)}${ids.length > 1 ? ` ×${ids.length}` : ''}${n ? ` · ${th('choice.picked', { n })}` : ''}</button>`;
+        }).join('');
+        const help = ch.min === ch.max ? th('choice.pickExactly', { n: ch.max }) : th('choice.pickUpTo', { n: ch.max });
+        return `<h3>${esc(ch.prompt)} <small class="muted">${help}</small></h3>
+            <div class="options">${buttons || `<span class="muted">${th('choice.none')}</span>`}</div>
+            ${picks.length ? `<div><button class="small" data-choose-clear="${i}">${th('choice.clear')}</button></div>` : ''}`;
+    }).join('');
+    const ready = sheet.choices.every((ch, i) => sheet.picks[i].length >= Math.min(ch.min, ch.options.length));
+    return `<h2>${th('choice.title', { card: esc(sheet.card) })}</h2><div class="muted">${esc(sheet.text)}</div>${blocks}
+        <div class="sheet-bar">
+            <button data-close>${th('button.cancel')}</button>
+            ${sheet.pendingId != null ? `<button data-choose-skip>${th('hint.doneByHand')}</button>` : ''}
+            <button class="primary" data-choose-go ${ready ? '' : 'disabled'}>${th('choice.go')}</button>
+        </div>`;
+}
+
+function onChooseClick(el) {
+    if (el.dataset.chooseGo !== undefined)
+        return act(seatIndex, { ...sheet.submit, choices: sheet.picks }).then(closeSheet);
+    if (el.dataset.chooseSkip !== undefined)
+        return act(seatIndex, { kind: 'resolve', pendingId: sheet.pendingId, skip: true }).then(closeSheet);
+    if (el.dataset.chooseClear !== undefined) sheet.picks[+el.dataset.chooseClear] = [];
+    else if (el.dataset.choose !== undefined) {
+        const i = +el.dataset.choose, ch = sheet.choices[i], picks = sheet.picks[i];
+        const ids = ch.options.filter(o => o.label === el.dataset.label).map(o => o.id);
+        const next = ids.find(id => !picks.includes(id));
+        if (ch.max === 1) sheet.picks[i] = picks.includes(ids[0]) && ids.length === 1 ? [] : [next ?? ids[0]];
+        else if (next == null) sheet.picks[i] = picks.filter(id => !ids.includes(id)); // all copies picked: tap again to drop them
+        else {
+            if (picks.length >= ch.max) picks.shift();
+            picks.push(next);
+        }
+    }
+    renderSheet();
+}
+
+/** Buttons for a card's activated abilities (and cycling from hand); blocked ones say why. */
+function abilitiesHtml(c) {
+    if (!c.abilities?.length) return '';
+    return `<h3>${th('ability.heading')}</h3><div class="options">${c.abilities.map(a => a.supported
+        ? `<button class="primary" data-ability="${a.index}" ${a.blocked ? `disabled title="${esc(a.blocked)}"` : ''}>${esc(a.text)}</button>${a.blocked ? `<div class="small muted">${esc(a.blocked)}</div>` : ''}`
+        : `<div class="small muted">${esc(a.text)} ${th('ability.byHand')}</div>`).join('')}</div>`;
+}
+
+// On a card's sheet: what it is attached to, and what is attached to it (tap to open that card).
+function attachedLinesHtml(c) {
+    const all = game.players.flatMap(p => p.battlefield.map(x => ({ c: x, seat: p.seat })));
+    const host = c.attachedTo != null ? all.find(x => x.c.cardId === c.attachedTo) : null;
+    const on = all.filter(x => x.c.attachedTo === c.cardId);
+    const link = x => `<button class="small" data-attached-open="${x.c.cardId}" data-attached-seat="${x.seat}">${esc(x.c.name ?? t('card.faceDownTitle'))}</button>`;
+    return (host ? `<div class="small">🔗 ${th('attach.onto')} ${link(host)}</div>` : '')
+        + (on.length ? `<div class="small">🔗 ${th('attach.has')} ${on.map(link).join(' ')}</div>` : '');
+}
+
 function closeSheet() {
     setBrowsing(null);
     sheet = library = libraryStamp = null;
@@ -462,6 +637,13 @@ function renderSheet() {
     sheetActions = [];
     if (sheet.type === 'scry') {
         html = scryHtml();
+    } else if (sheet.type === 'choose') {
+        html = chooseHtml();
+    } else if (sheet.type === 'played') {
+        const pl = game.played;
+        if (!pl) return closeSheet();
+        html = `<h2>${th(`played.${pl.kind}`, { name: esc(seatName(snap, pl.seat)), cards: pl.cards.map(c => esc(c.name)).join(t('list.comma')) })}</h2>
+            ${pl.cards.map(c => `<div class="card sheet-card">${cardHtml(c, { large: true })}</div>`).join('')}`;
     } else if (sheet.type === 'card') {
         const owner = sheet.seat ?? seatIndex, own = owner === seatIndex;
         const onField = sheet.zone === 'Battlefield';
@@ -476,7 +658,9 @@ function renderSheet() {
                 <h2>${esc(c.name ?? t('card.faceDownTitle'))}</h2>${c.type ? `<div class="muted">${esc(c.type)}</div>` : ''}
                 ${pt ? `<div><b class="pt big ${pt.change}">${esc(pt.power)}/${esc(pt.toughness)}</b>${pt.change ? ` <span class="muted small">${th('card.printed', { power: esc(c.power), toughness: esc(c.toughness) })}</span>` : ''}</div>` : ''}
                 ${onField ? (c.boosts ?? []).map(b => `<div class="small">${esc(boostText(b))}</div>`).join('') : ''}
+                ${onField ? attachedLinesHtml(c) : ''}
                 ${onField && own ? quickCountersHtml(c) : ''}
+                ${own ? abilitiesHtml(c) : ''}
                 <div class="options">${actionButtons(sheetActions)}</div>`;
     } else if (sheet.type === 'pick') {
         // Cards picked that are gone now (someone else moved them) drop out.
@@ -521,8 +705,17 @@ function renderSheet() {
 }
 
 $('sheet').onclick = async e => {
-    const el = e.target.closest('[data-close],[data-card],[data-action],[data-cols],[data-scry-move],[data-scry-shift],[data-scry-done],[data-shuffle-close],[data-show-all],[data-to-command],[data-counter],[data-pick-count],[data-pick-target],[data-pick-from],[data-pick-mode],[data-pick-to],[data-pick-go],[data-pick-back],[data-pick-card],[data-pick-done]');
+    const el = e.target.closest('[data-close],[data-card],[data-action],[data-cols],[data-scry-move],[data-scry-shift],[data-scry-done],[data-shuffle-close],[data-show-all],[data-to-command],[data-counter],[data-pick-count],[data-pick-target],[data-pick-from],[data-pick-mode],[data-pick-to],[data-pick-go],[data-pick-back],[data-pick-card],[data-pick-done],[data-ability],[data-choose],[data-choose-clear],[data-choose-go],[data-choose-skip],[data-attached-open]');
     if (!el) return;
+    if (sheet?.type === 'choose' && el.dataset.close === undefined && el.dataset.cols === undefined) return onChooseClick(el);
+    if (el.dataset.attachedOpen) return openSheet({ type: 'card', cardId: +el.dataset.attachedOpen, zone: 'Battlefield', seat: +el.dataset.attachedSeat });
+    if (el.dataset.ability !== undefined) {
+        const c = findMine(sheet.cardId, sheet.zone);
+        const ab = c?.abilities?.find(a => a.index === +el.dataset.ability);
+        if (!ab) return;
+        return runChoices(c.name, ab.text, ab.choices, { kind: 'activate', cardId: c.cardId, ability: ab.index }, null, null)
+            .then(() => { if (!ab.choices.length) closeSheet(); });
+    }
     if (sheet?.type === 'pick' && el.dataset.close === undefined && el.dataset.cols === undefined) return onPickClick(el);
     if (el.dataset.counter) return changeCounter(seatIndex, sheet.cardId, el.dataset.counter, +el.dataset.delta);
     if (el.dataset.showAll !== undefined) {
@@ -761,7 +954,9 @@ function beep() {
 }
 
 function renderBeepToggle() {
-    $('beep-toggle').textContent = t(beepOn ? 'beep.on' : 'beep.off');
+    $('beep-toggle').textContent = t(beepOn ? 'beep.onIcon' : 'beep.offIcon');
+    $('beep-toggle').title = t(beepOn ? 'beep.on' : 'beep.off');
+    $('beep-toggle').setAttribute('aria-label', $('beep-toggle').title);
     $('beep-toggle').classList.toggle('on', beepOn);
 }
 $('beep-toggle').onclick = () => {

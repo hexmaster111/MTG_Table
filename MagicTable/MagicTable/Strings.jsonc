@@ -14,6 +14,7 @@
     "button.close": "Close",
     // Cancel button
     "button.cancel": "Cancel",
+    "button.ok": "OK",
     // Done button that finishes a dialog
     "button.done": "Done",
     // Back button that returns to the previous view
@@ -26,6 +27,10 @@
     "button.undo": "Undo",
     // Redo the last undone game action
     "button.redo": "Redo",
+    // Undo, as an icon in the phone's top bar (the tooltip says "Undo")
+    "button.undoIcon": "↶",
+    // Redo, as an icon in the phone's top bar
+    "button.redoIcon": "↷",
     // Load more items in a list
     "button.showMore": "Show more",
     // Open more actions
@@ -122,6 +127,8 @@
     "card.aCard": "a card",
     // Label on a token, or a token without art
     "card.token": "Token",
+    // Badge on a creature that came out this turn (no haste)
+    "card.sickTitle": "Summoning sickness: can't attack or tap this turn",
     // Tag on your own face-down card
     "card.faceDownTag": "Face down",
     // Commander tax badge on a card
@@ -143,12 +150,25 @@
     "mana.allTapped": "All tapped",
     // Label over the tapped lands and the mana they made
     "mana.tapped": "Tapped",
+    // Phone: the mana segments
+    "mana.heading": "Mana",
+    "mana.left": "{left} of {total} left",
+    "mana.segTapped": "tapped",
+    "mana.segSick": "summoning sick",
     // No mana tapped yet
     "mana.none": "none",
     // Mana symbol tooltip: any color
     "mana.any": "any color",
+    "mana.anyShort": "any",
+    "mana.colorless": "colorless",
+    "mana.pool": "mana pool",
+    "mana.color": "{color}",
     // Mana symbol tooltip: a land that makes one of several colors
     "mana.multi": "one of several colors",
+    "mana.oneOf": "one of {colors}",
+    // Phone card sheet: attachments
+    "attach.onto": "Attached to",
+    "attach.has": "Attached:",
     // Phone button: untap all lands
     "mana.untapLands": "Untap lands",
     // Table button tooltip: untap all lands
@@ -194,6 +214,108 @@
     "action.playTapped": "Play tapped",
     // Put a card onto the battlefield face down
     "action.playFaceDown": "Play face down",
+    // Cast a card, tapping lands for it automatically
+    "action.cast": "Cast (tap mana)",
+    // Darksteel Monolith could make it free: cast it free, or pay the cost and keep the free cast for later
+    "action.castFree": "Cast for {0} ({source})",
+    "action.castPaying": "Cast paying {cost}",
+    // Same, for a land: play it as this turn's land
+    "action.playLand": "Play land",
+    // Asked when casting a spell with {X} in its cost
+    "cast.askX": "What is X for {card}?",
+    "cast.askKick": "Kick {card}? (+{cost})",
+    "cast.askKicks": "Kick {card} how many times? (+{cost} each)",
+    // Suspending a card from the hand (Mox Tantalite)
+    "log.suspended": "{player} suspended {card} ({n} time counters)",
+    "action.suspend": "Suspend",
+    "played.suspended": "{name} suspended {cards}",
+    // Under the X dropdown
+    "cast.xMax": "Your untapped mana pays for X up to {max}.",
+    // The X value, after a cost ("{X}{R} with X = 3")
+    "cast.withX": " with X = {x}",
+    // Commander tax added to a cost
+    "cast.plusTax": " (+{tax} commander tax)",
+    // Heading of the suggestions on the phone
+    "hint.heading": "You could…",
+    // Suggestion: untap at the start of the turn
+    "hint.untap": "Untap your permanents",
+    // Suggestion: draw for the turn
+    "hint.draw": "Draw for the turn",
+    // Suggestion: play a land (the lands follow as buttons)
+    "hint.land": "Play a land:",
+    // Suggestion: cards there is mana for (they follow as buttons)
+    "hint.cast": "You have the mana to cast:",
+    // Suggestion: nothing left to do this turn
+    "hint.pass": "Nothing more you can cast. Pass the turn?",
+    // Combat on the front lines, with what it would do
+    "hint.combat": "Combat: {what}",
+    "hint.combatDeal": "Deal combat damage",
+    // Heading of a waiting trigger or spell
+    "hint.trigger": "{card}:",
+    // Buttons on a waiting trigger
+    "hint.do": "Do it",
+    "hint.skip": "Skip",
+    "hint.doAll": "Do all ×{n}",
+    "hint.skipAll": "Skip all",
+    "hint.doneByHandAll": "All {n} done by hand",
+    "hint.doneByHand": "Done (by hand)",
+    // Note on a trigger the game can't do itself
+    "hint.byHand": "do this by hand",
+    // Choice prompts. {what} is the card's own words ("target creature", "a creature to sacrifice")
+    "choice.Card": "Choose {what}",
+    "choice.Player": "Choose {what}",
+    "choice.AnyTarget": "Choose a target (creature, planeswalker or player)",
+    "choice.Library": "Search your library for {what}",
+    // After a card's name in a choice: whose it is
+    "choice.whose": " ({name})",
+    // An ability made for each player by "each player sacrifices a creature of their choice"
+    "rules.sacrifice": "Sacrifice {what}",
+    "rules.search": "Search your library for {what}",
+    "rules.cardFromHand": "{what} card from {name}'s hand",
+    "rules.chooseDiscard": "Choose a {what} card from {name}'s hand for them to discard",
+    "rules.cardsToDiscard.one": "a card to discard",
+    "rules.cardsToDiscard.other": "{n} cards to discard",
+    "rules.discard.one": "Discard a card",
+    "rules.discard.other": "Discard {n} cards",
+    "choice.Top": "Choose {what}",
+    "choice.Spell": "Choose {what} (one waiting to resolve)",
+    "choice.CreatureType": "Choose {what}",
+    "choice.Color": "Choose {what}",
+    "choice.Mode": "Choose {what}",
+    // Necromantic Selection: picked after the destroying
+    "rules.destroyedCard": "a creature card destroyed this way",
+    "rules.returnDestroyed": "Return a creature card destroyed this way to the battlefield under your control",
+    "rules.cardToDiscard": "a card to discard",
+    "rules.connive": "{card} connives: discard a card (a nonland card puts a +1/+1 counter on it)",
+    "rules.enlist": "Enlist: tap a nonattacking creature you control without summoning sickness to add its power to this one's",
+    "rules.enlistWhat": "a creature to enlist",
+    "rules.escapeCost": "Escape: exile {n} other cards from your graveyard",
+    "rules.escapeWhat": "{n} other cards to exile",
+    "rules.exploit": "Exploit: you may sacrifice a creature",
+    "rules.exploitWhat": "a creature to sacrifice",
+    "rules.fromHandMv": "a {what} with mana value {n} or less",
+    "rules.putFromHand": "You may put a {what} with mana value {n} or less from your hand onto the battlefield tapped and attacking",
+    "rules.punisher": "{card} deals {n} damage to {target} unless you take it: resolve to take {n} damage yourself, skip to have {target} take it",
+    "rules.training": "Training: a +1/+1 counter if it attacks with another creature with greater power",
+    "rules.vote": "{card}: vote (secretly) for up to one creature",
+    "rules.voteFor": "a creature to vote for",
+    "rules.cardsToExile": "up to {n} cards to exile",
+    "rules.searchExile": "Search {player}'s library for {n} cards and exile them, then they shuffle",
+    // Choices sheet
+    "choice.title": "{card}",
+    "choice.pickUpTo": "Pick up to {n}",
+    "choice.pickExactly": "Pick {n}",
+    "choice.none": "Nothing to choose.",
+    "choice.go": "Do it",
+    "choice.picked": "{n} picked",
+    "choice.clear": "Clear",
+    // Card sheet: section with its abilities
+    "ability.heading": "Abilities",
+    // Next to an ability the game can't do
+    "ability.byHand": "(by hand)",
+    // Boost lines
+    "boost.static": "{pt} from {source}",
+    "boost.damage": "{n} damage this turn",
     // Show a card big in the middle of the table
     "action.reveal": "Show everyone",
     // Count one more cast of a commander
@@ -308,6 +430,8 @@
     "commander.taxBadge": "Tax {name} +{tax}",
     // Look through the library for your commander
     "commander.find": "Find your commander",
+    // Table's commander picker when the deck has no legendary creature
+    "commander.noLegendsTable": "No legendary creatures in this deck. Use the phone's \"Show all cards\" to pick another card.",
     // Put this card in the command zone
     "commander.toCommandZone": "Command zone",
     // Find your commander: legendary creatures in the library
@@ -417,6 +541,9 @@
     "table.start": "Start Game",
     // Open the saved decks and images
     "table.libraryOpen": "Decks & images",
+    // Screen size button at the head of the table: shows the current mode, tap to switch
+    "table.screenTv": "Screen: TV",
+    "table.screenTablet": "Screen: Tablet",
     // End the game and go back to the lobby
     "table.newGame": "New Game",
     // Confirm ending the game
@@ -507,6 +634,19 @@
     "combat.attacking": "Attacking",
     // Ghost card attacking this player
     "combat.you": "you",
+    // Table: a blocker's tag, and the combat summary
+    "combat.blocks": "🛡 {name}",
+    "combat.dies": "Dies",
+    "combat.heading": "Combat",
+    "combat.deal": "Deal combat damage",
+    "combat.unblocked": "{name} → {target}",
+    "combat.blockedBy": "{name} blocked by {blockers}",
+    "combat.toPlayer": "{player} takes {n}",
+    "combat.gain": "{player} gains {n}",
+    "combat.stackHelp": "Defenders: drop a creature on an attacker to block it.",
+    // Ruxa: a blocked creature with no abilities may assign its combat damage as though it weren't blocked (tap to switch)
+    "combat.ruxaToPlayer": "{name} hits {target}, as though unblocked. Tap to hit its blockers instead.",
+    "combat.ruxaToBlockers": "{name} hits its blockers. Tap to hit {target} instead.",
     // Lane of the front line on your turn
     "frontline.attack": "⚔ Attack {name}",
     // Front line with no opponents
@@ -573,6 +713,10 @@
     "boost.endsWhen": "It ends when that card leaves the battlefield.",
     // Caption of a card shown to everyone
     "reveal.caption": "{name} shows {card} · tap to close",
+    // Cards just played, shown small to everyone
+    "played.cast": "{name} cast {cards}",
+    "played.hand": "{name} reveals their hand: {cards}",
+    "played.exiled": "{name} exiled {cards} to play this turn",
 
     // ==== Phone: playing ====
 
@@ -642,6 +786,10 @@
     "beep.on": "🔔 Turn beep",
     // Turn beep is off
     "beep.off": "🔕 Turn beep off",
+    // Turn beep on, as an icon in the phone's top bar
+    "beep.onIcon": "🔔",
+    // Turn beep off, as an icon in the phone's top bar
+    "beep.offIcon": "🔕",
 
     // Ask how many cards to scry
     "scry.howMany": "Scry how many?",
@@ -982,6 +1130,138 @@
     "log.played": "{player} played {card}",
     // Played a card tapped
     "log.playedTapped": "{player} played {card} tapped",
+    // Cast a card with automatic mana. {x}, {paid}, {life} and {tax} are the parts below, or empty
+    "log.cast": "{player} cast {card}{x}{paid}{life}{tax}",
+    // Part of log.cast: the cards tapped to pay
+    "log.cast.tapping": ", tapping {sources}",
+    // Part of log.cast: several of the same land tapped ("Forest ×3")
+    "log.cast.times": "{name} ×{n}",
+    // Part of log.cast: life paid for Phyrexian mana
+    "log.cast.life": ", paying {life} life",
+    // Rules engine: a trigger or spell resolved. {text} is the ability's text, {targets} below or empty
+    "log.rules.resolved": "{player} resolved {card}: {text}{targets}",
+    // Rules engine: an activated ability was used
+    "log.rules.activated": "{player} used {card}: {text}{targets}",
+    // Part of the two above: what was chosen
+    "log.rules.targets": " → {names}",
+    // A trigger or spell was skipped
+    "log.rules.skipped": "{player} skipped {card}'s ability",
+    // A trigger the game can't do was marked done (done by hand)
+    "log.rules.byHand": "{player} did {card}'s ability by hand",
+    // Added to a log line: abilities it set off
+    "log.rules.triggers": " · triggers: {cards}",
+    // Added to a log line: other things that happened ("Grizzly Bears died")
+    "log.rules.notes": " · {notes}",
+    // A creature died from damage or −N/−N
+    "log.rules.died": "{card} died",
+    // Squirrels and other tokens
+    "log.rules.sacrificedCost": "sacrificed {cards}",
+    "log.rules.randomToBattlefield": "{card} (at random) onto the battlefield",
+    "log.rules.randomToHand": "{card} (at random) into their hand",
+    "log.rules.toBottom.one": "1 card to the bottom",
+    "log.rules.toBottom.other": "{n} cards to the bottom",
+    "log.rules.evolved": "{card} evolved",
+    "log.rules.revealedHand": "{name} revealed their hand ({n})",
+    "log.rules.nothingToPick": "nothing in {name}'s hand to choose ({what})",
+    "log.rules.discardedRandom": "{name} discarded {cards} at random",
+    "log.rules.lore": "{card}: lore {n}",
+    "log.rules.sagaDone": "{card} is done and sacrificed",
+    "log.rules.kicked": "kicked",
+    "log.rules.kickedTimes": "kicked {n} times",
+    "error.rules.mvTooHigh": "{card}'s mana value is more than the {n} sacrificed",
+    "error.block.unblockable": "{card} can't be blocked this turn",
+    "error.block.landwalk": "{card} can't be blocked: you control a {type}",
+    "error.combat.menace": "{card} has menace: one blocker ({blocker}) isn't enough. Add another blocker or take {blocker} off.",
+    "error.block.flying": "{card} has flying: only a creature with flying or reach can block it",
+    "error.block.intimidate": "{card} has intimidate: only an artifact creature or a creature that shares a color with it can block it",
+    "error.block.skulk": "{card} has skulk: creatures with greater power can't block it",
+    "error.rules.entered2": "Only if two or more creatures entered the battlefield under your control this turn ({n} so far)",
+    "error.rules.equalToughness": "The chosen creatures must all have the same toughness",
+    "error.rules.onePerGraveyard": "Only one card from each graveyard",
+    "error.rules.sorcery": "{card}: only as a sorcery (your turn, nothing waiting to resolve)",
+    "error.rules.yourTurn": "{card}: only during your turn",
+    "error.cast.wardOfBones": "{player}'s Ward of Bones: you control more {type}s than they do, so you can't cast {card}",
+    "log.rules.tokenExtra": "+{n} {name} ({card})",
+    "log.rules.storm": "storm: {n} more {card}",
+    "log.rules.times": "{text} (×{n})",
+    "log.rules.notSo.died": "no creature died this turn",
+    "log.rules.notSo.milled": "nothing that counts was milled",
+    "log.rules.notSo.commander": "you don't control your commander",
+    "log.rules.notSo.attackers": "not enough attacking creatures ({now}; needs {n})",
+    "log.rules.notSo.enlisted": "it didn't enlist a creature this combat",
+    "log.rules.notSo.training": "no other attacking creature has greater power",
+    "log.rules.notSo.attacked": "you didn't attack this turn",
+    "log.rules.notSo.diedType": "no other {type} died under your control this turn",
+    "log.rules.declined": "{player} didn't take {card}'s choice: {text}",
+    "log.rules.enlisted": "{card} enlisted {helper} (+{n}/+0)",
+    "log.rules.escape": "{card} can be cast from the graveyard this turn (escape: its mana cost and exiling {n} other cards from the graveyard)",
+    "log.rules.finality": "{card} had a finality counter: exiled instead",
+    "log.rules.gainedControl": "{player} gained control of {card}",
+    "log.rules.controlBack": "{card} went back to {player}",
+    "log.rules.pool": "added {mana} (mana pool: {pool}, spent first, empties at end of turn)",
+    "log.rules.poolEmptied": "{player}'s unspent mana pool emptied ({n})",
+    "log.rules.randomPick": "chosen at random: {card}",
+    "log.rules.rolled": "rolled {rolls}",
+    "log.rules.wins": "{player} wins the game ({card})!",
+    "log.rules.shield": "a shield counter came off {card} instead",
+    "log.rules.copyCast": "copy of {card} to cast for free (resolve it to cast it)",
+    "log.rules.voted": "{n} of {of} votes in",
+    "log.rules.votedSecret": "{player} voted ({card})",
+    "log.rules.votes": "votes: {votes}",
+    "log.rules.noVote": "no vote",
+    "log.rules.allDraw": "no creature got votes: each player draws a card",
+    "log.rules.couldntSacrifice": "{player} had nothing to sacrifice and lost {n} life",
+    "log.rules.doubled": "second time this turn: {card}'s +1/+1 counters doubled",
+    "log.rules.enchantsPlayer": "{card} enchants {player}",
+    "log.rules.freeCast": "cast for {0} ({card})",
+    "log.rules.puzzleBox": "{player} put their hand on the bottom of their library and drew {n}",
+    "log.rules.redirected": "{player} picks the targets of {card} now",
+    "log.rules.remedy": "Tainted Remedy: {player} loses {n} life instead of gaining it",
+    "log.rules.notSo.graveyardUse": "nothing was cast or used from a graveyard this turn",
+    // Liliana −3: "{what}" is the card's words ("Zombie")
+    "log.rules.graveyardCastOk": "{what} spells may be cast from the graveyard this turn",
+    // Havengul Lich
+    "log.rules.graveyardCastOne": "{card} may be cast from its graveyard this turn",
+    "log.rules.borrowed": "{card} has {from}'s activated abilities until end of turn",
+    "log.rules.castFromGraveyard": "cast from the graveyard ({source})",
+    "log.rules.returned.one": "a card came back to the battlefield",
+    "log.rules.returned.other": "{n} cards came back to the battlefield",
+    "log.rules.returnedTapped.one": "a card came back to the battlefield tapped",
+    "log.rules.returnedTapped.other": "{n} cards came back to the battlefield tapped",
+    "log.rules.nothingDestroyed": "no creature card went to a graveyard",
+    // Grave Betrayal: {card} comes back at the next end step
+    "log.rules.delayed": "{card} returns at the beginning of the next end step",
+    "log.rules.countered": "{card} was countered",
+    "log.rules.drew.one": "drew a card",
+    "log.rules.drew.other": "drew {n} cards",
+    // Unbreathing Horde
+    "log.rules.prevented": "damage to {card} was prevented (a +1/+1 counter came off)",
+    // Choked Estuary: revealed {card} from the hand so {land} enters untapped
+    "log.rules.revealedFor": "revealed {card} for {land}",
+    "log.rules.notSo.bothSpells": "not both a creature and a noncreature spell this turn",
+    "log.rules.notSo.creatureToGraveyard": "no creature card went to the graveyard this turn",
+    "log.rules.notSo.commanderCreatureToGraveyard": "no creature card went to the graveyard this turn (or no commander out)",
+    // Hideaway (Windbrisk Heights)
+    "log.rules.hideaway": "exiled a card face down, {n} to the bottom",
+    "log.rules.playedHidden": "played {card} from hideaway",
+    // Suspend
+    "log.rules.timeCounter": "{card}: a time counter off ({n} left)",
+    "rules.castSuspended": "Cast {card} without paying its mana cost",
+    // A permanent that came onto the battlefield tapped (lands that enter tapped, tapped tokens...)
+    "log.rules.enteredTapped": "{card} entered tapped",
+    // Triggers the player didn't resolve before passing the turn
+    "log.rules.dropped.one": "1 waiting ability dropped",
+    "log.rules.dropped.other": "{n} waiting abilities dropped",
+    // A creature moved to attack the turn it came out, without haste
+    "log.rules.sickAttack": "{card} has summoning sickness!",
+    // Eternity Vessel
+    "log.rules.lifeBecame": "{player}'s life became {life}",
+    // Wild Wasteland
+    "log.rules.exiledTop": "exiled {cards}",
+    // An aura put into the graveyard because what it enchanted left the battlefield
+    "log.rules.auraFell": "{card} went to the graveyard ({host} left)",
+    // Animate Dead left the battlefield, so the creature it brought back is sacrificed
+    "log.rules.sacrificedHost": "{card} was sacrificed ({source} left)",
     // Discarded a card
     "log.discarded": "{player} discarded {card}",
     // Moved a card between zones
@@ -996,6 +1276,18 @@
     "log.attacking": "{card} is attacking",
     // A card blocks
     "log.blocking": "{card} is blocking",
+    // A blocker stacked on an attacker
+    "log.blocks": "{card} blocks {attacker}",
+    // Combat damage (CombatDamageAction)
+    "log.combat.dealt": "{player} dealt combat damage: {what}",
+    "log.combat.took": "{player} takes {n}",
+    "log.combat.gained": "{player} gains {n}",
+    "log.combat.died": "{cards} die",
+    "log.combat.nothing": "no damage",
+    "log.combat.asUnblocked": "{card} assigns its combat damage as though it weren't blocked",
+    "log.combat.keepBlocked": "{card} assigns its combat damage to its blockers",
+    // Keeper of the Accord when the opponent no longer has more
+    "log.rules.notMore": "not any more, so nothing happens",
     // A card left combat
     "log.leftCombat": "{card} left combat",
     // Tapped a card
@@ -1123,6 +1415,50 @@
     "error.noBackFace": "{card} has no back face",
     // Card counter name too long
     "error.counterName20": "Counter names are 1-20 characters",
+    // Cast: the card is already on the battlefield
+    "error.cast.onBattlefield": "{card} is already on the battlefield",
+    // Cast: someone else's hidden card
+    "error.cast.notYours": "{card} isn't yours to cast",
+    // Cast: X out of range
+    "error.cast.x": "X must be 0 to 99",
+    "error.cast.kicker": "{card} can't be kicked that many times",
+    // Cast: a land on someone else's turn
+    "error.cast.landNotYourTurn": "Lands can only be played on your own turn. Use Play to put it out anyway.",
+    // Cast: second land this turn
+    "error.cast.landPlayed": "You've already played a land this turn. Use Play to put it out anyway.",
+    // Cast: a non-instant on someone else's turn
+    "error.cast.notYourTurn": "{card} can only be cast on your turn (it isn't an instant and has no flash). Use Play to put it out anyway.",
+    // Cast: the card has no mana cost known
+    "error.cast.noCost": "{card} has no mana cost to pay. Use Play to put it out.",
+    // Cast: not enough untapped mana sources
+    "error.cast.cantAfford": "Not enough untapped mana for {card} ({cost}; you have {mana} untapped mana sources). Tap mana yourself and use Play to put it out anyway.",
+    // Rules engine errors
+    "error.rules.badChoice": "That can't be chosen for {what}",
+    "error.rules.tooMany": "At most {n} for {what}",
+    "error.rules.choose": "Choose {what}",
+    "error.rules.pendingGone": "That has already been resolved",
+    "error.rules.notYours": "{card}'s ability is someone else's to resolve",
+    "error.rules.noAbility": "{card} has no such ability",
+    "error.rules.byHand": "The game can't do this one: do it by hand",
+    "error.rules.notInHand": "{card} isn't in your hand",
+    "error.rules.notInGraveyard": "{card} isn't in your graveyard",
+    "error.rules.notOnField": "{card} isn't on your battlefield",
+    "error.rules.tapped": "{card} is tapped",
+    "error.rules.notAttached": "{card} isn't attached to anything",
+    "error.rules.nothingHidden": "{card} has no card hidden away",
+    "error.rules.attackers": "You need to have attacked with {n} or more creatures this turn ({done} so far)",
+    // "Choose one that hasn't been chosen" (Survivor's Med Kit)
+    "error.rules.modeUsed": "That one has already been chosen",
+    "error.combat.notYourTurn": "Only the attacking player deals combat damage",
+    "error.combat.none": "Nobody is attacking (or combat damage was already dealt this turn)",
+    "error.combat.cantUnblock": "{card} can't assign its combat damage as though it weren't blocked",
+    // A creature that came out this turn (no haste) can't use {T} abilities
+    "error.rules.sick": "{card} has summoning sickness",
+    "error.rules.life": "You need {life} life for that",
+    "error.rules.counters": "{card} hasn't enough {kind} counters",
+    "error.rules.loyaltyTurn": "Loyalty abilities only on your turn",
+    "error.rules.mana": "Not enough untapped mana to pay {cost}",
+    "error.rules.nothingTo": "Nothing to choose for {what}",
     // Player counter name too long
     "error.counterName40": "Counter names are 1-40 characters",
     // An action that changes nothing

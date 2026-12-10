@@ -11,6 +11,7 @@ namespace MagicTable.API;
 /// </summary>
 /// <param name="Kind">"search", "top", "scry", or null when the phone closed the view.</param>
 public record BrowsingRequest(string? Kind, int Count = 0);
+public record HighlightRequest(int[] CardIds);
 
 public static class GameApi
 {
@@ -22,6 +23,9 @@ public static class GameApi
         app.MapGet("/api/V1/game/log", TableGame.Log);
         app.MapGet("/api/V1/game/seat/{seatIndex:int}/library", (int seatIndex) =>
             TableGame.Library(seatIndex) is { } cards ? Results.Ok(cards) : Results.NotFound());
+
+        app.MapGet("/api/V1/game/seat/{seatIndex:int}/commanders", (int seatIndex) =>
+            TableGame.CommanderCandidates(seatIndex) is { } cards ? Results.Ok(cards) : Results.NotFound());
 
         app.MapGet("/api/V1/game/seat/{seatIndex:int}/zone/{zone}", (int seatIndex, Zone zone) =>
             TableGame.HiddenZone(seatIndex, zone) is { } cards ? Results.Ok(cards) : Results.NotFound());
@@ -53,6 +57,8 @@ public static class GameApi
             catch (GameRuleException ex) { return Results.BadRequest(ex.Message); }
         });
         app.MapPost("/api/V1/game/reveal/close", () => Reply(TableGame.CloseReveal()));
+        app.MapPost("/api/V1/game/seat/{seatIndex:int}/highlight", (int seatIndex, HighlightRequest r) =>
+            Reply(TableGame.Highlight(seatIndex, r.CardIds ?? [])));
     }
 
     private static IResult Reply(string? error) => error == null ? Results.Ok() : Results.Conflict(error);
@@ -86,13 +92,47 @@ public static class GameApi
             Random.Shared.Next()), null);
     }
 
-    private static async Task<CardInfo[]> InfoOf(MtgCardId[] cards)
+    public static async Task<CardInfo[]> InfoOf(MtgCardId[] cards)
     {
         var infos = new CardInfo[cards.Length];
         for (var i = 0; i < cards.Length; i++)
-            infos[i] = await CardCatalog.Find(cards[i].Name) is { } c
-                ? new CardInfo(c.Type, c.Power, c.Toughness, CardInfo.ManaOf(c.Type.Split(" // ")[0], c.Text?.Split("\n—\n")[0]))
-                : CardInfo.Unknown;
+        {
+            if (await CardCatalog.Find(cards[i].Name) is not { } c)
+            {
+                infos[i] = CardInfo.Unknown;
+                continue;
+            }
+            // Multi-face cards: the front face is the one that is cast.
+            var frontType = c.Type.Split(" // ")[0];
+            var frontText = c.Text?.Split("\n—\n")[0];
+            var cost = c.ManaCost?.Split(" // ")[0];
+            infos[i] = new CardInfo(c.Type, c.Power, c.Toughness, CardInfo.ManaOf(frontType, frontText),
+                    string.IsNullOrEmpty(cost) ? null : cost, CardInfo.HasFlash(frontType, frontText))
+                { Colors = c.Colors, ManaValue = c.ManaValue, Loyalty = c.Loyalty?.Split(" // ")[0] }
+                .WithRules(c.Name, frontText);
+            // Tokens its abilities make: looked up now, so playing them doesn't need the catalog.
+            foreach (var e in infos[i].Abilities.SelectMany(a => a.Effects)) await FillTokens(e);
+        }
         return infos;
+    }
+
+    /// <summary>Token cards an effect makes (inside conditions too): looked up now, so playing them doesn't need the catalog.</summary>
+    private static async Task FillTokens(Effect e)
+    {
+        switch (e)
+        {
+            case TokenEffect t: t.Card = await TokenCatalog.Match(t.Label); break;
+            case TokenExtraEffect te: te.Card = await TokenCatalog.Match(te.Label); break;
+            case AmassEffect a: a.Card = await TokenCatalog.Match($"0/0 {a.Type} Army"); break;
+            case SacrificeEachEffect { TokenForCaster: { } label } se: se.TokenCard = await TokenCatalog.Match(label); break;
+        }
+        Effect[] inner = e switch
+        {
+            IfTurnEffect it => it.Then, IfKickedEffect ik => ik.Then, IfMilledEffect im => im.Then, IfControlEffect ic => [..ic.Then, ..ic.Else],
+            ConditionalEffect c => c.Then, IfMoreEffect mo => mo.Then, DelayedEffect d => d.Then,
+            ModesEffect m => m.Modes.SelectMany(x => x).ToArray(), IfAttackersEffect ia => ia.Then, IfEnlistedEffect ie => ie.Then,
+            IfEventPowerEffect ip => ip.Then, IfXAtLeastEffect ix => ix.Then, _ => [],
+        };
+        foreach (var x in inner) await FillTokens(x);
     }
 }

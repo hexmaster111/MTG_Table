@@ -52,7 +52,8 @@ button.primary { background: var(--gold); color: #222; border-color: var(--gold)
 
 body.table {
     --head: 20rem;
-    height: 100vh;
+    --screen-h: 100vh; /* tablet mode: the visible height, without the browser's toolbars */
+    height: var(--screen-h);
     display: grid;
     grid-template-columns: var(--head) 1fr;
     grid-template-rows: 1fr 1fr;
@@ -103,10 +104,10 @@ body.table {
     position: absolute;
     top: 0;
     left: 0;
-    width: calc(100vh - 2rem); /* the strip's height: viewport minus body padding */
+    width: calc(var(--screen-h) - 2rem); /* the strip's height: viewport minus body padding */
     height: var(--head);
     transform-origin: top left;
-    transform: translateY(calc(100vh - 2rem)) rotate(-90deg);
+    transform: translateY(calc(var(--screen-h) - 2rem)) rotate(-90deg);
     display: flex;
     gap: 1rem;
     align-items: center;
@@ -118,6 +119,18 @@ body.table {
 #config label { display: flex; flex-direction: column; font-size: .85rem; color: var(--muted); }
 #config input { width: 6rem; }
 #status { font-size: 1.4rem; }
+#screen-mode { padding: .3rem .7rem; font-size: .85rem; touch-action: manipulation; }
+
+/* Tablet mode (the Screen button at the head; table.js): the same table on a smaller screen. Nearly everything is
+   sized in rem, so a smaller root font scales the whole layout down; dvh keeps it inside a mobile browser's toolbars. */
+html.tablet { font-size: clamp(10px, 1.45vmin, 14px); }
+html.tablet body.table { --screen-h: 100dvh; gap: .5rem; padding: .5rem; }
+html.tablet body.table #head-inner { width: calc(var(--screen-h) - 1rem); transform: translateY(calc(var(--screen-h) - 1rem)) rotate(-90deg); gap: .5rem; }
+html.tablet #library { top: .5rem; bottom: .5rem; right: .5rem; left: calc(var(--head) + 1rem); }
+html.tablet #library-inner { width: calc(var(--screen-h) - 1rem); height: calc(100vw - var(--head) - 1.5rem); transform: translateY(calc(var(--screen-h) - 1rem)) rotate(-90deg); }
+html.tablet #reveal { top: .5rem; bottom: .5rem; right: .5rem; left: calc(var(--head) + 1rem); }
+html.tablet .qr { width: 11rem; height: 11rem; } /* still big enough for a phone to scan */
+html.tablet .seat .life { font-size: 3rem; }
 .options { display: flex; gap: .5rem; flex-wrap: wrap; }
 
 /* Library manager: covers the play area (everything right of the head strip), rotated -90deg like #head-inner. */
@@ -133,10 +146,10 @@ body.table {
 #library-inner {
     position: absolute;
     top: 0; left: 0;
-    width: calc(100vh - 2rem); /* the area's height */
+    width: calc(var(--screen-h) - 2rem); /* the area's height */
     height: calc(100vw - var(--head) - 3rem); /* the area's width */
     transform-origin: top left;
-    transform: translateY(calc(100vh - 2rem)) rotate(-90deg);
+    transform: translateY(calc(var(--screen-h) - 2rem)) rotate(-90deg);
     display: grid;
     grid-template-columns: 2fr 1fr 1fr;
     grid-template-rows: auto minmax(0, 1fr);
@@ -444,9 +457,41 @@ body.table:has(#game-head:not([hidden])) #head-inner { flex-wrap: nowrap; }
 
 /* ---- Playing (phone) ---- */
 
-body.phone .game-bar { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; }
-body.phone .life-box .life { font-size: 2.6rem; min-width: 2.5ch; text-align: center; }
-body.phone .life-box button { padding: .4rem 1.1rem; }
+/* Feels like an app: no grey flash on taps, room for notches and rounded corners. */
+body.phone {
+    -webkit-tap-highlight-color: transparent;
+    padding: 1rem max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+}
+body.phone button { touch-action: manipulation; }
+body.phone #status:empty { display: none; }
+/* In a game the pinned bar says everything the title did. */
+body.phone:has(#game:not([hidden])) #title { display: none; }
+body.phone #game { display: flex; flex-direction: column; gap: .75rem; }
+body.phone #game .panel { padding: .8rem; gap: .5rem; }
+body.phone #game h2 { font-size: 1.05rem; }
+
+/* The bar pinned to the top: life, whose turn, undo/redo, and the mana left. Runs edge to edge. */
+.game-bar {
+    position: sticky; top: 0; z-index: 8;
+    margin: -1rem calc(-1 * max(1rem, env(safe-area-inset-right))) 0 calc(-1 * max(1rem, env(safe-area-inset-left)));
+    padding: calc(.4rem + env(safe-area-inset-top)) max(.75rem, env(safe-area-inset-right)) .45rem max(.75rem, env(safe-area-inset-left));
+    display: flex; flex-direction: column; gap: .35rem;
+    background: rgb(11 36 27 / .94); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line); box-shadow: 0 .4rem 1rem rgb(0 0 0 / .45);
+}
+.bar-top { display: flex; align-items: center; gap: .5rem; }
+.game-bar .life-box { flex: none; gap: .2rem; }
+.game-bar .life-box .life { font-size: 2.2rem; line-height: 1; min-width: 2.2ch; text-align: center; font-variant-numeric: tabular-nums; }
+.game-bar .life-box button { width: 2.6rem; height: 2.6rem; padding: 0; border-radius: 50%; font-size: 1.4rem; line-height: 1; }
+.bar-turn { flex: 1; min-width: 0; font-size: .9rem; line-height: 1.25; text-align: center; overflow: hidden; }
+.bar-turn .small { font-size: .72rem; }
+.bar-tools { flex: none; display: flex; gap: .25rem; }
+.game-bar button.icon { width: 2.4rem; height: 2.4rem; padding: 0; font-size: 1.15rem; line-height: 1; }
+.bar-mana { display: flex; align-items: center; gap: .5rem; }
+.bar-mana .mana-segs { flex: 1; min-width: 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 1px; }
+.bar-mana .mana-segs::-webkit-scrollbar { display: none; }
+.bar-mana .mana-segs .seg { flex: none; min-width: 1.75rem; height: 1.75rem; }
+.bar-mana #mana-left { flex: none; white-space: nowrap; }
 .gold { color: var(--gold); }
 .hand { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: .5rem; }
 .row-between { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
@@ -500,7 +545,6 @@ body.phone .life-box button { padding: .4rem 1.1rem; }
 .card-menu .options button { padding: .45rem .7rem; }
 .card-menu .overlay-close { align-self: flex-start; margin-top: auto; }
 
-#beep-toggle { padding: .3rem .7rem; }
 #beep-toggle:not(.on) { opacity: .6; }
 
 /* Scry (phone) */
@@ -718,7 +762,8 @@ body.phone .life-box button { padding: .4rem 1.1rem; }
     position: absolute; right: -.2rem; bottom: -.1rem; z-index: 2;
     background: var(--gold); color: #222; border-radius: 99px; padding: 0 .4em; font-size: .75rem; font-weight: 800;
 }
-.pip-any { background: linear-gradient(135deg, #f8f2d4, #a6d3f0, #a99f9b, #f2a189, #9bd3ae); }
+.pip-any { background: linear-gradient(135deg, #f8f2d4, #a6d3f0, #a99f9b, #f2a189, #9bd3ae); font-size: .5em; letter-spacing: -.03em; }
+.mana-segs .seg.pip-any { font-size: .6rem; }
 .pip-multi { background: #d9c27a; }
 
 /* ---- Zone strip extras ---- */
@@ -753,6 +798,9 @@ body.phone .life-box button { padding: .4rem 1.1rem; }
 .phone-mana { display: flex; gap: .5rem; height: 6.5rem; }
 .phone-mana .mb-untapped { flex: 1; overflow-x: auto; }
 .phone-mana .mb-tapped { max-width: 55%; }
+/* The land piles fill these strips: on the phone a swipe on them must scroll the strip (on the table they're dragged). */
+.phone-mana .mgroup { touch-action: pan-x pan-y; }
+.phone-mana .mb-untapped, .phone-mana .mb-tapped { overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
 #bf-view .card.is-tapped { opacity: .6; }
 #bf-view .card.is-tapped::after {
     content: 'Tapped'; position: absolute; left: 50%; top: 40%; translate: -50% 0;
@@ -764,3 +812,121 @@ body.phone .life-box button { padding: .4rem 1.1rem; }
 .log-panel #game-log li { padding: .1rem 0; }
 .log-panel #game-log li:first-child { color: var(--text); font-weight: 600; }
 #game-log { color: var(--muted); }
+
+/* Rules-engine suggestions on the phone, and the hand cards they point at */
+.hints .hint { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin: .3rem 0; }
+.hand .card.castable { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+/* ---- Summoning sickness ---- */
+.sick-tag {
+    position: absolute; bottom: 4%; left: 4%;
+    background: rgb(0 0 0 / .7); border-radius: 99px; padding: 0 .3em; font-size: .7rem; pointer-events: none;
+}
+
+/* ---- Cards just played (table): small at the right edge, one copy facing each side; tap for large ---- */
+#played {
+    position: fixed; right: .5rem; top: 50%; translate: 0 -50%; z-index: 40;
+    display: flex; flex-direction: column; gap: 1rem; cursor: zoom-in;
+    background: rgb(0 0 0 / .55); border-radius: .8rem; padding: .5rem;
+}
+#played figure, #played-zoom figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: .3rem; }
+#played .played-cards, #played-zoom .played-cards { display: flex; gap: .4rem; }
+#played .card { height: 18vh; }
+#played figcaption { font-size: .8rem; max-width: 14rem; text-align: center; text-shadow: 0 1px 3px #000; }
+#played .far, #played-zoom .far { transform: rotate(180deg); }
+#played-zoom {
+    position: fixed; inset: 0; z-index: 60; background: rgb(0 0 0 / .7); cursor: zoom-out;
+    display: flex; flex-direction: column; align-items: center; justify-content: space-around;
+}
+#played-zoom[hidden] { display: none; }
+#played-zoom .card { height: min(40vh, 30vw); box-shadow: 0 0 2rem rgb(0 0 0 / .8); }
+#played-zoom figcaption { font-size: 1.1rem; text-shadow: 0 1px 4px #000; }
+
+/* A phone pointing out a card (its mana bar) */
+.glow { outline: 4px solid var(--gold) !important; outline-offset: 3px; animation: glow-pulse .6s ease-in-out infinite alternate; }
+@keyframes glow-pulse { from { box-shadow: 0 0 .4rem var(--gold); } to { box-shadow: 0 0 1.6rem var(--gold); } }
+
+/* ---- Phone: mana segments, played banner ---- */
+.mana-segs { display: flex; flex-wrap: wrap; gap: .25rem; }
+.mana-segs .seg {
+    min-width: 2rem; height: 2rem; padding: 0; border-radius: .4rem; border: 2px solid rgb(0 0 0 / .4);
+    color: #222; font-weight: 700;
+}
+.mana-segs .seg.used { opacity: .3; }
+.mana-segs .seg.sick { opacity: .55; background-image: repeating-linear-gradient(45deg, transparent 0 4px, rgb(0 0 0 / .25) 4px 8px); }
+.played-banner .played-row { display: flex; align-items: center; gap: .5rem; cursor: zoom-in; }
+.played-banner .card { width: 3.2rem; flex: none; }
+
+/* A choice asked in a player's area on the table ("sacrifice a creature") */
+.seat-prompt {
+    position: absolute; left: 50%; top: 40%; translate: -50% -50%; z-index: 45; max-width: 80%;
+    background: rgb(20 20 20 / .92); border: 2px solid var(--gold); border-radius: .8rem; padding: .7rem 1rem;
+    box-shadow: 0 0 2rem rgb(0 0 0 / .8); text-align: center;
+}
+.seat-prompt .prompt-options { display: flex; flex-wrap: wrap; gap: .4rem; justify-content: center; margin-top: .5rem; }
+
+/* Start of the game: opening hand / find your commander, in the player's area */
+.seat-start {
+    position: absolute; left: 50%; top: 45%; translate: -50% -50%; z-index: 44;
+    display: flex; gap: .8rem; flex-wrap: wrap; justify-content: center;
+}
+.seat-start button { font-size: 1.2rem; padding: .7rem 1.2rem; box-shadow: 0 0 1.5rem rgb(0 0 0 / .8); }
+.commander-picks { display: flex; flex-wrap: wrap; gap: .8rem; }
+.commander-pick { display: flex; flex-direction: column; align-items: center; gap: .4rem; }
+.commander-pick .card { height: 32vh; }
+
+/* ---- Mana that can be one of several colors (dual lands): one split block ---- */
+.pip-split { color: #222; font-size: .6em; letter-spacing: -.05em; }
+.mana-segs .seg.pip-split { font-size: .7rem; }
+
+/* ---- Combat ---- */
+.card.dies, .ghost.dies { outline: 3px solid #e05050; outline-offset: 1px; }
+.card.dies::after, .ghost.dies::after {
+    content: '💀'; position: absolute; top: 30%; left: 50%; translate: -50% -50%; font-size: 1.6rem;
+    filter: drop-shadow(0 0 4px #000); pointer-events: none;
+}
+.ghost.block-hover { outline: 4px solid var(--gold); outline-offset: 3px; scale: 1.08; }
+#combat {
+    position: fixed; left: .5rem; top: 50%; translate: 0 -50%; z-index: 40;
+    display: flex; flex-direction: column; gap: 1rem; max-width: 16rem;
+}
+#combat[hidden] { display: none; }
+#combat .combat-one {
+    background: rgb(20 20 20 / .88); border: 2px solid #e05050; border-radius: .8rem; padding: .5rem .7rem;
+    display: flex; flex-direction: column; gap: .25rem;
+}
+#combat .combat-results { color: var(--gold); font-weight: 600; }
+#combat [data-unblock] { display: block; margin-top: .2rem; text-align: left; font-size: .75rem; }
+#combat .far { transform: rotate(180deg); }
+
+/* ---- Phone: attached cards under their host ---- */
+.bf-tile { display: flex; flex-direction: column; gap: .2rem; min-width: 0; }
+.bf-tile.has-attached > .card { outline: 2px solid var(--gold); outline-offset: 1px; }
+.attached-chip {
+    display: flex; align-items: center; gap: .3rem; cursor: pointer;
+    background: rgb(232 193 90 / .15); border: 1px solid var(--gold); border-radius: .4rem; padding: .15rem .3rem;
+    font-size: .75rem; min-width: 0;
+}
+.attached-chip .card.mini { width: 1.6rem; flex: none; }
+.attached-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---- Number picker (X) ---- */
+.number-dialog { border: 2px solid var(--gold); border-radius: .8rem; background: #1d1d1d; color: inherit; padding: 1rem 1.2rem; }
+.number-dialog::backdrop { background: rgb(0 0 0 / .6); }
+.number-dialog select { font-size: 1.4rem; padding: .3rem .6rem; min-width: 6rem; margin: .5rem 0; }
+
+.combat-problem { color: #ffb347; font-weight: 600; margin: .3rem 0; }
+
+/* Table: a refused action, in that seat's area (see errorChip in table.js). */
+.error-chip {
+    position: absolute; left: 50%; top: 22%; translate: -50% 0; z-index: 50; max-width: 90%;
+    display: flex; align-items: center; gap: .6rem; padding: .45rem .5rem .45rem .9rem;
+    background: rgb(60 20 15 / .94); color: #ffd6c8; border: 1px solid #e0604f; border-radius: 99px;
+    box-shadow: 0 4px 14px rgb(0 0 0 / .6); font-size: .95rem; line-height: 1.25;
+    animation: chip-in .2s ease-out; transition: opacity .3s;
+}
+.error-chip.global { position: fixed; top: 50%; translate: -50% -50%; }
+.error-chip.fading { opacity: 0; }
+.error-chip button { padding: .1rem .5rem; border-radius: 99px; background: transparent; border: 1px solid #e0604f; color: inherit; }
+@keyframes chip-in { from { opacity: 0; transform: scale(.9); } }
+.error-chip span { white-space: pre-line; }

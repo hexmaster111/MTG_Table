@@ -54,6 +54,7 @@ export function cardHtml(card, { sleeveUuid = null, peek = false, large = false,
         + (counters || tax ? `<div class="counters">${tax}${counters}</div>` : '')
         + (stats ? ptHtml(card) : '')
         + (card.token && card.artUuid ? `<span class="token-tag">${th('card.token')}</span>` : '')
+        + (card.sick ? `<span class="sick-tag" title="${th('card.sickTitle')}">💤</span>` : '')
         + (card.faceDown && peek ? `<span class="token-tag">${th('card.faceDownTag')}</span>` : '');
 }
 
@@ -84,6 +85,8 @@ export function ptHtml(card) {
 /** "+1/+1 while Glorious Anthem is on the battlefield" lines for a card's boosts. */
 export const boostText = b => {
     const pt = `${b.power >= 0 ? '+' : ''}${b.power}/${b.toughness >= 0 ? '+' : ''}${b.toughness}`;
+    if (b.damage) return t('boost.damage', { n: -b.toughness });
+    if (b.static) return t('boost.static', { pt, source: b.source ?? '' });
     return b.source ? t('boost.while', { pt, source: b.source }) : t('boost.eot', { pt });
 };
 
@@ -111,9 +114,13 @@ export function tappedMana(cards) {
     let total = 0;
     for (const c of cards) {
         if (!c.tapped || !c.produces) continue;
-        const k = c.produces.length === 1 ? c.produces : c.produces === '*' ? '*' : 'multi';
-        colors[k] = (colors[k] ?? 0) + 1;
-        total++;
+        // Exact units when one tap makes more than one mana (Sol Ring "CC", Karoo "RG"); a dual land makes one of
+        // its colors: one block with both ("WB").
+        // "GC,G": a block that can be G or C, then a G (a two-color land with Wild Growth).
+        for (const k of c.manaUnits ? (c.manaUnits.includes(',') ? c.manaUnits.split(',') : [...c.manaUnits]) : [c.produces]) {
+            colors[k] = (colors[k] ?? 0) + 1;
+            total++;
+        }
     }
     return { total, colors };
 }
@@ -121,8 +128,31 @@ export function tappedMana(cards) {
 /** Mana symbols: "3 {G}{G}{U}"-style pips. */
 export function manaPipsHtml({ total, colors }) {
     if (!total) return `<span class="mb-pips muted">${th('mana.none')}</span>`;
-    return `<span class="mb-pips"><b>${total}</b> ` + ['W', 'U', 'B', 'R', 'G', 'C', '*', 'multi'].filter(k => colors[k]).map(k =>
-        `<span class="pip pip-${k === '*' ? 'any' : k === 'multi' ? 'multi' : k}" title="${k === '*' ? th('mana.any') : k === 'multi' ? th('mana.multi') : k}">${k === '*' ? '✦' : k === 'multi' ? '?' : k}</span>`.repeat(colors[k])).join('') + '</span>';
+    const order = k => k === '*' ? 9 : k.length > 1 ? 10 + 'WUBRGC'.indexOf(k[0]) : 'WUBRGC'.indexOf(k);
+    return `<span class="mb-pips"><b>${total}</b> ` + Object.keys(colors).sort((a, b) => order(a) - order(b) || a.localeCompare(b))
+        .map(k => pipHtml(k).repeat(colors[k])).join('') + '</span>';
+}
+
+const PIP_HEX = { W: '#f8f2d4', U: '#a6d3f0', B: '#a99f9b', R: '#f2a189', G: '#9bd3ae', C: '#d6d0cb' };
+
+/** Background for a block of mana that can be any one of `colors` ("WB"): split diagonally into each color. */
+export function splitStyle(colors) {
+    const cs = [...colors].filter(c => PIP_HEX[c]);
+    if (cs.length < 2) return '';
+    const step = 100 / cs.length;
+    return `background: linear-gradient(135deg, ${cs.map((c, i) => `${PIP_HEX[c]} ${i * step}% ${(i + 1) * step}%`).join(', ')});`;
+}
+
+/** Letters on a mana block: colorless is Magic's diamond ◇ ("C" reads like a color); "*" (any color) is "any". */
+export function pipText(colors) {
+    return colors === '*' ? t('mana.anyShort') : [...colors].map(c => c === 'C' ? '◇' : c).join('');
+}
+
+/** One block of mana: a color (W U B R G C), "*" any color, or several colors it can be one of ("WB"). */
+export function pipHtml(k) {
+    if (k === '*') return `<span class="pip pip-any" title="${th('mana.any')}">${esc(pipText(k))}</span>`;
+    if (k.length > 1) return `<span class="pip pip-split" style="${splitStyle(k)}" title="${th('mana.oneOf', { colors: [...k].join('/') })}">${esc(pipText(k))}</span>`;
+    return `<span class="pip pip-${k}" title="${th(k === 'C' ? 'mana.colorless' : 'mana.color', { color: k })}">${esc(pipText(k))}</span>`;
 }
 
 // ---- Action lists ----
@@ -151,6 +181,11 @@ export function cardActions(card, zone) {
             { id: 'copy', label: t('action.copy'), run: seat => act(seat, { kind: 'copy', cardId: id }) },
         );
     } else {
+        if (zone !== 'Sideboard' && !card.token) list.push(castAction(card));
+        // Darksteel Monolith would make it free: paying instead keeps the free cast for another spell this turn.
+        if (zone !== 'Sideboard' && !card.token && card.freeBy) list.push(castAction(card, { payCost: true }));
+        // A card with a mana cost and suspend: suspending it is the other choice.
+        if (zone === 'Hand' && card.manaCost && card.suspend != null) list.push(suspendAction(card));
         list.push(
             { id: 'play', label: t('action.play'), run: move('Battlefield') },
             { id: 'playTapped', label: t('action.playTapped'), run: move('Battlefield', { tapped: true }) },
@@ -179,6 +214,75 @@ export function cardActions(card, zone) {
         { id: 'toLibraryBottom', label: t('action.libraryBottom'), run: move('Library', { bottom: true }) },
     );
     return list;
+}
+
+const isLand = card => /\bLand\b/.test((card.type ?? '').split(' // ')[0]) && !/\b(Instant|Sorcery)\b/.test(card.type ?? '');
+
+/**
+ * Cast with automatic mana (the "cast" action): the server taps the lands that pay for it, or says why it can't
+ * (no mana, not your turn, already played a land). Lands are played as the turn's land. Asks for X when the cost has one.
+ */
+/** Suspend a card from the hand: pay its suspend cost, exile it with time counters. */
+export function suspendAction(card) {
+    return {
+        id: 'suspend',
+        label: `${t('action.suspend')} ${card.suspend}`,
+        run: seat => act(seat, { kind: 'cast', cardId: card.cardId, suspend: true }),
+    };
+}
+
+/**
+ * Ask for a number from 0 to `max` in a small dialog with a dropdown (the biggest preselected): X for a spell, the
+ * most the untapped mana pays for. Resolves to the number, or null if cancelled.
+ */
+export function chooseNumber(title, max) {
+    return new Promise(resolve => {
+        const dlg = document.createElement('dialog');
+        dlg.className = 'number-dialog';
+        const top = Math.max(0, max);
+        dlg.innerHTML = `<form method="dialog"><h3>${esc(title)}</h3>
+            <select name="n">${Array.from({ length: top + 1 }, (_, i) => `<option value="${i}"${i === top ? ' selected' : ''}>${i}</option>`).join('')}</select>
+            <div class="muted small">${th('cast.xMax', { max: top })}</div>
+            <div class="options"><button value="cancel">${th('button.cancel')}</button><button value="ok" class="primary">${th('button.ok')}</button></div></form>`;
+        document.body.append(dlg);
+        dlg.addEventListener('close', () => {
+            resolve(dlg.returnValue === 'ok' ? +dlg.querySelector('select').value : null);
+            dlg.remove();
+        });
+        dlg.showModal();
+    });
+}
+
+export function castAction(card, { payCost = false } = {}) {
+    const land = isLand(card);
+    // No mana cost but suspend (Mox Tantalite): casting it from the hand is suspending it.
+    if (!land && !card.manaCost && card.suspend != null) return suspendAction(card);
+    // Darksteel Monolith: free unless the player picks paying for it.
+    const free = !land && card.freeBy && !payCost;
+    return {
+        id: payCost ? 'castPaying' : 'cast',
+        label: land ? t('action.playLand')
+            : free ? t('action.castFree', { source: card.freeBy })
+            : payCost ? t('action.castPaying', { cost: card.manaCost ?? '' })
+            : `${t('action.cast')}${card.manaCost ? ` ${card.manaCost}` : ''}`,
+        run: async seat => {
+            let x = 0;
+            if (card.manaCost?.includes('{X}')) {
+                const answer = await chooseNumber(t('cast.askX', { card: card.name }), card.maxX ?? 10);
+                if (answer === null) return;
+                x = answer;
+            }
+            // Kicker: yes/no; multikicker: how many times (up to what the untapped mana pays for).
+            let kicks = 0;
+            if (card.kicker && !land && (card.maxKicks ?? 1) > 0) {
+                const answer = await chooseNumber(t(card.multikicker ? 'cast.askKicks' : 'cast.askKick', { card: card.name, cost: card.kicker }),
+                    card.multikicker ? card.maxKicks ?? 5 : 1);
+                if (answer === null) return;
+                kicks = answer;
+            }
+            return act(seat, { kind: 'cast', cardId: card.cardId, x, kicks, ...(payCost ? { payCost: true } : {}) });
+        },
+    };
 }
 
 /**

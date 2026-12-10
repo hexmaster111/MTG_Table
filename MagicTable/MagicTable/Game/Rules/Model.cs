@@ -1,0 +1,294 @@
+using System.Text.Json.Serialization;
+using System.Text.RegularExpressions;
+
+namespace MagicTable.Game;
+
+// What a card's rules text says, as data the game can run (Rules/Parser.cs reads it from the text, Rules/Engine.cs
+// runs it). Anything the parser can't turn into effects is still an ability, marked not Supported, so it can be
+// shown as a reminder ("At the beginning of your upkeep, ...") for the players to do by hand.
+
+[JsonConverter(typeof(JsonStringEnumConverter<AbilityKind>))]
+public enum AbilityKind { Spell, Activated, Triggered, Static }
+
+[JsonConverter(typeof(JsonStringEnumConverter<Whose>))]
+public enum Whose { Any, You, Opponents }
+
+[JsonConverter(typeof(JsonStringEnumConverter<TriggerEvent>))]
+public enum TriggerEvent { Enters, Dies, Attacks, LeavesBattlefield, Upkeep, EndStep, Sacrificed, Created, Cast, CountersPut, Crime, Chapter,
+    YouAttack, Exploits, Rolled, CombatDamagePlayer, EndCombat, DealsCombatDamage, LifeGained, DrawStep }
+
+[JsonConverter(typeof(JsonStringEnumConverter<ChoiceKind>))]
+public enum ChoiceKind { Card, Player, AnyTarget, Library, Top, Spell, CreatureType, Color, Mode }
+
+/// <summary>Which cards a phrase means: "nonartifact, nonblack creature", "Zombie creature", "basic land", "creature
+/// card with mana value 3 or less". <see cref="Types"/>: all of them must be in the type line, or any one when the
+/// phrase says "or" (<see cref="AnyType"/>). <see cref="Loose"/>: it said more than is checked ("with toughness 4 or
+/// greater", "attacking", "named ..."), so it may match too much: fine for a target the player picks, not for "destroy all".</summary>
+public sealed record CardFilter(string[] Types, string[] NoneOf, string Colors, string NotColors, bool Basic, bool NonToken,
+    bool Token, int? MaxManaValue, bool AnyType = false, bool Loose = false)
+{
+    public static readonly CardFilter Any = new([], [], "", "", false, false, false, null);
+
+    private static readonly HashSet<string> CardTypes =
+        ["creature", "artifact", "enchantment", "land", "planeswalker", "instant", "sorcery", "battle", "legendary", "snow", "kindred", "tribal"];
+
+    private static readonly Dictionary<string, char> ColorWords = new()
+        { ["white"] = 'W', ["blue"] = 'U', ["black"] = 'B', ["red"] = 'R', ["green"] = 'G' };
+
+    private static readonly HashSet<string> Skip =
+    [
+        "a", "an", "the", "or", "and", "and/or", "of", "card", "cards", "permanent", "permanents", "spell", "spells", "target",
+        "other", "another", "each", "all", "one", "two", "three", "four", "five", "up", "to", "any", "number", "in", "it", "them",
+        "your", "graveyard", "from", "you", "control", "controls", "opponent", "opponents", "an", "that", "this", "with",
+    ];
+
+    /// <summary>"with power 3 or less", "with toughness 4 or greater": printed, plus +1/+1-style counters.</summary>
+    public string? Stat { get; init; }
+    /// <summary>Creatures must have this keyword ("creature with flying"); other types matched don't.</summary>
+    public string? CreatureKeyword { get; init; }
+
+    private bool KeywordOk(GameCard c) => CreatureKeyword == null || !c.Type.Contains("Creature") || c.Info.Keywords.Contains(CreatureKeyword);
+    public int StatN { get; init; }
+    public bool StatLess { get; init; }
+
+    private static readonly Regex StatPhrase = new(@"with (?<stat>power|toughness) (?<n>\d+) or (?<cmp>less|greater)");
+
+    public static CardFilter Parse(string phrase)
+    {
+        var noAbilities = phrase.EndsWith(" with no abilities");
+        if (noAbilities) phrase = phrase[..^" with no abilities".Length];
+        int? maxMv = Regex.Match(phrase, @"with mana value (\d+) or less") is { Success: true } mv ? int.Parse(mv.Groups[1].Value) : null;
+        var stat = StatPhrase.Match(phrase);
+        var loose = Regex.IsMatch(StatPhrase.Replace(Regex.Replace(phrase, @"with mana value \d+ or less", ""), ""), @"\b(with|without|named|that|who|if|except)\b");
+        // Spider Food: "artifact, enchantment, or creature with flying": the keyword is for the creatures.
+        string? creatureKeyword = null;
+        if (Regex.Match(phrase, @"\bcreatures? with (?<kw>flying|reach|deathtouch|trample|haste|vigilance|lifelink|defender|menace)$") is { Success: true } ckw)
+        {
+            creatureKeyword = ckw.Groups["kw"].Value;
+            phrase = phrase[..(ckw.Index + ckw.Value.IndexOf(" with", StringComparison.Ordinal))];
+            loose = Regex.IsMatch(StatPhrase.Replace(phrase, ""), @"\b(with|without|named|that|who|if|except)\b");
+        }
+        phrase = Regex.Replace(phrase, @"\b(with|without|named|that)\b.*$", ""); // other qualifiers aren't checked
+        phrase = phrase.Replace("and/or", "or"); // "Rogue and/or Snake"
+        var anyType = Regex.IsMatch(phrase, @"\bor\b");
+        List<string> any = [], none = [];
+        string colors = "", notColors = "";
+        bool basic = false, nonToken = false, token = false, attacking = false;
+        foreach (var raw in Regex.Split(phrase, @"[\s,]+").Where(w => w != ""))
+        {
+            var w = raw.Trim('.', ';');
+            var lower = w.ToLowerInvariant();
+            // "permanent card": not an instant or sorcery (Fungal Rebirth).
+            if (lower is "permanent" or "permanents") none.AddRange(["Instant", "Sorcery"]);
+            if (Skip.Contains(lower) || lower == "") continue;
+            if (lower == "attacking") attacking = true;
+            else if (lower == "legendary") any.Add("Legendary");
+            else if (lower == "nontoken") nonToken = true;
+            else if (lower is "token" or "tokens") token = true;
+            else if (lower == "basic") basic = true;
+            else if (ColorWords.TryGetValue(lower, out var c)) colors += c;
+            else if (lower.StartsWith("non") && ColorWords.TryGetValue(lower[3..].TrimStart('-'), out var nc)) notColors += nc;
+            else if (lower.StartsWith("non")) none.Add(Singular(w[3..].TrimStart('-')));
+            else
+            {
+                var single = Singular(w);
+                // A capitalized word is a subtype (Zombie, Forest); lower case must be a card type, else it's a
+                // condition not checked ("attacking", "tapped").
+                if (char.IsLower(single[0]) && !CardTypes.Contains(single.ToLowerInvariant())) loose = true;
+                else any.Add(single);
+            }
+        }
+        return new CardFilter(any.Distinct().ToArray(), none.Distinct().ToArray(), colors, notColors, basic, nonToken, token, maxMv, anyType, loose)
+        {
+            CreatureKeyword = creatureKeyword, Attacking = attacking, NoAbilities = noAbilities,
+            Stat = stat.Success ? stat.Groups["stat"].Value : null,
+            StatN = stat.Success ? int.Parse(stat.Groups["n"].Value) : 0,
+            StatLess = stat.Success && stat.Groups["cmp"].Value == "less",
+        };
+    }
+
+    private static readonly Regex CounterPt = new(@"^([+-]\d+)/([+-]\d+)$");
+
+    private bool StatOk(GameCard c)
+    {
+        if (Stat == null) return true;
+        var printed = Stat == "power" ? c.Info.Power : c.Info.Toughness;
+        if (!int.TryParse(printed?.Split(" // ")[0], out var v)) return false;
+        foreach (var (name, n) in c.Counters)
+            if (CounterPt.Match(name) is { Success: true } m) v += int.Parse(m.Groups[Stat == "power" ? 1 : 2].Value) * n;
+        return StatLess ? v <= StatN : v >= StatN;
+    }
+
+    /// <summary>"Zombies" -> "Zombie", "Elves" -> "Elf", "creatures" -> "creature" (not "Plains").</summary>
+    public static string Singular(string w) =>
+        w is "Plains" or "plains" ? w
+        : w.EndsWith("ves") ? w[..^3] + "f"
+        : w.EndsWith('s') && w.Length > 3 && !w.EndsWith("ss") ? w[..^1]
+        : w;
+
+    public bool Matches(GameCard c) => Matches(c.Info, c.IsToken, c.ExtraTypes, c.ExtraColors) && StatOk(c) && KeywordOk(c) && (!Attacking || c.InCombat && c.Blocking == null)
+        && (Name == null || c.Id.Name == Name);
+
+    /// <summary>"attacking creature" (Entrapment Maneuver): on the front line, not blocking.</summary>
+    public bool Attacking { get; init; }
+    /// <summary>"named Gary Clone".</summary>
+    public string? Name { get; init; }
+    /// <summary>Ruxa: "with no abilities" (no rules text, mana abilities included).</summary>
+    public bool NoAbilities { get; init; }
+    /// <summary>Desdemona: "that's an artifact or that has mana value 3 or less".</summary>
+    public int? ArtifactOrMaxMv { get; init; }
+
+    /// <summary>With the land types every land has now (Urborg: "Swamp").</summary>
+    public bool Matches(GameCard c, string[] landTypes) =>
+        Matches(c.Info, c.IsToken, c.ExtraTypes + (landTypes.Length > 0 && c.Type.Contains("Land") ? " " + string.Join(" ", landTypes) : ""), c.ExtraColors)
+        && StatOk(c) && KeywordOk(c);
+
+    public bool Matches(CardInfo info, bool isToken, string extraTypes = "", string extraColors = "")
+    {
+        var type = info.FrontType + extraTypes;
+        bool Has(string word) => Regex.IsMatch(type, $@"\b{Regex.Escape(word)}\b", RegexOptions.IgnoreCase);
+        if (NonToken && isToken || Token && !isToken) return false;
+        if (Basic && !Has("Basic")) return false;
+        if (Types.Length > 0 && !(AnyType ? Types.Any(Has) : Types.All(Has))) return false;
+        if (NoneOf.Any(Has)) return false;
+        // Colors unknown (tokens typed by name): don't rule it out.
+        if (info.Colors is { } col0)
+        {
+            var col = col0 + extraColors;
+            if (Colors != "" && !Colors.Any(col.Contains)) return false;
+            if (NotColors.Any(col.Contains)) return false;
+        }
+        if (MaxManaValue is { } max && info.ManaValue > max) return false;
+        if (ArtifactOrMaxMv is { } am && !Has("Artifact") && info.ManaValue > am) return false;
+        if (NoAbilities && (info.Abilities.Length > 0 || info.Keywords.Length > 0 || info.Produces != "")) return false;
+        return true;
+    }
+}
+
+/// <summary>Something the player picks when using an ability: targets, a card to sacrifice, cards found in the library.</summary>
+/// <param name="Prompt">The words on the card ("target creature an opponent controls"), shown when choosing.</param>
+/// <param name="Zone">Where the cards are: Battlefield, Graveyard, Hand (Card); Library (Library).</param>
+/// <param name="Other">Not the card the ability is on.</param>
+/// <param name="Search">Library: what the search finds.</param>
+/// <param name="Untapped">Only untapped cards (a "tap an untapped creature you control" cost).</param>
+/// <remarks>Top: the top <see cref="Max"/> cards of the library (scry / surveil); the ones picked go to the bottom / graveyard.</remarks>
+/// <param name="Look">Top choices: how many cards from the top are looked at (Hideaway 4), when more than <see cref="Max"/>.</param>
+public sealed record ChoiceSpec(ChoiceKind Kind, string Prompt, CardFilter Filter, Zone Zone, Whose Whose, int Min, int Max,
+    bool Other = false, SearchAbility? Search = null, bool Untapped = false, int Look = 0)
+{
+    /// <summary>Only cards with a counter on them (Fain: "Remove a counter from a creature you control").</summary>
+    public bool WithCounters { get; init; }
+    /// <summary>Library choices: graveyard cards too (The Hunger Tide Rises: "your library and/or graveyard").</summary>
+    public bool AlsoGraveyard { get; init; }
+    /// <summary>Only this player's cards (Duress: a card from the hand of the opponent it targeted).</summary>
+    public int? OnlySeat { get; init; }
+    /// <summary>Only these cards (Necromantic Selection: a creature card put into a graveyard this way).</summary>
+    public int[]? OnlyIds { get; init; }
+    /// <summary>Mode choices: the modes' names, picked by number (1, 2, ...).</summary>
+    public string[]? Labels { get; init; }
+    /// <summary>"up to X target creature cards": at most the ability's X.</summary>
+    public bool MaxIsX { get; init; }
+    /// <summary>Panoptic Mirror: only cards exiled with the source.</summary>
+    public bool Imprinted { get; init; }
+    /// <summary>Enlist: a creature that isn't attacking and isn't summoning sick.</summary>
+    public bool Enlistable { get; init; }
+}
+
+/// <summary>What using an activated ability costs. <see cref="Sacrifice"/>/<see cref="Discard"/> are choices.</summary>
+/// <param name="Loyalty">Planeswalker loyalty change ([+1], [−2]); 0 if none.</param>
+public sealed record AbilityCost(string? Mana, bool Tap, int Life, bool SacrificeSelf, bool DiscardSelf, int Loyalty,
+    ChoiceSpec? Sacrifice = null, ChoiceSpec? Discard = null, int RemoveCounters = 0, string? CounterKind = null,
+    ChoiceSpec? TapOthers = null)
+{
+    /// <summary>Squirrel Nest: "Enchanted land has "{T}: ..."": taps the card it is attached to.</summary>
+    public bool TapHost { get; init; }
+    /// <summary>Fain: "Remove a counter from a creature you control": the creature (one counter of any kind).</summary>
+    public ChoiceSpec? RemoveCounterFrom { get; init; }
+    /// <summary>Chatterfang: "Sacrifice X Squirrels": X is how many were picked.</summary>
+    public bool SacrificeX { get; init; }
+
+    public bool IsLoyalty => Loyalty != 0 || CounterKind == "loyalty";
+}
+
+/// <param name="Self">The card itself entering/dying/attacking triggers it.</param>
+/// <param name="Others">Other cards matching <see cref="Filter"/> (controlled by <see cref="Whose"/>, relative to the
+/// ability's controller) trigger it.</param>
+/// <param name="AlsoAttacks">"enters or attacks".</param>
+/// <param name="AlsoSacrificed">Mirkwood Bats: "Whenever you create or sacrifice a token".</param>
+/// <param name="Host">On an aura ("Enchanted creature has "Whenever this creature attacks, ...""): set off by the
+/// card it is attached to.</param>
+public sealed record TriggerSpec(TriggerEvent Event, bool Self, bool Others = false, CardFilter? Filter = null, Whose Whose = Whose.Any,
+    bool AlsoAttacks = false, bool AlsoSacrificed = false, bool Host = false)
+{
+    /// <summary>MacCready: "Whenever a creature ... attacks you".</summary>
+    public bool AttacksYou { get; init; }
+    /// <summary>Cruel Reality: "At the beginning of enchanted player's upkeep".</summary>
+    public bool EnchantedPlayer { get; init; }
+    /// <summary>Sengir Vampire: "a creature dealt damage by this creature this turn".</summary>
+    public bool DamagedBySelf { get; init; }
+    /// <summary>Hypnotic Specter: "deals damage" (not just combat damage): also set off by its abilities' damage.</summary>
+    public bool AnyDamage { get; init; }
+    /// <summary>"deals damage to an opponent": not to its own controller.</summary>
+    public bool ToOpponent { get; init; }
+    /// <summary>Mortuary: "put into your graveyard": the dying card's owner, not its controller.</summary>
+    public bool OwnerGraveyard { get; init; }
+    /// <summary>Mr. House: "Whenever you roll a 4 or higher".</summary>
+    public int MinRoll { get; init; }
+    /// <summary>A Saga's chapter ability: the lore counts it triggers at ("I, II, III").</summary>
+    public int[]? Chapters { get; init; }
+}
+
+/// <summary>One ability of a card. <see cref="Choices"/> are numbered: cost choices first, then the effects' targets
+/// in order; each effect refers to its choice by that number (slot).</summary>
+/// <param name="FromHand">Used from the hand (cycling).</param>
+/// <param name="Optional">"You may": skipping it is expected.</param>
+/// <param name="XFrom">X counted from the game when it resolves ("where X is the number of creatures you control").</param>
+/// <param name="ModeOnce">One mode of "Choose one that hasn't been chosen" (Survivor's Med Kit): each can be used
+/// once while the card stays on the battlefield.</param>
+public sealed record Ability(AbilityKind Kind, string Text, Effect[] Effects, bool Supported, ChoiceSpec[] Choices,
+    AbilityCost? Cost = null, TriggerSpec? Trigger = null, bool FromHand = false, bool Optional = false, XCount? XFrom = null,
+    bool ModeOnce = false)
+{
+    /// <summary>Used from the graveyard (Scourge of Nel Toth's cast from there).</summary>
+    public bool FromGraveyard { get; init; }
+    /// <summary>"Activate only as a sorcery" ("sorcery"), "only during your turn" ("yourTurn"), "only if two or more
+    /// creatures entered the battlefield under your control this turn" ("entered2").</summary>
+    public string? OnlyIf { get; init; }
+    /// <summary>Battle of Hoover Dam: works only when this mode was chosen as it entered.</summary>
+    public string? RequiresMode { get; init; }
+    /// <summary>Done when it is skipped instead (Craig Boone: the creature takes the damage if its controller doesn't).</summary>
+    public Effect[]? OnSkip { get; init; }
+    /// <summary>A secret vote: what was picked isn't said in the log.</summary>
+    public bool Secret { get; init; }
+    public bool Searches => Effects.Any(e => e is SearchEffect);
+    /// <summary>"This ability triggers only once each turn" (Bandit's Haul).</summary>
+    public bool OncePerTurn { get; init; }
+}
+
+/// <summary>An X worked out from the game: cards matching <see cref="Yours"/> you control, your life total, cards in hand.</summary>
+/// <param name="EventPower">"where X is this creature's power" on a dies trigger: its power as it last was.</param>
+/// <param name="AllPlayers">"on the battlefield": everyone's, not only yours.</param>
+/// <param name="Graveyard">Counted in your graveyard instead ("for each creature card in your graveyard").</param>
+/// <param name="Devotion">"your devotion to black": that color's mana symbols among your permanents' mana costs.</param>
+/// <param name="DiedYours">"the number of creatures that died under your control this turn".</param>
+/// <param name="SacrificedToughness">"the sacrificed creature's toughness" (Geralf): set when the cost is paid.</param>
+public sealed record XCount(CardFilter? Yours = null, bool Life = false, bool Hand = false, bool Half = false, bool EventPower = false,
+    bool AllPlayers = false, bool Graveyard = false, char Devotion = ' ', bool DiedYours = false, bool SacrificedToughness = false)
+{
+    /// <summary>"the number of quest counters on ED-E" (as it last was, if it has left).</summary>
+    public string? SelfCounters { get; init; }
+    /// <summary>"the number of times this enchantment was kicked".</summary>
+    public bool Kicks { get; init; }
+    /// <summary>"Paladin Elizabeth Taggerdy's power".</summary>
+    public bool SelfPower { get; init; }
+    /// <summary>"each opponent you attacked".</summary>
+    public bool OpponentsAttacked { get; init; }
+    /// <summary>Mr. House: 1 + mana from Treasures spent on the ability (set when it is paid).</summary>
+    public bool TreasuresSpent { get; init; }
+    /// <summary>"other Rogues": not counting the card itself.</summary>
+    public bool Other { get; init; }
+    /// <summary>Chromatic Orrery: "the number of colors among permanents you control".</summary>
+    public bool ColorsAmong { get; init; }
+    /// <summary>Worked out when the cost is paid, not as it resolves.</summary>
+    public bool FromCost => SacrificedToughness || TreasuresSpent;
+}

@@ -1,0 +1,111 @@
+namespace MagicTable.Game;
+
+/// <summary>A suggestion for what a player could do next. <paramref name="CardIds"/>: the cards it is about (lands
+/// to play, cards that can be cast: in their hand or command zone; abilities: on their battlefield).</summary>
+/// <param name="Kind">"trigger" (waiting to be resolved: <see cref="PendingId"/>), "untap", "draw", "land", "cast",
+/// "ability" (an activated ability that searches, e.g. a fetch land: <see cref="Ability"/>) or "pass"; the phone
+/// turns each into buttons.</param>
+/// <param name="Choices">What resolving / activating it needs picked.</param>
+/// <param name="Supported">False: the game can't do it; a reminder to do it by hand.</param>
+/// <param name="Card">Name of the card it is about.</param>
+/// <param name="Count">Triggers: how many of the same are waiting (one hint for them all, with "Do all").</param>
+public record Hint(string Kind, string Text, int[] CardIds, int? PendingId = null, int? Ability = null,
+    ChoiceView[]? Choices = null, bool Supported = true, bool Optional = false, string? Card = null, int Count = 1);
+
+/// <summary>
+/// Works out what a player could do next from the state of the game: untap and draw at the start of their turn, play
+/// a land, the cards they have the mana and the timing to cast, and passing the turn when nothing is left. Only
+/// suggestions: players still do whatever they like.
+/// </summary>
+public static class Advisor
+{
+    public static Hint[] For(GameState g, int seat)
+    {
+        if (g.Players.FirstOrDefault(p => p.Seat == seat) is not { } p) return [];
+        var hints = new List<Hint>();
+
+        // Triggers and spells waiting on this player, oldest first.
+        var shown = new HashSet<PendingTrigger>();
+        foreach (var t in g.Pending.Where(t => (t.Chooser ?? t.Seat) == seat))
+        {
+            if (shown.Contains(t)) continue;
+            var same = Rules.SameAs(g, t).ToList();
+            shown.UnionWith(same);
+            var ab = t.Of;
+            var source = g.TryFind(t.SourceCardId)?.Card
+                ?? new GameCard { CardId = t.SourceCardId, Owner = seat, Id = new MtgCardId(t.Name, "", "", null), Info = t.Info };
+            hints.Add(new Hint("trigger", Rules.Short(ab.Text), [t.SourceCardId], t.Id, t.Ability,
+                ab.Supported ? Rules.Views(g, t.Seat, ab, source) : [], ab.Supported, ab.Optional, t.Name, same.Count));
+        }
+
+        var yourTurn = g.ActiveSeat == seat;
+        var turnStart = yourTurn && p.Draws == 0 && p.LandsPlayed == 0;
+
+        if (turnStart && !p.UntappedAll && p.Battlefield.Any(c => c.Tapped))
+            hints.Add(new Hint("untap", Strings.Get("hint.untap"), []));
+        // The player who goes first skips their first draw; Wild Wasteland skips it every turn.
+        var skipsDraw = Rules.SkipsDraw(p);
+        if (yourTurn && p.Draws == 0 && g.Turn > 1 && p.Library.Count > 0 && !skipsDraw)
+            hints.Add(new Hint("draw", Strings.Get("hint.draw"), []));
+
+        // One of each name: four Forests in hand are one "Play a land" button.
+        var candidates = p.Hand.Select(c => (Zone.Hand, c)).Concat(p.Command.Select(c => (Zone.Command, c)))
+            .Concat(p.Exile.Where(c => c.PlayableTurn == g.Turn && (c.PlayableSeat == 0 || c.PlayableSeat == p.Seat)).Select(c => (Zone.Exile, c))) // Wild Wasteland
+            // Stolen Strategy: other players' exiled cards this player may cast.
+            .Concat(g.Players.Where(o => o != p).SelectMany(o => o.Exile).Where(c => c.PlayableTurn == g.Turn && c.PlayableSeat == p.Seat).Select(c => (Zone.Exile, c)))
+            // Flashback; Gisa and Geralf, Liliana, Havengul Lich (any graveyard).
+            .Concat(g.Players.SelectMany(q => q.Graveyard)
+                .Where(c => !c.Info.FrontType.Contains("Land") && (c.Info.Flashback != null && p.Graveyard.Contains(c) || Rules.GraveyardCastSource(g, seat, c, false) != null))
+                .Select(c => (Zone.Graveyard, c)))
+            .DistinctBy(x => x.c.Id.Name);
+        List<int> lands = [], castable = [];
+        foreach (var (zone, card) in candidates)
+        {
+            try
+            {
+                var plan = CastAction.Check(g, seat, p, zone, card, 0);
+                (plan.Land ? lands : castable).Add(card.CardId);
+            }
+            catch (GameRuleException) { }
+        }
+        if (lands.Count > 0) hints.Add(new Hint("land", Strings.Get("hint.land"), lands.ToArray()));
+        if (castable.Count > 0) hints.Add(new Hint("cast", Strings.Get("hint.cast"), castable.ToArray()));
+
+        // Fetch lands and the like: searching abilities that can be used now and have something to find.
+        var searches = 0;
+        foreach (var c in p.Battlefield.DistinctBy(c => (c.Id.Name, c.Tapped)))
+        {
+            var abilities = Rules.Abilities(c);
+            for (var i = 0; i < abilities.Length; i++)
+            {
+                var ab = abilities[i];
+                if (ab is not { Kind: AbilityKind.Activated, Supported: true, Searches: true } || Rules.Blocked(g, seat, c, i) != null) continue;
+                var views = Rules.Views(g, seat, ab, c);
+                if (views.Where(v => v.Kind == nameof(ChoiceKind.Library)).All(v => v.Options.Length == 0)) continue;
+                hints.Add(new Hint("ability", Rules.Short(ab.Text), [c.CardId], Ability: i, Choices: views, Card: c.Id.Name));
+                searches++;
+            }
+        }
+
+        // Combat on the front lines: deal the damage (the table shows what dies).
+        var combat = false;
+        if (yourTurn && Combat.Plan(g) is { } fight)
+        {
+            combat = true;
+            string Name(int id) => g.TryFind(id)?.Card.Id.Name ?? "?";
+            var parts = fight.PlayerDamage.Select(d => Strings.Get("log.combat.took", new { player = g.Name(d.Key), n = d.Value })).ToList();
+            if (fight.Dies.Count > 0) parts.Add(Strings.Get("log.combat.died", new { cards = string.Join(Strings.Get("list.comma"), fight.Dies.Select(Name)) }));
+            // A block that isn't allowed (menace): said instead, with no button.
+            hints.Add(fight.Problems.Length > 0
+                ? new Hint("combatProblem", string.Join(" ", fight.Problems), fight.Attacks.Select(a => a.Attacker).ToArray())
+                : new Hint("combat", Strings.Get("hint.combat", new { what = parts.Count > 0 ? string.Join(Strings.Get("list.comma"), parts) : Strings.Get("log.combat.nothing") }),
+                    fight.Attacks.Select(a => a.Attacker).ToArray()));
+        }
+
+        // Waiting triggers don't hold it back: whatever is left is dropped when the turn passes.
+        if (yourTurn && lands.Count == 0 && castable.Count == 0 && searches == 0 && !combat &&
+            (p.Draws > 0 || g.Turn == 1 || p.Library.Count == 0 || skipsDraw))
+            hints.Add(new Hint("pass", Strings.Get("hint.pass"), []));
+        return hints.ToArray();
+    }
+}

@@ -8,9 +8,68 @@ namespace MagicTable.Game;
 /// <param name="Type">MTGJson type line ("" when unknown).</param>
 /// <param name="Power">Printed power, e.g. "3", "*", "1+*"; double-faced cards are "front // back". Null if none.</param>
 /// <param name="Produces">Mana it can tap for, WUBRG order plus C for colorless; "*" = any color; "" = none.</param>
-public record CardInfo(string Type, string? Power = null, string? Toughness = null, string Produces = "")
+/// <param name="ManaCost">Front face's mana cost, "{2}{G}{G}"; null when it has none (lands) or it is unknown.</param>
+/// <param name="Flash">Can be cast on any player's turn: an instant, or it has flash.</param>
+public record CardInfo(string Type, string? Power = null, string? Toughness = null, string Produces = "",
+    string? ManaCost = null, bool Flash = false)
 {
     public static readonly CardInfo Unknown = new("");
+
+    /// <summary>What its rules text does (Rules/Parser.cs).</summary>
+    public Ability[] Abilities { get; init; } = [];
+
+    /// <summary>Keywords, lower case ("flying", "indestructible", "equip").</summary>
+    public string[] Keywords { get; init; } = [];
+
+    /// <summary>Colors (WUBRG letters); null when unknown (tokens named by hand).</summary>
+    public string? Colors { get; init; }
+
+    public double ManaValue { get; init; }
+    public string? Loyalty { get; init; }
+
+    /// <summary>Exact mana one tap makes, when more than one ("CC" Sol Ring, "RG" Gruul Turf); "" otherwise.</summary>
+    public string ManaUnits { get; init; } = "";
+
+    /// <summary>Flashback mana cost, if it has one.</summary>
+    public string? Flashback { get; init; }
+
+    /// <summary>"Suspend 3—{0}": time counters and the cost to suspend it from the hand.</summary>
+    public SuspendInfo? Suspend { get; init; }
+
+    /// <summary>Sacrificed when tapped for mana (Treasure).</summary>
+    public bool SacrificeForMana { get; init; }
+
+    /// <summary>"Kicker {4}" / "Multikicker {2}": the extra cost that may be paid when casting it.</summary>
+    public KickerInfo? Kicker { get; init; }
+
+    /// <summary>Everflowing Chalice: "{T}: Add {C} for each charge counter on this artifact": that counter.</summary>
+    public string? ManaPerCounter { get; init; }
+
+    /// <summary>Its mana ability doesn't tap it (Eldrazi Scion: "Sacrifice this token: Add {C}."): usable while summoning sick.</summary>
+    public bool ManaWithoutTap { get; init; }
+
+    /// <summary>Colors its mana costs 1 life for (Hashep Oasis: "{T}, Pay 1 life: Add {G}." → "G").</summary>
+    public string LifeColors { get; init; } = "";
+
+    /// <summary>This info plus what the parser reads from <paramref name="text"/>.</summary>
+    public CardInfo WithRules(string name, string? text)
+    {
+        var p = Parser.Parse(name, FrontType, text);
+        return this with
+        {
+            Abilities = p.Abilities, Keywords = p.Keywords, ManaUnits = p.ManaUnits, Flashback = p.Flashback,
+            SacrificeForMana = p.SacrificeForMana, Suspend = p.Suspend, Kicker = p.Kicker, ManaPerCounter = p.ManaPerCounter, ManaWithoutTap = p.ManaWithoutTap, LifeColors = p.LifeColors,
+        };
+    }
+
+    /// <summary>Front face is an instant or sorcery: cast, it resolves and goes to the graveyard.</summary>
+    public bool IsSpell => FrontType is var t && (t.Contains("Instant") || t.Contains("Sorcery"));
+
+    public string FrontType => Type.Split(" // ")[0];
+
+    /// <summary>"Flash" as a keyword line of the rules text (not "flashback").</summary>
+    public static bool HasFlash(string type, string? text) =>
+        type.Contains("Instant") || text != null && Regex.IsMatch(text, @"(^|\n)Flash\b(?!back)", RegexOptions.IgnoreCase);
 
     private static readonly Regex AddClause = new(@"\bAdd ((?:\{[WUBRGC]\}|,| |or)+)", RegexOptions.Compiled);
     private static readonly Regex Symbol = new(@"\{([WUBRGC])\}", RegexOptions.Compiled);
@@ -28,6 +87,10 @@ public record CardInfo(string Type, string? Power = null, string? Toughness = nu
         if (text != null)
         {
             if (Regex.IsMatch(text, @"Add (one mana|.{0,20}mana) of any (one )?colou?r", RegexOptions.IgnoreCase)) return "*";
+            // Heraldic Banner: "{T}: Add one mana of the chosen color." (the color is the card's, see ManaPayment.Produces).
+            if (Regex.IsMatch(text, @"\{T\}: Add one mana of the chosen colou?r", RegexOptions.IgnoreCase)) return "?";
+            // Chrome Mox: "Add one mana of any of the exiled card's colors" (set as it is exiled).
+            if (Regex.IsMatch(text, @"\{T\}: Add one mana of any of the exiled card's colou?rs", RegexOptions.IgnoreCase)) return "?";
             foreach (Match m in AddClause.Matches(text))
             foreach (Match s in Symbol.Matches(m.Groups[1].Value))
                 colors.Add(s.Groups[1].Value[0]);
@@ -51,3 +114,9 @@ public record CardInfo(string Type, string? Power = null, string? Toughness = nu
         return string.IsNullOrEmpty(v) ? null : v;
     }
 }
+
+/// <summary>Suspend N—{cost}: exiled from the hand with N time counters; one comes off each upkeep; cast free at 0.</summary>
+public record SuspendInfo(int Time, string Cost);
+
+/// <param name="Multi">Multikicker: any number of times.</param>
+public sealed record KickerInfo(string Cost, bool Multi);

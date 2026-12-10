@@ -1,4 +1,4 @@
-import { art, deleteJson, esc, getJson, installSteppers, pasteDeck, postJson, seatName, setHtml, t, th, uploadMany, watchLobby } from '/common.js';
+import { art, deleteJson, esc, getJson, installSteppers, onRequestError, pasteDeck, postJson, seatName, setHtml, t, th, uploadMany, watchLobby } from '/common.js';
 import { loadDraft, openDeckBuilder } from '/deckbuilder.js';
 import { openTokenPicker } from '/tokenpicker.js';
 import { attachKeyboard } from '/keyboard.js';
@@ -16,6 +16,18 @@ let animating = false;
 
 // Long-press is our "hold for menu" gesture; don't let Chrome pop its own context menu on top of it.
 document.addEventListener('contextmenu', e => e.preventDefault());
+
+// ---- Screen size: TV (default) or tablet, which scales the whole table down (app.css html.tablet) ----
+// Remembered on this device; until it is set, screens smaller than a TV start in tablet mode.
+const screenMode = $('screen-mode');
+function setScreenMode(tablet, save) {
+    document.documentElement.classList.toggle('tablet', tablet);
+    screenMode.textContent = t(tablet ? 'table.screenTablet' : 'table.screenTv');
+    if (save) localStorage.setItem('tableScreen', tablet ? 'tablet' : 'tv');
+}
+const savedScreen = localStorage.getItem('tableScreen');
+setScreenMode(savedScreen ? savedScreen === 'tablet' : Math.max(innerWidth, innerHeight) < 1600, false);
+screenMode.onclick = () => setScreenMode(!document.documentElement.classList.contains('tablet'), true);
 
 // ---- Config ----
 
@@ -192,6 +204,8 @@ function renderPlay(el, p) {
     syncField(el.querySelector('.field'), p);
     renderFrontLine(el.querySelector('.frontline'), p);
     renderManaBar(el.querySelector('.manabar'), p);
+    renderPrompt(el, p);
+    renderStart(el, p);
 
     const top = cards => cards.at(-1);
     const pile = (zone, cards) => {
@@ -226,7 +240,10 @@ function renderPlay(el, p) {
 // Small tag on a card in combat: who it attacks, or that it blocks.
 function combatTag(c, p) {
     if (!c.inCombat) return '';
-    if (p.seat !== game.activeSeat) return `<span class="combat-tag blocking">${th('combat.blocking')}</span>`;
+    if (p.seat !== game.activeSeat) {
+        const att = c.blocking != null ? findCard(c.blocking)?.card : null;
+        return `<span class="combat-tag blocking">${att ? th('combat.blocks', { name: esc(att.name) }) : th('combat.blocking')}</span>`;
+    }
     return `<span class="combat-tag attacking">⚔ ${c.attackTarget ? esc(playerName(c.attackTarget)) : th('combat.attacking')}</span>`;
 }
 
@@ -254,6 +271,7 @@ function syncField(field, p) {
         ce.classList.toggle('combat', c.inCombat);
         ce.classList.toggle('attacking', c.inCombat && p.seat === game.activeSeat);
         ce.classList.toggle('blocking', c.inCombat && p.seat !== game.activeSeat);
+        ce.classList.toggle('dies', !!game.combat?.dies.includes(c.cardId));
         setHtml(ce, cardHtml(c, { sleeveUuid: sleeveOf(c.owner), stats: true }) + combatTag(c, p));
     }
     for (const ce of field.querySelectorAll(':scope > .card')) if (!seen.has(ce.dataset.card) && !ce.classList.contains('floating')) ce.remove();
@@ -287,7 +305,8 @@ function renderFrontLine(box, p) {
     const ghost = (c, o) => {
         const attacking = o.seat === game.activeSeat;
         const atMe = attacking && c.attackTarget === p.seat;
-        return `<div class="card ghost ${attacking ? 'attacking' : 'blocking'}${atMe ? ' at-me' : ''}${c.tapped ? ' tapped' : ''}" data-inspect="${c.cardId}">
+        const dies = game.combat?.dies.includes(c.cardId);
+        return `<div class="card ghost ${attacking ? 'attacking' : 'blocking'}${atMe ? ' at-me' : ''}${c.tapped ? ' tapped' : ''}${dies ? ' dies' : ''}" data-inspect="${c.cardId}"${attacking ? ` data-attacker="${c.cardId}"` : ''}>
             ${cardHtml(c, { sleeveUuid: sleeveOf(c.owner), stats: true })}
             <span class="ghost-tag" title="${esc(o.name)}${c.attackTarget ? ` → ${esc(playerName(c.attackTarget))}` : ''}">${attacking ? `⚔ ${atMe ? th('combat.you') : c.attackTarget ? esc(playerName(c.attackTarget)) : esc(o.name)}` : '🛡'}</span></div>`;
     };
@@ -306,7 +325,7 @@ function renderManaBar(bar, p) {
     const groups = manaGroups(docked);
     const groupHtml = g => {
         const shown = g.cards.slice(0, 4);
-        return `<div class="mgroup${g.tapped ? ' tapped' : ''}" data-mgroup="${esc(g.key)}" style="--n:${shown.length}">
+        return `<div class="mgroup${g.tapped ? ' tapped' : ''}" data-mgroup="${esc(g.key)}" data-ids="${g.cards.map(c => c.cardId).join(' ')}" style="--n:${shown.length}">
             ${shown.map((c, i) => `<div class="card" style="--i:${i}">${cardHtml(c, { sleeveUuid: sleeveOf(c.owner) })}</div>`).join('')}
             ${g.cards.length > 1 ? `<span class="mcount">×${g.cards.length}</span>` : ''}</div>`;
     };
@@ -413,6 +432,11 @@ function hoverDrop(e, ignore) {
     t?.classList.add('drop-hover');
     t?.classList.toggle('front-hover', front && !own);
     if (lane != null) t.querySelector(`.lane[data-lane="${lane}"]`)?.classList.add('hover');
+    // Over an attacker on a defender's own front line: it would block that one.
+    const att = front && t.closest('.seat') === document.querySelector('.seat.drag-src') && game.activeSeat !== +t.closest('.seat').dataset.seat
+        ? document.elementsFromPoint(e.clientX, e.clientY).find(el => el.dataset?.attacker && t.contains(el)) : null;
+    for (const el of document.querySelectorAll('.ghost.block-hover')) if (el !== att) el.classList.remove('block-hover');
+    att?.classList.add('block-hover');
 }
 
 /**
@@ -439,6 +463,10 @@ function dropCard(seat, card, e, ignore) {
             : act(seat, { kind: 'move', cardId, to: 'Battlefield', toSeat, docked: true });
     if (to === 'Battlefield') {
         const { x, y } = localPoint(target, e);
+        // Stacked on an attacker in its own front line (not its turn): it blocks that attacker.
+        const attacker = toSeat === seat && game.activeSeat !== seat
+            ? document.elementsFromPoint(e.clientX, e.clientY).find(el => el.dataset?.attacker && target.contains(el)) : null;
+        if (attacker) return act(seat, { kind: 'place', cardId, x, y: FRONT_Y, blocks: +attacker.dataset.attacker });
         if (toSeat === seat) return act(seat, y <= FRONT
             ? { kind: 'place', cardId, x, y: Math.min(y, FRONT_Y), attackTarget: attackTargetAt(seat, x) }
             : { kind: 'place', cardId, x, y });
@@ -798,6 +826,12 @@ function renderOverlay(el, p) {
                 ${!cards.length ? `<span class="muted">${th('pile.emptyShort')}</span>`
                     : byType ? groupByType(cards).map(([t, list]) => `<h4>${t} <span class="muted">${list.length}</span></h4>${grid(list)}`).join('')
                     : grid(cards)}`;
+    } else if (o?.type === 'commander') {
+        html = `<h3>${th('commander.find')}</h3>
+            ${o.cards.length ? `<div class="commander-picks">${o.cards.map(x => `<div class="commander-pick">
+                <div class="card">${cardHtml(x.card, { large: true })}</div>
+                <button class="primary" data-commander-pick="${x.card.cardId}" data-commander-seat="${p.seat}">${th('commander.toCommandZone')}</button></div>`).join('')}</div>`
+                : `<div class="muted">${th('commander.noLegendsTable')}</div>`}`;
     } else if (o?.type === 'library') {
         actions = libraryActions;
         html = `<h3>${th('library.titleCount', { count: p.libraryCount })}</h3><div class="options">${actionButtons(actions)}</div>
@@ -899,7 +933,7 @@ function renderCounterPanel(box, p, o) {
     const signed = n => n >= 0 ? `+${n}` : `${n}`;
     setHtml(box.querySelector('.cp-boost'), `
         ${(c.boosts ?? []).map((b, i) => `<div class="cmd-row"><span class="cmd-name">${esc(boostText(b))}</span>
-            <button data-boost-remove="${i}" title="${th('boost.endNow')}">✕</button></div>`).join('')}
+            ${b.static ? '' : `<button data-boost-remove="${i}" title="${th('boost.endNow')}">✕</button>`}</div>`).join('')}
         <div class="boost-form">
             <span class="stepper" data-stepper="${p.seat}:bp" data-stepper-quiet>
                 <button data-boost-step="power" data-step="-1">−</button><b>${signed(d.power)}</b><button data-boost-step="power" data-step="1">+</button></span>
@@ -1063,6 +1097,156 @@ function renderReveal() {
 
 $('reveal').onclick = () => closeReveal();
 
+// ---- Start of the game: draw the opening hand, find the commander (Commander), as buttons in the player's area
+// until done. Same as the phone's buttons. ----
+
+function renderStart(el, p) {
+    const buttons = [];
+    if (game.turn === 1 && p.handCount === 0 && p.libraryCount > 0)
+        buttons.push(`<button class="primary" data-start-hand="${p.seat}">${th('hand.openingHand')}</button>`);
+    if (snap.config.format === 'Commander' && game.turn === 1 && p.command.length === 0
+        && !p.battlefield.some(c => c.commander))
+        buttons.push(`<button class="primary" data-start-commander="${p.seat}">${th('commander.find')}</button>`);
+    let box = el.querySelector('.seat-start');
+    if (!buttons.length) { box?.remove(); return; }
+    if (!box) {
+        box = document.createElement('div');
+        box.className = 'seat-start';
+        el.querySelector('.play').append(box);
+    }
+    setHtml(box, buttons.join(''));
+}
+
+// The commander picker: legendary creatures in that player's sideboard and library, tap one to put it in the
+// command zone. Only legends are listed: the table is seen by everyone.
+async function openCommanderPicker(seat) {
+    const cards = await getJson(`/api/V1/game/seat/${seat}/commanders`);
+    openOverlay(seat, { type: 'commander', cards });
+}
+
+document.addEventListener('click', e => {
+    const b = e.target.closest('[data-start-hand],[data-start-commander],[data-commander-pick]');
+    if (!b) return;
+    e.stopPropagation();
+    if (b.dataset.startHand) return act(+b.dataset.startHand, { kind: 'mulligan', count: 7 });
+    if (b.dataset.startCommander) return openCommanderPicker(+b.dataset.startCommander);
+    const seat = +b.dataset.commanderSeat;
+    act(seat, { kind: 'move', cardId: +b.dataset.commanderPick, to: 'Command' }).then(() => closeOverlay(seat));
+}, true);
+
+// ---- A choice this player makes for someone else's card ("each player sacrifices a creature"), in their area.
+// Also asked on their phone; either one answers it. ----
+
+function renderPrompt(el, p) {
+    const prompts = (game.prompts ?? []).filter(x => x.seat === p.seat);
+    let box = el.querySelector('.seat-prompt');
+    if (!prompts.length) { box?.remove(); return; }
+    if (!box) {
+        box = document.createElement('div');
+        box.className = 'seat-prompt';
+        el.querySelector('.play').append(box);
+    }
+    setHtml(box, prompts.map(x => `<div class="prompt-one"><b>${esc(x.card)}:</b> ${esc(x.text)}
+        ${x.choices.map(ch => `<div class="prompt-options">${ch.options.length
+            ? ch.options.map(o => `<button class="primary" data-prompt="${x.pendingId}" data-prompt-seat="${x.seat}" data-pick="${o.id}">${esc(o.label)}</button>`).join('')
+            : `<span class="muted">${th('choice.none')}</span> <button data-prompt="${x.pendingId}" data-prompt-seat="${x.seat}" data-pick="">${th('button.done')}</button>`}</div>`).join('')}</div>`).join(''));
+}
+
+document.addEventListener('click', e => {
+    const b = e.target.closest('[data-prompt]');
+    if (!b) return;
+    e.stopPropagation();
+    const pick = b.dataset.pick;
+    act(+b.dataset.promptSeat, pick === '' ? { kind: 'resolve', pendingId: +b.dataset.prompt, skip: true }
+        : { kind: 'resolve', pendingId: +b.dataset.prompt, choices: [[+pick]] });
+}, true);
+
+// ---- Cards just played: small at the side of the table, one copy facing each side, until the active player does
+// something else. Tap to see them large (only here; tap again to close). ----
+
+let playedZoom = null; // Seq of the played cards shown large
+
+function renderPlayed() {
+    const pl = snap.phase === 'Playing' ? game?.played : null;
+    const box = $('played'), zoom = $('played-zoom');
+    if (!pl) {
+        box.hidden = zoom.hidden = true;
+        box.dataset.key = zoom.dataset.key = '';
+        playedZoom = null;
+        return;
+    }
+    const caption = th(`played.${pl.kind}`, { name: esc(seatName(snap, pl.seat)), cards: pl.cards.map(c => `<b>${esc(c.name)}</b>`).join(t('list.comma')) });
+    const key = JSON.stringify(pl);
+    box.hidden = false;
+    if (box.dataset.key !== key) {
+        box.dataset.key = key;
+        const one = cls => `<figure class="${cls}"><div class="played-cards">${pl.cards.map(c => `<div class="card">${cardHtml(c)}</div>`).join('')}</div>
+            <figcaption>${caption}</figcaption></figure>`;
+        box.innerHTML = one('far') + one('near');
+    }
+    zoom.hidden = playedZoom !== pl.seq;
+    if (!zoom.hidden && zoom.dataset.key !== key) {
+        zoom.dataset.key = key;
+        const one = cls => `<figure class="${cls}"><div class="played-cards">${pl.cards.map(c => `<div class="card">${cardHtml(c, { large: true })}</div>`).join('')}</div>
+            <figcaption>${caption}</figcaption></figure>`;
+        zoom.innerHTML = one('far') + one('near');
+    }
+}
+
+$('played').onclick = () => { playedZoom = game?.played?.seq ?? null; renderPlayed(); };
+$('played-zoom').onclick = () => { playedZoom = null; renderPlayed(); };
+
+// ---- Combat: who attacks whom, who blocks, what dies and what players take, and the button to deal it. At the
+// left edge, facing both ways like the played cards. ----
+
+function renderCombat() {
+    const cb = snap.phase === 'Playing' ? game?.combat : null;
+    const box = $('combat');
+    box.hidden = !cb;
+    if (!cb) return;
+    const name = id => esc(findCard(id)?.card.name ?? '?');
+    const target = a => a.target ? esc(playerName(a.target)) : '?';
+    const lines = cb.attacks.map(a => a.blockers.length
+        ? th('combat.blockedBy', { name: name(a.attacker), blockers: a.blockers.map(name).join(t('list.comma')) })
+            // Ruxa: the attacking player picks where its damage goes.
+            + (a.canUnblock ? `<button class="small" data-unblock="${a.attacker}" data-as="${!a.asUnblocked}">${th(a.asUnblocked ? 'combat.ruxaToPlayer' : 'combat.ruxaToBlockers', { name: name(a.attacker), target: target(a) })}</button>` : '')
+        : th('combat.unblocked', { name: name(a.attacker), target: target(a) }));
+    const results = [
+        ...Object.entries(cb.playerDamage).map(([s, n]) => th('combat.toPlayer', { player: esc(playerName(+s)), n })),
+        ...Object.entries(cb.lifeGain).map(([s, n]) => th('combat.gain', { player: esc(playerName(+s)), n })),
+        ...(cb.dies.length ? [`💀 ${cb.dies.map(name).join(t('list.comma'))}`] : []),
+    ];
+    const one = cls => `<div class="combat-one ${cls}"><b>${th('combat.heading')}</b>
+        ${lines.map(l => `<div class="small">${l}</div>`).join('')}
+        ${results.length ? `<div class="combat-results">${results.map(r => `<div>${r}</div>`).join('')}</div>` : ''}
+        ${(cb.problems ?? []).map(p => `<div class="combat-problem">⚠ ${esc(p)}</div>`).join('')}
+        <div class="muted small">${th('combat.stackHelp')}</div>
+        <button class="primary" data-combat-deal${cb.problems?.length ? ' disabled' : ''}>${th('combat.deal')}</button></div>`;
+    setHtml(box, one('far') + one('near'));
+}
+
+$('combat').addEventListener('click', e => {
+    if (e.target.closest('[data-combat-deal]')) act(game.activeSeat, { kind: 'combatDamage' });
+    const u = e.target.closest('[data-unblock]');
+    if (u) act(game.activeSeat, { kind: 'unblockedDamage', cardId: +u.dataset.unblock, asUnblocked: u.dataset.as === 'true' });
+});
+
+// ---- A phone pointing out cards (its mana bar): they glow for a few seconds ----
+
+let highlightSeen = 0, highlightTimer = null;
+
+function renderHighlight() {
+    const h = snap.phase === 'Playing' ? game?.highlight : null;
+    if (!h || h.seq === highlightSeen) return;
+    highlightSeen = h.seq;
+    const ids = new Set(h.cardIds.map(String));
+    document.querySelectorAll('.glow').forEach(el => el.classList.remove('glow'));
+    for (const el of document.querySelectorAll('[data-card]')) if (ids.has(el.dataset.card)) el.classList.add('glow');
+    for (const el of document.querySelectorAll('.mgroup[data-ids]')) if (el.dataset.ids.split(' ').some(id => ids.has(id))) el.classList.add('glow');
+    clearTimeout(highlightTimer);
+    highlightTimer = setTimeout(() => document.querySelectorAll('.glow').forEach(el => el.classList.remove('glow')), 4000);
+}
+
 $('next-turn').onclick = () => act(game.activeSeat, { kind: 'nextTurn' });
 $('undo').onclick = () => undo();
 $('redo').onclick = () => redo();
@@ -1155,6 +1339,9 @@ function render() {
     renderCenter();
     renderGameHead();
     renderReveal();
+    renderPlayed();
+    renderHighlight();
+    renderCombat();
     $('library-open').hidden = snap.phase !== 'Lobby';
     if (library.open) renderLibrary(); // "in use by" follows seats picking things
 }
@@ -1280,3 +1467,22 @@ watchLobby(s => {
     if (s.phase === 'Choosing' && lastPhase === 'Lobby') animateChoosing().then(render);
     lastPhase = s.phase;
 });
+
+// ---- Refused actions: a chip, not an alert ----
+// An alert would stop the whole table for one player's mistake ("can't block that"). The chip shows in the area
+// of the seat that did it (turned to face them), or in the middle when it isn't one seat's; it fades on its own.
+function errorChip(text, url) {
+    const seat = /\/seat\/(\d+)\//.exec(url ?? '')?.[1];
+    const host = seat != null ? seatEls.get(+seat)?.querySelector('.play') : null;
+    const chip = document.createElement('div');
+    chip.className = `error-chip${host ? '' : ' global'}`;
+    chip.setAttribute('role', 'alert');
+    chip.innerHTML = `<span>⚠ ${esc(text)}</span><button aria-label="${esc(t('button.close'))}">✕</button>`;
+    (host ?? document.body).append(chip);
+    // One at a time per place: a new one replaces the old.
+    for (const old of [...(host ?? document.body).querySelectorAll(':scope > .error-chip')]) if (old !== chip) old.remove();
+    const close = () => { chip.classList.add('fading'); setTimeout(() => chip.remove(), 300); };
+    chip.querySelector('button').onclick = close;
+    setTimeout(close, Math.min(9000, 3500 + text.length * 40));
+}
+onRequestError(errorChip);

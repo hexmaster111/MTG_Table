@@ -1,0 +1,1654 @@
+using System.Text.RegularExpressions;
+
+namespace MagicTable.Game;
+
+/// <summary>
+/// Reads a card's rules text into <see cref="Ability"/>s. One line is one ability: "{cost}: effect" (activated),
+/// "When/Whenever/At ..., effect" (triggered), "Other Zombies you control get +1/+1." (static), and for instants and
+/// sorceries everything else is the spell. Effects are read sentence by sentence; a sentence it doesn't understand
+/// makes the ability not Supported (it is still shown, as a reminder).
+/// </summary>
+public static partial class Parser
+{
+    private static readonly string[] NumberWords =
+    [
+        "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve",
+        "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty",
+    ];
+
+    /// <summary>"a"/"an"/"one" -> 1, "two" -> 2, "3" -> 3; "X" -> -1 (the spell's X); null if not a number.</summary>
+    public static int? Number(string w)
+    {
+        w = w.Trim().ToLowerInvariant();
+        if (w is "a" or "an") return 1;
+        if (w == "x") return -1;
+        if (int.TryParse(w, out var n)) return n;
+        var i = Array.IndexOf(NumberWords, w);
+        return i >= 0 ? i : null;
+    }
+
+    private static readonly HashSet<string> KeywordsWithCost =
+    [
+        "flashback", "cycling", "kicker", "multikicker", "buyback", "echo", "evoke", "equip", "recover", "dredge",
+        "suspend", "escape", "unearth", "embalm", "eternalize", "ninjutsu", "madness", "morph", "megamorph", "disturb",
+        "encore", "overload", "squad", "crew", "convoke", "affinity", "ward", "landcycling", "enchant", "mutate", "bestow",
+        "hideaway", "split second", "fuse", "storm", "undying", "persist", "exploit", "enlist", "training",
+    ];
+
+    public sealed record Parsed(Ability[] Abilities, string[] Keywords, string ManaUnits, string? Flashback, bool SacrificeForMana)
+    {
+        public SuspendInfo? Suspend { get; init; }
+        public KickerInfo? Kicker { get; init; }
+        public string? ManaPerCounter { get; init; }
+        public bool ManaWithoutTap { get; init; }
+        public string LifeColors { get; init; } = "";
+    }
+
+    /// <param name="name">The card's name (front face), which the text may use for "this card".</param>
+    /// <param name="type">Type line of the face.</param>
+    /// <param name="text">Rules text of the face.</param>
+    public static Parsed Parse(string name, string type, string? text)
+    {
+        List<Ability> abilities = [];
+        List<string> keywords = [];
+        string manaUnits = "";
+        string? flashback = null;
+        var sacForMana = false;
+        if (string.IsNullOrWhiteSpace(text)) return new Parsed([], [], "", null, false);
+
+        var self = SelfPattern(name);
+        var isSpell = Regex.IsMatch(type, @"\b(Instant|Sorcery)\b");
+        List<string> spellLines = [];
+        (string Cost, bool Once)? modal = null; // inside a modal activated ability's bullets
+        SuspendInfo? suspend = null;
+        List<string>? spellModes = null; // a modal spell's bullets ("Choose one or more —")
+        KickerInfo? kicker = null;
+        string? manaPerCounter = null;
+        var manaNoTap = false;
+        var lifeColors = "";
+        string[]? modeNames = null; // Battle of Hoover Dam: "choose NCR or Legion", then a bullet per mode
+        (string Head, int N, List<string> Modes)? trigModal = null; // Caesar: "When you do, choose two —" and its bullets
+
+        void FlushModal()
+        {
+            if (trigModal is not { } tm) return;
+            trigModal = null;
+            abilities.Add(ModalTrigger(tm.Head, tm.N, tm.Modes, self));
+        }
+
+        foreach (var rawLine in text.Split('\n'))
+        {
+            var line = StripReminder(rawLine).Trim();
+            if (line == "") continue;
+            if (trigModal != null && line.StartsWith('•')) { trigModal.Value.Modes.Add(line.TrimStart('•', ' ')); continue; }
+            FlushModal();
+            // Battle of Hoover Dam: "• NCR — At the beginning of your end step, ...": works only when that mode was chosen.
+            if (modeNames != null && Regex.Match(line, @"^•\s*(?<m>[^—]+?) — (?<rest>.+)$") is { Success: true } bm && modeNames.Contains(bm.Groups["m"].Value))
+            {
+                var rest = bm.Groups["rest"].Value;
+                var ma = Regex.IsMatch(rest, @"^(When|Whenever|At)\b") ? Triggered(rest, self) : Static(rest, self);
+                abilities.Add(ma with { Text = line, RequiresMode = bm.Groups["m"].Value });
+                continue;
+            }
+            if (Regex.Match(line, $@"^As {self} enters, choose (?<list>\w+(?:, \w+)*,? or \w+)\.?$") is { Success: true } cm)
+            {
+                modeNames = Regex.Split(cm.Groups["list"].Value, @",? or |, ").ToArray();
+                abilities.Add(new Ability(AbilityKind.Triggered, line, [new ChooseModeEffect(0, modeNames)], true,
+                    [new ChoiceSpec(ChoiceKind.Mode, string.Join(" / ", modeNames), CardFilter.Any, Zone.Battlefield, Whose.You, 1, 1) { Labels = modeNames }],
+                    Trigger: new TriggerSpec(TriggerEvent.Enters, true)));
+                continue;
+            }
+            if (Regex.Match(line, @"^(?<head>(?:When|Whenever|At)\b.+?)(?:\. When you do,|,) choose (?<n>one|two|three) —$") is { Success: true } tmm)
+            {
+                trigModal = (tmm.Groups["head"].Value, Number(tmm.Groups["n"].Value) ?? 1, []);
+                continue;
+            }
+            // Modal activated abilities ("{1}, {T}: Choose one that hasn't been chosen —" and its bullets): one ability
+            // per mode, same cost. "• Stimpak — Draw a card." Other modal text (spells, triggers): by hand.
+            if (modal != null && line.StartsWith('•'))
+            {
+                var mode = Regex.Replace(line.TrimStart('•', ' '), @"^[^—]{1,40} — ", "");
+                var shown = $"{modal.Value.Cost}: {line.TrimStart('•', ' ')}";
+                abilities.Add(Activated(shown, modal.Value.Cost, mode, self) with { ModeOnce = modal.Value.Once });
+                continue;
+            }
+            modal = null;
+            // Modal spells: every mode with its targets, each "up to one", so the caster picks targets for the modes
+            // they want and leaves the rest empty.
+            if (isSpell && spellModes != null && line.StartsWith('•')) { spellModes.Add(line.TrimStart('•', ' ')); continue; }
+            if (isSpell && Regex.IsMatch(line, @"^Choose (?:one|two|three|one or more|any number) —$")) { spellModes = []; spellLines.Add(line); continue; }
+            if (Regex.Match(line, @"^(?<cost>[^:]+): Choose one(?<once> that hasn't been chosen)? —$") is { Success: true } mo && ActivatedSplit(line) != null)
+            {
+                modal = (mo.Groups["cost"].Value, mo.Groups["once"].Success);
+                continue;
+            }
+            // Modal ("Choose one —" and its bullets) and Saga chapters: by hand.
+            // Saga chapters: "I, II, III — Create a 1/1 ... token." Triggered by lore counters (Rules.AddLore).
+            if (Regex.Match(line, @"^(?<ch>[IV]+(?:, [IV]+)*) — (?<eff>.+)$") is { Success: true } chap)
+            {
+                var chapters = chap.Groups["ch"].Value.Split(", ").Select(Roman).ToArray();
+                var (ce, cc, cok, copt, cx) = Effects(chap.Groups["eff"].Value, self, 0, []);
+                abilities.Add(new Ability(AbilityKind.Triggered, line, ce, cok, cc, Trigger: new TriggerSpec(TriggerEvent.Chapter, true) { Chapters = chapters },
+                    Optional: copt, XFrom: cx));
+                continue;
+            }
+            if (line.StartsWith('•')) { abilities.Add(Reminder(AbilityKind.Static, line)); continue; }
+
+            // Auras: "Enchant land", "Enchant creature you control", "Enchant creature or Vehicle". When it enters (cast,
+            // put out by hand, returned), its controller picks what it enchants. Graveyards and players: by hand.
+            if (Regex.Match(line, @"^Enchant (?<what>.+)$") is { Success: true } en && type.Contains("Aura"))
+            {
+                keywords.Add("enchant");
+                abilities.Add(Enchant(line, en.Groups["what"].Value));
+                continue;
+            }
+
+            // Keyword lines: "Flying, deathtouch", "Equip {1}", "Flashback {G}", "Cycling {2}".
+            var kw = KeywordLine(line);
+            if (kw != null)
+            {
+                foreach (var k in kw) keywords.Add(k);
+                if (Regex.Match(line, @"^Flashback (?<cost>(\{[^}]+\})+)$") is { Success: true } fb) flashback = fb.Groups["cost"].Value;
+                if (Regex.Match(line, @"^Hideaway (?<n>\d+)$") is { Success: true } hw)
+                {
+                    var n = int.Parse(hw.Groups["n"].Value);
+                    var look = new ChoiceSpec(ChoiceKind.Top, "a card to exile face down", CardFilter.Any, Zone.Library, Whose.You, 1, 1, Look: n);
+                    abilities.Add(new Ability(AbilityKind.Triggered, line, [new HideawayEffect(n, 0)], true, [look],
+                        Trigger: new TriggerSpec(TriggerEvent.Enters, true)));
+                }
+                if (Regex.Match(line, @"^(?<multi>Multi)?[Kk]icker (?<cost>(\{[^}]+\})+)$") is { Success: true } kk)
+                    kicker = new KickerInfo(kk.Groups["cost"].Value, kk.Groups["multi"].Success);
+                if (Regex.Match(line, @"^Suspend (?<n>\d+)\s*[—-]\s*(?<cost>(\{[^}]+\})+)$") is { Success: true } su)
+                    suspend = new SuspendInfo(int.Parse(su.Groups["n"].Value), su.Groups["cost"].Value);
+                if (Regex.Match(line, @"^Equip (?<cost>(\{[^}]+\})+)$") is { Success: true } eq)
+                    abilities.Add(Equip(line, eq.Groups["cost"].Value));
+                if (Regex.Match(line, @"^(?<kind>(?:Basic )?\w*)cycling (?<cost>(\{[^}]+\})+)$", RegexOptions.IgnoreCase) is { Success: true } cy)
+                    abilities.Add(Cycling(line, cy.Groups["kind"].Value.Trim(), cy.Groups["cost"].Value));
+                continue;
+            }
+
+            // Mana abilities: handled by the mana bar / automatic payment, not listed.
+            // Eldrazi Scion: "Sacrifice this token: Add {C}." (no {T}: summoning sickness doesn't matter).
+            if (Regex.IsMatch(line, @"^Sacrifice (?:this|" + Regex.Escape(name) + @")[^:{]*: Add "))
+            {
+                sacForMana = true;
+                manaNoTap = true;
+                continue;
+            }
+            if (Regex.IsMatch(line, @"^[^:]*\{T\}[^:]*: Add "))
+            {
+                if (Regex.Match(line, @"^\{T\}: Add ((?:\{[WUBRGC]\}){2,})\.$") is { Success: true } units)
+                    manaUnits = string.Concat(Regex.Matches(units.Groups[1].Value, @"[WUBRGC]").Select(m => m.Value));
+                // Hashep Oasis: "{T}, Pay 1 life: Add {G}.": that color costs life.
+                if (Regex.Match(line, @"^\{T\}, Pay 1 life: Add \{(?<c>[WUBRG])\}\.?$") is { Success: true } pl)
+                    lifeColors += pl.Groups["c"].Value;
+                // Everflowing Chalice: "{T}: Add {C} for each charge counter on this artifact."
+                if (Regex.Match(line, @"^\{T\}: Add \{[WUBRGC]\} for each (?<k>\S+) counter on ") is { Success: true } pc)
+                    manaPerCounter = pc.Groups["k"].Value;
+                if (Regex.IsMatch(line, @"Sacrifice (this|" + Regex.Escape(name) + @")[^:]*: Add")) sacForMana = true;
+                continue;
+            }
+
+            // Ability words: "Landfall — Whenever ...", "Morbid — ...".
+            line = Regex.Replace(line, @"^[A-Z][\w'!,. -]{0,40} — (?=\S)", "");
+
+            // Wild Growth, Fertile Ground, Overgrowth, Utopia Sprawl: the enchanted land makes more mana. Counted by the
+            // automatic payment as more mana from that land, not as a trigger.
+            if (Regex.Match(line, @"^Whenever enchanted (?:land|[A-Z]\w+) is tapped for mana, its controller adds an additional (?<m>.+?)\.?$") is { Success: true } extra)
+            {
+                var m = extra.Groups["m"].Value;
+                var units = Regex.IsMatch(m, @"^(\{[WUBRGC]\})+$") ? string.Concat(Regex.Matches(m, "[WUBRGC]").Select(x => x.Value))
+                    : Regex.IsMatch(m, @"^one mana of (any color|the chosen color|any type that land produced)$") ? "*" : null;
+                abilities.Add(units != null ? new Ability(AbilityKind.Static, line, [new ExtraManaEffect(units)], true, []) : Reminder(AbilityKind.Static, line));
+                continue;
+            }
+            // Animate Dead's long reminder of how it works: done by its "Enchant creature card in a graveyard" ability;
+            // what's left is the sacrifice when it leaves (ReanimatedEffect).
+            if (Regex.Match(line, @"(?:Return|Put) enchanted creature card (?:to|onto) the battlefield(?<tapped> tapped)? under your control and attach .+ to it\. When .+ leaves the battlefield, that creature's controller sacrifices it\.$") is { Success: true } rd)
+            {
+                abilities.Add(new Ability(AbilityKind.Static, line, [new ReanimatedEffect(rd.Groups["tapped"].Success)], true, []));
+                continue;
+            }
+            if (Special(line, self) is { } special) { abilities.Add(special); continue; }
+            if (Regex.IsMatch(line, @"^(When|Whenever|At)\b")) { abilities.Add(Triggered(line, self)); continue; }
+            if (ActivatedSplit(line) is { } split) { abilities.Add(Activated(line, split.Cost, split.Effect, self)); continue; }
+            if (isSpell)
+            {
+                // Costs and how it may be cast: not part of what it does.
+                if (Regex.IsMatch(line, @"(this spell costs|rather than pay|additional cost|without paying|Cast this spell only)", RegexOptions.IgnoreCase))
+                    continue;
+                spellLines.Add(line);
+                continue;
+            }
+            abilities.Add(Static(line, self));
+        }
+
+        FlushModal();
+        if (isSpell && spellModes is { Count: > 0 })
+            abilities.Insert(0, spellLines.Count == 1 ? ModalSpell(spellLines[0], spellModes, self)
+                : Reminder(AbilityKind.Spell, string.Join(" ", spellLines.Append(string.Join(" ", spellModes.Select(m => "• " + m))))));
+        else if (isSpell && spellLines.Count > 0)
+        {
+            var text2 = string.Join(" ", spellLines);
+            var (effects, choices, ok, optional, x) = Effects(text2, self, 0, []);
+            abilities.Insert(0, new Ability(AbilityKind.Spell, text2, effects, ok, choices, Optional: optional, XFrom: x));
+        }
+        return new Parsed(abilities.ToArray(), keywords.Distinct().ToArray(), manaUnits, flashback, sacForMana)
+            { Suspend = suspend, Kicker = kicker, ManaPerCounter = manaPerCounter, ManaWithoutTap = manaNoTap, LifeColors = lifeColors };
+    }
+
+    // ---- Lines ----
+
+    private static int Roman(string r) => r switch { "I" => 1, "II" => 2, "III" => 3, "IV" => 4, "V" => 5, "VI" => 6, "VII" => 7, _ => 0 };
+
+    private static readonly HashSet<string> KnownKeywords =
+    [
+        "flying", "reach", "deathtouch", "trample", "haste", "vigilance", "lifelink", "menace", "hexproof", "indestructible",
+        "first", "double", "defender", "shroud", "ward", "forestwalk", "swampwalk", "islandwalk", "mountainwalk", "plainswalk",
+        "intimidate", "exploit", "enlist", "training", "skulk",
+    ];
+
+    /// <summary>"flying and first strike", "deathtouch", "ward {1}" -> ["flying", "first"]; null if not all keywords.</summary>
+    private static string[]? KeywordList(string text)
+    {
+        var parts = Regex.Split(text.Trim(), @",\s*(?:and\s+)?|\s+and\s+").Select(p => p.Trim().ToLowerInvariant()).Where(p => p != "").ToArray();
+        var kws = parts.Select(p => p.Split(' ')[0]).ToArray();
+        return kws.Length > 0 && kws.All(KnownKeywords.Contains) ? kws : null;
+    }
+
+    /// <summary>"Choose two — • Destroy target artifact. • Target player gains 3 life.": one spell with all the modes,
+    /// their targets optional. Modes that need a target only (else there'd be no way to leave them out); ones about
+    /// the stack ("Counter target loyalty ability") are left to do by hand.</summary>
+    private static Ability ModalSpell(string head, List<string> modes, string self)
+    {
+        var text = head + " " + string.Join(" ", modes.Select(m => "• " + m));
+        var choices = new List<ChoiceSpec>();
+        var effects = new List<Effect>();
+        foreach (var mode in modes)
+        {
+            if (mode.StartsWith("Counter target")) continue;
+            var at = choices.Count;
+            var (e, all, ok, _, x) = Effects(mode, self, at, choices);
+            if (!ok || x != null || all.Length == at) return Reminder(AbilityKind.Spell, text);
+            choices = all.Select((c, i) => i >= at ? c with { Min = 0 } : c).ToList();
+            effects.AddRange(e);
+        }
+        return new Ability(AbilityKind.Spell, text, effects.ToArray(), effects.Count > 0, choices.ToArray());
+    }
+
+    private static string SelfPattern(string name)
+    {
+        var front = name.Split(" // ")[0];
+        var shortName = front.Split(',')[0]; // "Gisa and Geralf", "Liliana" for "Liliana, Untouched by Death"
+        var firstWord = front.Split(' ', ',')[0]; // "Trostani" for "Trostani Discordant"
+        var names = new[] { front, shortName, firstWord }.Where(n => n.Length >= 4).Distinct().OrderByDescending(n => n.Length).Select(Regex.Escape);
+        return $@"(?:[Tt]his (?:creature|land|artifact|enchantment|card|permanent|Vehicle|Aura|Equipment|token|planeswalker|spell|Saga)|{string.Join("|", names)})";
+    }
+
+    public static string StripReminder(string s) => Regex.Replace(s, @"\s*\([^)]*\)", "").Trim();
+
+    private static Ability Reminder(AbilityKind kind, string line) => new(kind, line, [], false, []);
+
+    private static List<string>? KeywordLine(string line)
+    {
+        if (line.EndsWith('.') && !Regex.IsMatch(line, @"^(\w+cycling|Flashback|Cycling|Squad|Kicker|Buyback|Echo|Evoke|Escape)\b", RegexOptions.IgnoreCase))
+            return null;
+        if (line.Contains(':')) return null;
+        var parts = line.Split(", ");
+        var words = new List<string>();
+        foreach (var part in parts)
+        {
+            var head = Regex.Match(part, @"^([A-Za-z][a-z]*(?: [a-z]+)?)").Groups[1].Value.ToLowerInvariant();
+            if (head == "") return null;
+            var first = head.Split(' ')[0];
+            // A sentence would have more words than a keyword and its cost.
+            if (part.Split(' ').Length > 4 && !KeywordsWithCost.Contains(first) && !first.EndsWith("cycling")) return null;
+            words.Add(first);
+        }
+        return words;
+    }
+
+    private static (string Cost, string Effect)? ActivatedSplit(string line)
+    {
+        // "{2}{B}, {T}, Sacrifice a creature: ...", "[+1]: ...", "[−2]: ...". Not inside quotes.
+        var m = Regex.Match(line, @"^(?<cost>(?:\[[+−-]?\d+\]|[^:""]*?(?:\{[^}]+\}|Sacrifice|Pay|Discard|Remove|Exile|Tap)[^:""]*?)): (?<effect>.+)$");
+        return m.Success ? (m.Groups["cost"].Value, m.Groups["effect"].Value) : null;
+    }
+
+    private static Ability Equip(string line, string cost)
+    {
+        var target = new ChoiceSpec(ChoiceKind.Card, "target creature you control", CardFilter.Parse("creature"), Zone.Battlefield, Whose.You, 1, 1, Other: true);
+        return new Ability(AbilityKind.Activated, line, [new AttachEffect(0)], true, [target],
+            new AbilityCost(cost, false, 0, false, false, 0));
+    }
+
+    private static Ability Enchant(string line, string what)
+    {
+        var whose = Whose.Any;
+        if (Regex.Match(what, @"^(?<f>.+?) (?<ctl>you control|an opponent controls|you don't control)$") is { Success: true } c)
+        {
+            what = c.Groups["f"].Value;
+            whose = c.Groups["ctl"].Value == "you control" ? Whose.You : Whose.Opponents;
+        }
+        // Animate Dead, Necromancy, Dance of the Dead: a creature card in a graveyard, brought back (ReanimateEffect).
+        if (Regex.Match(what, @"^(?<f>[\w ]+?) card in (?<g>a|your|an opponent's) graveyard$") is { Success: true } gy)
+        {
+            var gyWhose = gy.Groups["g"].Value switch { "your" => Whose.You, "a" => Whose.Any, _ => Whose.Opponents };
+            var pick = new ChoiceSpec(ChoiceKind.Card, $"{gy.Groups["f"].Value} card in {gy.Groups["g"].Value} graveyard",
+                CardFilter.Parse(gy.Groups["f"].Value), Zone.Graveyard, gyWhose, 1, 1);
+            return new Ability(AbilityKind.Triggered, line, [new ReanimateEffect(0)], true, [pick],
+                Trigger: new TriggerSpec(TriggerEvent.Enters, true), Optional: true);
+        }
+        // Cruel Reality: "Enchant player": the player picked as it enters.
+        if (what is "player" or "opponent")
+            return new Ability(AbilityKind.Triggered, line, [new EnchantPlayerEffect(0)], true,
+                [new ChoiceSpec(ChoiceKind.Player, $"{what} to enchant", CardFilter.Any, Zone.Battlefield, what == "player" ? Whose.Any : Whose.Opponents, 1, 1)],
+                Trigger: new TriggerSpec(TriggerEvent.Enters, true));
+        var filter = CardFilter.Parse(what);
+        if (filter.Loose || Regex.IsMatch(what, @"\b(player|opponent|graveyard)\b", RegexOptions.IgnoreCase))
+            return Reminder(AbilityKind.Static, line);
+        var target = new ChoiceSpec(ChoiceKind.Card, $"{what} to enchant", filter, Zone.Battlefield, whose, 1, 1, Other: true);
+        return new Ability(AbilityKind.Triggered, line, [new AttachEffect(0)], true, [target],
+            Trigger: new TriggerSpec(TriggerEvent.Enters, true), Optional: true);
+    }
+
+    private static Ability Cycling(string line, string kind, string cost)
+    {
+        var c = new AbilityCost(cost, false, 0, false, true, 0);
+        if (kind == "") return new Ability(AbilityKind.Activated, line, [new DrawEffect(Who.You, 1)], true, [], c, FromHand: true);
+        // Typecycling: "Swampcycling", "Basic landcycling", "Forestcycling".
+        var what = kind.Equals("basic land", StringComparison.OrdinalIgnoreCase) ? "a basic land" : $"a {kind}";
+        var basic = kind.StartsWith("Basic", StringComparison.OrdinalIgnoreCase);
+        var search = new SearchAbility(what, Reveal: true, Tapped: false, Basic: basic,
+            Types: [basic ? "Land" : CardFilter.Singular(kind)], Count: 1, To: Zone.Hand);
+        var choice = new ChoiceSpec(ChoiceKind.Library, what, CardFilter.Any, Zone.Library, Whose.You, 0, 1, Search: search);
+        return new Ability(AbilityKind.Activated, line, [new SearchEffect(search, 0)], true, [choice], c, FromHand: true);
+    }
+
+    private static Ability Activated(string line, string costText, string effectText, string self)
+    {
+        var choices = new List<ChoiceSpec>();
+        var cost = Cost(costText, self, choices);
+        if (cost == null) return Reminder(AbilityKind.Activated, line);
+        string? onlyIf = null;
+        if (Regex.Match(effectText, @"\s*Activate only (?<when>[^.]*)\.", RegexOptions.IgnoreCase) is { Success: true } ao)
+        {
+            onlyIf = ao.Groups["when"].Value switch
+            {
+                "as a sorcery" => "sorcery",
+                "during your turn" => "yourTurn",
+                "if two or more creatures entered the battlefield under your control this turn" => "entered2",
+                _ => null, // others: up to the player
+            };
+            effectText = effectText.Remove(ao.Index, ao.Length);
+        }
+        var (effects, all, ok, optional, x) = Effects(effectText, self, choices.Count, choices);
+        return new Ability(AbilityKind.Activated, line, effects, ok, all, cost, Optional: optional, XFrom: x)
+            { OnlyIf = onlyIf, FromGraveyard = effects.Any(e => e is ReturnSelfEffect) };
+    }
+
+    private static AbilityCost? Cost(string text, string self, List<ChoiceSpec> choices)
+    {
+        if (Regex.Match(text, @"^\[(?<sign>[+−-]?)(?<n>\d+)\]$") is { Success: true } pw)
+        {
+            var n = int.Parse(pw.Groups["n"].Value);
+            return new AbilityCost(null, false, 0, false, false, pw.Groups["sign"].Value is "−" or "-" ? -n : n == 0 ? 0 : n, CounterKind: "loyalty");
+        }
+        string? mana = null;
+        bool tap = false, sacSelf = false, discardSelf = false, sacX = false;
+        int life = 0, remove = 0;
+        string? counterKind = null;
+        ChoiceSpec? sac = null, discard = null, tapOthers = null, removeFrom = null;
+        foreach (var part in text.Split(", ").Select(p => p.Trim()))
+        {
+            if (part == "{T}") tap = true;
+            else if (Regex.IsMatch(part, @"^(\{[^}T]+\})+$")) mana = part;
+            else if (Regex.Match(part, @"^Pay (\d+) life$") is { Success: true } l) life = int.Parse(l.Groups[1].Value);
+            else if (Regex.IsMatch(part, $"^Sacrifice {self}$")) sacSelf = true;
+            else if (Regex.Match(part, @"^Sacrifice X (?<what>.+)$") is { Success: true } sx)
+            {
+                sacX = true;
+                sac = new ChoiceSpec(ChoiceKind.Card, $"{sx.Groups["what"].Value} to sacrifice (X)", CardFilter.Parse(sx.Groups["what"].Value),
+                    Zone.Battlefield, Whose.You, 0, 99);
+            }
+            else if (Regex.Match(part, @"^Sacrifice (?<n>a|an|another|one|two|three|five) (?<what>.+)$") is { Success: true } s)
+            {
+                var n = s.Groups["n"].Value == "another" ? 1 : Number(s.Groups["n"].Value) ?? 1;
+                sac = new ChoiceSpec(ChoiceKind.Card, $"{s.Groups["what"].Value} to sacrifice", CardFilter.Parse(s.Groups["what"].Value),
+                    Zone.Battlefield, Whose.You, n, n, Other: s.Groups["n"].Value == "another");
+            }
+            else if (Regex.Match(part, @"^Tap (?<n>an|one|two|three|four|five) untapped (?<what>.+?) you control$") is { Success: true } tp)
+            {
+                var n = Number(tp.Groups["n"].Value) ?? 1;
+                tapOthers = new ChoiceSpec(ChoiceKind.Card, $"untapped {tp.Groups["what"].Value} to tap", CardFilter.Parse(tp.Groups["what"].Value),
+                    Zone.Battlefield, Whose.You, n, n, Other: true, Untapped: true);
+            }
+            else if (Regex.Match(part, @"^Remove a counter from an? (?<what>.+?) you control$") is { Success: true } rcf)
+                removeFrom = new ChoiceSpec(ChoiceKind.Card, $"{rcf.Groups["what"].Value} to remove a counter from", CardFilter.Parse(rcf.Groups["what"].Value),
+                    Zone.Battlefield, Whose.You, 1, 1) { WithCounters = true };
+            else if (part == "Discard a card")
+                discard = new ChoiceSpec(ChoiceKind.Card, "a card to discard", CardFilter.Any, Zone.Hand, Whose.You, 1, 1);
+            // Grimoire of the Dead: "Remove three study counters from Grimoire of the Dead and sacrifice it".
+            else if (Regex.Match(part, @"^Remove (?<n>a|an|one|two|three) (?<kind>\S+) counters? from " + self + " and sacrifice it$") is { Success: true } rcs)
+            {
+                remove = Number(rcs.Groups["n"].Value) ?? 1;
+                counterKind = rcs.Groups["kind"].Value;
+                sacSelf = true;
+            }
+            else if (Regex.Match(part, @"^Remove (?<n>a|an|one|two|three) (?<kind>\S+) counters? from " + self + "$") is { Success: true } rc)
+            {
+                remove = Number(rc.Groups["n"].Value) ?? 1;
+                counterKind = rc.Groups["kind"].Value;
+            }
+            else return null;
+        }
+        if (sac != null) choices.Add(sac);
+        if (discard != null) choices.Add(discard);
+        if (tapOthers != null) choices.Add(tapOthers);
+        if (removeFrom != null) choices.Add(removeFrom);
+        return new AbilityCost(mana, tap, life, sacSelf, discardSelf, 0, sac, discard, remove, counterKind, tapOthers) { SacrificeX = sacX, RemoveCounterFrom = removeFrom };
+    }
+
+    private static Ability Triggered(string line, string self)
+    {
+        var m = Regex.Match(line, @"^(?<when>[^,]+?), (?<effect>.+)$");
+        if (!m.Success) return Reminder(AbilityKind.Triggered, line);
+        var when = m.Groups["when"].Value;
+        var effect = m.Groups["effect"].Value;
+        var once = Regex.IsMatch(effect, @"\s*This ability triggers only once each turn\.?");
+        effect = Regex.Replace(effect, @"\s*This ability triggers only once each turn\.?", "");
+        var trigger = TriggerOf(when, self);
+        if (trigger == null) return Reminder(AbilityKind.Triggered, line);
+        // "if a creature died this turn, ...": doesn't trigger when it isn't so.
+        if (Regex.Match(effect, @"^if (?<c>.+?) this turn, (?<rest>.+)$") is { Success: true } ic && TurnCondition(ic.Groups["c"].Value) is { } cond)
+        {
+            var (te, tc, tok, topt, tx) = Effects(ic.Groups["rest"].Value, self, 0, [], eventCard: trigger.Others);
+            return new Ability(AbilityKind.Triggered, line, [new IfTurnEffect(cond, te)], tok, tc, Trigger: trigger, Optional: topt, XFrom: tx);
+        }
+        // Loyal Subordinate: "if you control your commander, ...".
+        if (Regex.Match(effect, @"^if you control your commander, (?<rest>.+)$") is { Success: true } icm)
+        {
+            var (ce, cc, cok, copt, cx) = Effects(icm.Groups["rest"].Value, self, 0, [], eventCard: trigger.Others);
+            return new Ability(AbilityKind.Triggered, line, [new IfTurnEffect("commander", ce)], cok, cc, Trigger: trigger, Optional: copt, XFrom: cx);
+        }
+        // Josu Vess: "if he was kicked, ...".
+        if (Regex.Match(effect, $@"^if (?:it|he|she|they|{self}) was kicked, (?<rest>.+)$") is { Success: true } ik)
+        {
+            var (ke, kc, kok, kopt, kx) = Effects(ik.Groups["rest"].Value, self, 0, [], eventCard: trigger.Others);
+            return new Ability(AbilityKind.Triggered, line, [new IfKickedEffect(ke)], kok, kc, Trigger: trigger, Optional: kopt, XFrom: kx);
+        }
+        // Other intervening "if" conditions: by hand.
+        if (effect.StartsWith("if ") && !effect.StartsWith("if that player controls more ")) return new Ability(AbilityKind.Triggered, line, [], false, [], Trigger: trigger);
+        var (effects, choices, ok, optional, x) = Effects(effect, self, 0, [], eventCard: trigger.Others);
+        return new Ability(AbilityKind.Triggered, line, effects, ok, choices, Trigger: trigger, Optional: optional, XFrom: x) { OncePerTurn = once };
+    }
+
+    /// <summary>Lines of single cards, read whole.</summary>
+    private static Ability? Special(string line, string self)
+    {
+        Match m;
+        // Aradesh, the Founder.
+        if (Regex.IsMatch(line, @"^Whenever a creature you control attacks, if it enlisted a creature this combat, the creature that attacked gains double strike until end of turn\. If that creature's power is (?<n>\d+) or greater, draw a card\.?$"))
+        {
+            var n = int.Parse(Regex.Match(line, @"power is (\d+)").Groups[1].Value);
+            return new Ability(AbilityKind.Triggered, line,
+                [new IfEnlistedEffect([new GainKeywordsEffect(new CardRef(Event: true), ["double"]), new IfEventPowerEffect(n, [new DrawEffect(Who.You, 1)])])], true, [],
+                Trigger: new TriggerSpec(TriggerEvent.Attacks, true, true, CardFilter.Parse("creature") with { CreatureKeyword = "enlist" }, Whose.You));
+        }
+        // Craig Boone.
+        if ((m = Regex.Match(line, $@"^Whenever you attack with (?<n>two|three) or more creatures, put (?<c>\w+) (?<k>\S+) counters on {self}\. When you do, {self} deals damage equal to the number of \k<k> counters on it to up to one target creature unless that creature's controller has {self} deal that much damage to them\.?$")).Success)
+        {
+            var k = m.Groups["k"].Value;
+            var target = new ChoiceSpec(ChoiceKind.Card, "up to one target creature", CardFilter.Parse("creature"), Zone.Battlefield, Whose.Any, 0, 1);
+            return new Ability(AbilityKind.Triggered, line,
+                [new IfAttackersEffect(Number(m.Groups["n"].Value)!.Value, [new CounterEffect(Number(m.Groups["c"].Value) ?? 1, k, new CardRef(Self: true)),
+                    new RecountXEffect(new XCount { SelfCounters = k }), new PunisherDamageEffect(0)])], true, [target],
+                Trigger: new TriggerSpec(TriggerEvent.YouAttack, true, Whose: Whose.You));
+        }
+        // ED-E.
+        if ((m = Regex.Match(line, $@"^Whenever you attack, if the number of attacking creatures is greater than the number of (?<k>\S+) counters on {self}, put an? \k<k> counter on it\.?$")).Success)
+            return new Ability(AbilityKind.Triggered, line, [new IfAttackersEffect(0, [new CounterEffect(1, m.Groups["k"].Value, new CardRef(Self: true))], m.Groups["k"].Value)], true, [],
+                Trigger: new TriggerSpec(TriggerEvent.YouAttack, true, Whose: Whose.You));
+        // Desdemona.
+        if ((m = Regex.Match(line, $@"^Whenever {self} attacks, target creature card in your graveyard that's an artifact or that has mana value (?<n>\d+) or less gains escape until end of turn\. The escape cost is equal to its mana cost plus exile (?<e>\w+) other cards from your graveyard\.?$")).Success)
+        {
+            var target = new ChoiceSpec(ChoiceKind.Card, "target creature card in your graveyard (artifact or mana value " + m.Groups["n"].Value + " or less)",
+                CardFilter.Parse("creature") with { ArtifactOrMaxMv = int.Parse(m.Groups["n"].Value) }, Zone.Graveyard, Whose.You, 1, 1);
+            return new Ability(AbilityKind.Triggered, line, [new EscapeGrantEffect(0, Number(m.Groups["e"].Value) ?? 2)], true, [target],
+                Trigger: new TriggerSpec(TriggerEvent.Attacks, true));
+        }
+        // Paladin Elizabeth Taggerdy (battalion).
+        if ((m = Regex.Match(line, $@"^Whenever {self} and at least (?<n>\w+) other creatures attack, (?<rest>.+)$")).Success && Number(m.Groups["n"].Value) is { } bn)
+        {
+            var rest = m.Groups["rest"].Value;
+            var dm = Regex.Match(rest, @"^draw a card, then (?<more>.+)$");
+            var (e, c, ok, opt, x) = Effects(dm.Success ? dm.Groups["more"].Value : rest, self, 0, []);
+            Effect[] all = dm.Success ? [new DrawEffect(Who.You, 1), .. e] : e;
+            return new Ability(AbilityKind.Triggered, line, [new IfAttackersEffect(bn + 1, all)], ok, c, Trigger: new TriggerSpec(TriggerEvent.Attacks, true), Optional: opt, XFrom: x);
+        }
+        return null;
+    }
+
+    /// <summary>Caesar: "Whenever you attack, you may sacrifice another creature. When you do, choose two —" and its
+    /// modes: what comes before, then the modes picked (with their targets, left empty for modes not picked).</summary>
+    private static Ability ModalTrigger(string head, int n, List<string> modes, string self)
+    {
+        var text = head + ". " + string.Join(" ", modes.Select(md => "• " + md));
+        var baseAb = Regex.IsMatch(head, @"^(?:When|Whenever|At)\b[^,]*$") ? null : Triggered(head + ".", self);
+        TriggerSpec? trigger;
+        List<Effect> effects = [];
+        List<ChoiceSpec> choices = [];
+        var optional = false;
+        if (baseAb == null)
+        {
+            trigger = TriggerOf(head, self);
+            if (trigger == null) return Reminder(AbilityKind.Triggered, text);
+        }
+        else
+        {
+            if (!baseAb.Supported || baseAb.Trigger == null) return Reminder(AbilityKind.Triggered, text);
+            trigger = baseAb.Trigger;
+            effects.AddRange(baseAb.Effects);
+            choices.AddRange(baseAb.Choices);
+            optional = baseAb.Optional;
+        }
+        var labels = modes.Select(md => Regex.Replace(md, @"^[^—]{1,40} — ", "").TrimEnd('.')).ToArray();
+        var slot = choices.Count;
+        choices.Add(new ChoiceSpec(ChoiceKind.Mode, n == 1 ? "one mode" : $"{n} modes", CardFilter.Any, Zone.Battlefield, Whose.You, n, n) { Labels = labels });
+        var modeEffects = new List<Effect[]>();
+        foreach (var md in labels)
+        {
+            var at = choices.Count;
+            var (e, all, ok, _, x) = Effects(md, self, at, choices);
+            if (!ok) return Reminder(AbilityKind.Triggered, text);
+            choices = all.Select((c, i) => i >= at ? c with { Min = 0 } : c).ToList();
+            modeEffects.Add(x is { FromCost: false, EventPower: false } && e is not [RecountXEffect, ..] ? [new RecountXEffect(x), .. e] : e);
+        }
+        effects.Add(new ModesEffect(slot, modeEffects.ToArray()));
+        return new Ability(AbilityKind.Triggered, text, effects.ToArray(), true, choices.ToArray(), Trigger: trigger, Optional: optional);
+    }
+
+    /// <summary>"a creature died" (this turn) and the like: the <see cref="IfTurnEffect"/> condition.</summary>
+    private static string? TurnCondition(string c) => c switch
+    {
+        "a creature died" => "died",
+        "you've cast both a creature spell and a noncreature spell" => "bothSpells",
+        "a creature card was put into your graveyard from anywhere" => "creatureToGraveyard",
+        "you attacked" => "attacked",
+        _ when Regex.Match(c, @"^another (?<t>[A-Z]\w+) died under your control$") is { Success: true } dt => "diedType:" + dt.Groups["t"].Value,
+        _ => null,
+    };
+
+    private static TriggerSpec? TriggerOf(string when, string self)
+    {
+        Match m;
+        if (Regex.IsMatch(when, @"^At the beginning of your upkeep$")) return new(TriggerEvent.Upkeep, true, Whose: Whose.You);
+        if (Regex.IsMatch(when, @"^At the beginning of (each|each player's) upkeep$")) return new(TriggerEvent.Upkeep, true, Whose: Whose.Any);
+        if (Regex.IsMatch(when, @"^At the beginning of combat on your turn$")) return new(TriggerEvent.Upkeep, true, Whose: Whose.You);
+        if (Regex.IsMatch(when, @"^At the beginning of your end step$")) return new(TriggerEvent.EndStep, true, Whose: Whose.You);
+        // Black Market: mana for the turn (the pool lasts until the turn ends).
+        if (Regex.IsMatch(when, @"^At the beginning of your (?:first|precombat) main phase$")) return new(TriggerEvent.Upkeep, true, Whose: Whose.You);
+        // Rose: after combat damage is dealt.
+        if (Regex.IsMatch(when, @"^At end of combat on your turn$")) return new(TriggerEvent.EndCombat, true, Whose: Whose.You);
+        if (when == "Whenever you attack") return new(TriggerEvent.YouAttack, true, Whose: Whose.You);
+        if (when == "Whenever you gain life") return new(TriggerEvent.LifeGained, true);
+        // Teferi's Puzzle Box: after that player's draw for the turn (done by hand), see Rules.DrawStep.
+        if (Regex.IsMatch(when, @"^At the beginning of each player's draw step$")) return new(TriggerEvent.DrawStep, true, Whose: Whose.Any);
+        if (Regex.IsMatch(when, @"^At the beginning of your draw step$")) return new(TriggerEvent.DrawStep, true, Whose: Whose.You);
+        if (Regex.IsMatch(when, @"^At the beginning of enchanted player's upkeep$")) return new(TriggerEvent.Upkeep, true) { EnchantedPlayer = true };
+        if (Regex.IsMatch(when, @"^Whenever (?:equipped|enchanted) creature deals combat damage to a player$")) return new(TriggerEvent.DealsCombatDamage, false, true, Host: true);
+        // Hypnotic Specter: "deals damage" is any damage (Rules.DealtDamage), "deals combat damage" only combat's.
+        if ((m = Regex.Match(when, $@"^Whenever {self} deals (?<combat>combat )?damage to (?<who>a player|an opponent)$")).Success)
+            return new(TriggerEvent.DealsCombatDamage, true) { AnyDamage = !m.Groups["combat"].Success, ToOpponent = m.Groups["who"].Value == "an opponent" };
+        // Mortuary: its owner's graveyard, whoever controlled it.
+        if (Regex.IsMatch(when, @"^Whenever a creature is put into your graveyard from the battlefield$"))
+            return new(TriggerEvent.Dies, true, true, CardFilter.Parse("creature"), Whose.Any) { OwnerGraveyard = true };
+        if (Regex.IsMatch(when, $@"^Whenever a creature dealt damage by {self} this turn dies$")) return new(TriggerEvent.Dies, false, true, CardFilter.Parse("creature"), Whose.Any) { DamagedBySelf = true };
+        if (Regex.IsMatch(when, @"^Whenever one or more creatures you control deal combat damage to a player$"))
+            return new(TriggerEvent.CombatDamagePlayer, true, Whose: Whose.You);
+        if ((m = Regex.Match(when, @"^Whenever you roll an? (?<n>\d+) or higher$")).Success) return new(TriggerEvent.Rolled, true) { MinRoll = int.Parse(m.Groups["n"].Value) };
+        if (when == "Whenever a creature you control exploits a creature") return new(TriggerEvent.Exploits, true, true, CardFilter.Parse("creature"), Whose.You);
+        // Skullclamp: the creature it was attached to as that died.
+        if (when == "Whenever equipped creature dies") return new(TriggerEvent.Dies, false, true, Host: true);
+        // Morbid Opportunist.
+        if ((m = Regex.Match(when, @"^Whenever one or more other (?<f>[\w -]+?) die$")).Success && CardFilter.Parse(m.Groups["f"].Value) is { Loose: false } odf)
+            return new(TriggerEvent.Dies, false, true, odf, Whose.Any);
+        // MacCready: "Whenever a creature with power 4 or greater attacks you".
+        if ((m = Regex.Match(when, @"^Whenever an? (?<f>[\w ]+?) attacks you$")).Success && CardFilter.Parse(m.Groups["f"].Value) is { Loose: false } ayf)
+            return new(TriggerEvent.Attacks, false, true, ayf, Whose.Opponents) { AttacksYou = true };
+        if (Regex.IsMatch(when, @"^At the beginning of (each|the next) end step$")) return new(TriggerEvent.EndStep, true, Whose: Whose.Any);
+        if (Regex.IsMatch(when, @"^At the beginning of each opponent's end step$")) return new(TriggerEvent.EndStep, true, Whose: Whose.Opponents);
+
+        // "When this creature enters", "Whenever Grave Titan enters or attacks", "When this creature dies".
+        if ((m = Regex.Match(when, $@"^When(?:ever)? {self} (?<what>enters|dies|attacks|leaves the battlefield|enters or attacks)$")).Success)
+            return new(Event(m.Groups["what"].Value), true, AlsoAttacks: m.Groups["what"].Value == "enters or attacks");
+        // "Whenever this creature or another Zombie you control enters / dies".
+        // Blood Artist: "Whenever this creature or another creature dies" (anyone's).
+        if ((m = Regex.Match(when, $@"^Whenever {self} or another (?<filter>.+?)(?<ctl> you control)?(?<with> with [\w ]+?)? (?<what>enters|dies|leaves the battlefield)$")).Success)
+            return CardFilter.Parse(m.Groups["filter"].Value + m.Groups["with"].Value) is { Loose: false } f
+                ? new(Event(m.Groups["what"].Value), true, true, f, m.Groups["ctl"].Success ? Whose.You : Whose.Any) : null;
+        if (when == "Whenever you commit a crime") return new(TriggerEvent.Crime, false, Whose: Whose.You);
+        // Scurry Oak.
+        if (Regex.IsMatch(when, $@"^Whenever one or more \+1/\+1 counters are put on {self}$")) return new(TriggerEvent.CountersPut, true);
+        // Mirkwood Bats: "Whenever you create or sacrifice a token"; "Whenever you create a token".
+        if ((m = Regex.Match(when, @"^Whenever you create (?<sac>or sacrifice )?(?:a|an) (?<f>.+)$")).Success)
+            return CardFilter.Parse(m.Groups["f"].Value) is { Loose: false } cf
+                ? new(TriggerEvent.Created, false, true, cf, Whose.You, AlsoSacrificed: m.Groups["sac"].Success) : null;
+        // Lifecrafter's Bestiary: "Whenever you cast a creature spell"; Arasta: "Whenever an opponent casts an instant or sorcery spell".
+        if ((m = Regex.Match(when, @"^Whenever (?<who>you|an opponent|a player) casts? (?:a|an) (?<f>.+?) spell$")).Success)
+            return CardFilter.Parse(m.Groups["f"].Value) is { Loose: false } sf
+                ? new(TriggerEvent.Cast, false, true, sf, m.Groups["who"].Value switch { "you" => Whose.You, "a player" => Whose.Any, _ => Whose.Opponents }) : null;
+        // "Whenever a land you control enters" (landfall), "Whenever another creature you control dies", "Whenever a creature dies".
+        if ((m = Regex.Match(when, @"^Whenever (?<another>another |a |an )(?<filter>.+?)(?: (?<ctl>you control|an opponent controls|you don't control))?(?<with> with [\w ]+?)? (?<what>enters|dies|attacks|leaves the battlefield)$")).Success)
+        {
+            var whose = m.Groups["ctl"].Value switch { "you control" => Whose.You, "" => Whose.Any, _ => Whose.Opponents };
+            var another = m.Groups["another"].Value == "another ";
+            var filter = CardFilter.Parse(m.Groups["filter"].Value + m.Groups["with"].Value);
+            return filter.Loose ? null : new(Event(m.Groups["what"].Value), !another, true, filter, whose);
+        }
+        // Legate Lanius: "Whenever an opponent sacrifices a creature"; "Whenever you sacrifice another permanent".
+        if ((m = Regex.Match(when, @"^Whenever (?<who>an opponent sacrifices|you sacrifice|a player sacrifices) (?<another>another |a |an )(?<filter>.+)$")).Success)
+        {
+            var filter = CardFilter.Parse(m.Groups["filter"].Value);
+            var whose = m.Groups["who"].Value switch { "you sacrifice" => Whose.You, "a player sacrifices" => Whose.Any, _ => Whose.Opponents };
+            return filter.Loose ? null : new(TriggerEvent.Sacrificed, m.Groups["another"].Value != "another " && whose != Whose.Opponents, true, filter, whose);
+        }
+        return null;
+    }
+
+    private static TriggerEvent Event(string what) => what switch
+    {
+        "enters" => TriggerEvent.Enters,
+        "dies" => TriggerEvent.Dies,
+        "attacks" => TriggerEvent.Attacks,
+        "enters or attacks" => TriggerEvent.Enters, // and AlsoAttacks
+        _ => TriggerEvent.LeavesBattlefield,
+    };
+
+    private static Ability Static(string line, string self)
+    {
+        var s0 = line.TrimEnd('.');
+        Match zm;
+        // No hand size is kept by the game anyway.
+        if (s0 == "You have no maximum hand size") return new Ability(AbilityKind.Static, line, [new NothingEffect()], true, []);
+        if (s0 == "If an opponent would gain life, that player loses that much life instead") return new Ability(AbilityKind.Static, line, [new TaintedRemedyEffect()], true, []);
+        if (s0 == "You may spend mana as though it were mana of any color") return new Ability(AbilityKind.Static, line, [new AnyColorSpendEffect()], true, []);
+        if (s0 == "Once each turn, you may pay {0} rather than pay the mana cost for a colorless spell you cast from your hand")
+            return new Ability(AbilityKind.Static, line, [new FreeColorlessEffect()], true, []);
+        if ((zm = Regex.Match(s0, @"^(?<f>[\w ]+?) spells you cast cost \{(?<n>\d+)\} less to cast$")).Success && CardFilter.Parse(zm.Groups["f"].Value) is { Loose: false } crf)
+            return new Ability(AbilityKind.Static, line, [new CostReduceEffect(crf, int.Parse(zm.Groups["n"].Value))], true, []);
+        if ((zm = Regex.Match(s0, @"^Spells you cast of the chosen type cost \{(?<n>\d+)\} less to cast$")).Success)
+            return new Ability(AbilityKind.Static, line, [new CostReduceEffect(null, int.Parse(zm.Groups["n"].Value)) { ChosenType = true }], true, []);
+        if ((zm = Regex.Match(s0, @"^(?<f>[\w ]+?) spells you cast have affinity for artifacts$")).Success && CardFilter.Parse(zm.Groups["f"].Value) is { Loose: false } aff)
+            return new Ability(AbilityKind.Static, line, [new AffinityGrantEffect(aff)], true, []);
+        if ((zm = Regex.Match(s0, $@"^{self} gets (?<p>[+-]\d+)/(?<t>[+-]\d+) as long as you control an? (?<f>[\w ]+)$")).Success && CardFilter.Parse(zm.Groups["f"].Value) is { Loose: false } cbf)
+            return new Ability(AbilityKind.Static, line, [new ControlBoostEffect(cbf, int.Parse(zm.Groups["p"].Value), int.Parse(zm.Groups["t"].Value))], true, []);
+        // Ruxa.
+        if ((zm = Regex.Match(s0, @"^Creatures you control with no abilities get (?<p>[+-]\d+)/(?<t>[+-]\d+)$")).Success)
+            return new Ability(AbilityKind.Static, line, [new LordEffect(false, CardFilter.Parse("creature with no abilities"), int.Parse(zm.Groups["p"].Value), int.Parse(zm.Groups["t"].Value))], true, []);
+        if (s0 == "For each creature you control with no abilities, you may have that creature assign its combat damage as though it weren't blocked")
+            return new Ability(AbilityKind.Static, line, [new UnblockedDamageEffect(CardFilter.Parse("creature with no abilities"))], true, []);
+        // Ward of Bones (both lines: creatures, artifacts, enchantments, lands).
+        if (s0 == "Each opponent who controls more creatures than you can't cast creature spells. The same is true for artifacts and enchantments")
+            return new Ability(AbilityKind.Static, line, [new WardOfBonesEffect()], true, []);
+        if (s0 == "Each opponent who controls more lands than you can't play lands") return new Ability(AbilityKind.Static, line, [new NothingEffect()], true, []);
+        // Gisa and Geralf: "Once during each of your turns, you may cast a Zombie creature spell from your graveyard".
+        if ((zm = Regex.Match(s0, @"^Once during each of your turns, you may cast an? (?<f>.+?) spell from your graveyard$")).Success
+            && CardFilter.Parse(zm.Groups["f"].Value) is { Loose: false } gcf)
+            return new Ability(AbilityKind.Static, line, [new GraveyardCastStaticEffect(gcf)], true, []);
+        // Scourge of Nel Toth: "You may cast this creature from your graveyard by paying {B}{B} and sacrificing two
+        // creatures rather than paying its mana cost": an ability used from the graveyard.
+        if ((zm = Regex.Match(s0, $@"^You may cast {self} from your graveyard by paying (?<mana>(?:\{{[^}}]+\}})+) and sacrificing (?<n>\w+) (?<what>.+?) rather than paying its mana cost$")).Success
+            && Number(zm.Groups["n"].Value) is { } scn && scn > 0)
+        {
+            var sac = new ChoiceSpec(ChoiceKind.Card, $"{zm.Groups["what"].Value} to sacrifice", CardFilter.Parse(zm.Groups["what"].Value), Zone.Battlefield, Whose.You, scn, scn);
+            return new Ability(AbilityKind.Activated, line, [new CastSelfFromGraveyardEffect()], true, [sac],
+                new AbilityCost(zm.Groups["mana"].Value, false, 0, false, false, 0, sac)) { FromGraveyard = true };
+        }
+        // Unbreathing Horde.
+        if ((zm = Regex.Match(s0, $@"^{self} enters with a \+1/\+1 counter on it for each other (?<f>\w+) you control and each (?<f2>\w+) card in your graveyard$")).Success
+            && zm.Groups["f"].Value == zm.Groups["f2"].Value)
+            return new Ability(AbilityKind.Static, line, [new EntersWithCountersEffect(0, "+1/+1") { PerOther = CardFilter.Parse(zm.Groups["f"].Value), AlsoGraveyard = true }], true, []);
+        if (Regex.IsMatch(s0, $@"^If {self} would be dealt damage, prevent that damage and remove a \+1/\+1 counter from it$"))
+            return new Ability(AbilityKind.Static, line, [new PreventDamageEffect()], true, []);
+        // Dark Matter Manipulator: "This creature gets +2/+0 for every seven cards in your graveyard".
+        if ((zm = Regex.Match(s0, $@"^{self} gets (?<p>[+-]\d+)/(?<t>[+-]\d+) for every (?<n>\w+) cards in your graveyard$")).Success && Number(zm.Groups["n"].Value) is { } every and > 0)
+            return new Ability(AbilityKind.Static, line, [new GraveyardBoostEffect(int.Parse(zm.Groups["p"].Value), int.Parse(zm.Groups["t"].Value), every)], true, []);
+        // Heraldic Banner: "As this artifact enters, choose a color." Picked on the phone as it enters.
+        if (Regex.IsMatch(s0, $@"^As {self} enters, choose a colou?r$"))
+            return new Ability(AbilityKind.Triggered, line, [new ChooseColorEffect(0)], true,
+                [new ChoiceSpec(ChoiceKind.Color, "a color", CardFilter.Any, Zone.Battlefield, Whose.You, 1, 1)], Trigger: new TriggerSpec(TriggerEvent.Enters, true));
+        if ((zm = Regex.Match(s0, @"^(?<filter>.+?) you control of the chosen colou?r get (?<p>[+-]\d+)/(?<t>[+-]\d+)$")).Success
+            && CardFilter.Parse(zm.Groups["filter"].Value) is { Loose: false } ccf)
+            return new Ability(AbilityKind.Static, line, [new LordEffect(false, ccf, int.Parse(zm.Groups["p"].Value), int.Parse(zm.Groups["t"].Value)) { ChosenColor = true }], true, []);
+        // Choked Estuary: "As this land enters, you may reveal an Island or Swamp card from your hand. If you don't, this land enters tapped."
+        if ((zm = Regex.Match(s0, $@"^As {self} enters, you may reveal an? (?<f>.+?) card from your hand\. If you don't, {self} enters tapped$")).Success
+            && CardFilter.Parse(zm.Groups["f"].Value) is { Loose: false } rvf)
+            return new Ability(AbilityKind.Static, line, [new EntersTappedEffect(null, 0) { RevealFromHand = rvf }], true, []);
+        // "Rats you control have deathtouch".
+        if (Regex.Match(s0, @"^(?<other>Other )?(?<filter>.+?) you control have (?<kws>[^""]+)$") is { Success: true } gk
+            && KeywordList(gk.Groups["kws"].Value) is { } gkw && CardFilter.Parse(gk.Groups["filter"].Value) is { Loose: false } gf)
+            return new Ability(AbilityKind.Static, line, [new GrantKeywordEffect(gf, gk.Groups["other"].Success, false, gkw)], true, []);
+        // "Equipped creature has trample", "Enchanted creature gets +1/+1 and has flying".
+        if (Regex.Match(s0, @"^(?:Enchanted|Equipped) creature (?:gets (?<p>[+-]\d+)/(?<t>[+-]\d+),? and )?has (?<kws>[^""]+)$") is { Success: true } ak
+            && KeywordList(ak.Groups["kws"].Value) is { } akw)
+        {
+            Effect[] e = ak.Groups["p"].Success
+                ? [new AttachedBoostEffect(int.Parse(ak.Groups["p"].Value), int.Parse(ak.Groups["t"].Value)), new GrantKeywordEffect(null, false, true, akw)]
+                : [new GrantKeywordEffect(null, false, true, akw)];
+            return new Ability(AbilityKind.Static, line, e, true, []);
+        }
+        var a = StaticCore(line, self);
+        // "Other Elves you control get +1/+1 and have vigilance": the keywords too.
+        if (a.Effects is [LordEffect lord] && Regex.Match(s0, @" and have (?<kws>[^""]+)$") is { Success: true } lk && KeywordList(lk.Groups["kws"].Value) is { } lkw)
+            return a with { Effects = [lord, new GrantKeywordEffect(lord.Filter, lord.Other, false, lkw)] };
+        return a;
+    }
+
+    private static Ability StaticCore(string line, string self)
+    {
+        Match m;
+        var s = line.TrimEnd('.');
+        // Lords: "Other Zombie creatures you control get +1/+1", "Creature tokens you control get +1/+1 and have vigilance".
+        // Chitterspitter: "Squirrels you control get +1/+1 for each acorn counter on this artifact".
+        if ((m = Regex.Match(s, $@"^(?<other>Other )?(?<filter>.+?) you control get (?<p>[+-]\d+)/(?<t>[+-]\d+)(?: for each (?<kind>\S+) counter on {self})?(?: and .*)?$")).Success)
+        {
+            var filter = CardFilter.Parse(m.Groups["filter"].Value); // only ever applied to creatures
+            if (filter.Loose) return Reminder(AbilityKind.Static, line);
+            return new Ability(AbilityKind.Static, line,
+                [new LordEffect(m.Groups["other"].Success, filter, int.Parse(m.Groups["p"].Value), int.Parse(m.Groups["t"].Value))
+                    { PerCounter = m.Groups["kind"].Success ? m.Groups["kind"].Value : null }], true, []);
+        }
+        // Nut Collector: "All Squirrels get +2/+2 as long as there are seven or more cards in your graveyard".
+        if ((m = Regex.Match(s, @"^All (?<filter>.+?) get (?<p>[+-]\d+)/(?<t>[+-]\d+)(?: as long as there are (?<n>\w+) or more cards in your graveyard)?$")).Success
+            && CardFilter.Parse(m.Groups["filter"].Value) is { Loose: false } allf)
+            return new Ability(AbilityKind.Static, line, [new LordEffect(false, allf, int.Parse(m.Groups["p"].Value), int.Parse(m.Groups["t"].Value))
+                { AllPlayers = true, MinGraveyard = m.Groups["n"].Success ? Number(m.Groups["n"].Value) ?? 0 : 0 }], true, []);
+        // Squirrel Mob: "This creature gets +1/+1 for each other Squirrel on the battlefield".
+        if ((m = Regex.Match(s, $@"^{self} gets (?<p>[+-]\d+)/(?<t>[+-]\d+) for each (?<other>other )?(?<f>[\w -]+?) (?<where>on the battlefield|you control)$")).Success
+            && CardFilter.Parse(m.Groups["f"].Value) is { Loose: false } sbf)
+            return new Ability(AbilityKind.Static, line, [new SelfBoostEffect(sbf, int.Parse(m.Groups["p"].Value), int.Parse(m.Groups["t"].Value),
+                m.Groups["other"].Success, m.Groups["where"].Value == "you control" ? Whose.You : Whose.Any)], true, []);
+        // Chatterfang, Peregrin Took.
+        if ((m = Regex.Match(s, @"^If one or more tokens would be created under your control, those tokens plus (?:that many (?<many>.+?) tokens|an additional (?<one>.+?) token) are created instead$")).Success
+            && Token(m.Groups["many"].Success ? m.Groups["many"].Value : m.Groups["one"].Value) is { } extraLabel)
+            return new Ability(AbilityKind.Static, line, [new TokenExtraEffect(extraLabel, m.Groups["many"].Success)], true, []);
+        // Squirrel Nest: "Enchanted land has "{T}: Create a 1/1 green Squirrel creature token."" (tapping the land);
+        // Animal Friend: "Enchanted creature has "Whenever this creature attacks, ..."" (when its creature does).
+        if ((m = Regex.Match(line, @"^(?:Enchanted|Equipped) (?:land|creature|permanent|artifact) has ""(?<inner>.+)""\.?$")).Success)
+        {
+            var inner = m.Groups["inner"].Value;
+            if (ActivatedSplit(inner) is { } gs)
+            {
+                var ga = Activated(line, gs.Cost, gs.Effect, "(?:this land|this creature|this permanent|this artifact)");
+                return ga.Cost is { Tap: true } gc ? ga with { Cost = gc with { Tap = false, TapHost = true } } : Reminder(AbilityKind.Static, line);
+            }
+            if (Regex.IsMatch(inner, @"^When(?:ever)? this creature (?:attacks|dies|deals combat damage to a player)"))
+            {
+                var gt = Triggered(inner, "this creature");
+                return gt.Trigger is { } tt ? gt with { Text = line, Trigger = tt with { Self = false, Others = true, Host = true } } : Reminder(AbilityKind.Static, line);
+            }
+            return Reminder(AbilityKind.Static, line);
+        }
+        // Cloakwood Hermit: "Commander creatures you own have "At the beginning of your end step, if ...": on the
+        // Hermit, while a commander creature of yours is out.
+        if ((m = Regex.Match(line, @"^Commander creatures you own have ""(?<inner>At the beginning of your end step, .+)""\.?$")).Success)
+        {
+            var ct = Triggered(m.Groups["inner"].Value, self);
+            return ct.Effects is [IfTurnEffect { Condition: "creatureToGraveyard" } ite]
+                ? ct with { Text = line, Effects = [ite with { Condition = "commanderCreatureToGraveyard" }] }
+                : Reminder(AbilityKind.Static, line);
+        }
+        if ((m = Regex.Match(s, @"^(?:Enchanted|Equipped) creature gets (?<p>[+-]\d+)/(?<t>[+-]\d+)(?: and .*)?$")).Success)
+            return new Ability(AbilityKind.Static, line, [new AttachedBoostEffect(int.Parse(m.Groups["p"].Value), int.Parse(m.Groups["t"].Value))], true, []);
+        if ((m = Regex.Match(s, $@"^{self} enters tapped(?: unless you control (?<unless>.+))?$")).Success)
+        {
+            var unless = m.Groups["unless"].Value;
+            if (unless == "") return new Ability(AbilityKind.Static, line, [new EntersTappedEffect(null, 0)], true, []);
+            if (Regex.Match(unless, @"^(?<n>two|three) or more (?<what>.+)$") is { Success: true } more)
+                return new Ability(AbilityKind.Static, line, [new EntersTappedEffect(CardFilter.Parse(more.Groups["what"].Value), Number(more.Groups["n"].Value)!.Value)], true, []);
+            return new Ability(AbilityKind.Static, line, [new EntersTappedEffect(CardFilter.Parse(unless), 1)], true, []);
+        }
+        if ((m = Regex.Match(s, $@"^{self} enters with X (?<kind>\S+) counters on it, where X is your life total$")).Success)
+            return new Ability(AbilityKind.Static, line, [new EntersWithCountersEffect(0, m.Groups["kind"].Value, XLife: true)], true, []);
+        if ((m = Regex.Match(s, @"^Each land is an? (?<t>Plains|Island|Swamp|Mountain|Forest) in addition to its other land types$")).Success)
+            return new Ability(AbilityKind.Static, line, [new LandTypeEffect(m.Groups["t"].Value)], true, []);
+        if (s == "Skip your draw step") return new Ability(AbilityKind.Static, line, [new SkipDrawEffect()], true, []);
+        if ((m = Regex.Match(s, $@"^{self} enters with an? (?<kind>\S+) counter on it for each time it was kicked$")).Success)
+            return new Ability(AbilityKind.Static, line, [new EntersWithCountersEffect(0, m.Groups["kind"].Value, PerKick: true)], true, []);
+        if ((m = Regex.Match(s, $@"^{self} enters with (?<n>a|an|one|two|three|four|five|six) (?<kind>\S+) counters? on it$")).Success)
+            return new Ability(AbilityKind.Static, line, [new EntersWithCountersEffect(Number(m.Groups["n"].Value)!.Value, m.Groups["kind"].Value)], true, []);
+        return Reminder(AbilityKind.Static, line);
+    }
+
+    // ---- Effects ----
+
+    /// <summary>The effects of a piece of text. <paramref name="first"/>: number of the first new choice (cost
+    /// choices come before). <paramref name="eventCard"/>: "it" means the card that triggered it.</summary>
+    private static (Effect[] Effects, ChoiceSpec[] Choices, bool Ok, bool Optional, XCount? X) Effects(string text, string self, int first,
+        List<ChoiceSpec> before, bool eventCard = false)
+    {
+        XCount? xFrom = null;
+        var choices = new List<ChoiceSpec>(before);
+        var effects = new List<Effect>();
+        var ok = true;
+        var optional = false;
+        var st = new State(self, choices, eventCard);
+        if (WholeText(StripReminder(text), st) is { } whole) return (whole, choices.ToArray(), true, false, null);
+        foreach (var raw in Sentences(StripReminder(text)))
+        {
+            var sentence = raw.Trim().TrimEnd('.').Trim();
+            if (sentence == "") continue;
+            if (Regex.IsMatch(sentence, @"^(It|They) can't be regenerated$")) continue;
+            // Fabled Passage: belongs to the search before it.
+            if (Regex.IsMatch(sentence, @"^Then if you control four or more lands, untap that land$", I) && effects.LastOrDefault() is SearchEffect se)
+            {
+                effects[^1] = se with { Search = se.Search with { UntapIfFourLands = true } };
+                continue;
+            }
+            // Duress: the pick already discards.
+            if (Regex.IsMatch(sentence, @"^That player discards (?:that|the chosen) card$", I) && effects.LastOrDefault() is HandPickEffect) continue;
+            // Wild Wasteland: belongs to the exile before it.
+            if (Regex.IsMatch(sentence, @"^You may play (those cards|that card|them) this turn$", I) && effects.LastOrDefault() is ExileTopEffect et)
+            {
+                effects[^1] = et with { Playable = true };
+                continue;
+            }
+            // Tragic Slip: "That creature gets -13/-13 until end of turn instead if a creature died this turn."
+            if (Regex.Match(sentence, @"^That creature gets (?<p>[+-]\d+)/(?<t>[+-]\d+) until end of turn instead if (?<c>.+?) this turn$", I) is { Success: true } tsm
+                && TurnCondition(tsm.Groups["c"].Value) is { } tsc && effects.LastOrDefault() is PumpEffect tsp)
+            {
+                effects[^1] = new IfTurnElseEffect(tsc, [tsp with { P = int.Parse(tsm.Groups["p"].Value), T = int.Parse(tsm.Groups["t"].Value) }], [tsp]);
+                continue;
+            }
+            // Clown Car.
+            if (Regex.Match(sentence, @"^For each odd result, create an? (?<d>.+?) token$", I) is { Success: true } odm && Token(odm.Groups["d"].Value) is { } odl)
+            {
+                effects.Add(new TokenEffect(1, odl, false) { PerOddRoll = true });
+                continue;
+            }
+            if (Regex.Match(sentence, $@"^For each (?<eo>even|odd) result, put an? (?<k>\S+) counter on {self}$", I) is { Success: true } evc)
+            {
+                effects.Add(new CountersPerRollEffect(evc.Groups["k"].Value, evc.Groups["eo"].Value == "even"));
+                continue;
+            }
+            // Stolen Strategy: belongs to the exile before it.
+            if (Regex.IsMatch(sentence, @"^Until end of turn, you may cast spells from among those exiled cards, and you may spend mana as though it were mana of any color to cast those spells$", I)
+                && effects.LastOrDefault() is ExileTopOpponentsEffect eto)
+            {
+                effects[^1] = eto with { Playable = true };
+                continue;
+            }
+            // Entrapment Maneuver: "You create X 1/1 white Soldier creature tokens, where X is that creature's toughness."
+            if (Regex.Match(sentence, @"^You create X (?<d>.+?) tokens, where X is that creature's toughness$", I) is { Success: true } emm
+                && effects.LastOrDefault() is SacrificeEachEffect eme && Token(emm.Groups["d"].Value) is { } eml)
+            {
+                effects[^1] = eme with { TokenForCaster = eml, TokensPerToughness = true };
+                continue;
+            }
+            // Butch DeLoria: "It becomes a Rogue in addition to its other types."
+            if (Regex.Match(sentence, @"^(?:It|That creature) becomes an? (?<t>[A-Z]\w+) in addition to its other types$") is { Success: true } btm && st.LastCard >= 0)
+            {
+                effects.Add(new AddTypeEffect(new CardRef(st.LastCard), btm.Groups["t"].Value));
+                continue;
+            }
+            // Mr. House: "If you rolled 6 or higher, instead create that token and a Treasure token."
+            if (Regex.Match(sentence, @"^If you rolled (?<n>\d+) or higher, instead create that token and an? (?<d>.+?) token$", I) is { Success: true } mhm
+                && Token(mhm.Groups["d"].Value) is { } mhl)
+            {
+                effects.Add(new IfXAtLeastEffect(int.Parse(mhm.Groups["n"].Value), [new TokenEffect(1, mhl, false)]));
+                continue;
+            }
+            // Luck Bobblehead.
+            if (Regex.Match(sentence, @"^Create an? (?<tapped>tapped )?(?<d>.+?) token for each even result$", I) is { Success: true } evm && Token(evm.Groups["d"].Value) is { } evl)
+            {
+                effects.Add(new TokenEffect(1, evl, evm.Groups["tapped"].Success) { PerEvenRoll = true });
+                continue;
+            }
+            if (Regex.Match(sentence, @"^If you rolled (?<f>\d) exactly (?<n>\w+) times, you win the game$", I) is { Success: true } wim && Number(wim.Groups["n"].Value) is { } wn)
+            {
+                effects.Add(new WinIfRolledEffect(int.Parse(wim.Groups["f"].Value), wn));
+                continue;
+            }
+            if (Regex.IsMatch(sentence, @"^Roll a six-sided die plus an additional six-sided die for each mana from Treasures spent to activate this ability$", I))
+            {
+                xFrom = new XCount { TreasuresSpent = true };
+                effects.Add(new RollDiceEffect(-1));
+                continue;
+            }
+            // Martial Coup: "If X is 5 or more, destroy all other creatures."
+            if (Regex.Match(sentence, @"^If X is (?<n>\d+) or more, (?<rest>.+)$", I) is { Success: true } xam)
+            {
+                if (Sentence(xam.Groups["rest"].Value, st) is not { } then) { ok = false; continue; }
+                effects.Add(new IfXAtLeastEffect(int.Parse(xam.Groups["n"].Value), then.ToArray()));
+                continue;
+            }
+            // Vault 11: "For each opponent, you create a 1/1 white Human Soldier creature token."
+            if (Regex.Match(sentence, @"^For each opponent, you create an? (?<d>.+?) token$", I) is { Success: true } feo && Token(feo.Groups["d"].Value) is { } feol)
+            {
+                effects.Add(new TokenEffect(1, feol, false) { PerOpponent = true });
+                continue;
+            }
+            // Lethal Scheme.
+            if (Regex.IsMatch(sentence, @"^Each creature that convoked this spell connives$", I))
+            {
+                effects.Add(new ConniveEffect());
+                continue;
+            }
+            // ED-E: "Draw a card, then draw an additional card for each quest counter on ED-E."
+            if (Regex.Match(sentence, @"^Draw a card, then draw an additional card for each (?<f>.+)$", I) is { Success: true } dam)
+            {
+                if (XOf("the number of " + dam.Groups["f"].Value) is not { } dax) { ok = false; continue; }
+                xFrom = dax;
+                effects.AddRange([new DrawEffect(Who.You, 1), new RecountXEffect(dax), new DrawEffect(Who.You, -1)]);
+                continue;
+            }
+            // Paladin Elizabeth Taggerdy (X: her power).
+            if (Regex.Match(sentence, @"^you may put an? (?<f>[\w ]+?) card with mana value X or less from your hand onto the battlefield tapped and attacking, where X is (?<x>.+)$", I) is { Success: true } pfm
+                && XOf(pfm.Groups["x"].Value) is { } pfx && CardFilter.Parse(pfm.Groups["f"].Value) is { Loose: false } pff)
+            {
+                xFrom = pfx;
+                effects.AddRange([new RecountXEffect(pfx), new OfferFromHandEffect(pff, pfm.Groups["f"].Value + " card", true)]);
+                continue;
+            }
+            // Yes Man: "its owner creates ...".
+            var forOwner = false;
+            if (Regex.Match(sentence, @"^its owner creates (?<rest>.+)$", I) is { Success: true } owm)
+            {
+                forOwner = true;
+                sentence = "create " + owm.Groups["rest"].Value;
+            }
+            // Battle of Hoover Dam: "... to the battlefield with a finality counter on it".
+            string? withCounter = null;
+            if (Regex.Match(sentence, @"^(?<rest>return .+ to the battlefield) with an? (?<k>\S+) counter on it$", I) is { Success: true } wcm)
+            {
+                withCounter = wcm.Groups["k"].Value;
+                sentence = wcm.Groups["rest"].Value;
+            }
+            // Havengul Lich: "When you cast it this turn, this creature gains all activated abilities of that card until end of turn."
+            if (Regex.IsMatch(sentence, @"^When you cast it this turn, this creature gains all activated abilities of that card until end of turn$", I)
+                && effects.LastOrDefault() is CastTargetFromGraveyardEffect cg)
+            {
+                effects[^1] = cg with { Lend = true };
+                continue;
+            }
+            // Syphon Flesh: "You create a 2/2 black Zombie creature token for each creature sacrificed this way."
+            if (Regex.Match(sentence, @"^You create an? (?<d>.+?) tokens? for each creature sacrificed this way$", I) is { Success: true } sfm
+                && effects.LastOrDefault() is SacrificeEachEffect sfe && Token(sfm.Groups["d"].Value) is { } sfl)
+            {
+                effects[^1] = sfe with { TokenForCaster = sfl };
+                continue;
+            }
+            // "It's a black Zombie in addition to its other colors and types", "They're black Zombies ...".
+            if (Regex.Match(sentence, @"^(?:That creature is|It's|They're) (?:an? )?(?<c>(?:white|blue|black|red|green)(?: and (?:white|blue|black|red|green))? )?(?<t>[A-Z]\w+?)s? in addition to (?:its|their) other colors and types$") is { Success: true } tym
+                && effects.Count > 0 && WithTypes(effects[^1], tym.Groups["t"].Value, ColorLetters(tym.Groups["c"].Value)) is { } typed)
+            {
+                effects[^1] = typed;
+                continue;
+            }
+            // Liliana: "If at least one Zombie card is milled this way, ...".
+            if (Regex.Match(sentence, @"^If at least one (?<f>[\w -]+?) card is milled this way, (?<rest>.+)$", I) is { Success: true } mlm
+                && CardFilter.Parse(mlm.Groups["f"].Value) is { Loose: false } mlf)
+            {
+                if (Sentence(mlm.Groups["rest"].Value, st) is not { } then) { ok = false; continue; }
+                effects.Add(new IfMilledEffect(mlf, then.ToArray()));
+                continue;
+            }
+            // Distant Melody: "Draw a card for each permanent you control of that type."
+            if (Regex.IsMatch(sentence, @"^Draw a card for each permanent you control of that type$", I) && st.ChosenType >= 0)
+            {
+                effects.Add(new DrawPerTypeEffect(st.ChosenType));
+                continue;
+            }
+            // Laboratory Drudge: "draw a card if you've cast a spell from a graveyard or activated an ability of a card in a graveyard this turn".
+            string? trailingCond = null;
+            if (Regex.Match(sentence, @"^(?<rest>.+) if you've cast a spell from a graveyard or activated an ability of a card in a graveyard this turn$", I) is { Success: true } gum)
+            {
+                trailingCond = "graveyardUse";
+                sentence = gum.Groups["rest"].Value;
+            }
+            sentence = Regex.Replace(sentence, @"^(Then|When you do,|When they do,|If you do,) ", "", RegexOptions.IgnoreCase);
+            // Keeper of the Accord: "if that player controls more lands than you, ..." around the rest.
+            CardFilter? more = null;
+            if (Regex.Match(sentence, @"^if that player controls more (?<what>[\w ]+?) than you, (?<rest>.+)$", I) is { Success: true } mm)
+            {
+                more = CardFilter.Parse(mm.Groups["what"].Value);
+                if (more.Loose) { ok = false; continue; }
+                sentence = mm.Groups["rest"].Value;
+            }
+            // Scute Swarm: "If you control six or more lands, create a token that's a copy of this creature instead."
+            if (Regex.Match(sentence, @"^If you control (?<n>\w+) or more (?<f>[\w ]+?), (?<rest>.+) instead$", I) is { Success: true } ins
+                && Number(ins.Groups["n"].Value) is { } insN && CardFilter.Parse(ins.Groups["f"].Value) is { Loose: false } insF && effects.Count > 0)
+            {
+                if (Sentence(ins.Groups["rest"].Value, st) is not { } then) { ok = false; continue; }
+                effects[^1] = new IfControlEffect(insF, insN, then.ToArray(), [effects[^1]]);
+                continue;
+            }
+            var kicked = false;
+            if (Regex.Match(sentence, @"^if this spell was kicked, (?<rest>.+)$", I) is { Success: true } km)
+            {
+                kicked = true;
+                sentence = km.Groups["rest"].Value;
+            }
+            string? turnCond = null;
+            if (Regex.Match(sentence, @"^if (?<c>.+?) this turn, (?<rest>.+)$", I) is { Success: true } tm && TurnCondition(tm.Groups["c"].Value) is { } tcond)
+            {
+                turnCond = tcond;
+                sentence = tm.Groups["rest"].Value;
+            }
+            turnCond ??= trailingCond;
+            if (Regex.IsMatch(sentence, @"^you may ", RegexOptions.IgnoreCase)) optional = true;
+            sentence = Regex.Replace(sentence, @"^you may (have )?", "", RegexOptions.IgnoreCase);
+            // X from the game: ", where X is the number of creatures you control"; "draw a card for each creature you control".
+            XCount? sentenceX = null;
+            if (Regex.Match(sentence, @", where X is (?<x>.+)$", I) is { Success: true } wx)
+            {
+                if (XOf(wx.Groups["x"].Value) is not { } xc) { ok = false; continue; }
+                xFrom = sentenceX = xc;
+                sentence = sentence[..wx.Index];
+            }
+            // Butch DeLoria: "it gets +1/+1 until end of turn for each other Rogue and/or Snake you control".
+            if (Regex.Match(sentence, @"^(?<who>.+?) gets? \+1/\+1 until end of turn for each (?<f>.+)$", I) is { Success: true } gfe)
+            {
+                if (XOf("the number of " + gfe.Groups["f"].Value) is not { } xc) { ok = false; continue; }
+                xFrom = sentenceX = xc;
+                sentence = $"{gfe.Groups["who"].Value} gets +X/+X until end of turn";
+            }
+            // Caesar: "Caesar deals damage equal to the number of creature tokens you control to target opponent".
+            if (Regex.Match(sentence, @"^(?<pre>.+? deals) damage equal to (?<x>.+?) to (?<to>(?:target|each|any) .+)$", I) is { Success: true } dex)
+            {
+                if (XOf(dex.Groups["x"].Value) is not { } xc) { ok = false; continue; }
+                xFrom = sentenceX = xc;
+                sentence = $"{dex.Groups["pre"].Value} X damage to {dex.Groups["to"].Value}";
+            }
+            // Lotleth Giant: "it deals 1 damage to target opponent for each creature card in your graveyard"; Shepherd of
+            // Rot: "Each player loses 1 life for each Zombie on the battlefield".
+            if (Regex.Match(sentence, @"^(?<pre>.+? deals) 1 damage to (?<to>.+?) for each (?<f>.+)$", I) is { Success: true } dfe)
+            {
+                if (XOf("the number of " + dfe.Groups["f"].Value) is not { } xc) { ok = false; continue; }
+                xFrom = sentenceX = xc;
+                sentence = $"{dfe.Groups["pre"].Value} X damage to {dfe.Groups["to"].Value}";
+            }
+            if (Regex.Match(sentence, @"^(?<who>.+?) (?<verb>loses?|gains?) 1 life for each (?<f>.+)$", I) is { Success: true } lfe)
+            {
+                if (XOf("the number of " + lfe.Groups["f"].Value) is not { } xc) { ok = false; continue; }
+                xFrom = sentenceX = xc;
+                sentence = $"{lfe.Groups["who"].Value} {lfe.Groups["verb"].Value} X life";
+            }
+            if (Regex.Match(sentence, @"^(?<head>draw|create) (?:a|an|one) (?<what>.*?)\s?(?<noun>card|tokens?|token)(?: with [\w ]+?)? for each (?<f>.+?)$", I) is { Success: true } fe)
+            {
+                if (XOf("the number of " + fe.Groups["f"].Value) is not { } xc) { ok = false; continue; }
+                xFrom = sentenceX = xc;
+                sentence = fe.Groups["head"].Value.ToLowerInvariant() == "draw" ? "draw X cards" : $"create X {fe.Groups["what"].Value} tokens";
+            }
+            var parsed = Sentence(sentence, st);
+            if (parsed == null)
+            {
+                ok = false;
+                continue;
+            }
+            if (forOwner && parsed is [TokenEffect owt]) parsed = [owt with { ForOwner = true }];
+            if (withCounter != null && st.LastCard >= 0) parsed.Add(new CounterEffect(1, withCounter, new CardRef(st.LastCard)));
+            // X counted as this part happens, after what came before (the counter just put on, the tokens just made).
+            if (sentenceX is { FromCost: false, EventPower: false }) parsed.Insert(0, new RecountXEffect(sentenceX));
+            if (more != null) parsed = [new IfMoreEffect(more, parsed.ToArray())];
+            if (turnCond != null) parsed = [new IfTurnEffect(turnCond, parsed.ToArray())];
+            if (kicked) parsed = [new IfKickedEffect(parsed.ToArray())];
+            effects.AddRange(parsed);
+        }
+        return (effects.ToArray(), choices.ToArray(), ok && effects.Count > 0, optional, xFrom);
+    }
+
+    /// <summary>Texts read as a whole, not sentence by sentence (one sentence refers to the one before).</summary>
+    private static Effect[]? WholeText(string text, State st)
+    {
+        var t = text.Trim();
+        Match m;
+        // Sensei's Divining Top.
+        if ((m = Regex.Match(t, @"^Look at the top (?<n>\w+) cards of your library, then put them back in any order\.?$", I)).Success && Number(m.Groups["n"].Value) is { } rn)
+            return [new ReorderTopEffect(rn, st.Add(new ChoiceSpec(ChoiceKind.Top, "cards in the order to put them back (first = top)", CardFilter.Any, Zone.Library, Whose.You, 0, rn, Look: rn)))];
+        // Teferi's Puzzle Box.
+        if (Regex.IsMatch(t, @"^that player puts the cards in their hand on the bottom of their library in any order, then draws that many cards\.?$", I))
+            return [new PuzzleBoxEffect()];
+        // Scythecat Cub.
+        if ((m = Regex.Match(t, @"^put a \+1/\+1 counter on (?<t>target creature you control)\. If this is the second time this ability has resolved this turn, double the number of \+1/\+1 counters on that creature instead\.?$", I)).Success
+            && Target(m.Groups["t"].Value, st) is { } scs)
+            return [new ScythecatEffect(scs)];
+        // Panoptic Mirror.
+        if (Regex.IsMatch(t, @"^you may copy a card exiled with this \w+\. If you do, you may cast the copy without paying its mana cost\.?$", I))
+            return [new CastCopyEffect(st.Add(new ChoiceSpec(ChoiceKind.Card, "a card exiled with it to copy and cast", CardFilter.Any, Zone.Exile, Whose.You, 0, 1) { Imprinted = true }))];
+        // Jester's Cap.
+        if ((m = Regex.Match(t, @"^Search target player's library for (?<n>\w+) cards and exile them\. Then that player shuffles\.?$", I)).Success && Number(m.Groups["n"].Value) is { } jn
+            && WhoOf("target player", st) is { } jw)
+            return [new SearchOtherLibraryEffect(jw.Slot, jn)];
+        // Doomsday.
+        if (Regex.IsMatch(t, @"^Search your library and graveyard for five cards and exile the rest\. Put the chosen cards on top of your library in any order\. You lose half your life, rounded up\.?$", I))
+            return [new DoomsdayEffect(st.Add(new ChoiceSpec(ChoiceKind.Card, "five cards, in order (first = top)", CardFilter.Any, Zone.Library, Whose.You, 5, 5) { AlsoGraveyard = true }))];
+        // Cruel Reality.
+        if ((m = Regex.Match(t, @"^that player sacrifices an? (?<f>[\w ]+?) of their choice\. If the player can't, they lose (?<n>\d+) life\.?$", I)).Success)
+            return [new SacrificeEachEffect(Who.EventPlayer, 1, CardFilter.Parse(m.Groups["f"].Value), m.Groups["f"].Value) { OrLoseLife = int.Parse(m.Groups["n"].Value) }];
+        // The Nipton Lottery.
+        if (Regex.IsMatch(t, @"^Choose a creature at random\. You gain control of that creature until end of turn\. Untap it\. It gains haste until end of turn\. Then destroy all other creatures\.?$", I))
+            return [new NiptonLotteryEffect()];
+        // V.A.T.S.
+        if (Regex.IsMatch(t, @"^Choose any number of target creatures with equal toughness\. Destroy the chosen creatures\.?$", I))
+            return [new DestroyEqualToughnessEffect(st.Add(new ChoiceSpec(ChoiceKind.Card, "creatures with equal toughness", CardFilter.Parse("creature"), Zone.Battlefield, Whose.Any, 0, 99)))];
+        // Vault 11 II, III.
+        if (Regex.IsMatch(t, @"^Each player secretly votes for up to one creature, then those votes are revealed\. If no creature got votes, each player draws a card\. Otherwise, destroy each creature with the most votes or tied for most votes\.?$", I))
+            return [new VoteEffect()];
+        // Mysterious Stranger.
+        if ((m = Regex.Match(t, @"^for each graveyard with an (?<f>instant or sorcery) card in it, exile target instant or sorcery card from that graveyard\. If two or more cards are exiled this way, choose one of them at random and copy it\. You may cast the copy without paying its mana cost\.?$", I)).Success)
+            return [new ExileOnePerGraveyardEffect(st.Add(new ChoiceSpec(ChoiceKind.Card, "an instant or sorcery card from each graveyard",
+                CardFilter.Parse("instant or sorcery"), Zone.Graveyard, Whose.Any, 0, 8)))];
+        // Deadbridge Chant.
+        if (Regex.IsMatch(t, @"^choose a card at random in your graveyard\. If it's a creature card, put it onto the battlefield\. Otherwise, put it into your hand\.?$", I))
+            return [new RandomFromGraveyardEffect()];
+        // Elvish Rejuvenator: "look at the top five cards of your library. You may put a land card from among them onto
+        // the battlefield tapped. Put the rest on the bottom of your library in a random order."
+        if ((m = Regex.Match(t, @"^look at the top (?<n>\w+) cards of your library\. You may put an? (?<f>[\w ]+?) card from among them (?<to>onto the battlefield|into your hand)(?<tapped> tapped)?\. Put the rest on the bottom of your library in a random order\.?$", I)).Success
+            && Number(m.Groups["n"].Value) is { } n && CardFilter.Parse(m.Groups["f"].Value) is { Loose: false } f)
+        {
+            var slot = st.Add(new ChoiceSpec(ChoiceKind.Top, $"a {m.Groups["f"].Value} card", f, Zone.Library, Whose.You, 0, 1, Look: n));
+            return [new LookPutEffect(n, slot, m.Groups["to"].Value == "into your hand" ? Zone.Hand : Zone.Battlefield, m.Groups["tapped"].Success)];
+        }
+        // The Hunger Tide Rises IV.
+        if ((m = Regex.Match(t, @"^Sacrifice any number of creatures\. Search your library and/or graveyard for an? (?<f>[\w ]+?) card with mana value less than or equal to the number of creatures sacrificed this way and put it onto the battlefield\. If you search your library this way, shuffle\.?$", I)).Success
+            && CardFilter.Parse(m.Groups["f"].Value) is { Loose: false } hf)
+        {
+            var sac = st.Add(new ChoiceSpec(ChoiceKind.Card, "creatures to sacrifice", CardFilter.Parse("creature"), Zone.Battlefield, Whose.You, 0, 99));
+            var pick = st.Add(new ChoiceSpec(ChoiceKind.Card, $"a {m.Groups["f"].Value} card (mana value up to the number sacrificed)", hf, Zone.Library, Whose.You, 0, 1)
+                { AlsoGraveyard = true });
+            return [new SacrificeThenFetchEffect(sac, pick)];
+        }
+        return null;
+    }
+
+    /// <summary>"the number of creatures you control", "your life total", "the number of cards in your hand", "half ...".</summary>
+    private static XCount? XOf(string text)
+    {
+        var half = text.StartsWith("half ");
+        if (half) text = Regex.Replace(text[5..], @",? rounded down$", "");
+        if (text == "your life total") return new XCount(Life: true, Half: half);
+        if (Regex.IsMatch(text, @"^(this creature|it)'s power$")) return new XCount(EventPower: true);
+        if (text == "the number of cards in your hand") return new XCount(Hand: true, Half: half);
+        if (Regex.Match(text, @"^your devotion to (?<c>white|blue|black|red|green)$") is { Success: true } dv) return new XCount(Devotion: ColorLetters(dv.Groups["c"].Value)[0]);
+        if (text == "the number of creatures that died under your control this turn") return new XCount(DiedYours: true);
+        if (text == "the sacrificed creature's toughness") return new XCount(SacrificedToughness: true);
+        if (Regex.Match(text, @"^the number of (?<k>[\w+/-]+) counters? on (?:it|this \w+|[A-Z][\w' .,-]*)$") is { Success: true } sc) return new XCount { SelfCounters = sc.Groups["k"].Value };
+        if (Regex.IsMatch(text, @"^the number of times (?:it|this \w+|[A-Z][\w' .,-]*) was kicked$")) return new XCount { Kicks = true };
+        if (Regex.IsMatch(text, @"^(?:this \w+|[A-Z][\w' .,-]*)'s power$")) return new XCount { SelfPower = true };
+        if (Regex.IsMatch(text, @"^the number of opponents? you attacked(?: this turn)?$")) return new XCount { OpponentsAttacked = true };
+        if (Regex.IsMatch(text, @"^the number of colou?rs? among permanents you control$")) return new XCount { ColorsAmong = true };
+        if (Regex.Match(text, @"^the number of other (?<f>[\w /-]+?) you control$") is { Success: true } ot && CardFilter.Parse(ot.Groups["f"].Value) is { Loose: false } otf)
+            return new XCount(otf) { Other = true };
+        if (Regex.Match(text, @"^the number of (?<f>[\w -]+?) in your graveyard$") is { Success: true } gy && CardFilter.Parse(gy.Groups["f"].Value) is { Loose: false } gyf)
+            return new XCount(gyf, Graveyard: true, Half: half);
+        if (Regex.Match(text, @"^the number of (?<f>[\w -]+?) on the battlefield$") is { Success: true } bf && CardFilter.Parse(bf.Groups["f"].Value) is { Loose: false } bff)
+            return new XCount(bff, AllPlayers: true, Half: half);
+        if (Regex.Match(text, @"^the number of (?<f>[\w -]+?) you control$") is { Success: true } m && CardFilter.Parse(m.Groups["f"].Value) is { Loose: false } f)
+            return new XCount(f, Half: half);
+        return null;
+    }
+
+    /// <summary>Split on sentence ends, not inside quotes.</summary>
+    private static IEnumerable<string> Sentences(string text)
+    {
+        var start = 0;
+        var quoted = false;
+        for (var i = 0; i < text.Length; i++)
+        {
+            if (text[i] == '"') quoted = !quoted;
+            if (!quoted && text[i] == '.' && (i + 1 == text.Length || text[i + 1] == ' '))
+            {
+                yield return text[start..(i + 1)];
+                start = i + 1;
+            }
+        }
+        if (start < text.Length) yield return text[start..];
+    }
+
+    private sealed class State(string self, List<ChoiceSpec> choices, bool eventCard)
+    {
+        public readonly string Self = self;
+        public readonly List<ChoiceSpec> Choices = choices;
+        public readonly bool EventCard = eventCard;
+        public int LastCard = -1, LastPlayer = -1, ChosenType = -1;
+        public string Subject = "you";
+
+        public int Add(ChoiceSpec c)
+        {
+            Choices.Add(c);
+            return Choices.Count - 1;
+        }
+    }
+
+    private static List<Effect>? Sentence(string s, State st)
+    {
+        if (Clause(s, st) is { } one) return [one];
+        // Fae Offering: "create a Clue token, a Food token, and a Treasure token".
+        if (Regex.Match(s, @"^create (?<items>an? .+? token(?:,? (?:and )?an? .+? token)+)$", I) is { Success: true } tl)
+        {
+            var items = Regex.Split(tl.Groups["items"].Value, @",? (?:and )?(?=an? )");
+            var tokens = items.Select(i => Regex.Match(i.Trim(), @"^an? (?<d>.+?) token$")).Select(mm => mm.Success ? Token(mm.Groups["d"].Value) : null).ToList();
+            return tokens.All(t => t != null) ? tokens.Select(t => (Effect)new TokenEffect(1, t!, false)).ToList() : null;
+        }
+        // "Each opponent loses 1 life and you gain 1 life", "You draw two cards and lose 2 life", "..., then shuffle".
+        var parts = Regex.Split(s, @",? and (?=(?:you |each |target |its |that |they )?(?:draw|lose|gain|mill|create|put|return|exile|destroy|search)s?\b)|, then ", RegexOptions.IgnoreCase);
+        if (parts.Length < 2) return null;
+        var list = new List<Effect>();
+        foreach (var p in parts)
+        {
+            var clause = p.Trim();
+            if (Regex.IsMatch(clause, @"^(draw|lose|gain|mill)s?\b", RegexOptions.IgnoreCase)) clause = st.Subject + " " + clause;
+            if (Clause(clause, st) is not { } e) return null;
+            list.Add(e);
+        }
+        return list;
+    }
+
+    private const RegexOptions I = RegexOptions.IgnoreCase;
+
+    private static Effect? Clause(string s, State st)
+    {
+        Match m;
+        var self = st.Self;
+        if ((m = Regex.Match(s, $@"^your life total becomes? the number of (?<kind>\S+) counters on {self}$", I)).Success)
+            return new SetLifeToCountersEffect(m.Groups["kind"].Value);
+        // Animal Friend.
+        if (Regex.IsMatch(s, @"^put a \+1/\+1 counter on that token for each Aura and Equipment attached to this creature other than .+$", I))
+            return new CountersOnCreatedEffect("+1/+1");
+        if (Regex.IsMatch(s, @"^investigate$", I)) return new TokenEffect(1, "Clue", false);
+        // Duress, Thoughtseize, Inquisition of Kozilek, Coercion.
+        if ((m = Regex.Match(s, @"^(?<who>target opponent|target player|each opponent) reveals their hand$", I)).Success && WhoOf(m.Groups["who"].Value, st) is { } rw)
+            return new RevealHandEffect(rw.Who, rw.Slot);
+        if ((m = Regex.Match(s, @"^you choose (?:an?|one) (?<f>[\w ,-]*?)\s?card from it(?<with> with .+)?$", I)).Success && st.LastPlayer >= 0
+            && CardFilter.Parse((m.Groups["f"].Value + m.Groups["with"].Value).Trim()) is { Loose: false } hpf)
+        {
+            var what = (m.Groups["f"].Value.Trim() + m.Groups["with"].Value).Trim();
+            return new HandPickEffect(Who.Target, st.LastPlayer, hpf, what == "" ? "any" : what);
+        }
+        // Mind Rot, Hymn to Tourach.
+        if ((m = Regex.Match(s, @"^(?<who>target opponent|target player|each opponent|each player|that player) discards (?<n>\w+) cards?(?<rand> at random)?$", I)).Success
+            && Number(m.Groups["n"].Value) is { } dn2 && dn2 > 0 && WhoOf(m.Groups["who"].Value, st) is { } dw)
+            return new DiscardEffect(dw.Who, dw.Slot, dn2, m.Groups["rand"].Success);
+        if (Regex.IsMatch(s, @"^you lose life equal to (?:that permanent's|that creature's|that spell's|its) mana value$", I) && st.LastCard >= 0)
+            return new LoseLifeMvEffect(st.LastCard);
+        if (Regex.IsMatch(s, @"^exile all graveyards$", I)) return new ExileGraveyardsEffect(Who.EachPlayer);
+        if ((m = Regex.Match(s, @"^exile (?<who>target player|target opponent|each opponent)'s graveyard$", I)).Success && WhoOf(m.Groups["who"].Value, st) is { } gw)
+            return new ExileGraveyardsEffect(gw.Who, gw.Slot);
+        if ((m = Regex.Match(s, @"^(?<who>.+?) can't be blocked this turn$", I)).Success)
+            return CardRefOf(m.Groups["who"].Value, st) is { } ub ? new UnblockableEffect(ub) : null;
+        // Spawning Bed: "They have "Sacrifice this token: Add {C}."": the token has it already.
+        if (Regex.IsMatch(s, @"^(?:they|it|those tokens) (?:have|has) ""[^""]+""$", I)) return new NothingEffect();
+        if (Regex.IsMatch(s, $@"^untap {self}$", I)) return new TapEffect(new CardRef(Self: true), false);
+        if ((m = Regex.Match(s, @"^you (?<rest>create .+)$", I)).Success) return Clause(m.Groups["rest"].Value, st);
+        // Field of Ruin: "Each player searches their library for a basic land card, puts it onto the battlefield, then
+        // shuffles"; Volatile Fault: "That player may search ...".
+        if ((m = Regex.Match(s, @"^(?<who>each player|each opponent|that player|its controller) (?<may>may )?search(?:es)? their library for (?<what>.+?), puts? (?:it|them) (?<dest>onto the battlefield|into their hand)(?<tapped> tapped)?, then shuffles?$", I)).Success
+            && SearchAbility.Parse($"search your library for {m.Groups["what"].Value}, put it {(m.Groups["dest"].Value == "into their hand" ? "into your hand" : "onto the battlefield")}{m.Groups["tapped"].Value}, then shuffle") is { } es)
+        {
+            var who = m.Groups["who"].Value.ToLowerInvariant();
+            (Who Who, int Slot)? ew = who is "that player" or "its controller" && st.LastPlayer < 0
+                ? st.LastCard >= 0 ? (Who.ControllerOf, st.LastCard) : null
+                : WhoOf(who, st);
+            return ew is { } e2 ? new EachSearchEffect(e2.Who, e2.Slot, es, m.Groups["may"].Success) : null;
+        }
+        // Victimize: "Choose two target creature cards in your graveyard. ... return the chosen cards to the battlefield tapped."
+        if ((m = Regex.Match(s, @"^choose (?<what>(?:a|an|one|two|three|up to \w+) target .+)$", I)).Success)
+            return Target(m.Groups["what"].Value, st) is { } cs ? new ChosenEffect(cs) : null;
+        if ((m = Regex.Match(s, @"^return the chosen cards? to the battlefield(?<t> tapped)?(?: under your control)?$", I)).Success && st.LastCard >= 0)
+            return new MoveEffect(new CardRef(st.LastCard), Zone.Battlefield, m.Groups["t"].Success, ToController: true);
+        // Royal Treatment: "Create a Royal Role token attached to that creature".
+        if ((m = Regex.Match(s, @"^create an? (?<desc>.+?) token attached to (?<who>.+)$", I)).Success && Token(m.Groups["desc"].Value) is { } attachLabel
+            && CardRefOf(m.Groups["who"].Value, st) is { } atr)
+            return new TokenEffect(1, attachLabel, false, AttachTo: atr);
+        if (Regex.IsMatch(s, $@"^create a token that's a copy of {self}$", I)) return new CopySelfEffect();
+        // Squirrel Sanctuary: "return this enchantment to its owner's hand".
+        if (Regex.IsMatch(s, $@"^return {self} to its owner's hand$", I)) return new MoveEffect(new CardRef(Self: true), Zone.Hand);
+        // Verdant Command: "Target player creates two tapped 1/1 green Squirrel creature tokens".
+        if ((m = Regex.Match(s, @"^(?<who>target player|target opponent) creates (?<rest>.+)$", I)).Success)
+        {
+            var at = st.Choices.Count;
+            if (WhoOf(m.Groups["who"].Value, st) is not { } tw) return null;
+            if (Clause("create " + m.Groups["rest"].Value, st) is TokenEffect te) return te with { PlayerSlot = tw.Slot };
+            st.Choices.RemoveRange(at, st.Choices.Count - at);
+            return null;
+        }
+        if ((m = Regex.Match(s, @"^play the exiled card without paying its mana cost(?: if you attacked with (?<n>\w+) or more creatures this turn)?$", I)).Success)
+            return new PlayHiddenEffect(m.Groups["n"].Success ? Number(m.Groups["n"].Value) ?? 0 : 0);
+        // Gray Merchant: "You gain life equal to the life lost this way"; Enter the God-Eternals: "... the damage dealt this way".
+        if ((m = Regex.Match(s, @"^you gain life equal to the (?<what>life lost|damage dealt) this way$", I)).Success)
+            return new GainEqualEffect(m.Groups["what"].Value == "damage dealt");
+        // Liliana: "You may cast Zombie spells from your graveyard this turn".
+        if ((m = Regex.Match(s, @"^cast (?<f>[\w -]+?) spells from your graveyard this turn$", I)).Success && CardFilter.Parse(m.Groups["f"].Value) is { Loose: false } gcf)
+            return new GraveyardCastEffect(gcf, m.Groups["f"].Value);
+        // Havengul Lich: "You may cast target creature card in a graveyard this turn".
+        if ((m = Regex.Match(s, @"^cast (?<what>target .+? card in (?:a|your|an opponent's) graveyard) this turn$", I)).Success)
+            return Target(m.Groups["what"].Value, st) is { } gct ? new CastTargetFromGraveyardEffect(gct, false) : null;
+        // Undermine, Sinister Sabotage: a spell waiting to resolve.
+        if (Regex.IsMatch(s, @"^counter target spell$", I))
+        {
+            var slot = st.LastCard = st.Add(new ChoiceSpec(ChoiceKind.Spell, "target spell", CardFilter.Any, Zone.Graveyard, Whose.Any, 1, 1));
+            return new CounterSpellEffect(slot);
+        }
+        // Crippling Fear, Distant Melody.
+        if (Regex.IsMatch(s, @"^choose a creature type$", I))
+            return new ChosenEffect(st.ChosenType = st.Add(new ChoiceSpec(ChoiceKind.CreatureType, "a creature type", CardFilter.Any, Zone.Battlefield, Whose.Any, 1, 1)));
+        if ((m = Regex.Match(s, @"^creatures that (?<not>aren't|are) of the chosen type get (?<p>[+-]\d+)/(?<t>[+-]\d+) until end of turn$", I)).Success && st.ChosenType >= 0)
+            return new TypePumpEffect(st.ChosenType, m.Groups["not"].Value == "aren't", int.Parse(m.Groups["p"].Value), int.Parse(m.Groups["t"].Value));
+        // Grimoire of the Dead; Zombie Apocalypse.
+        if ((m = Regex.Match(s, @"^put all (?<f>[\w -]+?) cards from all graveyards onto the battlefield under your control$", I)).Success
+            && CardFilter.Parse(m.Groups["f"].Value) is { Loose: false } mrf)
+            return new MassReturnEffect(mrf, true, false);
+        if ((m = Regex.Match(s, @"^return all (?<f>[\w -]+?) cards from your graveyard to the battlefield(?<t> tapped)?$", I)).Success
+            && CardFilter.Parse(m.Groups["f"].Value) is { Loose: false } mrf2)
+            return new MassReturnEffect(mrf2, false, m.Groups["t"].Success);
+        // Necromantic Selection: "return a creature card put into a graveyard this way to the battlefield under your control".
+        if ((m = Regex.Match(s, @"^return an? (?<f>[\w -]+?) card put into a graveyard this way to the battlefield under your control$", I)).Success
+            && CardFilter.Parse(m.Groups["f"].Value) is { Loose: false } pdf)
+            return new PickDestroyedEffect(pdf);
+        if (Regex.IsMatch(s, $@"^exile {self}$", I)) return new ExileSelfEffect();
+        // Grave Betrayal: "return it to the battlefield under your control with an additional +1/+1 counter on it at the
+        // beginning of the next end step".
+        if (Regex.IsMatch(s, @"^return it to the battlefield under your control with an additional \+1/\+1 counter on it at the beginning of the next end step$", I) && st.EventCard)
+            return new DelayedEffect([new ReturnEventEffect(1)], s);
+        // Lazotep Plating: "You and permanents you control gain hexproof until end of turn".
+        if ((m = Regex.Match(s, @"^you and permanents you control gain (?<kw>.+) until end of turn$", I)).Success && KeywordList(m.Groups["kw"].Value) is { } ypk)
+            return new GainKeywordsEffect(new CardRef(Group: CardFilter.Parse("permanent"), GroupWhose: Whose.You), ypk);
+        // Geralf: "Create an X/X blue Zombie creature token".
+        if ((m = Regex.Match(s, @"^create an X/X (?<desc>.+?) token$", I)).Success && Token(m.Groups["desc"].Value) is { } xl)
+            return new TokenEffect(1, "*/* " + xl, false) { XSize = true };
+        // Vito: "target opponent loses that much life".
+        if ((m = Regex.Match(s, @"^(?<who>target opponent|target player|each opponent|you) (?<v>loses?|gains?) that much life$", I)).Success && WhoOf(m.Groups["who"].Value, st) is { } tml)
+            return new LifeEffect(tml.Who, m.Groups["v"].Value.StartsWith("lose", StringComparison.OrdinalIgnoreCase) ? -1 : 1, tml.Slot) { PerX = true };
+        // Vito: "Creatures you control gain lifelink until end of turn".
+        if ((m = Regex.Match(s, @"^(?<f>[\w ]+?) you control gain (?<kw>[\w ,-]+) until end of turn$", I)).Success && KeywordList(m.Groups["kw"].Value) is { } ygk
+            && CardFilter.Parse(m.Groups["f"].Value) is { Loose: false } ygf)
+            return new GainKeywordsEffect(new CardRef(Group: ygf, GroupWhose: Whose.You), ygk);
+        // Chrome Mox, Panoptic Mirror (imprint).
+        if ((m = Regex.Match(s, @"^exile an? (?<f>.+?) card(?<x> with mana value X)? from your hand$", I)).Success && CardFilter.Parse(m.Groups["f"].Value) is { Loose: false } imf)
+            return new ImprintEffect(st.Add(new ChoiceSpec(ChoiceKind.Card, $"a {m.Groups["f"].Value} card to exile", imf, Zone.Hand, Whose.You, 0, 1)), true, m.Groups["x"].Success);
+        // Sensei's Divining Top.
+        if (Regex.IsMatch(s, $@"^put {self} on top of its owner's library$", I)) return new MoveEffect(new CardRef(Self: true), Zone.Library);
+        // Cauldron Familiar.
+        if (Regex.IsMatch(s, $@"^return {self} from your graveyard to the battlefield$", I)) return new ReturnSelfEffect();
+        // Imp's Mischief.
+        if (Regex.IsMatch(s, @"^change the target of target spell(?: with a single target)?$", I))
+            return new RedirectSpellEffect(st.LastCard = st.Add(new ChoiceSpec(ChoiceKind.Spell, "target spell", CardFilter.Any, Zone.Graveyard, Whose.Any, 1, 1)));
+        // Mortuary.
+        if (Regex.IsMatch(s, @"^put that card on top of your library$", I) && st.EventCard) return new EventToLibraryEffect();
+        // Black Market: "add {B} for each charge counter on this enchantment"; Rose: "add {R}".
+        if ((m = Regex.Match(s, $@"^add (?<m>(?:\{{[WUBRGC]\}})+)(?: for each (?<k>\S+) counter on {self})?$", I)).Success)
+            return new AddManaEffect(string.Concat(Regex.Matches(m.Groups["m"].Value, "[WUBRGC]").Select(x => x.Value)), m.Groups["k"].Success ? m.Groups["k"].Value : null);
+        // Kellogg: "gain control of target creature for as long as you control Kellogg".
+        if ((m = Regex.Match(s, $@"^gain control of (?<t>target .+?) (?:for as long as you control {self}|until end of turn)$", I)).Success)
+            return Target(m.Groups["t"].Value, st) is { } gct2 ? new GainControlEffect(gct2, s.Contains("as long as")) : null;
+        // Yes Man: "Target opponent gains control of Yes Man".
+        if ((m = Regex.Match(s, $@"^(?<who>target opponent|target player) gains control of {self}$", I)).Success && WhoOf(m.Groups["who"].Value, st) is { } gcw)
+            return new GiveControlEffect(gcw.Slot);
+        // Diamond City: "Move a shield counter from this land onto target creature".
+        if ((m = Regex.Match(s, $@"^move an? (?<k>\S+) counter from {self} onto (?<t>.+)$", I)).Success)
+            return Target(m.Groups["t"].Value, st) is { } mct ? new MoveCounterEffect(m.Groups["k"].Value, mct) : null;
+        if ((m = Regex.Match(s, @"^roll (?<n>a|one|two|three|X) six-sided dic?e$", I)).Success)
+            return new RollDiceEffect(Number(m.Groups["n"].Value) ?? 1);
+        // Stolen Strategy.
+        if (Regex.IsMatch(s, @"^exile the top card of each opponent's library$", I)) return new ExileTopOpponentsEffect(false);
+        // Martial Coup: "destroy all other creatures" (not the tokens just made).
+        if ((m = Regex.Match(s, @"^destroy all other (?<what>[\w ]+)$", I)).Success && CardFilter.Parse(m.Groups["what"].Value) is { Loose: false } dao)
+            return new DestroyAllEffect(dao, Whose.Any) { ExceptCreated = true };
+        // Vault 75: "Exile all creatures with power 4 or greater".
+        if ((m = Regex.Match(s, @"^exile all (?<what>[\w ]+)$", I)).Success && !s.Contains("graveyard") && CardFilter.Parse(m.Groups["what"].Value) is { Loose: false } eaf)
+            return new DestroyAllEffect(eaf, Whose.Any) { Exile = true };
+        // Amounts and conditions not worked out here: by hand.
+        if (Regex.IsMatch(s, @"\b(for each|equal to|that many|the number of|this way|rather than|unless|as long as|instead|leaves the battlefield|at random)\b", I))
+            return null;
+
+        // ---- Player effects: "<who> draws/loses/gains/mills N" ----
+        if ((m = Regex.Match(s, @"^(?<who>you|each opponent|each player|each other player|target player|target opponent|its controller|that player) (?<verb>draws?|loses?|gains?|mills?) (?<n>\w+) (?<what>cards?|life)$", I)).Success)
+        {
+            var who = WhoOf(m.Groups["who"].Value, st);
+            if (who == null || Number(m.Groups["n"].Value) is not { } n) return null;
+            st.Subject = m.Groups["who"].Value;
+            var verb = m.Groups["verb"].Value.ToLowerInvariant().TrimEnd('s');
+            return verb switch
+            {
+                "draw" => new DrawEffect(who.Value.Who, n, who.Value.Slot),
+                "lose" => new LifeEffect(who.Value.Who, n < 0 ? -1 : -n, who.Value.Slot) { PerX = n < 0 },
+                "gain" => new LifeEffect(who.Value.Who, n < 0 ? 1 : n, who.Value.Slot) { PerX = n < 0 },
+                "mill" => new MillEffect(who.Value.Who, n, who.Value.Slot),
+                _ => null,
+            };
+        }
+        if ((m = Regex.Match(s, @"^(?<who>each player|each opponent|each other player|target player|target opponent) sacrifices? (?<n>\w+) (?<what>.+?) of their choice$", I)).Success
+            && Number(m.Groups["n"].Value) is { } sn && WhoOf(m.Groups["who"].Value, st) is { } sw)
+        {
+            var what = m.Groups["what"].Value;
+            return new SacrificeEachEffect(sw.Who, sn, CardFilter.Parse(what), what, sw.Slot);
+        }
+        if ((m = Regex.Match(s, @"^(?<kind>scry|surveil) (?<n>\d+)$", I)).Success)
+        {
+            var n = int.Parse(m.Groups["n"].Value);
+            var surveil = m.Groups["kind"].Value.Equals("surveil", StringComparison.OrdinalIgnoreCase);
+            var slot = st.Add(new ChoiceSpec(ChoiceKind.Top, surveil ? "cards to put into your graveyard" : "cards to put on the bottom",
+                CardFilter.Any, Zone.Library, Whose.You, 0, n));
+            return new ScryEffect(n, surveil, slot);
+        }
+        if ((m = Regex.Match(s, @"^pay (?<cost>(\{[^}]+\})+)$", I)).Success) return new PayEffect(m.Groups["cost"].Value);
+        if ((m = Regex.Match(s, @"^remove (?<n>\w+) (?<kind>\S+) counters from among permanents you control$", I)).Success && Number(m.Groups["n"].Value) is { } rn && rn > 0)
+            return new RemoveCountersAmongEffect(rn, m.Groups["kind"].Value);
+        if ((m = Regex.Match(s, @"^(?<who>you|target player|target opponent|each player|each opponent) loses? all (?<kind>\w+) counters$", I)).Success
+            && WhoOf(m.Groups["who"].Value, st) is { } lw)
+            return new PlayerCountersGoneEffect(lw.Who, m.Groups["kind"].Value, lw.Slot);
+        if ((m = Regex.Match(s, @"^(?<who>each player|each opponent|each other player|target player|target opponent) sacrifices? (?<frac>a tenth|half|a third|a quarter) of the (?<what>.+?) they control of their choice, rounded (?<r>up|down)$", I)).Success
+            && WhoOf(m.Groups["who"].Value, st) is { } fw && CardFilter.Parse(m.Groups["what"].Value) is { Loose: false } ff)
+        {
+            var frac = m.Groups["frac"].Value switch { "a tenth" => 0.1, "half" => 0.5, "a third" => 1.0 / 3, _ => 0.25 };
+            return new SacrificeEachEffect(fw.Who, 0, ff, m.Groups["what"].Value, fw.Slot, frac, m.Groups["r"].Value == "up");
+        }
+        // "... and they gain vigilance until end of turn" after a group: said in the log.
+        if (Regex.IsMatch(s, @"^(they|those creatures) gain [\w ,-]+ until end of turn$", I)) return new NoteEffect(s);
+        if ((m = Regex.Match(s, @"^exile the top (?<n>\w+) cards? of your library$", I)).Success && Number(m.Groups["n"].Value) is { } en && en > 0)
+            return new ExileTopEffect(en);
+        if (Regex.IsMatch(s, @"^exile the top card of your library$", I)) return new ExileTopEffect(1);
+        if ((m = Regex.Match(s, @"^if it was an? (?<f>.+?) card, (?<rest>.+)$", I)).Success && st.LastCard >= 0)
+        {
+            var slot = st.LastCard;
+            return Sentence(m.Groups["rest"].Value, st) is { } then ? new ConditionalEffect(slot, CardFilter.Parse(m.Groups["f"].Value), then.ToArray()) : null;
+        }
+        if (Regex.IsMatch(s, $@"^shuffle {self} into its owner's library$", I)) return new ShuffleSelfEffect();
+        if ((m = Regex.Match(s, @"^(?<who>.+?) gains? (?<kw>[\w ,-]+?) until end of turn$", I)).Success && (!s.Contains("control") || Regex.IsMatch(s, "^target ", I)))
+            return CardRefOf(m.Groups["who"].Value, st) is not { } nr ? null
+                : KeywordList(m.Groups["kw"].Value) is { } gkw ? new GainKeywordsEffect(nr, gkw) : new NoteEffect(s, nr);
+        if ((m = Regex.Match(s, @"^draw (?<n>\w+) cards?$", I)).Success && Number(m.Groups["n"].Value) is { } dn)
+            return new DrawEffect(Who.You, dn);
+        if ((m = Regex.Match(s, @"^mill (?<n>\w+) cards?$", I)).Success && Number(m.Groups["n"].Value) is { } mn)
+            return new MillEffect(Who.You, mn);
+
+        // ---- Damage ----
+        if ((m = Regex.Match(s, $@"^(?:{self}|it) deals (?<n>\d+|X) damage to (?<to>.+)$", I)).Success)
+        {
+            var n = m.Groups["n"].Value == "X" ? -1 : int.Parse(m.Groups["n"].Value);
+            var to = m.Groups["to"].Value;
+            var px = n < 0;
+            switch (to)
+            {
+                case "you": return new LifeEffect(Who.You, px ? -1 : -n) { PerX = px, Damage = true };
+                case "each opponent": return new LifeEffect(Who.EachOpponent, px ? -1 : -n) { PerX = px, Damage = true };
+                case "each player": return new LifeEffect(Who.EachPlayer, px ? -1 : -n) { PerX = px, Damage = true };
+                case "that player" when st.LastPlayer < 0: return new LifeEffect(Who.EventPlayer, px ? -1 : -n) { PerX = px, Damage = true };
+                case "each creature": return new DamageEffect(n, new CardRef(Group: CardFilter.Parse("creature")));
+            }
+            if (Target(to, st) is not { } slot) return null;
+            return new DamageEffect(n, new CardRef(slot));
+        }
+
+        // ---- Destroy / exile / bounce ----
+        if ((m = Regex.Match(s, @"^destroy all (?<what>.+?)(?: (?<ctl>your opponents control|you don't control|you control))?$", I)).Success)
+        {
+            var f = CardFilter.Parse(m.Groups["what"].Value);
+            return f.Loose ? null : new DestroyAllEffect(f, m.Groups["ctl"].Value switch
+            {
+                "you control" => Whose.You, "" => Whose.Any, _ => Whose.Opponents,
+            });
+        }
+        if ((m = Regex.Match(s, @"^(?<verb>destroy|exile|tap|untap) (?<what>.+)$", I)).Success && Target(m.Groups["what"].Value, st) is { } t1)
+            return m.Groups["verb"].Value.ToLowerInvariant() switch
+            {
+                "destroy" => new MoveEffect(new CardRef(t1), Zone.Graveyard, Destroy: true),
+                "exile" => new MoveEffect(new CardRef(t1), Zone.Exile),
+                "tap" => new TapEffect(new CardRef(t1), true),
+                _ => new TapEffect(new CardRef(t1), false),
+            };
+        if ((m = Regex.Match(s, @"^return (?<what>.+?) to (?:its owner's|their owners'|your) hand$", I)).Success && !m.Groups["what"].Value.Contains("graveyard"))
+            return Target(m.Groups["what"].Value, st) is { } t2 ? new MoveEffect(new CardRef(t2), Zone.Hand) : null;
+        if ((m = Regex.Match(s, @"^return (?<what>.+?) from (?<gy>your|a|an opponent's) graveyard to (?<to>your hand|the battlefield)(?<tapped> tapped)?(?: under your control)?$", I)).Success)
+        {
+            var gy = m.Groups["gy"].Value switch { "your" => Whose.You, "a" => Whose.Any, _ => Whose.Opponents };
+            if (Target(m.Groups["what"].Value, st, Zone.Graveyard, gy) is not { } t3) return null;
+            return new MoveEffect(new CardRef(t3), m.Groups["to"].Value == "your hand" ? Zone.Hand : Zone.Battlefield,
+                Tapped: m.Groups["tapped"].Success, ToController: true);
+        }
+        if (Regex.IsMatch(s, $@"^sacrifice (?:it|{self})$", I)) return new SacrificeSelfEffect();
+        // Chitterspitter: "you may sacrifice a token. If you do, ...".
+        if ((m = Regex.Match(s, @"^sacrifice (?<n>a|an|one|another) (?<what>[\w -]+)$", I)).Success && CardFilter.Parse(m.Groups["what"].Value) is { Loose: false } sacf)
+        {
+            var slot = st.Add(new ChoiceSpec(ChoiceKind.Card, $"{m.Groups["what"].Value} to sacrifice", sacf, Zone.Battlefield, Whose.You, 1, 1,
+                Other: m.Groups["n"].Value == "another"));
+            return new SacrificeEffect(new CardRef(slot), StopIfNone: true);
+        }
+
+        // ---- +N/+N, counters ----
+        if ((m = Regex.Match(s, @"^(?<who>.+?) gets? (?<p>[+-](?:\d+|X))/(?<t>[+-](?:\d+|X))(?: and gains? (?<kws>[\w ,-]+?))? until end of turn$", I)).Success)
+        {
+            if (CardRefOf(m.Groups["who"].Value, st) is not { } r1) return null;
+            static (int N, int X) Part(string v) => v[1..] == "X" ? (0, v[0] == '-' ? -1 : 1) : (int.Parse(v), 0);
+            var (p, xp) = Part(m.Groups["p"].Value);
+            var (t, xt) = Part(m.Groups["t"].Value);
+            return new PumpEffect(p, t, r1, xp, xt, m.Groups["kws"].Success ? KeywordList(m.Groups["kws"].Value) : null);
+        }
+        if ((m = Regex.Match(s, @"^until end of turn, (?<who>.+?) gets? (?<p>[+-]\d+)/(?<t>[+-]\d+)(?: and .*)?$", I)).Success)
+            return CardRefOf(m.Groups["who"].Value, st) is { } r2 ? new PumpEffect(int.Parse(m.Groups["p"].Value), int.Parse(m.Groups["t"].Value), r2) : null;
+        if ((m = Regex.Match(s, @"^put (?<n>\w+) (?<kind>\S+) counters? on (?<who>.+)$", I)).Success && Number(m.Groups["n"].Value) is { } cn)
+            return CardRefOf(m.Groups["who"].Value, st) is { } r3 ? new CounterEffect(cn, m.Groups["kind"].Value, r3) : null;
+        if ((m = Regex.Match(s, @"^amass (?<type>\w+) (?<n>\d+)$", I)).Success)
+            return new AmassEffect(CardFilter.Singular(m.Groups["type"].Value), int.Parse(m.Groups["n"].Value)); // "Amass Zombies 2": a Zombie Army
+
+        // ---- Tokens ----
+        if ((m = Regex.Match(s, @"^create (?<n>\w+) (?<tapped>tapped )?(?<desc>.+?) tokens?(?: with (?<with>.+?))?(?<att> that are tapped and attacking)?$", I)).Success
+            && Number(m.Groups["n"].Value) is { } tn && Token(m.Groups["desc"].Value) is { } label)
+            return new TokenEffect(tn, label, m.Groups["tapped"].Success || m.Groups["att"].Success) { Attacking = m.Groups["att"].Success };
+
+        // ---- Search ----
+        if (SearchAbility.Parse(s) is { } search)
+        {
+            var slot = st.Add(new ChoiceSpec(ChoiceKind.Library, search.Text, CardFilter.Any, Zone.Library, Whose.You, 0, search.Count, Search: search));
+            return new SearchEffect(search, slot);
+        }
+        return null;
+    }
+
+    /// <summary>"black" -> "B", "white and black" -> "WB".</summary>
+    private static string ColorLetters(string words) => string.Concat(Regex.Matches(words.ToLowerInvariant(), "white|blue|black|red|green")
+        .Select(m => m.Value switch { "white" => 'W', "blue" => 'U', "black" => 'B', "red" => 'R', _ => 'G' }));
+
+    /// <summary>"... They're black Zombies in addition to their other colors and types": on what the effect before brings back.</summary>
+    private static Effect? WithTypes(Effect e, string type, string colors) => e switch
+    {
+        MassReturnEffect m => m with { AddTypes = type, AddColors = colors },
+        PickDestroyedEffect p => p with { AddTypes = type, AddColors = colors },
+        ReturnChosenEffect r => r with { AddTypes = type, AddColors = colors },
+        DelayedEffect { Then: [ReturnEventEffect re] } d => d with { Then = [re with { AddTypes = type, AddColors = colors }] },
+        _ => null,
+    };
+
+    /// <summary>"2/2 black Zombie creature" -> "2/2 Zombie"; "Treasure" -> "Treasure"; "1/1 white Clown Robot artifact creature" -> "1/1 Clown Robot".</summary>
+    private static string? Token(string desc)
+    {
+        var m = Regex.Match(desc, @"^(?:(?<pt>\d+/\d+) )?(?:(?:white|blue|black|red|green|colorless|and) )*(?<name>[A-Z][\w' -]*?)(?: (?:legendary |artifact |enchantment |snow )*creature)?$");
+        if (!m.Success) return null;
+        var name = Regex.Replace(m.Groups["name"].Value, @" (artifact|enchantment|creature)$", "");
+        return m.Groups["pt"].Success ? $"{m.Groups["pt"].Value} {name}" : name;
+    }
+
+    private static (Who Who, int Slot)? WhoOf(string who, State st)
+    {
+        switch (who.ToLowerInvariant())
+        {
+            case "you": return (Who.You, -1);
+            case "each opponent": return (Who.EachOpponent, -1);
+            case "each player": return (Who.EachPlayer, -1);
+            case "each other player": return (Who.EachOpponent, -1);
+            case "target player":
+            case "target opponent":
+                var slot = st.Add(new ChoiceSpec(ChoiceKind.Player, who.ToLowerInvariant(), CardFilter.Any, Zone.Battlefield,
+                    who.EndsWith("opponent") ? Whose.Opponents : Whose.Any, 1, 1));
+                st.LastPlayer = slot;
+                return (Who.Target, slot);
+            case "its controller": return st.LastCard >= 0 ? (Who.ControllerOf, st.LastCard) : st.EventCard ? (Who.EventController, -1) : null;
+            case "that player": return st.LastPlayer >= 0 ? (Who.Target, st.LastPlayer) : (Who.EventPlayer, -1);
+        }
+        return null;
+    }
+
+    /// <summary>"it", "this creature", "target creature", "creatures you control", "each creature you control".</summary>
+    private static CardRef? CardRefOf(string who, State st)
+    {
+        if (Regex.IsMatch(who, $@"^(?:{st.Self})$", I)) return new CardRef(Self: true);
+        if (Regex.IsMatch(who, @"^(it|that creature)$", I))
+            return st.LastCard >= 0 ? new CardRef(st.LastCard) : st.EventCard ? new CardRef(Event: true) : new CardRef(Self: true);
+        if (who.Contains("target", StringComparison.OrdinalIgnoreCase)) return Target(who, st) is { } ts ? new CardRef(ts) : null;
+        // Gary Clone: "each creature you control named Gary Clone".
+        if (Regex.Match(who, @"^each (?<what>[\w ]+?) you control named (?<name>.+)$", I) is { Success: true } named
+            && CardFilter.Parse(named.Groups["what"].Value) is { Loose: false } nf)
+            return new CardRef(Group: nf with { Name = named.Groups["name"].Value }, GroupWhose: Whose.You);
+        if (Regex.Match(who, @"^(?:each |all )?(?<what>.+?) you control$", I) is { Success: true } yours)
+            return CardFilter.Parse(yours.Groups["what"].Value) is { Loose: false } yf ? new CardRef(Group: yf, GroupWhose: Whose.You) : null;
+        if (Regex.Match(who, @"^(?:all|each) (?<what>.+)$", I) is { Success: true } all)
+            return CardFilter.Parse(all.Groups["what"].Value) is { Loose: false } af ? new CardRef(Group: af) : null;
+        return Target(who, st) is { } slot ? new CardRef(slot) : null;
+    }
+
+    /// <summary>A targeted (or chosen) card or player: adds the choice and returns its slot. Null if not understood.</summary>
+    private static int? Target(string phrase, State st, Zone zone = Zone.Battlefield, Whose whose = Whose.Any)
+    {
+        phrase = Regex.Replace(phrase.Trim(), @"^each of ", "");
+        if (phrase.Length > 0 && char.IsUpper(phrase[0]) && !Regex.IsMatch(phrase, $"^(?:{st.Self})$")) phrase = char.ToLowerInvariant(phrase[0]) + phrase[1..];
+        // "Exile target creature, then return it ...", "... until this leaves the battlefield": more than a target.
+        // "target artifact, enchantment, or creature with flying" is one choice; other commas are more than a target.
+        var list = Regex.IsMatch(phrase, @"\b\w+, (?:\w+, )*(?:or|and/or) \w+");
+        if (Regex.IsMatch(phrase, @"\buntil\b|\bthen\b") || !list && phrase.Contains(',')) return null;
+        if (phrase == "any target")
+            return st.LastCard = st.Add(new ChoiceSpec(ChoiceKind.AnyTarget, phrase, CardFilter.Parse("creature planeswalker"), Zone.Battlefield, Whose.Any, 1, 1));
+        if (Regex.IsMatch(phrase, $@"^(?:it|that creature|{st.Self})$", I))
+            return st.LastCard >= 0 ? st.LastCard : null;
+
+        var m = Regex.Match(phrase, @"^(?:(?<up>up to )?(?<n>a|an|one|two|three|four|five|X) )?(?<another>another )?(?<target>target )?(?<rest>.+)$", I);
+        if (!m.Success) return null;
+        var rest = m.Groups["rest"].Value;
+        var n = m.Groups["n"].Success ? Number(m.Groups["n"].Value) ?? 1 : 1;
+        var upToX = n < 0;
+        if (upToX && !m.Groups["up"].Success) return null;
+        if (upToX) n = 99;
+        // Not targeted and not "a ... you control": "all creatures" etc. are groups, not choices.
+        if (!m.Groups["target"].Success && !m.Groups["n"].Success) return null;
+
+        if (Regex.IsMatch(rest, @"^(player|opponent)( or planeswalker)?$", I))
+            return st.LastPlayer = st.Add(new ChoiceSpec(ChoiceKind.Player, phrase, CardFilter.Any, Zone.Battlefield,
+                rest.StartsWith("opponent") ? Whose.Opponents : Whose.Any, 1, 1));
+
+        if (Regex.Match(rest, @" (?:from|in) (?<gy>your|a|an opponent's) graveyard$", I) is { Success: true } g)
+        {
+            zone = Zone.Graveyard;
+            whose = g.Groups["gy"].Value switch { "your" => Whose.You, "a" => Whose.Any, _ => Whose.Opponents };
+            rest = rest[..g.Index];
+        }
+        if (Regex.Match(rest, @" (?<ctl>you control|an opponent controls|you don't control|your opponents control)$", I) is { Success: true } c)
+        {
+            whose = c.Groups["ctl"].Value == "you control" ? Whose.You : Whose.Opponents;
+            rest = rest[..c.Index];
+        }
+        var spec = new ChoiceSpec(ChoiceKind.Card, phrase, CardFilter.Parse(rest), zone, whose,
+            m.Groups["up"].Success ? 0 : n, n, Other: m.Groups["another"].Success) { MaxIsX = upToX };
+        return st.LastCard = st.Add(spec);
+    }
+}

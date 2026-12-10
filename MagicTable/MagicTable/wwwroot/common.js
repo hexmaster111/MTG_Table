@@ -31,6 +31,10 @@ export const art = {
     sleeve: sleeveUuid => `/art/V1/sleeve/${sleeveUuid}`,
 };
 
+/** How a refused request is told: an alert unless the page sets its own (the table shows a chip instead). */
+let showError = (text, _url) => alert(text);
+export function onRequestError(fn) { showError = fn; }
+
 async function check(res) {
     if (res.ok) {
         // Game actions answer 200 with no body; that's success, not a JSON error.
@@ -40,7 +44,7 @@ async function check(res) {
     const msg = await res.text();
     let text = msg;
     try { text = JSON.parse(msg); } catch { /* plain text */ }
-    alert(text || res.statusText);
+    showError(text || res.statusText, res.url);
     throw new Error(text);
 }
 
@@ -84,7 +88,7 @@ export async function uploadMany(url, files, onProgress) {
             failed.push(`${file.name}: ${err.message}`);
         }
     }
-    if (failed.length) alert(t('upload.failed', { failed: failed.length, total: files.length, list: failed.join('\n') }));
+    if (failed.length) showError(t('upload.failed', { failed: failed.length, total: files.length, list: failed.join('\n') }), null);
     return uploaded;
 }
 

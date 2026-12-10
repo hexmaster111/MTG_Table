@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0b241b">
     <title data-t="page.seat"></title>
     <link rel="stylesheet" href="/app.css">
     <script type="module" src="/seat.js"></script>
@@ -53,30 +54,36 @@
     <button id="leave" data-t="seat.leave"></button>
 </div>
 
-<!-- While playing: your hand and everything that is private to you. The battlefield is on the table. -->
+<!-- While playing: your hand and everything that is private to you. The battlefield is on the table.
+     Laid out for a phone held upright: life, turn and mana pinned at the top; below, in the order you reach for
+     them, what to do next, your hand, the battlefield, then the less used actions, commander and the log. -->
 <div id="game" hidden>
-    <section class="panel game-bar">
-        <div class="life-box stepper" data-stepper="life">
-            <button data-life="-1" data-step="-1">−</button><b id="my-life" class="life"></b><button data-life="1" data-step="1">+</button>
+    <header class="game-bar">
+        <div class="bar-top">
+            <div class="life-box stepper" data-stepper="life">
+                <button data-life="-1" data-step="-1">−</button><b id="my-life" class="life"></b><button data-life="1" data-step="1">+</button>
+            </div>
+            <div id="my-turn" class="bar-turn"></div>
+            <div class="bar-tools">
+                <button id="g-undo" class="icon" data-t="button.undoIcon" data-t-title="button.undo" data-t-aria-label="button.undo"></button>
+                <button id="g-redo" class="icon" data-t="button.redoIcon" data-t-title="button.redo" data-t-aria-label="button.redo"></button>
+                <button id="beep-toggle" class="icon"></button>
+            </div>
         </div>
-        <div id="my-turn"></div>
-        <div class="options">
-            <button id="g-undo" data-t="button.undo"></button>
-            <button id="g-redo" data-t="button.redo"></button>
+        <!-- Every mana my permanents make: lit = still untapped. Tap one to make it glow on the table. -->
+        <div id="mana-section" class="bar-mana" hidden>
+            <div id="mana-bar" class="mana-segs"></div>
+            <span id="mana-left" class="muted small"></span>
         </div>
-        <button id="beep-toggle" class="small"></button>
-    </section>
+    </header>
 
-    <section class="panel log-panel">
-        <div class="row-between"><h2 data-t="log.heading"></h2><button id="log-more" class="small"></button></div>
-        <ol id="game-log"></ol>
-    </section>
+    <!-- What someone just cast (or exiled to play): tap to see it large. -->
+    <section id="played-section" class="panel played-banner" hidden></section>
 
-    <section id="cmd-section" class="panel">
-        <h2 data-t="commander.taxHeading"></h2>
-        <div id="cmd-tax"></div>
-        <h2 data-t="commander.damageHeading"></h2>
-        <div id="cmd-damage"></div>
+    <!-- What the rules engine suggests doing next: untap, draw, a land, the cards there is mana for. -->
+    <section id="hints-section" class="panel hints" hidden>
+        <h2 data-t="hint.heading"></h2>
+        <div id="hints"></div>
     </section>
 
     <section class="panel">
@@ -107,22 +114,31 @@
         <div id="library-actions" class="options"></div>
     </section>
 
+    <section class="panel">
+        <h2 data-t="actions.heading"></h2>
+        <div id="player-actions" class="options"></div>
+        <div class="options">
+            <button id="pick-open" data-t="pick.open"></button>
+            <button id="token-open" class="primary" data-t="tokens.create"></button>
+        </div>
+    </section>
+
     <section id="sideboard-section" class="panel" hidden>
         <h2><span data-t="sideboard.heading"></span> <span id="side-count" class="muted"></span></h2>
         <div class="options"><button data-browse="sideboard" data-t="sideboard.open"></button></div>
     </section>
 
-    <section class="panel">
-        <h2 data-t="actions.heading"></h2>
-        <div id="player-actions" class="options"></div>
-        <div class="options"><button id="pick-open" data-t="pick.open"></button></div>
+    <section id="cmd-section" class="panel">
+        <h2 data-t="commander.taxHeading"></h2>
+        <div id="cmd-tax"></div>
+        <h2 data-t="commander.damageHeading"></h2>
+        <div id="cmd-damage"></div>
     </section>
 
-    <section class="panel">
-        <h2 data-t="tokens.heading"></h2>
-        <div class="options"><button id="token-open" class="primary" data-t="tokens.create"></button></div>
+    <section class="panel log-panel">
+        <div class="row-between"><h2 data-t="log.heading"></h2><button id="log-more" class="small"></button></div>
+        <ol id="game-log"></ol>
     </section>
-
 </div>
 
 <!-- Full-screen sheet: a card's actions, or browsing the library. -->

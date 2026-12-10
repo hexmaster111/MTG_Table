@@ -73,7 +73,7 @@ public static class TokenCatalog
         const string qry =
             """
             SELECT t.uuid, COALESCE(t.faceName, t.name), t.type, t.power, t.toughness, t.colors, t.text, t.layout,
-                   t.side, t.otherFaceIds, i.scryfallId, i.scryfallCardBackId, t.setCode, COALESCE(s.name, ps.name),
+                   CASE WHEN t.layout = 'flip' THEN 'a' ELSE t.side END, t.otherFaceIds, i.scryfallId, i.scryfallCardBackId, t.setCode, COALESCE(s.name, ps.name),
                    COALESCE(s.releaseDate, ps.releaseDate),
                    (t.isPromo = 1 OR t.isFullArt = 1 OR t.frameEffects IS NOT NULL OR t.borderColor <> 'black') AS fancy,
                    t.relatedCards
@@ -84,7 +84,7 @@ public static class TokenCatalog
             LEFT JOIN sets ps ON ps.code = (SELECT code FROM sets WHERE tokenSetCode = t.setCode LIMIT 1)
             WHERE t.language = 'English' AND t.availability LIKE '%paper%'
               AND i.scryfallId IS NOT NULL
-              AND t.layout IN ('token', 'double_faced_token', 'emblem')
+              AND t.layout IN ('token', 'double_faced_token', 'emblem', 'flip') -- flip: Role tokens ("Royal // Virtuous")
               -- Not checklists, decklists, player bios, ads and minigames; helpers like The Monarch stay.
               AND NOT (t.type = 'Card' AND (t.name LIKE '%Checklist%' OR t.name LIKE '%Decklist%' OR t.name LIKE '% Bio%'
                    OR t.name LIKE '% Ad' OR t.name LIKE '%(cont''d)%' OR t.name LIKE '%Booster%'
@@ -214,6 +214,9 @@ public static class TokenCatalog
         name = Regex.Replace(name, @"\s+token$", "");
         var kind = catalog.Kinds.FirstOrDefault(k => k.NameLower == name &&
             (!m.Success || k.Token.Power == m.Groups["p"].Value && k.Token.Toughness == m.Groups["t"].Value));
+        // "Royal Role": Role tokens are named by their face ("Royal").
+        if (kind == null && name.EndsWith(" role"))
+            kind = catalog.Kinds.FirstOrDefault(k => k.NameLower == name[..^5] && k.TypeLower.Contains("role"));
         return kind == null ? null : catalog.Cards[kind.Token.TokenUuid];
     }
 

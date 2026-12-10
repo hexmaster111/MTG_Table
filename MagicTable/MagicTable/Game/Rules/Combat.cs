@@ -1,0 +1,193 @@
+namespace MagicTable.Game;
+
+/// <summary>One attacking creature, who it attacks, and what blocks it (in the order they were put in).</summary>
+/// <param name="CanUnblock">Ruxa: it's blocked and may assign its damage as though it weren't (its controller picks).</param>
+/// <param name="AsUnblocked">It does: its damage goes to the player it attacks.</param>
+public sealed record CombatAttack(int Attacker, int? Target, int[] Blockers, bool CanUnblock = false, bool AsUnblocked = false);
+
+/// <summary>What combat damage would do now: damage to each creature, which die, damage to each player, life gained
+/// (lifelink), commander damage. Worked out from the front lines: attackers are the active player's creatures in
+/// combat, blockers are other players' creatures stacked on an attacker (<see cref="GameCard.Blocking"/>).</summary>
+/// <param name="Problems">Blocks that aren't allowed as they stand (menace with one blocker): damage waits until they're fixed.</param>
+public sealed record CombatPlan(CombatAttack[] Attacks, Dictionary<int, int> Damage, HashSet<int> Dies,
+    Dictionary<int, int> PlayerDamage, Dictionary<int, int> LifeGain, List<(int Seat, int Commander, int N)> CommanderDamage,
+    string[] Problems)
+{
+    /// <summary>Damage prevented (Unbreathing Horde): card → times it would have been dealt damage.</summary>
+    public Dictionary<int, int> Prevented { get; init; } = [];
+    /// <summary>Who dealt damage to which creature (Sengir Vampire).</summary>
+    public List<(int Source, int Target)> Hits { get; init; } = [];
+    /// <summary>Creatures that dealt damage to a player, and whom (Rogue's Gloves, Hypnotic Specter).</summary>
+    public List<(int Source, int Seat)> PlayerHits { get; init; } = [];
+}
+
+public static class Combat
+{
+
+    /// <summary>The combat as it stands, or null when nobody attacks (or damage was already dealt this turn).</summary>
+    public static CombatPlan? Plan(GameState g)
+    {
+        if (g.CombatDoneTurn == g.Turn) return null;
+        bool Has(GameCard c, string keyword) => Rules.HasKeyword(g, c, keyword);
+        bool FirstStrike(GameCard c) => Has(c, "first") || Has(c, "double");
+        bool RegularStrike(GameCard c) => !Has(c, "first") || Has(c, "double");
+        var active = g.Player(g.ActiveSeat);
+        var attackers = active.Battlefield.Where(c => c.InCombat && Rules.IsCreature(c)).OrderBy(c => c.X).ToList();
+        if (attackers.Count == 0) return null;
+        var controllerOf = g.Players.SelectMany(p => p.Battlefield.Select(c => (c.CardId, p))).ToDictionary(x => x.CardId, x => x.p);
+        var others = g.Players.Where(p => p.Seat != active.Seat).SelectMany(p => p.Battlefield)
+            .Where(c => c.InCombat && c.Blocking != null && Rules.IsCreature(c)).OrderBy(c => c.X).ToList();
+        var attacks = attackers.Select(a => (A: a, B: others.Where(b => b.Blocking == a.CardId).ToList())).ToList();
+        // Ruxa: "you may have that creature assign its combat damage as though it weren't blocked": yes unless declined.
+        var canUnblock = attacks.Where(x => x.B.Count > 0 && Rules.AssignsAsUnblocked(g, active, x.A)).Select(x => x.A.CardId).ToHashSet();
+        bool AsUnblocked(GameCard a) => canUnblock.Contains(a.CardId) && a.KeepBlockedTurn != g.Turn;
+
+        var damage = new Dictionary<int, int>();
+        var deathtouched = new HashSet<int>();
+        var dies = new HashSet<int>();
+        var players = new Dictionary<int, int>();
+        var gain = new Dictionary<int, int>();
+        var commander = new List<(int, int, int)>();
+        int Power(GameCard c) => Math.Max(0, Rules.Power(g, controllerOf[c.CardId], c) ?? 0);
+        int LeftToKill(GameCard c) => Math.Max(0, (Rules.Toughness(g, controllerOf[c.CardId], c, true) ?? 0) - damage.GetValueOrDefault(c.CardId));
+        var prevented = new Dictionary<int, int>();
+        var hits = new List<(int, int)>();
+        var playerHits = new List<(int, int)>();
+        void Hit(GameCard source, GameCard to, int n)
+        {
+            if (n <= 0) return;
+            hits.Add((source.CardId, to.CardId));
+            // Unbreathing Horde: no damage, a +1/+1 counter comes off instead (when it is dealt).
+            if (Rules.PreventsDamage(to))
+            {
+                prevented[to.CardId] = prevented.GetValueOrDefault(to.CardId) + 1;
+                return;
+            }
+            damage[to.CardId] = damage.GetValueOrDefault(to.CardId) + n;
+            if (Has(source, "deathtouch")) deathtouched.Add(to.CardId);
+            if (Has(source, "lifelink")) gain[controllerOf[source.CardId].Seat] = gain.GetValueOrDefault(controllerOf[source.CardId].Seat) + n;
+        }
+        void HitPlayer(GameCard source, int seat, int n)
+        {
+            if (n <= 0) return;
+            playerHits.Add((source.CardId, seat));
+            players[seat] = players.GetValueOrDefault(seat) + n;
+            if (Has(source, "lifelink")) gain[active.Seat] = gain.GetValueOrDefault(active.Seat) + n;
+            if (source.IsCommander) commander.Add((seat, source.CardId, n));
+        }
+
+        foreach (var first in new[] { true, false })
+        {
+            bool Deals(GameCard c) => !dies.Contains(c.CardId) && (first ? FirstStrike(c) : RegularStrike(c));
+            foreach (var (a, blockers) in attacks)
+            {
+                if (Deals(a))
+                {
+                    var left = Power(a);
+                    var alive = blockers.Where(b => !dies.Contains(b.CardId)).ToList();
+                    // Ruxa: creatures with no abilities assign their damage as though they weren't blocked.
+                    if (blockers.Count == 0 || AsUnblocked(a))
+                    {
+                        if (a.AttackTarget is { } t) HitPlayer(a, t, left);
+                    }
+                    else if (alive.Count == 0)
+                    {
+                        if (Has(a, "trample") && a.AttackTarget is { } t) HitPlayer(a, t, left);
+                    }
+                    else
+                    {
+                        // Lethal damage to each blocker in order; what's left goes to the last one, or tramples over.
+                        for (var i = 0; i < alive.Count && left > 0; i++)
+                        {
+                            var b = alive[i];
+                            var lethal = Has(a, "deathtouch") ? Math.Min(1, LeftToKill(b)) : LeftToKill(b);
+                            var last = i == alive.Count - 1;
+                            var give = last && !Has(a, "trample") ? left : Math.Min(left, lethal);
+                            Hit(a, b, give);
+                            left -= give;
+                        }
+                        if (left > 0 && Has(a, "trample") && a.AttackTarget is { } t) HitPlayer(a, t, left);
+                    }
+                }
+                foreach (var b in blockers.Where(Deals)) Hit(b, a, Power(b));
+            }
+            // Deaths after each damage step: first strikers kill before the others hit back.
+            foreach (var (id, n) in damage)
+            {
+                var c = g.TryFind(id)!.Value.Card;
+                if (dies.Contains(id) || Has(c, "indestructible")) continue;
+                if (n >= (Rules.Toughness(g, controllerOf[id], c, true) ?? int.MaxValue) || deathtouched.Contains(id) && n > 0) dies.Add(id);
+            }
+        }
+        // Menace: blocked by one creature only can't be; blocks go on one at a time, so it's checked here, not on the drop.
+        var problems = attacks.Where(x => x.B.Count == 1 && Has(x.A, "menace"))
+            .Select(x => Strings.Get("error.combat.menace", new { card = x.A.FaceDown ? Strings.Get("card.aFaceDown") : x.A.Id.Name, blocker = x.B[0].Id.Name }))
+            .ToArray();
+        return new CombatPlan(attacks.Select(x => new CombatAttack(x.A.CardId, x.A.AttackTarget, x.B.Select(b => b.CardId).ToArray(),
+                canUnblock.Contains(x.A.CardId), AsUnblocked(x.A))).ToArray(),
+            damage, dies, players, gain, commander, problems) { Prevented = prevented, Hits = hits, PlayerHits = playerHits };
+    }
+}
+
+/// <summary>Deal combat damage as <see cref="Combat.Plan"/> works it out: creatures get the damage (and the ones it
+/// kills die), players lose life, lifelink gains, commander damage is counted. Once per turn.</summary>
+public record CombatDamageAction : GameAction
+{
+    public override string Apply(GameState g)
+    {
+        if (Seat != g.ActiveSeat) throw new GameRuleException(Strings.Get("error.combat.notYourTurn"));
+        var plan = Combat.Plan(g) ?? throw new GameRuleException(Strings.Get("error.combat.none"));
+        if (plan.Problems.Length > 0) throw new GameRuleException(plan.Problems[0]);
+        g.CombatDoneTurn = g.Turn;
+        foreach (var (id, n) in plan.Damage)
+            if (g.TryFind(id) is { Zone: Zone.Battlefield } f) f.Card.Boosts.Add(new Boost(0, -n, null, Damage: true));
+        foreach (var (src, to) in plan.Hits)
+            if (g.TryFind(src) is { } s && g.TryFind(to) is { } t) Rules.DamagedBy(g, t.Card, s.Card);
+        foreach (var (id, n) in plan.Prevented)
+            for (var k = 0; k < n; k++)
+                if (g.TryFind(id) is { Zone: Zone.Battlefield } f) Rules.PreventDamage(g, f.Card);
+        Rules.CheckDeaths(g, plan.Prevented.Keys);
+        var died = new List<string>();
+        foreach (var id in plan.Dies)
+            if (g.TryFind(id) is { Zone: Zone.Battlefield } f)
+            {
+                died.Add(f.Card.Id.Name);
+                new MoveAction(id, Zone.Graveyard) { Seat = f.Player.Seat }.Apply(g);
+            }
+        var parts = new List<string>();
+        foreach (var (seat, n) in plan.PlayerDamage)
+        {
+            g.Player(seat).Life -= n;
+            parts.Add(Strings.Get("log.combat.took", new { player = g.Name(seat), n }));
+        }
+        if (plan.PlayerDamage.Any(d => d.Value > 0 && d.Key != Seat)) Rules.CombatDamagedPlayer(g, Seat);
+        foreach (var (src, seat) in plan.PlayerHits.Distinct())
+            if (g.TryFind(src) is { Zone: Zone.Battlefield } s) Rules.DealtCombatDamage(g, s.Card, s.Player, seat);
+        Rules.TurnEvent(g, TriggerEvent.EndCombat, Seat);
+        foreach (var (seat, n) in plan.LifeGain)
+        {
+            Rules.GainLife(g, seat, n);
+            parts.Add(Strings.Get("log.combat.gained", new { player = g.Name(seat), n }));
+        }
+        foreach (var (seat, cmd, n) in plan.CommanderDamage)
+            g.Player(seat).CommanderDamage[cmd] = g.Player(seat).CommanderDamage.GetValueOrDefault(cmd) + n;
+        if (died.Count > 0) parts.Add(Strings.Get("log.combat.died", new { cards = string.Join(Strings.Get("list.comma"), died) }));
+        return Strings.Get("log.combat.dealt", new { player = g.Name(Seat), what = parts.Count > 0 ? string.Join(Strings.Get("list.comma"), parts) : Strings.Get("log.combat.nothing") });
+    }
+}
+
+/// <summary>Ruxa: whether a blocked creature with no abilities assigns its combat damage as though it weren't blocked
+/// (the default) or to its blockers, for this turn's combat.</summary>
+public record UnblockedDamageAction(int CardId, bool AsUnblocked) : GameAction
+{
+    public override string Apply(GameState g)
+    {
+        var (controller, zone, card) = g.Find(CardId);
+        if (zone != Zone.Battlefield || controller.Seat != g.ActiveSeat || !card.InCombat || !Rules.AssignsAsUnblocked(g, controller, card))
+            throw new GameRuleException(Strings.Get("error.combat.cantUnblock", new { card = card.Id.Name }));
+        card.KeepBlockedTurn = AsUnblocked ? 0 : g.Turn;
+        return Strings.Get(AsUnblocked ? "log.combat.asUnblocked" : "log.combat.keepBlocked", new { card = card.Id.Name });
+    }
+
+    public override GameAction? Merge(GameAction next) => next is UnblockedDamageAction u && u.CardId == CardId ? u : null;
+}

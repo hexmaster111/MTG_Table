@@ -26,6 +26,7 @@
     <div id="status"></div>
     <button id="start" class="primary" data-t="table.start"></button>
     <button id="library-open" data-t="table.libraryOpen"></button>
+    <button id="screen-mode"></button>
 
     <section id="prompt" class="panel" hidden>
         <h2 id="prompt-title"></h2>
@@ -93,6 +94,13 @@
 
 <!-- A card shown to everyone: large in the middle of the table, one copy facing each side. Tap to close. -->
 <div id="reveal" hidden></div>
+
+<!-- Cards just cast (or exiled to be played): small at the side, facing both ways; tap for a large view. -->
+<div id="played" hidden></div>
+
+<!-- Combat on the front lines: attackers, blockers, what dies; deal the damage. -->
+<div id="combat" hidden></div>
+<div id="played-zoom" hidden></div>
 
 <div id="top" class="seat-row top"></div>
 <div id="bottom" class="seat-row"></div>

@@ -1,0 +1,214 @@
+using System.Text.RegularExpressions;
+
+namespace MagicTable.Game;
+
+/// <summary>
+/// Paying a mana cost from the player's untapped mana sources (cards with <see cref="CardInfo.Produces"/>). Each source
+/// is counted as one mana of one of the colors it makes. Picks lands before other permanents and creatures last, and
+/// keeps the sources that can make many colors for later.
+/// </summary>
+public static partial class ManaPayment
+{
+    /// <summary>One colored symbol of a cost. <paramref name="Colors"/>: any one of these letters (hybrid has two).
+    /// <paramref name="OrGeneric"/>: can be paid with this much generic mana instead ({2/W}).
+    /// <paramref name="OrLife"/>: Phyrexian, can be paid with 2 life instead.</summary>
+    public sealed record Pip(string Colors, int OrGeneric = 0, bool OrLife = false);
+
+    /// <summary>A parsed mana cost: generic amount, colored symbols, and how many {X} it has.</summary>
+    public sealed record Cost(int Generic, Pip[] Pips, int XCount)
+    {
+        public static readonly Cost Free = new(0, [], 0);
+        public bool IsFree => Generic == 0 && Pips.Length == 0;
+        public Cost Plus(int generic) => this with { Generic = Generic + generic };
+    }
+
+    /// <param name="Tapped">Sources to tap.</param>
+    /// <param name="Life">Life paid for Phyrexian symbols.</param>
+    public sealed record Payment(GameCard[] Tapped, int Life);
+
+    [GeneratedRegex(@"\{([^}]+)\}")]
+    private static partial Regex SymbolRegex();
+
+    /// <summary>"{2}{G}{G/U}{X}" -> Cost; null/"" is free. Snow {S} is counted as generic.</summary>
+    public static Cost Parse(string? manaCost, int x = 0)
+    {
+        if (string.IsNullOrEmpty(manaCost)) return Cost.Free;
+        int generic = 0, xCount = 0;
+        var pips = new List<Pip>();
+        foreach (Match m in SymbolRegex().Matches(manaCost))
+        {
+            var s = m.Groups[1].Value.ToUpperInvariant();
+            if (int.TryParse(s, out var n)) generic += n;
+            else if (s == "X") xCount++;
+            else if (s is "Y" or "Z") { } // only on a handful of Un-cards
+            else if (s == "S") generic++;
+            else if (s.Length == 1 && "WUBRGC".Contains(s[0])) pips.Add(new Pip(s));
+            else if (s.Split('/') is [var a, var b])
+            {
+                var life = b == "P";
+                var orGeneric = int.TryParse(a, out var g) ? g : 0;
+                var colors = string.Concat(new[] { a, b }.Where(p => p.Length == 1 && "WUBRGC".Contains(p[0])));
+                if (colors.Length > 0) pips.Add(new Pip(colors, orGeneric, life));
+            }
+        }
+        return new Cost(generic + xCount * Math.Max(0, x), pips.ToArray(), xCount);
+    }
+
+    /// <summary>Extra mana units by the card id of the land an aura enchants (Wild Growth), whoever controls the aura.</summary>
+    public static Dictionary<int, string> Extras(GameState g) => g.Players.SelectMany(q => q.Battlefield)
+        .Where(a => a.AttachedTo != null && !a.FaceDown)
+        .SelectMany(a => a.Info.Abilities.Where(x => x.Kind == AbilityKind.Static).SelectMany(x => x.Effects)
+            .OfType<ExtraManaEffect>().Select(e => (On: a.AttachedTo!.Value, e.Units)))
+        .GroupBy(e => e.On).ToDictionary(e => e.Key, e => string.Concat(e.Select(x => x.Units)));
+
+    private static readonly Dictionary<string, char> BasicColor = new()
+        { ["Plains"] = 'W', ["Island"] = 'U', ["Swamp"] = 'B', ["Mountain"] = 'R', ["Forest"] = 'G' };
+
+    /// <summary>Basic land types every land has from cards like Urborg, Tomb of Yawgmoth ("Swamp"), on any battlefield.</summary>
+    public static string[] AllLandTypes(GameState g) => g.Players.SelectMany(q => q.Battlefield).Where(c => !c.FaceDown)
+        .SelectMany(c => c.Info.Abilities.Where(x => x.Kind == AbilityKind.Static).SelectMany(x => x.Effects))
+        .OfType<LandTypeEffect>().Select(e => e.Type).Distinct().ToArray();
+
+    /// <summary>What <paramref name="c"/> taps for now: its own mana, plus the color of each basic land type every land
+    /// has (Urborg: any land can tap for {B}). <paramref name="landTypes"/>: from <see cref="AllLandTypes"/>.</summary>
+    public static string Produces(GameCard c, string[] landTypes)
+    {
+        var own = c.Info.Produces;
+        if (own == "?") return c.ChosenColor ?? ""; // Heraldic Banner: none until a color is chosen
+        if (landTypes.Length == 0 || !c.Type.Contains("Land") || own == "*" || c.Info.ManaUnits != "") return own;
+        var colors = own + string.Concat(landTypes.Select(t => BasicColor[t]));
+        return string.Concat("WUBRGC".Where(colors.Contains));
+    }
+
+    /// <summary>A card to tap for mana, what it makes (<see cref="Produces"/>), and what auras on it add (Wild Growth "G").</summary>
+    public sealed record Source(GameCard Card, string Extra = "", string? Makes = null);
+
+    /// <summary>Untapped cards that can be tapped for mana, best to tap first.</summary>
+    public static List<Source> Sources(GameState g, GamePlayer p, GameCard? except = null)
+    {
+        var extra = Extras(g);
+        var landTypes = AllLandTypes(g);
+        // Mana in the pool (Black Market, Rose): spent first, one pretend card per mana.
+        var pool = p.Pool.Select((u, i) => new Source(new GameCard
+        {
+            CardId = PoolId - i, Owner = p.Seat, Id = new MtgCardId(Strings.Get("mana.pool"), "", "", null),
+            Info = new CardInfo("", Produces: u.ToString()) { ManaUnits = u.ToString() },
+        }, "", u.ToString()));
+        return pool.Concat(p.Battlefield
+            .Where(c => c != except && !c.Tapped && !c.FaceDown && (c.Info.ManaWithoutTap || !Rules.Sick(g, p, c)))
+            .Select(c => new Source(c, extra.GetValueOrDefault(c.CardId, ""), Produces(c, landTypes)))
+            .Where(s => s.Makes != "" && FixedUnits(s.Card) != "")
+            .OrderBy(s => Tier(s.Card))
+            .ThenByDescending(s => s.Extra.Length) // Wild Growth land: most mana per tap
+            .ThenBy(s => s.Makes == "*" ? 6 : s.Makes!.Length) // keep flexible sources for later
+            .ThenBy(s => s.Card.CardId))
+            .ToList();
+    }
+
+    /// <summary>Card ids at or below this are mana in the pool (<see cref="Sources"/>).</summary>
+    public const int PoolId = -1000;
+
+    /// <summary>Convoke: untapped creatures can pay too, each for {1} or one mana of its color. After the other sources.</summary>
+    public static List<Source> WithConvoke(GameState g, GamePlayer p, List<Source> sources) =>
+        sources.Concat(p.Battlefield.Where(c => Rules.IsCreature(c) && !c.Tapped && !c.FaceDown && sources.All(s => s.Card != c))
+            .Select(c => new Source(c, "", (c.Info.Colors ?? "") + c.ExtraColors is { Length: > 0 } col ? col : "C"))).ToList();
+
+    // Lands first; then artifacts and other permanents; creatures, then things sacrificed for mana (Treasure) last.
+    // Lands that do something else too (Rogue's Passage, Field of Ruin) after the plain ones.
+    private static double Tier(GameCard c) =>
+        c.Info.SacrificeForMana ? 3 : c.Docked || c.IsLand ? (c.Info.Abilities.Any(a => a.Kind == AbilityKind.Activated && a.Supported) ? 1.5 : 0)
+        : c.Type.Contains("Creature") ? 2 : 1;
+
+    /// <summary>Exact mana one tap makes, when that's fixed: "CC" Sol Ring; Everflowing Chalice a {C} per charge
+    /// counter ("" with none). Null: one mana of its colors.</summary>
+    public static string? FixedUnits(GameCard c) =>
+        c.Info.ManaPerCounter is { } kind ? new string(c.Info.Produces is [var m, ..] && m != '*' ? m : 'C', Math.Max(0, c.Counters.GetValueOrDefault(kind)))
+        : c.Info.ManaUnits != "" ? c.Info.ManaUnits : null;
+
+    /// <summary>One mana a source makes: <see cref="Colors"/> is the choice ("*" any color).</summary>
+    /// <param name="LifeFor">Colors that cost 1 life from it (Hashep Oasis's {G}).</param>
+    private sealed record Unit(GameCard Card, string Colors, string LifeFor = "");
+
+    // Sol Ring makes {C}{C}, Gruul Turf {R}{G}: one unit each. Others: one unit of their choice of colors.
+    private static IEnumerable<Unit> UnitsOf(Source s)
+    {
+        var c = s.Card;
+        var own = FixedUnits(c) is { } fixedUnits ? fixedUnits.Select(u => new Unit(c, u.ToString()))
+            : [new Unit(c, s.Makes ?? c.Info.Produces, c.Info.LifeColors)];
+        return own.Concat(s.Extra.Select(u => new Unit(c, u.ToString())));
+    }
+
+    private static bool Makes(Unit u, char color) => u.Colors == "*" ? color != 'C' : u.Colors.Contains(color);
+
+    /// <summary>Total mana the sources can make.</summary>
+    public static int Amount(IEnumerable<Source> sources) => sources.Sum(c => UnitsOf(c).Count());
+
+    /// <summary>Which sources to tap for <paramref name="cost"/>, or null if they can't pay it.</summary>
+    /// <param name="sources">From <see cref="Sources"/>, in the order to prefer them.</param>
+    /// <param name="life">Life the player has, for Phyrexian symbols (never pays down to 0 or less).</param>
+    public static Payment? Pay(Cost cost, IReadOnlyList<Source> sources, int life)
+    {
+        if (cost.IsFree) return new Payment([], 0);
+        var units = sources.SelectMany(UnitsOf).ToList();
+        // Hardest symbols first: the ones the fewest units can pay.
+        var pips = cost.Pips.OrderBy(p => units.Count(u => p.Colors.Any(c => Makes(u, c)))).ToArray();
+        var used = new bool[units.Count];
+
+        Payment? Go(int i, int extraGeneric, int lifePaid)
+        {
+            if (i == pips.Length)
+            {
+                var need = cost.Generic + extraGeneric;
+                var tappedCards = Enumerable.Range(0, units.Count).Where(k => used[k]).Select(k => units[k].Card).ToHashSet();
+                // Generic: spare mana from cards already being tapped first, then the next best sources.
+                var free = Enumerable.Range(0, units.Count).Where(k => !used[k])
+                    .OrderBy(k => tappedCards.Contains(units[k].Card) ? 0 : 1).ThenBy(k => k).Take(need).ToList();
+                if (free.Count < need) return null;
+                var cards = Enumerable.Range(0, units.Count).Where(k => used[k]).Concat(free)
+                    .Select(k => units[k].Card).Distinct().ToArray();
+                return new Payment(cards, lifePaid);
+            }
+            var pip = pips[i];
+            // Free mana first; then mana that costs life (Hashep Oasis's {G}), never down to 0 life.
+            foreach (var withLife in new[] { false, true })
+            for (var k = 0; k < units.Count; k++)
+            {
+                if (used[k]) continue;
+                var u = units[k];
+                var free = pip.Colors.Any(c => Makes(u, c) && !u.LifeFor.Contains(c));
+                if (withLife ? free || !pip.Colors.Any(c => Makes(u, c)) || life - lifePaid <= 1 : !free) continue;
+                used[k] = true;
+                var r = Go(i + 1, extraGeneric, lifePaid + (withLife ? 1 : 0));
+                used[k] = false;
+                if (r != null) return r;
+            }
+            if (pip.OrGeneric > 0 && Go(i + 1, extraGeneric + pip.OrGeneric, lifePaid) is { } g) return g;
+            if (pip.OrLife && life - lifePaid > 2 && Go(i + 1, extraGeneric, lifePaid + 2) is { } l) return l;
+            return null;
+        }
+
+        // Quick check before searching: not enough mana at all.
+        var minimum = cost.Generic + cost.Pips.Count(p => p.OrGeneric == 0 && !p.OrLife);
+        return minimum > units.Count ? null : Go(0, 0, 0);
+    }
+
+    /// <summary>Tap the payment's sources; Treasures and the like are sacrificed.</summary>
+    public static void TapFor(GameState g, int seat, Payment payment)
+    {
+        var p = g.Player(seat);
+        foreach (var c in payment.Tapped)
+        {
+            if (c.CardId <= PoolId)
+            {
+                var i = p.Pool.IndexOf(c.Info.Produces[0]);
+                if (i >= 0) p.Pool = p.Pool.Remove(i, 1);
+                continue;
+            }
+            c.Tapped = true;
+            // A sacrifice like any other: Mirkwood Bats, Ravenous Squirrel see it.
+            if (c.Info.SacrificeForMana && g.TryFind(c.CardId) is { Zone: Zone.Battlefield } f)
+                Rules.Sacrifice(g, f.Player.Seat, c);
+        }
+        p.Life -= payment.Life;
+    }
+}

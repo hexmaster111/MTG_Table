@@ -12,7 +12,8 @@ public class GameRuleException(string message) : Exception(message);
 
 /// <summary>A temporary +P/+T on a card. With a source it lasts while that card is on the battlefield; without one,
 /// until the end of the turn.</summary>
-public record Boost(int Power, int Toughness, int? SourceCardId);
+/// <param name="Damage">Damage marked by an effect (shown as −0/−N), wearing off at end of turn.</param>
+public record Boost(int Power, int Toughness, int? SourceCardId, bool Damage = false);
 
 /// <summary>A physical card (or token) in this game. CardId is unique within one game.</summary>
 public sealed class GameCard
@@ -21,7 +22,54 @@ public sealed class GameCard
     public required int Owner; // SeatIndex
     public required MtgCardId Id;
     public required CardInfo Info;
-    public string Type => Info.Type; // MTGJson type line, "" for tokens without one
+    public string Type => Info.Type + ExtraTypes; // MTGJson type line, "" for tokens without one
+    /// <summary>Types and colors it has "in addition to its other colors and types" (Grave Betrayal: " Zombie", "B").
+    /// Only while on the battlefield.</summary>
+    public string ExtraTypes = "", ExtraColors = "";
+    /// <summary>Heraldic Banner: "As this artifact enters, choose a color" (W U B R G).</summary>
+    public string? ChosenColor;
+    /// <summary>Havengul Lich: this card may be cast from its graveyard this turn (<see cref="GraveyardCastTurn"/>) by
+    /// <see cref="GraveyardCastSeat"/>; casting it lends its activated abilities to <see cref="GraveyardCastBy"/>.</summary>
+    public int GraveyardCastTurn, GraveyardCastSeat;
+    public int? GraveyardCastBy;
+    public bool GraveyardCastLends;
+    /// <summary>Havengul Lich: another card's activated abilities it has until the end of <see cref="BorrowedTurn"/>.</summary>
+    public CardInfo? Borrowed;
+    public int BorrowedTurn;
+    /// <summary>Battle of Hoover Dam: "As this enchantment enters, choose NCR or Legion".</summary>
+    public string? ChosenMode;
+    /// <summary>Turn it enlisted a creature (Aradesh: "if it enlisted a creature this combat").</summary>
+    public int EnlistedTurn;
+    /// <summary>Desdemona: may be cast from the graveyard this turn with escape, exiling this many other cards there.</summary>
+    public int EscapeExile;
+    /// <summary>Stolen Strategy: in exile, castable this turn (<see cref="PlayableTurn"/>) by this player (0: its owner),
+    /// spending mana as though it were any color.</summary>
+    public int PlayableSeat;
+    public bool PlayableAnyColor;
+    /// <summary>Control taken: back to <see cref="ControlReturnSeat"/> when <see cref="ControlUntilGone"/> leaves or
+    /// changes control (Kellogg), or at the end of <see cref="ControlUntilTurn"/> (The Nipton Lottery).</summary>
+    public int? ControlUntilGone;
+    public int ControlUntilTurn, ControlReturnSeat;
+    /// <summary>Counters and attachments as it last left the battlefield (Yes Man's quest counters, Skullclamp).</summary>
+    public SortedDictionary<string, int> LastCounters = new();
+    public int[] LastAttachments = [];
+    /// <summary>Creatures tapped to help cast it (convoke).</summary>
+    public int[] Convoked = [];
+    /// <summary>Cards exiled with it (Chrome Mox, Panoptic Mirror).</summary>
+    public List<int> Imprinted = [];
+    /// <summary>Its X as it was cast (Clown Car: "roll X six-sided dice" as it enters).</summary>
+    public int CastX;
+    /// <summary>Cursed player (Cruel Reality: "Enchant player").</summary>
+    public int? EnchantedSeat;
+    /// <summary>Creatures that dealt damage to it in turn <see cref="DamagedByTurn"/> (Sengir Vampire).</summary>
+    public HashSet<int> DamagedBy = [];
+    public int DamagedByTurn;
+    /// <summary>Times its ability resolved in turn <see cref="ResolvedTurn"/> (Scythecat Cub: "the second time").</summary>
+    public int ResolvedCount, ResolvedTurn;
+    /// <summary>Ruxa: turn its controller chose to have it assign combat damage to its blockers after all.</summary>
+    public int KeepBlockedTurn;
+    /// <summary>Darksteel Monolith: turn its free cast was used.</summary>
+    public int FreeCastTurn;
     public bool IsToken;
     public bool IsCommander; // set the first time it goes to the command zone; stays set wherever it goes
     public int TimesCast; // commanders: casts from the command zone so far; each adds {2} to the next (commander tax)
@@ -48,18 +96,67 @@ public sealed class GameCard
 
     public bool IsLand => Type.Contains("Land") && !Type.Contains("Creature");
 
+    /// <summary>Turn it came onto the battlefield (or under a new controller): summoning sickness, see Rules.Sick.</summary>
+    public int EnteredTurn;
+
+    /// <summary>Hideaway (Windbrisk Heights): the card it exiled face down, to be played later.</summary>
+    public int? HideawayCardId;
+
+    /// <summary>In exile with time counters (suspend): one comes off each of its owner's upkeeps.</summary>
+    public bool Suspended;
+
+    /// <summary>Cast from suspend: a creature has haste while it stays on the battlefield.</summary>
+    public bool SuspendHaste;
+
+    /// <summary>Abilities (by index) of "Choose one that hasn't been chosen" already used while on the battlefield.</summary>
+    public HashSet<int> ModesUsed = [];
+
+    /// <summary>A blocker: the attacking card it was stacked on, on the front line. See Combat.</summary>
+    public int? Blocking;
+
+    /// <summary>In exile: may be played until the end of this turn (Wild Wasteland); 0 = no.</summary>
+    public int PlayableTurn;
+
+    /// <summary>Power when it last left the battlefield (Nested Shambler: "where X is this creature's power").</summary>
+    public int LastPower;
+
+    /// <summary>Times it was kicked when last cast (Everflowing Chalice's charge counters, Vastwood Surge).</summary>
+    public int Kicked;
+    /// <summary>Turn it "can't be blocked this turn" (Rogue's Passage).</summary>
+    public int UnblockableTurn;
+    /// <summary>Keywords gained until end of turn ("Target creature gains flying until end of turn").</summary>
+    public HashSet<string> TempKeywords = [];
+    /// <summary>"Triggers only once each turn": ability index → turn it last triggered.</summary>
+    public Dictionary<int, int> OnceTurns = [];
+
     public GameCard Clone()
     {
         var c = (GameCard)MemberwiseClone();
         c.Counters = new(Counters);
         c.Boosts = [..Boosts];
+        c.ModesUsed = [..ModesUsed];
+        c.TempKeywords = [..TempKeywords];
+        c.OnceTurns = new(OnceTurns);
+        c.LastCounters = new(LastCounters);
+        c.Imprinted = [.. Imprinted];
         return c;
     }
 
     public void ResetBattlefieldState()
     {
         Tapped = FaceDown = Transformed = Docked = false;
-        AttachedTo = AttackTarget = null;
+        AttachedTo = AttackTarget = Blocking = null;
+        SuspendHaste = false;
+        HideawayCardId = null;
+        ModesUsed.Clear();
+        TempKeywords.Clear();
+        ExtraTypes = ExtraColors = "";
+        ChosenColor = ChosenMode = null;
+        Borrowed = null;
+        ControlUntilGone = null;
+        ControlUntilTurn = ControlReturnSeat = 0;
+        EnchantedSeat = null;
+        UnblockableTurn = 0;
         Counters.Clear();
         Boosts.Clear();
     }
@@ -72,6 +169,35 @@ public sealed class GamePlayer
     public int Life;
     public SortedDictionary<string, int> Counters = new(); // poison, energy, ...
     public SortedDictionary<int, int> CommanderDamage = new(); // commander CardId -> damage taken from it
+
+    // This turn so far (reset by NextTurnAction), for the hints on the phone and the one-land-a-turn check.
+    public int LandsPlayed, Draws;
+    /// <summary>Turn its draw step happened in (Rules.DrawStep).</summary>
+    public int DrawStepTurn;
+    /// <summary>Turn number this player's most recent turn started (0: not yet). Summoning sickness.</summary>
+    public int LastTurnStart;
+    /// <summary>Creatures sent to attack this turn (Windbrisk Heights: "if you attacked with three or more").</summary>
+    public int AttackersThisTurn;
+    /// <summary>Spells cast this turn (Fae Offering, storm). Reset at each turn start.</summary>
+    public int CreatureSpellsThisTurn, OtherSpellsThisTurn;
+    /// <summary>Turn a creature card last went to this player's graveyard (Cloakwood Hermit).</summary>
+    public int CreatureToGraveyardTurn;
+    /// <summary>Creatures that died under this player's control in turn <see cref="DiedCountTurn"/> (Liliana's Standard Bearer).</summary>
+    public int DiedCount, DiedCountTurn;
+    /// <summary>Turn this player last cast a spell from a graveyard or used an ability of a card there (Laboratory Drudge).</summary>
+    public int GraveyardUseTurn;
+    /// <summary>Liliana, Untouched by Death: "You may cast Zombie spells from your graveyard this turn".</summary>
+    public List<(CardFilter Filter, int Turn, string Source)> GraveyardCasts = [];
+    /// <summary>Mana added by effects (Black Market, Rose), spent first; empties when the turn ends.</summary>
+    public string Pool = "";
+    /// <summary>Creatures that entered under this player's control in turn <see cref="EnteredCountTurn"/> (Diamond City).</summary>
+    public int EnteredCount, EnteredCountTurn;
+    /// <summary>Creature types that died under this player's control in turn <see cref="DiedTypesTurn"/> (White Glove Gourmand).</summary>
+    public HashSet<string> DiedTypes = [];
+    public int DiedTypesTurn;
+    /// <summary>Players attacked this turn (Rose: "a Junk token for each opponent you attacked").</summary>
+    public HashSet<int> AttackedSeats = [];
+    public bool UntappedAll;
 
     // Library[0] is the top card.
     public List<GameCard> Library = [], Hand = [], Battlefield = [], Graveyard = [], Exile = [], Command = [];
@@ -107,6 +233,10 @@ public record GameSetup(GameFormat Format, int StartingLife, int StartingSeat, S
 /// <param name="Seq">Counts reveals, so the table can tell a new reveal from one it already closed.</param>
 public record RevealedCard(int Seat, GameCard Card, int Seq);
 
+/// <summary>Cards just played (cast) or exiled to be played, shown small to everyone until the active player does
+/// something else or the turn ends. <paramref name="Kind"/>: "cast" or "exiled".</summary>
+public record PlayedCards(int Seat, GameCard[] Cards, int Seq, string Kind);
+
 public sealed class GameState
 {
     public int Turn = 1;
@@ -117,7 +247,29 @@ public sealed class GameState
     /// <summary>The card most recently shown to everyone (center of the table), as it looked when shown.</summary>
     public RevealedCard? Revealed;
     public int RevealCount;
+
+    /// <summary>Turn combat damage was dealt (CombatDamageAction): once a turn.</summary>
+    public int CombatDoneTurn;
+
+    /// <summary>Turn a creature last died (Deathreap Ritual, Fungal Rebirth: "if a creature died this turn").</summary>
+    public int DiedTurn;
+
+    /// <summary>See <see cref="PlayedCards"/>.</summary>
+    public PlayedCards? Played;
     public required GameSetup Setup;
+
+    /// <summary>Triggered abilities and cast spells waiting to be resolved (Rules/Engine.cs).</summary>
+    public List<PendingTrigger> Pending = [];
+    /// <summary>Delayed triggers ("at the beginning of the next end step"): moved to <see cref="Pending"/> then.</summary>
+    public List<PendingTrigger> Delayed = [];
+    /// <summary>Votes being cast (Vault 11): vote id → each voter's pick (card id, 0 for none).</summary>
+    public Dictionary<int, Dictionary<int, int>> Votes = [];
+    public int NextVoteId = 1;
+    public int NextPendingId = 1;
+
+    /// <summary>Said by the action being applied, for its log line: cards whose abilities triggered, other notes
+    /// ("Grizzly Bears died"). TableGame adds them to the line and clears them.</summary>
+    public List<string> Triggered = [], Notes = [];
 
     public static GameState Create(GameSetup setup)
     {
@@ -132,6 +284,7 @@ public sealed class GameState
                 p.Sideboard.Add(new GameCard { CardId = g.NextCardId++, Owner = s.Seat, Id = s.Sideboard[i], Info = s.SideboardInfos[i] });
             g.Players.Add(p);
         }
+        g.Player(g.ActiveSeat).LastTurnStart = g.Turn;
         return g;
     }
 
@@ -159,6 +312,15 @@ public sealed class GameState
         throw new GameRuleException(Strings.Get("error.cardGone"));
     }
 
+    public (GamePlayer Player, Zone Zone, GameCard Card)? TryFind(int cardId)
+    {
+        foreach (var p in Players)
+        foreach (var zone in Enum.GetValues<Zone>())
+            if (p.Cards(zone).FirstOrDefault(c => c.CardId == cardId) is { } card)
+                return (p, zone, card);
+        return null;
+    }
+
     public GameCard FindOnBattlefield(int cardId)
     {
         var (_, zone, card) = Find(cardId);
@@ -184,6 +346,25 @@ public sealed class GameState
         }
         card.Docked = false;
         (card.X, card.Y) = FreeSpot(controller, card, null);
+    }
+
+    /// <summary>A new token: on top of a pile of the same tokens (a little lower, so each still shows), else where
+    /// cards usually go. Piles of up to 8, out of combat.</summary>
+    public void PlaceToken(GamePlayer controller, GameCard token)
+    {
+        const double dx = 0.006, dy = 0.014;
+        bool Same(GameCard c) => c.IsToken && c.Id.Name == token.Id.Name && !c.Docked && c.AttachedTo == null && !c.InCombat;
+        if (controller.Battlefield.Where(Same).MaxBy(c => c.CardId) is { } top && !token.IsLand && top.Y + dy <= 0.95)
+        {
+            var pile = controller.Battlefield.Count(c => Same(c) && Math.Abs(c.X - top.X) < 0.06 && Math.Abs(c.Y - top.Y) < 0.12);
+            if (pile < 8)
+            {
+                token.Docked = false;
+                (token.X, token.Y) = (Math.Min(top.X + dx, 1), top.Y + dy);
+                return;
+            }
+        }
+        AutoPlace(controller, token);
     }
 
     /// <summary>A free spot, trying beside <paramref name="near"/> first (token copies), else the usual rows.</summary>
