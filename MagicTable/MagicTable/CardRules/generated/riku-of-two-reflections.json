@@ -25,14 +25,12 @@
             "cost": "{U}{R}"
           },
           {
-            "effect": "byHand",
-            "text": "If you do, copy that spell."
-          },
-          {
-            "effect": "byHand",
-            "text": "You may choose new targets for the copy."
+            "effect": "copySpell",
+            "slot": -1,
+            "event": true
           }
         ],
+        "supported": true,
         "choices": [],
         "trigger": {
           "event": "cast",

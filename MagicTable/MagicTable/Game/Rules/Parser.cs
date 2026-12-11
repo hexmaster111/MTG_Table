@@ -669,7 +669,8 @@ public static partial class Parser
             if (keep != null)
                 return new Ability(AbilityKind.Triggered, line, keep, true, keepChoices, Trigger: trigger) { OnSkip = [new SacrificeSelfEffect()] };
         }
-        var (effects, choices, ok, optional, x) = Effects(effect, self, 0, [], eventCard: trigger.Others || trigger.ToCreature);
+        var (effects, choices, ok, optional, x) = Effects(effect, self, 0, [], eventCard: trigger.Others || trigger.ToCreature,
+            spellEvent: trigger is { Event: TriggerEvent.Cast, Self: false, Filter: { } tf } && OnlyInstantSorcery(tf));
         return new Ability(AbilityKind.Triggered, line, effects, ok, choices, Trigger: trigger, Optional: optional, XFrom: x) { OncePerTurn = once };
     }
 
@@ -1254,7 +1255,7 @@ public static partial class Parser
     /// <summary>The effects of a piece of text. <paramref name="first"/>: number of the first new choice (cost
     /// choices come before). <paramref name="eventCard"/>: "it" means the card that triggered it.</summary>
     private static (Effect[] Effects, ChoiceSpec[] Choices, bool Ok, bool Optional, XCount? X) Effects(string text, string self, int first,
-        List<ChoiceSpec> before, bool eventCard = false)
+        List<ChoiceSpec> before, bool eventCard = false, bool spellEvent = false)
     {
         XCount? xFrom = null;
         var choices = new List<ChoiceSpec>(before);
@@ -1262,7 +1263,7 @@ public static partial class Parser
         var ok = true;
         var optional = false;
         var unread = new HashSet<string>(); // sentences not read (ByHandEffect)
-        var st = new State(self, choices, eventCard);
+        var st = new State(self, choices, eventCard) { SpellEvent = spellEvent };
         if (WholeText(StripReminder(text), st) is { } whole) return (whole, choices.ToArray(), true, false, null);
         var sents = Sentences(StripReminder(text)).ToList();
         for (var si = 0; si < sents.Count; si++)
@@ -1284,6 +1285,8 @@ public static partial class Parser
                 else if (effects.LastOrDefault() is DestroyAllEffect nra) effects[^1] = nra with { NoRegen = true };
                 continue;
             }
+            // Twincast: the copy's targets are picked as it resolves anyway.
+            if (Regex.IsMatch(sentence, @"^You may choose new targets for the cop(?:y|ies)$", I) && effects.LastOrDefault() is CopySpellEffect) continue;
             // Fabled Passage: belongs to the search before it.
             if (Regex.IsMatch(sentence, @"^Then if you control four or more lands, untap that land$", I) && effects.LastOrDefault() is SearchEffect se)
             {
@@ -1839,11 +1842,17 @@ public static partial class Parser
         if (start < text.Length) yield return text[start..];
     }
 
+    /// <summary>Only instants and sorceries ("instant or sorcery", "instant"): spells that wait to resolve.</summary>
+    private static bool OnlyInstantSorcery(CardFilter f) =>
+        f.Types.Length > 0 && f.Types.All(t => t.Equals("instant", StringComparison.OrdinalIgnoreCase) || t.Equals("sorcery", StringComparison.OrdinalIgnoreCase));
+
     private sealed class State(string self, List<ChoiceSpec> choices, bool eventCard)
     {
         public readonly string Self = self;
         public readonly List<ChoiceSpec> Choices = choices;
         public readonly bool EventCard = eventCard;
+        /// <summary>"that spell" is the instant or sorcery spell that set off a cast trigger.</summary>
+        public bool SpellEvent;
         public int LastCard = -1, LastPlayer = -1, ChosenType = -1;
         public string Subject = "you";
 
@@ -2033,6 +2042,18 @@ public static partial class Parser
             var slot = st.LastCard = st.Add(new ChoiceSpec(ChoiceKind.Spell, m.Groups["f"].Success ? $"target {m.Groups["f"].Value} spell" : "target spell", sf, Zone.Graveyard, Whose.Any, 1, 1));
             return new CounterSpellEffect(slot);
         }
+        // Twincast: "Copy target instant or sorcery spell"; Nivix Guildmage: "... spell you control"; Echo Mage:
+        // "... twice"; Narset's Reversal: "..., then return it to its owner's hand". Only instants and sorceries: a
+        // copy of a permanent spell would be a token.
+        if ((m = Regex.Match(s, @"^copy target (?<f>[\w ]+?) spell(?<you> you control)?(?<mv> with mana value \d+ or less)?(?<twice> twice)?(?<ret>, then return it to its owner's hand)?$", I)).Success
+            && CardFilter.Parse(m.Groups["f"].Value + m.Groups["mv"].Value) is { Loose: false } cpf && OnlyInstantSorcery(cpf))
+        {
+            var slot = st.LastCard = st.Add(new ChoiceSpec(ChoiceKind.Spell, $"target {m.Groups["f"].Value} spell{m.Groups["you"].Value}{m.Groups["mv"].Value}", cpf, Zone.Graveyard,
+                m.Groups["you"].Success ? Whose.You : Whose.Any, 1, 1));
+            return new CopySpellEffect(slot, m.Groups["twice"].Success ? 2 : 1) { ThenReturn = m.Groups["ret"].Success };
+        }
+        // Swarm Intelligence: "Whenever you cast an instant or sorcery spell, you may copy that spell".
+        if (Regex.IsMatch(s, @"^copy (?:that spell|it)$", I) && st.SpellEvent) return new CopySpellEffect(-1) { Event = true };
         // Crippling Fear, Distant Melody.
         if (Regex.IsMatch(s, @"^choose a creature type$", I))
             return new ChosenEffect(st.ChosenType = st.Add(new ChoiceSpec(ChoiceKind.CreatureType, "a creature type", CardFilter.Any, Zone.Battlefield, Whose.Any, 1, 1)));

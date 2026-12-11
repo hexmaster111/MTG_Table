@@ -101,6 +101,7 @@ public sealed class EffectContext
 [JsonDerivedType(typeof(HideawayEffect), "hideaway")]
 [JsonDerivedType(typeof(TokenExtraEffect), "tokenExtra")]
 [JsonDerivedType(typeof(CopySelfEffect), "copySelf")]
+[JsonDerivedType(typeof(CopySpellEffect), "copySpell")]
 [JsonDerivedType(typeof(RandomFromGraveyardEffect), "randomFromGraveyard")]
 [JsonDerivedType(typeof(LookPutEffect), "lookPut")]
 [JsonDerivedType(typeof(SacrificeThenFetchEffect), "sacrificeThenFetch")]

@@ -1487,6 +1487,8 @@
     "log.rules.freeCast": "cast for {0} ({card})",
     "log.rules.puzzleBox": "{player} put their hand on the bottom of their library and drew {n}",
     "log.rules.redirected": "{player} picks the targets of {card} now",
+    "log.rules.spellCopied": "{player} copies {card}",
+    "log.rules.spellReturned": "{card} goes back to its owner's hand",
     "log.rules.remedy": "Tainted Remedy: {player} loses {n} life instead of gaining it",
     "log.rules.notSo.graveyardUse": "nothing was cast or used from a graveyard this turn",
     // Liliana −3: "{what}" is the card's words ("Zombie")

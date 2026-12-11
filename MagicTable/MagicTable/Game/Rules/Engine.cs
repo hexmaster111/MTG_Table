@@ -1158,7 +1158,8 @@ public static class Rules
                     .Select(c => OptionView.Of(c, c.Id.Name)).ToList();
             case ChoiceKind.Spell:
                 // Spells waiting to resolve (not the one doing the countering).
-                return g.Pending.Where(t => t.Custom == null && t.Of.Kind == AbilityKind.Spell && t.SourceCardId != source.CardId && spec.Filter.Matches(t.Info, false))
+                return g.Pending.Where(t => t.Custom == null && t.Of.Kind == AbilityKind.Spell && t.SourceCardId != source.CardId && spec.Filter.Matches(t.Info, false)
+                        && IsWhose(spec.Whose, t.Seat, seat))
                     .DistinctBy(t => t.SourceCardId)
                     .Select(t => new OptionView(t.SourceCardId, t.Name + (t.Seat != seat ? Strings.Get("choice.whose", new { name = g.Name(t.Seat) }) : "")))
                     // A permanent spell just cast is already on the battlefield: still counterable right after.

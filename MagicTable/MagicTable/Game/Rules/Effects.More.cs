@@ -142,6 +142,37 @@ public record CopyTokenEffect(CardRef What, int N = 1) : Effect
     }
 }
 
+/// <summary>Twincast: "Copy target instant or sorcery spell. You may choose new targets for the copy." The copy waits
+/// like a cast spell, controlled by this ability's controller; its targets are picked as it resolves, so new targets
+/// come for free. <see cref="Event"/>: the spell that set off the trigger ("Whenever you cast an instant or sorcery
+/// spell, copy that spell").</summary>
+public record CopySpellEffect(int Slot, int N = 1) : Effect
+{
+    public bool Event { get; init; }
+    /// <summary>Narset's Reversal: "then return it to its owner's hand": the spell itself doesn't resolve.</summary>
+    public bool ThenReturn { get; init; }
+
+    public override void Apply(EffectContext x)
+    {
+        int[] ids = Event ? x.EventCardId is { } e ? [e] : [] : x.Slot(Slot);
+        foreach (var id in ids)
+        {
+            var spell = x.G.Pending.FirstOrDefault(t => t.SourceCardId == id && t.Custom == null && t.Of.Kind == AbilityKind.Spell);
+            if (spell == null) continue;
+            for (var i = 0; i < N; i++)
+                x.G.Pending.Add(spell with { Id = x.G.NextPendingId++, Seat = x.Seat, Chooser = null });
+            x.G.Notes.Add(Strings.Get("log.rules.spellCopied", new { player = x.Me.Name, card = spell.Name }));
+            if (!ThenReturn) continue;
+            x.G.Pending.Remove(spell);
+            if (x.G.TryFind(id) is { Zone: Zone.Graveyard or Zone.Exile } f)
+            {
+                x.Move(f.Card, Zone.Hand);
+                x.G.Notes.Add(Strings.Get("log.rules.spellReturned", new { card = spell.Name }));
+            }
+        }
+    }
+}
+
 /// <summary>"Each player discards their hand" (Wheel of Fortune).</summary>
 public record DiscardHandEffect(Who Who, int Slot = -1) : Effect
 {

@@ -55,6 +55,69 @@ public class SpellTests
         Assert.Empty(Rules.Options(t.G, 1, t.PendingFrom(spell).Of.Choices[0], spell));
     }
 
+    // ---- Copying spells ----
+
+    [Fact]
+    public void Twincast_CopiesAnOpponentsSpell_WithNewTargets()
+    {
+        var t = new TestGame(["Twincast"], ["Shock"]);
+        var shock = t.CastSpell(t.B, "Shock");
+        var twincast = t.CastSpell(t.A, "Twincast");
+        Assert.True(t.PendingFrom(twincast).Of.Supported);
+        t.Resolve(twincast, TestGame.Pick(shock));
+
+        var copy = t.G.Pending.Single(p => p.SourceCardId == shock.CardId && p.Seat == t.A.Seat);
+        var (lifeA, lifeB) = (t.A.Life, t.B.Life);
+        t.Resolve(copy, TestGame.PlayerChoice(t.B));
+        Assert.Equal(lifeB - 2, t.B.Life);
+        t.Resolve(t.PendingFrom(shock), TestGame.PlayerChoice(t.A));
+        Assert.Equal(lifeA - 2, t.A.Life);
+    }
+
+    [Fact]
+    public void NivixGuildmage_CopiesOnlySpellsYouControl()
+    {
+        var t = new TestGame(["Nivix Guildmage", "Shock"], ["Shock"]);
+        t.AllLands(t.A);
+        var mage = t.Play(t.A, "Nivix Guildmage");
+        var theirs = t.CastSpell(t.B, "Shock");
+        var mine = t.CastSpell(t.A, "Shock");
+        var copy = Rules.Abilities(mage).Single(a => a.Text.StartsWith("{2}{U}{R}"));
+        Assert.True(copy.Supported);
+
+        Assert.Equal([mine.CardId], Rules.Options(t.G, t.A.Seat, copy.Choices[0], mage).Select(o => o.Id));
+        Assert.DoesNotContain(theirs.CardId, Rules.Options(t.G, t.A.Seat, copy.Choices[0], mage).Select(o => o.Id));
+        t.Activate(mage, "{2}{U}{R}", TestGame.Pick(mine));
+        Assert.Equal(2, t.G.Pending.Count(p => p.SourceCardId == mine.CardId && p.Seat == t.A.Seat));
+    }
+
+    [Fact]
+    public void NarsetsReversal_CopiesTheSpell_AndReturnsItToItsOwnersHand()
+    {
+        var t = new TestGame(["Narset's Reversal"], ["Shock"]);
+        var shock = t.CastSpell(t.B, "Shock");
+        t.Resolve(t.CastSpell(t.A, "Narset's Reversal"), TestGame.Pick(shock));
+
+        Assert.Equal(Zone.Hand, t.ZoneOf(shock));
+        Assert.Contains(shock, t.B.Hand);
+        var only = Assert.Single(t.G.Pending, p => p.SourceCardId == shock.CardId);
+        Assert.Equal(t.A.Seat, only.Seat);
+    }
+
+    [Fact]
+    public void SwarmIntelligence_CopiesInstantsYouCast()
+    {
+        var t = new TestGame(["Swarm Intelligence", "Shock"]);
+        t.AllLands(t.A);
+        t.Play(t.A, "Swarm Intelligence");
+        t.Cast(t.A, "Shock");
+        var shock = t.Card(t.A, "Shock");
+        var trigger = t.PendingFrom(t.Card(t.A, "Swarm Intelligence"));
+        Assert.True(trigger.Of.Supported);
+        t.Resolve(trigger);
+        Assert.Equal(2, t.G.Pending.Count(p => p.SourceCardId == shock.CardId));
+    }
+
     // ---- Discard, search, X ----
 
     [Fact]

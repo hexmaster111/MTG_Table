@@ -18,8 +18,7 @@
         "text": "Copy target instant or sorcery spell you control. If this spell was cast from a graveyard, copy that spell twice instead. You may choose new targets for the copies.",
         "effects": [
           {
-            "effect": "byHand",
-            "text": "Copy target instant or sorcery spell you control."
+            "effect": "copySpell"
           },
           {
             "effect": "byHand",
@@ -30,7 +29,26 @@
             "text": "You may choose new targets for the copies."
           }
         ],
-        "choices": [],
+        "choices": [
+          {
+            "kind": "spell",
+            "prompt": "target instant or sorcery spell you control",
+            "filter": {
+              "types": [
+                "instant",
+                "sorcery"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "anyType": true
+            },
+            "zone": "graveyard",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        ],
         "optional": true
       }
     ],

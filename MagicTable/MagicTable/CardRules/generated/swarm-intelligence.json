@@ -17,14 +17,12 @@
         "text": "Whenever you cast an instant or sorcery spell, you may copy that spell. You may choose new targets for the copy.",
         "effects": [
           {
-            "effect": "byHand",
-            "text": "you may copy that spell."
-          },
-          {
-            "effect": "byHand",
-            "text": "You may choose new targets for the copy."
+            "effect": "copySpell",
+            "slot": -1,
+            "event": true
           }
         ],
+        "supported": true,
         "choices": [],
         "trigger": {
           "event": "cast",

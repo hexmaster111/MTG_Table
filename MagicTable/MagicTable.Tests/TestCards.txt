@@ -196,3 +196,7 @@ Curse of Inertia
 Curse of Bounty
 Curse of Disturbance
 Decimate
+Twincast
+Nivix Guildmage
+Narset's Reversal
+Swarm Intelligence

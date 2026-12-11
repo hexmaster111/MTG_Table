@@ -41,19 +41,33 @@
         "text": "{2}{U}{R}: Copy target instant or sorcery spell you control. You may choose new targets for the copy.",
         "effects": [
           {
-            "effect": "byHand",
-            "text": "Copy target instant or sorcery spell you control."
-          },
-          {
-            "effect": "byHand",
-            "text": "You may choose new targets for the copy."
+            "effect": "copySpell"
           }
         ],
-        "choices": [],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "spell",
+            "prompt": "target instant or sorcery spell you control",
+            "filter": {
+              "types": [
+                "instant",
+                "sorcery"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "anyType": true
+            },
+            "zone": "graveyard",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        ],
         "cost": {
           "mana": "{2}{U}{R}"
-        },
-        "optional": true
+        }
       }
     ],
     "colors": "UR",

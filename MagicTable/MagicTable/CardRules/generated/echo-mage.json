@@ -27,20 +27,33 @@
         "text": "{U}{U}, {T}: Copy target instant or sorcery spell. You may choose new targets for the copy.",
         "effects": [
           {
-            "effect": "byHand",
-            "text": "Copy target instant or sorcery spell."
-          },
-          {
-            "effect": "byHand",
-            "text": "You may choose new targets for the copy."
+            "effect": "copySpell"
           }
         ],
-        "choices": [],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "spell",
+            "prompt": "target instant or sorcery spell",
+            "filter": {
+              "types": [
+                "instant",
+                "sorcery"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "anyType": true
+            },
+            "zone": "graveyard",
+            "min": 1,
+            "max": 1
+          }
+        ],
         "cost": {
           "mana": "{U}{U}",
           "tap": true
-        },
-        "optional": true
+        }
       },
       {
         "kind": "static",
@@ -53,20 +66,34 @@
         "text": "{U}{U}, {T}: Copy target instant or sorcery spell twice. You may choose new targets for the copies.",
         "effects": [
           {
-            "effect": "byHand",
-            "text": "Copy target instant or sorcery spell twice."
-          },
-          {
-            "effect": "byHand",
-            "text": "You may choose new targets for the copies."
+            "effect": "copySpell",
+            "n": 2
           }
         ],
-        "choices": [],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "spell",
+            "prompt": "target instant or sorcery spell",
+            "filter": {
+              "types": [
+                "instant",
+                "sorcery"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "anyType": true
+            },
+            "zone": "graveyard",
+            "min": 1,
+            "max": 1
+          }
+        ],
         "cost": {
           "mana": "{U}{U}",
           "tap": true
-        },
-        "optional": true
+        }
       }
     ],
     "keywords": [
