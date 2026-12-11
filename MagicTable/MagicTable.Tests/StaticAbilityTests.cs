@@ -158,4 +158,24 @@ public class StaticAbilityTests
         var troll = t.Play(t.A, "Golgari Grave-Troll");
         Assert.Equal(2, troll.Counters["+1/+1"]);
     }
+
+    [Fact]
+    public void KeywordsOf_PrintedGainedAndGiven_EachOnce()
+    {
+        var t = new TestGame(["Serra Angel", "Muscle Sliver", "Winged Sliver", "Winged Sliver"]);
+        var angel = t.Play(t.A, "Serra Angel");
+        Assert.Equal(["flying", "vigilance"], Rules.KeywordsOf(t.G, angel).Order());
+
+        var muscle = t.Play(t.A, "Muscle Sliver");
+        Assert.Empty(Rules.KeywordsOf(t.G, muscle));
+        t.Play(t.A, "Winged Sliver");
+        t.Play(t.A, "Winged Sliver");
+        Assert.Equal(["flying"], Rules.KeywordsOf(t.G, muscle));
+
+        muscle.TempKeywords.Add("deathtouch");
+        Assert.Equal(["deathtouch", "flying"], Rules.KeywordsOf(t.G, muscle).Order());
+
+        muscle.FaceDown = true;
+        Assert.Empty(Rules.KeywordsOf(t.G, muscle));
+    }
 }

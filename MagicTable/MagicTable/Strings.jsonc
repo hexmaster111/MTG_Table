@@ -263,6 +263,9 @@
     "hint.heading": "You could…",
     // Suggestion: untap at the start of the turn
     "hint.untap": "Untap your permanents",
+    // Suggestion: after the opening hand, before playing anything: mulligan
+    "hint.mulligan": "Not happy with your opening hand? Shuffle it back and draw 7",
+    "hint.mulliganDo": "Mulligan",
     // Suggestion: draw for the turn
     "hint.draw": "Draw for the turn",
     // Suggestion: play a land (the lands follow as buttons)
@@ -343,6 +346,8 @@
     "choice.clear": "Clear",
     // Card sheet: section with its abilities
     "ability.heading": "Abilities",
+    // Next to an ability's text that was cut short ("…"): show the whole card to read it all
+    "ability.more": "More",
     // Next to an ability the game can't do
     "ability.byHand": "(by hand)",
     // Boost lines
@@ -390,12 +395,43 @@
     "action.poisonUp": "Poison +1",
     // Remove a poison counter
     "action.poisonDown": "Poison −1",
-    // Roll a six-sided die
-    "action.rollD6": "Roll d6",
-    // Roll a twenty-sided die
-    "action.rollD20": "Roll d20",
-    // Flip a coin
-    "action.coin": "Flip a coin",
+    // Dice tray: the kinds of dice to pick from; a coin
+    "dice.coin": "Coin",
+    // Dice tray: how many dice to roll
+    "dice.count": "How many",
+    // Dice tray: roll button, e.g. "Roll 3d6"
+    "dice.roll": "Roll {count}d{sides}",
+    // Dice tray: flip button, one coin
+    "dice.flipOne": "Flip a coin",
+    // Dice tray: flip button, several coins
+    "dice.flipMany": "Flip {count} coins",
+    // Dice tray heading, in the table's player menu
+    "dice.heading": "Dice",
+    // Next to dice that have settled on the table: what they add up to
+    "dice.total": "Total {total}",
+    // Dice stats: how many came up even / odd (several dice)
+    "dice.even": "Even {count}",
+    "dice.odd": "Odd {count}",
+    // Dice stats: one die came up even / odd
+    "dice.isEven": "Even",
+    "dice.isOdd": "Odd",
+    // Dice stats: the highest / lowest result
+    "dice.high": "High {value}",
+    "dice.low": "Low {value}",
+    // Dice stats: several dice showing the same number, e.g. "2× 4"
+    "dice.same": "{count}× {value}",
+    // Dice stats: no two dice match
+    "dice.allDifferent": "All different",
+    // Dice stats: a d20 showing 20 / 1
+    "dice.nat20": "Natural 20",
+    "dice.nat1": "Natural 1",
+    // Dice stats: how many coins came up heads / tails
+    "dice.headsCount": "Heads {count}",
+    "dice.tailsCount": "Tails {count}",
+    // What a flipped coin shows on the table: heads
+    "dice.heads": "Heads",
+    // What a flipped coin shows on the table: tails
+    "dice.tails": "Tails",
     // Lose 5 life
     "action.lifeMinus5": "−5 life",
     // Gain 5 life
@@ -527,6 +563,10 @@
     "upload.progressMany": "Uploading {i} of {n}: {file}…",
     // Some uploads failed
     "upload.failed": "{failed} of {total} didn't upload:\n\n{list}",
+    // Phone button: say you're ready to start
+    "seat.ready": "Ready",
+    // Phone button: take back Ready
+    "seat.notReady": "Not ready",
     // Leave this seat
     "seat.leave": "Leave seat",
     // Confirm leaving the seat
@@ -540,7 +580,9 @@
     // Phone status: deck picked, waiting for the game
     "seat.status.ready": "Ready. Waiting for Start Game on the table.",
     // Phone status: still needs a deck
-    "seat.status.pickDeck": "Pick a deck to be ready.",
+    "seat.status.pickDeck": "Pick a deck, then tap Ready.",
+    // Phone status: deck picked, Ready not tapped yet
+    "seat.status.tapReady": "Tap Ready when you're set.",
     // Phone status: this player picks who starts
     "seat.status.picked": "You were picked!",
     // Phone status: someone else picks who starts
@@ -571,6 +613,8 @@
     "config.seats": "Seats",
     // Start the game
     "table.start": "Start Game",
+    // The head of the table's menu button (decks, screen settings, New Game)
+    "table.menu": "☰ Menu",
     // Open the saved decks and images
     "table.libraryOpen": "Decks & images",
     // Screen size button at the head of the table: shows the current mode, tap to switch
@@ -579,6 +623,9 @@
     // Tablet mode: the button that turns the far row of seats to face the same way as the near row
     "table.uprightOff": "Rotate far seats",
     "table.uprightOn": "Far seats: upright",
+    // Menu button that shows/hides the keyword rings and badges (flying, deathtouch, ...) on cards in play
+    "table.keywordsOn": "Card keywords: shown",
+    "table.keywordsOff": "Card keywords: hidden",
     // End the game and go back to the lobby
     "table.newGame": "New Game",
     // Confirm ending the game
@@ -703,6 +750,23 @@
     // Something was chosen for a card as it entered ("Spells of the chosen type cost 1 less")
     "card.chosenTitle": "Chosen: {chosen}",
     "card.chosenLine": "Chosen: {chosen}",
+    // Keyword badges and colored rings on battlefield cards (one per keyword the card has right now)
+    "kw.flying": "Flying",
+    "kw.reach": "Reach",
+    "kw.deathtouch": "Deathtouch",
+    "kw.trample": "Trample",
+    "kw.first": "First strike",
+    "kw.double": "Double strike",
+    "kw.vigilance": "Vigilance",
+    "kw.lifelink": "Lifelink",
+    "kw.menace": "Menace",
+    "kw.hexproof": "Hexproof",
+    "kw.shroud": "Shroud",
+    "kw.indestructible": "Indestructible",
+    "kw.haste": "Haste",
+    "kw.defender": "Defender",
+    "kw.intimidate": "Intimidate",
+    "kw.skulk": "Skulk",
     // Tapping a land / rock that makes one of several colors
     "action.tapFor": "Tap for {mana}",
     "mana.whichColor": "Tap {card} for which color?",
@@ -720,7 +784,7 @@
     "pay.go": "Pay with these",
     // Crew: picking creatures by power
     "choice.crewPower": "total power {power} of {n} needed",
-    // Discard hand (phone hand section, player menus)
+    // Discard hand (phone actions list, player menus)
     // End-of-game screen (Game/GameStats.cs, table.js): one line per stat, one award per stat
     "stats.button": "Stats",
     "stats.title": "Game stats",
@@ -1520,7 +1584,7 @@
     // Took a mulligan
     "log.mulligan": "{player} mulliganed: shuffled (#{hash}) and drew {cards}",
     // Drew the opening hand
-    "log.openingHand": "{player} shuffled (#{hash}) and drew an opening hand of {n}",
+    "log.openingHand": "{player} shuffled (#{hash}) and drew an opening hand of {n}.",
     // A new turn started
     "log.turn": "Turn {turn}: {player}",
     // The active player moved their turn on to a phase
@@ -1541,12 +1605,16 @@
     "log.tokens.other": "{player} created {n} {name} tokens",
     // Flipped a coin
     "log.coin": "{player} flipped a coin: {result}",
+    // Flipped several coins at once
+    "log.coins": "{player} flipped {count} coins: {results} ({heads} of {count} heads)",
     // Coin came up heads
     "log.heads": "heads",
     // Coin came up tails
     "log.tails": "tails",
     // Rolled a die
     "log.roll": "{player} rolled a d{sides}: {result}",
+    // Rolled several dice at once
+    "log.rolls": "{player} rolled {count}d{sides}: {results} (total {total})",
     // Showed a card to everyone
     "log.revealed": "{player} revealed {card} {from}",
     // Looked at another player's hand or library
@@ -1697,6 +1765,7 @@
     "error.tokenName": "Token names are 1-40 characters",
     // Die with a strange number of sides
     "error.diceSides": "Dice have 2-1000 sides",
+    "error.diceCount": "Roll 1 to {max} dice at a time",
     // Looking at a zone that isn't hidden
     "error.lookHidden": "Only a hand or library is hidden",
     // Looking at your own zone
@@ -1767,6 +1836,8 @@
     "error.nobodySitting": "Nobody is sitting at the table",
     // Starting before a player picked a deck
     "error.noDeck": "{name} has not picked a deck",
+    // Starting before a player tapped Ready
+    "error.notReady": "{name} is not ready yet",
     // Answering who starts at the wrong time
     "error.notWaitingWhoStarts": "Not waiting on who starts",
     // Picking an empty seat to start

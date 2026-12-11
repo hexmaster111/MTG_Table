@@ -47,4 +47,32 @@ public class TabletLayoutTests(AppFixture app) : IAsyncLifetime
             Assert.True(b[0] >= -1 && b[1] >= -1 && b[2] <= width + 1 && b[3] <= height + 1, $"seat off screen: {string.Join(",", b)}");
         }
     }
+
+    /// <summary>The head's menu (decks, screen, rotate, New Game): drops over the seats, on screen, and on top of them.</summary>
+    [Theory]
+    [InlineData(1920, 1080)]
+    [InlineData(1280, 800)]
+    public async Task Menu_OpensOverTheSeatsAndCloses(int width, int height)
+    {
+        var table = await app.Open("/table", width, height);
+        _screens.Add(table);
+        var page = table.Page;
+        await Expect(page.Locator("#menu-list")).ToBeHiddenAsync();
+        await page.ClickAsync("#menu-open");
+        await Expect(page.Locator("#new-game")).ToBeVisibleAsync();
+        await Expect(page.Locator("#library-open")).ToBeHiddenAsync(); // lobby only
+        await table.Shot($"menu-{width}x{height}");
+
+        // Every item on screen, and what's drawn at its middle is the item itself (not a seat over it).
+        var items = await page.EvaluateAsync<bool[]>(
+            "() => [...document.querySelectorAll('#menu-list > :not([hidden])')].filter(e => e.offsetParent).map(e => {" +
+            " const r = e.getBoundingClientRect();" +
+            " const onScreen = r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight;" +
+            " return onScreen && e.contains(document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2)); })");
+        Assert.NotEmpty(items);
+        Assert.All(items, Assert.True);
+
+        await page.Mouse.ClickAsync(width - 50, height / 2);
+        await Expect(page.Locator("#menu-list")).ToBeHiddenAsync();
+    }
 }

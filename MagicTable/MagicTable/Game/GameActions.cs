@@ -691,17 +691,29 @@ public record TokenAction(string Name = "", int Count = 1, string? TokenUuid = n
 }
 
 /// <param name="Sides">2 is a coin flip.</param>
-public record RollAction(int Sides = 6, int Seed = 0) : GameAction
+/// <param name="Count">How many dice (or coins) at once; the first comes out as it did when one was all there was.</param>
+public record RollAction(int Sides = 6, int Seed = 0, int Count = 1) : GameAction
 {
+    public const int MaxCount = 30;
+
     public override GameAction Prepare() => this with { Seed = Random.Shared.Next() };
 
     public override string Apply(GameState g)
     {
         if (Sides is < 2 or > 1000) throw new GameRuleException(Strings.Get("error.diceSides"));
-        var result = new Random(Seed).Next(Sides) + 1;
+        if (Count is < 1 or > MaxCount) throw new GameRuleException(Strings.Get("error.diceCount", new { max = MaxCount }));
+        var rng = new Random(Seed);
+        var results = Enumerable.Range(0, Count).Select(_ => rng.Next(Sides) + 1).ToArray();
+        g.LastRoll = new DiceRoll(Seat, Sides, results, ++g.RollCount);
+        string Coin(int r) => Strings.Get(r == 1 ? "log.heads" : "log.tails");
+        var comma = Strings.Get("list.comma");
+        if (Count == 1)
+            return Sides == 2
+                ? Strings.Get("log.coin", new { player = g.Name(Seat), result = Coin(results[0]) })
+                : Strings.Get("log.roll", new { player = g.Name(Seat), sides = Sides, result = results[0] });
         return Sides == 2
-            ? Strings.Get("log.coin", new { player = g.Name(Seat), result = Strings.Get(result == 1 ? "log.heads" : "log.tails") })
-            : Strings.Get("log.roll", new { player = g.Name(Seat), sides = Sides, result });
+            ? Strings.Get("log.coins", new { player = g.Name(Seat), count = Count, results = string.Join(comma, results.Select(Coin)), heads = results.Count(r => r == 1) })
+            : Strings.Get("log.rolls", new { player = g.Name(Seat), count = Count, sides = Sides, results = string.Join(comma, results), total = results.Sum() });
     }
 }
 

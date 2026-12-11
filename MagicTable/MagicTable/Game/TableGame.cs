@@ -50,7 +50,8 @@ public record CardView(
     string? SplitBlocked = null, // split cards: the same for the second half
     int[]? PayWith = null, // its owner, castable: the mana sources the game would tap for it (ManaView.CardId), to start from
     string? TappedFor = null, // tapped by hand for this color (W U B R G C) of several
-    bool Replicate = false); // its kicker is replicate (Hatchery Sliver): a copy for each time it is paid
+    bool Replicate = false, // its kicker is replicate (Hatchery Sliver): a copy for each time it is paid
+    string[]? Keywords = null); // battlefield: every keyword it has now ("flying", "first", "deathtouch"), granted ones too
 
 /// <summary>One mana a player's permanent makes, for the phone's mana bar. <paramref name="Unit"/>: W U B R G C,
 /// "*" any color, "multi" one of several. <paramref name="Sick"/>: a creature that can't tap yet.</summary>
@@ -119,7 +120,11 @@ public record GameSnapshot(
     ManaView[]? Mana, // phone only: every mana that player's permanents make, tapped or not
     HighlightView? Highlight,
     PromptView[]? Prompts, // table only: see PromptView
-    CombatView? Combat);
+    CombatView? Combat,
+    RollView? Roll); // the latest roll, thrown onto the table when its Seq is new
+
+/// <summary>The latest dice roll or coin flip (Sides 2), for the table's dice animation.</summary>
+public record RollView(int Seat, int Sides, int[] Results, int Seq);
 
 /// <summary>A card shown to everyone; the table shows it until someone closes it or another card is shown.</summary>
 public record RevealView(int Seat, CardView Card);
@@ -454,7 +459,8 @@ public static class TableGame
             viewer is { } ms && g.Players.FirstOrDefault(p => p.Seat == ms) is { } mp ? ManaOf(g, mp) : null,
             _highlight,
             viewer == null ? Prompts(g) : null,
-            Combat.Plan(g) is { } cp ? new CombatView(cp.Attacks, cp.Damage, cp.Dies.ToArray(), cp.PlayerDamage, cp.LifeGain, cp.Problems) : null);
+            Combat.Plan(g) is { } cp ? new CombatView(cp.Attacks, cp.Damage, cp.Dies.ToArray(), cp.PlayerDamage, cp.LifeGain, cp.Problems) : null,
+            g.LastRoll is { } lr ? new RollView(lr.Seat, lr.Sides, lr.Results, lr.Seq) : null);
     }
 
     // Not when it picks from a hidden zone (Jester's Cap searching a library, discarding from a hand): everyone sees
@@ -534,7 +540,8 @@ public static class TableGame
             hidden ? null : ChosenText(g, c),
             cast?.Blocked, cast?.SplitBlocked, cast?.PayWith,
             c.Tapped && !hidden ? c.TappedFor : null,
-            !hidden && KickerShown(g, c, controller) is { Replicate: true });
+            !hidden && KickerShown(g, c, controller) is { Replicate: true },
+            controller != null && !hidden ? Rules.KeywordsOf(g, c) : null);
     }
 
     /// <summary>Its kicker, or (not on the battlefield) the replicate Hatchery Sliver gives it.</summary>

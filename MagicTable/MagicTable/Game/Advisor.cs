@@ -2,7 +2,7 @@ namespace MagicTable.Game;
 
 /// <summary>A suggestion for what a player could do next. <paramref name="CardIds"/>: the cards it is about (lands
 /// to play, cards that can be cast: in their hand or command zone; abilities: on their battlefield).</summary>
-/// <param name="Kind">"trigger" (waiting to be resolved: <see cref="PendingId"/>), "untap", "draw", "land", "cast",
+/// <param name="Kind">"trigger" (waiting to be resolved: <see cref="PendingId"/>), "mulligan", "untap", "draw", "land", "cast",
 /// "ability" (an activated ability that searches, e.g. a fetch land: <see cref="Ability"/>) or "pass"; the phone
 /// turns each into buttons.</param>
 /// <param name="Choices">What resolving / activating it needs picked.</param>
@@ -41,6 +41,10 @@ public static class Advisor
             hints.Add(new Hint("trigger", Rules.Short(ab.Text), [t.SourceCardId], t.Id, t.Ability,
                 ab.Supported ? Rules.Views(g, t.Seat, ab, source) : [], ab.Supported, ab.Optional, t.Name, same.Count) { ByHand = ab.ByHand });
         }
+
+        // Opening hand drawn, nothing played yet: a mulligan is still on.
+        if (g.Turn == 1 && p.Hand.Count > 0 && p.LandsPlayed == 0 && p.Battlefield.Count == 0 && p.Graveyard.Count == 0)
+            hints.Add(new Hint("mulligan", Strings.Get("hint.mulligan"), []));
 
         var yourTurn = g.ActiveSeat == seat;
         var turnStart = yourTurn && p.Draws == 0 && p.LandsPlayed == 0;
@@ -83,7 +87,8 @@ public static class Advisor
         if (lands.Count > 0) hints.Add(new Hint("land", Strings.Get("hint.land"), lands.ToArray()));
         if (castable.Count > 0) hints.Add(new Hint("cast", Strings.Get("hint.cast"), castable.ToArray()));
 
-        // Fetch lands and the like: searching abilities that can be used now and have something to find.
+        // Fetch lands and the like (searching abilities that have something to find), and tap abilities ("{T}: ..."):
+        // whatever can be used now. Mana abilities aren't among them (the mana pool does those).
         var searches = 0;
         foreach (var c in p.Battlefield.DistinctBy(c => (c.Id.Name, c.Tapped)))
         {
@@ -91,11 +96,16 @@ public static class Advisor
             for (var i = 0; i < abilities.Length; i++)
             {
                 var ab = abilities[i];
-                if (ab is not { Kind: AbilityKind.Activated, Supported: true, Searches: true } || Rules.Blocked(g, seat, c, i) != null) continue;
+                if (ab is not { Kind: AbilityKind.Activated, Supported: true, FromHand: false, FromGraveyard: false }) continue;
+                if (!ab.Searches && ab.Cost is not ({ Tap: true } or { TapHost: true })) continue;
+                if (Rules.Blocked(g, seat, c, i) != null) continue;
                 var views = Rules.Views(g, seat, ab, c);
-                if (views.Where(v => v.Kind == nameof(ChoiceKind.Library)).All(v => v.Options.Length == 0)) continue;
-                hints.Add(new Hint("ability", Rules.Short(ab.Text), [c.CardId], Ability: i, Choices: views, Card: c.Id.Name));
-                searches++;
+                if (ab.Searches && views.Where(v => v.Kind == nameof(ChoiceKind.Library)).All(v => v.Options.Length == 0)) continue;
+                // Nothing to target.
+                if (views.Any(v => v.Kind is nameof(ChoiceKind.Card) or nameof(ChoiceKind.Player) or nameof(ChoiceKind.AnyTarget) or nameof(ChoiceKind.Spell)
+                    && v.Options.Length < v.Min)) continue;
+                hints.Add(new Hint("ability", Rules.Short(ab.Text), [c.CardId], Ability: i, Choices: views, Card: c.Id.Name) { ByHand = ab.ByHand });
+                if (ab.Searches) searches++;
             }
         }
 

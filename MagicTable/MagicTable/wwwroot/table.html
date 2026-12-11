@@ -25,12 +25,6 @@
 
     <div id="status"></div>
     <button id="start" class="primary" data-t="table.start"></button>
-    <button id="library-open" data-t="table.libraryOpen"></button>
-    <button id="screen-mode"></button>
-    <!-- Tablet only: turn the far row of seats to face the same way as the near row. -->
-    <button id="upright"></button>
-    <!-- The info screen, for a spare tablet: what was just played, combat, the log. -->
-    <div id="info-url" class="muted small"></div>
 
     <section id="prompt" class="panel" hidden>
         <h2 id="prompt-title"></h2>
@@ -50,7 +44,21 @@
         </div>
     </section>
 
-    <button id="new-game" hidden data-t="table.newGame"></button>
+    <!-- Table settings and New Game, out of the way behind one button. The list drops into the table, facing the head. -->
+    <div id="menu">
+        <button id="menu-open" aria-haspopup="true" aria-expanded="false" data-t="table.menu"></button>
+        <div id="menu-list" class="panel" hidden>
+            <button id="library-open" data-t="table.libraryOpen"></button>
+            <button id="screen-mode"></button>
+            <!-- Tablet only: turn the far row of seats to face the same way as the near row. -->
+            <button id="upright"></button>
+            <!-- Keyword rings and badges on the cards in play (flying, deathtouch, ...). -->
+            <button id="keywords"></button>
+            <button id="new-game" class="danger" hidden data-t="table.newGame"></button>
+            <!-- The info screen, for a spare tablet: what was just played, combat, the log. -->
+            <div id="info-url" class="muted small"></div>
+        </div>
+    </div>
     <section id="wifi" class="panel">
         <div id="wifi-show" hidden>
             <img id="wifi-qr" class="qr" data-t-alt="wifi.qrAlt">

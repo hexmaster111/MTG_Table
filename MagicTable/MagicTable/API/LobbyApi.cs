@@ -10,6 +10,7 @@ namespace MagicTable.API;
 
 public record JoinRequest(string? Name);
 public record DeckRequest(string? DeckUuid);
+public record ReadyRequest(bool Ready);
 public record PlayFieldRequest(string? PlayFieldArtUuid);
 public record SleeveRequest(string? SleeveUuid);
 public record WhoStartsRequest(int SeatIndex);
@@ -47,6 +48,8 @@ public static class LobbyApi
         app.MapPost("/api/V1/seat/{seatIndex:int}/join", (int seatIndex, JoinRequest r) =>
             Reply(TableLobby.Join(seatIndex, r.Name)));
         app.MapPost("/api/V1/seat/{seatIndex:int}/leave", (int seatIndex) => Reply(TableLobby.Leave(seatIndex)));
+        app.MapPost("/api/V1/seat/{seatIndex:int}/ready", (int seatIndex, ReadyRequest r) =>
+            Reply(TableLobby.SetReady(seatIndex, r.Ready)));
         app.MapPost("/api/V1/seat/{seatIndex:int}/deck", (int seatIndex, DeckRequest r, IWebHostEnvironment env) =>
             DeckPickerApi.FindDeck(env, r.DeckUuid) is { } deck
                 ? Reply(TableLobby.SetDeck(seatIndex, deck.DeckUuid, deck.Name))
@@ -66,13 +69,22 @@ public static class LobbyApi
     {
         var lobby = TableLobby.Snapshot();
         if (lobby.Phase != LobbyPhase.WhoStarts) return Results.Conflict(Strings.Get("error.notWaitingWhoStarts"));
-        var (setup, error) = await GameApi.BuildSetup(lobby, r.SeatIndex, env);
-        if (setup == null) return Results.Conflict(error);
-
-        error = TableLobby.ChooseStartingSeat(r.SeatIndex);
+        var error = TableLobby.BeginSetup(r.SeatIndex);
         if (error != null) return Results.Conflict(error);
-        TableGame.Begin(setup);
-        return Reply(null);
+        try
+        {
+            (var setup, error) = await GameApi.BuildSetup(lobby, r.SeatIndex, env);
+            if (setup == null) return Results.Conflict(error);
+
+            error = TableLobby.ChooseStartingSeat(r.SeatIndex);
+            if (error != null) return Results.Conflict(error);
+            TableGame.Begin(setup);
+            return Reply(null);
+        }
+        finally
+        {
+            TableLobby.CancelSetup(); // no-op once the game began
+        }
     }
 
     private static IResult Page(IWebHostEnvironment env, string file) =>

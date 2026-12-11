@@ -2,6 +2,7 @@ import { art, deleteJson, esc, getJson, installSteppers, onRequestError, pasteDe
 import { loadDraft, openDeckBuilder } from '/deckbuilder.js';
 import { openTokenPicker } from '/tokenpicker.js';
 import { attachKeyboard } from '/keyboard.js';
+import { DICE_TRAY_SELECTOR, diceTrayClick, diceTrayHtml, throwDice } from '/dice.js';
 import { act, actionButtons, boostText, bulkActions, cardActions, cardArt, changeCounter, COUNTER_PRESETS, counterName, recentCounters, cardHtml, closeReveal, commanderDamage, commanderDamageBadges, commanderDamageHtml, commanderTax, commanderTaxBadges, commanderTaxHtml, goToPhase, groupByType, libraryActions, looksDead, manaColors, phaseStrip, pipHtml, pipText, manaGroups, manaPipsHtml, playerActions, ptOf, quickCountersHtml, redo, tappedMana, undo, watchGame } from '/game.js';
 
 const $ = id => document.getElementById(id);
@@ -16,6 +17,17 @@ let animating = false;
 
 // Long-press is our "hold for menu" gesture; don't let Chrome pop its own context menu on top of it.
 document.addEventListener('contextmenu', e => e.preventDefault());
+
+// ---- Menu at the head of the table: decks & images, screen settings, New Game ----
+const menuList = $('menu-list');
+function setMenu(open) {
+    menuList.hidden = !open;
+    $('menu-open').setAttribute('aria-expanded', open);
+}
+$('menu-open').onclick = () => setMenu(menuList.hidden);
+// Picking anything closes it; so does tapping anywhere else.
+menuList.addEventListener('click', e => { if (e.target.closest('button')) setMenu(false); });
+document.addEventListener('pointerdown', e => { if (!menuList.hidden && !e.target.closest('#menu')) setMenu(false); });
 
 // ---- Screen size: TV (default) or tablet, which scales the whole table down (app.css html.tablet) ----
 // Remembered on this device; until it is set, screens smaller than a TV start in tablet mode.
@@ -39,6 +51,16 @@ function setUpright(on) {
 }
 setUpright(localStorage.getItem('tableUpright') === '1');
 uprightBtn.onclick = () => setUpright(!document.documentElement.classList.contains('upright'));
+// Keyword rings and badges around the cards in play: on by default, can be turned off (app.css html.no-keywords).
+// The held card's big view keeps them either way. Remembered on this device.
+const keywordsBtn = $('keywords');
+function setKeywords(on) {
+    document.documentElement.classList.toggle('no-keywords', !on);
+    keywordsBtn.textContent = t(on ? 'table.keywordsOn' : 'table.keywordsOff');
+    localStorage.setItem('tableKeywords', on ? '' : 'off');
+}
+setKeywords(localStorage.getItem('tableKeywords') !== 'off');
+keywordsBtn.onclick = () => setKeywords(document.documentElement.classList.contains('no-keywords'));
 // Whether a seat's box is drawn upside down (the far row, unless the table is upright).
 const flipped = el => !!el?.closest('.seat-row.top') && !document.documentElement.matches('.tablet.upright');
 
@@ -101,6 +123,7 @@ function syncRow(row, seats) {
         el.classList.toggle('highlight', snap.phase === 'WhoStarts' && s.seatIndex === snap.chosenSeat);
         el.classList.toggle('building', building.has(s.seatIndex));
         el.style.backgroundImage = s.playFieldArtUuid ? `url('${art.playField(s.playFieldArtUuid)}')` : '';
+        applyArtTone(el, s.playFieldArtUuid);
         const player = snap.phase === 'Playing' ? game?.players.find(p => p.seat === s.seatIndex) : null;
         el.classList.toggle('playing', !!player);
         // Out of the game: the seat folds down to a strip, and the others get its room.
@@ -129,7 +152,7 @@ function seatBodyHtml(s) {
     } else if (snap.phase === 'Playing') {
         body = `<div class="name">${esc(s.name)}</div><div class="muted">${th('table.settingUp')}</div>`;
     } else {
-        body = `<div class="name">${esc(s.name)}</div>
+        body = `<div class="name">${esc(s.name)}${snap.phase === 'Lobby' && s.ready ? ' <span class="ready-check" aria-hidden="true">✓</span>' : ''}</div>
                 <div>${s.deckName ? esc(s.deckName) : `<span class="muted">${th('table.pickingDeck')}</span>`}</div>
                 ${s.sleeveUuid ? `<img class="sleeve" src="${art.sleeve(s.sleeveUuid)}" alt="">` : ''}
                 ${s.ready ? `<span class="badge">${th('badge.ready')}</span>` : ''}
@@ -314,6 +337,38 @@ function laneAt(seat, x) {
 
 // Who a card of `seat` placed at x on its own front line attacks: the lane's player, on that seat's turn only.
 const attackTargetAt = (seat, x) => game.activeSeat === seat ? laneAt(seat, x) ?? undefined : undefined;
+
+// How bright the playmat is where the front line sits (its top strip), so the line can pick colors that show on it.
+// 'light' or 'dark' once measured; no playmat leaves the felt, which is dark.
+const artTones = new Map();
+function artTone(uuid) {
+    if (artTones.has(uuid)) return artTones.get(uuid);
+    const tone = new Promise(resolve => {
+        const img = new Image();
+        img.onload = () => {
+            try {
+                const c = document.createElement('canvas');
+                c.width = 32; c.height = 10;
+                const g = c.getContext('2d', { willReadFrequently: true });
+                g.drawImage(img, 0, 0, img.naturalWidth, img.naturalHeight * .3, 0, 0, c.width, c.height);
+                const d = g.getImageData(0, 0, c.width, c.height).data;
+                let sum = 0;
+                for (let i = 0; i < d.length; i += 4) sum += .2126 * d[i] + .7152 * d[i + 1] + .0722 * d[i + 2];
+                resolve(sum / (d.length / 4) > 140 ? 'light' : 'dark');
+            } catch { resolve('dark'); }
+        };
+        img.onerror = () => resolve('dark');
+        img.src = art.playField(uuid);
+    });
+    artTones.set(uuid, tone);
+    return tone;
+}
+
+function applyArtTone(el, uuid) {
+    el.dataset.artUuid = uuid ?? '';
+    if (!uuid) { el.dataset.artTone = 'dark'; return; }
+    artTone(uuid).then(tone => { if (el.dataset.artUuid === uuid) el.dataset.artTone = tone; });
+}
 
 function renderFrontLine(box, p) {
     const opps = opponentsOf(p.seat);
@@ -885,6 +940,7 @@ function renderOverlay(el, p) {
             ...playerActions,
         ];
         html = `<h3>${esc(p.name)}</h3><div class="options">${actionButtons(actions)}</div>
+                <h3>${th('dice.heading')}</h3>${diceTrayHtml()}
                 <div class="options"><button data-big-front class="${bigFront.has(p.seat) ? 'on' : ''}">${th('player.bigFront', { state: th(bigFront.has(p.seat) ? 'common.on' : 'common.off') })}</button></div>
                 <h3>${th('commander.taxHeading')}</h3>${commanderTaxHtml(game, p.seat)}
                 <h3>${th('commander.damageHeading')}</h3>${commanderDamageHtml(game, p)}`;
@@ -938,7 +994,10 @@ function abilityChooseHtml(card, ab, o) {
         }).join('') || `<span class="muted">${th('choice.none')}</span>`}</div>`;
     }).join('');
     const ready = ab.choices.every((ch, i) => o.picks[i].length >= Math.min(ch.min, ch.options.length) && (!ch.crewPower || powerOf(ch, o.picks[i]) >= ch.crewPower));
-    return `<h3>${th('choice.title', { card: esc(card.name ?? '') })}</h3><div class="muted">${esc(ab.text)}</div>${blocks}
+    // Text cut short ("…"): More shows the card itself to read it all.
+    const more = ab.text.endsWith('…') ? ` <button class="small${o.showCard ? ' on' : ''}" data-ab-card>${th('ability.more')}</button>` : '';
+    const big = o.showCard ? `<div class="card big-card ability-card" data-ab-card>${cardHtml(card, { sleeveUuid: sleeveOf(card.owner), large: true, stats: true })}</div>` : '';
+    return `<h3>${th('choice.title', { card: esc(card.name ?? '') })}</h3><div class="muted">${esc(ab.text)}${more}</div>${big}${blocks}
         <div class="options"><button data-ab-back>${th('button.back')}</button><button class="primary" data-ab-go${ready ? '' : ' disabled'}>${th('choice.go')}</button></div>`;
 }
 
@@ -947,6 +1006,10 @@ function onAbilityChoose(seat, o, el) {
     const ab = found?.card.abilities?.find(a => a.index === o.index);
     if (!ab) return closeOverlay(seat);
     if (el.dataset.abBack !== undefined) return openOverlay(seat, { type: 'card', cardId: o.cardId, zone: 'Battlefield' });
+    if (el.dataset.abCard !== undefined) {
+        o.showCard = !o.showCard;
+        return render();
+    }
     if (el.dataset.abGo !== undefined)
         return act(seat, { kind: 'activate', cardId: o.cardId, ability: o.index, choices: o.picks }).then(() => closeOverlay(seat));
     const i = +el.dataset.abChoose, ch = ab.choices[i], picks = o.picks[i];
@@ -1069,14 +1132,14 @@ function renderTokenPanel(box, p) {
 }
 
 // Actions that are usually done several times in a row keep the card menu open.
-const repeatable = /^(plus1|minus1|unplus1|unminus1|loyalty|charge|counter|life|poison|roll|coin|draw|mill)/;
+const repeatable = /^(plus1|minus1|unplus1|unminus1|loyalty|charge|counter|life|poison|draw|mill)/;
 
 function onPlayClick(e) {
     const seatEl = e.target.closest('.seat');
     if (!seatEl || !game) return;
     const seat = +seatEl.dataset.seat;
     if (e.target.classList.contains('overlay')) return closeOverlay(seat); // tapped outside the menu
-    const el = e.target.closest('[data-ability],[data-ab-choose],[data-ab-go],[data-ab-back],[data-tap-for],[data-tap-plain],[data-dead-out],[data-dead-not],[data-back-in],[data-life],[data-open],[data-action],[data-pick],[data-close],[data-cmd-dmg],[data-cmd-tax],[data-more],[data-more-card],[data-counter],[data-bulk],[data-bulk-more],[data-bulk-clear],[data-inspect],[data-nav],[data-sort],[data-attach-to],[data-boost-step],[data-boost-source],[data-boost-pick],[data-boost-apply],[data-boost-remove],[data-untap-mana],[data-big-front]');
+    const el = e.target.closest('[data-ability],[data-ab-choose],[data-ab-go],[data-ab-back],[data-ab-card],[data-tap-for],[data-tap-plain],[data-dead-out],[data-dead-not],[data-back-in],[data-life],[data-open],[data-action],[data-pick],[data-close],[data-cmd-dmg],[data-cmd-tax],[data-more],[data-more-card],[data-counter],[data-bulk],[data-bulk-more],[data-bulk-clear],[data-inspect],[data-nav],[data-sort],[data-attach-to],[data-boost-step],[data-boost-source],[data-boost-pick],[data-boost-apply],[data-boost-remove],[data-untap-mana],[data-big-front],' + DICE_TRAY_SELECTOR);
     if (!el) return;
     const o = overlays.get(seat);
 
@@ -1086,7 +1149,7 @@ function onPlayClick(e) {
         deadDismissed.set(seat, el.dataset.deadNot);
         return render();
     }
-    if (o?.type === 'ability' && (el.dataset.abChoose !== undefined || el.dataset.abGo !== undefined || el.dataset.abBack !== undefined)) return onAbilityChoose(seat, o, el);
+    if (o?.type === 'ability' && (el.dataset.abChoose !== undefined || el.dataset.abGo !== undefined || el.dataset.abBack !== undefined || el.dataset.abCard !== undefined)) return onAbilityChoose(seat, o, el);
     if (el.dataset.ability !== undefined && o?.cardId != null) {
         const c = findCard(o.cardId)?.card;
         const ab = c?.abilities?.find(a => a.index === +el.dataset.ability);
@@ -1171,10 +1234,16 @@ function onPlayClick(e) {
         a.run(seat).then(() => { if (!repeatable.test(a.id)) closeOverlay(seat); });
         return;
     }
+    if (el.matches(DICE_TRAY_SELECTOR)) {
+        const roll = diceTrayClick(el);
+        // The menu closes, so the dice land on the table and not on top of it.
+        return roll && act(seat, { kind: 'roll', ...roll }).then(() => closeOverlay(seat));
+    }
     if (el.dataset.close !== undefined) closeOverlay(seat);
 }
 
 for (const row of [$('top'), $('bottom')]) {
+    row.addEventListener('pointerdown', noteDiceSpot);
     row.addEventListener('pointerdown', onCardPointerDown);
     row.addEventListener('click', onPlayClick);
 }
@@ -1438,14 +1507,14 @@ function renderCenter() {
             : waitingOn.length ? t('table.status.waitingOn', { names: waitingOn.map(s => s.name).join(t('list.comma')) })
             : t('table.status.allReady'),
         Choosing: t('status.choosing'),
-        WhoStarts: t('table.status.whoStarts', { name: seatName(snap, snap.chosenSeat) }),
+        WhoStarts: snap.settingUp ? t('status.settingUp') : t('table.status.whoStarts', { name: seatName(snap, snap.chosenSeat) }),
         Playing: game ? '' : t('status.settingUp'),
     }[snap.phase];
     $('status').textContent = status;
 
     // The chosen player can answer here (at the head of the table) or on their phone.
     const prompt = $('prompt');
-    prompt.hidden = snap.phase !== 'WhoStarts';
+    prompt.hidden = snap.phase !== 'WhoStarts' || snap.settingUp;
     if (!prompt.hidden) {
         $('prompt-title').textContent = t('table.promptTitle', { name: seatName(snap, snap.chosenSeat) });
         $('prompt-options').innerHTML = joined.map(s =>
@@ -1654,7 +1723,36 @@ watchGame(null, g => {
     if (!g) selections.clear(); // card ids start again from 1 in the next game
     if (!animating) render();
     followStats();
+    followRolls();
 });
+
+// ---- Dice: each new roll is thrown in from the roller's edge of the table (dice.js). ----
+// Undefined until the first snapshot, so a roll made before the page loaded isn't thrown again. Undo can take the
+// count back down; redoing a roll throws it again.
+let lastRollSeq;
+function followRolls() {
+    const r = game?.roll, seq = r?.seq ?? 0;
+    const isNew = lastRollSeq !== undefined && seq > lastRollSeq;
+    lastRollSeq = game ? seq : 0; // the next game counts from 0 again
+    const seatEl = isNew ? seatEls.get(r.seat) : null;
+    if (!seatEl) return;
+    const rect = seatEl.getBoundingClientRect();
+    throwDice(r, rect.left + (diceSpots[r.seat] ?? 0.5) * rect.width, rect, flipped(seatEl));
+}
+
+// Where along their edge each player sits, as a fraction across their seat (screen left to right): the table learns
+// it from where they touch their own seat, an average that follows them if they move. A roll from the table's dice
+// tray comes from the Roll button they tapped. Remembered on this device: seats are places at the table.
+const diceSpots = (() => { try { return JSON.parse(localStorage.getItem('diceSpots') ?? '{}'); } catch { return {}; } })();
+function noteDiceSpot(e) {
+    const seatEl = e.target.closest('.seat.playing');
+    if (!seatEl) return;
+    const r = seatEl.getBoundingClientRect();
+    const f = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+    const seat = seatEl.dataset.seat, old = diceSpots[seat];
+    diceSpots[seat] = old == null || e.target.closest('[data-dice-roll]') ? f : old * 0.75 + f * 0.25;
+    localStorage.setItem('diceSpots', JSON.stringify(diceSpots));
+}
 
 let draftsChecked = false;
 watchLobby(s => {

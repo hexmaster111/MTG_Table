@@ -89,4 +89,19 @@ public class ActivatedTests
         Assert.Equal(3, t.Power(mongrel));
         Assert.Contains(t.G.Notes, n => n.Contains("color of your choice"));
     }
+
+    [Fact]
+    public void Hints_OfferTapAbilitiesButNotManaAbilities()
+    {
+        var t = new TestGame(["Merfolk Looter", "Llanowar Elves"]);
+        t.TurnOf(1);
+        var looter = t.Play(t.A, "Merfolk Looter");
+        t.Play(t.A, "Llanowar Elves");
+        var hint = Assert.Single(Advisor.For(t.G, 1), h => h.Kind == "ability");
+        Assert.Equal("Merfolk Looter", hint.Card);
+        Assert.Equal([looter.CardId], hint.CardIds);
+
+        looter.Tapped = true;
+        Assert.DoesNotContain(Advisor.For(t.G, 1), h => h.Kind == "ability");
+    }
 }

@@ -707,6 +707,11 @@ public static class Rules
         }
     }
 
+    /// <summary>Every keyword it has right now, printed, gained until end of turn or given by another card, each
+    /// once; none for a face-down card. Keyword counters (a flying counter) are left to <see cref="GameCard.Counters"/>.</summary>
+    public static string[] KeywordsOf(GameState g, GameCard c) => c.FaceDown ? []
+        : c.Info.Keywords.Concat(c.TempKeywords).Concat(GrantedKeywords(g, c)).Distinct().ToArray();
+
     /// <summary>The total N of a keyword with a number, printed or given ("poisonous 1", "afflict 2"); 0 if it has none.</summary>
     public static int KeywordAmount(GameState g, GameCard c, string keyword) => c.FaceDown ? 0
         : c.Info.Keywords.Concat(c.TempKeywords).Concat(GrantedKeywords(g, c))
@@ -915,7 +920,12 @@ public static class Rules
                     // "if that player controls more creatures than you": no trigger at all when it isn't so.
                     && !(abilities[i].Effects is [IfMoreEffect im, ..] && !im.Holds(g, p.Seat, activeSeat))
                     && !(abilities[i].Effects is [IfTurnEffect it, ..] && !it.Holds(g, p.Seat)))
+                {
                     Queue(g, p.Seat, c, i, null, eventSeat: activeSeat);
+                    // Cruel Reality: the cursed player does it (on their phone), not the curse's controller.
+                    if (t.EnchantedPlayer && activeSeat != p.Seat && g.Pending is [.., var q] && q.SourceCardId == c.CardId)
+                        g.Pending[^1] = q with { Chooser = activeSeat };
+                }
         }
     }
 

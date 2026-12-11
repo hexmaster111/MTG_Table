@@ -34,7 +34,8 @@ public record LobbySnapshot(
     int? StartingSeat,
     DateTimeOffset? EndsAt,
     string ServerId, // changes each time the server starts; pages reload when it does
-    int LibraryVersion); // bumped when saved decks/playfields/sleeves change; pages reload their lists
+    int LibraryVersion, // bumped when saved decks/playfields/sleeves change; pages reload their lists
+    bool SettingUp); // who starts was answered; decks are loading before Playing
 
 /// <summary>
 /// In-memory pre-game state for the one physical table: config, who is sitting where, and the
@@ -51,7 +52,9 @@ public static class TableLobby
         public readonly int SeatIndex = seatIndex;
         public string? Name, DeckUuid, DeckName, PlayFieldArtUuid, SleeveUuid;
         public bool Joined => Name != null;
-        public bool Ready => Joined && DeckUuid != null;
+        /// <summary>The player tapped Ready on their phone (cleared when they change deck or leave).</summary>
+        public bool SaidReady;
+        public bool Ready => Joined && DeckUuid != null && SaidReady;
     }
 
     private static readonly Lock Gate = new();
@@ -59,6 +62,7 @@ public static class TableLobby
     private static List<Seat> _seats = MakeSeats(LobbyConfig.Default.SeatCount, []);
     private static LobbyPhase _phase = LobbyPhase.Lobby;
     private static int? _chosenSeat, _startingSeat;
+    private static bool _settingUp;
     private static DateTimeOffset? _endsAt;
     private static int _version, _libraryVersion;
     private static TaskCompletionSource _changed = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -75,7 +79,7 @@ public static class TableLobby
         _version, _config, _phase,
         _seats.Select(s => new SeatSnapshot(s.SeatIndex, s.Name, s.DeckUuid, s.DeckName, s.PlayFieldArtUuid,
             s.SleeveUuid, s.Joined, s.Ready)).ToArray(),
-        _chosenSeat, _startingSeat, _endsAt, ServerId, _libraryVersion);
+        _chosenSeat, _startingSeat, _endsAt, ServerId, _libraryVersion, _settingUp);
 
     /// <summary>Current snapshot, then a new one (as JSON) every time anything changes.</summary>
     public static async IAsyncEnumerable<string> Watch([EnumeratorCancellation] CancellationToken ct)
@@ -149,6 +153,7 @@ public static class TableLobby
     public static string? Leave(int seatIndex) => EditSeat(seatIndex, lobbyOnly: true, seat =>
     {
         seat.Name = seat.DeckUuid = seat.DeckName = seat.PlayFieldArtUuid = seat.SleeveUuid = null;
+        seat.SaidReady = false;
         return null;
     });
 
@@ -156,7 +161,18 @@ public static class TableLobby
         EditSeat(seatIndex, lobbyOnly: true, seat =>
         {
             if (!seat.Joined) return Strings.Get("error.sitDownFirst");
+            if (seat.DeckUuid != deckUuid) seat.SaidReady = false; // a different deck: confirm again
             (seat.DeckUuid, seat.DeckName) = (deckUuid, deckName);
+            return null;
+        });
+
+    /// <summary>The Ready button on the phone (needs a deck first).</summary>
+    public static string? SetReady(int seatIndex, bool ready) =>
+        EditSeat(seatIndex, lobbyOnly: true, seat =>
+        {
+            if (!seat.Joined) return Strings.Get("error.sitDownFirst");
+            if (ready && seat.DeckUuid == null) return Strings.Get("error.noDeck", new { name = seat.Name });
+            seat.SaidReady = ready;
             return null;
         });
 
@@ -208,7 +224,8 @@ public static class TableLobby
         if (_phase != LobbyPhase.Lobby) return Strings.Get("error.alreadyStarted");
         var joined = _seats.Where(s => s.Joined).ToList();
         if (joined.Count == 0) return Strings.Get("error.nobodySitting");
-        if (joined.FirstOrDefault(s => !s.Ready) is { } notReady) return Strings.Get("error.noDeck", new { name = notReady.Name });
+        if (joined.FirstOrDefault(s => s.DeckUuid == null) is { } noDeck) return Strings.Get("error.noDeck", new { name = noDeck.Name });
+        if (joined.FirstOrDefault(s => !s.Ready) is { } notReady) return Strings.Get("error.notReady", new { name = notReady.Name });
 
         _chosenSeat = joined[Random.Shared.Next(joined.Count)].SeatIndex;
         _phase = LobbyPhase.Choosing;
@@ -227,11 +244,29 @@ public static class TableLobby
         return null;
     }
 
+    /// <summary>Who starts was answered: tell every screen the game is being set up while the decks load.</summary>
+    public static string? BeginSetup(int startingSeat) => Edit(() =>
+    {
+        if (_phase != LobbyPhase.WhoStarts || _settingUp) return Strings.Get("error.notWaitingWhoStarts");
+        if (FindSeat(startingSeat) is not { Joined: true }) return Strings.Get("error.nobodyInSeatSitting", new { seat = startingSeat });
+        _settingUp = true;
+        return null;
+    });
+
+    /// <summary>Loading the decks failed: back to asking who starts.</summary>
+    public static void CancelSetup() => Edit(() =>
+    {
+        if (!_settingUp) return "stale";
+        _settingUp = false;
+        return null;
+    });
+
     public static string? ChooseStartingSeat(int startingSeat) => Edit(() =>
     {
         if (_phase != LobbyPhase.WhoStarts) return Strings.Get("error.notWaitingWhoStarts");
         if (FindSeat(startingSeat) is not { Joined: true }) return Strings.Get("error.nobodyInSeatSitting", new { seat = startingSeat });
 
+        _settingUp = false;
         _startingSeat = startingSeat;
         _endsAt = _config.GameMinutes > 0 ? DateTimeOffset.UtcNow.AddMinutes(_config.GameMinutes) : null;
         _phase = LobbyPhase.Playing;
@@ -243,6 +278,8 @@ public static class TableLobby
     {
         _phase = LobbyPhase.Lobby;
         _chosenSeat = _startingSeat = null;
+        _settingUp = false;
+        foreach (var s in _seats) s.SaidReady = false; // everyone says Ready again for the next game
         _endsAt = null;
         return null;
     });

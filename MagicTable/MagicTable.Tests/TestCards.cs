@@ -46,6 +46,8 @@ internal static class TestCards
             "Counter target spell."),
         ["Court Hussar"] = Card("Court Hussar", "normal", "{2}{U}", 3, "Creature — Vedalken Knight", "U", "1", "3", null,
             "Vigilance\nWhen this creature enters, look at the top three cards of your library, then put one of them into your hand and the rest on the bottom of your library in any order.\nWhen this creature enters, sacrifice it unless {W} was spent to cast it."),
+        ["Cruel Reality"] = Card("Cruel Reality", "normal", "{5}{B}{B}", 7, "Enchantment — Aura Curse", "B", null, null, null,
+            "Enchant player\nAt the beginning of enchanted player's upkeep, that player sacrifices a creature or planeswalker of their choice. If the player can't, they lose 5 life."),
         ["Crypt Sliver"] = Card("Crypt Sliver", "normal", "{1}{B}", 2, "Creature — Sliver", "B", "1", "1", null,
             "All Slivers have \"{T}: Regenerate target Sliver.\""),
         ["Crystalline Sliver"] = Card("Crystalline Sliver", "normal", "{W}{U}", 2, "Creature — Sliver", "WU", "2", "2", null,

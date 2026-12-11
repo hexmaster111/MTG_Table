@@ -52,11 +52,37 @@ export function cardHtml(card, { sleeveUuid = null, peek = false, large = false,
     const tax = card.commanderTax ? `<span class="counter tax" title="${th('commander.taxHeading')}">${th('card.taxBadge', { tax: card.commanderTax })}</span>` : '';
     return face
         + (counters || tax ? `<div class="counters">${tax}${counters}</div>` : '')
-        + (stats ? ptHtml(card) : '')
+        + (stats ? ptHtml(card) + keywordsHtml(card, large) : '')
         + (card.token && card.artUuid ? `<span class="token-tag">${th('card.token')}</span>` : '')
         + (card.sick ? `<span class="sick-tag" title="${th('card.sickTitle')}">💤</span>` : '')
         + (card.chosen ? `<span class="chosen-tag" title="${th('card.chosenTitle', { chosen: esc(card.chosen) })}">${esc(card.chosen)}</span>` : '')
         + (card.faceDown && peek ? `<span class="token-tag">${th('card.faceDownTag')}</span>` : '');
+}
+
+// ---- Keywords ----
+// A battlefield card's keywords (printed, gained, given by another card, or a keyword counter) as colored rings
+// around its edge, innermost first, and a badge for each down its left side.
+
+const KEYWORDS = {
+    flying: ['#7cc4f5', '🪽'], reach: ['#5fae4f', '🕸️'], deathtouch: ['#a05ad8', '☠️'], trample: ['#c98a3c', '🐘'],
+    first: ['#f0d060', '⚔️'], double: ['#ff9a3c', '⚔️'], vigilance: ['#f4f1e4', '👁️'], lifelink: ['#f08cb4', '❤️'],
+    menace: ['#d8443a', '😈'], hexproof: ['#3fc2b8', '🛡️'], shroud: ['#8aa0b0', '🌫️'], indestructible: ['#c9ced6', '💎'],
+    haste: ['#ff6a3c', '⚡'], defender: ['#8a7c6a', '🧱'], intimidate: ['#5a4a7a', '👊'], skulk: ['#4a5a4a', '🐾'],
+};
+const RINGS = 3; // more than this and the art disappears; the rest only get a badge
+
+/** Its keywords this page knows how to show, in KEYWORDS order. */
+export function keywordsOf(card) {
+    const has = new Set([...card.keywords ?? [], ...Object.entries(card.counters ?? {}).filter(([, n]) => n > 0).map(([k]) => k)]);
+    return Object.keys(KEYWORDS).filter(k => has.has(k));
+}
+
+function keywordsHtml(card, large) {
+    const kws = keywordsOf(card);
+    if (!kws.length) return '';
+    const rings = kws.slice(0, RINGS).map((k, i) => `inset 0 0 0 calc(var(--kw-w) * ${i + 1}) ${KEYWORDS[k][0]}`);
+    const badges = kws.map(k => `<span class="kw-badge" style="--kw:${KEYWORDS[k][0]}" title="${th(`kw.${k}`)}">${KEYWORDS[k][1]}${large ? ` ${th(`kw.${k}`)}` : ''}</span>`);
+    return `<div class="kw-frame" style="box-shadow:${rings.join(',')}"></div><div class="kw-badges">${badges.join('')}</div>`;
 }
 
 // ---- Power / toughness ----
@@ -474,9 +500,6 @@ export const playerActions = [
     { id: 'nextTurn', label: t('game.nextTurn'), run: seat => act(seat, { kind: 'nextTurn' }) },
     { id: 'poisonUp', label: t('action.poisonUp'), run: seat => act(seat, { kind: 'playerCounter', counter: 'poison', delta: 1 }) },
     { id: 'poisonDown', label: t('action.poisonDown'), run: seat => act(seat, { kind: 'playerCounter', counter: 'poison', delta: -1 }) },
-    { id: 'rollD6', label: t('action.rollD6'), run: seat => act(seat, { kind: 'roll', sides: 6 }) },
-    { id: 'rollD20', label: t('action.rollD20'), run: seat => act(seat, { kind: 'roll', sides: 20 }) },
-    { id: 'coin', label: t('action.coin'), run: seat => act(seat, { kind: 'roll', sides: 2 }) },
     { id: 'lose', label: t('action.lose'), run: seat => confirm(t('action.loseConfirm')) ? act(seat, { kind: 'lose' }) : Promise.resolve() },
 ];
 

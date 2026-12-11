@@ -2009,6 +2009,7 @@ public record RollDiceEffect(int N) : Effect
         var rng = new Random(x.Seed ^ 0x2d1ce);
         var rolls = Enumerable.Range(0, Math.Max(0, n)).Select(_ => rng.Next(1, 7)).ToList();
         x.Rolls.AddRange(rolls);
+        if (rolls.Count > 0) x.G.LastRoll = new DiceRoll(x.Seat, 6, rolls.ToArray(), ++x.G.RollCount);
         x.G.Notes.Add(Strings.Get("log.rules.rolled", new { rolls = rolls.Count == 0 ? "-" : string.Join(Strings.Get("list.comma"), rolls) }));
         foreach (var r in rolls) Rules.Rolled(x.G, x.Seat, r);
     }

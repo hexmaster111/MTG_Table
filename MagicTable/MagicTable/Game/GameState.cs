@@ -279,6 +279,10 @@ public record RevealedCard(int Seat, GameCard Card, int Seq);
 /// something else or the turn ends. <paramref name="Kind"/>: "cast" or "exiled".</summary>
 public record PlayedCards(int Seat, GameCard[] Cards, int Seq, string Kind);
 
+/// <summary>The latest dice roll or coin flip, for the table to throw the dice from that player's side.
+/// <paramref name="Seq"/> counts rolls, so the table can tell a new roll from one it already threw.</summary>
+public record DiceRoll(int Seat, int Sides, int[] Results, int Seq);
+
 public sealed class GameState
 {
     public int Turn = 1;
@@ -296,6 +300,10 @@ public sealed class GameState
     /// <summary>The card most recently shown to everyone (center of the table), as it looked when shown.</summary>
     public RevealedCard? Revealed;
     public int RevealCount;
+
+    /// <summary>The latest roll (<see cref="DiceRoll"/>).</summary>
+    public DiceRoll? LastRoll;
+    public int RollCount;
 
     /// <summary>Turn combat damage was dealt (CombatDamageAction): once a turn.</summary>
     public int CombatDoneTurn;

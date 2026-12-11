@@ -51,6 +51,16 @@ button.primary { background: var(--gold); color: #222; border-color: var(--gold)
 /* ---- Table (touchscreen TV lying flat) ---- */
 
 body.table {
+    /* Layers, bottom to top. Every overlapping piece of the table takes its z-index from here. */
+    --z-floating: 40;   /* #played, #combat: small boxes at the sides of the play area */
+    --z-reveal: 45;     /* #reveal: the card shown to everyone */
+    --z-dragging: 48;   /* the seat a card is being dragged out of: the card stays over the floating boxes */
+    --z-seat-menu: 50;  /* a seat with its menu open: its buttons stay usable over everything on the table */
+    --z-head-menu: 60;  /* the head's menu, dropping down over the seats */
+    --z-dice: 65;       /* #dice-layer: dice thrown onto the table (only the dice box catches taps: tap to put it away) */
+    --z-cover: 70;      /* #library, #stats: cover the whole play area */
+    --z-zoom: 80;       /* #played-zoom: a tapped played card, full screen */
+    --z-toast: 90;      /* .error-chip.global */
     --head: 20rem;
     --screen-h: 100vh; /* tablet mode: the visible height, without the browser's toolbars */
     height: var(--screen-h);
@@ -85,13 +95,18 @@ body.table {
     transition: border-color .1s, box-shadow .1s;
 }
 .seat.ready { border-color: var(--good); }
+.ready-check { color: var(--good); font-weight: 900; }
+.ready-button { display: block; width: 100%; padding: .9rem; font-size: 1.2rem; margin-bottom: .8rem; }
 .seat.highlight { border-color: var(--gold); box-shadow: 0 0 2rem var(--gold); }
 .seat .name { font-size: 1.6rem; font-weight: 600; text-shadow: 0 1px 4px #000; }
 .seat .life { font-size: 4rem; font-weight: 700; text-shadow: 0 2px 8px #000; }
 .seat .url { font-family: ui-monospace, monospace; font-size: 1.1rem; color: var(--gold); }
 .qr { width: 9rem; height: 9rem; image-rendering: pixelated; border-radius: 8px; }
 #wifi { text-align: center; }
-#wifi-show, #wifi-form { display: flex; flex-direction: column; align-items: center; gap: .4rem; }
+#wifi-form { display: flex; flex-direction: column; align-items: center; gap: .4rem; }
+/* The QR beside its text, so the panel is no deeper than the QR and fits in the head strip. */
+#wifi-show { display: grid; grid-template-columns: auto auto; align-items: center; justify-items: start; gap: .3rem 1rem; text-align: left; }
+#wifi-show .qr { grid-row: 1 / span 3; }
 .seat .sleeve { height: 4rem; border-radius: 4px; }
 .seat { position: relative; }
 .seat .kick { position: absolute; top: .5rem; right: .5rem; padding: .2rem .6rem; font-size: .8rem; }
@@ -115,11 +130,39 @@ body.table {
     flex-wrap: wrap;
     overflow: hidden;
 }
+/* The lobby's head: settings over the status and Start, the Wi-Fi panel beside them, the menu at the end. Laid out
+   on a grid so nothing wraps into a row that the strip (20rem deep) would cut off. */
+#head-inner:has(#config:not([hidden])) {
+    display: grid;
+    grid-template-areas: "config config wifi menu" "status start wifi menu";
+    grid-template-columns: auto auto auto auto;
+    align-content: center; justify-content: center; align-items: center;
+}
+#head-inner:has(#config:not([hidden])) #config { grid-area: config; }
+#head-inner:has(#config:not([hidden])) #status { grid-area: status; justify-self: end; }
+#head-inner:has(#config:not([hidden])) #start { grid-area: start; justify-self: start; }
+#head-inner:has(#config:not([hidden])) #wifi { grid-area: wifi; }
+#head-inner:has(#config:not([hidden])) #menu { grid-area: menu; }
 #config { display: flex; gap: .75rem; align-items: end; flex-wrap: wrap; }
 #config label { display: flex; flex-direction: column; font-size: .85rem; color: var(--muted); }
 #config input { width: 6rem; }
 #status { font-size: 1.4rem; }
-#screen-mode { padding: .3rem .7rem; font-size: .85rem; touch-action: manipulation; }
+
+/* The head's menu. "Down" inside the rotated strip is into the table, so the list drops over the seats. */
+#menu { position: relative; flex: none; }
+#menu-open { touch-action: manipulation; white-space: nowrap; }
+#menu-list {
+    position: absolute; top: calc(100% + .5rem); right: 0;
+    display: flex; flex-direction: column; gap: .5rem; min-width: 14rem; padding: .75rem;
+    background: #0f2f23; box-shadow: 0 .5rem 2rem rgb(0 0 0 / .7);
+}
+#menu-list[hidden] { display: none; }
+#menu-list button { text-align: left; padding: .6rem 1rem; touch-action: manipulation; white-space: nowrap; }
+#menu-list button.danger { color: #ff9a8a; border-color: rgb(255 120 100 / .4); }
+#menu-list #info-url { max-width: 18rem; overflow-wrap: anywhere; }
+/* While the menu is open the strip lets it spill out, and sits over the seats. */
+#head:has(#menu-list:not([hidden])) { z-index: var(--z-head-menu); }
+#head-inner:has(#menu-list:not([hidden])) { overflow: visible; }
 
 /* Tablet mode (the Screen button at the head; table.js): the same table on a smaller screen. Nearly everything is
    sized in rem, so a smaller root font scales the whole layout down; dvh keeps it inside a mobile browser's toolbars. */
@@ -138,7 +181,7 @@ html.tablet .seat .life { font-size: 3rem; }
     position: fixed;
     top: 1rem; bottom: 1rem; right: 1rem;
     left: calc(var(--head) + 2rem);
-    z-index: 50;
+    z-index: var(--z-cover);
     background: #0f2f23;
     border: 1px solid var(--line);
     border-radius: 16px;
@@ -456,7 +499,7 @@ body.table:has(#game-head:not([hidden])) .game-buttons { flex-wrap: nowrap; }
 /* Tablet: the strip is short (the screen's height), so its buttons are tighter. */
 html.tablet body.table:has(#game-head:not([hidden])) #head-inner button { padding: .35rem .6rem; }
 html.tablet #game-head { padding: .35rem .6rem; }
-html.tablet body.table:has(#game-head:not([hidden])) :is(#upright, #new-game) { font-size: .85rem; }
+html.tablet body.table:has(#game-head:not([hidden])) #menu-open { font-size: .85rem; }
 .game-buttons { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
 /* Turn line over the phase row, so the head stays one row of buttons. */
 .turn-box { display: flex; flex-direction: column; align-items: flex-start; gap: .2rem; margin-right: auto; }
@@ -535,7 +578,7 @@ body.phone #game h2 { font-size: 1.05rem; }
 /* Not a full-screen cover any more: two cards on the middle line, and a seat's open menu goes over them (below). Closes
    itself after a while (table.js). */
 #reveal {
-    position: fixed; z-index: 45;
+    position: fixed; z-index: var(--z-reveal);
     top: 50%; translate: 0 -50%; right: 1rem; left: calc(var(--head) + 2rem);
     display: flex; align-items: center; justify-content: center; gap: 2vw;
     pointer-events: none;
@@ -548,7 +591,7 @@ body.phone #game h2 { font-size: 1.05rem; }
 #reveal .card { height: min(36vh, 26vw); box-shadow: 0 0 2rem rgb(0 0 0 / .8); }
 #reveal figcaption { font-size: .9rem; text-shadow: 0 1px 4px #000; max-width: 18rem; text-align: center; }
 /* A seat with a menu open is drawn over the shown card, played cards and the combat box: its buttons stay usable. */
-.seat-row:has(.overlay:not([hidden])) { z-index: 50; }
+.seat-row:has(.overlay:not([hidden])) { z-index: var(--z-seat-menu); }
 #reveal .far { transform: rotate(180deg); }
 @keyframes reveal-in { from { opacity: 0; transform: scale(.95); } }
 
@@ -716,27 +759,53 @@ body.phone #game h2 { font-size: 1.05rem; }
 .pt.mixed { background: #f1d08c; }
 .pt.big { position: static; font-size: 1.3rem; padding: .05em .45em; display: inline-block; }
 .zone .mini .pt, .mgroup .pt { display: none; }
+
+/* ---- Keywords: a colored ring per keyword around the card's edge, and a badge for each ---- */
+.card { --kw-w: 3px; }
+.big-card { --kw-w: 6px; }
+.kw-frame { position: absolute; inset: 0; z-index: 1; border-radius: inherit; pointer-events: none; }
+.kw-badges {
+    position: absolute; top: 12%; left: 4%; z-index: 1; pointer-events: none;
+    display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+}
+.kw-badge {
+    background: rgb(0 0 0 / .7); border: 1px solid var(--kw); border-radius: 99px;
+    padding: 0 .25em; font-size: .62rem; line-height: 1.35; white-space: nowrap;
+}
+.big-card .kw-badge { font-size: .9rem; padding: .05em .45em; }
+.zone .mini .kw-frame, .zone .mini .kw-badges, .mgroup .kw-frame, .mgroup .kw-badges { display: none; }
+/* Turned off in the table's menu: gone from the board, still on the held card's big view. */
+.no-keywords .card:not(.big-card) > .kw-frame, .no-keywords .card:not(.big-card) > .kw-badges { display: none; }
 .stats { display: flex; flex-wrap: wrap; gap: .3rem .6rem; align-items: center; }
 .boost-line { width: 100%; color: #cfe8d6; }
 .counters { bottom: 14%; }
 
-/* ---- Front line: the far edge of each battlefield ---- */
+/* ---- Front line: the far edge of each battlefield ----
+   Colors come from variables so the line shows on any playmat: table.js measures the art behind it and sets
+   data-art-tone on the seat. Light art gets a deeper red with a dark edge; dark art a brighter red with a light edge. */
 .frontline {
+    --fl: 224 96 79;          /* the line's red */
+    --fl-edge: 255 255 255;   /* a thin contrasting edge beside the line */
+    --fl-tint: .3;            /* how strong the lane wash is at the line's top */
+    --fl-tint-end: .08;
     position: absolute; left: 0; right: 0; top: 0; height: 30%; z-index: 0; pointer-events: none;
-    display: flex; border-bottom: 3px solid rgb(224 96 79 / .75);
-    box-shadow: 0 3px 8px -2px rgb(224 96 79 / .5);
+    display: flex; border-bottom: 3px solid rgb(var(--fl) / .9);
+    box-shadow: 0 1px 0 0 rgb(var(--fl-edge) / .7), 0 4px 8px -2px rgb(var(--fl) / .5);
 }
+[data-art-tone="dark"] .frontline { --fl: 255 112 92; --fl-edge: 255 255 255; --fl-tint: .35; --fl-tint-end: .1; }
+[data-art-tone="light"] .frontline { --fl: 176 38 22; --fl-edge: 0 0 0; --fl-tint: .4; --fl-tint-end: .12; }
 /* One lane per opponent: dropping a card in it on your turn attacks that player. */
-.lane { position: relative; flex: 1; min-width: 0; background: linear-gradient(rgb(224 96 79 / .3), rgb(224 96 79 / .08)); }
-.lane + .lane { border-left: 3px dashed rgb(224 96 79 / .6); }
-.lane.attacked { background: linear-gradient(rgb(224 96 79 / .5), rgb(224 96 79 / .15)); }
-.lane.hover { background: linear-gradient(rgb(224 96 79 / .5), rgb(224 96 79 / .1)); }
+.lane { position: relative; flex: 1; min-width: 0; background: linear-gradient(rgb(var(--fl) / var(--fl-tint)), rgb(var(--fl) / var(--fl-tint-end))); }
+.lane + .lane { border-left: 3px dashed rgb(var(--fl) / .75); }
+.lane.attacked, .lane.hover { background: linear-gradient(rgb(var(--fl) / calc(var(--fl-tint) + .2)), rgb(var(--fl) / calc(var(--fl-tint-end) + .07))); }
 .lane.hover .frontline-label { color: #fff; }
+/* The label sits on its own dark pill, so it reads the same on any art. */
 .frontline-label {
     position: absolute; left: .4rem; top: .2rem; font-size: .85rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
-    color: #ffd2c9; text-shadow: 0 1px 3px #000; max-width: calc(100% - .8rem); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    color: #ffd2c9; background: rgb(0 0 0 / .6); border: 1px solid rgb(var(--fl) / .8); border-radius: 99px; padding: 0 .5em;
+    max-width: calc(100% - .8rem); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-.field.front-hover .lane { background: linear-gradient(rgb(224 96 79 / .4), rgb(224 96 79 / .08)); border-bottom-color: #e0604f; }
+.field.front-hover .lane { background: linear-gradient(rgb(var(--fl) / calc(var(--fl-tint) + .1)), rgb(var(--fl) / var(--fl-tint-end))); }
 .ghosts { position: absolute; inset: 0; display: flex; gap: .5rem; justify-content: center; align-items: flex-start; padding-top: 1%; }
 .ghost {
     position: relative; height: 26cqh; flex: none; pointer-events: auto; cursor: zoom-in;
@@ -758,7 +827,7 @@ body.phone #game h2 { font-size: 1.05rem; }
 
 /* ---- Dragging: the card follows the finger off its own field; what it would land on lights up ---- */
 .seat.drag-src, .seat.drag-src .field { overflow: visible; }
-.seat-row:has(.drag-src) { z-index: 5; }
+.seat-row:has(.drag-src) { z-index: var(--z-dragging); }
 .seat.drag-src { z-index: 5; }
 .drop-hover.zone .mini, .drop-hover.manabar { outline: 3px solid var(--gold); outline-offset: 2px; }
 .field.drop-hover:not(.front-hover) { box-shadow: inset 0 0 0 3px rgb(232 193 90 / .5); }
@@ -858,7 +927,7 @@ body.phone #game h2 { font-size: 1.05rem; }
 
 /* ---- Cards just played (table): small at the right edge, one copy facing each side; tap for large ---- */
 #played {
-    position: fixed; right: .5rem; top: 50%; translate: 0 -50%; z-index: 40;
+    position: fixed; right: .5rem; top: 50%; translate: 0 -50%; z-index: var(--z-floating);
     display: flex; flex-direction: column; gap: 1rem; cursor: zoom-in;
     background: rgb(0 0 0 / .55); border-radius: .8rem; padding: .5rem;
 }
@@ -868,7 +937,7 @@ body.phone #game h2 { font-size: 1.05rem; }
 #played figcaption { font-size: .8rem; max-width: 14rem; text-align: center; text-shadow: 0 1px 3px #000; }
 #played .far, #played-zoom .far { transform: rotate(180deg); }
 #played-zoom {
-    position: fixed; inset: 0; z-index: 60; background: rgb(0 0 0 / .7); cursor: zoom-out;
+    position: fixed; inset: 0; z-index: var(--z-zoom); background: rgb(0 0 0 / .7); cursor: zoom-out;
     display: flex; flex-direction: column; align-items: center; justify-content: space-around;
 }
 #played-zoom[hidden] { display: none; }
@@ -920,7 +989,7 @@ body.phone #game h2 { font-size: 1.05rem; }
 }
 .ghost.block-hover { outline: 4px solid var(--gold); outline-offset: 3px; scale: 1.08; }
 #combat {
-    position: fixed; left: .5rem; top: 50%; translate: 0 -50%; z-index: 40;
+    position: fixed; left: .5rem; top: 50%; translate: 0 -50%; z-index: var(--z-floating);
     display: flex; flex-direction: column; gap: 1rem; max-width: 12rem; font-size: .85rem;
 }
 #combat:has(.open) { max-width: 16rem; }
@@ -961,7 +1030,7 @@ body.phone #game h2 { font-size: 1.05rem; }
     box-shadow: 0 4px 14px rgb(0 0 0 / .6); font-size: .95rem; line-height: 1.25;
     animation: chip-in .2s ease-out; transition: opacity .3s;
 }
-.error-chip.global { position: fixed; top: 50%; translate: -50% -50%; }
+.error-chip.global { position: fixed; top: 50%; translate: -50% -50%; z-index: var(--z-toast); }
 .error-chip.fading { opacity: 0; }
 .error-chip button { padding: .1rem .5rem; border-radius: 99px; background: transparent; border: 1px solid #e0604f; color: inherit; }
 @keyframes chip-in { from { opacity: 0; transform: scale(.9); } }
@@ -1055,3 +1124,97 @@ html.tablet.upright .far { transform: none; }
 .stats-grid thead th { color: var(--gold); }
 .stats-grid td.best { color: var(--gold); font-weight: 700; }
 .stats-grid .muted { font-weight: 400; }
+
+/* ---- Dice thrown onto the table (dice.js). --die is the die's size. ---- */
+#dice-layer { position: fixed; inset: 0; z-index: var(--z-dice, 30); /* 30: over the phone's header and sheets */ pointer-events: none; overflow: hidden; }
+#dice-layer.boxed > * { pointer-events: auto; cursor: pointer; }
+/* The dice box: wooden walls, felt inside */
+.dice-box {
+    position: absolute; box-sizing: border-box;
+    border: calc(var(--die) * .22) solid transparent; border-radius: calc(var(--die) * .3);
+    background:
+        radial-gradient(ellipse at 50% 45%, #6a2436, #3a1020 80%) padding-box,
+        linear-gradient(135deg, #a06a3c, #5a3418 55%, #3e220e) border-box;
+    box-shadow: 0 calc(var(--die) * .12) calc(var(--die) * .4) rgb(0 0 0 / .65),
+        inset 0 0 calc(var(--die) * .4) rgb(0 0 0 / .7);
+}
+.die-throw { position: absolute; left: 0; top: 0; width: var(--die); height: var(--die); }
+.die-shadow {
+    position: absolute; inset: 8%; border-radius: 25%;
+    background: rgb(0 0 0 / .8); filter: blur(calc(var(--die) * .08)); opacity: .7;
+}
+.die-throw.coin .die-shadow { border-radius: 50%; }
+.die-body { position: absolute; inset: 0; display: grid; }
+.die-face { display: grid; place-items: center; width: 100%; height: 100%; font-weight: 800; }
+.die-throw.settled .die-body { animation: die-land .5s ease-out; }
+@keyframes die-land { 50% { filter: drop-shadow(0 0 calc(var(--die) * .25) rgb(255 230 140 / .9)); } }
+
+/* d6: ivory, black pips on a 3×3 grid */
+.d6 .die-body {
+    border-radius: 18%;
+    background: radial-gradient(circle at 30% 25%, #fff, #e9e2d0 60%, #cfc6ae);
+    box-shadow: inset 0 0 calc(var(--die) * .08) rgb(0 0 0 / .35), inset calc(var(--die) * -.04) calc(var(--die) * -.05) 0 rgb(0 0 0 / .15);
+}
+.d6 .die-face { grid-template: repeat(3, 1fr) / repeat(3, 1fr); padding: 14%; box-sizing: border-box; }
+.d6 .die-face i { display: block; }
+.d6 .die-face .pip {
+    width: 72%; height: 72%; place-self: center; border-radius: 50%;
+    background: radial-gradient(circle at 40% 35%, #555, #111 70%);
+}
+
+/* Numbered dice: a gem looked at from above, its outline and colour by kind */
+.die-throw:not(.d6, .coin) .die-body {
+    --c1: #e35050; --c2: #8a1420;
+    clip-path: polygon(50% 0, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%);
+    background:
+        conic-gradient(from 30deg at 50% 58%, rgb(255 255 255 / .18) 0 120deg, rgb(0 0 0 / .12) 0 240deg, transparent 0),
+        linear-gradient(160deg, var(--c1), var(--c2));
+}
+.die-throw:not(.d6, .coin) .die-face { color: #fff; font-size: calc(var(--die) * .38); text-shadow: 0 2px 3px rgb(0 0 0 / .6); padding-top: 8%; box-sizing: border-box; }
+.d4 .die-body { --c1: #4cc46a; --c2: #17602c; clip-path: polygon(50% 2%, 98% 92%, 2% 92%); }
+.d4 .die-face { padding-top: 32% !important; font-size: calc(var(--die) * .32) !important; }
+.d8 .die-body { --c1: #a46ee8; --c2: #4b1d8a; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.d10 .die-body { --c1: #4f9df0; --c2: #154a8f; clip-path: polygon(50% 0, 96% 42%, 50% 100%, 4% 42%); }
+.d10 .die-face { padding-top: 0 !important; padding-bottom: 12% !important; }
+.d12 .die-body { --c1: #f0a142; --c2: #8f4d0e; clip-path: polygon(50% 0, 98% 36%, 80% 95%, 20% 95%, 2% 36%); }
+.d100 .die-body { --c1: #3cc8c0; --c2: #0f6661; clip-path: polygon(50% 0, 96% 42%, 50% 100%, 4% 42%); }
+.d100 .die-face { padding-top: 0 !important; padding-bottom: 12% !important; font-size: calc(var(--die) * .27) !important; }
+
+/* Stats under the dice: the total, then chips (even/odd, high/low, matching...); a chip lights up the dice it counts */
+.dice-stats { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; align-items: center; gap: calc(var(--stat) * .14); }
+.dice-total > span {
+    display: inline-block; white-space: nowrap;
+    padding: .2em .7em; border-radius: 999px; background: rgb(0 0 0 / .7); color: var(--gold, #f3c650);
+    font-weight: 800; font-size: calc(var(--stat) * .34); box-shadow: 0 2px 8px rgb(0 0 0 / .5);
+}
+.dice-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: calc(var(--stat) * .1); }
+#dice-layer .dice-chip {
+    font: 700 calc(var(--stat) * .22) / 1.1 inherit; padding: .35em .75em; margin: 0; min-width: 0; white-space: nowrap;
+    border-radius: 999px; background: rgb(0 0 0 / .45); color: #f3e9d6; border: 1px solid rgb(255 255 255 / .18);
+}
+#dice-layer button.dice-chip { border-style: dashed; }
+#dice-layer .dice-chip.on { background: var(--gold, #f3c650); color: #1a1a1a; border: 1px solid transparent; }
+#dice-layer .dice-chip.crit { color: #ffd76a; border-color: #ffd76a; }
+#dice-layer .dice-chip.fumble { color: #ff9a9a; border-color: #ff9a9a; }
+.die-throw { transition: opacity .2s; }
+.die-throw.dim { opacity: .3; }
+.die-throw.picked .die-body { filter: drop-shadow(0 0 calc(var(--die) * .18) #ffd76a); }
+
+/* The dice tray: kinds of dice, how many, roll */
+.dice-tray { display: flex; flex-direction: column; gap: .5rem; margin: .5rem 0; }
+.dice-kinds { display: flex; flex-wrap: wrap; gap: .35rem; }
+.dice-kinds button { min-width: 3.2em; }
+.dice-kinds button.on { background: var(--gold, #f3c650); color: #1a1a1a; border-color: transparent; }
+.dice-go { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.dice-go .dice-count { min-width: 1.6em; text-align: center; font-size: 1.2em; }
+
+/* Coin */
+.coin .die-body {
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff4c0, #e7b93c 55%, #9c7414);
+    box-shadow: inset 0 0 0 calc(var(--die) * .06) #b88a1e, inset 0 0 calc(var(--die) * .12) rgb(0 0 0 / .35);
+}
+.coin .die-face { color: #6b4c08; font-size: calc(var(--die) * .19); text-transform: uppercase; letter-spacing: .03em; text-shadow: 0 1px 0 rgb(255 255 255 / .5); }
+
+/* Table: the card shown in an ability's choose panel (More, when its text was cut short); tap to hide it again. */
+.big-card.ability-card { height: 45cqh; margin: .4rem auto; cursor: zoom-out; }

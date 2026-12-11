@@ -26,6 +26,8 @@
 </section>
 
 <div id="setup" hidden>
+    <button id="ready" class="primary ready-button"></button>
+
     <section class="panel">
         <h2 data-t="setup.deck"></h2>
         <div class="row">
@@ -100,7 +102,6 @@
     <section class="panel">
         <div class="row-between">
             <h2><span data-t="hand.heading"></span> <span id="hand-count" class="muted"></span></h2>
-            <button id="discard-hand" class="small" data-t="action.discardHand"></button>
             <div id="hand-cols"></div>
         </div>
         <div id="hand-start" class="options"></div>
@@ -129,6 +130,7 @@
     <section class="panel">
         <h2 data-t="actions.heading"></h2>
         <div id="player-actions" class="options"></div>
+        <div id="dice-tray"></div>
         <div class="options">
             <button id="attack-open" data-t="attack.open"></button>
             <button id="pick-open" data-t="pick.open"></button>

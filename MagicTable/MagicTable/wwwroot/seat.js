@@ -2,6 +2,7 @@ import { art, esc, getJson, installSteppers, pasteDeck, postJson, seatName, setH
 import { loadDraft, openDeckBuilder } from '/deckbuilder.js';
 import { openTokenPicker } from '/tokenpicker.js';
 import { act, actionButtons, boostText, cardActions, cardArt, cardHtml, castAction, changeCounter, chooseOption, closeReveal, commanderDamage, commanderDamageBadges, commanderDamageHtml, commanderTax, commanderTaxBadges, commanderTaxHtml, goToPhase, libraryActions, looksDead, manaColors, manaGroups, manaPipsHtml, pickMana, playerActions, ptOf, quickCountersHtml, redo, setManaSources, splitStyle, phaseStrip, pipText, tappedMana, undo, watchGame } from '/game.js';
+import { DICE_TRAY_SELECTOR, diceTrayClick, diceTrayHtml, flingFromPhone } from '/dice.js';
 
 const $ = id => document.getElementById(id);
 const seatIndex = +location.pathname.split('/').pop();
@@ -110,6 +111,8 @@ $('join-form').onsubmit = e => {
 };
 $('name').value = localStorage.getItem('name') ?? '';
 
+$('ready').onclick = () => postJson(`${seatApi}/ready`, { ready: !me?.ready });
+
 $('leave').onclick = () => confirm(t('seat.leaveConfirm')) && postJson(`${seatApi}/leave`);
 
 $('prompt-options').onclick = e => {
@@ -147,9 +150,13 @@ function render() {
     } else $('sheet').hidden = true;
     $('deck').disabled = $('deck-file').disabled = $('deck-paste').disabled = $('leave').disabled = !lobby;
     $('deck-edit').disabled = !me.deckUuid;
+    $('ready').hidden = !lobby;
+    $('ready').disabled = !me.deckUuid;
+    $('ready').textContent = t(me.ready ? 'seat.notReady' : 'seat.ready');
+    $('ready').classList.toggle('primary', !me.ready);
     if (me.joined) renderLibrary();
 
-    const iChoose = snap.phase === 'WhoStarts' && snap.chosenSeat === seatIndex;
+    const iChoose = snap.phase === 'WhoStarts' && !snap.settingUp && snap.chosenSeat === seatIndex;
     $('prompt').hidden = !iChoose;
     if (iChoose) {
         $('prompt-options').innerHTML = snap.seats.filter(s => s.joined).map(s =>
@@ -159,9 +166,10 @@ function render() {
     $('status').textContent = {
         Lobby: !me.joined ? (me.name ? '' : t('seat.status.enterName'))
             : me.ready ? t('seat.status.ready')
+            : me.deckUuid ? t('seat.status.tapReady')
             : t('seat.status.pickDeck'),
         Choosing: t('status.choosing'),
-        WhoStarts: iChoose ? t('seat.status.picked') : t('seat.status.waitingOnPick', { name: seatName(snap, snap.chosenSeat) }),
+        WhoStarts: snap.settingUp ? t('status.settingUp') : iChoose ? t('seat.status.picked') : t('seat.status.waitingOnPick', { name: seatName(snap, snap.chosenSeat) }),
         Playing: !me.joined ? t('seat.status.gameInProgress') : game ? '' : t('status.settingUp'),
     }[snap.phase];
 }
@@ -219,6 +227,24 @@ function renderPlayedBanner() {
         <span>${th(`played.${pl.kind}`, { name: esc(seatName(snap, pl.seat)), cards: pl.cards.map(c => `<b>${esc(c.name)}</b>`).join(t('list.comma')) })}</span></div>`);
 }
 
+/** Ability text the server cut short ("…"): a More button that opens the card, when it can be found. */
+const moreHtml = (text, cardId, attr) => text?.endsWith('…') && cardId != null && whereIs(cardId)
+    ? ` <button class="small" ${attr}>${th('ability.more')}</button>` : '';
+
+/** Where a card I can look at is: { zone, seat } (my hand, or any player's open zones), or null. */
+function whereIs(cardId) {
+    if (mine.hand.some(c => c.cardId === cardId)) return { zone: 'Hand', seat: seatIndex };
+    for (const p of game.players) for (const zone of OPEN_ZONES)
+        if (p[zone.toLowerCase()]?.some(c => c.cardId === cardId)) return { zone, seat: p.seat };
+    return null;
+}
+
+/** Open a card's sheet (Close comes back to `back`). */
+function openCardAt(cardId, back = null) {
+    const at = whereIs(cardId);
+    if (at) return openSheet({ type: 'card', cardId, zone: at.zone, seat: at.seat, back });
+}
+
 function hintsHtml(hints) {
     return hints.map((h, i) => {
         if (h.kind === 'trigger') {
@@ -230,12 +256,12 @@ function hintsHtml(hints) {
             const skip = h.supported ? (h.optional ? `<button data-hint-skip="${h.pendingId}">${th('hint.skip')}</button>` : '')
                 : `<button data-hint-skip="${h.pendingId}"${many ? ' data-all="1"' : ''}>${th(many ? 'hint.doneByHandAll' : 'hint.doneByHand', { n: h.count })}</button>`;
             const skipAll = h.supported && h.optional && many ? `<button data-hint-skip="${h.pendingId}" data-all="1">${th('hint.skipAll', { n: h.count })}</button>` : '';
-            return `<div class="hint"><span><b>${th('hint.trigger', { card: esc(h.card ?? '') })}</b>${many ? ` <span class="badge">×${h.count}</span>` : ''} ${esc(h.text)}${h.supported ? h.byHand ? ` <i class="muted">${th('hint.partlyByHand', { parts: esc(h.byHand.join(' ')) })}</i>` : '' : ` <i class="muted">${th('hint.byHand')}</i>`}</span>${doIt}${doAll}${skip}${skipAll}</div>`;
+            return `<div class="hint"><span><b>${th('hint.trigger', { card: esc(h.card ?? '') })}</b>${many ? ` <span class="badge">×${h.count}</span>` : ''} ${esc(h.text)}${moreHtml(h.text, h.cardIds?.[0], `data-hint-more="${i}"`)}${h.supported ? h.byHand ? ` <i class="muted">${th('hint.partlyByHand', { parts: esc(h.byHand.join(' ')) })}</i>` : '' : ` <i class="muted">${th('hint.byHand')}</i>`}</span>${doIt}${doAll}${skip}${skipAll}</div>`;
         }
-        if (h.kind === 'ability') return `<div class="hint"><span><b>${esc(h.card ?? '')}:</b> ${esc(h.text)}</span><button class="primary" data-hint-go="${i}">${th('hint.do')}</button></div>`;
+        if (h.kind === 'ability') return `<div class="hint"><span><b>${esc(h.card ?? '')}:</b> ${esc(h.text)}${moreHtml(h.text, h.cardIds?.[0], `data-hint-more="${i}"`)}${h.byHand ? ` <i class="muted">${th('hint.partlyByHand', { parts: esc(h.byHand.join(' ')) })}</i>` : ''}</span><button class="primary" data-hint-go="${i}">${th('hint.do')}</button></div>`;
         const cards = h.cardIds.map(hintCard).filter(Boolean).map(c =>
             `<button class="primary" data-hint-cast="${c.cardId}">${esc(c.name)}${c.manaCost ? ` <span class="small">${esc(c.manaCost)}</span>` : ''}</button>`).join('');
-        const button = { untap: 'action.untapAll', draw: 'action.draw', pass: 'game.nextTurn', combat: 'hint.combatDeal' }[h.kind];
+        const button = { mulligan: 'hint.mulliganDo', untap: 'action.untapAll', draw: 'action.draw', pass: 'game.nextTurn', combat: 'hint.combatDeal' }[h.kind];
         return `<div class="hint"><span>${esc(h.text)}</span>${button ? `<button class="primary" data-hint="${h.kind}">${th(button)}</button>` : ''}${cards}</div>`;
     }).join('');
 }
@@ -245,7 +271,7 @@ function runHint(h, all = false) {
     const submit = h.kind === 'trigger' ? { kind: 'resolve', pendingId: h.pendingId, ...(all ? { all: true } : {}) } : { kind: 'activate', cardId: h.cardIds[0], ability: h.ability };
     // An ability with a mana cost: the same as from the card (asks which mana pays).
     const ab = h.kind === 'ability' ? findAbility(h.cardIds[0], h.ability) : null;
-    return runChoices(h.card ?? '', h.text, h.choices ?? [], submit, h.kind === 'trigger' ? h.pendingId : null, null, ab);
+    return runChoices(h.card ?? '', h.text, h.choices ?? [], submit, h.kind === 'trigger' ? h.pendingId : null, null, ab, h.cardIds?.[0]);
 }
 
 /** An activated ability (AbilityView) of one of my battlefield cards. */
@@ -263,9 +289,10 @@ async function submitWithMana(submit, choices, ab, card) {
     return true;
 }
 
-function runChoices(card, text, choices, submit, pendingId = null, back = null, ab = null) {
+/** `sourceId`: the card the ability is on (for More when its text is cut short); defaults to the activated card. */
+function runChoices(card, text, choices, submit, pendingId = null, back = null, ab = null, sourceId = submit.cardId) {
     if (!choices.length) return submitWithMana(submit, [], ab, card);
-    return openSheet({ type: 'choose', card, text, choices, submit, pendingId, picks: choices.map(() => []), back, ab });
+    return openSheet({ type: 'choose', card, text, choices, submit, pendingId, picks: choices.map(() => []), back, ab, sourceId });
 }
 
 function setColumns(n) {
@@ -295,7 +322,6 @@ function renderGame() {
     $('g-redo').disabled = !game.canRedo;
 
     $('hand-count').textContent = `(${mine.hand.length})`;
-    $('discard-hand').hidden = !mine.hand.length;
     setHtml($('hand-cols'), columnPicker());
     renderDead();
     renderRevealBanner();
@@ -327,6 +353,7 @@ function renderGame() {
     $('sideboard-section').hidden = !mine.sideboard?.length;
     $('side-count').textContent = `(${mine.sideboard?.length ?? 0})`;
     setHtml($('player-actions'), actionButtons(playerActions.filter(a => a.id !== 'nextTurn' || game.activeSeat === seatIndex)));
+    setHtml($('dice-tray'), diceTrayHtml());
 
     // Just the latest line; "Show more" fetches the whole log.
     const lines = logOpen && fullLog ? fullLog : game.log.slice(-1);
@@ -439,7 +466,7 @@ async function fetchLibrary() {
 const runAction = (list, id) => list.find(a => a.id === id)?.run(seatIndex);
 
 $('game').onclick = e => {
-    const el = e.target.closest('[data-reveal-open],[data-reveal-close],[data-back-in],[data-go-out],[data-not-dead],[data-mopen],[data-phase],[data-life],[data-card],[data-action],[data-start],[data-browse],[data-cmd-dmg],[data-cmd-tax],[data-cols],[data-bf-seat],[data-bf-zone],[data-bf-card],[data-bf-pick],[data-mgroup],[data-untap-mana],[data-hint],[data-hint-cast],[data-hint-go],[data-hint-all],[data-hint-skip],[data-mana-seg],[data-played-open]');
+    const el = e.target.closest('[data-reveal-open],[data-reveal-close],[data-back-in],[data-go-out],[data-not-dead],[data-mopen],[data-phase],[data-life],[data-card],[data-action],[data-start],[data-browse],[data-cmd-dmg],[data-cmd-tax],[data-cols],[data-bf-seat],[data-bf-zone],[data-bf-card],[data-bf-pick],[data-mgroup],[data-untap-mana],[data-hint],[data-hint-cast],[data-hint-go],[data-hint-all],[data-hint-skip],[data-hint-more],[data-mana-seg],[data-played-open],' + DICE_TRAY_SELECTOR);
     if (!el) return;
     if (el.dataset.revealClose !== undefined) return closeReveal();
     if (el.dataset.revealOpen !== undefined) {
@@ -459,8 +486,10 @@ $('game').onclick = e => {
     if (el.dataset.manaSeg) return postJson(`/api/V1/game/seat/${seatIndex}/highlight`, { cardIds: [+el.dataset.manaSeg] });
     if (el.dataset.playedOpen !== undefined) return openSheet({ type: 'played' });
     if (el.dataset.hintGo) return runHint(shownHints[+el.dataset.hintGo]);
+    if (el.dataset.hintMore) return openCardAt(shownHints[+el.dataset.hintMore]?.cardIds?.[0]);
     if (el.dataset.hintAll) return runHint(shownHints[+el.dataset.hintAll], true);
     if (el.dataset.hintSkip) return act(seatIndex, { kind: 'resolve', pendingId: +el.dataset.hintSkip, skip: true, ...(el.dataset.all ? { all: true } : {}) });
+    if (el.dataset.hint === 'mulligan') return act(seatIndex, { kind: 'mulligan', count: 7 });
     if (el.dataset.hint) return act(seatIndex, { kind: { untap: 'untapAll', draw: 'draw', pass: 'nextTurn', combat: 'combatDamage' }[el.dataset.hint] });
     if (el.dataset.hintCast) {
         const c = hintCard(+el.dataset.hintCast);
@@ -513,12 +542,17 @@ $('game').onclick = e => {
         if (n > 0) openSheet({ type: 'library', top: n });
         return;
     }
+    if (el.matches(DICE_TRAY_SELECTOR)) {
+        const roll = diceTrayClick(el);
+        if (!roll) return;
+        flingFromPhone(roll.sides, roll.count, el); // off to the table
+        return act(seatIndex, { kind: 'roll', ...roll });
+    }
     if (el.dataset.action) runAction(el.closest('#library-actions') ? libraryActions : playerActions, el.dataset.action);
 };
 
 $('pick-open').onclick = () => openPick();
 $('attack-open').onclick = () => openAttack();
-$('discard-hand').onclick = () => confirm(t('action.discardHandConfirm')) && act(seatIndex, { kind: 'discardHand' });
 
 $('token-open').onclick = () => {
     document.body.classList.add('building'); // don't reload the page under the picker
@@ -632,7 +666,7 @@ function chooseHtml() {
     }).join('');
     const ready = sheet.choices.every((ch, i) => sheet.picks[i].length >= Math.min(ch.min, ch.options.length)
         && (!ch.crewPower || sheet.picks[i].reduce((n, id) => n + (ch.options.find(o => o.id === id)?.power ?? 0), 0) >= ch.crewPower));
-    return `<h2>${th('choice.title', { card: esc(sheet.card) })}</h2><div class="muted">${esc(sheet.text)}</div>${blocks}
+    return `<h2>${th('choice.title', { card: esc(sheet.card) })}</h2><div class="muted">${esc(sheet.text)}${moreHtml(sheet.text, sheet.sourceId, 'data-choose-more')}</div>${blocks}
         <div class="sheet-bar">
             <button data-close>${th('button.cancel')}</button>
             ${sheet.pendingId != null ? `<button data-choose-skip>${th('hint.doneByHand')}</button>` : ''}
@@ -641,6 +675,7 @@ function chooseHtml() {
 }
 
 function onChooseClick(el) {
+    if (el.dataset.chooseMore !== undefined) return openCardAt(sheet.sourceId, sheet);
     if (el.dataset.chooseGo !== undefined)
         return submitWithMana(sheet.submit, sheet.picks, sheet.ab, sheet.card).then(done => done && closeSheet());
     if (el.dataset.chooseSkip !== undefined)
@@ -782,7 +817,7 @@ function renderSheet() {
 }
 
 $('sheet').onclick = async e => {
-    const el = e.target.closest('[data-attack-one],[data-block-one],[data-leave-combat],[data-attack-pick],[data-attack-target],[data-attack-go],[data-attack-back],[data-close],[data-card],[data-action],[data-cols],[data-scry-move],[data-scry-shift],[data-scry-done],[data-shuffle-close],[data-show-all],[data-to-command],[data-counter],[data-pick-count],[data-pick-target],[data-pick-from],[data-pick-mode],[data-pick-to],[data-pick-go],[data-pick-back],[data-pick-card],[data-pick-done],[data-ability],[data-choose],[data-choose-clear],[data-choose-go],[data-choose-skip],[data-attached-open]');
+    const el = e.target.closest('[data-attack-one],[data-block-one],[data-leave-combat],[data-attack-pick],[data-attack-target],[data-attack-go],[data-attack-back],[data-close],[data-card],[data-action],[data-cols],[data-scry-move],[data-scry-shift],[data-scry-done],[data-shuffle-close],[data-show-all],[data-to-command],[data-counter],[data-pick-count],[data-pick-target],[data-pick-from],[data-pick-mode],[data-pick-to],[data-pick-go],[data-pick-back],[data-pick-card],[data-pick-done],[data-ability],[data-choose],[data-choose-clear],[data-choose-go],[data-choose-skip],[data-choose-more],[data-attached-open]');
     if (!el) return;
     if (sheet?.type === 'choose' && el.dataset.close === undefined && el.dataset.cols === undefined) return onChooseClick(el);
     if (sheet?.type === 'attack' && el.dataset.close === undefined) return onAttackClick(el);

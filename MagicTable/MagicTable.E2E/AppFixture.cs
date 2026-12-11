@@ -109,6 +109,7 @@ public sealed class AppFixture : IAsyncLifetime
         {
             await Post($"api/V1/seat/{seat}/join", new { name });
             await Post($"api/V1/seat/{seat}/deck", new { deckUuid = _deckUuid });
+            await Post($"api/V1/seat/{seat}/ready", new { ready = true });
         }
         await Post("api/V1/lobby/start");
         // The table's "who starts?" spin takes a few seconds.
