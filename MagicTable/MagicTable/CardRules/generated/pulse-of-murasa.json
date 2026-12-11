@@ -1,0 +1,36 @@
+{
+  "card": {
+    "name": "Pulse of Murasa",
+    "layout": "normal",
+    "manaCost": "{2}{G}",
+    "manaValue": 3,
+    "type": "Instant",
+    "text": "Return target creature or land card from a graveyard to its owner's hand. You gain 6 life.",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{2}{G}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Return target creature or land card from a graveyard to its owner's hand. You gain 6 life.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Return target creature or land card from a graveyard to its owner's hand."
+          },
+          {
+            "effect": "life",
+            "delta": 6
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "G",
+    "manaValue": 3
+  }
+}

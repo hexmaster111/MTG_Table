@@ -1,0 +1,53 @@
+{
+  "card": {
+    "name": "Suffer the Past",
+    "layout": "normal",
+    "manaCost": "{X}{B}",
+    "manaValue": 1,
+    "type": "Instant",
+    "text": "Exile X target cards from target player's graveyard. For each card exiled this way, that player loses 1 life and you gain 1 life.",
+    "colors": "B"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{X}{B}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Exile X target cards from target player's graveyard. For each card exiled this way, that player loses 1 life and you gain 1 life.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "exile"
+          },
+          {
+            "effect": "byHand",
+            "text": "For each card exiled this way, that player loses 1 life and you gain 1 life."
+          }
+        ],
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "x target cards from target player's graveyard",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "loose": true
+            },
+            "zone": "battlefield",
+            "max": 99,
+            "maxIsX": true
+          }
+        ]
+      }
+    ],
+    "colors": "B",
+    "manaValue": 1
+  }
+}

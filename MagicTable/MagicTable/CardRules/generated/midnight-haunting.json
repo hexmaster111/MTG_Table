@@ -1,0 +1,33 @@
+{
+  "card": {
+    "name": "Midnight Haunting",
+    "layout": "normal",
+    "manaCost": "{2}{W}",
+    "manaValue": 3,
+    "type": "Instant",
+    "text": "Create two 1/1 white Spirit creature tokens with flying.",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{2}{W}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Create two 1/1 white Spirit creature tokens with flying.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 2,
+            "label": "1/1 Spirit"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "W",
+    "manaValue": 3
+  }
+}

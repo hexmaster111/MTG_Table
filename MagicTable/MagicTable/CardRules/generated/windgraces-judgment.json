@@ -1,0 +1,31 @@
+{
+  "card": {
+    "name": "Windgrace's Judgment",
+    "layout": "normal",
+    "manaCost": "{3}{B}{G}",
+    "manaValue": 5,
+    "type": "Instant",
+    "text": "For any number of opponents, destroy target nonland permanent that player controls.",
+    "colors": "BG"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{3}{B}{G}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "For any number of opponents, destroy target nonland permanent that player controls.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "For any number of opponents, destroy target nonland permanent that player controls."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "BG",
+    "manaValue": 5
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "card": {
+    "name": "Rush of Knowledge",
+    "layout": "normal",
+    "manaCost": "{4}{U}",
+    "manaValue": 5,
+    "type": "Sorcery",
+    "text": "Draw cards equal to the greatest mana value among permanents you control.",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{4}{U}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Draw cards equal to the greatest mana value among permanents you control.",
+        "effects": [
+          {
+            "effect": "recountX",
+            "from": {
+              "greatestManaValue": true
+            }
+          },
+          {
+            "effect": "draw",
+            "n": -1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "xFrom": {
+          "greatestManaValue": true
+        }
+      }
+    ],
+    "colors": "U",
+    "manaValue": 5
+  }
+}

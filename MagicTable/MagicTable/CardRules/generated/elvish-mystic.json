@@ -1,0 +1,22 @@
+{
+  "card": {
+    "name": "Elvish Mystic",
+    "layout": "normal",
+    "manaCost": "{G}",
+    "manaValue": 1,
+    "type": "Creature — Elf Druid",
+    "text": "{T}: Add {G}.",
+    "colors": "G",
+    "power": "1",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Elf Druid",
+    "power": "1",
+    "toughness": "1",
+    "produces": "G",
+    "manaCost": "{G}",
+    "colors": "G",
+    "manaValue": 1
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "card": {
+    "name": "Favorable Winds",
+    "layout": "normal",
+    "manaCost": "{1}{U}",
+    "manaValue": 2,
+    "type": "Enchantment",
+    "text": "Creatures you control with flying get +1/+1.",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{1}{U}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Creatures you control with flying get +1/+1.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "U",
+    "manaValue": 2
+  }
+}

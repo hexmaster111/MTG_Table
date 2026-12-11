@@ -1,0 +1,44 @@
+{
+  "card": {
+    "name": "Ray of Command",
+    "layout": "normal",
+    "manaCost": "{3}{U}",
+    "manaValue": 4,
+    "type": "Instant",
+    "text": "Untap target creature an opponent controls and gain control of it until end of turn. That creature gains haste until end of turn. When you lose control of the creature, tap it.",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{3}{U}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Untap target creature an opponent controls and gain control of it until end of turn. That creature gains haste until end of turn. When you lose control of the creature, tap it.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Untap target creature an opponent controls and gain control of it until end of turn."
+          },
+          {
+            "effect": "gainKeywords",
+            "who": {
+              "self": true
+            },
+            "keywords": [
+              "haste"
+            ]
+          },
+          {
+            "effect": "byHand",
+            "text": "When you lose control of the creature, tap it."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "U",
+    "manaValue": 4
+  }
+}

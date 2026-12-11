@@ -1,0 +1,34 @@
+{
+  "card": {
+    "name": "Hushwing Gryff",
+    "layout": "normal",
+    "manaCost": "{2}{W}",
+    "manaValue": 3,
+    "type": "Creature — Hippogriff",
+    "text": "Flash\nFlying\nCreatures entering don't cause abilities to trigger.",
+    "colors": "W",
+    "power": "2",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Hippogriff",
+    "power": "2",
+    "toughness": "1",
+    "manaCost": "{2}{W}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Creatures entering don't cause abilities to trigger.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "flash",
+      "flying"
+    ],
+    "colors": "W",
+    "manaValue": 3
+  }
+}

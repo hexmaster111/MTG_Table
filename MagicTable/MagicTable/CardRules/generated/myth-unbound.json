@@ -1,0 +1,31 @@
+{
+  "card": {
+    "name": "Myth Unbound",
+    "layout": "normal",
+    "manaCost": "{2}{G}",
+    "manaValue": 3,
+    "type": "Enchantment",
+    "text": "Your commander costs {1} less to cast for each time it's been cast from the command zone this game.\nWhenever your commander is put into the command zone from anywhere, draw a card.",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{2}{G}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Your commander costs {1} less to cast for each time it's been cast from the command zone this game.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever your commander is put into the command zone from anywhere, draw a card.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "G",
+    "manaValue": 3
+  }
+}

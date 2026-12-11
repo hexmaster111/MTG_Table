@@ -1,0 +1,41 @@
+{
+  "card": {
+    "name": "Crimson Honor Guard",
+    "layout": "normal",
+    "manaCost": "{3}{R}{R}",
+    "manaValue": 5,
+    "type": "Creature — Vampire Knight",
+    "text": "Trample\nAt the beginning of each player's end step, this creature deals 4 damage to that player unless they control a commander.",
+    "colors": "R",
+    "power": "4",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Creature — Vampire Knight",
+    "power": "4",
+    "toughness": "5",
+    "manaCost": "{3}{R}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of each player's end step, this creature deals 4 damage to that player unless they control a commander.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "this creature deals 4 damage to that player unless they control a commander."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "endStep",
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "trample"
+    ],
+    "colors": "R",
+    "manaValue": 5
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "card": {
+    "name": "Crux of Fate",
+    "layout": "normal",
+    "manaCost": "{3}{B}{B}",
+    "manaValue": 5,
+    "type": "Sorcery",
+    "text": "Choose one —\n• Destroy all Dragon creatures.\n• Destroy all non-Dragon creatures.",
+    "colors": "B"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{3}{B}{B}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Choose one — • Destroy all Dragon creatures. • Destroy all non-Dragon creatures.",
+        "effects": [
+          {
+            "effect": "modes",
+            "modes": [
+              [
+                {
+                  "effect": "destroyAll",
+                  "filter": {
+                    "types": [
+                      "Dragon",
+                      "creature"
+                    ],
+                    "noneOf": [],
+                    "colors": "",
+                    "notColors": ""
+                  }
+                }
+              ],
+              [
+                {
+                  "effect": "destroyAll",
+                  "filter": {
+                    "types": [
+                      "creature"
+                    ],
+                    "noneOf": [
+                      "Dragon"
+                    ],
+                    "colors": "",
+                    "notColors": ""
+                  }
+                }
+              ]
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "mode",
+            "prompt": "one mode",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1,
+            "labels": [
+              "Destroy all Dragon creatures",
+              "Destroy all non-Dragon creatures"
+            ]
+          }
+        ]
+      }
+    ],
+    "colors": "B",
+    "manaValue": 5
+  }
+}

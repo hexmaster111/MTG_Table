@@ -1,0 +1,32 @@
+{
+  "card": {
+    "name": "Spectral Procession",
+    "layout": "normal",
+    "manaCost": "{2/W}{2/W}{2/W}",
+    "manaValue": 6,
+    "type": "Sorcery",
+    "text": "Create three 1/1 white Spirit creature tokens with flying.",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{2/W}{2/W}{2/W}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Create three 1/1 white Spirit creature tokens with flying.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 3,
+            "label": "1/1 Spirit"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "W",
+    "manaValue": 6
+  }
+}

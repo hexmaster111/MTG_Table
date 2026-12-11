@@ -1,0 +1,50 @@
+{
+  "card": {
+    "name": "Avatar of Fury",
+    "layout": "normal",
+    "manaCost": "{6}{R}{R}",
+    "manaValue": 8,
+    "type": "Creature — Avatar",
+    "text": "If an opponent controls seven or more lands, this spell costs {6} less to cast.\nFlying\n{R}: This creature gets +1/+0 until end of turn.",
+    "colors": "R",
+    "power": "6",
+    "toughness": "6"
+  },
+  "rules": {
+    "type": "Creature — Avatar",
+    "power": "6",
+    "toughness": "6",
+    "manaCost": "{6}{R}{R}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "If an opponent controls seven or more lands, this spell costs {6} less to cast.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "{R}: This creature gets +1/+0 until end of turn.",
+        "effects": [
+          {
+            "effect": "pump",
+            "p": 1,
+            "who": {
+              "self": true
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{R}"
+        }
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "R",
+    "manaValue": 8
+  }
+}

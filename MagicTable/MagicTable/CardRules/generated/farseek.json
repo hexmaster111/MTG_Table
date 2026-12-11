@@ -1,0 +1,67 @@
+{
+  "card": {
+    "name": "Farseek",
+    "layout": "normal",
+    "manaCost": "{1}{G}",
+    "manaValue": 2,
+    "type": "Sorcery",
+    "text": "Search your library for a Plains, Island, Swamp, or Mountain card, put it onto the battlefield tapped, then shuffle.",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{1}{G}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Search your library for a Plains, Island, Swamp, or Mountain card, put it onto the battlefield tapped, then shuffle.",
+        "effects": [
+          {
+            "effect": "search",
+            "search": {
+              "text": "a Plains, Island, Swamp, or Mountain",
+              "tapped": true,
+              "types": [
+                "Plains",
+                "Island",
+                "Swamp",
+                "Mountain"
+              ],
+              "count": 1,
+              "to": "battlefield"
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "library",
+            "prompt": "a Plains, Island, Swamp, or Mountain",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "whose": "you",
+            "max": 1,
+            "search": {
+              "text": "a Plains, Island, Swamp, or Mountain",
+              "tapped": true,
+              "types": [
+                "Plains",
+                "Island",
+                "Swamp",
+                "Mountain"
+              ],
+              "count": 1,
+              "to": "battlefield"
+            }
+          }
+        ]
+      }
+    ],
+    "colors": "G",
+    "manaValue": 2
+  }
+}

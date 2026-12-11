@@ -1,0 +1,86 @@
+{
+  "card": {
+    "name": "Grappling Hook",
+    "layout": "normal",
+    "manaCost": "{4}",
+    "manaValue": 4,
+    "type": "Artifact — Equipment",
+    "text": "Equipped creature has double strike.\nWhenever equipped creature attacks, you may have target creature block it this turn if able.\nEquip {4}",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact — Equipment",
+    "manaCost": "{4}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Equipped creature has double strike.",
+        "effects": [
+          {
+            "effect": "grantKeyword",
+            "attached": true,
+            "keywords": [
+              "double"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever equipped creature attacks, you may have target creature block it this turn if able.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "you may have target creature block it this turn if able."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "attacks",
+          "others": true,
+          "host": true
+        },
+        "optional": true
+      },
+      {
+        "kind": "activated",
+        "text": "Equip {4}",
+        "effects": [
+          {
+            "effect": "attach"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature you control",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1,
+            "other": true
+          }
+        ],
+        "cost": {
+          "mana": "{4}"
+        }
+      }
+    ],
+    "keywords": [
+      "equip"
+    ],
+    "colors": "",
+    "manaValue": 4
+  }
+}

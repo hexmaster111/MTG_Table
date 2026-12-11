@@ -1,0 +1,32 @@
+{
+  "card": {
+    "name": "Stormsurge Kraken",
+    "layout": "normal",
+    "manaCost": "{3}{U}{U}",
+    "manaValue": 5,
+    "type": "Creature — Kraken",
+    "text": "Hexproof\nLieutenant — As long as you control your commander, this creature gets +2/+2 and has \"Whenever this creature becomes blocked, you may draw two cards.\"",
+    "colors": "U",
+    "power": "5",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Creature — Kraken",
+    "power": "5",
+    "toughness": "5",
+    "manaCost": "{3}{U}{U}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "As long as you control your commander, this creature gets +2/+2 and has \"Whenever this creature becomes blocked, you may draw two cards.\"",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "hexproof"
+    ],
+    "colors": "U",
+    "manaValue": 5
+  }
+}

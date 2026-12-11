@@ -1,0 +1,91 @@
+{
+  "card": {
+    "name": "Clan Defiance",
+    "layout": "normal",
+    "manaCost": "{X}{R}{G}",
+    "manaValue": 2,
+    "type": "Sorcery",
+    "text": "Choose one or more —\n• Clan Defiance deals X damage to target creature with flying.\n• Clan Defiance deals X damage to target creature without flying.\n• Clan Defiance deals X damage to target player or planeswalker.",
+    "colors": "RG"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{X}{R}{G}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Choose one or more — • Clan Defiance deals X damage to target creature with flying. • Clan Defiance deals X damage to target creature without flying. • Clan Defiance deals X damage to target player or planeswalker.",
+        "effects": [
+          {
+            "effect": "damage",
+            "n": -1,
+            "to": {
+              "slot": 0
+            }
+          },
+          {
+            "effect": "damage",
+            "n": -1,
+            "to": {
+              "slot": 1
+            }
+          },
+          {
+            "effect": "damage",
+            "n": -1,
+            "to": {
+              "slot": 2
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature with flying",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "creatureKeyword": "flying"
+            },
+            "zone": "battlefield",
+            "max": 1
+          },
+          {
+            "kind": "card",
+            "prompt": "target creature without flying",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "withoutKeyword": "flying"
+            },
+            "zone": "battlefield",
+            "max": 1
+          },
+          {
+            "kind": "player",
+            "prompt": "target player or planeswalker",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "max": 1
+          }
+        ]
+      }
+    ],
+    "colors": "RG",
+    "manaValue": 2
+  }
+}

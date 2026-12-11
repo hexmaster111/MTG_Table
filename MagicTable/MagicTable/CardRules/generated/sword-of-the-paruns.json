@@ -1,0 +1,81 @@
+{
+  "card": {
+    "name": "Sword of the Paruns",
+    "layout": "normal",
+    "manaCost": "{4}",
+    "manaValue": 4,
+    "type": "Artifact — Equipment",
+    "text": "As long as equipped creature is tapped, tapped creatures you control get +2/+0.\nAs long as equipped creature is untapped, untapped creatures you control get +0/+2.\n{3}: You may tap or untap equipped creature.\nEquip {3}",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact — Equipment",
+    "manaCost": "{4}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "As long as equipped creature is tapped, tapped creatures you control get +2/+0.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "static",
+        "text": "As long as equipped creature is untapped, untapped creatures you control get +0/+2.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "{3}: You may tap or untap equipped creature.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "You may tap or untap equipped creature."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "mana": "{3}"
+        },
+        "optional": true
+      },
+      {
+        "kind": "activated",
+        "text": "Equip {3}",
+        "effects": [
+          {
+            "effect": "attach"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature you control",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1,
+            "other": true
+          }
+        ],
+        "cost": {
+          "mana": "{3}"
+        }
+      }
+    ],
+    "keywords": [
+      "equip"
+    ],
+    "colors": "",
+    "manaValue": 4
+  }
+}

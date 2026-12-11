@@ -1,0 +1,53 @@
+{
+  "card": {
+    "name": "Hydra Broodmaster",
+    "layout": "normal",
+    "manaCost": "{4}{G}{G}",
+    "manaValue": 6,
+    "type": "Creature — Hydra",
+    "text": "{X}{X}{G}: Monstrosity X. (If this creature isn't monstrous, put X +1/+1 counters on it and it becomes monstrous.)\nWhen this creature becomes monstrous, create X X/X green Hydra creature tokens.",
+    "colors": "G",
+    "power": "7",
+    "toughness": "7"
+  },
+  "rules": {
+    "type": "Creature — Hydra",
+    "power": "7",
+    "toughness": "7",
+    "manaCost": "{4}{G}{G}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{X}{X}{G}: Monstrosity X.",
+        "effects": [
+          {
+            "effect": "monstrosity",
+            "n": -1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{X}{X}{G}"
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "When this creature becomes monstrous, create X X/X green Hydra creature tokens.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "create X X/X green Hydra creature tokens."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "monstrous",
+          "self": true
+        }
+      }
+    ],
+    "colors": "G",
+    "manaValue": 6
+  }
+}

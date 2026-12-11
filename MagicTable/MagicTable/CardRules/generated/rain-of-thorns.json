@@ -1,0 +1,94 @@
+{
+  "card": {
+    "name": "Rain of Thorns",
+    "layout": "normal",
+    "manaCost": "{4}{G}{G}",
+    "manaValue": 6,
+    "type": "Sorcery",
+    "text": "Choose one or more —\n• Destroy target artifact.\n• Destroy target enchantment.\n• Destroy target land.",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{4}{G}{G}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Choose one or more — • Destroy target artifact. • Destroy target enchantment. • Destroy target land.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "graveyard",
+            "destroy": true
+          },
+          {
+            "effect": "move",
+            "what": {
+              "slot": 1
+            },
+            "to": "graveyard",
+            "destroy": true
+          },
+          {
+            "effect": "move",
+            "what": {
+              "slot": 2
+            },
+            "to": "graveyard",
+            "destroy": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target artifact",
+            "filter": {
+              "types": [
+                "artifact"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "max": 1
+          },
+          {
+            "kind": "card",
+            "prompt": "target enchantment",
+            "filter": {
+              "types": [
+                "enchantment"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "max": 1
+          },
+          {
+            "kind": "card",
+            "prompt": "target land",
+            "filter": {
+              "types": [
+                "land"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "max": 1
+          }
+        ]
+      }
+    ],
+    "colors": "G",
+    "manaValue": 6
+  }
+}

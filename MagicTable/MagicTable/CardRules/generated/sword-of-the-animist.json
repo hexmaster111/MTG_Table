@@ -1,0 +1,117 @@
+{
+  "card": {
+    "name": "Sword of the Animist",
+    "layout": "normal",
+    "manaCost": "{2}",
+    "manaValue": 2,
+    "type": "Legendary Artifact — Equipment",
+    "text": "Equipped creature gets +1/+1.\nWhenever equipped creature attacks, you may search your library for a basic land card, put it onto the battlefield tapped, then shuffle.\nEquip {2}",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Legendary Artifact — Equipment",
+    "manaCost": "{2}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Equipped creature gets +1/+1.",
+        "effects": [
+          {
+            "effect": "attachedBoost",
+            "p": 1,
+            "t": 1
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever equipped creature attacks, you may search your library for a basic land card, put it onto the battlefield tapped, then shuffle.",
+        "effects": [
+          {
+            "effect": "search",
+            "search": {
+              "text": "a basic land",
+              "tapped": true,
+              "basic": true,
+              "types": [
+                "land"
+              ],
+              "count": 1,
+              "to": "battlefield"
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "library",
+            "prompt": "a basic land",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "whose": "you",
+            "max": 1,
+            "search": {
+              "text": "a basic land",
+              "tapped": true,
+              "basic": true,
+              "types": [
+                "land"
+              ],
+              "count": 1,
+              "to": "battlefield"
+            }
+          }
+        ],
+        "trigger": {
+          "event": "attacks",
+          "others": true,
+          "host": true
+        },
+        "optional": true
+      },
+      {
+        "kind": "activated",
+        "text": "Equip {2}",
+        "effects": [
+          {
+            "effect": "attach"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature you control",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1,
+            "other": true
+          }
+        ],
+        "cost": {
+          "mana": "{2}"
+        }
+      }
+    ],
+    "keywords": [
+      "equip"
+    ],
+    "colors": "",
+    "manaValue": 2
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "card": {
+    "name": "Nightscape Familiar",
+    "layout": "normal",
+    "manaCost": "{1}{B}",
+    "manaValue": 2,
+    "type": "Creature — Zombie",
+    "text": "Blue spells and red spells you cast cost {1} less to cast.\n{1}{B}: Regenerate this creature.",
+    "colors": "B",
+    "power": "1",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Zombie",
+    "power": "1",
+    "toughness": "1",
+    "manaCost": "{1}{B}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Blue spells and red spells you cast cost {1} less to cast.",
+        "effects": [
+          {
+            "effect": "costReduce",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "UR",
+              "notColors": ""
+            },
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "{1}{B}: Regenerate this creature.",
+        "effects": [
+          {
+            "effect": "regenerate",
+            "what": {
+              "self": true
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{1}{B}"
+        }
+      }
+    ],
+    "colors": "B",
+    "manaValue": 2
+  }
+}

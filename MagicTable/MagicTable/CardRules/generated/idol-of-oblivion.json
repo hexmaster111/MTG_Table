@@ -1,0 +1,52 @@
+{
+  "card": {
+    "name": "Idol of Oblivion",
+    "layout": "normal",
+    "manaCost": "{2}",
+    "manaValue": 2,
+    "type": "Artifact",
+    "text": "{T}: Draw a card. Activate only if you created a token this turn.\n{8}, {T}, Sacrifice this artifact: Create a 10/10 colorless Eldrazi creature token.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact",
+    "manaCost": "{2}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{T}: Draw a card. Activate only if you created a token this turn.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "tap": true
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "{8}, {T}, Sacrifice this artifact: Create a 10/10 colorless Eldrazi creature token.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "10/10 Eldrazi"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{8}",
+          "tap": true,
+          "sacrificeSelf": true
+        }
+      }
+    ],
+    "colors": "",
+    "manaValue": 2
+  }
+}

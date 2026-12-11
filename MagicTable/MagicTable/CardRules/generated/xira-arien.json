@@ -1,0 +1,58 @@
+{
+  "card": {
+    "name": "Xira Arien",
+    "layout": "normal",
+    "manaCost": "{B}{R}{G}",
+    "manaValue": 3,
+    "type": "Legendary Creature — Insect Wizard",
+    "text": "Flying\n{B}{R}{G}, {T}: Target player draws a card.",
+    "colors": "BRG",
+    "power": "1",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Legendary Creature — Insect Wizard",
+    "power": "1",
+    "toughness": "2",
+    "manaCost": "{B}{R}{G}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{B}{R}{G}, {T}: Target player draws a card.",
+        "effects": [
+          {
+            "effect": "draw",
+            "who": "target",
+            "n": 1,
+            "slot": 0
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "player",
+            "prompt": "target player",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "mana": "{B}{R}{G}",
+          "tap": true
+        }
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "BRG",
+    "manaValue": 3
+  }
+}

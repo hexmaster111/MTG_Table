@@ -1,0 +1,57 @@
+{
+  "card": {
+    "name": "Geralf's Mindcrusher",
+    "layout": "normal",
+    "manaCost": "{4}{U}{U}",
+    "manaValue": 6,
+    "type": "Creature — Zombie Horror",
+    "text": "When this creature enters, target player mills five cards.\nUndying (When this creature dies, if it had no +1/+1 counters on it, return it to the battlefield under its owner's control with a +1/+1 counter on it.)",
+    "colors": "U",
+    "power": "5",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Creature — Zombie Horror",
+    "power": "5",
+    "toughness": "5",
+    "manaCost": "{4}{U}{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, target player mills five cards.",
+        "effects": [
+          {
+            "effect": "mill",
+            "who": "target",
+            "n": 5,
+            "slot": 0
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "player",
+            "prompt": "target player",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "undying"
+    ],
+    "colors": "U",
+    "manaValue": 6
+  }
+}

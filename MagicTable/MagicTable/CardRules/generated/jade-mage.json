@@ -1,0 +1,39 @@
+{
+  "card": {
+    "name": "Jade Mage",
+    "layout": "normal",
+    "manaCost": "{1}{G}",
+    "manaValue": 2,
+    "type": "Creature — Human Shaman",
+    "text": "{2}{G}: Create a 1/1 green Saproling creature token.",
+    "colors": "G",
+    "power": "2",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Human Shaman",
+    "power": "2",
+    "toughness": "1",
+    "manaCost": "{1}{G}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{2}{G}: Create a 1/1 green Saproling creature token.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "1/1 Saproling"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{2}{G}"
+        }
+      }
+    ],
+    "colors": "G",
+    "manaValue": 2
+  }
+}

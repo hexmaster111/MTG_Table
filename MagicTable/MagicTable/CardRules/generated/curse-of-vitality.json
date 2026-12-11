@@ -1,0 +1,75 @@
+{
+  "card": {
+    "name": "Curse of Vitality",
+    "layout": "normal",
+    "manaCost": "{2}{W}",
+    "manaValue": 3,
+    "type": "Enchantment — Aura Curse",
+    "text": "Enchant player\nWhenever enchanted player is attacked, you gain 2 life. Each opponent attacking that player does the same.",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Enchantment — Aura Curse",
+    "manaCost": "{2}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Enchant player",
+        "effects": [
+          {
+            "effect": "enchantPlayer"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "player",
+            "prompt": "player to enchant",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "self": true
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever enchanted player is attacked, you gain 2 life. Each opponent attacking that player does the same.",
+        "effects": [
+          {
+            "effect": "life",
+            "delta": 2
+          },
+          {
+            "effect": "attackerToo",
+            "inner": [
+              {
+                "effect": "life",
+                "delta": 2
+              }
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "playerAttacked",
+          "others": true
+        }
+      }
+    ],
+    "keywords": [
+      "enchant"
+    ],
+    "colors": "W",
+    "manaValue": 3
+  }
+}

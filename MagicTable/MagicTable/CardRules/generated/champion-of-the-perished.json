@@ -1,0 +1,51 @@
+{
+  "card": {
+    "name": "Champion of the Perished",
+    "layout": "normal",
+    "manaCost": "{B}",
+    "manaValue": 1,
+    "type": "Creature — Zombie",
+    "text": "Whenever another Zombie you control enters, put a +1/+1 counter on this creature.",
+    "colors": "B",
+    "power": "1",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Zombie",
+    "power": "1",
+    "toughness": "1",
+    "manaCost": "{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever another Zombie you control enters, put a +1/+1 counter on this creature.",
+        "effects": [
+          {
+            "effect": "counter",
+            "n": 1,
+            "kind": "+1/+1",
+            "who": {
+              "self": true
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "others": true,
+          "filter": {
+            "types": [
+              "Zombie"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you"
+        }
+      }
+    ],
+    "colors": "B",
+    "manaValue": 1
+  }
+}

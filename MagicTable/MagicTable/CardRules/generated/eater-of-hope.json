@@ -1,0 +1,145 @@
+{
+  "card": {
+    "name": "Eater of Hope",
+    "layout": "normal",
+    "manaCost": "{5}{B}{B}",
+    "manaValue": 7,
+    "type": "Creature — Demon",
+    "text": "Flying\n{B}, Sacrifice another creature: Regenerate this creature.\n{2}{B}, Sacrifice two other creatures: Destroy target creature.",
+    "colors": "B",
+    "power": "6",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Demon",
+    "power": "6",
+    "toughness": "4",
+    "manaCost": "{5}{B}{B}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{B}, Sacrifice another creature: Regenerate this creature.",
+        "effects": [
+          {
+            "effect": "regenerate",
+            "what": {
+              "self": true
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "creature to sacrifice",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1,
+            "other": true
+          }
+        ],
+        "cost": {
+          "mana": "{B}",
+          "sacrifice": {
+            "kind": "card",
+            "prompt": "creature to sacrifice",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1,
+            "other": true
+          }
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "{2}{B}, Sacrifice two other creatures: Destroy target creature.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 1
+            },
+            "to": "graveyard",
+            "destroy": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "other creatures to sacrifice",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 2,
+            "max": 2
+          },
+          {
+            "kind": "card",
+            "prompt": "target creature",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "mana": "{2}{B}",
+          "sacrifice": {
+            "kind": "card",
+            "prompt": "other creatures to sacrifice",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 2,
+            "max": 2
+          }
+        }
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "B",
+    "manaValue": 7
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "card": {
+    "name": "Great Oak Guardian",
+    "layout": "normal",
+    "manaCost": "{5}{G}",
+    "manaValue": 6,
+    "type": "Creature — Treefolk",
+    "text": "Flash (You may cast this spell any time you could cast an instant.)\nReach\nWhen this creature enters, creatures target player controls get +2/+2 until end of turn. Untap them.",
+    "colors": "G",
+    "power": "4",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Creature — Treefolk",
+    "power": "4",
+    "toughness": "5",
+    "manaCost": "{5}{G}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, creatures target player controls get +2/+2 until end of turn. Untap them.",
+        "effects": [
+          {
+            "effect": "playerGroupPump",
+            "p": 2,
+            "t": 2,
+            "untap": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "player",
+            "prompt": "target player",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "flash",
+      "reach"
+    ],
+    "colors": "G",
+    "manaValue": 6
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "card": {
+    "name": "Banishing Light",
+    "layout": "normal",
+    "manaCost": "{2}{W}",
+    "manaValue": 3,
+    "type": "Enchantment",
+    "text": "When this enchantment enters, exile target nonland permanent an opponent controls until this enchantment leaves the battlefield.",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{2}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this enchantment enters, exile target nonland permanent an opponent controls until this enchantment leaves the battlefield.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "exile",
+            "untilLeaves": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target nonland permanent an opponent controls",
+            "filter": {
+              "types": [],
+              "noneOf": [
+                "land",
+                "Instant",
+                "Sorcery"
+              ],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "opponents",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "colors": "W",
+    "manaValue": 3
+  }
+}

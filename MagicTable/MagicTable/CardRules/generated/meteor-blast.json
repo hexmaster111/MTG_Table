@@ -1,0 +1,30 @@
+{
+  "card": {
+    "name": "Meteor Blast",
+    "layout": "normal",
+    "manaCost": "{X}{R}{R}{R}",
+    "manaValue": 3,
+    "type": "Sorcery",
+    "text": "Meteor Blast deals 4 damage to each of X targets.",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{X}{R}{R}{R}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Meteor Blast deals 4 damage to each of X targets.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Meteor Blast deals 4 damage to each of X targets."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "R",
+    "manaValue": 3
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "card": {
+    "name": "Mirrorweave",
+    "layout": "normal",
+    "manaCost": "{2}{W/U}{W/U}",
+    "manaValue": 4,
+    "type": "Instant",
+    "text": "Each other creature becomes a copy of target nonlegendary creature until end of turn.",
+    "colors": "WU"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{2}{W/U}{W/U}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Each other creature becomes a copy of target nonlegendary creature until end of turn.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Each other creature becomes a copy of target nonlegendary creature until end of turn."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "WU",
+    "manaValue": 4
+  }
+}

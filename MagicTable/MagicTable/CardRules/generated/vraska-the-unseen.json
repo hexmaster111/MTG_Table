@@ -1,0 +1,91 @@
+{
+  "card": {
+    "name": "Vraska the Unseen",
+    "layout": "normal",
+    "manaCost": "{3}{B}{G}",
+    "manaValue": 5,
+    "type": "Legendary Planeswalker — Vraska",
+    "text": "[+1]: Until your next turn, whenever a creature deals combat damage to Vraska, destroy that creature.\n[−3]: Destroy target nonland permanent.\n[−7]: Create three 1/1 black Assassin creature tokens with \"Whenever this token deals combat damage to a player, that player loses the game.\"",
+    "colors": "BG",
+    "loyalty": "5"
+  },
+  "rules": {
+    "type": "Legendary Planeswalker — Vraska",
+    "manaCost": "{3}{B}{G}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "[+1]: Until your next turn, whenever a creature deals combat damage to Vraska, destroy that creature.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Until your next turn, whenever a creature deals combat damage to Vraska, destroy that creature."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "loyalty": 1,
+          "counterKind": "loyalty"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "[−3]: Destroy target nonland permanent.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "graveyard",
+            "destroy": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target nonland permanent",
+            "filter": {
+              "types": [],
+              "noneOf": [
+                "land",
+                "Instant",
+                "Sorcery"
+              ],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "loyalty": -3,
+          "counterKind": "loyalty"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "[−7]: Create three 1/1 black Assassin creature tokens with \"Whenever this token deals combat damage to a player, that player loses the game.\"",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 3,
+            "label": "1/1 Assassin"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "loyalty": -7,
+          "counterKind": "loyalty"
+        }
+      }
+    ],
+    "colors": "BG",
+    "manaValue": 5,
+    "loyalty": "5"
+  }
+}

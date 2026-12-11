@@ -1,0 +1,72 @@
+{
+  "card": {
+    "name": "Bronze Guardian",
+    "layout": "normal",
+    "manaCost": "{4}{W}",
+    "manaValue": 5,
+    "type": "Artifact Creature — Golem",
+    "text": "Double strike\nWard {2} (Whenever this creature becomes the target of a spell or ability an opponent controls, counter it unless that player pays {2}.)\nOther artifacts you control have ward {2}.\nBronze Guardian's power is equal to the number of artifacts you control.",
+    "colors": "W",
+    "power": "*",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Artifact Creature — Golem",
+    "power": "*",
+    "toughness": "5",
+    "manaCost": "{4}{W}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Other artifacts you control have ward {2}.",
+        "effects": [
+          {
+            "effect": "grantKeyword",
+            "filter": {
+              "types": [
+                "artifact"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "other": true,
+            "keywords": [
+              "ward"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "static",
+        "text": "Bronze Guardian's power is equal to the number of artifacts you control.",
+        "effects": [
+          {
+            "effect": "baseStat",
+            "count": {
+              "yours": {
+                "types": [
+                  "artifact"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              }
+            },
+            "power": true
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "double",
+      "ward"
+    ],
+    "colors": "W",
+    "manaValue": 5
+  }
+}

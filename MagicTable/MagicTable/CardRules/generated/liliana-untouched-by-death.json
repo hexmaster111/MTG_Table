@@ -1,0 +1,143 @@
+{
+  "card": {
+    "name": "Liliana, Untouched by Death",
+    "layout": "normal",
+    "manaCost": "{2}{B}{B}",
+    "manaValue": 4,
+    "type": "Legendary Planeswalker — Liliana",
+    "text": "[+1]: Mill three cards. If at least one Zombie card is milled this way, each opponent loses 2 life and you gain 2 life.\n[−2]: Target creature gets -X/-X until end of turn, where X is the number of Zombies you control.\n[−3]: You may cast Zombie spells from your graveyard this turn.",
+    "colors": "B",
+    "loyalty": "4"
+  },
+  "rules": {
+    "type": "Legendary Planeswalker — Liliana",
+    "manaCost": "{2}{B}{B}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "[+1]: Mill three cards. If at least one Zombie card is milled this way, each opponent loses 2 life and you gain 2 life.",
+        "effects": [
+          {
+            "effect": "mill",
+            "n": 3
+          },
+          {
+            "effect": "ifMilled",
+            "filter": {
+              "types": [
+                "Zombie"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "then": [
+              {
+                "effect": "life",
+                "who": "eachOpponent",
+                "delta": -2
+              },
+              {
+                "effect": "life",
+                "delta": 2
+              }
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "loyalty": 1,
+          "counterKind": "loyalty"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "[−2]: Target creature gets -X/-X until end of turn, where X is the number of Zombies you control.",
+        "effects": [
+          {
+            "effect": "recountX",
+            "from": {
+              "yours": {
+                "types": [
+                  "Zombie"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              }
+            }
+          },
+          {
+            "effect": "pump",
+            "who": {
+              "slot": 0
+            },
+            "xp": -1,
+            "xt": -1
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "loyalty": -2,
+          "counterKind": "loyalty"
+        },
+        "xFrom": {
+          "yours": {
+            "types": [
+              "Zombie"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          }
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "[−3]: You may cast Zombie spells from your graveyard this turn.",
+        "effects": [
+          {
+            "effect": "graveyardCast",
+            "filter": {
+              "types": [
+                "Zombie"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "what": "Zombie"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "loyalty": -3,
+          "counterKind": "loyalty"
+        },
+        "optional": true
+      }
+    ],
+    "colors": "B",
+    "manaValue": 4,
+    "loyalty": "4"
+  }
+}

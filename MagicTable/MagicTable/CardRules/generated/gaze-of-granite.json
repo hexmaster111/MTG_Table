@@ -1,0 +1,30 @@
+{
+  "card": {
+    "name": "Gaze of Granite",
+    "layout": "normal",
+    "manaCost": "{X}{B}{B}{G}",
+    "manaValue": 3,
+    "type": "Sorcery",
+    "text": "Destroy each nonland permanent with mana value X or less.",
+    "colors": "BG"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{X}{B}{B}{G}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Destroy each nonland permanent with mana value X or less.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Destroy each nonland permanent with mana value X or less."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "BG",
+    "manaValue": 3
+  }
+}

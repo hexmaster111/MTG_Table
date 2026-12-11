@@ -1,0 +1,47 @@
+{
+  "card": {
+    "name": "Voice of Many",
+    "layout": "normal",
+    "manaCost": "{2}{G}{G}",
+    "manaValue": 4,
+    "type": "Creature — Elf Druid",
+    "text": "When this creature enters, draw a card for each opponent who controls fewer creatures than you.",
+    "colors": "G",
+    "power": "3",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Elf Druid",
+    "power": "3",
+    "toughness": "3",
+    "manaCost": "{2}{G}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, draw a card for each opponent who controls fewer creatures than you.",
+        "effects": [
+          {
+            "effect": "recountX",
+            "from": {
+              "fewerCreatureOpponents": true
+            }
+          },
+          {
+            "effect": "draw",
+            "n": -1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true
+        },
+        "xFrom": {
+          "fewerCreatureOpponents": true
+        }
+      }
+    ],
+    "colors": "G",
+    "manaValue": 4
+  }
+}

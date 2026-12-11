@@ -1,0 +1,148 @@
+{
+  "card": {
+    "name": "Magda, Brazen Outlaw",
+    "layout": "normal",
+    "manaCost": "{1}{R}",
+    "manaValue": 2,
+    "type": "Legendary Creature — Dwarf Berserker",
+    "text": "Other Dwarves you control get +1/+0.\nWhenever a Dwarf you control becomes tapped, create a Treasure token.\nSacrifice five Treasures: Search your library for an artifact or Dragon card, put that card onto the battlefield, then shuffle.",
+    "colors": "R",
+    "power": "2",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Legendary Creature — Dwarf Berserker",
+    "power": "2",
+    "toughness": "1",
+    "manaCost": "{1}{R}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Other Dwarves you control get +1/+0.",
+        "effects": [
+          {
+            "effect": "lord",
+            "other": true,
+            "filter": {
+              "types": [
+                "Dwarf"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "p": 1
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever a Dwarf you control becomes tapped, create a Treasure token.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "Treasure"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "becomesTapped",
+          "self": true,
+          "others": true,
+          "filter": {
+            "types": [
+              "Dwarf"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "Sacrifice five Treasures: Search your library for an artifact or Dragon card, put that card onto the battlefield, then shuffle.",
+        "effects": [
+          {
+            "effect": "search",
+            "search": {
+              "text": "an artifact or Dragon",
+              "types": [
+                "artifact",
+                "Dragon"
+              ],
+              "count": 1,
+              "to": "battlefield"
+            },
+            "slot": 1
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "Treasures to sacrifice",
+            "filter": {
+              "types": [
+                "Treasure"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 5,
+            "max": 5
+          },
+          {
+            "kind": "library",
+            "prompt": "an artifact or Dragon",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "whose": "you",
+            "max": 1,
+            "search": {
+              "text": "an artifact or Dragon",
+              "types": [
+                "artifact",
+                "Dragon"
+              ],
+              "count": 1,
+              "to": "battlefield"
+            }
+          }
+        ],
+        "cost": {
+          "sacrifice": {
+            "kind": "card",
+            "prompt": "Treasures to sacrifice",
+            "filter": {
+              "types": [
+                "Treasure"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 5,
+            "max": 5
+          }
+        }
+      }
+    ],
+    "colors": "R",
+    "manaValue": 2
+  }
+}

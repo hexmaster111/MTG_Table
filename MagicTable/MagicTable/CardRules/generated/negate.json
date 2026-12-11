@@ -1,0 +1,47 @@
+{
+  "card": {
+    "name": "Negate",
+    "layout": "normal",
+    "manaCost": "{1}{U}",
+    "manaValue": 2,
+    "type": "Instant",
+    "text": "Counter target noncreature spell.",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{1}{U}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Counter target noncreature spell.",
+        "effects": [
+          {
+            "effect": "counterSpell"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "spell",
+            "prompt": "target noncreature spell",
+            "filter": {
+              "types": [],
+              "noneOf": [
+                "creature"
+              ],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "graveyard",
+            "min": 1,
+            "max": 1
+          }
+        ]
+      }
+    ],
+    "colors": "U",
+    "manaValue": 2
+  }
+}

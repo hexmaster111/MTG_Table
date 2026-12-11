@@ -1,0 +1,52 @@
+{
+  "card": {
+    "name": "Rampaging Baloths",
+    "layout": "normal",
+    "manaCost": "{4}{G}{G}",
+    "manaValue": 6,
+    "type": "Creature — Beast",
+    "text": "Trample\nLandfall — Whenever a land you control enters, create a 4/4 green Beast creature token.",
+    "colors": "G",
+    "power": "6",
+    "toughness": "6"
+  },
+  "rules": {
+    "type": "Creature — Beast",
+    "power": "6",
+    "toughness": "6",
+    "manaCost": "{4}{G}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever a land you control enters, create a 4/4 green Beast creature token.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "4/4 Beast"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true,
+          "others": true,
+          "filter": {
+            "types": [
+              "land"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you"
+        }
+      }
+    ],
+    "keywords": [
+      "trample"
+    ],
+    "colors": "G",
+    "manaValue": 6
+  }
+}

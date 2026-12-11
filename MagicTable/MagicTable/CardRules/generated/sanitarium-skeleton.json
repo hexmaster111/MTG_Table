@@ -1,0 +1,38 @@
+{
+  "card": {
+    "name": "Sanitarium Skeleton",
+    "layout": "normal",
+    "manaCost": "{B}",
+    "manaValue": 1,
+    "type": "Creature — Skeleton",
+    "text": "{2}{B}: Return this card from your graveyard to your hand.",
+    "colors": "B",
+    "power": "1",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Skeleton",
+    "power": "1",
+    "toughness": "2",
+    "manaCost": "{B}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{2}{B}: Return this card from your graveyard to your hand.",
+        "effects": [
+          {
+            "effect": "returnSelfToHand"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{2}{B}"
+        },
+        "fromGraveyard": true
+      }
+    ],
+    "colors": "B",
+    "manaValue": 1
+  }
+}

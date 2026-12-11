@@ -1,0 +1,65 @@
+{
+  "card": {
+    "name": "Hissing Iguanar",
+    "layout": "normal",
+    "manaCost": "{2}{R}",
+    "manaValue": 3,
+    "type": "Creature — Lizard",
+    "text": "Whenever another creature dies, you may have this creature deal 1 damage to target player or planeswalker.",
+    "colors": "R",
+    "power": "3",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Lizard",
+    "power": "3",
+    "toughness": "1",
+    "manaCost": "{2}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever another creature dies, you may have this creature deal 1 damage to target player or planeswalker.",
+        "effects": [
+          {
+            "effect": "damage",
+            "n": 1,
+            "to": {
+              "slot": 0
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "player",
+            "prompt": "target player or planeswalker",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "event": "dies",
+          "others": true,
+          "filter": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          }
+        },
+        "optional": true
+      }
+    ],
+    "colors": "R",
+    "manaValue": 3
+  }
+}

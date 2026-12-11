@@ -1,0 +1,30 @@
+{
+  "card": {
+    "name": "Clone Legion",
+    "layout": "normal",
+    "manaCost": "{7}{U}{U}",
+    "manaValue": 9,
+    "type": "Sorcery",
+    "text": "For each creature target player controls, create a token that's a copy of that creature.",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{7}{U}{U}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "For each creature target player controls, create a token that's a copy of that creature.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "For each creature target player controls, create a token that's a copy of that creature."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "U",
+    "manaValue": 9
+  }
+}

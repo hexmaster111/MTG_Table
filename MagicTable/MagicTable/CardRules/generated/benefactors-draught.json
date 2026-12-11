@@ -1,0 +1,49 @@
+{
+  "card": {
+    "name": "Benefactor's Draught",
+    "layout": "normal",
+    "manaCost": "{1}{G}",
+    "manaValue": 2,
+    "type": "Instant",
+    "text": "Untap all creatures. Until end of turn, whenever a creature an opponent controls blocks, draw a card.\nDraw a card.",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{1}{G}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Untap all creatures. Until end of turn, whenever a creature an opponent controls blocks, draw a card. Draw a card.",
+        "effects": [
+          {
+            "effect": "tap",
+            "what": {
+              "group": {
+                "types": [
+                  "creature"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              }
+            }
+          },
+          {
+            "effect": "byHand",
+            "text": "Until end of turn, whenever a creature an opponent controls blocks, draw a card."
+          },
+          {
+            "effect": "draw",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "G",
+    "manaValue": 2
+  }
+}

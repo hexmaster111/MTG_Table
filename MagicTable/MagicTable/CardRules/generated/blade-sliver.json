@@ -1,0 +1,45 @@
+{
+  "card": {
+    "name": "Blade Sliver",
+    "layout": "normal",
+    "manaCost": "{2}{R}",
+    "manaValue": 3,
+    "type": "Creature — Sliver",
+    "text": "All Sliver creatures get +1/+0.",
+    "colors": "R",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Sliver",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{2}{R}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "All Sliver creatures get +1/+0.",
+        "effects": [
+          {
+            "effect": "lord",
+            "filter": {
+              "types": [
+                "Sliver",
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "p": 1,
+            "allPlayers": true
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "R",
+    "manaValue": 3
+  }
+}

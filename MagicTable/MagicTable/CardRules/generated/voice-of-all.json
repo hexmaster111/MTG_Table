@@ -1,0 +1,61 @@
+{
+  "card": {
+    "name": "Voice of All",
+    "layout": "normal",
+    "manaCost": "{2}{W}{W}",
+    "manaValue": 4,
+    "type": "Creature — Angel",
+    "text": "Flying\nAs this creature enters, choose a color.\nThis creature has protection from the chosen color.",
+    "colors": "W",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Angel",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{2}{W}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "As this creature enters, choose a color.",
+        "effects": [
+          {
+            "effect": "chooseColor"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "color",
+            "prompt": "a color",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "self": true
+        }
+      },
+      {
+        "kind": "static",
+        "text": "This creature has protection from the chosen color.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "W",
+    "manaValue": 4
+  }
+}

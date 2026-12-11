@@ -1,0 +1,51 @@
+{
+  "card": {
+    "name": "Undermine",
+    "layout": "normal",
+    "manaCost": "{U}{U}{B}",
+    "manaValue": 3,
+    "type": "Instant",
+    "text": "Counter target spell. Its controller loses 3 life.",
+    "colors": "UB"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{U}{U}{B}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Counter target spell. Its controller loses 3 life.",
+        "effects": [
+          {
+            "effect": "counterSpell"
+          },
+          {
+            "effect": "life",
+            "who": "controllerOf",
+            "delta": -3,
+            "slot": 0
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "spell",
+            "prompt": "target spell",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "graveyard",
+            "min": 1,
+            "max": 1
+          }
+        ]
+      }
+    ],
+    "colors": "UB",
+    "manaValue": 3
+  }
+}

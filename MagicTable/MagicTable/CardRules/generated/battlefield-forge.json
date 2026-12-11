@@ -1,0 +1,16 @@
+{
+  "card": {
+    "name": "Battlefield Forge",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "{T}: Add {C}.\n{T}: Add {R} or {W}. This land deals 1 damage to you.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "WRC",
+    "colors": "",
+    "lifeColors": "RW"
+  }
+}

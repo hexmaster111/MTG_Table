@@ -1,0 +1,17 @@
+{
+  "card": {
+    "name": "Surge to Victory",
+    "layout": "normal",
+    "manaCost": "{4}{R}{R}",
+    "manaValue": 6,
+    "type": "Sorcery",
+    "text": "Exile target instant or sorcery card from your graveyard. Creatures you control get +X/+0 until end of turn, where X is that card's mana value. Whenever a creature you control deals combat damage to a player this turn, copy the exiled card. You may cast the copy without paying its mana cost.",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{4}{R}{R}",
+    "colors": "R",
+    "manaValue": 6
+  }
+}

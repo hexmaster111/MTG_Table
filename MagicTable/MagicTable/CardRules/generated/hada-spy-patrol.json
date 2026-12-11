@@ -1,0 +1,62 @@
+{
+  "card": {
+    "name": "Hada Spy Patrol",
+    "layout": "leveler",
+    "manaCost": "{1}{U}",
+    "manaValue": 2,
+    "type": "Creature — Human Rogue",
+    "text": "Level up {2}{U} ({2}{U}: Put a level counter on this. Level up only as a sorcery.)\nLEVEL 1-2\n2/2\nThis creature can't be blocked.\nLEVEL 3+\n3/3\nShroud (This creature can't be the target of spells or abilities.)\nThis creature can't be blocked.",
+    "colors": "U",
+    "power": "1",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Human Rogue",
+    "power": "1",
+    "toughness": "1",
+    "manaCost": "{1}{U}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "2/2",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "static",
+        "text": "This creature can't be blocked.",
+        "effects": [
+          {
+            "effect": "evasion"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "static",
+        "text": "3/3",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "static",
+        "text": "This creature can't be blocked.",
+        "effects": [
+          {
+            "effect": "evasion"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "level",
+      "l",
+      "shroud"
+    ],
+    "colors": "U",
+    "manaValue": 2
+  }
+}

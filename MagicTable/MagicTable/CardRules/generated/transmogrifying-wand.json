@@ -1,0 +1,77 @@
+{
+  "card": {
+    "name": "Transmogrifying Wand",
+    "layout": "normal",
+    "manaCost": "{3}",
+    "manaValue": 3,
+    "type": "Artifact",
+    "text": "This artifact enters with three charge counters on it.\n{1}, {T}, Remove a charge counter from this artifact: Destroy target creature. Its controller creates a 2/4 white Ox creature token. Activate only as a sorcery.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact",
+    "manaCost": "{3}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This artifact enters with three charge counters on it.",
+        "effects": [
+          {
+            "effect": "entersWithCounters",
+            "n": 3,
+            "kind": "charge"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "{1}, {T}, Remove a charge counter from this artifact: Destroy target creature. Its controller creates a 2/4 white Ox creature token. Activate only as a sorcery.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "graveyard",
+            "destroy": true
+          },
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "2/4 Ox",
+            "controllerOfSlot": 0
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "mana": "{1}",
+          "tap": true,
+          "removeCounters": 1,
+          "counterKind": "charge"
+        },
+        "onlyIf": "sorcery"
+      }
+    ],
+    "colors": "",
+    "manaValue": 3
+  }
+}

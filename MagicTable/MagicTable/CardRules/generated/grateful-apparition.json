@@ -1,0 +1,55 @@
+{
+  "card": {
+    "name": "Grateful Apparition",
+    "layout": "normal",
+    "manaCost": "{1}{W}",
+    "manaValue": 2,
+    "type": "Creature — Spirit",
+    "text": "Flying\nWhenever this creature deals combat damage to a player or planeswalker, proliferate. (Choose any number of permanents and/or players, then give each another counter of each kind already there.)",
+    "colors": "W",
+    "power": "1",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Spirit",
+    "power": "1",
+    "toughness": "1",
+    "manaCost": "{1}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever this creature deals combat damage to a player or planeswalker, proliferate.",
+        "effects": [
+          {
+            "effect": "proliferate"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "permanents to proliferate",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "max": 99,
+            "withCounters": true
+          }
+        ],
+        "trigger": {
+          "event": "dealsCombatDamage",
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "W",
+    "manaValue": 2
+  }
+}

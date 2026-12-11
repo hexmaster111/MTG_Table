@@ -1,0 +1,35 @@
+{
+  "card": {
+    "name": "Foundry of the Consuls",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "{T}: Add {C}.\n{5}, {T}, Sacrifice this land: Create two 1/1 colorless Thopter artifact creature tokens with flying.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "C",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{5}, {T}, Sacrifice this land: Create two 1/1 colorless Thopter artifact creature tokens with flying.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 2,
+            "label": "1/1 Thopter"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{5}",
+          "tap": true,
+          "sacrificeSelf": true
+        }
+      }
+    ],
+    "colors": ""
+  }
+}

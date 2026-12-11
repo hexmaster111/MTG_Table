@@ -1,0 +1,61 @@
+{
+  "card": {
+    "name": "Loyal Guardian",
+    "layout": "normal",
+    "manaCost": "{4}{G}",
+    "manaValue": 5,
+    "type": "Creature — Rhino",
+    "text": "Trample\nLieutenant — At the beginning of combat on your turn, if you control your commander, put a +1/+1 counter on each creature you control.",
+    "colors": "G",
+    "power": "4",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Rhino",
+    "power": "4",
+    "toughness": "4",
+    "manaCost": "{4}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of combat on your turn, if you control your commander, put a +1/+1 counter on each creature you control.",
+        "effects": [
+          {
+            "effect": "ifTurn",
+            "condition": "commander",
+            "then": [
+              {
+                "effect": "counter",
+                "n": 1,
+                "kind": "+1/+1",
+                "who": {
+                  "group": {
+                    "types": [
+                      "creature"
+                    ],
+                    "noneOf": [],
+                    "colors": "",
+                    "notColors": ""
+                  },
+                  "groupWhose": "you"
+                }
+              }
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "beginCombat",
+          "self": true,
+          "whose": "you"
+        }
+      }
+    ],
+    "keywords": [
+      "trample"
+    ],
+    "colors": "G",
+    "manaValue": 5
+  }
+}

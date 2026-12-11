@@ -1,0 +1,57 @@
+{
+  "card": {
+    "name": "Curse of the Swine",
+    "layout": "normal",
+    "manaCost": "{X}{U}{U}",
+    "manaValue": 2,
+    "type": "Sorcery",
+    "text": "Exile X target creatures. For each creature exiled this way, its controller creates a 2/2 green Boar creature token.",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{X}{U}{U}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Exile X target creatures. For each creature exiled this way, its controller creates a 2/2 green Boar creature token.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "exile"
+          },
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "2/2 Boar",
+            "controllerOfSlot": 0,
+            "perCard": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "x target creatures",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "max": 99,
+            "maxIsX": true
+          }
+        ]
+      }
+    ],
+    "colors": "U",
+    "manaValue": 2
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "card": {
+    "name": "Coiling Oracle",
+    "layout": "normal",
+    "manaCost": "{G}{U}",
+    "manaValue": 2,
+    "type": "Creature — Snake Elf Druid",
+    "text": "When this creature enters, reveal the top card of your library. If it's a land card, put it onto the battlefield. Otherwise, put that card into your hand.",
+    "colors": "UG",
+    "power": "1",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Snake Elf Druid",
+    "power": "1",
+    "toughness": "1",
+    "manaCost": "{G}{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, reveal the top card of your library. If it's a land card, put it onto the battlefield. Otherwise, put that card into your hand.",
+        "effects": [
+          {
+            "effect": "revealTopSort",
+            "filter": {
+              "types": [
+                "land"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "ifTo": "battlefield",
+            "elseTo": "hand"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "colors": "UG",
+    "manaValue": 2
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "card": {
+    "name": "Boros Signet",
+    "layout": "normal",
+    "manaCost": "{2}",
+    "manaValue": 2,
+    "type": "Artifact",
+    "text": "{1}, {T}: Add {R}{W}.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact",
+    "produces": "WR",
+    "manaCost": "{2}",
+    "colors": "",
+    "manaValue": 2
+  }
+}

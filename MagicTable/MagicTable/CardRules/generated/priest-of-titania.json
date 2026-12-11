@@ -1,0 +1,22 @@
+{
+  "card": {
+    "name": "Priest of Titania",
+    "layout": "normal",
+    "manaCost": "{1}{G}",
+    "manaValue": 2,
+    "type": "Creature — Elf Druid",
+    "text": "{T}: Add {G} for each Elf on the battlefield.",
+    "colors": "G",
+    "power": "1",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Elf Druid",
+    "power": "1",
+    "toughness": "1",
+    "produces": "G",
+    "manaCost": "{1}{G}",
+    "colors": "G",
+    "manaValue": 2
+  }
+}

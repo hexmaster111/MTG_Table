@@ -1,0 +1,30 @@
+{
+  "card": {
+    "name": "Decimate",
+    "layout": "normal",
+    "manaCost": "{2}{R}{G}",
+    "manaValue": 4,
+    "type": "Sorcery",
+    "text": "Destroy target artifact, target creature, target enchantment, and target land. (You can't cast this spell unless you have legal choices for all its targets.)",
+    "colors": "RG"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{2}{R}{G}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Destroy target artifact, target creature, target enchantment, and target land.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Destroy target artifact, target creature, target enchantment, and target land."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "RG",
+    "manaValue": 4
+  }
+}

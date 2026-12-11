@@ -1,0 +1,49 @@
+{
+  "card": {
+    "name": "Plaza of Harmony",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "When this land enters, if you control two or more Gates, you gain 3 life.\n{T}: Add {C}.\n{T}: Add one mana of any type that a Gate you control could produce.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "C",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this land enters, if you control two or more Gates, you gain 3 life.",
+        "effects": [
+          {
+            "effect": "ifState",
+            "cond": {
+              "kind": "control",
+              "n": 2,
+              "filter": {
+                "types": [
+                  "Gate"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              }
+            },
+            "then": [
+              {
+                "effect": "life",
+                "delta": 3
+              }
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "colors": ""
+  }
+}

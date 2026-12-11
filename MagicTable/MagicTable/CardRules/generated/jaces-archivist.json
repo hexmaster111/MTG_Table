@@ -1,0 +1,38 @@
+{
+  "card": {
+    "name": "Jace's Archivist",
+    "layout": "normal",
+    "manaCost": "{1}{U}{U}",
+    "manaValue": 3,
+    "type": "Creature — Vedalken Wizard",
+    "text": "{U}, {T}: Each player discards their hand, then draws cards equal to the greatest number of cards a player discarded this way.",
+    "colors": "U",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Vedalken Wizard",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{1}{U}{U}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{U}, {T}: Each player discards their hand, then draws cards equal to the greatest number of cards a player discarded this way.",
+        "effects": [
+          {
+            "effect": "windfall"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{U}",
+          "tap": true
+        }
+      }
+    ],
+    "colors": "U",
+    "manaValue": 3
+  }
+}

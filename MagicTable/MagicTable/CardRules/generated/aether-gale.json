@@ -1,0 +1,52 @@
+{
+  "card": {
+    "name": "Aether Gale",
+    "layout": "normal",
+    "manaCost": "{3}{U}{U}",
+    "manaValue": 5,
+    "type": "Sorcery",
+    "text": "Return six target nonland permanents to their owners' hands.",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{3}{U}{U}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Return six target nonland permanents to their owners' hands.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "hand"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "six target nonland permanents",
+            "filter": {
+              "types": [],
+              "noneOf": [
+                "land",
+                "Instant",
+                "Sorcery"
+              ],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 6,
+            "max": 6
+          }
+        ]
+      }
+    ],
+    "colors": "U",
+    "manaValue": 5
+  }
+}

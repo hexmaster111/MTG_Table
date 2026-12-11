@@ -1,0 +1,45 @@
+{
+  "card": {
+    "name": "Naya Soulbeast",
+    "layout": "normal",
+    "manaCost": "{6}{G}{G}",
+    "manaValue": 8,
+    "type": "Creature — Beast",
+    "text": "When you cast this spell, each player reveals the top card of their library. This creature enters with X +1/+1 counters on it, where X is the total mana value of all cards revealed this way.\nTrample",
+    "colors": "G",
+    "power": "0",
+    "toughness": "0"
+  },
+  "rules": {
+    "type": "Creature — Beast",
+    "power": "0",
+    "toughness": "0",
+    "manaCost": "{6}{G}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When you cast this spell, each player reveals the top card of their library. This creature enters with X +1/+1 counters on it, where X is the total mana value of all cards revealed this way.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "each player reveals the top card of their library."
+          },
+          {
+            "effect": "byHand",
+            "text": "This creature enters with X +1/+1 counters on it, where X is the total mana value of all cards revealed this way."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "cast",
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "trample"
+    ],
+    "colors": "G",
+    "manaValue": 8
+  }
+}

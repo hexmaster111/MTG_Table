@@ -1,0 +1,52 @@
+{
+  "card": {
+    "name": "Rionya, Fire Dancer",
+    "layout": "normal",
+    "manaCost": "{3}{R}{R}",
+    "manaValue": 5,
+    "type": "Legendary Creature — Human Wizard",
+    "text": "At the beginning of combat on your turn, create X tokens that are copies of another target creature you control, where X is one plus the number of instant and sorcery spells you've cast this turn. They gain haste. Exile them at the beginning of the next end step.",
+    "colors": "R",
+    "power": "3",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Legendary Creature — Human Wizard",
+    "power": "3",
+    "toughness": "4",
+    "manaCost": "{3}{R}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of combat on your turn, create X tokens that are copies of another target creature you control, where X is one plus the number of instant and sorcery spells you've cast this turn. They gain haste. Exile them at the beginning of the next end step.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "create X tokens that are copies of another target creature you control, where X is one plus the number of instant and sorcery spells you've cast this turn."
+          },
+          {
+            "effect": "gainKeywords",
+            "who": {
+              "created": true
+            },
+            "keywords": [
+              "haste"
+            ]
+          },
+          {
+            "effect": "byHand",
+            "text": "Exile them at the beginning of the next end step."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "beginCombat",
+          "self": true,
+          "whose": "you"
+        }
+      }
+    ],
+    "colors": "R",
+    "manaValue": 5
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "card": {
+    "name": "Rapid Hybridization",
+    "layout": "normal",
+    "manaCost": "{U}",
+    "manaValue": 1,
+    "type": "Instant",
+    "text": "Destroy target creature. It can't be regenerated. That creature's controller creates a 3/3 green Frog Lizard creature token.",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{U}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Destroy target creature. It can't be regenerated. That creature's controller creates a 3/3 green Frog Lizard creature token.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "graveyard",
+            "destroy": true,
+            "noRegen": true
+          },
+          {
+            "effect": "byHand",
+            "text": "That creature's controller creates a 3/3 green Frog Lizard creature token."
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ]
+      }
+    ],
+    "colors": "U",
+    "manaValue": 1
+  }
+}

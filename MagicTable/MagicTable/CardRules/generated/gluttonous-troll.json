@@ -1,0 +1,98 @@
+{
+  "card": {
+    "name": "Gluttonous Troll",
+    "layout": "normal",
+    "manaCost": "{2}{B}{G}",
+    "manaValue": 4,
+    "type": "Creature — Troll",
+    "text": "Trample\nWhen this creature enters, create a number of Food tokens equal to the number of opponents you have. (Food tokens are artifacts with \"{2}, {T}, Sacrifice this token: You gain 3 life.\")\n{1}{G}, Sacrifice another nonland permanent: This creature gets +2/+2 until end of turn.",
+    "colors": "BG",
+    "power": "3",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Troll",
+    "power": "3",
+    "toughness": "3",
+    "manaCost": "{2}{B}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, create a number of Food tokens equal to the number of opponents you have.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "create a number of Food tokens equal to the number of opponents you have."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "{1}{G}, Sacrifice another nonland permanent: This creature gets +2/+2 until end of turn.",
+        "effects": [
+          {
+            "effect": "pump",
+            "p": 2,
+            "t": 2,
+            "who": {
+              "self": true
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "nonland permanent to sacrifice",
+            "filter": {
+              "types": [],
+              "noneOf": [
+                "land",
+                "Instant",
+                "Sorcery"
+              ],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1,
+            "other": true
+          }
+        ],
+        "cost": {
+          "mana": "{1}{G}",
+          "sacrifice": {
+            "kind": "card",
+            "prompt": "nonland permanent to sacrifice",
+            "filter": {
+              "types": [],
+              "noneOf": [
+                "land",
+                "Instant",
+                "Sorcery"
+              ],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1,
+            "other": true
+          }
+        }
+      }
+    ],
+    "keywords": [
+      "trample"
+    ],
+    "colors": "BG",
+    "manaValue": 4
+  }
+}

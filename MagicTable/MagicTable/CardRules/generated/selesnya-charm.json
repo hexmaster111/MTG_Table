@@ -1,0 +1,114 @@
+{
+  "card": {
+    "name": "Selesnya Charm",
+    "layout": "normal",
+    "manaCost": "{G}{W}",
+    "manaValue": 2,
+    "type": "Instant",
+    "text": "Choose one —\n• Target creature gets +2/+2 and gains trample until end of turn.\n• Exile target creature with power 5 or greater.\n• Create a 2/2 white Knight creature token with vigilance.",
+    "colors": "WG"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{G}{W}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Choose one — • Target creature gets +2/+2 and gains trample until end of turn. • Exile target creature with power 5 or greater. • Create a 2/2 white Knight creature token with vigilance.",
+        "effects": [
+          {
+            "effect": "modes",
+            "modes": [
+              [
+                {
+                  "effect": "pump",
+                  "p": 2,
+                  "t": 2,
+                  "who": {
+                    "slot": 1
+                  },
+                  "keywords": [
+                    "trample"
+                  ]
+                }
+              ],
+              [
+                {
+                  "effect": "move",
+                  "what": {
+                    "slot": 2
+                  },
+                  "to": "exile"
+                }
+              ],
+              [
+                {
+                  "effect": "token",
+                  "n": 1,
+                  "label": "2/2 Knight"
+                }
+              ]
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "mode",
+            "prompt": "one mode",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1,
+            "labels": [
+              "Target creature gets +2/+2 and gains trample until end of turn",
+              "Exile target creature with power 5 or greater",
+              "Create a 2/2 white Knight creature token with vigilance"
+            ]
+          },
+          {
+            "kind": "card",
+            "prompt": "target creature",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "max": 1,
+            "forMode": 1
+          },
+          {
+            "kind": "card",
+            "prompt": "target creature with power 5 or greater",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "stat": "power",
+              "statN": 5
+            },
+            "zone": "battlefield",
+            "max": 1,
+            "forMode": 2
+          }
+        ]
+      }
+    ],
+    "colors": "WG",
+    "manaValue": 2
+  }
+}

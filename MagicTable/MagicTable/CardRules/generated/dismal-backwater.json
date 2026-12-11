@@ -1,0 +1,43 @@
+{
+  "card": {
+    "name": "Dismal Backwater",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "This land enters tapped.\nWhen this land enters, you gain 1 life.\n{T}: Add {U} or {B}.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "UB",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This land enters tapped.",
+        "effects": [
+          {
+            "effect": "entersTapped"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "When this land enters, you gain 1 life.",
+        "effects": [
+          {
+            "effect": "life",
+            "delta": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "colors": ""
+  }
+}

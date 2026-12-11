@@ -1,0 +1,62 @@
+{
+  "card": {
+    "name": "Enlightened Tutor",
+    "layout": "normal",
+    "manaCost": "{W}",
+    "manaValue": 1,
+    "type": "Instant",
+    "text": "Search your library for an artifact or enchantment card, reveal it, then shuffle and put that card on top.",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{W}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Search your library for an artifact or enchantment card, reveal it, then shuffle and put that card on top.",
+        "effects": [
+          {
+            "effect": "search",
+            "search": {
+              "text": "an artifact or enchantment",
+              "reveal": true,
+              "types": [
+                "artifact",
+                "enchantment"
+              ],
+              "count": 1
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "library",
+            "prompt": "an artifact or enchantment",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "whose": "you",
+            "max": 1,
+            "search": {
+              "text": "an artifact or enchantment",
+              "reveal": true,
+              "types": [
+                "artifact",
+                "enchantment"
+              ],
+              "count": 1
+            }
+          }
+        ]
+      }
+    ],
+    "colors": "W",
+    "manaValue": 1
+  }
+}

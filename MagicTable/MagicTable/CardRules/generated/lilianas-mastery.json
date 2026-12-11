@@ -1,0 +1,56 @@
+{
+  "card": {
+    "name": "Liliana's Mastery",
+    "layout": "normal",
+    "manaCost": "{3}{B}{B}",
+    "manaValue": 5,
+    "type": "Enchantment",
+    "text": "Zombies you control get +1/+1.\nWhen this enchantment enters, create two 2/2 black Zombie creature tokens.",
+    "colors": "B"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{3}{B}{B}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Zombies you control get +1/+1.",
+        "effects": [
+          {
+            "effect": "lord",
+            "filter": {
+              "types": [
+                "Zombie"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "p": 1,
+            "t": 1
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "When this enchantment enters, create two 2/2 black Zombie creature tokens.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 2,
+            "label": "2/2 Zombie"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "colors": "B",
+    "manaValue": 5
+  }
+}

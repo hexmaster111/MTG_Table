@@ -1,0 +1,126 @@
+{
+  "card": {
+    "name": "Freyalise, Llanowar's Fury",
+    "layout": "normal",
+    "manaCost": "{3}{G}{G}",
+    "manaValue": 5,
+    "type": "Legendary Planeswalker — Freyalise",
+    "text": "[+2]: Create a 1/1 green Elf Druid creature token with \"{T}: Add {G}.\"\n[−2]: Destroy target artifact or enchantment.\n[−6]: Draw a card for each green creature you control.\nFreyalise, Llanowar's Fury can be your commander.",
+    "colors": "G",
+    "loyalty": "3"
+  },
+  "rules": {
+    "type": "Legendary Planeswalker — Freyalise",
+    "manaCost": "{3}{G}{G}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "[+2]: Create a 1/1 green Elf Druid creature token with \"{T}: Add {G}.\"",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "1/1 Elf Druid"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "loyalty": 2,
+          "counterKind": "loyalty"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "[−2]: Destroy target artifact or enchantment.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "graveyard",
+            "destroy": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target artifact or enchantment",
+            "filter": {
+              "types": [
+                "artifact",
+                "enchantment"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "anyType": true
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "loyalty": -2,
+          "counterKind": "loyalty"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "[−6]: Draw a card for each green creature you control.",
+        "effects": [
+          {
+            "effect": "recountX",
+            "from": {
+              "yours": {
+                "types": [
+                  "creature"
+                ],
+                "noneOf": [],
+                "colors": "G",
+                "notColors": ""
+              }
+            }
+          },
+          {
+            "effect": "draw",
+            "n": -1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "loyalty": -6,
+          "counterKind": "loyalty"
+        },
+        "xFrom": {
+          "yours": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "G",
+            "notColors": ""
+          }
+        }
+      },
+      {
+        "kind": "static",
+        "text": "Freyalise, Llanowar's Fury can be your commander.",
+        "effects": [
+          {
+            "effect": "nothing"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "G",
+    "manaValue": 5,
+    "loyalty": "3"
+  }
+}

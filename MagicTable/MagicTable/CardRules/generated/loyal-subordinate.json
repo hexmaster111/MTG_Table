@@ -1,0 +1,50 @@
+{
+  "card": {
+    "name": "Loyal Subordinate",
+    "layout": "normal",
+    "manaCost": "{2}{B}",
+    "manaValue": 3,
+    "type": "Creature — Zombie",
+    "text": "Menace (This creature can't be blocked except by two or more creatures.)\nLieutenant — At the beginning of combat on your turn, if you control your commander, each opponent loses 3 life.",
+    "colors": "B",
+    "power": "3",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Zombie",
+    "power": "3",
+    "toughness": "1",
+    "manaCost": "{2}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of combat on your turn, if you control your commander, each opponent loses 3 life.",
+        "effects": [
+          {
+            "effect": "ifTurn",
+            "condition": "commander",
+            "then": [
+              {
+                "effect": "life",
+                "who": "eachOpponent",
+                "delta": -3
+              }
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "beginCombat",
+          "self": true,
+          "whose": "you"
+        }
+      }
+    ],
+    "keywords": [
+      "menace"
+    ],
+    "colors": "B",
+    "manaValue": 3
+  }
+}

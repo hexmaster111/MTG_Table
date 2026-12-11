@@ -1,0 +1,52 @@
+{
+  "card": {
+    "name": "Silklash Spider",
+    "layout": "normal",
+    "manaCost": "{3}{G}{G}",
+    "manaValue": 5,
+    "type": "Creature — Spider",
+    "text": "Reach\n{X}{G}{G}: This creature deals X damage to each creature with flying.",
+    "colors": "G",
+    "power": "2",
+    "toughness": "7"
+  },
+  "rules": {
+    "type": "Creature — Spider",
+    "power": "2",
+    "toughness": "7",
+    "manaCost": "{3}{G}{G}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{X}{G}{G}: This creature deals X damage to each creature with flying.",
+        "effects": [
+          {
+            "effect": "damage",
+            "n": -1,
+            "to": {
+              "group": {
+                "types": [
+                  "creature"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": "",
+                "creatureKeyword": "flying"
+              }
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{X}{G}{G}"
+        }
+      }
+    ],
+    "keywords": [
+      "reach"
+    ],
+    "colors": "G",
+    "manaValue": 5
+  }
+}

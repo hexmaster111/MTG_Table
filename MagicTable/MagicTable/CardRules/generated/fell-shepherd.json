@@ -1,0 +1,108 @@
+{
+  "card": {
+    "name": "Fell Shepherd",
+    "layout": "normal",
+    "manaCost": "{5}{B}{B}",
+    "manaValue": 7,
+    "type": "Creature — Avatar",
+    "text": "Whenever this creature deals combat damage to a player, you may return to your hand all creature cards that were put into your graveyard from the battlefield this turn.\n{B}, Sacrifice another creature: Target creature gets -2/-2 until end of turn.",
+    "colors": "B",
+    "power": "8",
+    "toughness": "6"
+  },
+  "rules": {
+    "type": "Creature — Avatar",
+    "power": "8",
+    "toughness": "6",
+    "manaCost": "{5}{B}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever this creature deals combat damage to a player, you may return to your hand all creature cards that were put into your graveyard from the battlefield this turn.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "you may return to your hand all creature cards that were put into your graveyard from the battlefield this turn."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "dealsCombatDamage",
+          "self": true
+        },
+        "optional": true
+      },
+      {
+        "kind": "activated",
+        "text": "{B}, Sacrifice another creature: Target creature gets -2/-2 until end of turn.",
+        "effects": [
+          {
+            "effect": "pump",
+            "p": -2,
+            "t": -2,
+            "who": {
+              "slot": 1
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "creature to sacrifice",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1,
+            "other": true
+          },
+          {
+            "kind": "card",
+            "prompt": "target creature",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "mana": "{B}",
+          "sacrifice": {
+            "kind": "card",
+            "prompt": "creature to sacrifice",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1,
+            "other": true
+          }
+        }
+      }
+    ],
+    "colors": "B",
+    "manaValue": 7
+  }
+}

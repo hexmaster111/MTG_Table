@@ -1,0 +1,21 @@
+{
+  "card": {
+    "name": "Darksteel Ingot",
+    "layout": "normal",
+    "manaCost": "{3}",
+    "manaValue": 3,
+    "type": "Artifact",
+    "text": "Indestructible (Effects that say \"destroy\" don't destroy this artifact.)\n{T}: Add one mana of any color.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact",
+    "produces": "*",
+    "manaCost": "{3}",
+    "keywords": [
+      "indestructible"
+    ],
+    "colors": "",
+    "manaValue": 3
+  }
+}

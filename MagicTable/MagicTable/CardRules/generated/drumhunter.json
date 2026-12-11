@@ -1,0 +1,61 @@
+{
+  "card": {
+    "name": "Drumhunter",
+    "layout": "normal",
+    "manaCost": "{3}{G}",
+    "manaValue": 4,
+    "type": "Creature — Human Druid Warrior",
+    "text": "At the beginning of your end step, if you control a creature with power 5 or greater, you may draw a card.\n{T}: Add {C}.",
+    "colors": "G",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Human Druid Warrior",
+    "power": "2",
+    "toughness": "2",
+    "produces": "C",
+    "manaCost": "{3}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of your end step, if you control a creature with power 5 or greater, you may draw a card.",
+        "effects": [
+          {
+            "effect": "ifState",
+            "cond": {
+              "kind": "control",
+              "n": 1,
+              "filter": {
+                "types": [
+                  "creature"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": "",
+                "stat": "power",
+                "statN": 5
+              }
+            },
+            "then": [
+              {
+                "effect": "draw",
+                "n": 1
+              }
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "endStep",
+          "self": true,
+          "whose": "you"
+        },
+        "optional": true
+      }
+    ],
+    "colors": "G",
+    "manaValue": 4
+  }
+}

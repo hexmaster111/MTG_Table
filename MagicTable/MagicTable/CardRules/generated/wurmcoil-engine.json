@@ -1,0 +1,44 @@
+{
+  "card": {
+    "name": "Wurmcoil Engine",
+    "layout": "normal",
+    "manaCost": "{6}",
+    "manaValue": 6,
+    "type": "Artifact Creature — Phyrexian Wurm",
+    "text": "Deathtouch, lifelink\nWhen this creature dies, create a 3/3 colorless Phyrexian Wurm artifact creature token with deathtouch and a 3/3 colorless Phyrexian Wurm artifact creature token with lifelink.",
+    "colors": "",
+    "power": "6",
+    "toughness": "6"
+  },
+  "rules": {
+    "type": "Artifact Creature — Phyrexian Wurm",
+    "power": "6",
+    "toughness": "6",
+    "manaCost": "{6}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature dies, create a 3/3 colorless Phyrexian Wurm artifact creature token with deathtouch and a 3/3 colorless Phyrexian Wurm artifact creature token with lifelink.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "3/3 Phyrexian Wurm"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "dies",
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "deathtouch",
+      "lifelink"
+    ],
+    "colors": "",
+    "manaValue": 6
+  }
+}

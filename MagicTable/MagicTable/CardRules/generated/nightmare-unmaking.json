@@ -1,0 +1,25 @@
+{
+  "card": {
+    "name": "Nightmare Unmaking",
+    "layout": "normal",
+    "manaCost": "{3}{B}{B}",
+    "manaValue": 5,
+    "type": "Sorcery",
+    "text": "Choose one —\n• Exile each creature with power greater than the number of cards in your hand.\n• Exile each creature with power less than the number of cards in your hand.",
+    "colors": "B"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{3}{B}{B}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Choose one — • Exile each creature with power greater than the number of cards in your hand. • Exile each creature with power less than the number of cards in your hand.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "B",
+    "manaValue": 5
+  }
+}

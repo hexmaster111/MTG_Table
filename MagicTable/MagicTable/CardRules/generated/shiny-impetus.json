@@ -1,0 +1,85 @@
+{
+  "card": {
+    "name": "Shiny Impetus",
+    "layout": "normal",
+    "manaCost": "{2}{R}",
+    "manaValue": 3,
+    "type": "Enchantment — Aura",
+    "text": "Enchant creature\nEnchanted creature gets +2/+2 and is goaded. (It attacks each combat if able and attacks a player other than you if able.)\nWhenever enchanted creature attacks, you create a Treasure token. (It's an artifact with \"{T}, Sacrifice this token: Add one mana of any color.\")",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Enchantment — Aura",
+    "manaCost": "{2}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Enchant creature",
+        "effects": [
+          {
+            "effect": "attach"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "creature to enchant",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1,
+            "other": true
+          }
+        ],
+        "trigger": {
+          "self": true
+        },
+        "optional": true
+      },
+      {
+        "kind": "static",
+        "text": "Enchanted creature gets +2/+2 and is goaded.",
+        "effects": [
+          {
+            "effect": "attachedBoost",
+            "p": 2,
+            "t": 2
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever enchanted creature attacks, you create a Treasure token.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "Treasure"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "attacks",
+          "others": true,
+          "host": true
+        }
+      }
+    ],
+    "keywords": [
+      "enchant"
+    ],
+    "colors": "R",
+    "manaValue": 3
+  }
+}

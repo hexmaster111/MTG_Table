@@ -1,0 +1,52 @@
+{
+  "card": {
+    "name": "Fertilid",
+    "layout": "normal",
+    "manaCost": "{2}{G}",
+    "manaValue": 3,
+    "type": "Creature — Elemental",
+    "text": "This creature enters with two +1/+1 counters on it.\n{1}{G}, Remove a +1/+1 counter from this creature: Target player searches their library for a basic land card, puts it onto the battlefield tapped, then shuffles.",
+    "colors": "G",
+    "power": "0",
+    "toughness": "0"
+  },
+  "rules": {
+    "type": "Creature — Elemental",
+    "power": "0",
+    "toughness": "0",
+    "manaCost": "{2}{G}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This creature enters with two +1/+1 counters on it.",
+        "effects": [
+          {
+            "effect": "entersWithCounters",
+            "n": 2,
+            "kind": "+1/+1"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "{1}{G}, Remove a +1/+1 counter from this creature: Target player searches their library for a basic land card, puts it onto the battlefield tapped, then shuffles.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Target player searches their library for a basic land card, puts it onto the battlefield tapped, then shuffles."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "mana": "{1}{G}",
+          "removeCounters": 1,
+          "counterKind": "+1/+1"
+        }
+      }
+    ],
+    "colors": "G",
+    "manaValue": 3
+  }
+}

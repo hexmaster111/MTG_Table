@@ -1,0 +1,56 @@
+{
+  "card": {
+    "name": "Primeval Protector",
+    "layout": "normal",
+    "manaCost": "{10}{G}",
+    "manaValue": 11,
+    "type": "Creature — Avatar",
+    "text": "This spell costs {1} less to cast for each creature your opponents control.\nWhen this creature enters, put a +1/+1 counter on each other creature you control.",
+    "colors": "G",
+    "power": "10",
+    "toughness": "10"
+  },
+  "rules": {
+    "type": "Creature — Avatar",
+    "power": "10",
+    "toughness": "10",
+    "manaCost": "{10}{G}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This spell costs {1} less to cast for each creature your opponents control.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, put a +1/+1 counter on each other creature you control.",
+        "effects": [
+          {
+            "effect": "counter",
+            "n": 1,
+            "kind": "+1/+1",
+            "who": {
+              "group": {
+                "types": [
+                  "creature"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              },
+              "groupWhose": "you"
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "colors": "G",
+    "manaValue": 11
+  }
+}

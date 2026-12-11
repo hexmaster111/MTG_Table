@@ -1,0 +1,30 @@
+{
+  "card": {
+    "name": "Painful Truths",
+    "layout": "normal",
+    "manaCost": "{2}{B}",
+    "manaValue": 3,
+    "type": "Sorcery",
+    "text": "Converge — You draw X cards and lose X life, where X is the number of colors of mana spent to cast this spell.",
+    "colors": "B"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{2}{B}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "You draw X cards and lose X life, where X is the number of colors of mana spent to cast this spell.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "You draw X cards and lose X life, where X is the number of colors of mana spent to cast this spell."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "B",
+    "manaValue": 3
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "card": {
+    "name": "Sanguine Bond",
+    "layout": "normal",
+    "manaCost": "{3}{B}{B}",
+    "manaValue": 5,
+    "type": "Enchantment",
+    "text": "Whenever you gain life, target opponent loses that much life.",
+    "colors": "B"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{3}{B}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever you gain life, target opponent loses that much life.",
+        "effects": [
+          {
+            "effect": "life",
+            "who": "target",
+            "delta": -1,
+            "slot": 0,
+            "perX": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "player",
+            "prompt": "target opponent",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "opponents",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "event": "lifeGained",
+          "self": true
+        }
+      }
+    ],
+    "colors": "B",
+    "manaValue": 5
+  }
+}

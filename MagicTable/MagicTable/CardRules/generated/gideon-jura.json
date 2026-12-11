@@ -1,0 +1,98 @@
+{
+  "card": {
+    "name": "Gideon Jura",
+    "layout": "normal",
+    "manaCost": "{3}{W}{W}",
+    "manaValue": 5,
+    "type": "Legendary Planeswalker — Gideon",
+    "text": "[+2]: During target opponent's next turn, creatures that player controls attack Gideon Jura if able.\n[−2]: Destroy target tapped creature.\n[0]: Until end of turn, Gideon Jura becomes a 6/6 Human Soldier creature that's still a planeswalker. Prevent all damage that would be dealt to him this turn.",
+    "colors": "W",
+    "loyalty": "6"
+  },
+  "rules": {
+    "type": "Legendary Planeswalker — Gideon",
+    "manaCost": "{3}{W}{W}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "[+2]: During target opponent's next turn, creatures that player controls attack Gideon Jura if able.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "During target opponent's next turn, creatures that player controls attack Gideon Jura if able."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "loyalty": 2,
+          "counterKind": "loyalty"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "[−2]: Destroy target tapped creature.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "graveyard",
+            "destroy": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target tapped creature",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "loose": true
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "loyalty": -2,
+          "counterKind": "loyalty"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "[0]: Until end of turn, Gideon Jura becomes a 6/6 Human Soldier creature that's still a planeswalker. Prevent all damage that would be dealt to him this turn.",
+        "effects": [
+          {
+            "effect": "animate",
+            "who": {
+              "self": true
+            },
+            "p": 6,
+            "t": 6,
+            "types": "Human Soldier",
+            "keywords": []
+          },
+          {
+            "effect": "byHand",
+            "text": "Prevent all damage that would be dealt to him this turn."
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "counterKind": "loyalty"
+        }
+      }
+    ],
+    "colors": "W",
+    "manaValue": 5,
+    "loyalty": "6"
+  }
+}

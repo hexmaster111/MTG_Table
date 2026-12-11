@@ -1,0 +1,45 @@
+{
+  "card": {
+    "name": "Trench Gorger",
+    "layout": "normal",
+    "manaCost": "{6}{U}{U}",
+    "manaValue": 8,
+    "type": "Creature — Leviathan",
+    "text": "Trample\nWhen this creature enters, you may search your library for any number of land cards, exile them, then shuffle. If you do, this creature has base power and base toughness each equal to the number of cards exiled this way.",
+    "colors": "U",
+    "power": "6",
+    "toughness": "6"
+  },
+  "rules": {
+    "type": "Creature — Leviathan",
+    "power": "6",
+    "toughness": "6",
+    "manaCost": "{6}{U}{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, you may search your library for any number of land cards, exile them, then shuffle. If you do, this creature has base power and base toughness each equal to the number of cards exiled this way.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "you may search your library for any number of land cards, exile them, then shuffle."
+          },
+          {
+            "effect": "byHand",
+            "text": "If you do, this creature has base power and base toughness each equal to the number of cards exiled this way."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "self": true
+        },
+        "optional": true
+      }
+    ],
+    "keywords": [
+      "trample"
+    ],
+    "colors": "U",
+    "manaValue": 8
+  }
+}

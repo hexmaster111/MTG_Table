@@ -1,0 +1,94 @@
+{
+  "card": {
+    "name": "Sliver Gravemother",
+    "layout": "normal",
+    "manaCost": "{W}{U}{B}{R}{G}",
+    "manaValue": 5,
+    "type": "Legendary Creature — Sliver",
+    "text": "The \"legend rule\" doesn't apply to Slivers you control.\nEach Sliver creature card in your graveyard has encore {X}, where X is its mana value.\nEncore {5} ({5}, Exile this card from your graveyard: For each opponent, create a token copy that attacks that opponent this turn if able. They gain haste. Sacrifice them at the beginning of the next end step. Activate only as a sorcery.)",
+    "colors": "WUBRG",
+    "power": "6",
+    "toughness": "6"
+  },
+  "rules": {
+    "type": "Legendary Creature — Sliver",
+    "power": "6",
+    "toughness": "6",
+    "manaCost": "{W}{U}{B}{R}{G}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "The \"legend rule\" doesn't apply to Slivers you control.",
+        "effects": [
+          {
+            "effect": "nothing"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "static",
+        "text": "Each Sliver creature card in your graveyard has encore {X}, where X is its mana value.",
+        "effects": [
+          {
+            "effect": "grantAbility",
+            "filter": {
+              "types": [
+                "Sliver",
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "granted": [
+              {
+                "kind": "activated",
+                "text": "Encore {X}: a hasty token copy attacks each opponent; sacrifice them at the next end step",
+                "effects": [
+                  {
+                    "effect": "encore"
+                  }
+                ],
+                "supported": true,
+                "choices": [],
+                "cost": {
+                  "mana": "{X}",
+                  "exileSelf": true
+                },
+                "fromGraveyard": true,
+                "onlyIf": "sorcery"
+              }
+            ],
+            "fromGraveyard": true
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "Encore {5}",
+        "effects": [
+          {
+            "effect": "encore"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{5}",
+          "exileSelf": true
+        },
+        "fromGraveyard": true,
+        "onlyIf": "sorcery"
+      }
+    ],
+    "keywords": [
+      "encore"
+    ],
+    "colors": "WUBRG",
+    "manaValue": 5
+  }
+}

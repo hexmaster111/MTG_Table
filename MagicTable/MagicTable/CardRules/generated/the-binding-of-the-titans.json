@@ -1,0 +1,120 @@
+{
+  "card": {
+    "name": "The Binding of the Titans",
+    "layout": "saga",
+    "manaCost": "{1}{G}",
+    "manaValue": 2,
+    "type": "Enchantment — Saga",
+    "text": "(As this Saga enters and after your draw step, add a lore counter. Sacrifice after III.)\nI — Each player mills three cards.\nII — Exile up to two target cards from graveyards. For each creature card exiled this way, you gain 1 life.\nIII — Return target creature or land card from your graveyard to your hand.",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Enchantment — Saga",
+    "manaCost": "{1}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "I — Each player mills three cards.",
+        "effects": [
+          {
+            "effect": "mill",
+            "who": "eachPlayer",
+            "n": 3
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "chapter",
+          "self": true,
+          "chapters": [
+            1
+          ]
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "II — Exile up to two target cards from graveyards. For each creature card exiled this way, you gain 1 life.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "exile"
+          },
+          {
+            "effect": "byHand",
+            "text": "For each creature card exiled this way, you gain 1 life."
+          }
+        ],
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "up to two target cards from graveyards",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "loose": true
+            },
+            "zone": "battlefield",
+            "max": 2
+          }
+        ],
+        "trigger": {
+          "event": "chapter",
+          "self": true,
+          "chapters": [
+            2
+          ]
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "III — Return target creature or land card from your graveyard to your hand.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "hand",
+            "toController": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature or land card",
+            "filter": {
+              "types": [
+                "creature",
+                "land"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "anyType": true
+            },
+            "zone": "graveyard",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "event": "chapter",
+          "self": true,
+          "chapters": [
+            3
+          ]
+        }
+      }
+    ],
+    "colors": "G",
+    "manaValue": 2
+  }
+}

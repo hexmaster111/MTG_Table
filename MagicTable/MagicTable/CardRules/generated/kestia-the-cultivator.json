@@ -1,0 +1,45 @@
+{
+  "card": {
+    "name": "Kestia, the Cultivator",
+    "layout": "normal",
+    "manaCost": "{1}{G}{W}{U}",
+    "manaValue": 4,
+    "type": "Legendary Enchantment Creature — Nymph",
+    "text": "Bestow {3}{G}{W}{U} (If you cast this card for its bestow cost, it's an Aura spell with enchant creature. It becomes a creature again if it's not attached.)\nEnchanted creature gets +4/+4.\nWhenever an enchanted creature or enchantment creature you control attacks, draw a card.",
+    "colors": "WUG",
+    "power": "4",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Legendary Enchantment Creature — Nymph",
+    "power": "4",
+    "toughness": "4",
+    "manaCost": "{1}{G}{W}{U}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Enchanted creature gets +4/+4.",
+        "effects": [
+          {
+            "effect": "attachedBoost",
+            "p": 4,
+            "t": 4
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever an enchanted creature or enchantment creature you control attacks, draw a card.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "bestow"
+    ],
+    "colors": "WUG",
+    "manaValue": 4
+  }
+}

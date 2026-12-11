@@ -1,0 +1,46 @@
+{
+  "card": {
+    "name": "Striking Sliver",
+    "layout": "normal",
+    "manaCost": "{R}",
+    "manaValue": 1,
+    "type": "Creature — Sliver",
+    "text": "Sliver creatures you control have first strike. (They deal combat damage before creatures without first strike.)",
+    "colors": "R",
+    "power": "1",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Sliver",
+    "power": "1",
+    "toughness": "1",
+    "manaCost": "{R}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Sliver creatures you control have first strike.",
+        "effects": [
+          {
+            "effect": "grantKeyword",
+            "filter": {
+              "types": [
+                "Sliver",
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "keywords": [
+              "first"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "R",
+    "manaValue": 1
+  }
+}

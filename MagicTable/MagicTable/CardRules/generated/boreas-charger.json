@@ -1,0 +1,45 @@
+{
+  "card": {
+    "name": "Boreas Charger",
+    "layout": "normal",
+    "manaCost": "{2}{W}",
+    "manaValue": 3,
+    "type": "Creature — Pegasus",
+    "text": "Flying\nWhen this creature leaves the battlefield, choose an opponent who controls more lands than you. Search your library for a number of Plains cards equal to the difference, reveal those cards, put one of them onto the battlefield tapped and the rest into your hand, then shuffle.",
+    "colors": "W",
+    "power": "2",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Pegasus",
+    "power": "2",
+    "toughness": "1",
+    "manaCost": "{2}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature leaves the battlefield, choose an opponent who controls more lands than you. Search your library for a number of Plains cards equal to the difference, reveal those cards, put one of them onto the battlefield tapped and the rest into your hand, then shuffle.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "choose an opponent who controls more lands than you."
+          },
+          {
+            "effect": "byHand",
+            "text": "Search your library for a number of Plains cards equal to the difference, reveal those cards, put one of them onto the battlefield tapped and the rest into your hand, then shuffle."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "leavesBattlefield",
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "W",
+    "manaValue": 3
+  }
+}

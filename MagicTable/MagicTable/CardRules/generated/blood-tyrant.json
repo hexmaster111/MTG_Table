@@ -1,0 +1,54 @@
+{
+  "card": {
+    "name": "Blood Tyrant",
+    "layout": "normal",
+    "manaCost": "{4}{U}{B}{R}",
+    "manaValue": 7,
+    "type": "Creature — Vampire",
+    "text": "Flying, trample\nAt the beginning of your upkeep, each player loses 1 life. Put a +1/+1 counter on this creature for each 1 life lost this way.\nWhenever a player loses the game, put five +1/+1 counters on this creature.",
+    "colors": "UBR",
+    "power": "5",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Creature — Vampire",
+    "power": "5",
+    "toughness": "5",
+    "manaCost": "{4}{U}{B}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of your upkeep, each player loses 1 life. Put a +1/+1 counter on this creature for each 1 life lost this way.",
+        "effects": [
+          {
+            "effect": "life",
+            "who": "eachPlayer",
+            "delta": -1
+          },
+          {
+            "effect": "byHand",
+            "text": "Put a +1/+1 counter on this creature for each 1 life lost this way."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "upkeep",
+          "self": true,
+          "whose": "you"
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever a player loses the game, put five +1/+1 counters on this creature.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "flying",
+      "trample"
+    ],
+    "colors": "UBR",
+    "manaValue": 7
+  }
+}

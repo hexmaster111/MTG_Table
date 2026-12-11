@@ -1,0 +1,56 @@
+{
+  "card": {
+    "name": "Reckless Spite",
+    "layout": "normal",
+    "manaCost": "{1}{B}{B}",
+    "manaValue": 3,
+    "type": "Instant",
+    "text": "Destroy two target nonblack creatures. You lose 5 life.",
+    "colors": "B"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{1}{B}{B}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Destroy two target nonblack creatures. You lose 5 life.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "graveyard",
+            "destroy": true
+          },
+          {
+            "effect": "life",
+            "delta": -5
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "two target nonblack creatures",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "B"
+            },
+            "zone": "battlefield",
+            "min": 2,
+            "max": 2
+          }
+        ]
+      }
+    ],
+    "colors": "B",
+    "manaValue": 3
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "card": {
+    "name": "Baloth Woodcrasher",
+    "layout": "normal",
+    "manaCost": "{4}{G}{G}",
+    "manaValue": 6,
+    "type": "Creature — Beast",
+    "text": "Landfall — Whenever a land you control enters, this creature gets +4/+4 and gains trample until end of turn. (It can deal excess combat damage to the player or planeswalker it's attacking.)",
+    "colors": "G",
+    "power": "4",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Beast",
+    "power": "4",
+    "toughness": "4",
+    "manaCost": "{4}{G}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever a land you control enters, this creature gets +4/+4 and gains trample until end of turn.",
+        "effects": [
+          {
+            "effect": "pump",
+            "p": 4,
+            "t": 4,
+            "who": {
+              "self": true
+            },
+            "keywords": [
+              "trample"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true,
+          "others": true,
+          "filter": {
+            "types": [
+              "land"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you"
+        }
+      }
+    ],
+    "colors": "G",
+    "manaValue": 6
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "card": {
+    "name": "Zombie Infestation",
+    "layout": "normal",
+    "manaCost": "{1}{B}",
+    "manaValue": 2,
+    "type": "Enchantment",
+    "text": "Discard two cards: Create a 2/2 black Zombie creature token.",
+    "colors": "B"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{1}{B}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "Discard two cards: Create a 2/2 black Zombie creature token.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "B",
+    "manaValue": 2
+  }
+}

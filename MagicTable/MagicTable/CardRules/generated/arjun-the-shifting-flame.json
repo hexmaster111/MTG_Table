@@ -1,0 +1,48 @@
+{
+  "card": {
+    "name": "Arjun, the Shifting Flame",
+    "layout": "normal",
+    "manaCost": "{4}{U}{R}",
+    "manaValue": 6,
+    "type": "Legendary Creature — Sphinx Wizard",
+    "text": "Flying\nWhenever you cast a spell, put the cards in your hand on the bottom of your library in any order, then draw that many cards.",
+    "colors": "UR",
+    "power": "5",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Legendary Creature — Sphinx Wizard",
+    "power": "5",
+    "toughness": "5",
+    "manaCost": "{4}{U}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever you cast a spell, put the cards in your hand on the bottom of your library in any order, then draw that many cards.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "put the cards in your hand on the bottom of your library in any order, then draw that many cards."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "cast",
+          "others": true,
+          "filter": {
+            "types": [],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you"
+        }
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "UR",
+    "manaValue": 6
+  }
+}

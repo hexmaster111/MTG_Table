@@ -1,0 +1,44 @@
+{
+  "card": {
+    "name": "Jeskai Infiltrator",
+    "layout": "normal",
+    "manaCost": "{2}{U}",
+    "manaValue": 3,
+    "type": "Creature — Human Monk",
+    "text": "This creature can't be blocked as long as you control no other creatures.\nWhen this creature deals combat damage to a player, exile it and the top card of your library in a face-down pile, shuffle that pile, then manifest those cards. (To manifest a card, put it onto the battlefield face down as a 2/2 creature. Turn it face up any time for its mana cost if it's a creature card.)",
+    "colors": "U",
+    "power": "2",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Human Monk",
+    "power": "2",
+    "toughness": "3",
+    "manaCost": "{2}{U}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This creature can't be blocked as long as you control no other creatures.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "When this creature deals combat damage to a player, exile it and the top card of your library in a face-down pile, shuffle that pile, then manifest those cards.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "exile it and the top card of your library in a face-down pile, shuffle that pile, then manifest those cards."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "dealsCombatDamage",
+          "self": true
+        }
+      }
+    ],
+    "colors": "U",
+    "manaValue": 3
+  }
+}

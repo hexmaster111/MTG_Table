@@ -1,0 +1,42 @@
+{
+  "card": {
+    "name": "Sigil Captain",
+    "layout": "normal",
+    "manaCost": "{1}{G}{W}{W}",
+    "manaValue": 4,
+    "type": "Creature — Rhino Soldier",
+    "text": "Whenever a creature you control enters, if that creature is 1/1, put two +1/+1 counters on it.",
+    "colors": "WG",
+    "power": "3",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Rhino Soldier",
+    "power": "3",
+    "toughness": "3",
+    "manaCost": "{1}{G}{W}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever a creature you control enters, if that creature is 1/1, put two +1/+1 counters on it.",
+        "effects": [],
+        "choices": [],
+        "trigger": {
+          "self": true,
+          "others": true,
+          "filter": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you"
+        }
+      }
+    ],
+    "colors": "WG",
+    "manaValue": 4
+  }
+}

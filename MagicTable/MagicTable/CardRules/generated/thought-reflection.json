@@ -1,0 +1,25 @@
+{
+  "card": {
+    "name": "Thought Reflection",
+    "layout": "normal",
+    "manaCost": "{4}{U}{U}{U}",
+    "manaValue": 7,
+    "type": "Enchantment",
+    "text": "If you would draw a card, draw two cards instead.",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{4}{U}{U}{U}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "If you would draw a card, draw two cards instead.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "U",
+    "manaValue": 7
+  }
+}

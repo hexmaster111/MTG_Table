@@ -1,0 +1,37 @@
+{
+  "card": {
+    "name": "Grave Sifter",
+    "layout": "normal",
+    "manaCost": "{5}{G}",
+    "manaValue": 6,
+    "type": "Creature — Elemental Beast",
+    "text": "When this creature enters, each player chooses a creature type and returns any number of cards of that type from their graveyard to their hand.",
+    "colors": "G",
+    "power": "5",
+    "toughness": "7"
+  },
+  "rules": {
+    "type": "Creature — Elemental Beast",
+    "power": "5",
+    "toughness": "7",
+    "manaCost": "{5}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, each player chooses a creature type and returns any number of cards of that type from their graveyard to their hand.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "each player chooses a creature type and returns any number of cards of that type from their graveyard to their hand."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "colors": "G",
+    "manaValue": 6
+  }
+}

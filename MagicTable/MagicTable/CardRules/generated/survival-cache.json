@@ -1,0 +1,38 @@
+{
+  "card": {
+    "name": "Survival Cache",
+    "layout": "normal",
+    "manaCost": "{2}{W}",
+    "manaValue": 3,
+    "type": "Sorcery",
+    "text": "You gain 2 life. Then if you have more life than an opponent, draw a card.\nRebound (If you cast this spell from your hand, exile it as it resolves. At the beginning of your next upkeep, you may cast this card from exile without paying its mana cost.)",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{2}{W}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "You gain 2 life. Then if you have more life than an opponent, draw a card.",
+        "effects": [
+          {
+            "effect": "life",
+            "delta": 2
+          },
+          {
+            "effect": "byHand",
+            "text": "Then if you have more life than an opponent, draw a card."
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "rebound"
+    ],
+    "colors": "W",
+    "manaValue": 3
+  }
+}

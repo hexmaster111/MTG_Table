@@ -1,0 +1,42 @@
+{
+  "card": {
+    "name": "Indulgent Tormentor",
+    "layout": "normal",
+    "manaCost": "{3}{B}{B}",
+    "manaValue": 5,
+    "type": "Creature — Demon",
+    "text": "Flying\nAt the beginning of your upkeep, draw a card unless target opponent sacrifices a creature of their choice or pays 3 life.",
+    "colors": "B",
+    "power": "5",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Demon",
+    "power": "5",
+    "toughness": "3",
+    "manaCost": "{3}{B}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of your upkeep, draw a card unless target opponent sacrifices a creature of their choice or pays 3 life.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "draw a card unless target opponent sacrifices a creature of their choice or pays 3 life."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "upkeep",
+          "self": true,
+          "whose": "you"
+        }
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "B",
+    "manaValue": 5
+  }
+}

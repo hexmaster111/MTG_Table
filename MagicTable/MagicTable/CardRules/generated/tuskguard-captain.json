@@ -1,0 +1,49 @@
+{
+  "card": {
+    "name": "Tuskguard Captain",
+    "layout": "normal",
+    "manaCost": "{2}{G}",
+    "manaValue": 3,
+    "type": "Creature — Human Warrior",
+    "text": "Outlast {G} ({G}, {T}: Put a +1/+1 counter on this creature. Outlast only as a sorcery.)\nEach creature you control with a +1/+1 counter on it has trample.",
+    "colors": "G",
+    "power": "2",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Human Warrior",
+    "power": "2",
+    "toughness": "3",
+    "manaCost": "{2}{G}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Each creature you control with a +1/+1 counter on it has trample.",
+        "effects": [
+          {
+            "effect": "grantKeyword",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "withCounter": "+1/+1"
+            },
+            "keywords": [
+              "trample"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "outlast"
+    ],
+    "colors": "G",
+    "manaValue": 3
+  }
+}

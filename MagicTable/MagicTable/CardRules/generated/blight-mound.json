@@ -1,0 +1,83 @@
+{
+  "card": {
+    "name": "Blight Mound",
+    "layout": "normal",
+    "manaCost": "{2}{B}",
+    "manaValue": 3,
+    "type": "Enchantment",
+    "text": "Attacking Pests you control get +1/+0 and have menace.\nWhenever a nontoken creature you control dies, create a 1/1 black and green Pest creature token with \"When this token dies, you gain 1 life.\"",
+    "colors": "B"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{2}{B}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Attacking Pests you control get +1/+0 and have menace.",
+        "effects": [
+          {
+            "effect": "lord",
+            "filter": {
+              "types": [
+                "Pest"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "attacking": true
+            },
+            "p": 1
+          },
+          {
+            "effect": "grantKeyword",
+            "filter": {
+              "types": [
+                "Pest"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "attacking": true
+            },
+            "keywords": [
+              "menace"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever a nontoken creature you control dies, create a 1/1 black and green Pest creature token with \"When this token dies, you gain 1 life.\"",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "1/1 Pest"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "dies",
+          "self": true,
+          "others": true,
+          "filter": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": "",
+            "nonToken": true
+          },
+          "whose": "you"
+        }
+      }
+    ],
+    "colors": "B",
+    "manaValue": 3
+  }
+}

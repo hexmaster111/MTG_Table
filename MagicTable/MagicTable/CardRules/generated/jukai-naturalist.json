@@ -1,0 +1,46 @@
+{
+  "card": {
+    "name": "Jukai Naturalist",
+    "layout": "normal",
+    "manaCost": "{G}{W}",
+    "manaValue": 2,
+    "type": "Enchantment Creature — Human Monk",
+    "text": "Lifelink\nEnchantment spells you cast cost {1} less to cast.",
+    "colors": "WG",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Enchantment Creature — Human Monk",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{G}{W}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Enchantment spells you cast cost {1} less to cast.",
+        "effects": [
+          {
+            "effect": "costReduce",
+            "filter": {
+              "types": [
+                "Enchantment"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "lifelink"
+    ],
+    "colors": "WG",
+    "manaValue": 2
+  }
+}

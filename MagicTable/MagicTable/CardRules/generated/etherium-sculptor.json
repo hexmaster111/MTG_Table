@@ -1,0 +1,43 @@
+{
+  "card": {
+    "name": "Etherium Sculptor",
+    "layout": "normal",
+    "manaCost": "{1}{U}",
+    "manaValue": 2,
+    "type": "Artifact Creature — Vedalken Artificer",
+    "text": "Artifact spells you cast cost {1} less to cast.",
+    "colors": "U",
+    "power": "1",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Artifact Creature — Vedalken Artificer",
+    "power": "1",
+    "toughness": "2",
+    "manaCost": "{1}{U}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Artifact spells you cast cost {1} less to cast.",
+        "effects": [
+          {
+            "effect": "costReduce",
+            "filter": {
+              "types": [
+                "Artifact"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "U",
+    "manaValue": 2
+  }
+}

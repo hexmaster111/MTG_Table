@@ -1,0 +1,75 @@
+{
+  "card": {
+    "name": "Wickerbough Elder",
+    "layout": "normal",
+    "manaCost": "{3}{G}",
+    "manaValue": 4,
+    "type": "Creature — Treefolk Shaman",
+    "text": "This creature enters with a -1/-1 counter on it.\n{G}, Remove a -1/-1 counter from this creature: Destroy target artifact or enchantment.",
+    "colors": "G",
+    "power": "4",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Treefolk Shaman",
+    "power": "4",
+    "toughness": "4",
+    "manaCost": "{3}{G}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This creature enters with a -1/-1 counter on it.",
+        "effects": [
+          {
+            "effect": "entersWithCounters",
+            "n": 1,
+            "kind": "-1/-1"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "{G}, Remove a -1/-1 counter from this creature: Destroy target artifact or enchantment.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "graveyard",
+            "destroy": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target artifact or enchantment",
+            "filter": {
+              "types": [
+                "artifact",
+                "enchantment"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "anyType": true
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "mana": "{G}",
+          "removeCounters": 1,
+          "counterKind": "-1/-1"
+        }
+      }
+    ],
+    "colors": "G",
+    "manaValue": 4
+  }
+}

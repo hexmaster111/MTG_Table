@@ -1,0 +1,59 @@
+{
+  "card": {
+    "name": "Erratic Cyclops",
+    "layout": "normal",
+    "manaCost": "{3}{R}",
+    "manaValue": 4,
+    "type": "Creature — Cyclops Shaman",
+    "text": "Trample\nWhenever you cast an instant or sorcery spell, this creature gets +X/+0 until end of turn, where X is that spell's mana value.",
+    "colors": "R",
+    "power": "0",
+    "toughness": "8"
+  },
+  "rules": {
+    "type": "Creature — Cyclops Shaman",
+    "power": "0",
+    "toughness": "8",
+    "manaCost": "{3}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever you cast an instant or sorcery spell, this creature gets +X/+0 until end of turn, where X is that spell's mana value.",
+        "effects": [
+          {
+            "effect": "pump",
+            "who": {
+              "self": true
+            },
+            "xp": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "cast",
+          "others": true,
+          "filter": {
+            "types": [
+              "instant",
+              "sorcery"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": "",
+            "anyType": true
+          },
+          "whose": "you"
+        },
+        "xFrom": {
+          "eventManaValue": true
+        }
+      }
+    ],
+    "keywords": [
+      "trample"
+    ],
+    "colors": "R",
+    "manaValue": 4
+  }
+}

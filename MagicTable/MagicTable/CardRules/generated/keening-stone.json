@@ -1,0 +1,34 @@
+{
+  "card": {
+    "name": "Keening Stone",
+    "layout": "normal",
+    "manaCost": "{6}",
+    "manaValue": 6,
+    "type": "Artifact",
+    "text": "{5}, {T}: Target player mills X cards, where X is the number of cards in that player's graveyard.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact",
+    "manaCost": "{6}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{5}, {T}: Target player mills X cards, where X is the number of cards in that player's graveyard.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Target player mills X cards, where X is the number of cards in that player's graveyard."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "mana": "{5}",
+          "tap": true
+        }
+      }
+    ],
+    "colors": "",
+    "manaValue": 6
+  }
+}

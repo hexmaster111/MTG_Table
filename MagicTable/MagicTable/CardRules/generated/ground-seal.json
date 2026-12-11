@@ -1,0 +1,40 @@
+{
+  "card": {
+    "name": "Ground Seal",
+    "layout": "normal",
+    "manaCost": "{1}{G}",
+    "manaValue": 2,
+    "type": "Enchantment",
+    "text": "When this enchantment enters, draw a card.\nCards in graveyards can't be the targets of spells or abilities.",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{1}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this enchantment enters, draw a card.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      },
+      {
+        "kind": "static",
+        "text": "Cards in graveyards can't be the targets of spells or abilities.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "G",
+    "manaValue": 2
+  }
+}

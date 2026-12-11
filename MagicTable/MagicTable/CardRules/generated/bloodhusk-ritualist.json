@@ -1,0 +1,44 @@
+{
+  "card": {
+    "name": "Bloodhusk Ritualist",
+    "layout": "normal",
+    "manaCost": "{2}{B}",
+    "manaValue": 3,
+    "type": "Creature — Vampire Shaman",
+    "text": "Multikicker {B} (You may pay an additional {B} any number of times as you cast this spell.)\nWhen this creature enters, target opponent discards a card for each time it was kicked.",
+    "colors": "B",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Vampire Shaman",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{2}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, target opponent discards a card for each time it was kicked.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "target opponent discards a card for each time it was kicked."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "multikicker"
+    ],
+    "colors": "B",
+    "manaValue": 3,
+    "kicker": {
+      "cost": "{B}",
+      "multi": true
+    }
+  }
+}

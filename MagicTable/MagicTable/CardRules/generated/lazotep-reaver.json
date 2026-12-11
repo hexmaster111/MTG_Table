@@ -1,0 +1,39 @@
+{
+  "card": {
+    "name": "Lazotep Reaver",
+    "layout": "normal",
+    "manaCost": "{1}{B}",
+    "manaValue": 2,
+    "type": "Creature — Zombie Beast",
+    "text": "When this creature enters, amass Zombies 1. (Put a +1/+1 counter on an Army you control. It's also a Zombie. If you don't control an Army, create a 0/0 black Zombie Army creature token first.)",
+    "colors": "B",
+    "power": "1",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Zombie Beast",
+    "power": "1",
+    "toughness": "2",
+    "manaCost": "{1}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, amass Zombies 1.",
+        "effects": [
+          {
+            "effect": "amass",
+            "type": "Zombie",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "colors": "B",
+    "manaValue": 2
+  }
+}

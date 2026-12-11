@@ -1,0 +1,42 @@
+{
+  "card": {
+    "name": "Overwhelming Instinct",
+    "layout": "normal",
+    "manaCost": "{2}{G}",
+    "manaValue": 3,
+    "type": "Enchantment",
+    "text": "Whenever you attack with three or more creatures, draw a card.",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{2}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever you attack with three or more creatures, draw a card.",
+        "effects": [
+          {
+            "effect": "ifAttackers",
+            "min": 3,
+            "then": [
+              {
+                "effect": "draw",
+                "n": 1
+              }
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "youAttack",
+          "self": true,
+          "whose": "you"
+        }
+      }
+    ],
+    "colors": "G",
+    "manaValue": 3
+  }
+}

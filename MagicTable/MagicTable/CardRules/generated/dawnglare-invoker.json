@@ -1,0 +1,40 @@
+{
+  "card": {
+    "name": "Dawnglare Invoker",
+    "layout": "normal",
+    "manaCost": "{2}{W}",
+    "manaValue": 3,
+    "type": "Creature — Kor Wizard",
+    "text": "Flying\n{8}: Tap all creatures target player controls.",
+    "colors": "W",
+    "power": "2",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Kor Wizard",
+    "power": "2",
+    "toughness": "1",
+    "manaCost": "{2}{W}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{8}: Tap all creatures target player controls.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Tap all creatures target player controls."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "mana": "{8}"
+        }
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "W",
+    "manaValue": 3
+  }
+}

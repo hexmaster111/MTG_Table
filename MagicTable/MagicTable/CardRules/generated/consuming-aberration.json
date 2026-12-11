@@ -1,0 +1,68 @@
+{
+  "card": {
+    "name": "Consuming Aberration",
+    "layout": "normal",
+    "manaCost": "{3}{U}{B}",
+    "manaValue": 5,
+    "type": "Creature — Horror",
+    "text": "Consuming Aberration's power and toughness are each equal to the number of cards in your opponents' graveyards.\nWhenever you cast a spell, each opponent reveals cards from the top of their library until they reveal a land card, then puts those cards into their graveyard.",
+    "colors": "UB",
+    "power": "*",
+    "toughness": "*"
+  },
+  "rules": {
+    "type": "Creature — Horror",
+    "power": "*",
+    "toughness": "*",
+    "manaCost": "{3}{U}{B}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Consuming Aberration's power and toughness are each equal to the number of cards in your opponents' graveyards.",
+        "effects": [
+          {
+            "effect": "baseStat",
+            "count": {
+              "yours": {
+                "types": [],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              },
+              "graveyard": true,
+              "opponents": true
+            },
+            "power": true,
+            "toughness": true
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever you cast a spell, each opponent reveals cards from the top of their library until they reveal a land card, then puts those cards into their graveyard.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "each opponent reveals cards from the top of their library until they reveal a land card, then puts those cards into their graveyard."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "cast",
+          "others": true,
+          "filter": {
+            "types": [],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you"
+        }
+      }
+    ],
+    "colors": "UB",
+    "manaValue": 5
+  }
+}

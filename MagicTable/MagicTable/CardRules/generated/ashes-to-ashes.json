@@ -1,0 +1,57 @@
+{
+  "card": {
+    "name": "Ashes to Ashes",
+    "layout": "normal",
+    "manaCost": "{1}{B}{B}",
+    "manaValue": 3,
+    "type": "Sorcery",
+    "text": "Exile two target nonartifact creatures. Ashes to Ashes deals 5 damage to you.",
+    "colors": "B"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{1}{B}{B}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Exile two target nonartifact creatures. Ashes to Ashes deals 5 damage to you.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "exile"
+          },
+          {
+            "effect": "life",
+            "delta": -5,
+            "damage": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "two target nonartifact creatures",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [
+                "artifact"
+              ],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 2,
+            "max": 2
+          }
+        ]
+      }
+    ],
+    "colors": "B",
+    "manaValue": 3
+  }
+}

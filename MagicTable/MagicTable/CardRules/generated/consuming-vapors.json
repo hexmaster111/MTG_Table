@@ -1,0 +1,67 @@
+{
+  "card": {
+    "name": "Consuming Vapors",
+    "layout": "normal",
+    "manaCost": "{3}{B}",
+    "manaValue": 4,
+    "type": "Sorcery",
+    "text": "Target player sacrifices a creature of their choice. You gain life equal to that creature's toughness.\nRebound (If you cast this spell from your hand, exile it as it resolves. At the beginning of your next upkeep, you may cast this card from exile without paying its mana cost.)",
+    "colors": "B"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{3}{B}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Target player sacrifices a creature of their choice. You gain life equal to that creature's toughness.",
+        "effects": [
+          {
+            "effect": "sacrificeEach",
+            "who": "target",
+            "n": 1,
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "what": "creature",
+            "slot": 0
+          },
+          {
+            "effect": "life",
+            "delta": 1,
+            "perX": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "player",
+            "prompt": "target player",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "xFrom": {
+          "eventToughness": true
+        }
+      }
+    ],
+    "keywords": [
+      "rebound"
+    ],
+    "colors": "B",
+    "manaValue": 4
+  }
+}

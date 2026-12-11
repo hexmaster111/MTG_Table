@@ -1,0 +1,48 @@
+{
+  "card": {
+    "name": "Fleshbag Marauder",
+    "layout": "normal",
+    "manaCost": "{2}{B}",
+    "manaValue": 3,
+    "type": "Creature — Zombie Warrior",
+    "text": "When this creature enters, each player sacrifices a creature of their choice.",
+    "colors": "B",
+    "power": "3",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Zombie Warrior",
+    "power": "3",
+    "toughness": "1",
+    "manaCost": "{2}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, each player sacrifices a creature of their choice.",
+        "effects": [
+          {
+            "effect": "sacrificeEach",
+            "who": "eachPlayer",
+            "n": 1,
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "what": "creature"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "colors": "B",
+    "manaValue": 3
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "card": {
+    "name": "Rites of Flourishing",
+    "layout": "normal",
+    "manaCost": "{2}{G}",
+    "manaValue": 3,
+    "type": "Enchantment",
+    "text": "At the beginning of each player's draw step, that player draws an additional card.\nEach player may play an additional land on each of their turns.",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{2}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of each player's draw step, that player draws an additional card.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "that player draws an additional card."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "drawStep",
+          "self": true
+        }
+      },
+      {
+        "kind": "static",
+        "text": "Each player may play an additional land on each of their turns.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "G",
+    "manaValue": 3
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "card": {
+    "name": "Serene Master",
+    "layout": "normal",
+    "manaCost": "{1}{W}",
+    "manaValue": 2,
+    "type": "Creature — Human Monk",
+    "text": "Whenever this creature blocks, exchange its power and the power of target creature it's blocking until end of combat.",
+    "colors": "W",
+    "power": "0",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Human Monk",
+    "power": "0",
+    "toughness": "2",
+    "manaCost": "{1}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever this creature blocks, exchange its power and the power of target creature it's blocking until end of combat.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "exchange its power and the power of target creature it's blocking until end of combat."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "blocks",
+          "self": true
+        }
+      }
+    ],
+    "colors": "W",
+    "manaValue": 2
+  }
+}

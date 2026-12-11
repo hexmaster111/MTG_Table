@@ -1,0 +1,48 @@
+{
+  "card": {
+    "name": "Skycat Sovereign",
+    "layout": "normal",
+    "manaCost": "{W}{U}",
+    "manaValue": 2,
+    "type": "Creature — Elemental Cat",
+    "text": "Flying\nThis creature gets +1/+1 for each other creature you control with flying.\n{2}{W}{U}: Create a 1/1 white Cat Bird creature token with flying.",
+    "colors": "WU",
+    "power": "1",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Elemental Cat",
+    "power": "1",
+    "toughness": "1",
+    "manaCost": "{W}{U}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This creature gets +1/+1 for each other creature you control with flying.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "{2}{W}{U}: Create a 1/1 white Cat Bird creature token with flying.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "1/1 Cat Bird"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{2}{W}{U}"
+        }
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "WU",
+    "manaValue": 2
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "card": {
+    "name": "Baldur's Gate",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Legendary Land — Gate",
+    "text": "{T}: Add {C}.\n{2}, {T}: Add X mana of any one color, where X is the number of other Gates you control.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Legendary Land — Gate",
+    "produces": "*",
+    "colors": ""
+  }
+}

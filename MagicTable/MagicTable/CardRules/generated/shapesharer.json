@@ -1,0 +1,40 @@
+{
+  "card": {
+    "name": "Shapesharer",
+    "layout": "normal",
+    "manaCost": "{1}{U}",
+    "manaValue": 2,
+    "type": "Creature — Shapeshifter",
+    "text": "Changeling (This card is every creature type.)\n{2}{U}: Target Shapeshifter becomes a copy of target creature until your next turn.",
+    "colors": "U",
+    "power": "1",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Shapeshifter",
+    "power": "1",
+    "toughness": "1",
+    "manaCost": "{1}{U}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{2}{U}: Target Shapeshifter becomes a copy of target creature until your next turn.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Target Shapeshifter becomes a copy of target creature until your next turn."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "mana": "{2}{U}"
+        }
+      }
+    ],
+    "keywords": [
+      "changeling"
+    ],
+    "colors": "U",
+    "manaValue": 2
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "card": {
+    "name": "Eidolon of Blossoms",
+    "layout": "normal",
+    "manaCost": "{2}{G}{G}",
+    "manaValue": 4,
+    "type": "Enchantment Creature — Spirit",
+    "text": "Constellation — Whenever this creature or another enchantment you control enters, draw a card.",
+    "colors": "G",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Enchantment Creature — Spirit",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{2}{G}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever this creature or another enchantment you control enters, draw a card.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true,
+          "others": true,
+          "filter": {
+            "types": [
+              "enchantment"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you"
+        }
+      }
+    ],
+    "colors": "G",
+    "manaValue": 4
+  }
+}

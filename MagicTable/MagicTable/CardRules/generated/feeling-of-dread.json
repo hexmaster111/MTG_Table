@@ -1,0 +1,54 @@
+{
+  "card": {
+    "name": "Feeling of Dread",
+    "layout": "normal",
+    "manaCost": "{1}{W}",
+    "manaValue": 2,
+    "type": "Instant",
+    "text": "Tap up to two target creatures.\nFlashback {1}{U} (You may cast this card from your graveyard for its flashback cost. Then exile it.)",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{1}{W}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Tap up to two target creatures.",
+        "effects": [
+          {
+            "effect": "tap",
+            "what": {
+              "slot": 0
+            },
+            "tap": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "up to two target creatures",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "max": 2
+          }
+        ]
+      }
+    ],
+    "keywords": [
+      "flashback"
+    ],
+    "colors": "W",
+    "manaValue": 2,
+    "flashback": "{1}{U}"
+  }
+}

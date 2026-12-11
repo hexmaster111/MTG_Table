@@ -1,0 +1,81 @@
+{
+  "card": {
+    "name": "Battle for Bretagard",
+    "layout": "saga",
+    "manaCost": "{1}{G}{W}",
+    "manaValue": 3,
+    "type": "Enchantment — Saga",
+    "text": "(As this Saga enters and after your draw step, add a lore counter. Sacrifice after III.)\nI — Create a 1/1 white Human Warrior creature token.\nII — Create a 1/1 green Elf Warrior creature token.\nIII — Choose any number of artifact tokens and/or creature tokens you control with different names. For each of them, create a token that's a copy of it.",
+    "colors": "WG"
+  },
+  "rules": {
+    "type": "Enchantment — Saga",
+    "manaCost": "{1}{G}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "I — Create a 1/1 white Human Warrior creature token.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "1/1 Human Warrior"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "chapter",
+          "self": true,
+          "chapters": [
+            1
+          ]
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "II — Create a 1/1 green Elf Warrior creature token.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "1/1 Elf Warrior"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "chapter",
+          "self": true,
+          "chapters": [
+            2
+          ]
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "III — Choose any number of artifact tokens and/or creature tokens you control with different names. For each of them, create a token that's a copy of it.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Choose any number of artifact tokens and/or creature tokens you control with different names."
+          },
+          {
+            "effect": "byHand",
+            "text": "For each of them, create a token that's a copy of it."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "chapter",
+          "self": true,
+          "chapters": [
+            3
+          ]
+        }
+      }
+    ],
+    "colors": "WG",
+    "manaValue": 3
+  }
+}

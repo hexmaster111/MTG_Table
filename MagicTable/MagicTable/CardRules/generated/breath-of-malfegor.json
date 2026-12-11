@@ -1,0 +1,34 @@
+{
+  "card": {
+    "name": "Breath of Malfegor",
+    "layout": "normal",
+    "manaCost": "{3}{B}{R}",
+    "manaValue": 5,
+    "type": "Instant",
+    "text": "Breath of Malfegor deals 5 damage to each opponent.",
+    "colors": "BR"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{3}{B}{R}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Breath of Malfegor deals 5 damage to each opponent.",
+        "effects": [
+          {
+            "effect": "life",
+            "who": "eachOpponent",
+            "delta": -5,
+            "damage": true
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "BR",
+    "manaValue": 5
+  }
+}

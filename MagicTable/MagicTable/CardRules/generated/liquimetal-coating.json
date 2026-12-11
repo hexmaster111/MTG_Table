@@ -1,0 +1,33 @@
+{
+  "card": {
+    "name": "Liquimetal Coating",
+    "layout": "normal",
+    "manaCost": "{2}",
+    "manaValue": 2,
+    "type": "Artifact",
+    "text": "{T}: Target permanent becomes an artifact in addition to its other types until end of turn.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact",
+    "manaCost": "{2}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{T}: Target permanent becomes an artifact in addition to its other types until end of turn.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Target permanent becomes an artifact in addition to its other types until end of turn."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "tap": true
+        }
+      }
+    ],
+    "colors": "",
+    "manaValue": 2
+  }
+}

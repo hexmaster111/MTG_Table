@@ -1,0 +1,106 @@
+{
+  "card": {
+    "name": "Rin and Seri, Inseparable",
+    "layout": "normal",
+    "manaCost": "{1}{R}{G}{W}",
+    "manaValue": 4,
+    "type": "Legendary Creature — Dog Cat",
+    "text": "Whenever you cast a Dog spell, create a 1/1 green Cat creature token.\nWhenever you cast a Cat spell, create a 1/1 white Dog creature token.\n{R}{G}{W}, {T}: Rin and Seri deals damage to any target equal to the number of Dogs you control. You gain life equal to the number of Cats you control.",
+    "colors": "WRG",
+    "power": "4",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Legendary Creature — Dog Cat",
+    "power": "4",
+    "toughness": "4",
+    "manaCost": "{1}{R}{G}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever you cast a Dog spell, create a 1/1 green Cat creature token.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "1/1 Cat"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "cast",
+          "others": true,
+          "filter": {
+            "types": [
+              "Dog"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you"
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever you cast a Cat spell, create a 1/1 white Dog creature token.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "1/1 Dog"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "cast",
+          "others": true,
+          "filter": {
+            "types": [
+              "Cat"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "{R}{G}{W}, {T}: Rin and Seri deals damage to any target equal to the number of Dogs you control. You gain life equal to the number of Cats you control.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Rin and Seri deals damage to any target equal to the number of Dogs you control."
+          },
+          {
+            "effect": "life",
+            "delta": 1,
+            "perX": true
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{R}{G}{W}",
+          "tap": true
+        },
+        "xFrom": {
+          "yours": {
+            "types": [
+              "Cat"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          }
+        }
+      }
+    ],
+    "colors": "WRG",
+    "manaValue": 4
+  }
+}

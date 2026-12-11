@@ -1,0 +1,39 @@
+{
+  "card": {
+    "name": "Everflowing Chalice",
+    "layout": "normal",
+    "manaCost": "{0}",
+    "type": "Artifact",
+    "text": "Multikicker {2} (You may pay an additional {2} any number of times as you cast this spell.)\nThis artifact enters with a charge counter on it for each time it was kicked.\n{T}: Add {C} for each charge counter on this artifact.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact",
+    "produces": "C",
+    "manaCost": "{0}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This artifact enters with a charge counter on it for each time it was kicked.",
+        "effects": [
+          {
+            "effect": "entersWithCounters",
+            "kind": "charge",
+            "perKick": true
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "multikicker"
+    ],
+    "colors": "",
+    "kicker": {
+      "cost": "{2}",
+      "multi": true
+    },
+    "manaPerCounter": "charge"
+  }
+}

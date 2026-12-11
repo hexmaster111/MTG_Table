@@ -1,0 +1,44 @@
+{
+  "card": {
+    "name": "Fleecemane Lion",
+    "layout": "normal",
+    "manaCost": "{G}{W}",
+    "manaValue": 2,
+    "type": "Creature — Cat",
+    "text": "{3}{G}{W}: Monstrosity 1. (If this creature isn't monstrous, put a +1/+1 counter on it and it becomes monstrous.)\nAs long as this creature is monstrous, it has hexproof and indestructible.",
+    "colors": "WG",
+    "power": "3",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Cat",
+    "power": "3",
+    "toughness": "3",
+    "manaCost": "{G}{W}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{3}{G}{W}: Monstrosity 1.",
+        "effects": [
+          {
+            "effect": "monstrosity",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{3}{G}{W}"
+        }
+      },
+      {
+        "kind": "static",
+        "text": "As long as this creature is monstrous, it has hexproof and indestructible.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "WG",
+    "manaValue": 2
+  }
+}

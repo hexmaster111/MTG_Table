@@ -1,0 +1,33 @@
+{
+  "card": {
+    "name": "War Cadence",
+    "layout": "normal",
+    "manaCost": "{2}{R}",
+    "manaValue": 3,
+    "type": "Enchantment",
+    "text": "{X}{R}: This turn, creatures can't block unless their controller pays {X} for each blocking creature they control.",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{2}{R}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{X}{R}: This turn, creatures can't block unless their controller pays {X} for each blocking creature they control.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "This turn, creatures can't block unless their controller pays {X} for each blocking creature they control."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "mana": "{X}{R}"
+        }
+      }
+    ],
+    "colors": "R",
+    "manaValue": 3
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "card": {
+    "name": "Zendikar Resurgent",
+    "layout": "normal",
+    "manaCost": "{5}{G}{G}",
+    "manaValue": 7,
+    "type": "Enchantment",
+    "text": "Whenever you tap a land for mana, add one mana of any type that land produced. (The types of mana are white, blue, black, red, green, and colorless.)\nWhenever you cast a creature spell, draw a card.",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{5}{G}{G}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Whenever you tap a land for mana, add one mana of any type that land produced.",
+        "effects": [
+          {
+            "effect": "landManaDouble"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever you cast a creature spell, draw a card.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "cast",
+          "others": true,
+          "filter": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you"
+        }
+      }
+    ],
+    "colors": "G",
+    "manaValue": 7
+  }
+}

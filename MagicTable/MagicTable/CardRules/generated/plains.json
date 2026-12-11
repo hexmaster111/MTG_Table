@@ -1,0 +1,15 @@
+{
+  "card": {
+    "name": "Plains",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Basic Land — Plains",
+    "text": "({T}: Add {W}.)",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Basic Land — Plains",
+    "produces": "W",
+    "colors": ""
+  }
+}

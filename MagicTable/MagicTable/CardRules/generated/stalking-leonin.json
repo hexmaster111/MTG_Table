@@ -1,0 +1,43 @@
+{
+  "card": {
+    "name": "Stalking Leonin",
+    "layout": "normal",
+    "manaCost": "{2}{W}",
+    "manaValue": 3,
+    "type": "Creature — Cat Archer",
+    "text": "When this creature enters, secretly choose an opponent.\nReveal the player you chose: Exile target creature that's attacking you if it's controlled by the chosen player. Activate only once.",
+    "colors": "W",
+    "power": "3",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Cat Archer",
+    "power": "3",
+    "toughness": "3",
+    "manaCost": "{2}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, secretly choose an opponent.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "secretly choose an opponent."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      },
+      {
+        "kind": "static",
+        "text": "Reveal the player you chose: Exile target creature that's attacking you if it's controlled by the chosen player. Activate only once.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "W",
+    "manaValue": 3
+  }
+}

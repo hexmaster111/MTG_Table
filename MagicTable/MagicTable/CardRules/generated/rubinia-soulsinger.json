@@ -1,0 +1,63 @@
+{
+  "card": {
+    "name": "Rubinia Soulsinger",
+    "layout": "normal",
+    "manaCost": "{2}{G}{W}{U}",
+    "manaValue": 5,
+    "type": "Legendary Creature — Faerie",
+    "text": "You may choose not to untap Rubinia Soulsinger during your untap step.\n{T}: Gain control of target creature for as long as you control Rubinia Soulsinger and Rubinia Soulsinger remains tapped.",
+    "colors": "WUG",
+    "power": "2",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Legendary Creature — Faerie",
+    "power": "2",
+    "toughness": "3",
+    "manaCost": "{2}{G}{W}{U}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "You may choose not to untap Rubinia Soulsinger during your untap step.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "{T}: Gain control of target creature for as long as you control Rubinia Soulsinger and Rubinia Soulsinger remains tapped.",
+        "effects": [
+          {
+            "effect": "gainControl",
+            "forever": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature for as long as you control Rubinia Soulsinger and Rubinia Soulsinger remains tapped",
+            "filter": {
+              "types": [
+                "creature",
+                "Rubinia",
+                "Soulsinger"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "loose": true
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "tap": true
+        }
+      }
+    ],
+    "colors": "WUG",
+    "manaValue": 5
+  }
+}

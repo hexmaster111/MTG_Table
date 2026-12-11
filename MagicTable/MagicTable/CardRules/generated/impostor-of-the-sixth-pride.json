@@ -1,0 +1,24 @@
+{
+  "card": {
+    "name": "Impostor of the Sixth Pride",
+    "layout": "normal",
+    "manaCost": "{1}{W}",
+    "manaValue": 2,
+    "type": "Creature — Shapeshifter",
+    "text": "Changeling (This card is every creature type.)",
+    "colors": "W",
+    "power": "3",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Shapeshifter",
+    "power": "3",
+    "toughness": "1",
+    "manaCost": "{1}{W}",
+    "keywords": [
+      "changeling"
+    ],
+    "colors": "W",
+    "manaValue": 2
+  }
+}

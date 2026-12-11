@@ -1,0 +1,34 @@
+{
+  "card": {
+    "name": "Approach of the Second Sun",
+    "layout": "normal",
+    "manaCost": "{6}{W}",
+    "manaValue": 7,
+    "type": "Sorcery",
+    "text": "If this spell was cast from your hand and you've cast another spell named Approach of the Second Sun this game, you win the game. Otherwise, put Approach of the Second Sun into its owner's library seventh from the top and you gain 7 life.",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{6}{W}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "If this spell was cast from your hand and you've cast another spell named Approach of the Second Sun this game, you win the game. Otherwise, put Approach of the Second Sun into its owner's library seventh from the top and you gain 7 life.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "If this spell was cast from your hand and you've cast another spell named Approach of the Second Sun this game, you win the game."
+          },
+          {
+            "effect": "byHand",
+            "text": "Otherwise, put Approach of the Second Sun into its owner's library seventh from the top and you gain 7 life."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "W",
+    "manaValue": 7
+  }
+}

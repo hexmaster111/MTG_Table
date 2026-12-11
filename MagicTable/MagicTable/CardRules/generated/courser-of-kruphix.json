@@ -1,0 +1,60 @@
+{
+  "card": {
+    "name": "Courser of Kruphix",
+    "layout": "normal",
+    "manaCost": "{1}{G}{G}",
+    "manaValue": 3,
+    "type": "Enchantment Creature — Centaur",
+    "text": "Play with the top card of your library revealed.\nYou may play lands from the top of your library.\nLandfall — Whenever a land you control enters, you gain 1 life.",
+    "colors": "G",
+    "power": "2",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Enchantment Creature — Centaur",
+    "power": "2",
+    "toughness": "4",
+    "manaCost": "{1}{G}{G}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Play with the top card of your library revealed.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "static",
+        "text": "You may play lands from the top of your library.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever a land you control enters, you gain 1 life.",
+        "effects": [
+          {
+            "effect": "life",
+            "delta": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true,
+          "others": true,
+          "filter": {
+            "types": [
+              "land"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you"
+        }
+      }
+    ],
+    "colors": "G",
+    "manaValue": 3
+  }
+}

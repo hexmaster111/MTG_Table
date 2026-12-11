@@ -1,0 +1,55 @@
+{
+  "card": {
+    "name": "Blustersquall",
+    "layout": "normal",
+    "manaCost": "{U}",
+    "manaValue": 1,
+    "type": "Instant",
+    "text": "Tap target creature you don't control.\nOverload {3}{U} (You may cast this spell for its overload cost. If you do, change \"target\" in its text to \"each.\")",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{U}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Tap target creature you don't control.",
+        "effects": [
+          {
+            "effect": "tap",
+            "what": {
+              "slot": 0
+            },
+            "tap": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature you don't control",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "opponents",
+            "min": 1,
+            "max": 1
+          }
+        ]
+      }
+    ],
+    "keywords": [
+      "overload"
+    ],
+    "colors": "U",
+    "manaValue": 1
+  }
+}

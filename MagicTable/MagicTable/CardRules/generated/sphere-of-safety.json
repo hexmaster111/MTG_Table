@@ -1,0 +1,25 @@
+{
+  "card": {
+    "name": "Sphere of Safety",
+    "layout": "normal",
+    "manaCost": "{4}{W}",
+    "manaValue": 5,
+    "type": "Enchantment",
+    "text": "Creatures can't attack you or planeswalkers you control unless their controller pays {X} for each of those creatures, where X is the number of enchantments you control.",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{4}{W}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Creatures can't attack you or planeswalkers you control unless their controller pays {X} for each of those creatures, where X is the number of enchantments you control.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "W",
+    "manaValue": 5
+  }
+}

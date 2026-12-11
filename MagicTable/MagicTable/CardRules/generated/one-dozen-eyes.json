@@ -1,0 +1,68 @@
+{
+  "card": {
+    "name": "One Dozen Eyes",
+    "layout": "normal",
+    "manaCost": "{5}{G}",
+    "manaValue": 6,
+    "type": "Sorcery",
+    "text": "Choose one —\n• Create a 5/5 green Beast creature token.\n• Create five 1/1 green Insect creature tokens.\nEntwine {G}{G}{G} (Choose both if you pay the entwine cost.)",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{5}{G}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Choose one — • Create a 5/5 green Beast creature token. • Create five 1/1 green Insect creature tokens.",
+        "effects": [
+          {
+            "effect": "modes",
+            "modes": [
+              [
+                {
+                  "effect": "token",
+                  "n": 1,
+                  "label": "5/5 Beast"
+                }
+              ],
+              [
+                {
+                  "effect": "token",
+                  "n": 5,
+                  "label": "1/1 Insect"
+                }
+              ]
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "mode",
+            "prompt": "one mode",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1,
+            "labels": [
+              "Create a 5/5 green Beast creature token",
+              "Create five 1/1 green Insect creature tokens"
+            ]
+          }
+        ]
+      }
+    ],
+    "keywords": [
+      "entwine"
+    ],
+    "colors": "G",
+    "manaValue": 6
+  }
+}

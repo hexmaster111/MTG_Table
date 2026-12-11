@@ -1,0 +1,15 @@
+{
+  "card": {
+    "name": "Holdout Settlement",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "{T}: Add {C}. ({C} represents colorless mana.)\n{T}, Tap an untapped creature you control: Add one mana of any color.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "*",
+    "colors": ""
+  }
+}

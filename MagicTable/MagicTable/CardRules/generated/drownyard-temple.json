@@ -1,0 +1,43 @@
+{
+  "card": {
+    "name": "Drownyard Temple",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "{T}: Add {C}.\n{3}: Return this card from your graveyard to the battlefield tapped.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "C",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{3}: Return this card from your graveyard to the battlefield tapped.",
+        "effects": [
+          {
+            "effect": "all",
+            "effects": [
+              {
+                "effect": "returnSelf"
+              },
+              {
+                "effect": "tap",
+                "what": {
+                  "self": true
+                },
+                "tap": true
+              }
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{3}"
+        }
+      }
+    ],
+    "colors": ""
+  }
+}

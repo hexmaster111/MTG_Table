@@ -1,0 +1,42 @@
+{
+  "card": {
+    "name": "Comet Storm",
+    "layout": "normal",
+    "manaCost": "{X}{R}{R}",
+    "manaValue": 2,
+    "type": "Instant",
+    "text": "Multikicker {1} (You may pay an additional {1} any number of times as you cast this spell.)\nChoose any target, then choose another target for each time this spell was kicked. Comet Storm deals X damage to each of them.",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{X}{R}{R}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Choose any target, then choose another target for each time this spell was kicked. Comet Storm deals X damage to each of them.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Choose any target, then choose another target for each time this spell was kicked."
+          },
+          {
+            "effect": "byHand",
+            "text": "Comet Storm deals X damage to each of them."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "multikicker"
+    ],
+    "colors": "R",
+    "manaValue": 2,
+    "kicker": {
+      "cost": "{1}",
+      "multi": true
+    }
+  }
+}

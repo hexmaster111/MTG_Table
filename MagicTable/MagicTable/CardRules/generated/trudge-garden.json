@@ -1,0 +1,41 @@
+{
+  "card": {
+    "name": "Trudge Garden",
+    "layout": "normal",
+    "manaCost": "{2}{G}",
+    "manaValue": 3,
+    "type": "Enchantment",
+    "text": "Whenever you gain life, you may pay {2}. If you do, create a 4/4 green Fungus Beast creature token with trample.",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{2}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever you gain life, you may pay {2}. If you do, create a 4/4 green Fungus Beast creature token with trample.",
+        "effects": [
+          {
+            "effect": "pay",
+            "cost": "{2}"
+          },
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "4/4 Fungus Beast"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "lifeGained",
+          "self": true
+        },
+        "optional": true
+      }
+    ],
+    "colors": "G",
+    "manaValue": 3
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "card": {
+    "name": "Angel of Despair",
+    "layout": "normal",
+    "manaCost": "{3}{W}{W}{B}{B}",
+    "manaValue": 7,
+    "type": "Creature — Angel",
+    "text": "Flying\nWhen this creature enters, destroy target permanent.",
+    "colors": "WB",
+    "power": "5",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Creature — Angel",
+    "power": "5",
+    "toughness": "5",
+    "manaCost": "{3}{W}{W}{B}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, destroy target permanent.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "graveyard",
+            "destroy": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target permanent",
+            "filter": {
+              "types": [],
+              "noneOf": [
+                "Instant",
+                "Sorcery"
+              ],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "WB",
+    "manaValue": 7
+  }
+}

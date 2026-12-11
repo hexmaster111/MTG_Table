@@ -1,0 +1,57 @@
+{
+  "card": {
+    "name": "Wake the Dead",
+    "layout": "normal",
+    "manaCost": "{X}{B}{B}",
+    "manaValue": 2,
+    "type": "Instant",
+    "text": "Cast this spell only during combat on an opponent's turn.\nReturn X target creature cards from your graveyard to the battlefield. Sacrifice those creatures at the beginning of the next end step.",
+    "colors": "B"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{X}{B}{B}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Return X target creature cards from your graveyard to the battlefield. Sacrifice those creatures at the beginning of the next end step.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "battlefield",
+            "toController": true
+          },
+          {
+            "effect": "delayedSacrifice",
+            "text": "Sacrifice those creatures at the beginning of the next end step."
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "x target creature cards",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "graveyard",
+            "whose": "you",
+            "max": 99,
+            "maxIsX": true
+          }
+        ]
+      }
+    ],
+    "colors": "B",
+    "manaValue": 2
+  }
+}

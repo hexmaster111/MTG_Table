@@ -1,0 +1,91 @@
+{
+  "card": {
+    "name": "Goblin Sharpshooter",
+    "layout": "normal",
+    "manaCost": "{2}{R}",
+    "manaValue": 3,
+    "type": "Creature — Goblin",
+    "text": "This creature doesn't untap during your untap step.\nWhenever a creature dies, untap this creature.\n{T}: This creature deals 1 damage to any target.",
+    "colors": "R",
+    "power": "1",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Goblin",
+    "power": "1",
+    "toughness": "1",
+    "manaCost": "{2}{R}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This creature doesn't untap during your untap step.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever a creature dies, untap this creature.",
+        "effects": [
+          {
+            "effect": "tap",
+            "what": {
+              "self": true
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "dies",
+          "self": true,
+          "others": true,
+          "filter": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          }
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "{T}: This creature deals 1 damage to any target.",
+        "effects": [
+          {
+            "effect": "damage",
+            "n": 1,
+            "to": {
+              "slot": 0
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "anyTarget",
+            "prompt": "any target",
+            "filter": {
+              "types": [
+                "creature",
+                "planeswalker"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "tap": true
+        }
+      }
+    ],
+    "colors": "R",
+    "manaValue": 3
+  }
+}

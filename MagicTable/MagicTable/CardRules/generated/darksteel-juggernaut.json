@@ -1,0 +1,55 @@
+{
+  "card": {
+    "name": "Darksteel Juggernaut",
+    "layout": "normal",
+    "manaCost": "{5}",
+    "manaValue": 5,
+    "type": "Artifact Creature — Juggernaut",
+    "text": "Indestructible\nDarksteel Juggernaut's power and toughness are each equal to the number of artifacts you control.\nThis creature attacks each combat if able.",
+    "colors": "",
+    "power": "*",
+    "toughness": "*"
+  },
+  "rules": {
+    "type": "Artifact Creature — Juggernaut",
+    "power": "*",
+    "toughness": "*",
+    "manaCost": "{5}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Darksteel Juggernaut's power and toughness are each equal to the number of artifacts you control.",
+        "effects": [
+          {
+            "effect": "baseStat",
+            "count": {
+              "yours": {
+                "types": [
+                  "artifact"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              }
+            },
+            "power": true,
+            "toughness": true
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "static",
+        "text": "This creature attacks each combat if able.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "indestructible"
+    ],
+    "colors": "",
+    "manaValue": 5
+  }
+}

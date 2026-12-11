@@ -1,0 +1,28 @@
+{
+  "card": {
+    "name": "Crypt of Agadeem",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "This land enters tapped.\n{T}: Add {B}.\n{2}, {T}: Add {B} for each black creature card in your graveyard.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "B",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This land enters tapped.",
+        "effects": [
+          {
+            "effect": "entersTapped"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": ""
+  }
+}

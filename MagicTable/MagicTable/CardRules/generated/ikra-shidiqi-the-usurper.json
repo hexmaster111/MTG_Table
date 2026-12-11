@@ -1,0 +1,57 @@
+{
+  "card": {
+    "name": "Ikra Shidiqi, the Usurper",
+    "layout": "normal",
+    "manaCost": "{3}{B}{G}",
+    "manaValue": 5,
+    "type": "Legendary Creature — Snake Wizard",
+    "text": "Menace\nWhenever a creature you control deals combat damage to a player, you gain life equal to that creature's toughness.\nPartner (You can have two commanders if both have partner.)",
+    "colors": "BG",
+    "power": "3",
+    "toughness": "7"
+  },
+  "rules": {
+    "type": "Legendary Creature — Snake Wizard",
+    "power": "3",
+    "toughness": "7",
+    "manaCost": "{3}{B}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever a creature you control deals combat damage to a player, you gain life equal to that creature's toughness.",
+        "effects": [
+          {
+            "effect": "life",
+            "delta": 1,
+            "perX": true
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "dealsCombatDamage",
+          "self": true,
+          "others": true,
+          "filter": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you"
+        },
+        "xFrom": {
+          "eventToughness": true
+        }
+      }
+    ],
+    "keywords": [
+      "menace",
+      "partner"
+    ],
+    "colors": "BG",
+    "manaValue": 5
+  }
+}

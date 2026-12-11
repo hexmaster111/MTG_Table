@@ -1,0 +1,41 @@
+{
+  "card": {
+    "name": "Moldgraf Monstrosity",
+    "layout": "normal",
+    "manaCost": "{4}{G}{G}{G}",
+    "manaValue": 7,
+    "type": "Creature — Insect",
+    "text": "Trample\nWhen this creature dies, exile it, then return two creature cards at random from your graveyard to the battlefield.",
+    "colors": "G",
+    "power": "8",
+    "toughness": "8"
+  },
+  "rules": {
+    "type": "Creature — Insect",
+    "power": "8",
+    "toughness": "8",
+    "manaCost": "{4}{G}{G}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature dies, exile it, then return two creature cards at random from your graveyard to the battlefield.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "exile it, then return two creature cards at random from your graveyard to the battlefield."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "dies",
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "trample"
+    ],
+    "colors": "G",
+    "manaValue": 7
+  }
+}

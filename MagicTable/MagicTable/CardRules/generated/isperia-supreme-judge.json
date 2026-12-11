@@ -1,0 +1,53 @@
+{
+  "card": {
+    "name": "Isperia, Supreme Judge",
+    "layout": "normal",
+    "manaCost": "{2}{W}{W}{U}{U}",
+    "manaValue": 6,
+    "type": "Legendary Creature — Sphinx",
+    "text": "Flying\nWhenever a creature attacks you or a planeswalker you control, you may draw a card.",
+    "colors": "WU",
+    "power": "6",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Legendary Creature — Sphinx",
+    "power": "6",
+    "toughness": "4",
+    "manaCost": "{2}{W}{W}{U}{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever a creature attacks you or a planeswalker you control, you may draw a card.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "attacks",
+          "others": true,
+          "filter": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "opponents",
+          "attacksYou": true
+        },
+        "optional": true
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "WU",
+    "manaValue": 6
+  }
+}

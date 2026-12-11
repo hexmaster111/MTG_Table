@@ -1,0 +1,40 @@
+{
+  "card": {
+    "name": "Demanding Dragon",
+    "layout": "normal",
+    "manaCost": "{3}{R}{R}",
+    "manaValue": 5,
+    "type": "Creature — Dragon",
+    "text": "Flying\nWhen this creature enters, it deals 5 damage to target opponent unless that player sacrifices a creature of their choice.",
+    "colors": "R",
+    "power": "5",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Creature — Dragon",
+    "power": "5",
+    "toughness": "5",
+    "manaCost": "{3}{R}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, it deals 5 damage to target opponent unless that player sacrifices a creature of their choice.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "it deals 5 damage to target opponent unless that player sacrifices a creature of their choice."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "R",
+    "manaValue": 5
+  }
+}

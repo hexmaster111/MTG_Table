@@ -1,0 +1,77 @@
+{
+  "card": {
+    "name": "Curse of Opulence",
+    "layout": "normal",
+    "manaCost": "{R}",
+    "manaValue": 1,
+    "type": "Enchantment — Aura Curse",
+    "text": "Enchant player\nWhenever enchanted player is attacked, create a Gold token. Each opponent attacking that player does the same. (A Gold token is an artifact with \"Sacrifice this token: Add one mana of any color.\")",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Enchantment — Aura Curse",
+    "manaCost": "{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Enchant player",
+        "effects": [
+          {
+            "effect": "enchantPlayer"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "player",
+            "prompt": "player to enchant",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "self": true
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever enchanted player is attacked, create a Gold token. Each opponent attacking that player does the same.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "Gold"
+          },
+          {
+            "effect": "attackerToo",
+            "inner": [
+              {
+                "effect": "token",
+                "n": 1,
+                "label": "Gold"
+              }
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "playerAttacked",
+          "others": true
+        }
+      }
+    ],
+    "keywords": [
+      "enchant"
+    ],
+    "colors": "R",
+    "manaValue": 1
+  }
+}

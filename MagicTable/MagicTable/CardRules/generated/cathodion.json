@@ -1,0 +1,39 @@
+{
+  "card": {
+    "name": "Cathodion",
+    "layout": "normal",
+    "manaCost": "{3}",
+    "manaValue": 3,
+    "type": "Artifact Creature — Construct",
+    "text": "When this creature dies, add {C}{C}{C}.",
+    "colors": "",
+    "power": "3",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Artifact Creature — Construct",
+    "power": "3",
+    "toughness": "3",
+    "manaCost": "{3}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature dies, add {C}{C}{C}.",
+        "effects": [
+          {
+            "effect": "addMana",
+            "units": "CCC"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "dies",
+          "self": true
+        }
+      }
+    ],
+    "colors": "",
+    "manaValue": 3
+  }
+}

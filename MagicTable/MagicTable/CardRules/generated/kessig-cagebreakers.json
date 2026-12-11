@@ -1,0 +1,38 @@
+{
+  "card": {
+    "name": "Kessig Cagebreakers",
+    "layout": "normal",
+    "manaCost": "{4}{G}",
+    "manaValue": 5,
+    "type": "Creature — Human Rogue",
+    "text": "Whenever this creature attacks, create a 2/2 green Wolf creature token that's tapped and attacking for each creature card in your graveyard.",
+    "colors": "G",
+    "power": "3",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Human Rogue",
+    "power": "3",
+    "toughness": "4",
+    "manaCost": "{4}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever this creature attacks, create a 2/2 green Wolf creature token that's tapped and attacking for each creature card in your graveyard.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "create a 2/2 green Wolf creature token that's tapped and attacking for each creature card in your graveyard."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "attacks",
+          "self": true
+        }
+      }
+    ],
+    "colors": "G",
+    "manaValue": 5
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "card": {
+    "name": "Naya Charm",
+    "layout": "normal",
+    "manaCost": "{R}{G}{W}",
+    "manaValue": 3,
+    "type": "Instant",
+    "text": "Choose one —\n• Naya Charm deals 3 damage to target creature.\n• Return target card from a graveyard to its owner's hand.\n• Tap all creatures target player controls.",
+    "colors": "WRG"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{R}{G}{W}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Choose one — • Naya Charm deals 3 damage to target creature. • Return target card from a graveyard to its owner's hand. • Tap all creatures target player controls.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "WRG",
+    "manaValue": 3
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "card": {
+    "name": "Sarkhan, the Dragonspeaker",
+    "layout": "normal",
+    "manaCost": "{3}{R}{R}",
+    "manaValue": 5,
+    "type": "Legendary Planeswalker — Sarkhan",
+    "text": "[+1]: Until end of turn, Sarkhan becomes a legendary 4/4 red Dragon creature with flying, indestructible, and haste. (He doesn't lose loyalty while he's not a planeswalker.)\n[−3]: Sarkhan deals 4 damage to target creature.\n[−6]: You get an emblem with \"At the beginning of your draw step, draw two additional cards\" and \"At the beginning of your end step, discard your hand.\"",
+    "colors": "R",
+    "loyalty": "4"
+  },
+  "rules": {
+    "type": "Legendary Planeswalker — Sarkhan",
+    "manaCost": "{3}{R}{R}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "[+1]: Until end of turn, Sarkhan becomes a legendary 4/4 red Dragon creature with flying, indestructible, and haste.",
+        "effects": [
+          {
+            "effect": "animate",
+            "who": {
+              "self": true
+            },
+            "p": 4,
+            "t": 4,
+            "types": "Dragon",
+            "keywords": [
+              "flying",
+              "indestructible",
+              "haste"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "loyalty": 1,
+          "counterKind": "loyalty"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "[−3]: Sarkhan deals 4 damage to target creature.",
+        "effects": [
+          {
+            "effect": "damage",
+            "n": 4,
+            "to": {
+              "slot": 0
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "loyalty": -3,
+          "counterKind": "loyalty"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "[−6]: You get an emblem with \"At the beginning of your draw step, draw two additional cards\" and \"At the beginning of your end step, discard your hand.\"",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "You get an emblem with \"At the beginning of your draw step, draw two additional cards\" and \"At the beginning of your end step, discard your hand.\"."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "loyalty": -6,
+          "counterKind": "loyalty"
+        }
+      }
+    ],
+    "colors": "R",
+    "manaValue": 5,
+    "loyalty": "4"
+  }
+}

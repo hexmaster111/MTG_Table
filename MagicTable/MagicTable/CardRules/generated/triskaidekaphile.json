@@ -1,0 +1,74 @@
+{
+  "card": {
+    "name": "Triskaidekaphile",
+    "layout": "normal",
+    "manaCost": "{1}{U}",
+    "manaValue": 2,
+    "type": "Creature — Human Wizard",
+    "text": "You have no maximum hand size.\nAt the beginning of your upkeep, if you have exactly thirteen cards in your hand, you win the game.\n{3}{U}: Draw a card.",
+    "colors": "U",
+    "power": "1",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Human Wizard",
+    "power": "1",
+    "toughness": "3",
+    "manaCost": "{1}{U}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "You have no maximum hand size.",
+        "effects": [
+          {
+            "effect": "nothing"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "At the beginning of your upkeep, if you have exactly thirteen cards in your hand, you win the game.",
+        "effects": [
+          {
+            "effect": "ifState",
+            "cond": {
+              "kind": "handExactly",
+              "n": 13
+            },
+            "then": [
+              {
+                "effect": "win"
+              }
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "upkeep",
+          "self": true,
+          "whose": "you"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "{3}{U}: Draw a card.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{3}{U}"
+        }
+      }
+    ],
+    "colors": "U",
+    "manaValue": 2
+  }
+}

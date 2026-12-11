@@ -1,0 +1,32 @@
+{
+  "card": {
+    "name": "Jubilant Skybonder",
+    "layout": "normal",
+    "manaCost": "{1}{W/U}{W/U}",
+    "manaValue": 3,
+    "type": "Creature — Human Wizard",
+    "text": "Flying\nCreatures you control with flying have \"Spells your opponents cast that target this creature cost {2} more to cast.\"",
+    "colors": "WU",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Human Wizard",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{1}{W/U}{W/U}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Creatures you control with flying have \"Spells your opponents cast that target this creature cost {2} more to cast.\"",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "WU",
+    "manaValue": 3
+  }
+}

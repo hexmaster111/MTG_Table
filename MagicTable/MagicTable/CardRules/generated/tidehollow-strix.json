@@ -1,0 +1,25 @@
+{
+  "card": {
+    "name": "Tidehollow Strix",
+    "layout": "normal",
+    "manaCost": "{U}{B}",
+    "manaValue": 2,
+    "type": "Artifact Creature — Bird",
+    "text": "Flying\nDeathtouch (Any amount of damage this deals to a creature is enough to destroy it.)",
+    "colors": "UB",
+    "power": "2",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Artifact Creature — Bird",
+    "power": "2",
+    "toughness": "1",
+    "manaCost": "{U}{B}",
+    "keywords": [
+      "flying",
+      "deathtouch"
+    ],
+    "colors": "UB",
+    "manaValue": 2
+  }
+}

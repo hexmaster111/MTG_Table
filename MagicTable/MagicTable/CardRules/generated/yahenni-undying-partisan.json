@@ -1,0 +1,110 @@
+{
+  "card": {
+    "name": "Yahenni, Undying Partisan",
+    "layout": "normal",
+    "manaCost": "{2}{B}",
+    "manaValue": 3,
+    "type": "Legendary Creature — Aetherborn Vampire",
+    "text": "Haste\nWhenever a creature an opponent controls dies, put a +1/+1 counter on Yahenni.\nSacrifice another creature: Yahenni gains indestructible until end of turn.",
+    "colors": "B",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Legendary Creature — Aetherborn Vampire",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{2}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever a creature an opponent controls dies, put a +1/+1 counter on Yahenni.",
+        "effects": [
+          {
+            "effect": "counter",
+            "n": 1,
+            "kind": "+1/+1",
+            "who": {
+              "self": true
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "dies",
+          "self": true,
+          "others": true,
+          "filter": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "opponents"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "Sacrifice another creature: Yahenni gains indestructible until end of turn.",
+        "effects": [
+          {
+            "effect": "gainKeywords",
+            "who": {
+              "self": true
+            },
+            "keywords": [
+              "indestructible"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "creature to sacrifice",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1,
+            "other": true
+          }
+        ],
+        "cost": {
+          "sacrifice": {
+            "kind": "card",
+            "prompt": "creature to sacrifice",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1,
+            "other": true
+          }
+        }
+      }
+    ],
+    "keywords": [
+      "haste"
+    ],
+    "colors": "B",
+    "manaValue": 3
+  }
+}

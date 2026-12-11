@@ -1,0 +1,82 @@
+{
+  "card": {
+    "name": "Mothdust Changeling",
+    "layout": "normal",
+    "manaCost": "{U}",
+    "manaValue": 1,
+    "type": "Creature — Shapeshifter",
+    "text": "Changeling (This card is every creature type.)\nTap an untapped creature you control: This creature gains flying until end of turn.",
+    "colors": "U",
+    "power": "1",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Shapeshifter",
+    "power": "1",
+    "toughness": "1",
+    "manaCost": "{U}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "Tap an untapped creature you control: This creature gains flying until end of turn.",
+        "effects": [
+          {
+            "effect": "gainKeywords",
+            "who": {
+              "self": true
+            },
+            "keywords": [
+              "flying"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "untapped creature to tap",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1,
+            "other": true,
+            "untapped": true
+          }
+        ],
+        "cost": {
+          "tapOthers": {
+            "kind": "card",
+            "prompt": "untapped creature to tap",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1,
+            "other": true,
+            "untapped": true
+          }
+        }
+      }
+    ],
+    "keywords": [
+      "changeling"
+    ],
+    "colors": "U",
+    "manaValue": 1
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "card": {
+    "name": "Cemetery Reaper",
+    "layout": "normal",
+    "manaCost": "{1}{B}{B}",
+    "manaValue": 3,
+    "type": "Creature — Zombie",
+    "text": "Other Zombie creatures you control get +1/+1.\n{2}{B}, {T}: Exile target creature card from a graveyard. Create a 2/2 black Zombie creature token.",
+    "colors": "B",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Zombie",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{1}{B}{B}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Other Zombie creatures you control get +1/+1.",
+        "effects": [
+          {
+            "effect": "lord",
+            "other": true,
+            "filter": {
+              "types": [
+                "Zombie",
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "p": 1,
+            "t": 1
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "{2}{B}, {T}: Exile target creature card from a graveyard. Create a 2/2 black Zombie creature token.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "exile"
+          },
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "2/2 Zombie"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature card from a graveyard",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "graveyard",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "mana": "{2}{B}",
+          "tap": true
+        }
+      }
+    ],
+    "colors": "B",
+    "manaValue": 3
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "card": {
+    "name": "Orzhov Advokist",
+    "layout": "normal",
+    "manaCost": "{2}{W}",
+    "manaValue": 3,
+    "type": "Creature — Human Advisor",
+    "text": "At the beginning of your upkeep, each player may put two +1/+1 counters on a creature they control. If a player does, creatures that player controls can't attack you or planeswalkers you control until your next turn.",
+    "colors": "W",
+    "power": "1",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Human Advisor",
+    "power": "1",
+    "toughness": "4",
+    "manaCost": "{2}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of your upkeep, each player may put two +1/+1 counters on a creature they control. If a player does, creatures that player controls can't attack you or planeswalkers you control until your next turn.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "each player may put two +1/+1 counters on a creature they control."
+          },
+          {
+            "effect": "byHand",
+            "text": "If a player does, creatures that player controls can't attack you or planeswalkers you control until your next turn."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "upkeep",
+          "self": true,
+          "whose": "you"
+        }
+      }
+    ],
+    "colors": "W",
+    "manaValue": 3
+  }
+}

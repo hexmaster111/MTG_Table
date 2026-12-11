@@ -1,0 +1,46 @@
+{
+  "card": {
+    "name": "Sinew Sliver",
+    "layout": "normal",
+    "manaCost": "{1}{W}",
+    "manaValue": 2,
+    "type": "Creature — Sliver",
+    "text": "All Sliver creatures get +1/+1.",
+    "colors": "W",
+    "power": "1",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Sliver",
+    "power": "1",
+    "toughness": "1",
+    "manaCost": "{1}{W}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "All Sliver creatures get +1/+1.",
+        "effects": [
+          {
+            "effect": "lord",
+            "filter": {
+              "types": [
+                "Sliver",
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "p": 1,
+            "t": 1,
+            "allPlayers": true
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "W",
+    "manaValue": 2
+  }
+}

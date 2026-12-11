@@ -1,0 +1,53 @@
+{
+  "card": {
+    "name": "Emeria Angel",
+    "layout": "normal",
+    "manaCost": "{2}{W}{W}",
+    "manaValue": 4,
+    "type": "Creature — Angel",
+    "text": "Flying\nLandfall — Whenever a land you control enters, you may create a 1/1 white Bird creature token with flying.",
+    "colors": "W",
+    "power": "3",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Angel",
+    "power": "3",
+    "toughness": "3",
+    "manaCost": "{2}{W}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever a land you control enters, you may create a 1/1 white Bird creature token with flying.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "1/1 Bird"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true,
+          "others": true,
+          "filter": {
+            "types": [
+              "land"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you"
+        },
+        "optional": true
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "W",
+    "manaValue": 4
+  }
+}

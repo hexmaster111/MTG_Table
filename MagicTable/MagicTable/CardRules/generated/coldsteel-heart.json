@@ -1,0 +1,60 @@
+{
+  "card": {
+    "name": "Coldsteel Heart",
+    "layout": "normal",
+    "manaCost": "{2}",
+    "manaValue": 2,
+    "type": "Snow Artifact",
+    "text": "This artifact enters tapped.\nAs this artifact enters, choose a color.\n{T}: Add one mana of the chosen color.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Snow Artifact",
+    "produces": "?",
+    "manaCost": "{2}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This artifact enters tapped.",
+        "effects": [
+          {
+            "effect": "entersTapped"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "As this artifact enters, choose a color.",
+        "effects": [
+          {
+            "effect": "chooseColor"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "color",
+            "prompt": "a color",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "colors": "",
+    "manaValue": 2
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "card": {
+    "name": "Sevinne, the Chronoclasm",
+    "layout": "normal",
+    "manaCost": "{2}{U}{R}{W}",
+    "manaValue": 5,
+    "type": "Legendary Creature — Human Wizard",
+    "text": "Prevent all damage that would be dealt to Sevinne.\nWhenever you cast your first instant or sorcery spell from your graveyard each turn, copy that spell. You may choose new targets for the copy.",
+    "colors": "WUR",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Legendary Creature — Human Wizard",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{2}{U}{R}{W}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Prevent all damage that would be dealt to Sevinne.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever you cast your first instant or sorcery spell from your graveyard each turn, copy that spell. You may choose new targets for the copy.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "WUR",
+    "manaValue": 5
+  }
+}

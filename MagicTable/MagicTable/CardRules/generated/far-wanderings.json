@@ -1,0 +1,66 @@
+{
+  "card": {
+    "name": "Far Wanderings",
+    "layout": "normal",
+    "manaCost": "{2}{G}",
+    "manaValue": 3,
+    "type": "Sorcery",
+    "text": "Search your library for a basic land card, put that card onto the battlefield tapped, then shuffle.\nThreshold — If there are seven or more cards in your graveyard, instead search your library for up to three basic land cards, put them onto the battlefield tapped, then shuffle.",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{2}{G}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Search your library for a basic land card, put that card onto the battlefield tapped, then shuffle. If there are seven or more cards in your graveyard, instead search your library for up to three basic land cards, put them onto the battlefield tapped, then shuffle.",
+        "effects": [
+          {
+            "effect": "search",
+            "search": {
+              "text": "a basic land",
+              "tapped": true,
+              "basic": true,
+              "types": [
+                "land"
+              ],
+              "count": 1,
+              "to": "battlefield"
+            }
+          },
+          {
+            "effect": "byHand",
+            "text": "If there are seven or more cards in your graveyard, instead search your library for up to three basic land cards, put them onto the battlefield tapped, then shuffle."
+          }
+        ],
+        "choices": [
+          {
+            "kind": "library",
+            "prompt": "a basic land",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "whose": "you",
+            "max": 1,
+            "search": {
+              "text": "a basic land",
+              "tapped": true,
+              "basic": true,
+              "types": [
+                "land"
+              ],
+              "count": 1,
+              "to": "battlefield"
+            }
+          }
+        ]
+      }
+    ],
+    "colors": "G",
+    "manaValue": 3
+  }
+}

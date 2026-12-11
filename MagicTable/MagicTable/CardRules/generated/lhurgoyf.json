@@ -1,0 +1,49 @@
+{
+  "card": {
+    "name": "Lhurgoyf",
+    "layout": "normal",
+    "manaCost": "{2}{G}{G}",
+    "manaValue": 4,
+    "type": "Creature — Lhurgoyf",
+    "text": "Lhurgoyf's power is equal to the number of creature cards in all graveyards and its toughness is equal to that number plus 1.",
+    "colors": "G",
+    "power": "*",
+    "toughness": "1+*"
+  },
+  "rules": {
+    "type": "Creature — Lhurgoyf",
+    "power": "*",
+    "toughness": "1+*",
+    "manaCost": "{2}{G}{G}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Lhurgoyf's power is equal to the number of creature cards in all graveyards and its toughness is equal to that number plus 1.",
+        "effects": [
+          {
+            "effect": "baseStat",
+            "count": {
+              "yours": {
+                "types": [
+                  "creature"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              },
+              "allPlayers": true,
+              "graveyard": true
+            },
+            "power": true,
+            "toughness": true,
+            "plusT": 1
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "G",
+    "manaValue": 4
+  }
+}

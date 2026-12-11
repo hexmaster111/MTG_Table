@@ -1,0 +1,57 @@
+{
+  "card": {
+    "name": "Perilous Research",
+    "layout": "normal",
+    "manaCost": "{1}{U}",
+    "manaValue": 2,
+    "type": "Instant",
+    "text": "Draw two cards, then sacrifice a permanent.",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{1}{U}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Draw two cards, then sacrifice a permanent.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 2
+          },
+          {
+            "effect": "sacrifice",
+            "what": {
+              "slot": 0
+            },
+            "stopIfNone": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "permanent to sacrifice",
+            "filter": {
+              "types": [],
+              "noneOf": [
+                "Instant",
+                "Sorcery"
+              ],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        ]
+      }
+    ],
+    "colors": "U",
+    "manaValue": 2
+  }
+}

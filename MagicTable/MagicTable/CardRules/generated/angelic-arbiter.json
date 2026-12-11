@@ -1,0 +1,38 @@
+{
+  "card": {
+    "name": "Angelic Arbiter",
+    "layout": "normal",
+    "manaCost": "{5}{W}{W}",
+    "manaValue": 7,
+    "type": "Creature — Angel",
+    "text": "Flying\nEach opponent who cast a spell this turn can't attack with creatures.\nEach opponent who attacked with a creature this turn can't cast spells.",
+    "colors": "W",
+    "power": "5",
+    "toughness": "6"
+  },
+  "rules": {
+    "type": "Creature — Angel",
+    "power": "5",
+    "toughness": "6",
+    "manaCost": "{5}{W}{W}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Each opponent who cast a spell this turn can't attack with creatures.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "static",
+        "text": "Each opponent who attacked with a creature this turn can't cast spells.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "W",
+    "manaValue": 7
+  }
+}

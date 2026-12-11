@@ -1,0 +1,79 @@
+{
+  "card": {
+    "name": "Curse of Predation",
+    "layout": "normal",
+    "manaCost": "{2}{G}",
+    "manaValue": 3,
+    "type": "Enchantment — Aura Curse",
+    "text": "Enchant player\nWhenever a creature attacks enchanted player, put a +1/+1 counter on it.",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Enchantment — Aura Curse",
+    "manaCost": "{2}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Enchant player",
+        "effects": [
+          {
+            "effect": "enchantPlayer"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "player",
+            "prompt": "player to enchant",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "self": true
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever a creature attacks enchanted player, put a +1/+1 counter on it.",
+        "effects": [
+          {
+            "effect": "counter",
+            "n": 1,
+            "kind": "+1/+1",
+            "who": {
+              "event": true
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "attacks",
+          "others": true,
+          "filter": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "attacksEnchanted": true
+        }
+      }
+    ],
+    "keywords": [
+      "enchant"
+    ],
+    "colors": "G",
+    "manaValue": 3
+  }
+}

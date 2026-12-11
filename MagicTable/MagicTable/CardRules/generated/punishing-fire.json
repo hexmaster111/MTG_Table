@@ -1,0 +1,58 @@
+{
+  "card": {
+    "name": "Punishing Fire",
+    "layout": "normal",
+    "manaCost": "{1}{R}",
+    "manaValue": 2,
+    "type": "Instant",
+    "text": "Punishing Fire deals 2 damage to any target.\nWhenever an opponent gains life, you may pay {R}. If you do, return this card from your graveyard to your hand.",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{1}{R}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Punishing Fire deals 2 damage to any target.",
+        "effects": [
+          {
+            "effect": "damage",
+            "n": 2,
+            "to": {
+              "slot": 0
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "anyTarget",
+            "prompt": "any target",
+            "filter": {
+              "types": [
+                "creature",
+                "planeswalker"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ]
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever an opponent gains life, you may pay {R}. If you do, return this card from your graveyard to your hand.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "R",
+    "manaValue": 2
+  }
+}

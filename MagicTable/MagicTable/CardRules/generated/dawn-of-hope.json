@@ -1,0 +1,56 @@
+{
+  "card": {
+    "name": "Dawn of Hope",
+    "layout": "normal",
+    "manaCost": "{1}{W}",
+    "manaValue": 2,
+    "type": "Enchantment",
+    "text": "Whenever you gain life, you may pay {2}. If you do, draw a card.\n{3}{W}: Create a 1/1 white Soldier creature token with lifelink.",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{1}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever you gain life, you may pay {2}. If you do, draw a card.",
+        "effects": [
+          {
+            "effect": "pay",
+            "cost": "{2}"
+          },
+          {
+            "effect": "draw",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "lifeGained",
+          "self": true
+        },
+        "optional": true
+      },
+      {
+        "kind": "activated",
+        "text": "{3}{W}: Create a 1/1 white Soldier creature token with lifelink.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "1/1 Soldier"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{3}{W}"
+        }
+      }
+    ],
+    "colors": "W",
+    "manaValue": 2
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "card": {
+    "name": "Forsaken Sanctuary",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "This land enters tapped.\n{T}: Add {W} or {B}.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "WB",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This land enters tapped.",
+        "effects": [
+          {
+            "effect": "entersTapped"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": ""
+  }
+}

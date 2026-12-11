@@ -1,0 +1,51 @@
+{
+  "card": {
+    "name": "Josu Vess, Lich Knight",
+    "layout": "normal",
+    "manaCost": "{2}{B}{B}",
+    "manaValue": 4,
+    "type": "Legendary Creature — Zombie Knight",
+    "text": "Kicker {5}{B} (You may pay an additional {5}{B} as you cast this spell.)\nMenace\nWhen Josu Vess enters, if he was kicked, create eight 2/2 black Zombie Knight creature tokens with menace.",
+    "colors": "B",
+    "power": "4",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Legendary Creature — Zombie Knight",
+    "power": "4",
+    "toughness": "5",
+    "manaCost": "{2}{B}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When Josu Vess enters, if he was kicked, create eight 2/2 black Zombie Knight creature tokens with menace.",
+        "effects": [
+          {
+            "effect": "ifKicked",
+            "then": [
+              {
+                "effect": "token",
+                "n": 8,
+                "label": "2/2 Zombie Knight"
+              }
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "kicker",
+      "menace"
+    ],
+    "colors": "B",
+    "manaValue": 4,
+    "kicker": {
+      "cost": "{5}{B}"
+    }
+  }
+}

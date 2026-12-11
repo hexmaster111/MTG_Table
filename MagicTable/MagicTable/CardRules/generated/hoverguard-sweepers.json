@@ -1,0 +1,60 @@
+{
+  "card": {
+    "name": "Hoverguard Sweepers",
+    "layout": "normal",
+    "manaCost": "{6}{U}{U}",
+    "manaValue": 8,
+    "type": "Creature — Drone",
+    "text": "Flying\nWhen this creature enters, you may return up to two target creatures to their owners' hands.",
+    "colors": "U",
+    "power": "5",
+    "toughness": "6"
+  },
+  "rules": {
+    "type": "Creature — Drone",
+    "power": "5",
+    "toughness": "6",
+    "manaCost": "{6}{U}{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, you may return up to two target creatures to their owners' hands.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "hand"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "up to two target creatures",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "max": 2
+          }
+        ],
+        "trigger": {
+          "self": true
+        },
+        "optional": true
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "U",
+    "manaValue": 8
+  }
+}

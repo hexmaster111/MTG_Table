@@ -1,0 +1,116 @@
+{
+  "card": {
+    "name": "Hungry Lynx",
+    "layout": "normal",
+    "manaCost": "{1}{G}",
+    "manaValue": 2,
+    "type": "Creature — Cat",
+    "text": "Cats you control have protection from Rats. (They can't be blocked, targeted, or dealt damage by Rats.)\nAt the beginning of your end step, target opponent creates a 1/1 black Rat creature token with deathtouch.\nWhenever a Rat dies, put a +1/+1 counter on each Cat you control.",
+    "colors": "G",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Cat",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{1}{G}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Cats you control have protection from Rats.",
+        "effects": [
+          {
+            "effect": "grantKeyword",
+            "filter": {
+              "types": [
+                "Cat"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "keywords": [
+              "protection from Rats"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "At the beginning of your end step, target opponent creates a 1/1 black Rat creature token with deathtouch.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "1/1 Rat",
+            "playerSlot": 0
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "player",
+            "prompt": "target opponent",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "opponents",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "event": "endStep",
+          "self": true,
+          "whose": "you"
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever a Rat dies, put a +1/+1 counter on each Cat you control.",
+        "effects": [
+          {
+            "effect": "counter",
+            "n": 1,
+            "kind": "+1/+1",
+            "who": {
+              "group": {
+                "types": [
+                  "Cat"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              },
+              "groupWhose": "you"
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "dies",
+          "self": true,
+          "others": true,
+          "filter": {
+            "types": [
+              "Rat"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          }
+        }
+      }
+    ],
+    "colors": "G",
+    "manaValue": 2
+  }
+}

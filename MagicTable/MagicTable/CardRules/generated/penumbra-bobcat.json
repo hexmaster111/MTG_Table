@@ -1,0 +1,40 @@
+{
+  "card": {
+    "name": "Penumbra Bobcat",
+    "layout": "normal",
+    "manaCost": "{2}{G}",
+    "manaValue": 3,
+    "type": "Creature — Cat",
+    "text": "When this creature dies, create a 2/1 black Cat creature token.",
+    "colors": "G",
+    "power": "2",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Cat",
+    "power": "2",
+    "toughness": "1",
+    "manaCost": "{2}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature dies, create a 2/1 black Cat creature token.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "2/1 Cat"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "dies",
+          "self": true
+        }
+      }
+    ],
+    "colors": "G",
+    "manaValue": 3
+  }
+}

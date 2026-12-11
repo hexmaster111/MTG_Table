@@ -1,0 +1,25 @@
+{
+  "card": {
+    "name": "Arcane Melee",
+    "layout": "normal",
+    "manaCost": "{4}{U}",
+    "manaValue": 5,
+    "type": "Enchantment",
+    "text": "Instant and sorcery spells cost {2} less to cast.",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{4}{U}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Instant and sorcery spells cost {2} less to cast.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "U",
+    "manaValue": 5
+  }
+}

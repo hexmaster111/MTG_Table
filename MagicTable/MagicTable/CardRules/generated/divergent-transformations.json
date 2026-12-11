@@ -1,0 +1,57 @@
+{
+  "card": {
+    "name": "Divergent Transformations",
+    "layout": "normal",
+    "manaCost": "{6}{R}",
+    "manaValue": 7,
+    "type": "Instant",
+    "text": "Undaunted (This spell costs {1} less to cast for each opponent.)\nExile two target creatures. For each of those creatures, its controller reveals cards from the top of their library until they reveal a creature card, puts that card onto the battlefield, then shuffles the rest into their library.",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{6}{R}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Exile two target creatures. For each of those creatures, its controller reveals cards from the top of their library until they reveal a creature card, puts that card onto the battlefield, then shuffles the rest into their library.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "exile"
+          },
+          {
+            "effect": "byHand",
+            "text": "For each of those creatures, its controller reveals cards from the top of their library until they reveal a creature card, puts that card onto the battlefield, then shuffles the rest into their library."
+          }
+        ],
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "two target creatures",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 2,
+            "max": 2
+          }
+        ]
+      }
+    ],
+    "keywords": [
+      "undaunted"
+    ],
+    "colors": "R",
+    "manaValue": 7
+  }
+}

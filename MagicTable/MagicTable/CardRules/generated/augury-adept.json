@@ -1,0 +1,43 @@
+{
+  "card": {
+    "name": "Augury Adept",
+    "layout": "normal",
+    "manaCost": "{1}{W/U}{W/U}",
+    "manaValue": 3,
+    "type": "Creature — Kithkin Wizard",
+    "text": "Whenever this creature deals combat damage to a player, reveal the top card of your library and put that card into your hand. You gain life equal to its mana value.",
+    "colors": "WU",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Kithkin Wizard",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{1}{W/U}{W/U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever this creature deals combat damage to a player, reveal the top card of your library and put that card into your hand. You gain life equal to its mana value.",
+        "effects": [
+          {
+            "effect": "revealTopToHand"
+          },
+          {
+            "effect": "life",
+            "delta": 1,
+            "perX": true
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "dealsCombatDamage",
+          "self": true
+        }
+      }
+    ],
+    "colors": "WU",
+    "manaValue": 3
+  }
+}

@@ -1,0 +1,120 @@
+{
+  "card": {
+    "name": "Captivating Vampire",
+    "layout": "normal",
+    "manaCost": "{1}{B}{B}",
+    "manaValue": 3,
+    "type": "Creature — Vampire",
+    "text": "Other Vampire creatures you control get +1/+1.\nTap five untapped Vampires you control: Gain control of target creature. It becomes a Vampire in addition to its other types.",
+    "colors": "B",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Vampire",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{1}{B}{B}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Other Vampire creatures you control get +1/+1.",
+        "effects": [
+          {
+            "effect": "lord",
+            "other": true,
+            "filter": {
+              "types": [
+                "Vampire",
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "p": 1,
+            "t": 1
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "Tap five untapped Vampires you control: Gain control of target creature. It becomes a Vampire in addition to its other types.",
+        "effects": [
+          {
+            "effect": "gainControl",
+            "slot": 1,
+            "forever": true
+          },
+          {
+            "effect": "addType",
+            "who": {
+              "slot": 1
+            },
+            "type": "Vampire"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "untapped Vampires to tap",
+            "filter": {
+              "types": [
+                "Vampire"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 5,
+            "max": 5,
+            "other": true,
+            "untapped": true
+          },
+          {
+            "kind": "card",
+            "prompt": "target creature",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "tapOthers": {
+            "kind": "card",
+            "prompt": "untapped Vampires to tap",
+            "filter": {
+              "types": [
+                "Vampire"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 5,
+            "max": 5,
+            "other": true,
+            "untapped": true
+          }
+        }
+      }
+    ],
+    "colors": "B",
+    "manaValue": 3
+  }
+}

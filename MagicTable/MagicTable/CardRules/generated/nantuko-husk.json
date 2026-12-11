@@ -1,0 +1,74 @@
+{
+  "card": {
+    "name": "Nantuko Husk",
+    "layout": "normal",
+    "manaCost": "{2}{B}",
+    "manaValue": 3,
+    "type": "Creature — Zombie Insect",
+    "text": "Sacrifice a creature: This creature gets +2/+2 until end of turn.",
+    "colors": "B",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Zombie Insect",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{2}{B}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "Sacrifice a creature: This creature gets +2/+2 until end of turn.",
+        "effects": [
+          {
+            "effect": "pump",
+            "p": 2,
+            "t": 2,
+            "who": {
+              "self": true
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "creature to sacrifice",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "sacrifice": {
+            "kind": "card",
+            "prompt": "creature to sacrifice",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        }
+      }
+    ],
+    "colors": "B",
+    "manaValue": 3
+  }
+}

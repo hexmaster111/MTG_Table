@@ -1,0 +1,71 @@
+{
+  "card": {
+    "name": "Sylvan Ranger",
+    "layout": "normal",
+    "manaCost": "{1}{G}",
+    "manaValue": 2,
+    "type": "Creature — Elf Scout Ranger",
+    "text": "When this creature enters, you may search your library for a basic land card, reveal it, put it into your hand, then shuffle.",
+    "colors": "G",
+    "power": "1",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Elf Scout Ranger",
+    "power": "1",
+    "toughness": "1",
+    "manaCost": "{1}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, you may search your library for a basic land card, reveal it, put it into your hand, then shuffle.",
+        "effects": [
+          {
+            "effect": "search",
+            "search": {
+              "text": "a basic land",
+              "reveal": true,
+              "basic": true,
+              "types": [
+                "land"
+              ],
+              "count": 1,
+              "to": "hand"
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "library",
+            "prompt": "a basic land",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "whose": "you",
+            "max": 1,
+            "search": {
+              "text": "a basic land",
+              "reveal": true,
+              "basic": true,
+              "types": [
+                "land"
+              ],
+              "count": 1,
+              "to": "hand"
+            }
+          }
+        ],
+        "trigger": {
+          "self": true
+        },
+        "optional": true
+      }
+    ],
+    "colors": "G",
+    "manaValue": 2
+  }
+}

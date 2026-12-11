@@ -1,0 +1,36 @@
+{
+  "card": {
+    "name": "Urban Evolution",
+    "layout": "normal",
+    "manaCost": "{3}{G}{U}",
+    "manaValue": 5,
+    "type": "Sorcery",
+    "text": "Draw three cards. You may play an additional land this turn.",
+    "colors": "UG"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{3}{G}{U}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Draw three cards. You may play an additional land this turn.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 3
+          },
+          {
+            "effect": "extraLandTurn",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "optional": true
+      }
+    ],
+    "colors": "UG",
+    "manaValue": 5
+  }
+}

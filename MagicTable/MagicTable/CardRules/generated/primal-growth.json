@@ -1,0 +1,67 @@
+{
+  "card": {
+    "name": "Primal Growth",
+    "layout": "normal",
+    "manaCost": "{2}{G}",
+    "manaValue": 3,
+    "type": "Sorcery",
+    "text": "Kicker—Sacrifice a creature. (You may sacrifice a creature in addition to any other costs as you cast this spell.)\nSearch your library for a basic land card, put that card onto the battlefield, then shuffle. If this spell was kicked, instead search your library for up to two basic land cards, put them onto the battlefield, then shuffle.",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{2}{G}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Search your library for a basic land card, put that card onto the battlefield, then shuffle. If this spell was kicked, instead search your library for up to two basic land cards, put them onto the battlefield, then shuffle.",
+        "effects": [
+          {
+            "effect": "search",
+            "search": {
+              "text": "a basic land",
+              "basic": true,
+              "types": [
+                "land"
+              ],
+              "count": 1,
+              "to": "battlefield"
+            }
+          },
+          {
+            "effect": "byHand",
+            "text": "If this spell was kicked, instead search your library for up to two basic land cards, put them onto the battlefield, then shuffle."
+          }
+        ],
+        "choices": [
+          {
+            "kind": "library",
+            "prompt": "a basic land",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "whose": "you",
+            "max": 1,
+            "search": {
+              "text": "a basic land",
+              "basic": true,
+              "types": [
+                "land"
+              ],
+              "count": 1,
+              "to": "battlefield"
+            }
+          }
+        ]
+      }
+    ],
+    "keywords": [
+      "kicker"
+    ],
+    "colors": "G",
+    "manaValue": 3
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "card": {
+    "name": "Omen of the Hunt",
+    "layout": "normal",
+    "manaCost": "{2}{G}",
+    "manaValue": 3,
+    "type": "Enchantment",
+    "text": "Flash\nWhen this enchantment enters, you may search your library for a basic land card, put it onto the battlefield tapped, then shuffle.\n{2}{G}, Sacrifice this enchantment: Scry 2.",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{2}{G}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this enchantment enters, you may search your library for a basic land card, put it onto the battlefield tapped, then shuffle.",
+        "effects": [
+          {
+            "effect": "search",
+            "search": {
+              "text": "a basic land",
+              "tapped": true,
+              "basic": true,
+              "types": [
+                "land"
+              ],
+              "count": 1,
+              "to": "battlefield"
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "library",
+            "prompt": "a basic land",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "whose": "you",
+            "max": 1,
+            "search": {
+              "text": "a basic land",
+              "tapped": true,
+              "basic": true,
+              "types": [
+                "land"
+              ],
+              "count": 1,
+              "to": "battlefield"
+            }
+          }
+        ],
+        "trigger": {
+          "self": true
+        },
+        "optional": true
+      },
+      {
+        "kind": "activated",
+        "text": "{2}{G}, Sacrifice this enchantment: Scry 2.",
+        "effects": [
+          {
+            "effect": "scry",
+            "n": 2
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "top",
+            "prompt": "cards to put on the bottom",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "whose": "you",
+            "max": 2
+          }
+        ],
+        "cost": {
+          "mana": "{2}{G}",
+          "sacrificeSelf": true
+        }
+      }
+    ],
+    "keywords": [
+      "flash"
+    ],
+    "colors": "G",
+    "manaValue": 3
+  }
+}

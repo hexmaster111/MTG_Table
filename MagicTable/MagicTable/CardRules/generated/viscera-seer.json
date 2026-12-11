@@ -1,0 +1,83 @@
+{
+  "card": {
+    "name": "Viscera Seer",
+    "layout": "normal",
+    "manaCost": "{B}",
+    "manaValue": 1,
+    "type": "Creature — Vampire Wizard",
+    "text": "Sacrifice a creature: Scry 1. (Look at the top card of your library. You may put that card on the bottom.)",
+    "colors": "B",
+    "power": "1",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Vampire Wizard",
+    "power": "1",
+    "toughness": "1",
+    "manaCost": "{B}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "Sacrifice a creature: Scry 1.",
+        "effects": [
+          {
+            "effect": "scry",
+            "n": 1,
+            "slot": 1
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "creature to sacrifice",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          },
+          {
+            "kind": "top",
+            "prompt": "cards to put on the bottom",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "whose": "you",
+            "max": 1
+          }
+        ],
+        "cost": {
+          "sacrifice": {
+            "kind": "card",
+            "prompt": "creature to sacrifice",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        }
+      }
+    ],
+    "colors": "B",
+    "manaValue": 1
+  }
+}

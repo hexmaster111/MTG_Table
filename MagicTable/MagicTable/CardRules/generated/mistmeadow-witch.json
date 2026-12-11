@@ -1,0 +1,60 @@
+{
+  "card": {
+    "name": "Mistmeadow Witch",
+    "layout": "normal",
+    "manaCost": "{1}{W/U}",
+    "manaValue": 2,
+    "type": "Creature — Kithkin Wizard",
+    "text": "{2}{W}{U}: Exile target creature. Return that card to the battlefield under its owner's control at the beginning of the next end step.",
+    "colors": "WU",
+    "power": "1",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Kithkin Wizard",
+    "power": "1",
+    "toughness": "1",
+    "manaCost": "{1}{W/U}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{2}{W}{U}: Exile target creature. Return that card to the battlefield under its owner's control at the beginning of the next end step.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "exile"
+          },
+          {
+            "effect": "delayedReturn"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "mana": "{2}{W}{U}"
+        }
+      }
+    ],
+    "colors": "WU",
+    "manaValue": 2
+  }
+}

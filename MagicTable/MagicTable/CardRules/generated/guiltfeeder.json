@@ -1,0 +1,32 @@
+{
+  "card": {
+    "name": "Guiltfeeder",
+    "layout": "normal",
+    "manaCost": "{3}{B}{B}",
+    "manaValue": 5,
+    "type": "Creature — Horror",
+    "text": "Fear (This creature can't be blocked except by artifact creatures and/or black creatures.)\nWhenever this creature attacks and isn't blocked, defending player loses 1 life for each card in their graveyard.",
+    "colors": "B",
+    "power": "0",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Horror",
+    "power": "0",
+    "toughness": "4",
+    "manaCost": "{3}{B}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever this creature attacks and isn't blocked, defending player loses 1 life for each card in their graveyard.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "fear"
+    ],
+    "colors": "B",
+    "manaValue": 5
+  }
+}

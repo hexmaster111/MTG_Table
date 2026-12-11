@@ -1,0 +1,53 @@
+{
+  "card": {
+    "name": "Utvara Hellkite",
+    "layout": "normal",
+    "manaCost": "{6}{R}{R}",
+    "manaValue": 8,
+    "type": "Creature — Dragon",
+    "text": "Flying\nWhenever a Dragon you control attacks, create a 6/6 red Dragon creature token with flying.",
+    "colors": "R",
+    "power": "6",
+    "toughness": "6"
+  },
+  "rules": {
+    "type": "Creature — Dragon",
+    "power": "6",
+    "toughness": "6",
+    "manaCost": "{6}{R}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever a Dragon you control attacks, create a 6/6 red Dragon creature token with flying.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "6/6 Dragon"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "attacks",
+          "self": true,
+          "others": true,
+          "filter": {
+            "types": [
+              "Dragon"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you"
+        }
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "R",
+    "manaValue": 8
+  }
+}

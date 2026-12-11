@@ -1,0 +1,38 @@
+{
+  "card": {
+    "name": "Terra Ravager",
+    "layout": "normal",
+    "manaCost": "{2}{R}{R}",
+    "manaValue": 4,
+    "type": "Creature — Elemental Beast",
+    "text": "Whenever this creature attacks, it gets +X/+0 until end of turn, where X is the number of lands defending player controls.",
+    "colors": "R",
+    "power": "0",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Elemental Beast",
+    "power": "0",
+    "toughness": "4",
+    "manaCost": "{2}{R}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever this creature attacks, it gets +X/+0 until end of turn, where X is the number of lands defending player controls.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "it gets +X/+0 until end of turn, where X is the number of lands defending player controls."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "attacks",
+          "self": true
+        }
+      }
+    ],
+    "colors": "R",
+    "manaValue": 4
+  }
+}

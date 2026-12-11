@@ -1,0 +1,139 @@
+{
+  "card": {
+    "name": "Inalla, Archmage Ritualist",
+    "layout": "normal",
+    "manaCost": "{2}{U}{B}{R}",
+    "manaValue": 5,
+    "type": "Legendary Creature — Human Wizard",
+    "text": "Eminence — Whenever another nontoken Wizard you control enters, if Inalla is in the command zone or on the battlefield, you may pay {1}. If you do, create a token that's a copy of that Wizard. The token gains haste. Exile it at the beginning of the next end step.\nTap five untapped Wizards you control: Target player loses 7 life.",
+    "colors": "UBR",
+    "power": "4",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Legendary Creature — Human Wizard",
+    "power": "4",
+    "toughness": "5",
+    "manaCost": "{2}{U}{B}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever another nontoken Wizard you control enters, if Inalla is in the command zone or on the battlefield, you may pay {1}. If you do, create a token that's a copy of that Wizard. The token gains haste. Exile it at the beginning of the next end step.",
+        "effects": [
+          {
+            "effect": "ifState",
+            "cond": {
+              "kind": "always"
+            },
+            "then": [
+              {
+                "effect": "pay",
+                "cost": "{1}"
+              },
+              {
+                "effect": "byHand",
+                "text": "If you do, create a token that's a copy of that Wizard."
+              },
+              {
+                "effect": "gainKeywords",
+                "who": {
+                  "created": true
+                },
+                "keywords": [
+                  "haste"
+                ]
+              },
+              {
+                "effect": "byHand",
+                "text": "Exile it at the beginning of the next end step."
+              }
+            ]
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "others": true,
+          "filter": {
+            "types": [
+              "Wizard"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": "",
+            "nonToken": true
+          },
+          "whose": "you"
+        },
+        "optional": true
+      },
+      {
+        "kind": "activated",
+        "text": "Tap five untapped Wizards you control: Target player loses 7 life.",
+        "effects": [
+          {
+            "effect": "life",
+            "who": "target",
+            "delta": -7,
+            "slot": 1
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "untapped Wizards to tap",
+            "filter": {
+              "types": [
+                "Wizard"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 5,
+            "max": 5,
+            "other": true,
+            "untapped": true
+          },
+          {
+            "kind": "player",
+            "prompt": "target player",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "tapOthers": {
+            "kind": "card",
+            "prompt": "untapped Wizards to tap",
+            "filter": {
+              "types": [
+                "Wizard"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 5,
+            "max": 5,
+            "other": true,
+            "untapped": true
+          }
+        }
+      }
+    ],
+    "colors": "UBR",
+    "manaValue": 5
+  }
+}

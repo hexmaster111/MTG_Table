@@ -1,0 +1,84 @@
+{
+  "card": {
+    "name": "Morophon, the Boundless",
+    "layout": "normal",
+    "manaCost": "{7}",
+    "manaValue": 7,
+    "type": "Legendary Creature — Shapeshifter",
+    "text": "Changeling (This card is every creature type.)\nAs Morophon enters, choose a creature type.\nSpells of the chosen type you cast cost {W}{U}{B}{R}{G} less to cast. This effect reduces only the amount of colored mana you pay.\nOther creatures you control of the chosen type get +1/+1.",
+    "colors": "",
+    "power": "6",
+    "toughness": "6"
+  },
+  "rules": {
+    "type": "Legendary Creature — Shapeshifter",
+    "power": "6",
+    "toughness": "6",
+    "manaCost": "{7}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "As Morophon enters, choose a creature type.",
+        "effects": [
+          {
+            "effect": "chooseType"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "creatureType",
+            "prompt": "a creature type",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "self": true
+        }
+      },
+      {
+        "kind": "static",
+        "text": "Spells of the chosen type you cast cost {W}{U}{B}{R}{G} less to cast. This effect reduces only the amount of colored mana you pay.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "static",
+        "text": "Other creatures you control of the chosen type get +1/+1.",
+        "effects": [
+          {
+            "effect": "lord",
+            "other": true,
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "p": 1,
+            "t": 1,
+            "chosenType": true
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "changeling"
+    ],
+    "colors": "",
+    "manaValue": 7
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "card": {
+    "name": "Sanctum of Eternity",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "{T}: Add {C}.\n{2}, {T}: Return target commander you own from the battlefield to your hand. Activate only during your turn.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "C",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{2}, {T}: Return target commander you own from the battlefield to your hand. Activate only during your turn.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "hand"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target commander you own from the battlefield",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "loose": true
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "mana": "{2}",
+          "tap": true
+        },
+        "onlyIf": "yourTurn"
+      }
+    ],
+    "colors": ""
+  }
+}

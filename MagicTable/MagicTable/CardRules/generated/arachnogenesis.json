@@ -1,0 +1,35 @@
+{
+  "card": {
+    "name": "Arachnogenesis",
+    "layout": "normal",
+    "manaCost": "{2}{G}",
+    "manaValue": 3,
+    "type": "Instant",
+    "text": "Create X 1/2 green Spider creature tokens with reach, where X is the number of creatures attacking you. Prevent all combat damage that would be dealt this turn by non-Spider creatures.",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{2}{G}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Create X 1/2 green Spider creature tokens with reach, where X is the number of creatures attacking you. Prevent all combat damage that would be dealt this turn by non-Spider creatures.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Create X 1/2 green Spider creature tokens with reach, where X is the number of creatures attacking you."
+          },
+          {
+            "effect": "byHand",
+            "text": "Prevent all combat damage that would be dealt this turn by non-Spider creatures."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "G",
+    "manaValue": 3
+  }
+}

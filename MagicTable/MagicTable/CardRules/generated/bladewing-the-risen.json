@@ -1,0 +1,93 @@
+{
+  "card": {
+    "name": "Bladewing the Risen",
+    "layout": "normal",
+    "manaCost": "{3}{B}{B}{R}{R}",
+    "manaValue": 7,
+    "type": "Legendary Creature — Zombie Dragon",
+    "text": "Flying\nWhen Bladewing enters, you may return target Dragon permanent card from your graveyard to the battlefield.\n{B}{R}: Dragon creatures get +1/+1 until end of turn.",
+    "colors": "BR",
+    "power": "4",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Legendary Creature — Zombie Dragon",
+    "power": "4",
+    "toughness": "4",
+    "manaCost": "{3}{B}{B}{R}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When Bladewing enters, you may return target Dragon permanent card from your graveyard to the battlefield.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "battlefield",
+            "toController": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target Dragon permanent card",
+            "filter": {
+              "types": [
+                "Dragon"
+              ],
+              "noneOf": [
+                "Instant",
+                "Sorcery"
+              ],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "graveyard",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "self": true
+        },
+        "optional": true
+      },
+      {
+        "kind": "activated",
+        "text": "{B}{R}: Dragon creatures get +1/+1 until end of turn.",
+        "effects": [
+          {
+            "effect": "pump",
+            "p": 1,
+            "t": 1,
+            "who": {
+              "group": {
+                "types": [
+                  "Dragon",
+                  "creature"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              }
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{B}{R}"
+        }
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "BR",
+    "manaValue": 7
+  }
+}

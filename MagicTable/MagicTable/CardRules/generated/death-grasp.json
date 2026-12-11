@@ -1,0 +1,56 @@
+{
+  "card": {
+    "name": "Death Grasp",
+    "layout": "normal",
+    "manaCost": "{X}{W}{B}",
+    "manaValue": 2,
+    "type": "Sorcery",
+    "text": "Death Grasp deals X damage to any target. You gain X life.",
+    "colors": "WB"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{X}{W}{B}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Death Grasp deals X damage to any target. You gain X life.",
+        "effects": [
+          {
+            "effect": "damage",
+            "n": -1,
+            "to": {
+              "slot": 0
+            }
+          },
+          {
+            "effect": "life",
+            "delta": 1,
+            "perX": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "anyTarget",
+            "prompt": "any target",
+            "filter": {
+              "types": [
+                "creature",
+                "planeswalker"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ]
+      }
+    ],
+    "colors": "WB",
+    "manaValue": 2
+  }
+}

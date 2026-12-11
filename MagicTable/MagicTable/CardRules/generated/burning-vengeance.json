@@ -1,0 +1,63 @@
+{
+  "card": {
+    "name": "Burning Vengeance",
+    "layout": "normal",
+    "manaCost": "{2}{R}",
+    "manaValue": 3,
+    "type": "Enchantment",
+    "text": "Whenever you cast a spell from your graveyard, this enchantment deals 2 damage to any target.",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{2}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever you cast a spell from your graveyard, this enchantment deals 2 damage to any target.",
+        "effects": [
+          {
+            "effect": "damage",
+            "n": 2,
+            "to": {
+              "slot": 0
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "anyTarget",
+            "prompt": "any target",
+            "filter": {
+              "types": [
+                "creature",
+                "planeswalker"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "event": "cast",
+          "others": true,
+          "filter": {
+            "types": [],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you",
+          "castFrom": "graveyard"
+        }
+      }
+    ],
+    "colors": "R",
+    "manaValue": 3
+  }
+}

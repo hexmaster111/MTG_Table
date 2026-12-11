@@ -1,0 +1,38 @@
+{
+  "card": {
+    "name": "Wistful Selkie",
+    "layout": "normal",
+    "manaCost": "{G/U}{G/U}{G/U}",
+    "manaValue": 3,
+    "type": "Creature — Merfolk Wizard",
+    "text": "When this creature enters, draw a card.",
+    "colors": "UG",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Merfolk Wizard",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{G/U}{G/U}{G/U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, draw a card.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "colors": "UG",
+    "manaValue": 3
+  }
+}

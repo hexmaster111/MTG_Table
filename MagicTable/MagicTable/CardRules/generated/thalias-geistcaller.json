@@ -1,0 +1,103 @@
+{
+  "card": {
+    "name": "Thalia's Geistcaller",
+    "layout": "normal",
+    "manaCost": "{2}{W}",
+    "manaValue": 3,
+    "type": "Creature — Human Cleric",
+    "text": "Lifelink\nWhenever you cast a spell from your graveyard, create a 1/1 white Spirit creature token with flying.\nSacrifice a Spirit: This creature gains indestructible until end of turn.",
+    "colors": "W",
+    "power": "3",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Human Cleric",
+    "power": "3",
+    "toughness": "1",
+    "manaCost": "{2}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever you cast a spell from your graveyard, create a 1/1 white Spirit creature token with flying.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "1/1 Spirit"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "cast",
+          "others": true,
+          "filter": {
+            "types": [],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you",
+          "castFrom": "graveyard"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "Sacrifice a Spirit: This creature gains indestructible until end of turn.",
+        "effects": [
+          {
+            "effect": "gainKeywords",
+            "who": {
+              "self": true
+            },
+            "keywords": [
+              "indestructible"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "Spirit to sacrifice",
+            "filter": {
+              "types": [
+                "Spirit"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "sacrifice": {
+            "kind": "card",
+            "prompt": "Spirit to sacrifice",
+            "filter": {
+              "types": [
+                "Spirit"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        }
+      }
+    ],
+    "keywords": [
+      "lifelink"
+    ],
+    "colors": "W",
+    "manaValue": 3
+  }
+}

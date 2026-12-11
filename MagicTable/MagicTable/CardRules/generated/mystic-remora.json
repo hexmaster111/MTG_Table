@@ -1,0 +1,54 @@
+{
+  "card": {
+    "name": "Mystic Remora",
+    "layout": "normal",
+    "manaCost": "{U}",
+    "manaValue": 1,
+    "type": "Enchantment",
+    "text": "Cumulative upkeep {1} (At the beginning of your upkeep, put an age counter on this permanent, then sacrifice it unless you pay its upkeep cost for each age counter on it.)\nWhenever an opponent casts a noncreature spell, you may draw a card unless that player pays {4}.",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever an opponent casts a noncreature spell, you may draw a card unless that player pays {4}.",
+        "effects": [
+          {
+            "effect": "unlessPays",
+            "cost": "{4}",
+            "else": [
+              {
+                "effect": "draw",
+                "n": 1
+              }
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "cast",
+          "others": true,
+          "filter": {
+            "types": [],
+            "noneOf": [
+              "creature"
+            ],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "opponents"
+        },
+        "optional": true
+      }
+    ],
+    "keywords": [
+      "cumulative"
+    ],
+    "colors": "U",
+    "manaValue": 1
+  }
+}

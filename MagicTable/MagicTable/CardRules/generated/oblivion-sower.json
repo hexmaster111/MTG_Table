@@ -1,0 +1,38 @@
+{
+  "card": {
+    "name": "Oblivion Sower",
+    "layout": "normal",
+    "manaCost": "{6}",
+    "manaValue": 6,
+    "type": "Creature — Eldrazi",
+    "text": "When you cast this spell, target opponent exiles the top four cards of their library, then you may put any number of land cards that player owns from exile onto the battlefield under your control.",
+    "colors": "",
+    "power": "5",
+    "toughness": "8"
+  },
+  "rules": {
+    "type": "Creature — Eldrazi",
+    "power": "5",
+    "toughness": "8",
+    "manaCost": "{6}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When you cast this spell, target opponent exiles the top four cards of their library, then you may put any number of land cards that player owns from exile onto the battlefield under your control.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "target opponent exiles the top four cards of their library, then you may put any number of land cards that player owns from exile onto the battlefield under your control."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "cast",
+          "self": true
+        }
+      }
+    ],
+    "colors": "",
+    "manaValue": 6
+  }
+}

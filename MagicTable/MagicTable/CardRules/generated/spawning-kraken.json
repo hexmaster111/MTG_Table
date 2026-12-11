@@ -1,0 +1,29 @@
+{
+  "card": {
+    "name": "Spawning Kraken",
+    "layout": "normal",
+    "manaCost": "{5}{U}",
+    "manaValue": 6,
+    "type": "Creature — Kraken",
+    "text": "Whenever a Kraken, Leviathan, Octopus, or Serpent you control deals combat damage to a player, create a 9/9 blue Kraken creature token.",
+    "colors": "U",
+    "power": "6",
+    "toughness": "6"
+  },
+  "rules": {
+    "type": "Creature — Kraken",
+    "power": "6",
+    "toughness": "6",
+    "manaCost": "{5}{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever a Kraken, Leviathan, Octopus, or Serpent you control deals combat damage to a player, create a 9/9 blue Kraken creature token.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "U",
+    "manaValue": 6
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "card": {
+    "name": "Blasphemous Act",
+    "layout": "normal",
+    "manaCost": "{8}{R}",
+    "manaValue": 9,
+    "type": "Sorcery",
+    "text": "This spell costs {1} less to cast for each creature on the battlefield.\nBlasphemous Act deals 13 damage to each creature.",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{8}{R}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Blasphemous Act deals 13 damage to each creature.",
+        "effects": [
+          {
+            "effect": "damage",
+            "n": 13,
+            "to": {
+              "group": {
+                "types": [
+                  "creature"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              }
+            }
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "R",
+    "manaValue": 9
+  }
+}

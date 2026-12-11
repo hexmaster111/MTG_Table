@@ -1,0 +1,18 @@
+{
+  "card": {
+    "name": "Pristine Talisman",
+    "layout": "normal",
+    "manaCost": "{3}",
+    "manaValue": 3,
+    "type": "Artifact",
+    "text": "{T}: Add {C}. You gain 1 life.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact",
+    "produces": "C",
+    "manaCost": "{3}",
+    "colors": "",
+    "manaValue": 3
+  }
+}

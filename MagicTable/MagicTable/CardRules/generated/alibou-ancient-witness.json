@@ -1,0 +1,53 @@
+{
+  "card": {
+    "name": "Alibou, Ancient Witness",
+    "layout": "normal",
+    "manaCost": "{3}{R}{W}",
+    "manaValue": 5,
+    "type": "Legendary Artifact Creature — Golem",
+    "text": "Other artifact creatures you control have haste.\nWhenever one or more artifact creatures you control attack, Alibou deals X damage to any target and you scry X, where X is the number of tapped artifacts you control.",
+    "colors": "WR",
+    "power": "4",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Legendary Artifact Creature — Golem",
+    "power": "4",
+    "toughness": "5",
+    "manaCost": "{3}{R}{W}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Other artifact creatures you control have haste.",
+        "effects": [
+          {
+            "effect": "grantKeyword",
+            "filter": {
+              "types": [
+                "artifact",
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "other": true,
+            "keywords": [
+              "haste"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever one or more artifact creatures you control attack, Alibou deals X damage to any target and you scry X, where X is the number of tapped artifacts you control.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "WR",
+    "manaValue": 5
+  }
+}

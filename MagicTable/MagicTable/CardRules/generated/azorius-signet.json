@@ -1,0 +1,18 @@
+{
+  "card": {
+    "name": "Azorius Signet",
+    "layout": "normal",
+    "manaCost": "{2}",
+    "manaValue": 2,
+    "type": "Artifact",
+    "text": "{1}, {T}: Add {W}{U}.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact",
+    "produces": "WU",
+    "manaCost": "{2}",
+    "colors": "",
+    "manaValue": 2
+  }
+}

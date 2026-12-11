@@ -1,0 +1,95 @@
+{
+  "card": {
+    "name": "Silumgar's Command",
+    "layout": "normal",
+    "manaCost": "{3}{U}{B}",
+    "manaValue": 5,
+    "type": "Instant",
+    "text": "Choose two —\n• Counter target noncreature spell.\n• Return target permanent to its owner's hand.\n• Target creature gets -3/-3 until end of turn.\n• Destroy target planeswalker.",
+    "colors": "UB"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{3}{U}{B}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Choose two — • Counter target noncreature spell. • Return target permanent to its owner's hand. • Target creature gets -3/-3 until end of turn. • Destroy target planeswalker.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "hand"
+          },
+          {
+            "effect": "pump",
+            "p": -3,
+            "t": -3,
+            "who": {
+              "slot": 1
+            }
+          },
+          {
+            "effect": "move",
+            "what": {
+              "slot": 2
+            },
+            "to": "graveyard",
+            "destroy": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target permanent",
+            "filter": {
+              "types": [],
+              "noneOf": [
+                "Instant",
+                "Sorcery"
+              ],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "max": 1
+          },
+          {
+            "kind": "card",
+            "prompt": "target creature",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "max": 1
+          },
+          {
+            "kind": "card",
+            "prompt": "target planeswalker",
+            "filter": {
+              "types": [
+                "planeswalker"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "max": 1
+          }
+        ]
+      }
+    ],
+    "colors": "UB",
+    "manaValue": 5
+  }
+}

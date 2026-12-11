@@ -1,0 +1,65 @@
+{
+  "card": {
+    "name": "Pyrohemia",
+    "layout": "normal",
+    "manaCost": "{2}{R}{R}",
+    "manaValue": 4,
+    "type": "Enchantment",
+    "text": "At the beginning of the end step, if no creatures are on the battlefield, sacrifice this enchantment.\n{R}: This enchantment deals 1 damage to each creature and each player.",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{2}{R}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of the end step, if no creatures are on the battlefield, sacrifice this enchantment.",
+        "effects": [],
+        "choices": [],
+        "trigger": {
+          "event": "endStep",
+          "self": true
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "{R}: This enchantment deals 1 damage to each creature and each player.",
+        "effects": [
+          {
+            "effect": "all",
+            "effects": [
+              {
+                "effect": "damage",
+                "n": 1,
+                "to": {
+                  "group": {
+                    "types": [
+                      "creature"
+                    ],
+                    "noneOf": [],
+                    "colors": "",
+                    "notColors": ""
+                  }
+                }
+              },
+              {
+                "effect": "life",
+                "who": "eachPlayer",
+                "delta": -1,
+                "damage": true
+              }
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{R}"
+        }
+      }
+    ],
+    "colors": "R",
+    "manaValue": 4
+  }
+}

@@ -1,0 +1,112 @@
+{
+  "card": {
+    "name": "Grave Upheaval",
+    "layout": "normal",
+    "manaCost": "{4}{B}{R}",
+    "manaValue": 6,
+    "type": "Sorcery",
+    "text": "Put target creature card from a graveyard onto the battlefield under your control. It gains haste.\nBasic landcycling {2} ({2}, Discard this card: Search your library for a basic land card, reveal it, put it into your hand, then shuffle.)",
+    "colors": "BR"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{4}{B}{R}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Put target creature card from a graveyard onto the battlefield under your control. It gains haste.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "battlefield",
+            "toController": true
+          },
+          {
+            "effect": "gainKeywords",
+            "who": {
+              "slot": 0
+            },
+            "keywords": [
+              "haste"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature card",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "graveyard",
+            "min": 1,
+            "max": 1
+          }
+        ]
+      },
+      {
+        "kind": "activated",
+        "text": "Basic landcycling {2}",
+        "effects": [
+          {
+            "effect": "search",
+            "search": {
+              "text": "a basic land",
+              "reveal": true,
+              "basic": true,
+              "types": [
+                "Land"
+              ],
+              "count": 1,
+              "to": "hand"
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "library",
+            "prompt": "a basic land",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "whose": "you",
+            "max": 1,
+            "search": {
+              "text": "a basic land",
+              "reveal": true,
+              "basic": true,
+              "types": [
+                "Land"
+              ],
+              "count": 1,
+              "to": "hand"
+            }
+          }
+        ],
+        "cost": {
+          "mana": "{2}",
+          "discardSelf": true
+        },
+        "fromHand": true
+      }
+    ],
+    "keywords": [
+      "basic"
+    ],
+    "colors": "BR",
+    "manaValue": 6
+  }
+}

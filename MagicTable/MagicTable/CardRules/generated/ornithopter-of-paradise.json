@@ -1,0 +1,25 @@
+{
+  "card": {
+    "name": "Ornithopter of Paradise",
+    "layout": "normal",
+    "manaCost": "{2}",
+    "manaValue": 2,
+    "type": "Artifact Creature — Thopter",
+    "text": "Flying\n{T}: Add one mana of any color.",
+    "colors": "",
+    "power": "0",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Artifact Creature — Thopter",
+    "power": "0",
+    "toughness": "2",
+    "produces": "*",
+    "manaCost": "{2}",
+    "keywords": [
+      "flying"
+    ],
+    "colors": "",
+    "manaValue": 2
+  }
+}

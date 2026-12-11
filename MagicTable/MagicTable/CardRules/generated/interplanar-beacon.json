@@ -1,0 +1,42 @@
+{
+  "card": {
+    "name": "Interplanar Beacon",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "Whenever you cast a planeswalker spell, you gain 1 life.\n{T}: Add {C}.\n{1}, {T}: Add two mana of different colors. Spend this mana only to cast planeswalker spells.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "C",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever you cast a planeswalker spell, you gain 1 life.",
+        "effects": [
+          {
+            "effect": "life",
+            "delta": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "cast",
+          "others": true,
+          "filter": {
+            "types": [
+              "planeswalker"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you"
+        }
+      }
+    ],
+    "colors": ""
+  }
+}

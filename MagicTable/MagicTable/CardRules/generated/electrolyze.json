@@ -1,0 +1,36 @@
+{
+  "card": {
+    "name": "Electrolyze",
+    "layout": "normal",
+    "manaCost": "{1}{U}{R}",
+    "manaValue": 3,
+    "type": "Instant",
+    "text": "Electrolyze deals 2 damage divided as you choose among one or two targets.\nDraw a card.",
+    "colors": "UR"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{1}{U}{R}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Electrolyze deals 2 damage divided as you choose among one or two targets. Draw a card.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Electrolyze deals 2 damage divided as you choose among one or two targets."
+          },
+          {
+            "effect": "draw",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "UR",
+    "manaValue": 3
+  }
+}

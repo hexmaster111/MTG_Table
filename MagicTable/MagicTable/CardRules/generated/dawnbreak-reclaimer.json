@@ -1,0 +1,47 @@
+{
+  "card": {
+    "name": "Dawnbreak Reclaimer",
+    "layout": "normal",
+    "manaCost": "{4}{W}{W}",
+    "manaValue": 6,
+    "type": "Creature — Angel",
+    "text": "Flying\nAt the beginning of your end step, choose a creature card in an opponent's graveyard, then that player chooses a creature card in your graveyard. You may return those cards to the battlefield under their owners' control.",
+    "colors": "W",
+    "power": "5",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Creature — Angel",
+    "power": "5",
+    "toughness": "5",
+    "manaCost": "{4}{W}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of your end step, choose a creature card in an opponent's graveyard, then that player chooses a creature card in your graveyard. You may return those cards to the battlefield under their owners' control.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "choose a creature card in an opponent's graveyard, then that player chooses a creature card in your graveyard."
+          },
+          {
+            "effect": "byHand",
+            "text": "You may return those cards to the battlefield under their owners' control."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "endStep",
+          "self": true,
+          "whose": "you"
+        },
+        "optional": true
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "W",
+    "manaValue": 6
+  }
+}

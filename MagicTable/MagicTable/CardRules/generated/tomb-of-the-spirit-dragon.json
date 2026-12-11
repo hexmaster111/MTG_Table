@@ -1,0 +1,32 @@
+{
+  "card": {
+    "name": "Tomb of the Spirit Dragon",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "{T}: Add {C}.\n{2}, {T}: You gain 1 life for each colorless creature you control.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "C",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{2}, {T}: You gain 1 life for each colorless creature you control.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "You gain 1 life for each colorless creature you control."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "mana": "{2}",
+          "tap": true
+        }
+      }
+    ],
+    "colors": ""
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "card": {
+    "name": "Entreat the Dead",
+    "layout": "normal",
+    "manaCost": "{X}{X}{B}{B}{B}",
+    "manaValue": 3,
+    "type": "Sorcery",
+    "text": "Return X target creature cards from your graveyard to the battlefield.\nMiracle {X}{B}{B} (You may cast this card for its miracle cost when you draw it if it's the first card you drew this turn.)",
+    "colors": "B"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{X}{X}{B}{B}{B}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Return X target creature cards from your graveyard to the battlefield.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "battlefield",
+            "toController": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "x target creature cards",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "graveyard",
+            "whose": "you",
+            "max": 99,
+            "maxIsX": true
+          }
+        ]
+      }
+    ],
+    "keywords": [
+      "miracle"
+    ],
+    "colors": "B",
+    "manaValue": 3
+  }
+}

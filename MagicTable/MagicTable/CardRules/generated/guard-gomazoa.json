@@ -1,0 +1,33 @@
+{
+  "card": {
+    "name": "Guard Gomazoa",
+    "layout": "normal",
+    "manaCost": "{2}{U}",
+    "manaValue": 3,
+    "type": "Creature — Jellyfish",
+    "text": "Defender, flying\nPrevent all combat damage that would be dealt to this creature.",
+    "colors": "U",
+    "power": "1",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Jellyfish",
+    "power": "1",
+    "toughness": "3",
+    "manaCost": "{2}{U}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Prevent all combat damage that would be dealt to this creature.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "defender",
+      "flying"
+    ],
+    "colors": "U",
+    "manaValue": 3
+  }
+}

@@ -1,0 +1,118 @@
+{
+  "card": {
+    "name": "Dragon Tempest",
+    "layout": "normal",
+    "manaCost": "{1}{R}",
+    "manaValue": 2,
+    "type": "Enchantment",
+    "text": "Whenever a creature you control with flying enters, it gains haste until end of turn.\nWhenever a Dragon you control enters, it deals X damage to any target, where X is the number of Dragons you control.",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{1}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever a creature you control with flying enters, it gains haste until end of turn.",
+        "effects": [
+          {
+            "effect": "gainKeywords",
+            "who": {
+              "event": true
+            },
+            "keywords": [
+              "haste"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true,
+          "others": true,
+          "filter": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": "",
+            "creatureKeyword": "flying"
+          },
+          "whose": "you"
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever a Dragon you control enters, it deals X damage to any target, where X is the number of Dragons you control.",
+        "effects": [
+          {
+            "effect": "recountX",
+            "from": {
+              "yours": {
+                "types": [
+                  "Dragon"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              }
+            }
+          },
+          {
+            "effect": "damage",
+            "n": -1,
+            "to": {
+              "slot": 0
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "anyTarget",
+            "prompt": "any target",
+            "filter": {
+              "types": [
+                "creature",
+                "planeswalker"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "self": true,
+          "others": true,
+          "filter": {
+            "types": [
+              "Dragon"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you"
+        },
+        "xFrom": {
+          "yours": {
+            "types": [
+              "Dragon"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          }
+        }
+      }
+    ],
+    "colors": "R",
+    "manaValue": 2
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "card": {
+    "name": "Krosan Grip",
+    "layout": "normal",
+    "manaCost": "{2}{G}",
+    "manaValue": 3,
+    "type": "Instant",
+    "text": "Split second (As long as this spell is on the stack, players can't cast spells or activate abilities that aren't mana abilities.)\nDestroy target artifact or enchantment.",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{2}{G}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Destroy target artifact or enchantment.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "graveyard",
+            "destroy": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target artifact or enchantment",
+            "filter": {
+              "types": [
+                "artifact",
+                "enchantment"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "anyType": true
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ]
+      }
+    ],
+    "keywords": [
+      "split"
+    ],
+    "colors": "G",
+    "manaValue": 3
+  }
+}

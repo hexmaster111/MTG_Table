@@ -1,0 +1,51 @@
+{
+  "card": {
+    "name": "Ancient Stone Idol",
+    "layout": "normal",
+    "manaCost": "{10}",
+    "manaValue": 10,
+    "type": "Artifact Creature — Golem",
+    "text": "Flash\nThis spell costs {1} less to cast for each attacking creature.\nTrample\nWhen this creature dies, create a 6/12 colorless Construct artifact creature token with trample.",
+    "colors": "",
+    "power": "12",
+    "toughness": "12"
+  },
+  "rules": {
+    "type": "Artifact Creature — Golem",
+    "power": "12",
+    "toughness": "12",
+    "manaCost": "{10}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This spell costs {1} less to cast for each attacking creature.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "When this creature dies, create a 6/12 colorless Construct artifact creature token with trample.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "6/12 Construct"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "dies",
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "flash",
+      "trample"
+    ],
+    "colors": "",
+    "manaValue": 10
+  }
+}

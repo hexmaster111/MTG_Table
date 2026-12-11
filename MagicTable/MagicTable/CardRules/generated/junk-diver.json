@@ -1,0 +1,64 @@
+{
+  "card": {
+    "name": "Junk Diver",
+    "layout": "normal",
+    "manaCost": "{3}",
+    "manaValue": 3,
+    "type": "Artifact Creature — Bird",
+    "text": "Flying\nWhen this creature dies, return another target artifact card from your graveyard to your hand.",
+    "colors": "",
+    "power": "1",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Artifact Creature — Bird",
+    "power": "1",
+    "toughness": "1",
+    "manaCost": "{3}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature dies, return another target artifact card from your graveyard to your hand.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "hand",
+            "toController": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "another target artifact card",
+            "filter": {
+              "types": [
+                "artifact"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "graveyard",
+            "whose": "you",
+            "min": 1,
+            "max": 1,
+            "other": true
+          }
+        ],
+        "trigger": {
+          "event": "dies",
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "",
+    "manaValue": 3
+  }
+}

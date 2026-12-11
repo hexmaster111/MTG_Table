@@ -1,0 +1,36 @@
+{
+  "card": {
+    "name": "Arch of Orazca",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "Ascend (If you control ten or more permanents, you get the city's blessing for the rest of the game.)\n{T}: Add {C}.\n{5}, {T}: Draw a card. Activate only if you have the city's blessing.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "C",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{5}, {T}: Draw a card. Activate only if you have the city's blessing.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{5}",
+          "tap": true
+        }
+      }
+    ],
+    "keywords": [
+      "ascend"
+    ],
+    "colors": ""
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "card": {
+    "name": "Bad Moon",
+    "layout": "normal",
+    "manaCost": "{1}{B}",
+    "manaValue": 2,
+    "type": "Enchantment",
+    "text": "Black creatures get +1/+1.",
+    "colors": "B"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{1}{B}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Black creatures get +1/+1.",
+        "effects": [
+          {
+            "effect": "lord",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "B",
+              "notColors": ""
+            },
+            "p": 1,
+            "t": 1,
+            "allPlayers": true
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "B",
+    "manaValue": 2
+  }
+}

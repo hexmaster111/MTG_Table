@@ -1,0 +1,63 @@
+{
+  "card": {
+    "name": "Harper Recruiter",
+    "layout": "normal",
+    "manaCost": "{2}{W}",
+    "manaValue": 3,
+    "type": "Creature — Human Warrior",
+    "text": "Flying\nWhenever this creature attacks, look at the top four cards of your library. You may reveal a Cleric card, a Rogue card, a Warrior card, and/or a Wizard card from among them and put those cards into your hand. Put the rest on the bottom of your library in a random order.",
+    "colors": "W",
+    "power": "3",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Human Warrior",
+    "power": "3",
+    "toughness": "1",
+    "manaCost": "{2}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever this creature attacks, look at the top four cards of your library. You may reveal a Cleric card, a Rogue card, a Warrior card, and/or a Wizard card from among them and put those cards into your hand. Put the rest on the bottom of your library in a random order.",
+        "effects": [
+          {
+            "effect": "lookPut",
+            "n": 4,
+            "to": "hand"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "top",
+            "prompt": "a Cleric card, a Rogue card, a Warrior card, and/or a Wizard card",
+            "filter": {
+              "types": [
+                "Cleric",
+                "Rogue",
+                "Warrior",
+                "Wizard"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "anyType": true
+            },
+            "whose": "you",
+            "max": 1,
+            "look": 4
+          }
+        ],
+        "trigger": {
+          "event": "attacks",
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "W",
+    "manaValue": 3
+  }
+}

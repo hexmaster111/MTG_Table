@@ -1,0 +1,63 @@
+{
+  "card": {
+    "name": "Magus of the Arena",
+    "layout": "normal",
+    "manaCost": "{4}{R}{R}",
+    "manaValue": 6,
+    "type": "Creature — Human Wizard",
+    "text": "{3}, {T}: Tap target creature you control and target creature of an opponent's choice they control. Those creatures fight each other. (Each deals damage equal to its power to the other.)",
+    "colors": "R",
+    "power": "5",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Creature — Human Wizard",
+    "power": "5",
+    "toughness": "5",
+    "manaCost": "{4}{R}{R}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{3}, {T}: Tap target creature you control and target creature of an opponent's choice they control. Those creatures fight each other.",
+        "effects": [
+          {
+            "effect": "tap",
+            "what": {
+              "slot": 0
+            },
+            "tap": true
+          },
+          {
+            "effect": "byHand",
+            "text": "Those creatures fight each other."
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature you control and target creature of an opponent's choice they control",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "loose": true
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "mana": "{3}",
+          "tap": true
+        }
+      }
+    ],
+    "colors": "R",
+    "manaValue": 6
+  }
+}

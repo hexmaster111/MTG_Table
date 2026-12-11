@@ -1,0 +1,63 @@
+{
+  "card": {
+    "name": "Thantis, the Warweaver",
+    "layout": "normal",
+    "manaCost": "{3}{B}{R}{G}",
+    "manaValue": 6,
+    "type": "Legendary Creature — Spider",
+    "text": "Reach, vigilance\nAll creatures attack each combat if able.\nWhenever a creature attacks you or a planeswalker you control, put a +1/+1 counter on Thantis.",
+    "colors": "BRG",
+    "power": "5",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Legendary Creature — Spider",
+    "power": "5",
+    "toughness": "5",
+    "manaCost": "{3}{B}{R}{G}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "All creatures attack each combat if able.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever a creature attacks you or a planeswalker you control, put a +1/+1 counter on Thantis.",
+        "effects": [
+          {
+            "effect": "counter",
+            "n": 1,
+            "kind": "+1/+1",
+            "who": {
+              "self": true
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "attacks",
+          "others": true,
+          "filter": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "opponents",
+          "attacksYou": true
+        }
+      }
+    ],
+    "keywords": [
+      "reach",
+      "vigilance"
+    ],
+    "colors": "BRG",
+    "manaValue": 6
+  }
+}

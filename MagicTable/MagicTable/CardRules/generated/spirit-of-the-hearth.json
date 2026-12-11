@@ -1,0 +1,32 @@
+{
+  "card": {
+    "name": "Spirit of the Hearth",
+    "layout": "normal",
+    "manaCost": "{4}{W}{W}",
+    "manaValue": 6,
+    "type": "Creature — Cat Spirit",
+    "text": "Flying\nYou have hexproof. (You can't be the target of spells or abilities your opponents control.)",
+    "colors": "W",
+    "power": "4",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Creature — Cat Spirit",
+    "power": "4",
+    "toughness": "5",
+    "manaCost": "{4}{W}{W}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "You have hexproof.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "W",
+    "manaValue": 6
+  }
+}

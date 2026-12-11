@@ -1,0 +1,43 @@
+{
+  "card": {
+    "name": "Marrow Bats",
+    "layout": "normal",
+    "manaCost": "{4}{B}",
+    "manaValue": 5,
+    "type": "Creature — Bat Skeleton",
+    "text": "Flying\nPay 4 life: Regenerate this creature.",
+    "colors": "B",
+    "power": "4",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Bat Skeleton",
+    "power": "4",
+    "toughness": "1",
+    "manaCost": "{4}{B}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "Pay 4 life: Regenerate this creature.",
+        "effects": [
+          {
+            "effect": "regenerate",
+            "what": {
+              "self": true
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "life": 4
+        }
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "B",
+    "manaValue": 5
+  }
+}

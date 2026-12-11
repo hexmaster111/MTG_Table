@@ -1,0 +1,29 @@
+{
+  "card": {
+    "name": "Leonin Arbiter",
+    "layout": "normal",
+    "manaCost": "{1}{W}",
+    "manaValue": 2,
+    "type": "Creature — Cat Cleric",
+    "text": "Players can't search libraries. Any player may pay {2} for that player to ignore this effect until end of turn.",
+    "colors": "W",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Cat Cleric",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{1}{W}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Players can't search libraries. Any player may pay {2} for that player to ignore this effect until end of turn.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "W",
+    "manaValue": 2
+  }
+}

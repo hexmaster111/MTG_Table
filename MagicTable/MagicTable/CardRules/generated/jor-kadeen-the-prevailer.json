@@ -1,0 +1,32 @@
+{
+  "card": {
+    "name": "Jor Kadeen, the Prevailer",
+    "layout": "normal",
+    "manaCost": "{3}{R}{W}",
+    "manaValue": 5,
+    "type": "Legendary Creature — Human Warrior",
+    "text": "First strike\nMetalcraft — Creatures you control get +3/+0 as long as you control three or more artifacts.",
+    "colors": "WR",
+    "power": "5",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Legendary Creature — Human Warrior",
+    "power": "5",
+    "toughness": "4",
+    "manaCost": "{3}{R}{W}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Creatures you control get +3/+0 as long as you control three or more artifacts.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "first"
+    ],
+    "colors": "WR",
+    "manaValue": 5
+  }
+}

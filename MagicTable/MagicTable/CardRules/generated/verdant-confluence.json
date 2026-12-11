@@ -1,0 +1,333 @@
+{
+  "card": {
+    "name": "Verdant Confluence",
+    "layout": "normal",
+    "manaCost": "{4}{G}{G}",
+    "manaValue": 6,
+    "type": "Sorcery",
+    "text": "Choose three. You may choose the same mode more than once.\n• Put two +1/+1 counters on target creature.\n• Return target permanent card from your graveyard to your hand.\n• Search your library for a basic land card, put it onto the battlefield tapped, then shuffle.",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{4}{G}{G}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Choose three. You may choose the same mode more than once. • Put two +1/+1 counters on target creature. • Return target permanent card from your graveyard to your hand. • Search your library for a basic land card, put it onto the battlefield tapped, then shuffle.",
+        "effects": [
+          {
+            "effect": "modes",
+            "modes": [
+              [
+                {
+                  "effect": "counter",
+                  "n": 2,
+                  "kind": "+1/+1",
+                  "who": {
+                    "slot": 1
+                  }
+                }
+              ],
+              [
+                {
+                  "effect": "move",
+                  "what": {
+                    "slot": 2
+                  },
+                  "to": "hand",
+                  "toController": true
+                }
+              ],
+              [
+                {
+                  "effect": "search",
+                  "search": {
+                    "text": "a basic land",
+                    "tapped": true,
+                    "basic": true,
+                    "types": [
+                      "land"
+                    ],
+                    "count": 1,
+                    "to": "battlefield"
+                  },
+                  "slot": 3
+                }
+              ],
+              [
+                {
+                  "effect": "counter",
+                  "n": 2,
+                  "kind": "+1/+1",
+                  "who": {
+                    "slot": 4
+                  }
+                }
+              ],
+              [
+                {
+                  "effect": "move",
+                  "what": {
+                    "slot": 5
+                  },
+                  "to": "hand",
+                  "toController": true
+                }
+              ],
+              [
+                {
+                  "effect": "search",
+                  "search": {
+                    "text": "a basic land",
+                    "tapped": true,
+                    "basic": true,
+                    "types": [
+                      "land"
+                    ],
+                    "count": 1,
+                    "to": "battlefield"
+                  },
+                  "slot": 6
+                }
+              ],
+              [
+                {
+                  "effect": "counter",
+                  "n": 2,
+                  "kind": "+1/+1",
+                  "who": {
+                    "slot": 7
+                  }
+                }
+              ],
+              [
+                {
+                  "effect": "move",
+                  "what": {
+                    "slot": 8
+                  },
+                  "to": "hand",
+                  "toController": true
+                }
+              ],
+              [
+                {
+                  "effect": "search",
+                  "search": {
+                    "text": "a basic land",
+                    "tapped": true,
+                    "basic": true,
+                    "types": [
+                      "land"
+                    ],
+                    "count": 1,
+                    "to": "battlefield"
+                  },
+                  "slot": 9
+                }
+              ]
+            ],
+            "perCopy": 3
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "mode",
+            "prompt": "3 modes",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 3,
+            "max": 3,
+            "labels": [
+              "Put two +1/+1 counters on target creature",
+              "Return target permanent card from your graveyard to your hand",
+              "Search your library for a basic land card, put it onto the battlefield tapped, then shuffle"
+            ],
+            "repeat": true
+          },
+          {
+            "kind": "card",
+            "prompt": "target creature",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "max": 1,
+            "forMode": 1
+          },
+          {
+            "kind": "card",
+            "prompt": "target permanent card",
+            "filter": {
+              "types": [],
+              "noneOf": [
+                "Instant",
+                "Sorcery"
+              ],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "graveyard",
+            "whose": "you",
+            "max": 1,
+            "forMode": 2
+          },
+          {
+            "kind": "library",
+            "prompt": "a basic land",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "whose": "you",
+            "max": 1,
+            "search": {
+              "text": "a basic land",
+              "tapped": true,
+              "basic": true,
+              "types": [
+                "land"
+              ],
+              "count": 1,
+              "to": "battlefield"
+            },
+            "forMode": 3
+          },
+          {
+            "kind": "card",
+            "prompt": "target creature",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "max": 1,
+            "forMode": 1,
+            "forCopy": 1
+          },
+          {
+            "kind": "card",
+            "prompt": "target permanent card",
+            "filter": {
+              "types": [],
+              "noneOf": [
+                "Instant",
+                "Sorcery"
+              ],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "graveyard",
+            "whose": "you",
+            "max": 1,
+            "forMode": 2,
+            "forCopy": 1
+          },
+          {
+            "kind": "library",
+            "prompt": "a basic land",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "whose": "you",
+            "max": 1,
+            "search": {
+              "text": "a basic land",
+              "tapped": true,
+              "basic": true,
+              "types": [
+                "land"
+              ],
+              "count": 1,
+              "to": "battlefield"
+            },
+            "forMode": 3,
+            "forCopy": 1
+          },
+          {
+            "kind": "card",
+            "prompt": "target creature",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "max": 1,
+            "forMode": 1,
+            "forCopy": 2
+          },
+          {
+            "kind": "card",
+            "prompt": "target permanent card",
+            "filter": {
+              "types": [],
+              "noneOf": [
+                "Instant",
+                "Sorcery"
+              ],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "graveyard",
+            "whose": "you",
+            "max": 1,
+            "forMode": 2,
+            "forCopy": 2
+          },
+          {
+            "kind": "library",
+            "prompt": "a basic land",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "whose": "you",
+            "max": 1,
+            "search": {
+              "text": "a basic land",
+              "tapped": true,
+              "basic": true,
+              "types": [
+                "land"
+              ],
+              "count": 1,
+              "to": "battlefield"
+            },
+            "forMode": 3,
+            "forCopy": 2
+          }
+        ]
+      }
+    ],
+    "colors": "G",
+    "manaValue": 6
+  }
+}

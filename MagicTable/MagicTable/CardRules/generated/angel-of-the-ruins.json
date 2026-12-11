@@ -1,0 +1,109 @@
+{
+  "card": {
+    "name": "Angel of the Ruins",
+    "layout": "normal",
+    "manaCost": "{5}{W}{W}",
+    "manaValue": 7,
+    "type": "Artifact Creature — Angel",
+    "text": "Flying\nWhen this creature enters, exile up to two target artifacts and/or enchantments.\nPlainscycling {2} ({2}, Discard this card: Search your library for a Plains card, reveal it, put it into your hand, then shuffle.)",
+    "colors": "W",
+    "power": "5",
+    "toughness": "7"
+  },
+  "rules": {
+    "type": "Artifact Creature — Angel",
+    "power": "5",
+    "toughness": "7",
+    "manaCost": "{5}{W}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, exile up to two target artifacts and/or enchantments.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "exile"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "up to two target artifacts and/or enchantments",
+            "filter": {
+              "types": [
+                "artifact",
+                "enchantment"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "anyType": true
+            },
+            "zone": "battlefield",
+            "max": 2
+          }
+        ],
+        "trigger": {
+          "self": true
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "Plainscycling {2}",
+        "effects": [
+          {
+            "effect": "search",
+            "search": {
+              "text": "a Plains",
+              "reveal": true,
+              "types": [
+                "Plains"
+              ],
+              "count": 1,
+              "to": "hand"
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "library",
+            "prompt": "a Plains",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "whose": "you",
+            "max": 1,
+            "search": {
+              "text": "a Plains",
+              "reveal": true,
+              "types": [
+                "Plains"
+              ],
+              "count": 1,
+              "to": "hand"
+            }
+          }
+        ],
+        "cost": {
+          "mana": "{2}",
+          "discardSelf": true
+        },
+        "fromHand": true
+      }
+    ],
+    "keywords": [
+      "flying",
+      "plainscycling"
+    ],
+    "colors": "W",
+    "manaValue": 7
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "card": {
+    "name": "Hamletback Goliath",
+    "layout": "normal",
+    "manaCost": "{6}{R}",
+    "manaValue": 7,
+    "type": "Creature — Giant Warrior",
+    "text": "Whenever another creature enters, you may put X +1/+1 counters on this creature, where X is that creature's power.",
+    "colors": "R",
+    "power": "6",
+    "toughness": "6"
+  },
+  "rules": {
+    "type": "Creature — Giant Warrior",
+    "power": "6",
+    "toughness": "6",
+    "manaCost": "{6}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever another creature enters, you may put X +1/+1 counters on this creature, where X is that creature's power.",
+        "effects": [
+          {
+            "effect": "counter",
+            "n": -1,
+            "kind": "+1/+1",
+            "who": {
+              "self": true
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "others": true,
+          "filter": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          }
+        },
+        "optional": true,
+        "xFrom": {
+          "eventPower": true
+        }
+      }
+    ],
+    "colors": "R",
+    "manaValue": 7
+  }
+}

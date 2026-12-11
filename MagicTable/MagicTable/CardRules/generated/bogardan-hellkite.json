@@ -1,0 +1,42 @@
+{
+  "card": {
+    "name": "Bogardan Hellkite",
+    "layout": "normal",
+    "manaCost": "{6}{R}{R}",
+    "manaValue": 8,
+    "type": "Creature — Dragon",
+    "text": "Flash\nFlying\nWhen this creature enters, it deals 5 damage divided as you choose among any number of targets.",
+    "colors": "R",
+    "power": "5",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Creature — Dragon",
+    "power": "5",
+    "toughness": "5",
+    "manaCost": "{6}{R}{R}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, it deals 5 damage divided as you choose among any number of targets.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "it deals 5 damage divided as you choose among any number of targets."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "flash",
+      "flying"
+    ],
+    "colors": "R",
+    "manaValue": 8
+  }
+}

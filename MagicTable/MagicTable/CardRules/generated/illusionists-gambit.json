@@ -1,0 +1,43 @@
+{
+  "card": {
+    "name": "Illusionist's Gambit",
+    "layout": "normal",
+    "manaCost": "{2}{U}{U}",
+    "manaValue": 4,
+    "type": "Instant",
+    "text": "Cast this spell only during the declare blockers step on an opponent's turn.\nRemove all attacking creatures from combat and untap them. After this phase, there is an additional combat phase. Each of those creatures attacks that combat if able. They can't attack you or planeswalkers you control that combat.",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{2}{U}{U}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Remove all attacking creatures from combat and untap them. After this phase, there is an additional combat phase. Each of those creatures attacks that combat if able. They can't attack you or planeswalkers you control that combat.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Remove all attacking creatures from combat and untap them."
+          },
+          {
+            "effect": "byHand",
+            "text": "After this phase, there is an additional combat phase."
+          },
+          {
+            "effect": "byHand",
+            "text": "Each of those creatures attacks that combat if able."
+          },
+          {
+            "effect": "byHand",
+            "text": "They can't attack you or planeswalkers you control that combat."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "U",
+    "manaValue": 4
+  }
+}

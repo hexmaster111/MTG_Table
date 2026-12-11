@@ -1,0 +1,31 @@
+{
+  "card": {
+    "name": "Impact Resonance",
+    "layout": "normal",
+    "manaCost": "{1}{R}",
+    "manaValue": 2,
+    "type": "Instant",
+    "text": "Impact Resonance deals X damage divided as you choose among any number of target creatures, where X is the greatest amount of damage dealt by a source to a permanent or player this turn.",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{1}{R}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Impact Resonance deals X damage divided as you choose among any number of target creatures, where X is the greatest amount of damage dealt by a source to a permanent or player this turn.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Impact Resonance deals X damage divided as you choose among any number of target creatures, where X is the greatest amount of damage dealt by a source to a permanent or player this turn."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "R",
+    "manaValue": 2
+  }
+}

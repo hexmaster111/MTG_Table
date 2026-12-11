@@ -1,0 +1,41 @@
+{
+  "card": {
+    "name": "Jungle Barrier",
+    "layout": "normal",
+    "manaCost": "{2}{G}{U}",
+    "manaValue": 4,
+    "type": "Creature — Plant Wall",
+    "text": "Defender (This creature can't attack.)\nWhen this creature enters, draw a card.",
+    "colors": "UG",
+    "power": "2",
+    "toughness": "6"
+  },
+  "rules": {
+    "type": "Creature — Plant Wall",
+    "power": "2",
+    "toughness": "6",
+    "manaCost": "{2}{G}{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, draw a card.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "defender"
+    ],
+    "colors": "UG",
+    "manaValue": 4
+  }
+}

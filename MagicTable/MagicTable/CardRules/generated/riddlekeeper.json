@@ -1,0 +1,48 @@
+{
+  "card": {
+    "name": "Riddlekeeper",
+    "layout": "normal",
+    "manaCost": "{2}{U}",
+    "manaValue": 3,
+    "type": "Creature — Homunculus",
+    "text": "Whenever a creature attacks you or a planeswalker you control, that creature's controller mills two cards.",
+    "colors": "U",
+    "power": "1",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Homunculus",
+    "power": "1",
+    "toughness": "4",
+    "manaCost": "{2}{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever a creature attacks you or a planeswalker you control, that creature's controller mills two cards.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "that creature's controller mills two cards."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "attacks",
+          "others": true,
+          "filter": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "opponents",
+          "attacksYou": true
+        }
+      }
+    ],
+    "colors": "U",
+    "manaValue": 3
+  }
+}

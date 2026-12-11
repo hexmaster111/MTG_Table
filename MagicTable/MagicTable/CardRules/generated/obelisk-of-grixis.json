@@ -1,0 +1,18 @@
+{
+  "card": {
+    "name": "Obelisk of Grixis",
+    "layout": "normal",
+    "manaCost": "{3}",
+    "manaValue": 3,
+    "type": "Artifact",
+    "text": "{T}: Add {U}, {B}, or {R}.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact",
+    "produces": "UBR",
+    "manaCost": "{3}",
+    "colors": "",
+    "manaValue": 3
+  }
+}

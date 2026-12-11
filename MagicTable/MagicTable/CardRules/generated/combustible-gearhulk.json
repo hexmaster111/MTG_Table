@@ -1,0 +1,44 @@
+{
+  "card": {
+    "name": "Combustible Gearhulk",
+    "layout": "normal",
+    "manaCost": "{4}{R}{R}",
+    "manaValue": 6,
+    "type": "Artifact Creature — Construct",
+    "text": "First strike\nWhen this creature enters, target opponent may have you draw three cards. If the player doesn't, you mill three cards, then this creature deals damage to that player equal to the total mana value of those cards.",
+    "colors": "R",
+    "power": "6",
+    "toughness": "6"
+  },
+  "rules": {
+    "type": "Artifact Creature — Construct",
+    "power": "6",
+    "toughness": "6",
+    "manaCost": "{4}{R}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, target opponent may have you draw three cards. If the player doesn't, you mill three cards, then this creature deals damage to that player equal to the total mana value of those cards.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "target opponent may have you draw three cards."
+          },
+          {
+            "effect": "byHand",
+            "text": "If the player doesn't, you mill three cards, then this creature deals damage to that player equal to the total mana value of those cards."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "first"
+    ],
+    "colors": "R",
+    "manaValue": 6
+  }
+}

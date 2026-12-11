@@ -1,0 +1,63 @@
+{
+  "card": {
+    "name": "Spurnmage Advocate",
+    "layout": "normal",
+    "manaCost": "{W}",
+    "manaValue": 1,
+    "type": "Creature — Human Nomad",
+    "text": "{T}: Return two target cards from an opponent's graveyard to their hand. Destroy target attacking creature.",
+    "colors": "W",
+    "power": "1",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Human Nomad",
+    "power": "1",
+    "toughness": "1",
+    "manaCost": "{W}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{T}: Return two target cards from an opponent's graveyard to their hand. Destroy target attacking creature.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Return two target cards from an opponent's graveyard to their hand."
+          },
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "graveyard",
+            "destroy": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target attacking creature",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "attacking": true
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "tap": true
+        }
+      }
+    ],
+    "colors": "W",
+    "manaValue": 1
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "card": {
+    "name": "Razor Hippogriff",
+    "layout": "normal",
+    "manaCost": "{3}{W}{W}",
+    "manaValue": 5,
+    "type": "Creature — Hippogriff",
+    "text": "Flying\nWhen this creature enters, return target artifact card from your graveyard to your hand. You gain life equal to that card's mana value.",
+    "colors": "W",
+    "power": "3",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Hippogriff",
+    "power": "3",
+    "toughness": "3",
+    "manaCost": "{3}{W}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, return target artifact card from your graveyard to your hand. You gain life equal to that card's mana value.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "hand",
+            "toController": true
+          },
+          {
+            "effect": "setXManaValue"
+          },
+          {
+            "effect": "life",
+            "delta": 1,
+            "perX": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target artifact card",
+            "filter": {
+              "types": [
+                "artifact"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "graveyard",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "W",
+    "manaValue": 5
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "card": {
+    "name": "Gift of Doom",
+    "layout": "normal",
+    "manaCost": "{4}{B}",
+    "manaValue": 5,
+    "type": "Enchantment — Aura",
+    "text": "Enchant creature\nEnchanted creature has deathtouch and indestructible.\nMorph—Sacrifice another creature. (You may cast this card face down as a 2/2 creature for {3}. Turn it face up any time for its morph cost.)\nAs this Aura is turned face up, you may attach it to a creature.",
+    "colors": "B"
+  },
+  "rules": {
+    "type": "Enchantment — Aura",
+    "manaCost": "{4}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Enchant creature",
+        "effects": [
+          {
+            "effect": "attach"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "creature to enchant",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1,
+            "other": true
+          }
+        ],
+        "trigger": {
+          "self": true
+        },
+        "optional": true
+      },
+      {
+        "kind": "static",
+        "text": "Enchanted creature has deathtouch and indestructible.",
+        "effects": [
+          {
+            "effect": "grantKeyword",
+            "attached": true,
+            "keywords": [
+              "deathtouch",
+              "indestructible"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "static",
+        "text": "Morph—Sacrifice another creature.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "static",
+        "text": "As this Aura is turned face up, you may attach it to a creature.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "enchant"
+    ],
+    "colors": "B",
+    "manaValue": 5
+  }
+}

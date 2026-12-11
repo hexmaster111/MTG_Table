@@ -1,0 +1,54 @@
+{
+  "card": {
+    "name": "Nazahn, Revered Bladesmith",
+    "layout": "normal",
+    "manaCost": "{4}{G}{W}",
+    "manaValue": 6,
+    "type": "Legendary Creature — Cat Artificer",
+    "text": "When Nazahn enters, search your library for an Equipment card and reveal it. If you reveal a card named Hammer of Nazahn this way, put it onto the battlefield. Otherwise, put that card into your hand. Then shuffle.\nWhenever an equipped creature you control attacks, you may tap target creature defending player controls.",
+    "colors": "WG",
+    "power": "5",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Legendary Creature — Cat Artificer",
+    "power": "5",
+    "toughness": "4",
+    "manaCost": "{4}{G}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When Nazahn enters, search your library for an Equipment card and reveal it. If you reveal a card named Hammer of Nazahn this way, put it onto the battlefield. Otherwise, put that card into your hand. Then shuffle.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "search your library for an Equipment card and reveal it."
+          },
+          {
+            "effect": "byHand",
+            "text": "If you reveal a card named Hammer of Nazahn this way, put it onto the battlefield."
+          },
+          {
+            "effect": "byHand",
+            "text": "Otherwise, put that card into your hand."
+          },
+          {
+            "effect": "shuffle"
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever an equipped creature you control attacks, you may tap target creature defending player controls.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "WG",
+    "manaValue": 6
+  }
+}

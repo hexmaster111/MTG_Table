@@ -1,0 +1,34 @@
+{
+  "card": {
+    "name": "Blood Baron of Vizkopa",
+    "layout": "normal",
+    "manaCost": "{3}{W}{B}",
+    "manaValue": 5,
+    "type": "Creature — Vampire",
+    "text": "Lifelink, protection from white and from black\nAs long as you have 30 or more life and an opponent has 10 or less life, this creature gets +6/+6 and has flying.",
+    "colors": "WB",
+    "power": "4",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Vampire",
+    "power": "4",
+    "toughness": "4",
+    "manaCost": "{3}{W}{B}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "As long as you have 30 or more life and an opponent has 10 or less life, this creature gets +6/+6 and has flying.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "lifelink",
+      "protection from white",
+      "protection from black"
+    ],
+    "colors": "WB",
+    "manaValue": 5
+  }
+}

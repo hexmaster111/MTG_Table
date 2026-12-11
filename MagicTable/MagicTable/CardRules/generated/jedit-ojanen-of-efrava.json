@@ -1,0 +1,32 @@
+{
+  "card": {
+    "name": "Jedit Ojanen of Efrava",
+    "layout": "normal",
+    "manaCost": "{3}{G}{G}{G}",
+    "manaValue": 6,
+    "type": "Legendary Creature — Cat Warrior",
+    "text": "Forestwalk (This creature can't be blocked as long as defending player controls a Forest.)\nWhenever Jedit Ojanen attacks or blocks, create a 2/2 green Cat Warrior creature token with forestwalk.",
+    "colors": "G",
+    "power": "5",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Legendary Creature — Cat Warrior",
+    "power": "5",
+    "toughness": "5",
+    "manaCost": "{3}{G}{G}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever Jedit Ojanen attacks or blocks, create a 2/2 green Cat Warrior creature token with forestwalk.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "forestwalk"
+    ],
+    "colors": "G",
+    "manaValue": 6
+  }
+}

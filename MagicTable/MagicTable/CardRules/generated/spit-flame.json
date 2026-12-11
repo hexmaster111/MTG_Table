@@ -1,0 +1,80 @@
+{
+  "card": {
+    "name": "Spit Flame",
+    "layout": "normal",
+    "manaCost": "{2}{R}",
+    "manaValue": 3,
+    "type": "Instant",
+    "text": "Spit Flame deals 4 damage to target creature.\nWhenever a Dragon you control enters, you may pay {R}. If you do, return this card from your graveyard to your hand.",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{2}{R}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Spit Flame deals 4 damage to target creature.",
+        "effects": [
+          {
+            "effect": "damage",
+            "n": 4,
+            "to": {
+              "slot": 0
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ]
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever a Dragon you control enters, you may pay {R}. If you do, return this card from your graveyard to your hand.",
+        "effects": [
+          {
+            "effect": "pay",
+            "cost": "{R}"
+          },
+          {
+            "effect": "returnSelfToHand"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true,
+          "others": true,
+          "filter": {
+            "types": [
+              "Dragon"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you"
+        },
+        "optional": true
+      }
+    ],
+    "colors": "R",
+    "manaValue": 3
+  }
+}

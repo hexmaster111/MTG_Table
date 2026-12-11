@@ -1,0 +1,60 @@
+{
+  "card": {
+    "name": "Death Mutation",
+    "layout": "normal",
+    "manaCost": "{6}{B}{G}",
+    "manaValue": 8,
+    "type": "Sorcery",
+    "text": "Destroy target nonblack creature. It can't be regenerated. Create X 1/1 green Saproling creature tokens, where X is that creature's mana value.",
+    "colors": "BG"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{6}{B}{G}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Destroy target nonblack creature. It can't be regenerated. Create X 1/1 green Saproling creature tokens, where X is that creature's mana value.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "graveyard",
+            "destroy": true,
+            "noRegen": true
+          },
+          {
+            "effect": "setXManaValue"
+          },
+          {
+            "effect": "token",
+            "n": -1,
+            "label": "1/1 Saproling"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target nonblack creature",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "B"
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ]
+      }
+    ],
+    "colors": "BG",
+    "manaValue": 8
+  }
+}

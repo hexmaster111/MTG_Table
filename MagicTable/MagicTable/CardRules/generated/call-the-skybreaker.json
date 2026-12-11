@@ -1,0 +1,35 @@
+{
+  "card": {
+    "name": "Call the Skybreaker",
+    "layout": "normal",
+    "manaCost": "{5}{U/R}{U/R}",
+    "manaValue": 7,
+    "type": "Sorcery",
+    "text": "Create a 5/5 blue and red Elemental creature token with flying.\nRetrace (You may cast this card from your graveyard by discarding a land card in addition to paying its other costs.)",
+    "colors": "UR"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{5}{U/R}{U/R}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Create a 5/5 blue and red Elemental creature token with flying.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "5/5 Elemental"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "retrace"
+    ],
+    "colors": "UR",
+    "manaValue": 7
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "card": {
+    "name": "Silumgar, the Drifting Death",
+    "layout": "normal",
+    "manaCost": "{4}{U}{B}",
+    "manaValue": 6,
+    "type": "Legendary Creature — Dragon",
+    "text": "Flying, hexproof\nWhenever a Dragon you control attacks, creatures defending player controls get -1/-1 until end of turn.",
+    "colors": "UB",
+    "power": "3",
+    "toughness": "7"
+  },
+  "rules": {
+    "type": "Legendary Creature — Dragon",
+    "power": "3",
+    "toughness": "7",
+    "manaCost": "{4}{U}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever a Dragon you control attacks, creatures defending player controls get -1/-1 until end of turn.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "creatures defending player controls get -1/-1 until end of turn."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "attacks",
+          "self": true,
+          "others": true,
+          "filter": {
+            "types": [
+              "Dragon"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you"
+        }
+      }
+    ],
+    "keywords": [
+      "flying",
+      "hexproof"
+    ],
+    "colors": "UB",
+    "manaValue": 6
+  }
+}

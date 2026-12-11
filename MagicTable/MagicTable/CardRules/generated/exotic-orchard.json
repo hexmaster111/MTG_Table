@@ -1,0 +1,15 @@
+{
+  "card": {
+    "name": "Exotic Orchard",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "{T}: Add one mana of any color that a land an opponent controls could produce.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "*",
+    "colors": ""
+  }
+}

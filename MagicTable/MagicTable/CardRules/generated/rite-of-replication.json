@@ -1,0 +1,56 @@
+{
+  "card": {
+    "name": "Rite of Replication",
+    "layout": "normal",
+    "manaCost": "{2}{U}{U}",
+    "manaValue": 4,
+    "type": "Sorcery",
+    "text": "Kicker {5} (You may pay an additional {5} as you cast this spell.)\nCreate a token that's a copy of target creature. If this spell was kicked, create five of those tokens instead.",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{2}{U}{U}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Create a token that's a copy of target creature. If this spell was kicked, create five of those tokens instead.",
+        "effects": [
+          {
+            "effect": "copyToken",
+            "what": {
+              "slot": 0
+            },
+            "kickedN": 5
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ]
+      }
+    ],
+    "keywords": [
+      "kicker"
+    ],
+    "colors": "U",
+    "manaValue": 4,
+    "kicker": {
+      "cost": "{5}"
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "card": {
+    "name": "Akiri, Line-Slinger",
+    "layout": "normal",
+    "manaCost": "{R}{W}",
+    "manaValue": 2,
+    "type": "Legendary Creature — Kor Soldier Ally",
+    "text": "First strike, vigilance\nAkiri gets +1/+0 for each artifact you control.\nPartner (You can have two commanders if both have partner.)",
+    "colors": "WR",
+    "power": "0",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Legendary Creature — Kor Soldier Ally",
+    "power": "0",
+    "toughness": "3",
+    "manaCost": "{R}{W}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Akiri gets +1/+0 for each artifact you control.",
+        "effects": [
+          {
+            "effect": "selfBoost",
+            "filter": {
+              "types": [
+                "artifact"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "p": 1,
+            "whose": "you"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "first",
+      "vigilance",
+      "partner"
+    ],
+    "colors": "WR",
+    "manaValue": 2
+  }
+}

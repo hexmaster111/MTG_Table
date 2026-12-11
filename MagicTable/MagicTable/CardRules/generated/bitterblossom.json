@@ -1,0 +1,41 @@
+{
+  "card": {
+    "name": "Bitterblossom",
+    "layout": "normal",
+    "manaCost": "{1}{B}",
+    "manaValue": 2,
+    "type": "Kindred Enchantment — Faerie",
+    "text": "At the beginning of your upkeep, you lose 1 life and create a 1/1 black Faerie Rogue creature token with flying.",
+    "colors": "B"
+  },
+  "rules": {
+    "type": "Kindred Enchantment — Faerie",
+    "manaCost": "{1}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of your upkeep, you lose 1 life and create a 1/1 black Faerie Rogue creature token with flying.",
+        "effects": [
+          {
+            "effect": "life",
+            "delta": -1
+          },
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "1/1 Faerie Rogue"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "upkeep",
+          "self": true,
+          "whose": "you"
+        }
+      }
+    ],
+    "colors": "B",
+    "manaValue": 2
+  }
+}

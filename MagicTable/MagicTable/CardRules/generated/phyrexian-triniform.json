@@ -1,0 +1,60 @@
+{
+  "card": {
+    "name": "Phyrexian Triniform",
+    "layout": "normal",
+    "manaCost": "{9}",
+    "manaValue": 9,
+    "type": "Artifact Creature — Phyrexian Golem",
+    "text": "When this creature dies, create three 3/3 colorless Phyrexian Golem artifact creature tokens.\nEncore {12} ({12}, Exile this card from your graveyard: For each opponent, create a token copy that attacks that opponent this turn if able. They gain haste. Sacrifice them at the beginning of the next end step. Activate only as a sorcery.)",
+    "colors": "",
+    "power": "9",
+    "toughness": "9"
+  },
+  "rules": {
+    "type": "Artifact Creature — Phyrexian Golem",
+    "power": "9",
+    "toughness": "9",
+    "manaCost": "{9}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature dies, create three 3/3 colorless Phyrexian Golem artifact creature tokens.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 3,
+            "label": "3/3 Phyrexian Golem"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "dies",
+          "self": true
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "Encore {12}",
+        "effects": [
+          {
+            "effect": "encore"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{12}",
+          "exileSelf": true
+        },
+        "fromGraveyard": true,
+        "onlyIf": "sorcery"
+      }
+    ],
+    "keywords": [
+      "encore"
+    ],
+    "colors": "",
+    "manaValue": 9
+  }
+}

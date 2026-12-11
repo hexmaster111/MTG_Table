@@ -1,0 +1,44 @@
+{
+  "card": {
+    "name": "Rapacious One",
+    "layout": "normal",
+    "manaCost": "{5}{R}",
+    "manaValue": 6,
+    "type": "Creature — Eldrazi Drone",
+    "text": "Trample\nWhenever this creature deals combat damage to a player, create that many 0/1 colorless Eldrazi Spawn creature tokens. They have \"Sacrifice this token: Add {C}.\"",
+    "colors": "R",
+    "power": "5",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Eldrazi Drone",
+    "power": "5",
+    "toughness": "4",
+    "manaCost": "{5}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever this creature deals combat damage to a player, create that many 0/1 colorless Eldrazi Spawn creature tokens. They have \"Sacrifice this token: Add {C}.\"",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "create that many 0/1 colorless Eldrazi Spawn creature tokens."
+          },
+          {
+            "effect": "nothing"
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "dealsCombatDamage",
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "trample"
+    ],
+    "colors": "R",
+    "manaValue": 6
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "card": {
+    "name": "Realm Seekers",
+    "layout": "normal",
+    "manaCost": "{4}{G}{G}",
+    "manaValue": 6,
+    "type": "Creature — Elf Scout",
+    "text": "This creature enters with X +1/+1 counters on it, where X is the total number of cards in all players' hands.\n{2}{G}, Remove a +1/+1 counter from this creature: Search your library for a land card, reveal it, put it into your hand, then shuffle.",
+    "colors": "G",
+    "power": "0",
+    "toughness": "0"
+  },
+  "rules": {
+    "type": "Creature — Elf Scout",
+    "power": "0",
+    "toughness": "0",
+    "manaCost": "{4}{G}{G}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This creature enters with X +1/+1 counters on it, where X is the total number of cards in all players' hands.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "{2}{G}, Remove a +1/+1 counter from this creature: Search your library for a land card, reveal it, put it into your hand, then shuffle.",
+        "effects": [
+          {
+            "effect": "search",
+            "search": {
+              "text": "a land",
+              "reveal": true,
+              "types": [
+                "land"
+              ],
+              "count": 1,
+              "to": "hand"
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "library",
+            "prompt": "a land",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "whose": "you",
+            "max": 1,
+            "search": {
+              "text": "a land",
+              "reveal": true,
+              "types": [
+                "land"
+              ],
+              "count": 1,
+              "to": "hand"
+            }
+          }
+        ],
+        "cost": {
+          "mana": "{2}{G}",
+          "removeCounters": 1,
+          "counterKind": "+1/+1"
+        }
+      }
+    ],
+    "colors": "G",
+    "manaValue": 6
+  }
+}

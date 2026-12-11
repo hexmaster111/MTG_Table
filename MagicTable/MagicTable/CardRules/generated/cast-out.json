@@ -1,0 +1,79 @@
+{
+  "card": {
+    "name": "Cast Out",
+    "layout": "normal",
+    "manaCost": "{3}{W}",
+    "manaValue": 4,
+    "type": "Enchantment",
+    "text": "Flash\nWhen this enchantment enters, exile target nonland permanent an opponent controls until this enchantment leaves the battlefield.\nCycling {W} ({W}, Discard this card: Draw a card.)",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{3}{W}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this enchantment enters, exile target nonland permanent an opponent controls until this enchantment leaves the battlefield.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "exile",
+            "untilLeaves": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target nonland permanent an opponent controls",
+            "filter": {
+              "types": [],
+              "noneOf": [
+                "land",
+                "Instant",
+                "Sorcery"
+              ],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "opponents",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "self": true
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "Cycling {W}",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{W}",
+          "discardSelf": true
+        },
+        "fromHand": true
+      }
+    ],
+    "keywords": [
+      "flash",
+      "cycling"
+    ],
+    "colors": "W",
+    "manaValue": 4
+  }
+}

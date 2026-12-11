@@ -1,0 +1,62 @@
+{
+  "card": {
+    "name": "Reality Scramble",
+    "layout": "normal",
+    "manaCost": "{2}{R}{R}",
+    "manaValue": 4,
+    "type": "Sorcery",
+    "text": "Put target permanent you own on the bottom of your library. Reveal cards from the top of your library until you reveal a card that shares a card type with that permanent. Put that card onto the battlefield and the rest on the bottom of your library in a random order.\nRetrace (You may cast this card from your graveyard by discarding a land card in addition to paying its other costs.)",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{2}{R}{R}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Put target permanent you own on the bottom of your library. Reveal cards from the top of your library until you reveal a card that shares a card type with that permanent. Put that card onto the battlefield and the rest on the bottom of your library in a random order.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "bottom": true
+          },
+          {
+            "effect": "byHand",
+            "text": "Reveal cards from the top of your library until you reveal a card that shares a card type with that permanent."
+          },
+          {
+            "effect": "byHand",
+            "text": "Put that card onto the battlefield and the rest on the bottom of your library in a random order."
+          }
+        ],
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target permanent you own",
+            "filter": {
+              "types": [],
+              "noneOf": [
+                "Instant",
+                "Sorcery"
+              ],
+              "colors": "",
+              "notColors": "",
+              "loose": true
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ]
+      }
+    ],
+    "keywords": [
+      "retrace"
+    ],
+    "colors": "R",
+    "manaValue": 4
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "card": {
+    "name": "Maja, Bretagard Protector",
+    "layout": "normal",
+    "manaCost": "{2}{G}{W}{W}",
+    "manaValue": 5,
+    "type": "Legendary Creature — Human Warrior",
+    "text": "Other creatures you control get +1/+1.\nLandfall — Whenever a land you control enters, create a 1/1 white Human Warrior creature token.",
+    "colors": "WG",
+    "power": "2",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Legendary Creature — Human Warrior",
+    "power": "2",
+    "toughness": "3",
+    "manaCost": "{2}{G}{W}{W}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Other creatures you control get +1/+1.",
+        "effects": [
+          {
+            "effect": "lord",
+            "other": true,
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "p": 1,
+            "t": 1
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever a land you control enters, create a 1/1 white Human Warrior creature token.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "1/1 Human Warrior"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true,
+          "others": true,
+          "filter": {
+            "types": [
+              "land"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you"
+        }
+      }
+    ],
+    "colors": "WG",
+    "manaValue": 5
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "card": {
+    "name": "Dominus of Fealty",
+    "layout": "normal",
+    "manaCost": "{U/R}{U/R}{U/R}{U/R}{U/R}",
+    "manaValue": 5,
+    "type": "Creature — Spirit Avatar",
+    "text": "Flying\nAt the beginning of your upkeep, you may gain control of target permanent until end of turn. If you do, untap it and it gains haste until end of turn.",
+    "colors": "UR",
+    "power": "4",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Spirit Avatar",
+    "power": "4",
+    "toughness": "4",
+    "manaCost": "{U/R}{U/R}{U/R}{U/R}{U/R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of your upkeep, you may gain control of target permanent until end of turn. If you do, untap it and it gains haste until end of turn.",
+        "effects": [
+          {
+            "effect": "gainControl"
+          },
+          {
+            "effect": "byHand",
+            "text": "If you do, untap it and it gains haste until end of turn."
+          }
+        ],
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target permanent",
+            "filter": {
+              "types": [],
+              "noneOf": [
+                "Instant",
+                "Sorcery"
+              ],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "event": "upkeep",
+          "self": true,
+          "whose": "you"
+        },
+        "optional": true
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "UR",
+    "manaValue": 5
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "card": {
+    "name": "Thunderbreak Regent",
+    "layout": "normal",
+    "manaCost": "{2}{R}{R}",
+    "manaValue": 4,
+    "type": "Creature — Dragon",
+    "text": "Flying\nWhenever a Dragon you control becomes the target of a spell or ability an opponent controls, this creature deals 3 damage to that player.",
+    "colors": "R",
+    "power": "4",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Dragon",
+    "power": "4",
+    "toughness": "4",
+    "manaCost": "{2}{R}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever a Dragon you control becomes the target of a spell or ability an opponent controls, this creature deals 3 damage to that player.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "R",
+    "manaValue": 4
+  }
+}

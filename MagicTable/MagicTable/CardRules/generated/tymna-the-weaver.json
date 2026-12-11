@@ -1,0 +1,33 @@
+{
+  "card": {
+    "name": "Tymna the Weaver",
+    "layout": "normal",
+    "manaCost": "{1}{W}{B}",
+    "manaValue": 3,
+    "type": "Legendary Creature — Human Cleric",
+    "text": "Lifelink\nAt the beginning of each of your postcombat main phases, you may pay X life, where X is the number of opponents that were dealt combat damage this turn. If you do, draw X cards.\nPartner (You can have two commanders if both have partner.)",
+    "colors": "WB",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Legendary Creature — Human Cleric",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{1}{W}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of each of your postcombat main phases, you may pay X life, where X is the number of opponents that were dealt combat damage this turn. If you do, draw X cards.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "lifelink",
+      "partner"
+    ],
+    "colors": "WB",
+    "manaValue": 3
+  }
+}

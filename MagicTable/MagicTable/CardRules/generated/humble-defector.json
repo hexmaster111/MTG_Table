@@ -1,0 +1,57 @@
+{
+  "card": {
+    "name": "Humble Defector",
+    "layout": "normal",
+    "manaCost": "{1}{R}",
+    "manaValue": 2,
+    "type": "Creature — Human Rogue",
+    "text": "{T}: Draw two cards. Target opponent gains control of this creature. Activate only during your turn.",
+    "colors": "R",
+    "power": "2",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Human Rogue",
+    "power": "2",
+    "toughness": "1",
+    "manaCost": "{1}{R}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{T}: Draw two cards. Target opponent gains control of this creature. Activate only during your turn.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 2
+          },
+          {
+            "effect": "giveControl"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "player",
+            "prompt": "target opponent",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "opponents",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "tap": true
+        },
+        "onlyIf": "yourTurn"
+      }
+    ],
+    "colors": "R",
+    "manaValue": 2
+  }
+}

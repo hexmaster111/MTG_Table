@@ -1,0 +1,53 @@
+{
+  "card": {
+    "name": "Yedora, Grave Gardener",
+    "layout": "normal",
+    "manaCost": "{4}{G}",
+    "manaValue": 5,
+    "type": "Legendary Creature — Treefolk Druid",
+    "text": "Whenever another nontoken creature you control dies, you may return it to the battlefield face down under its owner's control. It's a Forest land. (It has no other types or abilities.)",
+    "colors": "G",
+    "power": "5",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Legendary Creature — Treefolk Druid",
+    "power": "5",
+    "toughness": "5",
+    "manaCost": "{4}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever another nontoken creature you control dies, you may return it to the battlefield face down under its owner's control. It's a Forest land.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "you may return it to the battlefield face down under its owner's control."
+          },
+          {
+            "effect": "byHand",
+            "text": "It's a Forest land."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "dies",
+          "others": true,
+          "filter": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": "",
+            "nonToken": true
+          },
+          "whose": "you"
+        },
+        "optional": true
+      }
+    ],
+    "colors": "G",
+    "manaValue": 5
+  }
+}

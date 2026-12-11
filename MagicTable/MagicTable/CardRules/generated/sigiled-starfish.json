@@ -1,0 +1,51 @@
+{
+  "card": {
+    "name": "Sigiled Starfish",
+    "layout": "normal",
+    "manaCost": "{1}{U}",
+    "manaValue": 2,
+    "type": "Creature — Starfish",
+    "text": "{T}: Scry 1. (Look at the top card of your library. You may put that card on the bottom.)",
+    "colors": "U",
+    "power": "0",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Starfish",
+    "power": "0",
+    "toughness": "3",
+    "manaCost": "{1}{U}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{T}: Scry 1.",
+        "effects": [
+          {
+            "effect": "scry",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "top",
+            "prompt": "cards to put on the bottom",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "whose": "you",
+            "max": 1
+          }
+        ],
+        "cost": {
+          "tap": true
+        }
+      }
+    ],
+    "colors": "U",
+    "manaValue": 2
+  }
+}

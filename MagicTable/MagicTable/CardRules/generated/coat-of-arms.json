@@ -1,0 +1,25 @@
+{
+  "card": {
+    "name": "Coat of Arms",
+    "layout": "normal",
+    "manaCost": "{5}",
+    "manaValue": 5,
+    "type": "Artifact",
+    "text": "Each creature gets +1/+1 for each other creature on the battlefield that shares at least one creature type with it. (For example, if two Goblin Warriors and a Goblin Shaman are on the battlefield, each gets +2/+2.)",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact",
+    "manaCost": "{5}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Each creature gets +1/+1 for each other creature on the battlefield that shares at least one creature type with it.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "",
+    "manaValue": 5
+  }
+}

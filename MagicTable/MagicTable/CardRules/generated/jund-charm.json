@@ -1,0 +1,114 @@
+{
+  "card": {
+    "name": "Jund Charm",
+    "layout": "normal",
+    "manaCost": "{B}{R}{G}",
+    "manaValue": 3,
+    "type": "Instant",
+    "text": "Choose one —\n• Exile target player's graveyard.\n• Jund Charm deals 2 damage to each creature.\n• Put two +1/+1 counters on target creature.",
+    "colors": "BRG"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{B}{R}{G}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Choose one — • Exile target player's graveyard. • Jund Charm deals 2 damage to each creature. • Put two +1/+1 counters on target creature.",
+        "effects": [
+          {
+            "effect": "modes",
+            "modes": [
+              [
+                {
+                  "effect": "exileGraveyards",
+                  "who": "target",
+                  "slot": 1
+                }
+              ],
+              [
+                {
+                  "effect": "damage",
+                  "n": 2,
+                  "to": {
+                    "group": {
+                      "types": [
+                        "creature"
+                      ],
+                      "noneOf": [],
+                      "colors": "",
+                      "notColors": ""
+                    }
+                  }
+                }
+              ],
+              [
+                {
+                  "effect": "counter",
+                  "n": 2,
+                  "kind": "+1/+1",
+                  "who": {
+                    "slot": 2
+                  }
+                }
+              ]
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "mode",
+            "prompt": "one mode",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1,
+            "labels": [
+              "Exile target player's graveyard",
+              "Jund Charm deals 2 damage to each creature",
+              "Put two +1/+1 counters on target creature"
+            ]
+          },
+          {
+            "kind": "player",
+            "prompt": "target player",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "max": 1,
+            "forMode": 1
+          },
+          {
+            "kind": "card",
+            "prompt": "target creature",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "max": 1,
+            "forMode": 3
+          }
+        ]
+      }
+    ],
+    "colors": "BRG",
+    "manaValue": 3
+  }
+}

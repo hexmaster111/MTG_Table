@@ -1,0 +1,74 @@
+{
+  "card": {
+    "name": "Spine of Ish Sah",
+    "layout": "normal",
+    "manaCost": "{7}",
+    "manaValue": 7,
+    "type": "Artifact",
+    "text": "When this artifact enters, destroy target permanent.\nWhen this artifact is put into a graveyard from the battlefield, return it to its owner's hand.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact",
+    "manaCost": "{7}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this artifact enters, destroy target permanent.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "graveyard",
+            "destroy": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target permanent",
+            "filter": {
+              "types": [],
+              "noneOf": [
+                "Instant",
+                "Sorcery"
+              ],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "self": true
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "When this artifact is put into a graveyard from the battlefield, return it to its owner's hand.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "self": true
+            },
+            "to": "hand"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "graveyarded",
+          "self": true
+        }
+      }
+    ],
+    "colors": "",
+    "manaValue": 7
+  }
+}

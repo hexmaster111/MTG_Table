@@ -1,0 +1,36 @@
+{
+  "card": {
+    "name": "Snakeform",
+    "layout": "normal",
+    "manaCost": "{2}{G/U}",
+    "manaValue": 3,
+    "type": "Instant",
+    "text": "Until end of turn, target creature loses all abilities and becomes a green Snake with base power and toughness 1/1.\nDraw a card.",
+    "colors": "UG"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{2}{G/U}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Until end of turn, target creature loses all abilities and becomes a green Snake with base power and toughness 1/1. Draw a card.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Until end of turn, target creature loses all abilities and becomes a green Snake with base power and toughness 1/1."
+          },
+          {
+            "effect": "draw",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "UG",
+    "manaValue": 3
+  }
+}

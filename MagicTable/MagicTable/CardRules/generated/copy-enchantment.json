@@ -1,0 +1,25 @@
+{
+  "card": {
+    "name": "Copy Enchantment",
+    "layout": "normal",
+    "manaCost": "{2}{U}",
+    "manaValue": 3,
+    "type": "Enchantment",
+    "text": "You may have this enchantment enter as a copy of any enchantment on the battlefield.",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{2}{U}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "You may have this enchantment enter as a copy of any enchantment on the battlefield.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "U",
+    "manaValue": 3
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "card": {
+    "name": "Asylum Visitor",
+    "layout": "normal",
+    "manaCost": "{1}{B}",
+    "manaValue": 2,
+    "type": "Creature — Vampire Wizard",
+    "text": "At the beginning of each player's upkeep, if that player has no cards in hand, you draw a card and you lose 1 life.\nMadness {1}{B} (If you discard this card, discard it into exile. When you do, cast it for its madness cost or put it into your graveyard.)",
+    "colors": "B",
+    "power": "3",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Vampire Wizard",
+    "power": "3",
+    "toughness": "1",
+    "manaCost": "{1}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of each player's upkeep, if that player has no cards in hand, you draw a card and you lose 1 life.",
+        "effects": [],
+        "choices": [],
+        "trigger": {
+          "event": "upkeep",
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "madness"
+    ],
+    "colors": "B",
+    "manaValue": 2
+  }
+}

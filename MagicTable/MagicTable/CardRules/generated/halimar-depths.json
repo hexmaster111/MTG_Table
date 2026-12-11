@@ -1,0 +1,57 @@
+{
+  "card": {
+    "name": "Halimar Depths",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "This land enters tapped.\nWhen this land enters, look at the top three cards of your library, then put them back in any order.\n{T}: Add {U}.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "U",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This land enters tapped.",
+        "effects": [
+          {
+            "effect": "entersTapped"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "When this land enters, look at the top three cards of your library, then put them back in any order.",
+        "effects": [
+          {
+            "effect": "reorderTop",
+            "n": 3
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "top",
+            "prompt": "cards in the order to put them back (first = top)",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "whose": "you",
+            "max": 3,
+            "look": 3
+          }
+        ],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "colors": ""
+  }
+}

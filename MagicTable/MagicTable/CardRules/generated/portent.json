@@ -1,0 +1,39 @@
+{
+  "card": {
+    "name": "Portent",
+    "layout": "normal",
+    "manaCost": "{U}",
+    "manaValue": 1,
+    "type": "Sorcery",
+    "text": "Look at the top three cards of target player's library, then put them back in any order. You may have that player shuffle.\nDraw a card at the beginning of the next turn's upkeep.",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{U}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Look at the top three cards of target player's library, then put them back in any order. You may have that player shuffle. Draw a card at the beginning of the next turn's upkeep.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Look at the top three cards of target player's library, then put them back in any order."
+          },
+          {
+            "effect": "byHand",
+            "text": "You may have that player shuffle."
+          },
+          {
+            "effect": "byHand",
+            "text": "Draw a card at the beginning of the next turn's upkeep."
+          }
+        ],
+        "choices": [],
+        "optional": true
+      }
+    ],
+    "colors": "U",
+    "manaValue": 1
+  }
+}

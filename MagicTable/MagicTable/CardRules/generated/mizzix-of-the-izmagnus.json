@@ -1,0 +1,35 @@
+{
+  "card": {
+    "name": "Mizzix of the Izmagnus",
+    "layout": "normal",
+    "manaCost": "{2}{U}{R}",
+    "manaValue": 4,
+    "type": "Legendary Creature — Goblin Wizard",
+    "text": "Whenever you cast an instant or sorcery spell with mana value greater than the number of experience counters you have, you get an experience counter.\nInstant and sorcery spells you cast cost {1} less to cast for each experience counter you have.",
+    "colors": "UR",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Legendary Creature — Goblin Wizard",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{2}{U}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever you cast an instant or sorcery spell with mana value greater than the number of experience counters you have, you get an experience counter.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "static",
+        "text": "Instant and sorcery spells you cast cost {1} less to cast for each experience counter you have.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "UR",
+    "manaValue": 4
+  }
+}

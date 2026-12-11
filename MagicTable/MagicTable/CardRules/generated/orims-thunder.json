@@ -1,0 +1,90 @@
+{
+  "card": {
+    "name": "Orim's Thunder",
+    "layout": "normal",
+    "manaCost": "{2}{W}",
+    "manaValue": 3,
+    "type": "Instant",
+    "text": "Kicker {R} (You may pay an additional {R} as you cast this spell.)\nDestroy target artifact or enchantment. If this spell was kicked, it deals damage equal to that permanent's mana value to target creature.",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{2}{W}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Destroy target artifact or enchantment. If this spell was kicked, it deals damage equal to that permanent's mana value to target creature.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "graveyard",
+            "destroy": true
+          },
+          {
+            "effect": "ifKicked",
+            "then": [
+              {
+                "effect": "damage",
+                "n": -1,
+                "to": {
+                  "slot": 1
+                }
+              }
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target artifact or enchantment",
+            "filter": {
+              "types": [
+                "artifact",
+                "enchantment"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "anyType": true
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          },
+          {
+            "kind": "card",
+            "prompt": "target creature",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "xFrom": {
+          "eventManaValue": true
+        }
+      }
+    ],
+    "keywords": [
+      "kicker"
+    ],
+    "colors": "W",
+    "manaValue": 3,
+    "kicker": {
+      "cost": "{R}"
+    }
+  }
+}

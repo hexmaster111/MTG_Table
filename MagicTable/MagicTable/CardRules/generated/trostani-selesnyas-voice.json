@@ -1,0 +1,84 @@
+{
+  "card": {
+    "name": "Trostani, Selesnya's Voice",
+    "layout": "normal",
+    "manaCost": "{G}{G}{W}{W}",
+    "manaValue": 4,
+    "type": "Legendary Creature — Dryad",
+    "text": "Whenever another creature you control enters, you gain life equal to that creature's toughness.\n{1}{G}{W}, {T}: Populate. (Create a token that's a copy of a creature token you control.)",
+    "colors": "WG",
+    "power": "2",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Legendary Creature — Dryad",
+    "power": "2",
+    "toughness": "5",
+    "manaCost": "{G}{G}{W}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever another creature you control enters, you gain life equal to that creature's toughness.",
+        "effects": [
+          {
+            "effect": "life",
+            "delta": 1,
+            "perX": true
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "others": true,
+          "filter": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you"
+        },
+        "xFrom": {
+          "eventToughness": true
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "{1}{G}{W}, {T}: Populate.",
+        "effects": [
+          {
+            "effect": "populate"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "a creature token to copy",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "token": true
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "mana": "{1}{G}{W}",
+          "tap": true
+        }
+      }
+    ],
+    "colors": "WG",
+    "manaValue": 4
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "card": {
+    "name": "Karplusan Forest",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "{T}: Add {C}.\n{T}: Add {R} or {G}. This land deals 1 damage to you.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "RGC",
+    "colors": "",
+    "lifeColors": "RG"
+  }
+}

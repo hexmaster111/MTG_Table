@@ -1,0 +1,74 @@
+{
+  "card": {
+    "name": "Vein Drinker",
+    "layout": "normal",
+    "manaCost": "{4}{B}{B}",
+    "manaValue": 6,
+    "type": "Creature — Vampire",
+    "text": "Flying\n{R}, {T}: This creature deals damage equal to its power to target creature. That creature deals damage equal to its power to this creature.\nWhenever a creature dealt damage by this creature this turn dies, put a +1/+1 counter on this creature.",
+    "colors": "B",
+    "power": "4",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Vampire",
+    "power": "4",
+    "toughness": "4",
+    "manaCost": "{4}{B}{B}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{R}, {T}: This creature deals damage equal to its power to target creature. That creature deals damage equal to its power to this creature.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "This creature deals damage equal to its power to target creature."
+          },
+          {
+            "effect": "byHand",
+            "text": "That creature deals damage equal to its power to this creature."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "mana": "{R}",
+          "tap": true
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever a creature dealt damage by this creature this turn dies, put a +1/+1 counter on this creature.",
+        "effects": [
+          {
+            "effect": "counter",
+            "n": 1,
+            "kind": "+1/+1",
+            "who": {
+              "self": true
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "dies",
+          "others": true,
+          "filter": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "damagedBySelf": true
+        }
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "B",
+    "manaValue": 6
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "card": {
+    "name": "Crucible of the Spirit Dragon",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "{T}: Add {C}.\n{1}, {T}: Put a storage counter on this land.\n{T}, Remove X storage counters from this land: Add X mana in any combination of colors. Spend this mana only to cast Dragon spells or activate abilities of Dragons.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "C",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{1}, {T}: Put a storage counter on this land.",
+        "effects": [
+          {
+            "effect": "counter",
+            "n": 1,
+            "kind": "storage",
+            "who": {
+              "self": true
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{1}",
+          "tap": true
+        }
+      }
+    ],
+    "colors": ""
+  }
+}

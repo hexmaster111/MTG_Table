@@ -1,0 +1,82 @@
+{
+  "card": {
+    "name": "Order // Chaos",
+    "layout": "split",
+    "manaCost": "{3}{W} // {2}{R}",
+    "manaValue": 7,
+    "type": "Instant // Instant",
+    "text": "Exile target attacking creature.\n—\nCreatures can't block this turn.",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Instant // Instant",
+    "manaCost": "{3}{W}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Exile target attacking creature.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "exile"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target attacking creature",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "attacking": true
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ]
+      }
+    ],
+    "colors": "W",
+    "manaValue": 7,
+    "other": {
+      "type": "Instant",
+      "manaCost": "{2}{R}",
+      "flash": true,
+      "abilities": [
+        {
+          "kind": "spell",
+          "text": "Creatures can't block this turn.",
+          "effects": [
+            {
+              "effect": "cantBlockTurn",
+              "who": {
+                "group": {
+                  "types": [
+                    "Creature"
+                  ],
+                  "noneOf": [],
+                  "colors": "",
+                  "notColors": ""
+                }
+              }
+            }
+          ],
+          "supported": true,
+          "choices": []
+        }
+      ],
+      "colors": "W",
+      "manaValue": 3
+    }
+  }
+}

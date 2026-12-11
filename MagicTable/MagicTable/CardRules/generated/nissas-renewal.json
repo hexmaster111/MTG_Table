@@ -1,0 +1,67 @@
+{
+  "card": {
+    "name": "Nissa's Renewal",
+    "layout": "normal",
+    "manaCost": "{5}{G}",
+    "manaValue": 6,
+    "type": "Sorcery",
+    "text": "Search your library for up to three basic land cards, put them onto the battlefield tapped, then shuffle. You gain 7 life.",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{5}{G}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Search your library for up to three basic land cards, put them onto the battlefield tapped, then shuffle. You gain 7 life.",
+        "effects": [
+          {
+            "effect": "search",
+            "search": {
+              "text": "up to three basic land",
+              "tapped": true,
+              "basic": true,
+              "types": [
+                "land"
+              ],
+              "count": 3,
+              "to": "battlefield"
+            }
+          },
+          {
+            "effect": "life",
+            "delta": 7
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "library",
+            "prompt": "up to three basic land",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "whose": "you",
+            "max": 3,
+            "search": {
+              "text": "up to three basic land",
+              "tapped": true,
+              "basic": true,
+              "types": [
+                "land"
+              ],
+              "count": 3,
+              "to": "battlefield"
+            }
+          }
+        ]
+      }
+    ],
+    "colors": "G",
+    "manaValue": 6
+  }
+}

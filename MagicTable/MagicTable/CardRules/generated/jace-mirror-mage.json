@@ -1,0 +1,93 @@
+{
+  "card": {
+    "name": "Jace, Mirror Mage",
+    "layout": "normal",
+    "manaCost": "{1}{U}{U}",
+    "manaValue": 3,
+    "type": "Legendary Planeswalker — Jace",
+    "text": "Kicker {2}\nWhen Jace enters, if Jace was kicked, create a token that's a copy of Jace, except it's not legendary and its starting loyalty is 1.\n[+1]: Scry 2.\n[0]: Draw a card and reveal it. Remove a number of loyalty counters equal to that card's mana value from Jace.",
+    "colors": "U",
+    "loyalty": "4"
+  },
+  "rules": {
+    "type": "Legendary Planeswalker — Jace",
+    "manaCost": "{1}{U}{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When Jace enters, if Jace was kicked, create a token that's a copy of Jace, except it's not legendary and its starting loyalty is 1.",
+        "effects": [
+          {
+            "effect": "ifKicked",
+            "then": [
+              {
+                "effect": "byHand",
+                "text": "create a token that's a copy of Jace, except it's not legendary and its starting loyalty is 1."
+              }
+            ]
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "[+1]: Scry 2.",
+        "effects": [
+          {
+            "effect": "scry",
+            "n": 2
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "top",
+            "prompt": "cards to put on the bottom",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "whose": "you",
+            "max": 2
+          }
+        ],
+        "cost": {
+          "loyalty": 1,
+          "counterKind": "loyalty"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "[0]: Draw a card and reveal it. Remove a number of loyalty counters equal to that card's mana value from Jace.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Draw a card and reveal it."
+          },
+          {
+            "effect": "byHand",
+            "text": "Remove a number of loyalty counters equal to that card's mana value from Jace."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "counterKind": "loyalty"
+        }
+      }
+    ],
+    "keywords": [
+      "kicker"
+    ],
+    "colors": "U",
+    "manaValue": 3,
+    "loyalty": "4",
+    "kicker": {
+      "cost": "{2}"
+    }
+  }
+}

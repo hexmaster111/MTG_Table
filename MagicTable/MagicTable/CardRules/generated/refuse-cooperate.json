@@ -1,0 +1,60 @@
+{
+  "card": {
+    "name": "Refuse // Cooperate",
+    "layout": "aftermath",
+    "manaCost": "{3}{R} // {2}{U}",
+    "manaValue": 7,
+    "type": "Instant // Instant",
+    "text": "Refuse deals damage to target spell's controller equal to that spell's mana value.\n—\nAftermath (Cast this spell only from your graveyard. Then exile it.)\nCopy target instant or sorcery spell. You may choose new targets for the copy.",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Instant // Instant",
+    "manaCost": "{3}{R}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Refuse deals damage to target spell's controller equal to that spell's mana value.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Refuse deals damage to target spell's controller equal to that spell's mana value."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "R",
+    "manaValue": 7,
+    "other": {
+      "type": "Instant",
+      "manaCost": "{2}{U}",
+      "flash": true,
+      "abilities": [
+        {
+          "kind": "spell",
+          "text": "Copy target instant or sorcery spell. You may choose new targets for the copy.",
+          "effects": [
+            {
+              "effect": "byHand",
+              "text": "Copy target instant or sorcery spell."
+            },
+            {
+              "effect": "byHand",
+              "text": "You may choose new targets for the copy."
+            }
+          ],
+          "choices": [],
+          "optional": true
+        }
+      ],
+      "keywords": [
+        "aftermath"
+      ],
+      "colors": "R",
+      "manaValue": 3
+    },
+    "aftermath": true
+  }
+}

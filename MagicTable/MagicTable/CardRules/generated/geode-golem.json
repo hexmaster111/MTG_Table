@@ -1,0 +1,42 @@
+{
+  "card": {
+    "name": "Geode Golem",
+    "layout": "normal",
+    "manaCost": "{5}",
+    "manaValue": 5,
+    "type": "Artifact Creature — Golem",
+    "text": "Trample\nWhenever this creature deals combat damage to a player, you may cast your commander from the command zone without paying its mana cost. (You still pay any additional costs.)",
+    "colors": "",
+    "power": "5",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Artifact Creature — Golem",
+    "power": "5",
+    "toughness": "3",
+    "manaCost": "{5}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever this creature deals combat damage to a player, you may cast your commander from the command zone without paying its mana cost.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "you may cast your commander from the command zone without paying its mana cost."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "dealsCombatDamage",
+          "self": true
+        },
+        "optional": true
+      }
+    ],
+    "keywords": [
+      "trample"
+    ],
+    "colors": "",
+    "manaValue": 5
+  }
+}

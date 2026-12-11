@@ -1,0 +1,66 @@
+{
+  "card": {
+    "name": "Rootborn Defenses",
+    "layout": "normal",
+    "manaCost": "{2}{W}",
+    "manaValue": 3,
+    "type": "Instant",
+    "text": "Populate. Creatures you control gain indestructible until end of turn. (To populate, create a token that's a copy of a creature token you control.)",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{2}{W}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Populate. Creatures you control gain indestructible until end of turn.",
+        "effects": [
+          {
+            "effect": "populate"
+          },
+          {
+            "effect": "gainKeywords",
+            "who": {
+              "group": {
+                "types": [
+                  "Creature"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              },
+              "groupWhose": "you"
+            },
+            "keywords": [
+              "indestructible"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "a creature token to copy",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "token": true
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        ]
+      }
+    ],
+    "colors": "W",
+    "manaValue": 3
+  }
+}

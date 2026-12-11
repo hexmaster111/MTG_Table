@@ -1,0 +1,41 @@
+{
+  "card": {
+    "name": "Kadena's Silencer",
+    "layout": "normal",
+    "manaCost": "{1}{U}",
+    "manaValue": 2,
+    "type": "Creature — Snake Wizard",
+    "text": "When this creature is turned face up, counter all abilities your opponents control.\nMegamorph {1}{U} (You may cast this card face down as a 2/2 creature for {3}. Turn it face up any time for its megamorph cost and put a +1/+1 counter on it.)",
+    "colors": "U",
+    "power": "2",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Snake Wizard",
+    "power": "2",
+    "toughness": "1",
+    "manaCost": "{1}{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature is turned face up, counter all abilities your opponents control.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "counter all abilities your opponents control."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "turnedFaceUp",
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "megamorph"
+    ],
+    "colors": "U",
+    "manaValue": 2
+  }
+}

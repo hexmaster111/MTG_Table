@@ -8,3 +8,4 @@ obj/
 .idea/
 *.sqlite
 *.cod
+.gap-loop/

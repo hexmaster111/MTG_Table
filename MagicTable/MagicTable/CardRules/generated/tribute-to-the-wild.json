@@ -1,0 +1,44 @@
+{
+  "card": {
+    "name": "Tribute to the Wild",
+    "layout": "normal",
+    "manaCost": "{1}{G}",
+    "manaValue": 2,
+    "type": "Instant",
+    "text": "Each opponent sacrifices an artifact or enchantment of their choice.",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{1}{G}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Each opponent sacrifices an artifact or enchantment of their choice.",
+        "effects": [
+          {
+            "effect": "sacrificeEach",
+            "who": "eachOpponent",
+            "n": 1,
+            "filter": {
+              "types": [
+                "artifact",
+                "enchantment"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "anyType": true
+            },
+            "what": "artifact or enchantment"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "G",
+    "manaValue": 2
+  }
+}

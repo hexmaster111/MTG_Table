@@ -1,0 +1,44 @@
+{
+  "card": {
+    "name": "Cleaving Sliver",
+    "layout": "normal",
+    "manaCost": "{3}{R}",
+    "manaValue": 4,
+    "type": "Creature — Sliver",
+    "text": "Sliver creatures you control get +2/+0.",
+    "colors": "R",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Sliver",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{3}{R}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Sliver creatures you control get +2/+0.",
+        "effects": [
+          {
+            "effect": "lord",
+            "filter": {
+              "types": [
+                "Sliver",
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "p": 2
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "R",
+    "manaValue": 4
+  }
+}

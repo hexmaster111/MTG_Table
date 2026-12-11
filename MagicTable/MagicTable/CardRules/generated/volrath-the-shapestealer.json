@@ -1,0 +1,73 @@
+{
+  "card": {
+    "name": "Volrath, the Shapestealer",
+    "layout": "normal",
+    "manaCost": "{2}{B}{G}{U}",
+    "manaValue": 5,
+    "type": "Legendary Creature — Phyrexian Shapeshifter",
+    "text": "At the beginning of combat on your turn, put a -1/-1 counter on up to one target creature.\n{1}: Until your next turn, Volrath becomes a copy of target creature with a counter on it, except it's 7/5 and it has this ability.",
+    "colors": "UBG",
+    "power": "7",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Legendary Creature — Phyrexian Shapeshifter",
+    "power": "7",
+    "toughness": "5",
+    "manaCost": "{2}{B}{G}{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of combat on your turn, put a -1/-1 counter on up to one target creature.",
+        "effects": [
+          {
+            "effect": "counter",
+            "n": 1,
+            "kind": "-1/-1",
+            "who": {
+              "slot": 0
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "up to one target creature",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "event": "beginCombat",
+          "self": true,
+          "whose": "you"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "{1}: Until your next turn, Volrath becomes a copy of target creature with a counter on it, except it's 7/5 and it has this ability.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Until your next turn, Volrath becomes a copy of target creature with a counter on it, except it's 7/5 and it has this ability."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "mana": "{1}"
+        }
+      }
+    ],
+    "colors": "UBG",
+    "manaValue": 5
+  }
+}

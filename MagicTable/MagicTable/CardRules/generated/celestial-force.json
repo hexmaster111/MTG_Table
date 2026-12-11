@@ -1,0 +1,39 @@
+{
+  "card": {
+    "name": "Celestial Force",
+    "layout": "normal",
+    "manaCost": "{5}{W}{W}{W}",
+    "manaValue": 8,
+    "type": "Creature — Elemental",
+    "text": "At the beginning of each upkeep, you gain 3 life.",
+    "colors": "W",
+    "power": "7",
+    "toughness": "7"
+  },
+  "rules": {
+    "type": "Creature — Elemental",
+    "power": "7",
+    "toughness": "7",
+    "manaCost": "{5}{W}{W}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of each upkeep, you gain 3 life.",
+        "effects": [
+          {
+            "effect": "life",
+            "delta": 3
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "upkeep",
+          "self": true
+        }
+      }
+    ],
+    "colors": "W",
+    "manaValue": 8
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "card": {
+    "name": "Galecaster Colossus",
+    "layout": "normal",
+    "manaCost": "{5}{U}{U}",
+    "manaValue": 7,
+    "type": "Creature — Giant Wizard",
+    "text": "Tap an untapped Wizard you control: Return target nonland permanent you don't control to its owner's hand.",
+    "colors": "U",
+    "power": "5",
+    "toughness": "6"
+  },
+  "rules": {
+    "type": "Creature — Giant Wizard",
+    "power": "5",
+    "toughness": "6",
+    "manaCost": "{5}{U}{U}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "Tap an untapped Wizard you control: Return target nonland permanent you don't control to its owner's hand.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 1
+            },
+            "to": "hand"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "untapped Wizard to tap",
+            "filter": {
+              "types": [
+                "Wizard"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1,
+            "other": true,
+            "untapped": true
+          },
+          {
+            "kind": "card",
+            "prompt": "target nonland permanent you don't control",
+            "filter": {
+              "types": [],
+              "noneOf": [
+                "land",
+                "Instant",
+                "Sorcery"
+              ],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "opponents",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "tapOthers": {
+            "kind": "card",
+            "prompt": "untapped Wizard to tap",
+            "filter": {
+              "types": [
+                "Wizard"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1,
+            "other": true,
+            "untapped": true
+          }
+        }
+      }
+    ],
+    "colors": "U",
+    "manaValue": 7
+  }
+}

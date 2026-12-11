@@ -1,0 +1,58 @@
+{
+  "card": {
+    "name": "Rakshasa Debaser",
+    "layout": "normal",
+    "manaCost": "{4}{B}{B}",
+    "manaValue": 6,
+    "type": "Creature — Demon",
+    "text": "Whenever this creature attacks, put target creature card from defending player's graveyard onto the battlefield under your control.\nEncore {6}{B}{B} ({6}{B}{B}, Exile this card from your graveyard: For each opponent, create a token copy that attacks that opponent this turn if able. They gain haste. Sacrifice them at the beginning of the next end step. Activate only as a sorcery.)",
+    "colors": "B",
+    "power": "6",
+    "toughness": "6"
+  },
+  "rules": {
+    "type": "Creature — Demon",
+    "power": "6",
+    "toughness": "6",
+    "manaCost": "{4}{B}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever this creature attacks, put target creature card from defending player's graveyard onto the battlefield under your control.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "put target creature card from defending player's graveyard onto the battlefield under your control."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "attacks",
+          "self": true
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "Encore {6}{B}{B}",
+        "effects": [
+          {
+            "effect": "encore"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{6}{B}{B}",
+          "exileSelf": true
+        },
+        "fromGraveyard": true,
+        "onlyIf": "sorcery"
+      }
+    ],
+    "keywords": [
+      "encore"
+    ],
+    "colors": "B",
+    "manaValue": 6
+  }
+}

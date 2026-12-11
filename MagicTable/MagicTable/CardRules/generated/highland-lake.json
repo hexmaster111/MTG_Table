@@ -1,0 +1,28 @@
+{
+  "card": {
+    "name": "Highland Lake",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "This land enters tapped.\n{T}: Add {U} or {R}.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "UR",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This land enters tapped.",
+        "effects": [
+          {
+            "effect": "entersTapped"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": ""
+  }
+}

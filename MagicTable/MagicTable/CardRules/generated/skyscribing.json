@@ -1,0 +1,38 @@
+{
+  "card": {
+    "name": "Skyscribing",
+    "layout": "normal",
+    "manaCost": "{X}{U}{U}",
+    "manaValue": 2,
+    "type": "Sorcery",
+    "text": "Each player draws X cards.\nForecast — {2}{U}, Reveal this card from your hand: Each player draws a card. (Activate only during your upkeep and only once each turn.)",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{X}{U}{U}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Each player draws X cards.",
+        "effects": [
+          {
+            "effect": "draw",
+            "who": "eachPlayer",
+            "n": -1
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "{2}{U}, Reveal this card from your hand: Each player draws a card.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "U",
+    "manaValue": 2
+  }
+}

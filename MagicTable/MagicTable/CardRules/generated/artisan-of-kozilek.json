@@ -1,0 +1,64 @@
+{
+  "card": {
+    "name": "Artisan of Kozilek",
+    "layout": "normal",
+    "manaCost": "{9}",
+    "manaValue": 9,
+    "type": "Creature — Eldrazi",
+    "text": "When you cast this spell, you may return target creature card from your graveyard to the battlefield.\nAnnihilator 2 (Whenever this creature attacks, defending player sacrifices two permanents of their choice.)",
+    "colors": "",
+    "power": "10",
+    "toughness": "9"
+  },
+  "rules": {
+    "type": "Creature — Eldrazi",
+    "power": "10",
+    "toughness": "9",
+    "manaCost": "{9}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When you cast this spell, you may return target creature card from your graveyard to the battlefield.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "battlefield",
+            "toController": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature card",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "graveyard",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "event": "cast",
+          "self": true
+        },
+        "optional": true
+      }
+    ],
+    "keywords": [
+      "annihilator"
+    ],
+    "colors": "",
+    "manaValue": 9
+  }
+}

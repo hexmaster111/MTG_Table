@@ -1,0 +1,40 @@
+{
+  "card": {
+    "name": "Mirror Entity",
+    "layout": "normal",
+    "manaCost": "{2}{W}",
+    "manaValue": 3,
+    "type": "Creature — Shapeshifter",
+    "text": "Changeling (This card is every creature type.)\n{X}: Until end of turn, creatures you control have base power and toughness X/X and gain all creature types.",
+    "colors": "W",
+    "power": "1",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Shapeshifter",
+    "power": "1",
+    "toughness": "1",
+    "manaCost": "{2}{W}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{X}: Until end of turn, creatures you control have base power and toughness X/X and gain all creature types.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Until end of turn, creatures you control have base power and toughness X/X and gain all creature types."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "mana": "{X}"
+        }
+      }
+    ],
+    "keywords": [
+      "changeling"
+    ],
+    "colors": "W",
+    "manaValue": 3
+  }
+}

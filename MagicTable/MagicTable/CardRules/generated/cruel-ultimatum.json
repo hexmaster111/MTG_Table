@@ -1,0 +1,63 @@
+{
+  "card": {
+    "name": "Cruel Ultimatum",
+    "layout": "normal",
+    "manaCost": "{U}{U}{B}{B}{B}{R}{R}",
+    "manaValue": 7,
+    "type": "Sorcery",
+    "text": "Target opponent sacrifices a creature of their choice, discards three cards, then loses 5 life. You return a creature card from your graveyard to your hand, draw three cards, then gain 5 life.",
+    "colors": "UBR"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{U}{U}{B}{B}{B}{R}{R}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Target opponent sacrifices a creature of their choice, discards three cards, then loses 5 life. You return a creature card from your graveyard to your hand, draw three cards, then gain 5 life.",
+        "effects": [
+          {
+            "effect": "sacrificeEach",
+            "who": "target",
+            "n": 1,
+            "filter": {
+              "types": [
+                "creature",
+                "5"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "loose": true
+            },
+            "what": "creature of their choice, discards three cards, then loses 5 life",
+            "slot": 0
+          },
+          {
+            "effect": "byHand",
+            "text": "You return a creature card from your graveyard to your hand, draw three cards, then gain 5 life."
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "player",
+            "prompt": "target opponent",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "opponents",
+            "min": 1,
+            "max": 1
+          }
+        ]
+      }
+    ],
+    "colors": "UBR",
+    "manaValue": 7
+  }
+}

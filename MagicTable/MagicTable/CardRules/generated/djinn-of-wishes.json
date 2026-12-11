@@ -1,0 +1,64 @@
+{
+  "card": {
+    "name": "Djinn of Wishes",
+    "layout": "normal",
+    "manaCost": "{3}{U}{U}",
+    "manaValue": 5,
+    "type": "Creature — Djinn",
+    "text": "Flying\nThis creature enters with three wish counters on it.\n{2}{U}{U}, Remove a wish counter from this creature: Reveal the top card of your library. You may play that card without paying its mana cost. If you don't, exile it.",
+    "colors": "U",
+    "power": "4",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Djinn",
+    "power": "4",
+    "toughness": "4",
+    "manaCost": "{3}{U}{U}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This creature enters with three wish counters on it.",
+        "effects": [
+          {
+            "effect": "entersWithCounters",
+            "n": 3,
+            "kind": "wish"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "{2}{U}{U}, Remove a wish counter from this creature: Reveal the top card of your library. You may play that card without paying its mana cost. If you don't, exile it.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Reveal the top card of your library."
+          },
+          {
+            "effect": "byHand",
+            "text": "You may play that card without paying its mana cost."
+          },
+          {
+            "effect": "byHand",
+            "text": "If you don't, exile it."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "mana": "{2}{U}{U}",
+          "removeCounters": 1,
+          "counterKind": "wish"
+        },
+        "optional": true
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "U",
+    "manaValue": 5
+  }
+}

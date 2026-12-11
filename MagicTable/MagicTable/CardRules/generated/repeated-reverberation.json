@@ -1,0 +1,26 @@
+{
+  "card": {
+    "name": "Repeated Reverberation",
+    "layout": "normal",
+    "manaCost": "{2}{R}{R}",
+    "manaValue": 4,
+    "type": "Instant",
+    "text": "When you next cast an instant spell, cast a sorcery spell, or activate a loyalty ability this turn, copy that spell or ability twice. You may choose new targets for the copies.",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{2}{R}{R}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When you next cast an instant spell, cast a sorcery spell, or activate a loyalty ability this turn, copy that spell or ability twice. You may choose new targets for the copies.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "R",
+    "manaValue": 4
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "card": {
+    "name": "Inferno Project",
+    "layout": "normal",
+    "manaCost": "{6}{R}",
+    "manaValue": 7,
+    "type": "Creature — Elemental",
+    "text": "Trample\nThis creature enters with X +1/+1 counters on it, where X is the total mana value of instant and sorcery cards in your graveyard.",
+    "colors": "R",
+    "power": "0",
+    "toughness": "0"
+  },
+  "rules": {
+    "type": "Creature — Elemental",
+    "power": "0",
+    "toughness": "0",
+    "manaCost": "{6}{R}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This creature enters with X +1/+1 counters on it, where X is the total mana value of instant and sorcery cards in your graveyard.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "trample"
+    ],
+    "colors": "R",
+    "manaValue": 7
+  }
+}

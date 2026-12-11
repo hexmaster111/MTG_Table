@@ -1,0 +1,44 @@
+{
+  "card": {
+    "name": "Sapseep Forest",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land — Forest",
+    "text": "({T}: Add {G}.)\nThis land enters tapped.\n{G}, {T}: You gain 1 life. Activate only if you control two or more green permanents.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land — Forest",
+    "produces": "G",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This land enters tapped.",
+        "effects": [
+          {
+            "effect": "entersTapped"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "{G}, {T}: You gain 1 life. Activate only if you control two or more green permanents.",
+        "effects": [
+          {
+            "effect": "life",
+            "delta": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{G}",
+          "tap": true
+        }
+      }
+    ],
+    "colors": ""
+  }
+}

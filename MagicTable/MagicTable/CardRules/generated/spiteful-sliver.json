@@ -1,0 +1,78 @@
+{
+  "card": {
+    "name": "Spiteful Sliver",
+    "layout": "normal",
+    "manaCost": "{2}{R}",
+    "manaValue": 3,
+    "type": "Creature — Sliver",
+    "text": "Sliver creatures you control have \"Whenever this creature is dealt damage, it deals that much damage to target player or planeswalker.\"",
+    "colors": "R",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Sliver",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{2}{R}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Sliver creatures you control have \"Whenever this creature is dealt damage, it deals that much damage to target player or planeswalker.\"",
+        "effects": [
+          {
+            "effect": "grantAbility",
+            "filter": {
+              "types": [
+                "Sliver",
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "granted": [
+              {
+                "kind": "triggered",
+                "text": "Whenever this creature is dealt damage, it deals that much damage to target player or planeswalker.",
+                "effects": [
+                  {
+                    "effect": "damage",
+                    "n": -1,
+                    "to": {
+                      "slot": 0
+                    }
+                  }
+                ],
+                "supported": true,
+                "choices": [
+                  {
+                    "kind": "player",
+                    "prompt": "target player or planeswalker",
+                    "filter": {
+                      "types": [],
+                      "noneOf": [],
+                      "colors": "",
+                      "notColors": ""
+                    },
+                    "zone": "battlefield",
+                    "min": 1,
+                    "max": 1
+                  }
+                ],
+                "trigger": {
+                  "event": "isDealtDamage",
+                  "self": true
+                }
+              }
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "R",
+    "manaValue": 3
+  }
+}

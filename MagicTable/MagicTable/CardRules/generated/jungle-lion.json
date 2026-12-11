@@ -1,0 +1,35 @@
+{
+  "card": {
+    "name": "Jungle Lion",
+    "layout": "normal",
+    "manaCost": "{G}",
+    "manaValue": 1,
+    "type": "Creature — Cat",
+    "text": "This creature can't block.",
+    "colors": "G",
+    "power": "2",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Cat",
+    "power": "2",
+    "toughness": "1",
+    "manaCost": "{G}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This creature can't block.",
+        "effects": [
+          {
+            "effect": "cant",
+            "block": true
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "G",
+    "manaValue": 1
+  }
+}

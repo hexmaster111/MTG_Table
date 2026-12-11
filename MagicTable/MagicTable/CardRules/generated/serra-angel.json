@@ -1,0 +1,25 @@
+{
+  "card": {
+    "name": "Serra Angel",
+    "layout": "normal",
+    "manaCost": "{3}{W}{W}",
+    "manaValue": 5,
+    "type": "Creature — Angel",
+    "text": "Flying\nVigilance (Attacking doesn't cause this creature to tap.)",
+    "colors": "W",
+    "power": "4",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Angel",
+    "power": "4",
+    "toughness": "4",
+    "manaCost": "{3}{W}{W}",
+    "keywords": [
+      "flying",
+      "vigilance"
+    ],
+    "colors": "W",
+    "manaValue": 5
+  }
+}

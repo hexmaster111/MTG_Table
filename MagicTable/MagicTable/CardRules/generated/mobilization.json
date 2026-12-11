@@ -1,0 +1,41 @@
+{
+  "card": {
+    "name": "Mobilization",
+    "layout": "normal",
+    "manaCost": "{2}{W}",
+    "manaValue": 3,
+    "type": "Enchantment",
+    "text": "Soldier creatures have vigilance.\n{2}{W}: Create a 1/1 white Soldier creature token.",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{2}{W}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Soldier creatures have vigilance.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "{2}{W}: Create a 1/1 white Soldier creature token.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "1/1 Soldier"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{2}{W}"
+        }
+      }
+    ],
+    "colors": "W",
+    "manaValue": 3
+  }
+}

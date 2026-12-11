@@ -1,0 +1,67 @@
+{
+  "card": {
+    "name": "Aven Gagglemaster",
+    "layout": "normal",
+    "manaCost": "{3}{W}{W}",
+    "manaValue": 5,
+    "type": "Creature — Bird Warrior",
+    "text": "Flying\nWhen this creature enters, you gain 2 life for each creature you control with flying.",
+    "colors": "W",
+    "power": "4",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Bird Warrior",
+    "power": "4",
+    "toughness": "3",
+    "manaCost": "{3}{W}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, you gain 2 life for each creature you control with flying.",
+        "effects": [
+          {
+            "effect": "recountX",
+            "from": {
+              "yours": {
+                "types": [
+                  "creature"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": "",
+                "creatureKeyword": "flying"
+              }
+            }
+          },
+          {
+            "effect": "life",
+            "delta": 2,
+            "perX": true
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true
+        },
+        "xFrom": {
+          "yours": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": "",
+            "creatureKeyword": "flying"
+          }
+        }
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "W",
+    "manaValue": 5
+  }
+}

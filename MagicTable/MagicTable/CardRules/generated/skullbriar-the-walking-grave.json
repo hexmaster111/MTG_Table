@@ -1,0 +1,52 @@
+{
+  "card": {
+    "name": "Skullbriar, the Walking Grave",
+    "layout": "normal",
+    "manaCost": "{B}{G}",
+    "manaValue": 2,
+    "type": "Legendary Creature — Zombie Elemental",
+    "text": "Haste\nWhenever Skullbriar deals combat damage to a player, put a +1/+1 counter on it.\nCounters remain on Skullbriar as it moves to any zone other than a player's hand or library.",
+    "colors": "BG",
+    "power": "1",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Legendary Creature — Zombie Elemental",
+    "power": "1",
+    "toughness": "1",
+    "manaCost": "{B}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever Skullbriar deals combat damage to a player, put a +1/+1 counter on it.",
+        "effects": [
+          {
+            "effect": "counter",
+            "n": 1,
+            "kind": "+1/+1",
+            "who": {
+              "self": true
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "dealsCombatDamage",
+          "self": true
+        }
+      },
+      {
+        "kind": "static",
+        "text": "Counters remain on Skullbriar as it moves to any zone other than a player's hand or library.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "haste"
+    ],
+    "colors": "BG",
+    "manaValue": 2
+  }
+}

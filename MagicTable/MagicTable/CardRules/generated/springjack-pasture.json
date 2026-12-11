@@ -1,0 +1,34 @@
+{
+  "card": {
+    "name": "Springjack Pasture",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "{T}: Add {C}.\n{4}, {T}: Create a 0/1 white Goat creature token.\n{T}, Sacrifice X Goats: Add X mana of any one color. You gain X life.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "*",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{4}, {T}: Create a 0/1 white Goat creature token.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "0/1 Goat"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{4}",
+          "tap": true
+        }
+      }
+    ],
+    "colors": ""
+  }
+}

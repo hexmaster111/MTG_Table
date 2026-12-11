@@ -1,0 +1,60 @@
+{
+  "card": {
+    "name": "Thopter Spy Network",
+    "layout": "normal",
+    "manaCost": "{2}{U}{U}",
+    "manaValue": 4,
+    "type": "Enchantment",
+    "text": "At the beginning of your upkeep, if you control an artifact, create a 1/1 colorless Thopter artifact creature token with flying.\nWhenever one or more artifact creatures you control deal combat damage to a player, draw a card.",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{2}{U}{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of your upkeep, if you control an artifact, create a 1/1 colorless Thopter artifact creature token with flying.",
+        "effects": [
+          {
+            "effect": "ifState",
+            "cond": {
+              "kind": "control",
+              "n": 1,
+              "filter": {
+                "types": [
+                  "artifact"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              }
+            },
+            "then": [
+              {
+                "effect": "token",
+                "n": 1,
+                "label": "1/1 Thopter"
+              }
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "upkeep",
+          "self": true,
+          "whose": "you"
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever one or more artifact creatures you control deal combat damage to a player, draw a card.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "U",
+    "manaValue": 4
+  }
+}

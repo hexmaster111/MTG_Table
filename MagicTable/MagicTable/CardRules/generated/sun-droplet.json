@@ -1,0 +1,45 @@
+{
+  "card": {
+    "name": "Sun Droplet",
+    "layout": "normal",
+    "manaCost": "{2}",
+    "manaValue": 2,
+    "type": "Artifact",
+    "text": "Whenever you're dealt damage, put that many charge counters on this artifact.\nAt the beginning of each upkeep, you may remove a charge counter from this artifact. If you do, you gain 1 life.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact",
+    "manaCost": "{2}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever you're dealt damage, put that many charge counters on this artifact.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "At the beginning of each upkeep, you may remove a charge counter from this artifact. If you do, you gain 1 life.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "you may remove a charge counter from this artifact."
+          },
+          {
+            "effect": "life",
+            "delta": 1
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "upkeep",
+          "self": true
+        },
+        "optional": true
+      }
+    ],
+    "colors": "",
+    "manaValue": 2
+  }
+}

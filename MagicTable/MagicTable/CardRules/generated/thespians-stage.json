@@ -1,0 +1,32 @@
+{
+  "card": {
+    "name": "Thespian's Stage",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "{T}: Add {C}.\n{2}, {T}: This land becomes a copy of target land, except it has this ability.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "C",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{2}, {T}: This land becomes a copy of target land, except it has this ability.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "This land becomes a copy of target land, except it has this ability."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "mana": "{2}",
+          "tap": true
+        }
+      }
+    ],
+    "colors": ""
+  }
+}

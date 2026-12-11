@@ -1,0 +1,39 @@
+{
+  "card": {
+    "name": "Teferi's Protection",
+    "layout": "normal",
+    "manaCost": "{2}{W}",
+    "manaValue": 3,
+    "type": "Instant",
+    "text": "Until your next turn, your life total can't change and you gain protection from everything. All permanents you control phase out. (While they're phased out, they're treated as though they don't exist. They phase in before you untap during your untap step.)\nExile Teferi's Protection.",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{2}{W}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Until your next turn, your life total can't change and you gain protection from everything. All permanents you control phase out. Exile Teferi's Protection.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Until your next turn, your life total can't change and you gain protection from everything."
+          },
+          {
+            "effect": "byHand",
+            "text": "All permanents you control phase out."
+          },
+          {
+            "effect": "exileSelf"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "W",
+    "manaValue": 3
+  }
+}

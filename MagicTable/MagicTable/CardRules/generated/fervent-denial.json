@@ -1,0 +1,49 @@
+{
+  "card": {
+    "name": "Fervent Denial",
+    "layout": "normal",
+    "manaCost": "{3}{U}{U}",
+    "manaValue": 5,
+    "type": "Instant",
+    "text": "Counter target spell.\nFlashback {5}{U}{U} (You may cast this card from your graveyard for its flashback cost. Then exile it.)",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{3}{U}{U}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Counter target spell.",
+        "effects": [
+          {
+            "effect": "counterSpell"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "spell",
+            "prompt": "target spell",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "graveyard",
+            "min": 1,
+            "max": 1
+          }
+        ]
+      }
+    ],
+    "keywords": [
+      "flashback"
+    ],
+    "colors": "U",
+    "manaValue": 5,
+    "flashback": "{5}{U}{U}"
+  }
+}

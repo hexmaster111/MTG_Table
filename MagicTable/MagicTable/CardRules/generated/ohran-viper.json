@@ -1,0 +1,57 @@
+{
+  "card": {
+    "name": "Ohran Viper",
+    "layout": "normal",
+    "manaCost": "{1}{G}{G}",
+    "manaValue": 3,
+    "type": "Snow Creature — Snake",
+    "text": "Whenever this creature deals combat damage to a creature, destroy that creature at end of combat.\nWhenever this creature deals combat damage to a player, you may draw a card.",
+    "colors": "G",
+    "power": "1",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Snow Creature — Snake",
+    "power": "1",
+    "toughness": "3",
+    "manaCost": "{1}{G}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever this creature deals combat damage to a creature, destroy that creature at end of combat.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "destroy that creature at end of combat."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "dealsDamage",
+          "self": true,
+          "toCreature": true,
+          "combatOnly": true
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever this creature deals combat damage to a player, you may draw a card.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "dealsCombatDamage",
+          "self": true
+        },
+        "optional": true
+      }
+    ],
+    "colors": "G",
+    "manaValue": 3
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "card": {
+    "name": "Sudden Demise",
+    "layout": "normal",
+    "manaCost": "{X}{R}",
+    "manaValue": 1,
+    "type": "Sorcery",
+    "text": "Choose a color. Sudden Demise deals X damage to each creature of the chosen color.",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{X}{R}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Choose a color. Sudden Demise deals X damage to each creature of the chosen color.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Choose a color."
+          },
+          {
+            "effect": "byHand",
+            "text": "Sudden Demise deals X damage to each creature of the chosen color."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "R",
+    "manaValue": 1
+  }
+}

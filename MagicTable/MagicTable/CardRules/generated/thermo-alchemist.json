@@ -1,0 +1,72 @@
+{
+  "card": {
+    "name": "Thermo-Alchemist",
+    "layout": "normal",
+    "manaCost": "{1}{R}",
+    "manaValue": 2,
+    "type": "Creature — Human Shaman",
+    "text": "Defender\n{T}: This creature deals 1 damage to each opponent.\nWhenever you cast an instant or sorcery spell, untap this creature.",
+    "colors": "R",
+    "power": "0",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Human Shaman",
+    "power": "0",
+    "toughness": "3",
+    "manaCost": "{1}{R}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{T}: This creature deals 1 damage to each opponent.",
+        "effects": [
+          {
+            "effect": "life",
+            "who": "eachOpponent",
+            "delta": -1,
+            "damage": true
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "tap": true
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever you cast an instant or sorcery spell, untap this creature.",
+        "effects": [
+          {
+            "effect": "tap",
+            "what": {
+              "self": true
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "cast",
+          "others": true,
+          "filter": {
+            "types": [
+              "instant",
+              "sorcery"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": "",
+            "anyType": true
+          },
+          "whose": "you"
+        }
+      }
+    ],
+    "keywords": [
+      "defender"
+    ],
+    "colors": "R",
+    "manaValue": 2
+  }
+}

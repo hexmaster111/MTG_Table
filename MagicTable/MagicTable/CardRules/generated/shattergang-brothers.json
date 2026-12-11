@@ -1,0 +1,197 @@
+{
+  "card": {
+    "name": "Shattergang Brothers",
+    "layout": "normal",
+    "manaCost": "{1}{B}{R}{G}",
+    "manaValue": 4,
+    "type": "Legendary Creature — Goblin Artificer",
+    "text": "{2}{B}, Sacrifice a creature: Each other player sacrifices a creature.\n{2}{R}, Sacrifice an artifact: Each other player sacrifices an artifact.\n{2}{G}, Sacrifice an enchantment: Each other player sacrifices an enchantment.",
+    "colors": "BRG",
+    "power": "3",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Legendary Creature — Goblin Artificer",
+    "power": "3",
+    "toughness": "3",
+    "manaCost": "{1}{B}{R}{G}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{2}{B}, Sacrifice a creature: Each other player sacrifices a creature.",
+        "effects": [
+          {
+            "effect": "sacrificeEach",
+            "who": "eachOpponent",
+            "n": 1,
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "what": "creature"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "creature to sacrifice",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "mana": "{2}{B}",
+          "sacrifice": {
+            "kind": "card",
+            "prompt": "creature to sacrifice",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "{2}{R}, Sacrifice an artifact: Each other player sacrifices an artifact.",
+        "effects": [
+          {
+            "effect": "sacrificeEach",
+            "who": "eachOpponent",
+            "n": 1,
+            "filter": {
+              "types": [
+                "artifact"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "what": "artifact"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "artifact to sacrifice",
+            "filter": {
+              "types": [
+                "artifact"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "mana": "{2}{R}",
+          "sacrifice": {
+            "kind": "card",
+            "prompt": "artifact to sacrifice",
+            "filter": {
+              "types": [
+                "artifact"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "{2}{G}, Sacrifice an enchantment: Each other player sacrifices an enchantment.",
+        "effects": [
+          {
+            "effect": "sacrificeEach",
+            "who": "eachOpponent",
+            "n": 1,
+            "filter": {
+              "types": [
+                "enchantment"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "what": "enchantment"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "enchantment to sacrifice",
+            "filter": {
+              "types": [
+                "enchantment"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "mana": "{2}{G}",
+          "sacrifice": {
+            "kind": "card",
+            "prompt": "enchantment to sacrifice",
+            "filter": {
+              "types": [
+                "enchantment"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        }
+      }
+    ],
+    "colors": "BRG",
+    "manaValue": 4
+  }
+}

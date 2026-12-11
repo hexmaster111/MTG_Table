@@ -1,0 +1,61 @@
+{
+  "card": {
+    "name": "For the Ancestors",
+    "layout": "normal",
+    "manaCost": "{2}{G}",
+    "manaValue": 3,
+    "type": "Instant",
+    "text": "Choose a creature type. Look at the top six cards of your library. You may reveal any number of cards of the chosen type from among them and put the revealed cards into your hand. Put the rest on the bottom of your library in a random order.\nFlashback {3}{G} (You may cast this card from your graveyard for its flashback cost. Then exile it.)",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{2}{G}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Choose a creature type. Look at the top six cards of your library. You may reveal any number of cards of the chosen type from among them and put the revealed cards into your hand. Put the rest on the bottom of your library in a random order.",
+        "effects": [
+          {
+            "effect": "chosen"
+          },
+          {
+            "effect": "byHand",
+            "text": "Look at the top six cards of your library."
+          },
+          {
+            "effect": "byHand",
+            "text": "You may reveal any number of cards of the chosen type from among them and put the revealed cards into your hand."
+          },
+          {
+            "effect": "byHand",
+            "text": "Put the rest on the bottom of your library in a random order."
+          }
+        ],
+        "choices": [
+          {
+            "kind": "creatureType",
+            "prompt": "a creature type",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "optional": true
+      }
+    ],
+    "keywords": [
+      "flashback"
+    ],
+    "colors": "G",
+    "manaValue": 3,
+    "flashback": "{3}{G}"
+  }
+}

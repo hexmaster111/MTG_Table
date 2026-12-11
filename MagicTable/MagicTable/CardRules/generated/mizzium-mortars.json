@@ -1,0 +1,54 @@
+{
+  "card": {
+    "name": "Mizzium Mortars",
+    "layout": "normal",
+    "manaCost": "{1}{R}",
+    "manaValue": 2,
+    "type": "Sorcery",
+    "text": "Mizzium Mortars deals 4 damage to target creature you don't control.\nOverload {3}{R}{R}{R} (You may cast this spell for its overload cost. If you do, change \"target\" in its text to \"each.\")",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{1}{R}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Mizzium Mortars deals 4 damage to target creature you don't control.",
+        "effects": [
+          {
+            "effect": "damage",
+            "n": 4,
+            "to": {
+              "slot": 0
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature you don't control",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "opponents",
+            "min": 1,
+            "max": 1
+          }
+        ]
+      }
+    ],
+    "keywords": [
+      "overload"
+    ],
+    "colors": "R",
+    "manaValue": 2
+  }
+}

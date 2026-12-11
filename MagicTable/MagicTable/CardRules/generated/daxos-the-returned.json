@@ -1,0 +1,68 @@
+{
+  "card": {
+    "name": "Daxos the Returned",
+    "layout": "normal",
+    "manaCost": "{1}{W}{B}",
+    "manaValue": 3,
+    "type": "Legendary Creature — Zombie Soldier",
+    "text": "Whenever you cast an enchantment spell, you get an experience counter.\n{1}{W}{B}: Create a white and black Spirit enchantment creature token. It has \"This creature's power and toughness are each equal to the number of experience counters you have.\"",
+    "colors": "WB",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Legendary Creature — Zombie Soldier",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{1}{W}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever you cast an enchantment spell, you get an experience counter.",
+        "effects": [
+          {
+            "effect": "playerCounter",
+            "kind": "experience",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "cast",
+          "others": true,
+          "filter": {
+            "types": [
+              "enchantment"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "{1}{W}{B}: Create a white and black Spirit enchantment creature token. It has \"This creature's power and toughness are each equal to the number of experience counters you have.\"",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "Spirit"
+          },
+          {
+            "effect": "nothing"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{1}{W}{B}"
+        }
+      }
+    ],
+    "colors": "WB",
+    "manaValue": 3
+  }
+}

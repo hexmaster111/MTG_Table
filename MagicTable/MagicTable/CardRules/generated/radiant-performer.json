@@ -1,0 +1,57 @@
+{
+  "card": {
+    "name": "Radiant Performer",
+    "layout": "normal",
+    "manaCost": "{3}{R}{R}",
+    "manaValue": 5,
+    "type": "Creature — Human Wizard",
+    "text": "Flash\nWhen this creature enters, if you cast it from your hand, choose target spell or ability that targets only a single permanent or player. Copy that spell or ability for each other permanent or player the spell or ability could target. Each copy targets a different one of those permanents and players.",
+    "colors": "R",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Human Wizard",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{3}{R}{R}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, if you cast it from your hand, choose target spell or ability that targets only a single permanent or player. Copy that spell or ability for each other permanent or player the spell or ability could target. Each copy targets a different one of those permanents and players.",
+        "effects": [
+          {
+            "effect": "ifState",
+            "cond": {
+              "kind": "castFromHand"
+            },
+            "then": [
+              {
+                "effect": "byHand",
+                "text": "choose target spell or ability that targets only a single permanent or player."
+              },
+              {
+                "effect": "byHand",
+                "text": "Copy that spell or ability for each other permanent or player the spell or ability could target."
+              },
+              {
+                "effect": "byHand",
+                "text": "Each copy targets a different one of those permanents and players."
+              }
+            ]
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "flash"
+    ],
+    "colors": "R",
+    "manaValue": 5
+  }
+}

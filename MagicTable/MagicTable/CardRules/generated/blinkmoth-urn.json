@@ -1,0 +1,25 @@
+{
+  "card": {
+    "name": "Blinkmoth Urn",
+    "layout": "normal",
+    "manaCost": "{5}",
+    "manaValue": 5,
+    "type": "Artifact",
+    "text": "At the beginning of each player's first main phase, if this artifact is untapped, that player adds {C} for each artifact they control.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact",
+    "manaCost": "{5}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of each player's first main phase, if this artifact is untapped, that player adds {C} for each artifact they control.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "",
+    "manaValue": 5
+  }
+}

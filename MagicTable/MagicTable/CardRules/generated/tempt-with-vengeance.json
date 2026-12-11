@@ -1,0 +1,39 @@
+{
+  "card": {
+    "name": "Tempt with Vengeance",
+    "layout": "normal",
+    "manaCost": "{X}{R}",
+    "manaValue": 1,
+    "type": "Sorcery",
+    "text": "Tempting offer — Create X 1/1 red Elemental creature tokens with haste. Each opponent may create X 1/1 red Elemental creature tokens with haste. For each opponent who does, create X 1/1 red Elemental creature tokens with haste.",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{X}{R}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Create X 1/1 red Elemental creature tokens with haste. Each opponent may create X 1/1 red Elemental creature tokens with haste. For each opponent who does, create X 1/1 red Elemental creature tokens with haste.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": -1,
+            "label": "1/1 Elemental"
+          },
+          {
+            "effect": "byHand",
+            "text": "Each opponent may create X 1/1 red Elemental creature tokens with haste."
+          },
+          {
+            "effect": "byHand",
+            "text": "For each opponent who does, create X 1/1 red Elemental creature tokens with haste."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "R",
+    "manaValue": 1
+  }
+}

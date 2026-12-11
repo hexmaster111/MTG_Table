@@ -1,0 +1,43 @@
+{
+  "card": {
+    "name": "Sandwurm Convergence",
+    "layout": "normal",
+    "manaCost": "{6}{G}{G}",
+    "manaValue": 8,
+    "type": "Enchantment",
+    "text": "Creatures with flying can't attack you or planeswalkers you control.\nAt the beginning of your end step, create a 5/5 green Wurm creature token.",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{6}{G}{G}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Creatures with flying can't attack you or planeswalkers you control.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "At the beginning of your end step, create a 5/5 green Wurm creature token.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "5/5 Wurm"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "endStep",
+          "self": true,
+          "whose": "you"
+        }
+      }
+    ],
+    "colors": "G",
+    "manaValue": 8
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "card": {
+    "name": "Orator of Ojutai",
+    "layout": "normal",
+    "manaCost": "{1}{W}",
+    "manaValue": 2,
+    "type": "Creature — Bird Monk",
+    "text": "As an additional cost to cast this spell, you may reveal a Dragon card from your hand.\nDefender, flying\nWhen this creature enters, if you revealed a Dragon card or controlled a Dragon as you cast this spell, draw a card.",
+    "colors": "W",
+    "power": "0",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Bird Monk",
+    "power": "0",
+    "toughness": "4",
+    "manaCost": "{1}{W}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "As an additional cost to cast this spell, you may reveal a Dragon card from your hand.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, if you revealed a Dragon card or controlled a Dragon as you cast this spell, draw a card.",
+        "effects": [],
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "defender",
+      "flying"
+    ],
+    "colors": "W",
+    "manaValue": 2
+  }
+}

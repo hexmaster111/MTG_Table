@@ -1,0 +1,93 @@
+{
+  "card": {
+    "name": "Prossh, Skyraider of Kher",
+    "layout": "normal",
+    "manaCost": "{3}{B}{R}{G}",
+    "manaValue": 6,
+    "type": "Legendary Creature — Dragon",
+    "text": "When you cast this spell, create X 0/1 red Kobold creature tokens named Kobolds of Kher Keep, where X is the amount of mana spent to cast it.\nFlying\nSacrifice another creature: Prossh gets +1/+0 until end of turn.",
+    "colors": "BRG",
+    "power": "5",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Legendary Creature — Dragon",
+    "power": "5",
+    "toughness": "5",
+    "manaCost": "{3}{B}{R}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When you cast this spell, create X 0/1 red Kobold creature tokens named Kobolds of Kher Keep, where X is the amount of mana spent to cast it.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "create X 0/1 red Kobold creature tokens named Kobolds of Kher Keep, where X is the amount of mana spent to cast it."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "cast",
+          "self": true
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "Sacrifice another creature: Prossh gets +1/+0 until end of turn.",
+        "effects": [
+          {
+            "effect": "pump",
+            "p": 1,
+            "who": {
+              "self": true
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "creature to sacrifice",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1,
+            "other": true
+          }
+        ],
+        "cost": {
+          "sacrifice": {
+            "kind": "card",
+            "prompt": "creature to sacrifice",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1,
+            "other": true
+          }
+        }
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "BRG",
+    "manaValue": 6
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "card": {
+    "name": "Verdant Force",
+    "layout": "normal",
+    "manaCost": "{5}{G}{G}{G}",
+    "manaValue": 8,
+    "type": "Creature — Elemental",
+    "text": "At the beginning of each upkeep, create a 1/1 green Saproling creature token.",
+    "colors": "G",
+    "power": "7",
+    "toughness": "7"
+  },
+  "rules": {
+    "type": "Creature — Elemental",
+    "power": "7",
+    "toughness": "7",
+    "manaCost": "{5}{G}{G}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of each upkeep, create a 1/1 green Saproling creature token.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "1/1 Saproling"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "upkeep",
+          "self": true
+        }
+      }
+    ],
+    "colors": "G",
+    "manaValue": 8
+  }
+}

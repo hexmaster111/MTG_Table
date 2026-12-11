@@ -1,0 +1,65 @@
+{
+  "card": {
+    "name": "Oath of Jace",
+    "layout": "normal",
+    "manaCost": "{2}{U}",
+    "manaValue": 3,
+    "type": "Legendary Enchantment",
+    "text": "When Oath of Jace enters, draw three cards, then discard two cards.\nAt the beginning of your upkeep, scry X, where X is the number of planeswalkers you control.",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Legendary Enchantment",
+    "manaCost": "{2}{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When Oath of Jace enters, draw three cards, then discard two cards.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 3
+          },
+          {
+            "effect": "discard",
+            "slot": -1,
+            "n": 2
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "At the beginning of your upkeep, scry X, where X is the number of planeswalkers you control.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "scry X, where X is the number of planeswalkers you control."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "upkeep",
+          "self": true,
+          "whose": "you"
+        },
+        "xFrom": {
+          "yours": {
+            "types": [
+              "planeswalker"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          }
+        }
+      }
+    ],
+    "colors": "U",
+    "manaValue": 3
+  }
+}

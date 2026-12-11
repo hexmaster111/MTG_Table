@@ -1,0 +1,33 @@
+{
+  "card": {
+    "name": "Alms Collector",
+    "layout": "normal",
+    "manaCost": "{3}{W}",
+    "manaValue": 4,
+    "type": "Creature — Cat Cleric",
+    "text": "Flash\nIf an opponent would draw two or more cards, instead you and that player each draw a card.",
+    "colors": "W",
+    "power": "3",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Cat Cleric",
+    "power": "3",
+    "toughness": "4",
+    "manaCost": "{3}{W}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "If an opponent would draw two or more cards, instead you and that player each draw a card.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "flash"
+    ],
+    "colors": "W",
+    "manaValue": 4
+  }
+}

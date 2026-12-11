@@ -1,0 +1,32 @@
+{
+  "card": {
+    "name": "Patron of the Nezumi",
+    "layout": "normal",
+    "manaCost": "{5}{B}{B}",
+    "manaValue": 7,
+    "type": "Legendary Creature — Spirit",
+    "text": "Rat offering (You may cast this spell any time you could cast an instant by sacrificing a Rat and paying the difference in mana costs between this and the sacrificed Rat. Mana cost includes color.)\nWhenever a permanent is put into an opponent's graveyard, that player loses 1 life.",
+    "colors": "B",
+    "power": "6",
+    "toughness": "6"
+  },
+  "rules": {
+    "type": "Legendary Creature — Spirit",
+    "power": "6",
+    "toughness": "6",
+    "manaCost": "{5}{B}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever a permanent is put into an opponent's graveyard, that player loses 1 life.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "rat"
+    ],
+    "colors": "B",
+    "manaValue": 7
+  }
+}

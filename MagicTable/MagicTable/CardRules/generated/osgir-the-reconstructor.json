@@ -1,0 +1,99 @@
+{
+  "card": {
+    "name": "Osgir, the Reconstructor",
+    "layout": "normal",
+    "manaCost": "{2}{R}{W}",
+    "manaValue": 4,
+    "type": "Legendary Creature — Giant Artificer",
+    "text": "Vigilance\n{1}, Sacrifice an artifact: Target creature you control gets +2/+0 until end of turn.\n{X}, {T}, Exile an artifact card with mana value X from your graveyard: Create two tokens that are copies of the exiled card. Activate only as a sorcery.",
+    "colors": "WR",
+    "power": "4",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Legendary Creature — Giant Artificer",
+    "power": "4",
+    "toughness": "4",
+    "manaCost": "{2}{R}{W}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{1}, Sacrifice an artifact: Target creature you control gets +2/+0 until end of turn.",
+        "effects": [
+          {
+            "effect": "pump",
+            "p": 2,
+            "who": {
+              "slot": 1
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "artifact to sacrifice",
+            "filter": {
+              "types": [
+                "artifact"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          },
+          {
+            "kind": "card",
+            "prompt": "target creature you control",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "mana": "{1}",
+          "sacrifice": {
+            "kind": "card",
+            "prompt": "artifact to sacrifice",
+            "filter": {
+              "types": [
+                "artifact"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "{X}, {T}, Exile an artifact card with mana value X from your graveyard: Create two tokens that are copies of the exiled card. Activate only as a sorcery.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "vigilance"
+    ],
+    "colors": "WR",
+    "manaValue": 4
+  }
+}

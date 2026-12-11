@@ -1,0 +1,39 @@
+{
+  "card": {
+    "name": "Beetleback Chief",
+    "layout": "normal",
+    "manaCost": "{2}{R}{R}",
+    "manaValue": 4,
+    "type": "Creature — Goblin Warrior",
+    "text": "When this creature enters, create two 1/1 red Goblin creature tokens.",
+    "colors": "R",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Goblin Warrior",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{2}{R}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, create two 1/1 red Goblin creature tokens.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 2,
+            "label": "1/1 Goblin"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "colors": "R",
+    "manaValue": 4
+  }
+}

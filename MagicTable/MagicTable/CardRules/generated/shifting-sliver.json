@@ -1,0 +1,50 @@
+{
+  "card": {
+    "name": "Shifting Sliver",
+    "layout": "normal",
+    "manaCost": "{3}{U}",
+    "manaValue": 4,
+    "type": "Creature — Sliver",
+    "text": "Slivers can't be blocked except by Slivers.",
+    "colors": "U",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Sliver",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{3}{U}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Slivers can't be blocked except by Slivers.",
+        "effects": [
+          {
+            "effect": "blockOnlyBy",
+            "attackers": {
+              "types": [
+                "Sliver"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "blockers": {
+              "types": [
+                "Sliver"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            }
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "U",
+    "manaValue": 4
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "card": {
+    "name": "Sphinx of Magosi",
+    "layout": "normal",
+    "manaCost": "{3}{U}{U}{U}",
+    "manaValue": 6,
+    "type": "Creature — Sphinx",
+    "text": "Flying\n{2}{U}: Draw a card, then put a +1/+1 counter on this creature.",
+    "colors": "U",
+    "power": "6",
+    "toughness": "6"
+  },
+  "rules": {
+    "type": "Creature — Sphinx",
+    "power": "6",
+    "toughness": "6",
+    "manaCost": "{3}{U}{U}{U}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{2}{U}: Draw a card, then put a +1/+1 counter on this creature.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 1
+          },
+          {
+            "effect": "counter",
+            "n": 1,
+            "kind": "+1/+1",
+            "who": {
+              "self": true
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{2}{U}"
+        }
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "U",
+    "manaValue": 6
+  }
+}

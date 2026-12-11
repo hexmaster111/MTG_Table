@@ -1,0 +1,43 @@
+{
+  "card": {
+    "name": "Magus of the Balance",
+    "layout": "normal",
+    "manaCost": "{1}{W}",
+    "manaValue": 2,
+    "type": "Creature — Human Wizard",
+    "text": "{4}{W}, {T}, Sacrifice this creature: Each player chooses a number of lands they control equal to the number of lands controlled by the player who controls the fewest, then sacrifices the rest. Players discard cards and sacrifice creatures the same way.",
+    "colors": "W",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Human Wizard",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{1}{W}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{4}{W}, {T}, Sacrifice this creature: Each player chooses a number of lands they control equal to the number of lands controlled by the player who controls the fewest, then sacrifices the rest. Players discard cards and sacrifice creatures the same way.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Each player chooses a number of lands they control equal to the number of lands controlled by the player who controls the fewest, then sacrifices the rest."
+          },
+          {
+            "effect": "byHand",
+            "text": "Players discard cards and sacrifice creatures the same way."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "mana": "{4}{W}",
+          "tap": true,
+          "sacrificeSelf": true
+        }
+      }
+    ],
+    "colors": "W",
+    "manaValue": 2
+  }
+}

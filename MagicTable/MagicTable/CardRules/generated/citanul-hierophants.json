@@ -1,0 +1,44 @@
+{
+  "card": {
+    "name": "Citanul Hierophants",
+    "layout": "normal",
+    "manaCost": "{3}{G}",
+    "manaValue": 4,
+    "type": "Creature — Human Druid",
+    "text": "Creatures you control have \"{T}: Add {G}.\"",
+    "colors": "G",
+    "power": "3",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Human Druid",
+    "power": "3",
+    "toughness": "2",
+    "manaCost": "{3}{G}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Creatures you control have \"{T}: Add {G}.\"",
+        "effects": [
+          {
+            "effect": "grantAbility",
+            "filter": {
+              "types": [
+                "Creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "granted": [],
+            "mana": "G"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "G",
+    "manaValue": 4
+  }
+}

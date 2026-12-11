@@ -1,0 +1,69 @@
+{
+  "card": {
+    "name": "Phantom Nantuko",
+    "layout": "normal",
+    "manaCost": "{2}{G}",
+    "manaValue": 3,
+    "type": "Creature — Insect Spirit",
+    "text": "Trample\nThis creature enters with two +1/+1 counters on it.\nIf damage would be dealt to this creature, prevent that damage. Remove a +1/+1 counter from this creature.\n{T}: Put a +1/+1 counter on this creature.",
+    "colors": "G",
+    "power": "0",
+    "toughness": "0"
+  },
+  "rules": {
+    "type": "Creature — Insect Spirit",
+    "power": "0",
+    "toughness": "0",
+    "manaCost": "{2}{G}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This creature enters with two +1/+1 counters on it.",
+        "effects": [
+          {
+            "effect": "entersWithCounters",
+            "n": 2,
+            "kind": "+1/+1"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "static",
+        "text": "If damage would be dealt to this creature, prevent that damage. Remove a +1/+1 counter from this creature.",
+        "effects": [
+          {
+            "effect": "preventDamage"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "{T}: Put a +1/+1 counter on this creature.",
+        "effects": [
+          {
+            "effect": "counter",
+            "n": 1,
+            "kind": "+1/+1",
+            "who": {
+              "self": true
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "tap": true
+        }
+      }
+    ],
+    "keywords": [
+      "trample"
+    ],
+    "colors": "G",
+    "manaValue": 3
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "card": {
+    "name": "Jazal Goldmane",
+    "layout": "normal",
+    "manaCost": "{2}{W}{W}",
+    "manaValue": 4,
+    "type": "Legendary Creature — Cat Warrior",
+    "text": "First strike (This creature deals combat damage before creatures without first strike.)\n{3}{W}{W}: Attacking creatures you control get +X/+X until end of turn, where X is the number of attacking creatures.",
+    "colors": "W",
+    "power": "4",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Legendary Creature — Cat Warrior",
+    "power": "4",
+    "toughness": "4",
+    "manaCost": "{2}{W}{W}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{3}{W}{W}: Attacking creatures you control get +X/+X until end of turn, where X is the number of attacking creatures.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Attacking creatures you control get +X/+X until end of turn, where X is the number of attacking creatures."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "mana": "{3}{W}{W}"
+        }
+      }
+    ],
+    "keywords": [
+      "first"
+    ],
+    "colors": "W",
+    "manaValue": 4
+  }
+}

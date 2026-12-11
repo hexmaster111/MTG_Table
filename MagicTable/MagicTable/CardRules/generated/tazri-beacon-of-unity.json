@@ -1,0 +1,66 @@
+{
+  "card": {
+    "name": "Tazri, Beacon of Unity",
+    "layout": "normal",
+    "manaCost": "{4}{W}",
+    "manaValue": 5,
+    "type": "Legendary Creature — Human Warrior",
+    "text": "This spell costs {1} less to cast for each creature in your party.\n{2/U}{2/B}{2/R}{2/G}: Look at the top six cards of your library. You may reveal up to two Cleric, Rogue, Warrior, Wizard, and/or Ally cards from among them and put them into your hand. Put the rest on the bottom of your library in a random order.",
+    "colors": "W",
+    "power": "4",
+    "toughness": "6"
+  },
+  "rules": {
+    "type": "Legendary Creature — Human Warrior",
+    "power": "4",
+    "toughness": "6",
+    "manaCost": "{4}{W}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This spell costs {1} less to cast for each creature in your party.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "{2/U}{2/B}{2/R}{2/G}: Look at the top six cards of your library. You may reveal up to two Cleric, Rogue, Warrior, Wizard, and/or Ally cards from among them and put them into your hand. Put the rest on the bottom of your library in a random order.",
+        "effects": [
+          {
+            "effect": "lookPut",
+            "n": 6,
+            "to": "hand"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "top",
+            "prompt": "up to two Cleric, Rogue, Warrior, Wizard, and/or Ally cards",
+            "filter": {
+              "types": [
+                "Cleric",
+                "Rogue",
+                "Warrior",
+                "Wizard",
+                "Ally"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "anyType": true
+            },
+            "whose": "you",
+            "max": 2,
+            "look": 6
+          }
+        ],
+        "cost": {
+          "mana": "{2/U}{2/B}{2/R}{2/G}"
+        }
+      }
+    ],
+    "colors": "W",
+    "manaValue": 5
+  }
+}

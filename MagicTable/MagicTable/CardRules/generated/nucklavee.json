@@ -1,0 +1,97 @@
+{
+  "card": {
+    "name": "Nucklavee",
+    "layout": "normal",
+    "manaCost": "{4}{U/R}{U/R}",
+    "manaValue": 6,
+    "type": "Creature — Beast",
+    "text": "When this creature enters, you may return target red sorcery card from your graveyard to your hand.\nWhen this creature enters, you may return target blue instant card from your graveyard to your hand.",
+    "colors": "UR",
+    "power": "4",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Beast",
+    "power": "4",
+    "toughness": "4",
+    "manaCost": "{4}{U/R}{U/R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, you may return target red sorcery card from your graveyard to your hand.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "hand",
+            "toController": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target red sorcery card",
+            "filter": {
+              "types": [
+                "sorcery"
+              ],
+              "noneOf": [],
+              "colors": "R",
+              "notColors": ""
+            },
+            "zone": "graveyard",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "self": true
+        },
+        "optional": true
+      },
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, you may return target blue instant card from your graveyard to your hand.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "hand",
+            "toController": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target blue instant card",
+            "filter": {
+              "types": [
+                "instant"
+              ],
+              "noneOf": [],
+              "colors": "U",
+              "notColors": ""
+            },
+            "zone": "graveyard",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "self": true
+        },
+        "optional": true
+      }
+    ],
+    "colors": "UR",
+    "manaValue": 6
+  }
+}

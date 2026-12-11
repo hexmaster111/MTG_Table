@@ -1,0 +1,56 @@
+{
+  "card": {
+    "name": "Mangara, the Diplomat",
+    "layout": "normal",
+    "manaCost": "{3}{W}",
+    "manaValue": 4,
+    "type": "Legendary Creature — Human Cleric",
+    "text": "Lifelink\nWhenever an opponent attacks with creatures, if two or more of those creatures are attacking you and/or planeswalkers you control, draw a card.\nWhenever an opponent casts their second spell each turn, draw a card.",
+    "colors": "W",
+    "power": "2",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Legendary Creature — Human Cleric",
+    "power": "2",
+    "toughness": "4",
+    "manaCost": "{3}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever an opponent attacks with creatures, if two or more of those creatures are attacking you and/or planeswalkers you control, draw a card.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever an opponent casts their second spell each turn, draw a card.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "cast",
+          "others": true,
+          "filter": {
+            "types": [],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "opponents",
+          "nthSpell": 2
+        }
+      }
+    ],
+    "keywords": [
+      "lifelink"
+    ],
+    "colors": "W",
+    "manaValue": 4
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "card": {
+    "name": "Bear Umbra",
+    "layout": "normal",
+    "manaCost": "{2}{G}{G}",
+    "manaValue": 4,
+    "type": "Enchantment — Aura",
+    "text": "Enchant creature\nEnchanted creature gets +2/+2 and has \"Whenever this creature attacks, untap all lands you control.\"\nUmbra armor (If enchanted creature would be destroyed, instead remove all damage from it and destroy this Aura.)",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Enchantment — Aura",
+    "manaCost": "{2}{G}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Enchant creature",
+        "effects": [
+          {
+            "effect": "attach"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "creature to enchant",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1,
+            "other": true
+          }
+        ],
+        "trigger": {
+          "self": true
+        },
+        "optional": true
+      },
+      {
+        "kind": "static",
+        "text": "Enchanted creature gets +2/+2 and has \"Whenever this creature attacks, untap all lands you control.\"",
+        "effects": [
+          {
+            "effect": "attachedBoost",
+            "p": 2,
+            "t": 2
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "enchant",
+      "umbra"
+    ],
+    "colors": "G",
+    "manaValue": 4
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "card": {
+    "name": "Puppeteer Clique",
+    "layout": "normal",
+    "manaCost": "{3}{B}{B}",
+    "manaValue": 5,
+    "type": "Creature — Faerie Wizard",
+    "text": "Flying\nWhen this creature enters, put target creature card from an opponent's graveyard onto the battlefield under your control. It gains haste. At the beginning of your next end step, exile it.\nPersist (When this creature dies, if it had no -1/-1 counters on it, return it to the battlefield under its owner's control with a -1/-1 counter on it.)",
+    "colors": "B",
+    "power": "3",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Faerie Wizard",
+    "power": "3",
+    "toughness": "2",
+    "manaCost": "{3}{B}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, put target creature card from an opponent's graveyard onto the battlefield under your control. It gains haste. At the beginning of your next end step, exile it.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "battlefield",
+            "toController": true
+          },
+          {
+            "effect": "gainKeywords",
+            "who": {
+              "slot": 0
+            },
+            "keywords": [
+              "haste"
+            ]
+          },
+          {
+            "effect": "byHand",
+            "text": "At the beginning of your next end step, exile it."
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature card",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "graveyard",
+            "whose": "opponents",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "flying",
+      "persist"
+    ],
+    "colors": "B",
+    "manaValue": 5
+  }
+}

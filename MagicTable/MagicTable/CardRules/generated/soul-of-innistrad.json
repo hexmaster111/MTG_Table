@@ -1,0 +1,67 @@
+{
+  "card": {
+    "name": "Soul of Innistrad",
+    "layout": "normal",
+    "manaCost": "{4}{B}{B}",
+    "manaValue": 6,
+    "type": "Creature — Avatar",
+    "text": "Deathtouch\n{3}{B}{B}: Return up to three target creature cards from your graveyard to your hand.\n{3}{B}{B}, Exile this card from your graveyard: Return up to three target creature cards from your graveyard to your hand.",
+    "colors": "B",
+    "power": "6",
+    "toughness": "6"
+  },
+  "rules": {
+    "type": "Creature — Avatar",
+    "power": "6",
+    "toughness": "6",
+    "manaCost": "{4}{B}{B}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{3}{B}{B}: Return up to three target creature cards from your graveyard to your hand.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "hand",
+            "toController": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "up to three target creature cards",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "graveyard",
+            "whose": "you",
+            "max": 3
+          }
+        ],
+        "cost": {
+          "mana": "{3}{B}{B}"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "{3}{B}{B}, Exile this card from your graveyard: Return up to three target creature cards from your graveyard to your hand.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "deathtouch"
+    ],
+    "colors": "B",
+    "manaValue": 6
+  }
+}

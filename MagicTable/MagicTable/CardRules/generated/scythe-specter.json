@@ -1,0 +1,47 @@
+{
+  "card": {
+    "name": "Scythe Specter",
+    "layout": "normal",
+    "manaCost": "{4}{B}{B}",
+    "manaValue": 6,
+    "type": "Creature — Specter",
+    "text": "Flying\nWhenever this creature deals combat damage to a player, each opponent discards a card. Each player who discarded a card with the greatest mana value among cards discarded this way loses life equal to that mana value.",
+    "colors": "B",
+    "power": "4",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Specter",
+    "power": "4",
+    "toughness": "4",
+    "manaCost": "{4}{B}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever this creature deals combat damage to a player, each opponent discards a card. Each player who discarded a card with the greatest mana value among cards discarded this way loses life equal to that mana value.",
+        "effects": [
+          {
+            "effect": "discard",
+            "who": "eachOpponent",
+            "slot": -1,
+            "n": 1
+          },
+          {
+            "effect": "byHand",
+            "text": "Each player who discarded a card with the greatest mana value among cards discarded this way loses life equal to that mana value."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "dealsCombatDamage",
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "B",
+    "manaValue": 6
+  }
+}

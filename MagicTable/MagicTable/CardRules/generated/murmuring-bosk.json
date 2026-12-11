@@ -1,0 +1,37 @@
+{
+  "card": {
+    "name": "Murmuring Bosk",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land — Forest",
+    "text": "({T}: Add {G}.)\nAs this land enters, you may reveal a Treefolk card from your hand. If you don't, this land enters tapped.\n{T}: Add {W} or {B}. This land deals 1 damage to you.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land — Forest",
+    "produces": "WBG",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "As this land enters, you may reveal a Treefolk card from your hand. If you don't, this land enters tapped.",
+        "effects": [
+          {
+            "effect": "entersTapped",
+            "revealFromHand": {
+              "types": [
+                "Treefolk"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            }
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "",
+    "lifeColors": "WB"
+  }
+}

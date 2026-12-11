@@ -1,0 +1,66 @@
+{
+  "card": {
+    "name": "Inspired Sphinx",
+    "layout": "normal",
+    "manaCost": "{5}{U}{U}",
+    "manaValue": 7,
+    "type": "Creature — Sphinx",
+    "text": "Flying\nWhen this creature enters, draw cards equal to the number of opponents you have.\n{3}{U}: Create a 1/1 colorless Thopter artifact creature token with flying.",
+    "colors": "U",
+    "power": "5",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Creature — Sphinx",
+    "power": "5",
+    "toughness": "5",
+    "manaCost": "{5}{U}{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, draw cards equal to the number of opponents you have.",
+        "effects": [
+          {
+            "effect": "recountX",
+            "from": {
+              "opponentCount": true
+            }
+          },
+          {
+            "effect": "draw",
+            "n": -1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true
+        },
+        "xFrom": {
+          "opponentCount": true
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "{3}{U}: Create a 1/1 colorless Thopter artifact creature token with flying.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "1/1 Thopter"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{3}{U}"
+        }
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "U",
+    "manaValue": 7
+  }
+}

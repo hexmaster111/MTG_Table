@@ -1,0 +1,29 @@
+{
+  "card": {
+    "name": "Sphinx of the Steel Wind",
+    "layout": "normal",
+    "manaCost": "{5}{W}{U}{B}",
+    "manaValue": 8,
+    "type": "Artifact Creature — Sphinx",
+    "text": "Flying, first strike, vigilance, lifelink, protection from red and from green",
+    "colors": "WUB",
+    "power": "6",
+    "toughness": "6"
+  },
+  "rules": {
+    "type": "Artifact Creature — Sphinx",
+    "power": "6",
+    "toughness": "6",
+    "manaCost": "{5}{W}{U}{B}",
+    "keywords": [
+      "flying",
+      "first",
+      "vigilance",
+      "lifelink",
+      "protection from red",
+      "protection from green"
+    ],
+    "colors": "WUB",
+    "manaValue": 8
+  }
+}

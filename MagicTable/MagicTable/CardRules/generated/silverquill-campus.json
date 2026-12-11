@@ -1,0 +1,57 @@
+{
+  "card": {
+    "name": "Silverquill Campus",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "This land enters tapped.\n{T}: Add {W} or {B}.\n{4}, {T}: Scry 1. (Look at the top card of your library. You may put that card on the bottom.)",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "WB",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This land enters tapped.",
+        "effects": [
+          {
+            "effect": "entersTapped"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "{4}, {T}: Scry 1.",
+        "effects": [
+          {
+            "effect": "scry",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "top",
+            "prompt": "cards to put on the bottom",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "whose": "you",
+            "max": 1
+          }
+        ],
+        "cost": {
+          "mana": "{4}",
+          "tap": true
+        }
+      }
+    ],
+    "colors": ""
+  }
+}

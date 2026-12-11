@@ -1,0 +1,30 @@
+{
+  "card": {
+    "name": "Disaster Radius",
+    "layout": "normal",
+    "manaCost": "{5}{R}{R}",
+    "manaValue": 7,
+    "type": "Sorcery",
+    "text": "As an additional cost to cast this spell, reveal a creature card from your hand.\nDisaster Radius deals X damage to each creature your opponents control, where X is the revealed card's mana value.",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{5}{R}{R}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Disaster Radius deals X damage to each creature your opponents control, where X is the revealed card's mana value.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Disaster Radius deals X damage to each creature your opponents control, where X is the revealed card's mana value."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "R",
+    "manaValue": 7
+  }
+}

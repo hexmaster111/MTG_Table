@@ -1,0 +1,41 @@
+{
+  "card": {
+    "name": "Sublime Exhalation",
+    "layout": "normal",
+    "manaCost": "{6}{W}",
+    "manaValue": 7,
+    "type": "Sorcery",
+    "text": "Undaunted (This spell costs {1} less to cast for each opponent.)\nDestroy all creatures.",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{6}{W}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Destroy all creatures.",
+        "effects": [
+          {
+            "effect": "destroyAll",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            }
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "undaunted"
+    ],
+    "colors": "W",
+    "manaValue": 7
+  }
+}

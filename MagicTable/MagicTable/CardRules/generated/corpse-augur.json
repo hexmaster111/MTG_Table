@@ -1,0 +1,38 @@
+{
+  "card": {
+    "name": "Corpse Augur",
+    "layout": "normal",
+    "manaCost": "{3}{B}",
+    "manaValue": 4,
+    "type": "Creature — Zombie Wizard",
+    "text": "When this creature dies, you draw X cards and you lose X life, where X is the number of creature cards in target player's graveyard.",
+    "colors": "B",
+    "power": "4",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Zombie Wizard",
+    "power": "4",
+    "toughness": "2",
+    "manaCost": "{3}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature dies, you draw X cards and you lose X life, where X is the number of creature cards in target player's graveyard.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "you draw X cards and you lose X life, where X is the number of creature cards in target player's graveyard."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "dies",
+          "self": true
+        }
+      }
+    ],
+    "colors": "B",
+    "manaValue": 4
+  }
+}

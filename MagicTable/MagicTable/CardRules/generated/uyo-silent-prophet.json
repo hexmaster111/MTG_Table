@@ -1,0 +1,32 @@
+{
+  "card": {
+    "name": "Uyo, Silent Prophet",
+    "layout": "normal",
+    "manaCost": "{4}{U}{U}",
+    "manaValue": 6,
+    "type": "Legendary Creature — Moonfolk Wizard",
+    "text": "Flying\n{2}, Return two lands you control to their owner's hand: Copy target instant or sorcery spell. You may choose new targets for the copy.",
+    "colors": "U",
+    "power": "4",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Legendary Creature — Moonfolk Wizard",
+    "power": "4",
+    "toughness": "4",
+    "manaCost": "{4}{U}{U}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{2}, Return two lands you control to their owner's hand: Copy target instant or sorcery spell. You may choose new targets for the copy.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "U",
+    "manaValue": 6
+  }
+}

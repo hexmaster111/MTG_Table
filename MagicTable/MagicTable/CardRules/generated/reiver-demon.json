@@ -1,0 +1,59 @@
+{
+  "card": {
+    "name": "Reiver Demon",
+    "layout": "normal",
+    "manaCost": "{4}{B}{B}{B}{B}",
+    "manaValue": 8,
+    "type": "Creature — Demon",
+    "text": "Flying\nWhen this creature enters, if you cast it from your hand, destroy all nonartifact, nonblack creatures. They can't be regenerated.",
+    "colors": "B",
+    "power": "6",
+    "toughness": "6"
+  },
+  "rules": {
+    "type": "Creature — Demon",
+    "power": "6",
+    "toughness": "6",
+    "manaCost": "{4}{B}{B}{B}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, if you cast it from your hand, destroy all nonartifact, nonblack creatures. They can't be regenerated.",
+        "effects": [
+          {
+            "effect": "ifState",
+            "cond": {
+              "kind": "castFromHand"
+            },
+            "then": [
+              {
+                "effect": "destroyAll",
+                "filter": {
+                  "types": [
+                    "creature"
+                  ],
+                  "noneOf": [
+                    "artifact"
+                  ],
+                  "colors": "",
+                  "notColors": "B"
+                },
+                "noRegen": true
+              }
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "B",
+    "manaValue": 8
+  }
+}

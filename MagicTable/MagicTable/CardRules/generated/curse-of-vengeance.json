@@ -1,0 +1,62 @@
+{
+  "card": {
+    "name": "Curse of Vengeance",
+    "layout": "normal",
+    "manaCost": "{B}",
+    "manaValue": 1,
+    "type": "Enchantment — Aura Curse",
+    "text": "Enchant player\nWhenever enchanted player casts a spell, put a spite counter on this Aura.\nWhen enchanted player loses the game, you gain X life and draw X cards, where X is the number of spite counters on this Aura.",
+    "colors": "B"
+  },
+  "rules": {
+    "type": "Enchantment — Aura Curse",
+    "manaCost": "{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Enchant player",
+        "effects": [
+          {
+            "effect": "enchantPlayer"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "player",
+            "prompt": "player to enchant",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "self": true
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever enchanted player casts a spell, put a spite counter on this Aura.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "When enchanted player loses the game, you gain X life and draw X cards, where X is the number of spite counters on this Aura.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "enchant"
+    ],
+    "colors": "B",
+    "manaValue": 1
+  }
+}

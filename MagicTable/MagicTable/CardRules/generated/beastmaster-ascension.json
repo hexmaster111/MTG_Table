@@ -1,0 +1,56 @@
+{
+  "card": {
+    "name": "Beastmaster Ascension",
+    "layout": "normal",
+    "manaCost": "{2}{G}",
+    "manaValue": 3,
+    "type": "Enchantment",
+    "text": "Whenever a creature you control attacks, you may put a quest counter on this enchantment.\nAs long as this enchantment has seven or more quest counters on it, creatures you control get +5/+5.",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{2}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever a creature you control attacks, you may put a quest counter on this enchantment.",
+        "effects": [
+          {
+            "effect": "counter",
+            "n": 1,
+            "kind": "quest",
+            "who": {
+              "self": true
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "attacks",
+          "self": true,
+          "others": true,
+          "filter": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you"
+        },
+        "optional": true
+      },
+      {
+        "kind": "static",
+        "text": "As long as this enchantment has seven or more quest counters on it, creatures you control get +5/+5.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "G",
+    "manaValue": 3
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "card": {
+    "name": "Custodi Soulbinders",
+    "layout": "normal",
+    "manaCost": "{3}{W}",
+    "manaValue": 4,
+    "type": "Creature — Human Cleric",
+    "text": "This creature enters with X +1/+1 counters on it, where X is the number of other creatures on the battlefield.\n{2}{W}, Remove a +1/+1 counter from this creature: Create a 1/1 white Spirit creature token with flying.",
+    "colors": "W",
+    "power": "0",
+    "toughness": "0"
+  },
+  "rules": {
+    "type": "Creature — Human Cleric",
+    "power": "0",
+    "toughness": "0",
+    "manaCost": "{3}{W}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This creature enters with X +1/+1 counters on it, where X is the number of other creatures on the battlefield.",
+        "effects": [
+          {
+            "effect": "entersWithCounters",
+            "kind": "+1/+1",
+            "perX": {
+              "yours": {
+                "types": [
+                  "creature"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              },
+              "allPlayers": true
+            }
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "{2}{W}, Remove a +1/+1 counter from this creature: Create a 1/1 white Spirit creature token with flying.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "1/1 Spirit"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{2}{W}",
+          "removeCounters": 1,
+          "counterKind": "+1/+1"
+        }
+      }
+    ],
+    "colors": "W",
+    "manaValue": 4
+  }
+}

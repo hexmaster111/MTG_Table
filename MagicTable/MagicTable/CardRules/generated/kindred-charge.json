@@ -1,0 +1,60 @@
+{
+  "card": {
+    "name": "Kindred Charge",
+    "layout": "normal",
+    "manaCost": "{4}{R}{R}",
+    "manaValue": 6,
+    "type": "Sorcery",
+    "text": "Choose a creature type. For each creature you control of the chosen type, create a token that's a copy of that creature. Those tokens gain haste. Exile them at the beginning of the next end step.",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{4}{R}{R}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Choose a creature type. For each creature you control of the chosen type, create a token that's a copy of that creature. Those tokens gain haste. Exile them at the beginning of the next end step.",
+        "effects": [
+          {
+            "effect": "chosen"
+          },
+          {
+            "effect": "byHand",
+            "text": "For each creature you control of the chosen type, create a token that's a copy of that creature."
+          },
+          {
+            "effect": "gainKeywords",
+            "who": {
+              "created": true
+            },
+            "keywords": [
+              "haste"
+            ]
+          },
+          {
+            "effect": "byHand",
+            "text": "Exile them at the beginning of the next end step."
+          }
+        ],
+        "choices": [
+          {
+            "kind": "creatureType",
+            "prompt": "a creature type",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ]
+      }
+    ],
+    "colors": "R",
+    "manaValue": 6
+  }
+}

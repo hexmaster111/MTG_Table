@@ -1,0 +1,71 @@
+{
+  "card": {
+    "name": "Vampiric Rites",
+    "layout": "normal",
+    "manaCost": "{B}",
+    "manaValue": 1,
+    "type": "Enchantment",
+    "text": "{1}{B}, Sacrifice a creature: You gain 1 life and draw a card.",
+    "colors": "B"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{B}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{1}{B}, Sacrifice a creature: You gain 1 life and draw a card.",
+        "effects": [
+          {
+            "effect": "life",
+            "delta": 1
+          },
+          {
+            "effect": "draw",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "creature to sacrifice",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "mana": "{1}{B}",
+          "sacrifice": {
+            "kind": "card",
+            "prompt": "creature to sacrifice",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        }
+      }
+    ],
+    "colors": "B",
+    "manaValue": 1
+  }
+}

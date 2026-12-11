@@ -1,0 +1,35 @@
+{
+  "card": {
+    "name": "Hunting Triad",
+    "layout": "normal",
+    "manaCost": "{3}{G}",
+    "manaValue": 4,
+    "type": "Kindred Sorcery — Elf",
+    "text": "Create three 1/1 green Elf Warrior creature tokens.\nReinforce 3—{3}{G} ({3}{G}, Discard this card: Put three +1/+1 counters on target creature.)",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Kindred Sorcery — Elf",
+    "manaCost": "{3}{G}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Create three 1/1 green Elf Warrior creature tokens.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 3,
+            "label": "1/1 Elf Warrior"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "reinforce"
+    ],
+    "colors": "G",
+    "manaValue": 4
+  }
+}

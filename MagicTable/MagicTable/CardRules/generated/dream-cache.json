@@ -1,0 +1,54 @@
+{
+  "card": {
+    "name": "Dream Cache",
+    "layout": "normal",
+    "manaCost": "{2}{U}",
+    "manaValue": 3,
+    "type": "Sorcery",
+    "text": "Draw three cards, then put two cards from your hand both on top of your library or both on the bottom of your library.",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{2}{U}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Draw three cards, then put two cards from your hand both on top of your library or both on the bottom of your library.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 3
+          },
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "bottom": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "two cards from your hand both on top of your library or both",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "anyType": true,
+              "loose": true
+            },
+            "zone": "battlefield",
+            "min": 2,
+            "max": 2
+          }
+        ]
+      }
+    ],
+    "colors": "U",
+    "manaValue": 3
+  }
+}

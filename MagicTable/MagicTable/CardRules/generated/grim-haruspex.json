@@ -1,0 +1,52 @@
+{
+  "card": {
+    "name": "Grim Haruspex",
+    "layout": "normal",
+    "manaCost": "{2}{B}",
+    "manaValue": 3,
+    "type": "Creature — Human Wizard",
+    "text": "Morph {B} (You may cast this card face down as a 2/2 creature for {3}. Turn it face up any time for its morph cost.)\nWhenever another nontoken creature you control dies, draw a card.",
+    "colors": "B",
+    "power": "3",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Human Wizard",
+    "power": "3",
+    "toughness": "2",
+    "manaCost": "{2}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever another nontoken creature you control dies, draw a card.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "dies",
+          "others": true,
+          "filter": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": "",
+            "nonToken": true
+          },
+          "whose": "you"
+        }
+      }
+    ],
+    "keywords": [
+      "morph"
+    ],
+    "colors": "B",
+    "manaValue": 3
+  }
+}

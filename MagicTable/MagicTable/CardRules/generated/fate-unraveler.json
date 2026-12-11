@@ -1,0 +1,42 @@
+{
+  "card": {
+    "name": "Fate Unraveler",
+    "layout": "normal",
+    "manaCost": "{3}{B}",
+    "manaValue": 4,
+    "type": "Enchantment Creature — Hag",
+    "text": "Whenever an opponent draws a card, this creature deals 1 damage to that player.",
+    "colors": "B",
+    "power": "3",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Enchantment Creature — Hag",
+    "power": "3",
+    "toughness": "4",
+    "manaCost": "{3}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever an opponent draws a card, this creature deals 1 damage to that player.",
+        "effects": [
+          {
+            "effect": "life",
+            "who": "eventPlayer",
+            "delta": -1,
+            "damage": true
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "draws",
+          "self": true,
+          "whose": "opponents"
+        }
+      }
+    ],
+    "colors": "B",
+    "manaValue": 4
+  }
+}

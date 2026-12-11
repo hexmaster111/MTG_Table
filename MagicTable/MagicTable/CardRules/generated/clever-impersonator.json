@@ -1,0 +1,29 @@
+{
+  "card": {
+    "name": "Clever Impersonator",
+    "layout": "normal",
+    "manaCost": "{2}{U}{U}",
+    "manaValue": 4,
+    "type": "Creature — Shapeshifter",
+    "text": "You may have this creature enter as a copy of any nonland permanent on the battlefield.",
+    "colors": "U",
+    "power": "0",
+    "toughness": "0"
+  },
+  "rules": {
+    "type": "Creature — Shapeshifter",
+    "power": "0",
+    "toughness": "0",
+    "manaCost": "{2}{U}{U}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "You may have this creature enter as a copy of any nonland permanent on the battlefield.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "U",
+    "manaValue": 4
+  }
+}

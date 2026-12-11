@@ -1,0 +1,54 @@
+{
+  "card": {
+    "name": "Lifeblood Hydra",
+    "layout": "normal",
+    "manaCost": "{X}{G}{G}{G}",
+    "manaValue": 3,
+    "type": "Creature — Hydra",
+    "text": "Trample\nThis creature enters with X +1/+1 counters on it.\nWhen this creature dies, you gain life and draw cards equal to its power.",
+    "colors": "G",
+    "power": "0",
+    "toughness": "0"
+  },
+  "rules": {
+    "type": "Creature — Hydra",
+    "power": "0",
+    "toughness": "0",
+    "manaCost": "{X}{G}{G}{G}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This creature enters with X +1/+1 counters on it.",
+        "effects": [
+          {
+            "effect": "entersWithCounters",
+            "kind": "+1/+1",
+            "castX": true
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "When this creature dies, you gain life and draw cards equal to its power.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "you gain life and draw cards equal to its power."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "dies",
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "trample"
+    ],
+    "colors": "G",
+    "manaValue": 3
+  }
+}

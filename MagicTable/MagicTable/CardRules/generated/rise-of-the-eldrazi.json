@@ -1,0 +1,89 @@
+{
+  "card": {
+    "name": "Rise of the Eldrazi",
+    "layout": "normal",
+    "manaCost": "{9}{C}{C}{C}",
+    "manaValue": 12,
+    "type": "Sorcery",
+    "text": "This spell can't be countered.\nDestroy target permanent. Target player draws four cards. Take an extra turn after this one.\nExile Rise of the Eldrazi.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{9}{C}{C}{C}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Destroy target permanent. Target player draws four cards. Take an extra turn after this one. Exile Rise of the Eldrazi.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "graveyard",
+            "destroy": true
+          },
+          {
+            "effect": "draw",
+            "who": "target",
+            "n": 4,
+            "slot": 1
+          },
+          {
+            "effect": "byHand",
+            "text": "Take an extra turn after this one."
+          },
+          {
+            "effect": "exileSelf"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target permanent",
+            "filter": {
+              "types": [],
+              "noneOf": [
+                "Instant",
+                "Sorcery"
+              ],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          },
+          {
+            "kind": "player",
+            "prompt": "target player",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ]
+      },
+      {
+        "kind": "static",
+        "text": "This spell can't be countered.",
+        "effects": [
+          {
+            "effect": "uncounterable"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "",
+    "manaValue": 12
+  }
+}

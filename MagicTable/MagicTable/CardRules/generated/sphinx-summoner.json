@@ -1,0 +1,74 @@
+{
+  "card": {
+    "name": "Sphinx Summoner",
+    "layout": "normal",
+    "manaCost": "{3}{U}{B}",
+    "manaValue": 5,
+    "type": "Artifact Creature — Sphinx",
+    "text": "Flying\nWhen this creature enters, you may search your library for an artifact creature card, reveal it, put it into your hand, then shuffle.",
+    "colors": "UB",
+    "power": "3",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Artifact Creature — Sphinx",
+    "power": "3",
+    "toughness": "3",
+    "manaCost": "{3}{U}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, you may search your library for an artifact creature card, reveal it, put it into your hand, then shuffle.",
+        "effects": [
+          {
+            "effect": "search",
+            "search": {
+              "text": "an artifact creature",
+              "reveal": true,
+              "types": [
+                "artifact",
+                "creature"
+              ],
+              "count": 1,
+              "to": "hand"
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "library",
+            "prompt": "an artifact creature",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "whose": "you",
+            "max": 1,
+            "search": {
+              "text": "an artifact creature",
+              "reveal": true,
+              "types": [
+                "artifact",
+                "creature"
+              ],
+              "count": 1,
+              "to": "hand"
+            }
+          }
+        ],
+        "trigger": {
+          "self": true
+        },
+        "optional": true
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "UB",
+    "manaValue": 5
+  }
+}

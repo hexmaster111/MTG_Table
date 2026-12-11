@@ -1,0 +1,56 @@
+{
+  "card": {
+    "name": "Beacon of Unrest",
+    "layout": "normal",
+    "manaCost": "{3}{B}{B}",
+    "manaValue": 5,
+    "type": "Sorcery",
+    "text": "Put target artifact or creature card from a graveyard onto the battlefield under your control. Shuffle Beacon of Unrest into its owner's library.",
+    "colors": "B"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{3}{B}{B}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Put target artifact or creature card from a graveyard onto the battlefield under your control. Shuffle Beacon of Unrest into its owner's library.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "battlefield",
+            "toController": true
+          },
+          {
+            "effect": "shuffleSelf"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target artifact or creature card",
+            "filter": {
+              "types": [
+                "artifact",
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "anyType": true
+            },
+            "zone": "graveyard",
+            "min": 1,
+            "max": 1
+          }
+        ]
+      }
+    ],
+    "colors": "B",
+    "manaValue": 5
+  }
+}

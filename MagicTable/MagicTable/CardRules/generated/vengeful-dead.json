@@ -1,0 +1,49 @@
+{
+  "card": {
+    "name": "Vengeful Dead",
+    "layout": "normal",
+    "manaCost": "{3}{B}",
+    "manaValue": 4,
+    "type": "Creature — Zombie",
+    "text": "Whenever this creature or another Zombie dies, each opponent loses 1 life.",
+    "colors": "B",
+    "power": "3",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Zombie",
+    "power": "3",
+    "toughness": "2",
+    "manaCost": "{3}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever this creature or another Zombie dies, each opponent loses 1 life.",
+        "effects": [
+          {
+            "effect": "life",
+            "who": "eachOpponent",
+            "delta": -1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "dies",
+          "self": true,
+          "others": true,
+          "filter": {
+            "types": [
+              "Zombie"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          }
+        }
+      }
+    ],
+    "colors": "B",
+    "manaValue": 4
+  }
+}

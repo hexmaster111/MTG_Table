@@ -1,0 +1,47 @@
+{
+  "card": {
+    "name": "From the Ashes",
+    "layout": "normal",
+    "manaCost": "{3}{R}",
+    "manaValue": 4,
+    "type": "Sorcery",
+    "text": "Destroy all nonbasic lands. For each land destroyed this way, its controller may search their library for a basic land card and put it onto the battlefield. Then each player who searched their library this way shuffles.",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{3}{R}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Destroy all nonbasic lands. For each land destroyed this way, its controller may search their library for a basic land card and put it onto the battlefield. Then each player who searched their library this way shuffles.",
+        "effects": [
+          {
+            "effect": "destroyAll",
+            "filter": {
+              "types": [
+                "land"
+              ],
+              "noneOf": [
+                "basic"
+              ],
+              "colors": "",
+              "notColors": ""
+            }
+          },
+          {
+            "effect": "byHand",
+            "text": "For each land destroyed this way, its controller may search their library for a basic land card and put it onto the battlefield."
+          },
+          {
+            "effect": "byHand",
+            "text": "Then each player who searched their library this way shuffles."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "R",
+    "manaValue": 4
+  }
+}

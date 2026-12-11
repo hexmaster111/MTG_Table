@@ -1,0 +1,64 @@
+{
+  "card": {
+    "name": "Wren's Run Packmaster",
+    "layout": "normal",
+    "manaCost": "{3}{G}",
+    "manaValue": 4,
+    "type": "Creature — Elf Warrior",
+    "text": "Champion an Elf (When this creature enters, sacrifice it unless you exile another Elf you control. When this creature leaves the battlefield, that card returns to the battlefield.)\n{2}{G}: Create a 2/2 green Wolf creature token.\nWolves you control have deathtouch.",
+    "colors": "G",
+    "power": "5",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Creature — Elf Warrior",
+    "power": "5",
+    "toughness": "5",
+    "manaCost": "{3}{G}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{2}{G}: Create a 2/2 green Wolf creature token.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "2/2 Wolf"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{2}{G}"
+        }
+      },
+      {
+        "kind": "static",
+        "text": "Wolves you control have deathtouch.",
+        "effects": [
+          {
+            "effect": "grantKeyword",
+            "filter": {
+              "types": [
+                "Wolf"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "keywords": [
+              "deathtouch"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "champion"
+    ],
+    "colors": "G",
+    "manaValue": 4
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "card": {
+    "name": "Cliffside Rescuer",
+    "layout": "normal",
+    "manaCost": "{1}{W}",
+    "manaValue": 2,
+    "type": "Creature — Kor Soldier",
+    "text": "Vigilance\n{T}, Sacrifice this creature: Target permanent you control gains protection from each of your opponents until end of turn. (It can't be blocked, targeted, dealt damage, enchanted, or equipped by anything controlled by those players.)",
+    "colors": "W",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Kor Soldier",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{1}{W}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{T}, Sacrifice this creature: Target permanent you control gains protection from each of your opponents until end of turn.",
+        "effects": [
+          {
+            "effect": "gainKeywords",
+            "who": {
+              "slot": 0
+            },
+            "keywords": [
+              "protection from each of your opponents"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target permanent you control",
+            "filter": {
+              "types": [],
+              "noneOf": [
+                "Instant",
+                "Sorcery"
+              ],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "tap": true,
+          "sacrificeSelf": true
+        }
+      }
+    ],
+    "keywords": [
+      "vigilance"
+    ],
+    "colors": "W",
+    "manaValue": 2
+  }
+}

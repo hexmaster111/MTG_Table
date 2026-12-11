@@ -1,0 +1,91 @@
+{
+  "card": {
+    "name": "Chartooth Cougar",
+    "layout": "normal",
+    "manaCost": "{5}{R}",
+    "manaValue": 6,
+    "type": "Creature — Cat Beast",
+    "text": "{R}: This creature gets +1/+0 until end of turn.\nMountaincycling {2} ({2}, Discard this card: Search your library for a Mountain card, reveal it, put it into your hand, then shuffle.)",
+    "colors": "R",
+    "power": "4",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Cat Beast",
+    "power": "4",
+    "toughness": "4",
+    "manaCost": "{5}{R}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{R}: This creature gets +1/+0 until end of turn.",
+        "effects": [
+          {
+            "effect": "pump",
+            "p": 1,
+            "who": {
+              "self": true
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{R}"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "Mountaincycling {2}",
+        "effects": [
+          {
+            "effect": "search",
+            "search": {
+              "text": "a Mountain",
+              "reveal": true,
+              "types": [
+                "Mountain"
+              ],
+              "count": 1,
+              "to": "hand"
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "library",
+            "prompt": "a Mountain",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "whose": "you",
+            "max": 1,
+            "search": {
+              "text": "a Mountain",
+              "reveal": true,
+              "types": [
+                "Mountain"
+              ],
+              "count": 1,
+              "to": "hand"
+            }
+          }
+        ],
+        "cost": {
+          "mana": "{2}",
+          "discardSelf": true
+        },
+        "fromHand": true
+      }
+    ],
+    "keywords": [
+      "mountaincycling"
+    ],
+    "colors": "R",
+    "manaValue": 6
+  }
+}

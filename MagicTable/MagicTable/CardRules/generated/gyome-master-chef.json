@@ -1,0 +1,117 @@
+{
+  "card": {
+    "name": "Gyome, Master Chef",
+    "layout": "normal",
+    "manaCost": "{2}{B}{G}",
+    "manaValue": 4,
+    "type": "Legendary Creature — Troll Warlock",
+    "text": "Trample\nAt the beginning of your end step, create a number of Food tokens equal to the number of nontoken creatures you had enter the battlefield under your control this turn.\n{1}, Sacrifice a Food: Target creature gains indestructible until end of turn. Tap it.",
+    "colors": "BG",
+    "power": "5",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Legendary Creature — Troll Warlock",
+    "power": "5",
+    "toughness": "3",
+    "manaCost": "{2}{B}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of your end step, create a number of Food tokens equal to the number of nontoken creatures you had enter the battlefield under your control this turn.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "create a number of Food tokens equal to the number of nontoken creatures you had enter the battlefield under your control this turn."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "endStep",
+          "self": true,
+          "whose": "you"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "{1}, Sacrifice a Food: Target creature gains indestructible until end of turn. Tap it.",
+        "effects": [
+          {
+            "effect": "gainKeywords",
+            "who": {
+              "slot": 1
+            },
+            "keywords": [
+              "indestructible"
+            ]
+          },
+          {
+            "effect": "tap",
+            "what": {
+              "slot": 1
+            },
+            "tap": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "Food to sacrifice",
+            "filter": {
+              "types": [
+                "Food"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          },
+          {
+            "kind": "card",
+            "prompt": "target creature",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "mana": "{1}",
+          "sacrifice": {
+            "kind": "card",
+            "prompt": "Food to sacrifice",
+            "filter": {
+              "types": [
+                "Food"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        }
+      }
+    ],
+    "keywords": [
+      "trample"
+    ],
+    "colors": "BG",
+    "manaValue": 4
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "card": {
+    "name": "Command Beacon",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "{T}: Add {C}.\n{T}, Sacrifice this land: Put your commander into your hand from the command zone.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "C",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{T}, Sacrifice this land: Put your commander into your hand from the command zone.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Put your commander into your hand from the command zone."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "tap": true,
+          "sacrificeSelf": true
+        }
+      }
+    ],
+    "colors": ""
+  }
+}

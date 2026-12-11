@@ -1,0 +1,102 @@
+{
+  "card": {
+    "name": "Garruk's Uprising",
+    "layout": "normal",
+    "manaCost": "{2}{G}",
+    "manaValue": 3,
+    "type": "Enchantment",
+    "text": "When this enchantment enters, if you control a creature with power 4 or greater, draw a card.\nCreatures you control have trample. (Each of those creatures can deal excess combat damage to the player or planeswalker it's attacking.)\nWhenever a creature you control with power 4 or greater enters, draw a card.",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{2}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this enchantment enters, if you control a creature with power 4 or greater, draw a card.",
+        "effects": [
+          {
+            "effect": "ifState",
+            "cond": {
+              "kind": "control",
+              "n": 1,
+              "filter": {
+                "types": [
+                  "creature"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": "",
+                "stat": "power",
+                "statN": 4
+              }
+            },
+            "then": [
+              {
+                "effect": "draw",
+                "n": 1
+              }
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      },
+      {
+        "kind": "static",
+        "text": "Creatures you control have trample.",
+        "effects": [
+          {
+            "effect": "grantKeyword",
+            "filter": {
+              "types": [
+                "Creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "keywords": [
+              "trample"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever a creature you control with power 4 or greater enters, draw a card.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true,
+          "others": true,
+          "filter": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": "",
+            "stat": "power",
+            "statN": 4
+          },
+          "whose": "you"
+        }
+      }
+    ],
+    "colors": "G",
+    "manaValue": 3
+  }
+}

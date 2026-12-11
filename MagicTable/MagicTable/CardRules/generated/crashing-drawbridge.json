@@ -1,0 +1,54 @@
+{
+  "card": {
+    "name": "Crashing Drawbridge",
+    "layout": "normal",
+    "manaCost": "{2}",
+    "manaValue": 2,
+    "type": "Artifact Creature — Wall",
+    "text": "Defender\n{T}: Creatures you control gain haste until end of turn.",
+    "colors": "",
+    "power": "0",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Artifact Creature — Wall",
+    "power": "0",
+    "toughness": "4",
+    "manaCost": "{2}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{T}: Creatures you control gain haste until end of turn.",
+        "effects": [
+          {
+            "effect": "gainKeywords",
+            "who": {
+              "group": {
+                "types": [
+                  "Creature"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              },
+              "groupWhose": "you"
+            },
+            "keywords": [
+              "haste"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "tap": true
+        }
+      }
+    ],
+    "keywords": [
+      "defender"
+    ],
+    "colors": "",
+    "manaValue": 2
+  }
+}

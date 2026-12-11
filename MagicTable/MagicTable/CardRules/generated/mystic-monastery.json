@@ -1,0 +1,28 @@
+{
+  "card": {
+    "name": "Mystic Monastery",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "This land enters tapped.\n{T}: Add {U}, {R}, or {W}.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "WUR",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This land enters tapped.",
+        "effects": [
+          {
+            "effect": "entersTapped"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": ""
+  }
+}

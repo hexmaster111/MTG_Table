@@ -1,0 +1,61 @@
+{
+  "card": {
+    "name": "Narset, Parter of Veils",
+    "layout": "normal",
+    "manaCost": "{1}{U}{U}",
+    "manaValue": 3,
+    "type": "Legendary Planeswalker — Narset",
+    "text": "Each opponent can't draw more than one card each turn.\n[−2]: Look at the top four cards of your library. You may reveal a noncreature, nonland card from among them and put it into your hand. Put the rest on the bottom of your library in a random order.",
+    "colors": "U",
+    "loyalty": "5"
+  },
+  "rules": {
+    "type": "Legendary Planeswalker — Narset",
+    "manaCost": "{1}{U}{U}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Each opponent can't draw more than one card each turn.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "[−2]: Look at the top four cards of your library. You may reveal a noncreature, nonland card from among them and put it into your hand. Put the rest on the bottom of your library in a random order.",
+        "effects": [
+          {
+            "effect": "lookPut",
+            "n": 4,
+            "to": "hand"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "top",
+            "prompt": "a noncreature, nonland card",
+            "filter": {
+              "types": [],
+              "noneOf": [
+                "creature",
+                "land"
+              ],
+              "colors": "",
+              "notColors": ""
+            },
+            "whose": "you",
+            "max": 1,
+            "look": 4
+          }
+        ],
+        "cost": {
+          "loyalty": -2,
+          "counterKind": "loyalty"
+        }
+      }
+    ],
+    "colors": "U",
+    "manaValue": 3,
+    "loyalty": "5"
+  }
+}

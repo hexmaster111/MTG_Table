@@ -1,0 +1,72 @@
+{
+  "card": {
+    "name": "Trace of Abundance",
+    "layout": "normal",
+    "manaCost": "{R/W}{G}",
+    "manaValue": 2,
+    "type": "Enchantment — Aura",
+    "text": "Enchant land\nEnchanted land has shroud. (It can't be the target of spells or abilities.)\nWhenever enchanted land is tapped for mana, its controller adds an additional one mana of any color.",
+    "colors": "WRG"
+  },
+  "rules": {
+    "type": "Enchantment — Aura",
+    "manaCost": "{R/W}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Enchant land",
+        "effects": [
+          {
+            "effect": "attach"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "land to enchant",
+            "filter": {
+              "types": [
+                "land"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1,
+            "other": true
+          }
+        ],
+        "trigger": {
+          "self": true
+        },
+        "optional": true
+      },
+      {
+        "kind": "static",
+        "text": "Enchanted land has shroud.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "static",
+        "text": "Whenever enchanted land is tapped for mana, its controller adds an additional one mana of any color.",
+        "effects": [
+          {
+            "effect": "extraMana",
+            "units": "*"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "enchant"
+    ],
+    "colors": "WRG",
+    "manaValue": 2
+  }
+}

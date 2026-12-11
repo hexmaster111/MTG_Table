@@ -1,0 +1,39 @@
+{
+  "card": {
+    "name": "Tempting Contract",
+    "layout": "normal",
+    "manaCost": "{4}",
+    "manaValue": 4,
+    "type": "Artifact",
+    "text": "At the beginning of your upkeep, each opponent may create a Treasure token. For each opponent who does, you create a Treasure token.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact",
+    "manaCost": "{4}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of your upkeep, each opponent may create a Treasure token. For each opponent who does, you create a Treasure token.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "each opponent may create a Treasure token."
+          },
+          {
+            "effect": "byHand",
+            "text": "For each opponent who does, you create a Treasure token."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "upkeep",
+          "self": true,
+          "whose": "you"
+        }
+      }
+    ],
+    "colors": "",
+    "manaValue": 4
+  }
+}

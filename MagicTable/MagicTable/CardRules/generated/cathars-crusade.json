@@ -1,0 +1,56 @@
+{
+  "card": {
+    "name": "Cathars' Crusade",
+    "layout": "normal",
+    "manaCost": "{3}{W}{W}",
+    "manaValue": 5,
+    "type": "Enchantment",
+    "text": "Whenever a creature you control enters, put a +1/+1 counter on each creature you control.",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{3}{W}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever a creature you control enters, put a +1/+1 counter on each creature you control.",
+        "effects": [
+          {
+            "effect": "counter",
+            "n": 1,
+            "kind": "+1/+1",
+            "who": {
+              "group": {
+                "types": [
+                  "creature"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              },
+              "groupWhose": "you"
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true,
+          "others": true,
+          "filter": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you"
+        }
+      }
+    ],
+    "colors": "W",
+    "manaValue": 5
+  }
+}

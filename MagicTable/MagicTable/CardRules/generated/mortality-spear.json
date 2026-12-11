@@ -1,0 +1,54 @@
+{
+  "card": {
+    "name": "Mortality Spear",
+    "layout": "normal",
+    "manaCost": "{2}{B}{G}",
+    "manaValue": 4,
+    "type": "Instant",
+    "text": "This spell costs {2} less to cast if you gained life this turn.\nDestroy target nonland permanent.",
+    "colors": "BG"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{2}{B}{G}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Destroy target nonland permanent.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "graveyard",
+            "destroy": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target nonland permanent",
+            "filter": {
+              "types": [],
+              "noneOf": [
+                "land",
+                "Instant",
+                "Sorcery"
+              ],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ]
+      }
+    ],
+    "colors": "BG",
+    "manaValue": 4
+  }
+}

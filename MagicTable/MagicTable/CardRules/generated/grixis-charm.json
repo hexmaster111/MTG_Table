@@ -1,0 +1,120 @@
+{
+  "card": {
+    "name": "Grixis Charm",
+    "layout": "normal",
+    "manaCost": "{U}{B}{R}",
+    "manaValue": 3,
+    "type": "Instant",
+    "text": "Choose one —\n• Return target permanent to its owner's hand.\n• Target creature gets -4/-4 until end of turn.\n• Creatures you control get +2/+0 until end of turn.",
+    "colors": "UBR"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{U}{B}{R}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Choose one — • Return target permanent to its owner's hand. • Target creature gets -4/-4 until end of turn. • Creatures you control get +2/+0 until end of turn.",
+        "effects": [
+          {
+            "effect": "modes",
+            "modes": [
+              [
+                {
+                  "effect": "move",
+                  "what": {
+                    "slot": 1
+                  },
+                  "to": "hand"
+                }
+              ],
+              [
+                {
+                  "effect": "pump",
+                  "p": -4,
+                  "t": -4,
+                  "who": {
+                    "slot": 2
+                  }
+                }
+              ],
+              [
+                {
+                  "effect": "pump",
+                  "p": 2,
+                  "who": {
+                    "group": {
+                      "types": [
+                        "Creature"
+                      ],
+                      "noneOf": [],
+                      "colors": "",
+                      "notColors": ""
+                    },
+                    "groupWhose": "you"
+                  }
+                }
+              ]
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "mode",
+            "prompt": "one mode",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1,
+            "labels": [
+              "Return target permanent to its owner's hand",
+              "Target creature gets -4/-4 until end of turn",
+              "Creatures you control get +2/+0 until end of turn"
+            ]
+          },
+          {
+            "kind": "card",
+            "prompt": "target permanent",
+            "filter": {
+              "types": [],
+              "noneOf": [
+                "Instant",
+                "Sorcery"
+              ],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "max": 1,
+            "forMode": 1
+          },
+          {
+            "kind": "card",
+            "prompt": "target creature",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "max": 1,
+            "forMode": 2
+          }
+        ]
+      }
+    ],
+    "colors": "UBR",
+    "manaValue": 3
+  }
+}

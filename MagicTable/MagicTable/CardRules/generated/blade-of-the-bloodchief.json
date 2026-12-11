@@ -1,0 +1,82 @@
+{
+  "card": {
+    "name": "Blade of the Bloodchief",
+    "layout": "normal",
+    "manaCost": "{1}",
+    "manaValue": 1,
+    "type": "Artifact — Equipment",
+    "text": "Whenever a creature dies, put a +1/+1 counter on equipped creature. If equipped creature is a Vampire, put two +1/+1 counters on it instead.\nEquip {1}",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact — Equipment",
+    "manaCost": "{1}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever a creature dies, put a +1/+1 counter on equipped creature. If equipped creature is a Vampire, put two +1/+1 counters on it instead.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "put a +1/+1 counter on equipped creature."
+          },
+          {
+            "effect": "byHand",
+            "text": "If equipped creature is a Vampire, put two +1/+1 counters on it instead."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "dies",
+          "self": true,
+          "others": true,
+          "filter": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          }
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "Equip {1}",
+        "effects": [
+          {
+            "effect": "attach"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature you control",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1,
+            "other": true
+          }
+        ],
+        "cost": {
+          "mana": "{1}"
+        }
+      }
+    ],
+    "keywords": [
+      "equip"
+    ],
+    "colors": "",
+    "manaValue": 1
+  }
+}

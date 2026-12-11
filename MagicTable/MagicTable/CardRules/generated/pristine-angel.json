@@ -1,0 +1,58 @@
+{
+  "card": {
+    "name": "Pristine Angel",
+    "layout": "normal",
+    "manaCost": "{4}{W}{W}",
+    "manaValue": 6,
+    "type": "Creature — Angel",
+    "text": "Flying\nAs long as this creature is untapped, it has protection from artifacts and from each color.\nWhenever you cast a spell, you may untap this creature.",
+    "colors": "W",
+    "power": "4",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Angel",
+    "power": "4",
+    "toughness": "4",
+    "manaCost": "{4}{W}{W}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "As long as this creature is untapped, it has protection from artifacts and from each color.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever you cast a spell, you may untap this creature.",
+        "effects": [
+          {
+            "effect": "tap",
+            "what": {
+              "self": true
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "cast",
+          "others": true,
+          "filter": {
+            "types": [],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you"
+        },
+        "optional": true
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "W",
+    "manaValue": 6
+  }
+}

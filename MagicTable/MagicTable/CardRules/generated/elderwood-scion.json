@@ -1,0 +1,39 @@
+{
+  "card": {
+    "name": "Elderwood Scion",
+    "layout": "normal",
+    "manaCost": "{3}{G}{W}",
+    "manaValue": 5,
+    "type": "Creature — Elemental",
+    "text": "Trample, lifelink\nSpells you cast that target this creature cost {2} less to cast.\nSpells your opponents cast that target this creature cost {2} more to cast.",
+    "colors": "WG",
+    "power": "4",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Elemental",
+    "power": "4",
+    "toughness": "4",
+    "manaCost": "{3}{G}{W}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Spells you cast that target this creature cost {2} less to cast.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "static",
+        "text": "Spells your opponents cast that target this creature cost {2} more to cast.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "trample",
+      "lifelink"
+    ],
+    "colors": "WG",
+    "manaValue": 5
+  }
+}

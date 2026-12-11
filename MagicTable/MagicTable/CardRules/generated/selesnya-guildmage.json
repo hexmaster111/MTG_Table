@@ -1,0 +1,66 @@
+{
+  "card": {
+    "name": "Selesnya Guildmage",
+    "layout": "normal",
+    "manaCost": "{G/W}{G/W}",
+    "manaValue": 2,
+    "type": "Creature — Elf Wizard",
+    "text": "{3}{G}: Create a 1/1 green Saproling creature token.\n{3}{W}: Creatures you control get +1/+1 until end of turn.",
+    "colors": "WG",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Elf Wizard",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{G/W}{G/W}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{3}{G}: Create a 1/1 green Saproling creature token.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "1/1 Saproling"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{3}{G}"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "{3}{W}: Creatures you control get +1/+1 until end of turn.",
+        "effects": [
+          {
+            "effect": "pump",
+            "p": 1,
+            "t": 1,
+            "who": {
+              "group": {
+                "types": [
+                  "Creature"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              },
+              "groupWhose": "you"
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{3}{W}"
+        }
+      }
+    ],
+    "colors": "WG",
+    "manaValue": 2
+  }
+}

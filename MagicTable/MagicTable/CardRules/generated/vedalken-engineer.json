@@ -1,0 +1,21 @@
+{
+  "card": {
+    "name": "Vedalken Engineer",
+    "layout": "normal",
+    "manaCost": "{1}{U}",
+    "manaValue": 2,
+    "type": "Creature — Vedalken Artificer",
+    "text": "{T}: Add two mana of any one color. Spend this mana only to cast artifact spells or activate abilities of artifacts.",
+    "colors": "U",
+    "power": "1",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Vedalken Artificer",
+    "power": "1",
+    "toughness": "1",
+    "manaCost": "{1}{U}",
+    "colors": "U",
+    "manaValue": 2
+  }
+}

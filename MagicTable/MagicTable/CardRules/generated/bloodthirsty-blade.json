@@ -1,0 +1,46 @@
+{
+  "card": {
+    "name": "Bloodthirsty Blade",
+    "layout": "normal",
+    "manaCost": "{2}",
+    "manaValue": 2,
+    "type": "Artifact — Equipment",
+    "text": "Equipped creature gets +2/+0 and is goaded. (It attacks each combat if able and attacks a player other than you if able.)\n{1}: Attach this Equipment to target creature an opponent controls. Activate only as a sorcery.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact — Equipment",
+    "manaCost": "{2}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Equipped creature gets +2/+0 and is goaded.",
+        "effects": [
+          {
+            "effect": "attachedBoost",
+            "p": 2
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "{1}: Attach this Equipment to target creature an opponent controls. Activate only as a sorcery.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Attach this Equipment to target creature an opponent controls."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "mana": "{1}"
+        },
+        "onlyIf": "sorcery"
+      }
+    ],
+    "colors": "",
+    "manaValue": 2
+  }
+}

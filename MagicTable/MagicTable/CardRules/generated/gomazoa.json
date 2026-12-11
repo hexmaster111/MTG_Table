@@ -1,0 +1,41 @@
+{
+  "card": {
+    "name": "Gomazoa",
+    "layout": "normal",
+    "manaCost": "{2}{U}",
+    "manaValue": 3,
+    "type": "Creature — Jellyfish",
+    "text": "Defender, flying\n{T}: Put this creature and each creature it's blocking on top of their owners' libraries, then those players shuffle.",
+    "colors": "U",
+    "power": "0",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Jellyfish",
+    "power": "0",
+    "toughness": "3",
+    "manaCost": "{2}{U}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{T}: Put this creature and each creature it's blocking on top of their owners' libraries, then those players shuffle.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Put this creature and each creature it's blocking on top of their owners' libraries, then those players shuffle."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "tap": true
+        }
+      }
+    ],
+    "keywords": [
+      "defender",
+      "flying"
+    ],
+    "colors": "U",
+    "manaValue": 3
+  }
+}

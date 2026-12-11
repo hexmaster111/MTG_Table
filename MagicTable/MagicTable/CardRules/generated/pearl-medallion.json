@@ -1,0 +1,37 @@
+{
+  "card": {
+    "name": "Pearl Medallion",
+    "layout": "normal",
+    "manaCost": "{2}",
+    "manaValue": 2,
+    "type": "Artifact",
+    "text": "White spells you cast cost {1} less to cast.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact",
+    "manaCost": "{2}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "White spells you cast cost {1} less to cast.",
+        "effects": [
+          {
+            "effect": "costReduce",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "W",
+              "notColors": ""
+            },
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "",
+    "manaValue": 2
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "card": {
+    "name": "Roc Egg",
+    "layout": "normal",
+    "manaCost": "{2}{W}",
+    "manaValue": 3,
+    "type": "Creature — Bird Egg",
+    "text": "Defender (This creature can't attack.)\nWhen this creature dies, create a 3/3 white Bird creature token with flying.",
+    "colors": "W",
+    "power": "0",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Bird Egg",
+    "power": "0",
+    "toughness": "3",
+    "manaCost": "{2}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature dies, create a 3/3 white Bird creature token with flying.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "3/3 Bird"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "dies",
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "defender"
+    ],
+    "colors": "W",
+    "manaValue": 3
+  }
+}

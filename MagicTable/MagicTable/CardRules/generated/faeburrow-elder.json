@@ -1,0 +1,60 @@
+{
+  "card": {
+    "name": "Faeburrow Elder",
+    "layout": "normal",
+    "manaCost": "{1}{G}{W}",
+    "manaValue": 3,
+    "type": "Creature — Treefolk Druid",
+    "text": "Vigilance\nThis creature gets +1/+1 for each color among permanents you control.\n{T}: For each color among permanents you control, add one mana of that color.",
+    "colors": "WG",
+    "power": "0",
+    "toughness": "0"
+  },
+  "rules": {
+    "type": "Creature — Treefolk Druid",
+    "power": "0",
+    "toughness": "0",
+    "manaCost": "{1}{G}{W}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This creature gets +1/+1 for each color among permanents you control.",
+        "effects": [
+          {
+            "effect": "statBoost",
+            "who": "self",
+            "p": 1,
+            "t": 1,
+            "per": {
+              "kind": "x",
+              "x": {
+                "colorsAmong": true
+              }
+            }
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "{T}: For each color among permanents you control, add one mana of that color.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "For each color among permanents you control, add one mana of that color."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "tap": true
+        }
+      }
+    ],
+    "keywords": [
+      "vigilance"
+    ],
+    "colors": "WG",
+    "manaValue": 3
+  }
+}

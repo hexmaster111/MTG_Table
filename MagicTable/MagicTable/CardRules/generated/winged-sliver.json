@@ -1,0 +1,47 @@
+{
+  "card": {
+    "name": "Winged Sliver",
+    "layout": "normal",
+    "manaCost": "{1}{U}",
+    "manaValue": 2,
+    "type": "Creature — Sliver",
+    "text": "All Sliver creatures have flying.",
+    "colors": "U",
+    "power": "1",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Sliver",
+    "power": "1",
+    "toughness": "1",
+    "manaCost": "{1}{U}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "All Sliver creatures have flying.",
+        "effects": [
+          {
+            "effect": "grantKeyword",
+            "filter": {
+              "types": [
+                "Sliver",
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "keywords": [
+              "flying"
+            ],
+            "allPlayers": true
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "U",
+    "manaValue": 2
+  }
+}

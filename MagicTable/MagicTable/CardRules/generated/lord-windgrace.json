@@ -1,0 +1,134 @@
+{
+  "card": {
+    "name": "Lord Windgrace",
+    "layout": "normal",
+    "manaCost": "{2}{B}{R}{G}",
+    "manaValue": 5,
+    "type": "Legendary Planeswalker — Windgrace",
+    "text": "[+2]: Discard a card, then draw a card. If a land card is discarded this way, draw an additional card.\n[−3]: Return up to two target land cards from your graveyard to the battlefield.\n[−11]: Destroy up to six target nonland permanents, then create six 2/2 green Cat Warrior creature tokens with forestwalk.\nLord Windgrace can be your commander.",
+    "colors": "BRG",
+    "loyalty": "5"
+  },
+  "rules": {
+    "type": "Legendary Planeswalker — Windgrace",
+    "manaCost": "{2}{B}{R}{G}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "[+2]: Discard a card, then draw a card. If a land card is discarded this way, draw an additional card.",
+        "effects": [
+          {
+            "effect": "discard",
+            "slot": -1,
+            "n": 1
+          },
+          {
+            "effect": "draw",
+            "n": 1
+          },
+          {
+            "effect": "byHand",
+            "text": "If a land card is discarded this way, draw an additional card."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "loyalty": 2,
+          "counterKind": "loyalty"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "[−3]: Return up to two target land cards from your graveyard to the battlefield.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "battlefield",
+            "toController": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "up to two target land cards",
+            "filter": {
+              "types": [
+                "land"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "graveyard",
+            "whose": "you",
+            "max": 2
+          }
+        ],
+        "cost": {
+          "loyalty": -3,
+          "counterKind": "loyalty"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "[−11]: Destroy up to six target nonland permanents, then create six 2/2 green Cat Warrior creature tokens with forestwalk.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "graveyard",
+            "destroy": true
+          },
+          {
+            "effect": "token",
+            "n": 6,
+            "label": "2/2 Cat Warrior"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "up to six target nonland permanents",
+            "filter": {
+              "types": [],
+              "noneOf": [
+                "land",
+                "Instant",
+                "Sorcery"
+              ],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "max": 6
+          }
+        ],
+        "cost": {
+          "loyalty": -11,
+          "counterKind": "loyalty"
+        }
+      },
+      {
+        "kind": "static",
+        "text": "Lord Windgrace can be your commander.",
+        "effects": [
+          {
+            "effect": "nothing"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "BRG",
+    "manaValue": 5,
+    "loyalty": "5"
+  }
+}

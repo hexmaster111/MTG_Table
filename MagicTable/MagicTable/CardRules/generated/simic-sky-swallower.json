@@ -1,0 +1,26 @@
+{
+  "card": {
+    "name": "Simic Sky Swallower",
+    "layout": "normal",
+    "manaCost": "{5}{G}{U}",
+    "manaValue": 7,
+    "type": "Creature — Leviathan",
+    "text": "Flying, trample\nShroud (This creature can't be the target of spells or abilities.)",
+    "colors": "UG",
+    "power": "6",
+    "toughness": "6"
+  },
+  "rules": {
+    "type": "Creature — Leviathan",
+    "power": "6",
+    "toughness": "6",
+    "manaCost": "{5}{G}{U}",
+    "keywords": [
+      "flying",
+      "trample",
+      "shroud"
+    ],
+    "colors": "UG",
+    "manaValue": 7
+  }
+}

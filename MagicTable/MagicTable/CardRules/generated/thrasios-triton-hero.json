@@ -1,0 +1,61 @@
+{
+  "card": {
+    "name": "Thrasios, Triton Hero",
+    "layout": "normal",
+    "manaCost": "{G}{U}",
+    "manaValue": 2,
+    "type": "Legendary Creature — Merfolk Wizard",
+    "text": "{4}: Scry 1, then reveal the top card of your library. If it's a land card, put it onto the battlefield tapped. Otherwise, draw a card.\nPartner (You can have two commanders if both have partner.)",
+    "colors": "UG",
+    "power": "1",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Legendary Creature — Merfolk Wizard",
+    "power": "1",
+    "toughness": "3",
+    "manaCost": "{G}{U}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{4}: Scry 1, then reveal the top card of your library. If it's a land card, put it onto the battlefield tapped. Otherwise, draw a card.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Scry 1, then reveal the top card of your library."
+          },
+          {
+            "effect": "byHand",
+            "text": "If it's a land card, put it onto the battlefield tapped."
+          },
+          {
+            "effect": "byHand",
+            "text": "Otherwise, draw a card."
+          }
+        ],
+        "choices": [
+          {
+            "kind": "top",
+            "prompt": "cards to put on the bottom",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "whose": "you",
+            "max": 1
+          }
+        ],
+        "cost": {
+          "mana": "{4}"
+        }
+      }
+    ],
+    "keywords": [
+      "partner"
+    ],
+    "colors": "UG",
+    "manaValue": 2
+  }
+}

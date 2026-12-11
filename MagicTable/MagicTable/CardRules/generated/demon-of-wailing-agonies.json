@@ -1,0 +1,32 @@
+{
+  "card": {
+    "name": "Demon of Wailing Agonies",
+    "layout": "normal",
+    "manaCost": "{3}{B}{B}",
+    "manaValue": 5,
+    "type": "Creature — Demon",
+    "text": "Flying\nLieutenant — As long as you control your commander, this creature gets +2/+2 and has \"Whenever this creature deals combat damage to a player, that player sacrifices a creature of their choice.\"",
+    "colors": "B",
+    "power": "4",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Demon",
+    "power": "4",
+    "toughness": "4",
+    "manaCost": "{3}{B}{B}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "As long as you control your commander, this creature gets +2/+2 and has \"Whenever this creature deals combat damage to a player, that player sacrifices a creature of their choice.\"",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "B",
+    "manaValue": 5
+  }
+}

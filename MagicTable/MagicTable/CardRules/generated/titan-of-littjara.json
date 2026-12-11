@@ -1,0 +1,79 @@
+{
+  "card": {
+    "name": "Titan of Littjara",
+    "layout": "normal",
+    "manaCost": "{4}{U}{U}",
+    "manaValue": 6,
+    "type": "Creature — Illusion",
+    "text": "As this creature enters, choose a creature type.\nThis creature is the chosen type in addition to its other types.\nWhenever this creature enters or attacks, you may draw a card for each other creature you control that shares a creature type with it. If you do, discard a card.",
+    "colors": "U",
+    "power": "6",
+    "toughness": "6"
+  },
+  "rules": {
+    "type": "Creature — Illusion",
+    "power": "6",
+    "toughness": "6",
+    "manaCost": "{4}{U}{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "As this creature enters, choose a creature type.",
+        "effects": [
+          {
+            "effect": "chooseType"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "creatureType",
+            "prompt": "a creature type",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "self": true
+        }
+      },
+      {
+        "kind": "static",
+        "text": "This creature is the chosen type in addition to its other types.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever this creature enters or attacks, you may draw a card for each other creature you control that shares a creature type with it. If you do, discard a card.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "you may draw a card for each other creature you control that shares a creature type with it."
+          },
+          {
+            "effect": "discard",
+            "slot": -1,
+            "n": 1
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "self": true,
+          "alsoAttacks": true
+        },
+        "optional": true
+      }
+    ],
+    "colors": "U",
+    "manaValue": 6
+  }
+}

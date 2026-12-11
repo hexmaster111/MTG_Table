@@ -1,0 +1,55 @@
+{
+  "card": {
+    "name": "Midnight Reaper",
+    "layout": "normal",
+    "manaCost": "{2}{B}",
+    "manaValue": 3,
+    "type": "Creature — Zombie Knight",
+    "text": "Whenever a nontoken creature you control dies, this creature deals 1 damage to you and you draw a card.",
+    "colors": "B",
+    "power": "3",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Zombie Knight",
+    "power": "3",
+    "toughness": "2",
+    "manaCost": "{2}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever a nontoken creature you control dies, this creature deals 1 damage to you and you draw a card.",
+        "effects": [
+          {
+            "effect": "life",
+            "delta": -1,
+            "damage": true
+          },
+          {
+            "effect": "draw",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "dies",
+          "self": true,
+          "others": true,
+          "filter": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": "",
+            "nonToken": true
+          },
+          "whose": "you"
+        }
+      }
+    ],
+    "colors": "B",
+    "manaValue": 3
+  }
+}

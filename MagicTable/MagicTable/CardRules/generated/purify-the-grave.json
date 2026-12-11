@@ -1,0 +1,53 @@
+{
+  "card": {
+    "name": "Purify the Grave",
+    "layout": "normal",
+    "manaCost": "{W}",
+    "manaValue": 1,
+    "type": "Instant",
+    "text": "Exile target card from a graveyard.\nFlashback {W} (You may cast this card from your graveyard for its flashback cost. Then exile it.)",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{W}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Exile target card from a graveyard.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "exile"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target card from a graveyard",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "graveyard",
+            "min": 1,
+            "max": 1
+          }
+        ]
+      }
+    ],
+    "keywords": [
+      "flashback"
+    ],
+    "colors": "W",
+    "manaValue": 1,
+    "flashback": "{W}"
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "card": {
+    "name": "It That Betrays",
+    "layout": "normal",
+    "manaCost": "{12}",
+    "manaValue": 12,
+    "type": "Creature — Eldrazi",
+    "text": "Annihilator 2 (Whenever this creature attacks, defending player sacrifices two permanents of their choice.)\nWhenever an opponent sacrifices a nontoken permanent, put that card onto the battlefield under your control.",
+    "colors": "",
+    "power": "11",
+    "toughness": "11"
+  },
+  "rules": {
+    "type": "Creature — Eldrazi",
+    "power": "11",
+    "toughness": "11",
+    "manaCost": "{12}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever an opponent sacrifices a nontoken permanent, put that card onto the battlefield under your control.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "put that card onto the battlefield under your control."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "sacrificed",
+          "others": true,
+          "filter": {
+            "types": [],
+            "noneOf": [
+              "Instant",
+              "Sorcery"
+            ],
+            "colors": "",
+            "notColors": "",
+            "nonToken": true
+          },
+          "whose": "opponents"
+        }
+      }
+    ],
+    "keywords": [
+      "annihilator"
+    ],
+    "colors": "",
+    "manaValue": 12
+  }
+}

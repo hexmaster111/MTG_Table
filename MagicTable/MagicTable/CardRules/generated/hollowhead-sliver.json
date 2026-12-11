@@ -1,0 +1,89 @@
+{
+  "card": {
+    "name": "Hollowhead Sliver",
+    "layout": "normal",
+    "manaCost": "{2}{R}",
+    "manaValue": 3,
+    "type": "Creature — Sliver",
+    "text": "Sliver creatures you control have \"{T}, Discard a card: Draw a card.\"",
+    "colors": "R",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Sliver",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{2}{R}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Sliver creatures you control have \"{T}, Discard a card: Draw a card.\"",
+        "effects": [
+          {
+            "effect": "grantAbility",
+            "filter": {
+              "types": [
+                "Sliver",
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "granted": [
+              {
+                "kind": "activated",
+                "text": "{T}, Discard a card: Draw a card.",
+                "effects": [
+                  {
+                    "effect": "draw",
+                    "n": 1
+                  }
+                ],
+                "supported": true,
+                "choices": [
+                  {
+                    "kind": "card",
+                    "prompt": "a card to discard",
+                    "filter": {
+                      "types": [],
+                      "noneOf": [],
+                      "colors": "",
+                      "notColors": ""
+                    },
+                    "zone": "hand",
+                    "whose": "you",
+                    "min": 1,
+                    "max": 1
+                  }
+                ],
+                "cost": {
+                  "tap": true,
+                  "discard": {
+                    "kind": "card",
+                    "prompt": "a card to discard",
+                    "filter": {
+                      "types": [],
+                      "noneOf": [],
+                      "colors": "",
+                      "notColors": ""
+                    },
+                    "zone": "hand",
+                    "whose": "you",
+                    "min": 1,
+                    "max": 1
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "R",
+    "manaValue": 3
+  }
+}

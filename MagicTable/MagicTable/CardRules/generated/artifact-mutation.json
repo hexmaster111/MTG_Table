@@ -1,0 +1,61 @@
+{
+  "card": {
+    "name": "Artifact Mutation",
+    "layout": "normal",
+    "manaCost": "{R}{G}",
+    "manaValue": 2,
+    "type": "Instant",
+    "text": "Destroy target artifact. It can't be regenerated. Create X 1/1 green Saproling creature tokens, where X is that artifact's mana value.",
+    "colors": "RG"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{R}{G}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Destroy target artifact. It can't be regenerated. Create X 1/1 green Saproling creature tokens, where X is that artifact's mana value.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "graveyard",
+            "destroy": true,
+            "noRegen": true
+          },
+          {
+            "effect": "setXManaValue"
+          },
+          {
+            "effect": "token",
+            "n": -1,
+            "label": "1/1 Saproling"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target artifact",
+            "filter": {
+              "types": [
+                "artifact"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ]
+      }
+    ],
+    "colors": "RG",
+    "manaValue": 2
+  }
+}

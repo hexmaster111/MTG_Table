@@ -1,0 +1,55 @@
+{
+  "card": {
+    "name": "Unbreathing Horde",
+    "layout": "normal",
+    "manaCost": "{2}{B}",
+    "manaValue": 3,
+    "type": "Creature — Zombie",
+    "text": "This creature enters with a +1/+1 counter on it for each other Zombie you control and each Zombie card in your graveyard.\nIf this creature would be dealt damage, prevent that damage and remove a +1/+1 counter from it.",
+    "colors": "B",
+    "power": "0",
+    "toughness": "0"
+  },
+  "rules": {
+    "type": "Creature — Zombie",
+    "power": "0",
+    "toughness": "0",
+    "manaCost": "{2}{B}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This creature enters with a +1/+1 counter on it for each other Zombie you control and each Zombie card in your graveyard.",
+        "effects": [
+          {
+            "effect": "entersWithCounters",
+            "kind": "+1/+1",
+            "perOther": {
+              "types": [
+                "Zombie"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "alsoGraveyard": true
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "static",
+        "text": "If this creature would be dealt damage, prevent that damage and remove a +1/+1 counter from it.",
+        "effects": [
+          {
+            "effect": "preventDamage"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "B",
+    "manaValue": 3
+  }
+}

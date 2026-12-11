@@ -1,0 +1,42 @@
+{
+  "card": {
+    "name": "Goblin Spymaster",
+    "layout": "normal",
+    "manaCost": "{2}{R}",
+    "manaValue": 3,
+    "type": "Creature — Goblin Rogue",
+    "text": "First strike\nAt the beginning of each opponent's end step, that player creates a 1/1 red Goblin creature token with \"Creatures you control attack each combat if able.\"",
+    "colors": "R",
+    "power": "2",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Goblin Rogue",
+    "power": "2",
+    "toughness": "1",
+    "manaCost": "{2}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of each opponent's end step, that player creates a 1/1 red Goblin creature token with \"Creatures you control attack each combat if able.\"",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "that player creates a 1/1 red Goblin creature token with \"Creatures you control attack each combat if able.\"."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "endStep",
+          "self": true,
+          "whose": "opponents"
+        }
+      }
+    ],
+    "keywords": [
+      "first"
+    ],
+    "colors": "R",
+    "manaValue": 3
+  }
+}

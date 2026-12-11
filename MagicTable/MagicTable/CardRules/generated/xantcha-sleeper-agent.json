@@ -1,0 +1,53 @@
+{
+  "card": {
+    "name": "Xantcha, Sleeper Agent",
+    "layout": "normal",
+    "manaCost": "{1}{B}{R}",
+    "manaValue": 3,
+    "type": "Legendary Creature — Phyrexian Minion",
+    "text": "Xantcha enters under the control of an opponent of your choice.\nXantcha attacks each combat if able and can't attack its owner or planeswalkers its owner controls.\n{3}: Xantcha's controller loses 2 life and you draw a card. Any player may activate this ability.",
+    "colors": "BR",
+    "power": "5",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Legendary Creature — Phyrexian Minion",
+    "power": "5",
+    "toughness": "5",
+    "manaCost": "{1}{B}{R}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Xantcha enters under the control of an opponent of your choice.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "static",
+        "text": "Xantcha attacks each combat if able and can't attack its owner or planeswalkers its owner controls.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "{3}: Xantcha's controller loses 2 life and you draw a card. Any player may activate this ability.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Xantcha's controller loses 2 life and you draw a card."
+          },
+          {
+            "effect": "byHand",
+            "text": "Any player may activate this ability."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "mana": "{3}"
+        }
+      }
+    ],
+    "colors": "BR",
+    "manaValue": 3
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "card": {
+    "name": "Tormod's Crypt",
+    "layout": "normal",
+    "manaCost": "{0}",
+    "type": "Artifact",
+    "text": "{T}, Sacrifice this artifact: Exile target player's graveyard.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact",
+    "manaCost": "{0}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{T}, Sacrifice this artifact: Exile target player's graveyard.",
+        "effects": [
+          {
+            "effect": "exileGraveyards",
+            "who": "target",
+            "slot": 0
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "player",
+            "prompt": "target player",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "tap": true,
+          "sacrificeSelf": true
+        }
+      }
+    ],
+    "colors": ""
+  }
+}

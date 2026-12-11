@@ -1,0 +1,27 @@
+{
+  "card": {
+    "name": "Plumeveil",
+    "layout": "normal",
+    "manaCost": "{W/U}{W/U}{W/U}",
+    "manaValue": 3,
+    "type": "Creature — Elemental",
+    "text": "Flash\nDefender, flying",
+    "colors": "WU",
+    "power": "4",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Elemental",
+    "power": "4",
+    "toughness": "4",
+    "manaCost": "{W/U}{W/U}{W/U}",
+    "flash": true,
+    "keywords": [
+      "flash",
+      "defender",
+      "flying"
+    ],
+    "colors": "WU",
+    "manaValue": 3
+  }
+}

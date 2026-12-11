@@ -1,0 +1,22 @@
+{
+  "card": {
+    "name": "Avacyn's Pilgrim",
+    "layout": "normal",
+    "manaCost": "{G}",
+    "manaValue": 1,
+    "type": "Creature — Human Monk",
+    "text": "{T}: Add {W}.",
+    "colors": "G",
+    "power": "1",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Human Monk",
+    "power": "1",
+    "toughness": "1",
+    "produces": "W",
+    "manaCost": "{G}",
+    "colors": "G",
+    "manaValue": 1
+  }
+}

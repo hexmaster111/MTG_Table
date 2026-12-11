@@ -1,0 +1,96 @@
+{
+  "card": {
+    "name": "Eldrazi Monument",
+    "layout": "normal",
+    "manaCost": "{5}",
+    "manaValue": 5,
+    "type": "Artifact",
+    "text": "Creatures you control get +1/+1 and have flying and indestructible.\nAt the beginning of your upkeep, sacrifice a creature. If you can't, sacrifice this artifact.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact",
+    "manaCost": "{5}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Creatures you control get +1/+1 and have flying and indestructible.",
+        "effects": [
+          {
+            "effect": "lord",
+            "filter": {
+              "types": [
+                "Creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "p": 1,
+            "t": 1
+          },
+          {
+            "effect": "grantKeyword",
+            "filter": {
+              "types": [
+                "Creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "keywords": [
+              "flying",
+              "indestructible"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "At the beginning of your upkeep, sacrifice a creature. If you can't, sacrifice this artifact.",
+        "effects": [
+          {
+            "effect": "sacrifice",
+            "what": {
+              "slot": 0
+            },
+            "stopIfNone": true
+          },
+          {
+            "effect": "byHand",
+            "text": "If you can't, sacrifice this artifact."
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "creature to sacrifice",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "event": "upkeep",
+          "self": true,
+          "whose": "you"
+        }
+      }
+    ],
+    "colors": "",
+    "manaValue": 5
+  }
+}

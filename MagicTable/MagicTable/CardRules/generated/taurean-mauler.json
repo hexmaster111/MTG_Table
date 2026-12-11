@@ -1,0 +1,54 @@
+{
+  "card": {
+    "name": "Taurean Mauler",
+    "layout": "normal",
+    "manaCost": "{2}{R}",
+    "manaValue": 3,
+    "type": "Creature — Shapeshifter",
+    "text": "Changeling (This card is every creature type.)\nWhenever an opponent casts a spell, you may put a +1/+1 counter on this creature.",
+    "colors": "R",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Shapeshifter",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{2}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever an opponent casts a spell, you may put a +1/+1 counter on this creature.",
+        "effects": [
+          {
+            "effect": "counter",
+            "n": 1,
+            "kind": "+1/+1",
+            "who": {
+              "self": true
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "cast",
+          "others": true,
+          "filter": {
+            "types": [],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "opponents"
+        },
+        "optional": true
+      }
+    ],
+    "keywords": [
+      "changeling"
+    ],
+    "colors": "R",
+    "manaValue": 3
+  }
+}

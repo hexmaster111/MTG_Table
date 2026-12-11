@@ -1,0 +1,46 @@
+{
+  "card": {
+    "name": "Overrun",
+    "layout": "normal",
+    "manaCost": "{2}{G}{G}{G}",
+    "manaValue": 5,
+    "type": "Sorcery",
+    "text": "Creatures you control get +3/+3 and gain trample until end of turn. (Each of those creatures can deal excess combat damage to the player or planeswalker it's attacking.)",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{2}{G}{G}{G}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Creatures you control get +3/+3 and gain trample until end of turn.",
+        "effects": [
+          {
+            "effect": "pump",
+            "p": 3,
+            "t": 3,
+            "who": {
+              "group": {
+                "types": [
+                  "Creature"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              },
+              "groupWhose": "you"
+            },
+            "keywords": [
+              "trample"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "G",
+    "manaValue": 5
+  }
+}

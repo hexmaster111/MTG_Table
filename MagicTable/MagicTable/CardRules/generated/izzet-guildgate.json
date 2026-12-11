@@ -1,0 +1,28 @@
+{
+  "card": {
+    "name": "Izzet Guildgate",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land — Gate",
+    "text": "This land enters tapped.\n{T}: Add {U} or {R}.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land — Gate",
+    "produces": "UR",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This land enters tapped.",
+        "effects": [
+          {
+            "effect": "entersTapped"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": ""
+  }
+}

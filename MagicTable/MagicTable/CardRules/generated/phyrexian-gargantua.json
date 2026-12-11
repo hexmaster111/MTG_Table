@@ -1,0 +1,42 @@
+{
+  "card": {
+    "name": "Phyrexian Gargantua",
+    "layout": "normal",
+    "manaCost": "{4}{B}{B}",
+    "manaValue": 6,
+    "type": "Creature — Phyrexian Horror",
+    "text": "When this creature enters, you draw two cards and you lose 2 life.",
+    "colors": "B",
+    "power": "4",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Phyrexian Horror",
+    "power": "4",
+    "toughness": "4",
+    "manaCost": "{4}{B}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, you draw two cards and you lose 2 life.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 2
+          },
+          {
+            "effect": "life",
+            "delta": -2
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "colors": "B",
+    "manaValue": 6
+  }
+}

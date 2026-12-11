@@ -1,0 +1,36 @@
+{
+  "card": {
+    "name": "White Sun's Zenith",
+    "layout": "normal",
+    "manaCost": "{X}{W}{W}{W}",
+    "manaValue": 3,
+    "type": "Instant",
+    "text": "Create X 2/2 white Cat creature tokens. Shuffle White Sun's Zenith into its owner's library.",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{X}{W}{W}{W}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Create X 2/2 white Cat creature tokens. Shuffle White Sun's Zenith into its owner's library.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": -1,
+            "label": "2/2 Cat"
+          },
+          {
+            "effect": "shuffleSelf"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "W",
+    "manaValue": 3
+  }
+}

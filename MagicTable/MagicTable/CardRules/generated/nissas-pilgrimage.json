@@ -1,0 +1,37 @@
+{
+  "card": {
+    "name": "Nissa's Pilgrimage",
+    "layout": "normal",
+    "manaCost": "{2}{G}",
+    "manaValue": 3,
+    "type": "Sorcery",
+    "text": "Search your library for up to two basic Forest cards, reveal those cards, and put one onto the battlefield tapped and the rest into your hand. Then shuffle.\nSpell mastery — If there are two or more instant and/or sorcery cards in your graveyard, search your library for up to three basic Forest cards instead of two.",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{2}{G}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Search your library for up to two basic Forest cards, reveal those cards, and put one onto the battlefield tapped and the rest into your hand. Then shuffle. If there are two or more instant and/or sorcery cards in your graveyard, search your library for up to three basic Forest cards instead of two.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Search your library for up to two basic Forest cards, reveal those cards, and put one onto the battlefield tapped and the rest into your hand."
+          },
+          {
+            "effect": "shuffle"
+          },
+          {
+            "effect": "byHand",
+            "text": "If there are two or more instant and/or sorcery cards in your graveyard, search your library for up to three basic Forest cards instead of two."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "G",
+    "manaValue": 3
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "card": {
+    "name": "Monastery Siege",
+    "layout": "normal",
+    "manaCost": "{2}{U}",
+    "manaValue": 3,
+    "type": "Enchantment",
+    "text": "As this enchantment enters, choose Khans or Dragons.\n• Khans — At the beginning of your draw step, draw an additional card, then discard a card.\n• Dragons — Spells your opponents cast that target you or a permanent you control cost {2} more to cast.",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{2}{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "As this enchantment enters, choose Khans or Dragons.",
+        "effects": [
+          {
+            "effect": "chooseMode",
+            "modes": [
+              "Khans",
+              "Dragons"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "mode",
+            "prompt": "Khans / Dragons",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1,
+            "labels": [
+              "Khans",
+              "Dragons"
+            ]
+          }
+        ],
+        "trigger": {
+          "self": true
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "• Khans — At the beginning of your draw step, draw an additional card, then discard a card.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "draw an additional card, then discard a card."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "drawStep",
+          "self": true,
+          "whose": "you"
+        },
+        "requiresMode": "Khans"
+      },
+      {
+        "kind": "static",
+        "text": "• Dragons — Spells your opponents cast that target you or a permanent you control cost {2} more to cast.",
+        "effects": [],
+        "choices": [],
+        "requiresMode": "Dragons"
+      }
+    ],
+    "colors": "U",
+    "manaValue": 3
+  }
+}

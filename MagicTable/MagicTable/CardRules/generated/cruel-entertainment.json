@@ -1,0 +1,34 @@
+{
+  "card": {
+    "name": "Cruel Entertainment",
+    "layout": "normal",
+    "manaCost": "{6}{B}",
+    "manaValue": 7,
+    "type": "Sorcery",
+    "text": "Choose target player and another target player. The first player controls the second player during the second player's next turn, and the second player controls the first player during the first player's next turn.",
+    "colors": "B"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{6}{B}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Choose target player and another target player. The first player controls the second player during the second player's next turn, and the second player controls the first player during the first player's next turn.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Choose target player and another target player."
+          },
+          {
+            "effect": "byHand",
+            "text": "The first player controls the second player during the second player's next turn, and the second player controls the first player during the first player's next turn."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "B",
+    "manaValue": 7
+  }
+}

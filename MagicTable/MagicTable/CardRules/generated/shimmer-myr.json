@@ -1,0 +1,33 @@
+{
+  "card": {
+    "name": "Shimmer Myr",
+    "layout": "normal",
+    "manaCost": "{3}",
+    "manaValue": 3,
+    "type": "Artifact Creature — Myr",
+    "text": "Flash\nYou may cast artifact spells as though they had flash.",
+    "colors": "",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Artifact Creature — Myr",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{3}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "You may cast artifact spells as though they had flash.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "flash"
+    ],
+    "colors": "",
+    "manaValue": 3
+  }
+}

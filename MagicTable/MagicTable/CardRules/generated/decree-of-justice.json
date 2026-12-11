@@ -1,0 +1,74 @@
+{
+  "card": {
+    "name": "Decree of Justice",
+    "layout": "normal",
+    "manaCost": "{X}{X}{2}{W}{W}",
+    "manaValue": 4,
+    "type": "Sorcery",
+    "text": "Create X 4/4 white Angel creature tokens with flying.\nCycling {2}{W} ({2}{W}, Discard this card: Draw a card.)\nWhen you cycle this card, you may pay {X}. If you do, create X 1/1 white Soldier creature tokens.",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{X}{X}{2}{W}{W}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Create X 4/4 white Angel creature tokens with flying.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": -1,
+            "label": "4/4 Angel"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "Cycling {2}{W}",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{2}{W}",
+          "discardSelf": true
+        },
+        "fromHand": true
+      },
+      {
+        "kind": "triggered",
+        "text": "When you cycle this card, you may pay {X}. If you do, create X 1/1 white Soldier creature tokens.",
+        "effects": [
+          {
+            "effect": "pay",
+            "cost": "{X}"
+          },
+          {
+            "effect": "token",
+            "n": -1,
+            "label": "1/1 Soldier"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "cycled",
+          "self": true
+        },
+        "optional": true
+      }
+    ],
+    "keywords": [
+      "cycling"
+    ],
+    "colors": "W",
+    "manaValue": 4
+  }
+}

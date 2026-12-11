@@ -1,0 +1,104 @@
+{
+  "card": {
+    "name": "Ugin, the Ineffable",
+    "layout": "normal",
+    "manaCost": "{6}",
+    "manaValue": 6,
+    "type": "Legendary Planeswalker — Ugin",
+    "text": "Colorless spells you cast cost {2} less to cast.\n[+1]: Exile the top card of your library face down and look at it. Create a 2/2 colorless Spirit creature token. When that token leaves the battlefield, put the exiled card into your hand.\n[−3]: Destroy target permanent that's one or more colors.",
+    "colors": "",
+    "loyalty": "4"
+  },
+  "rules": {
+    "type": "Legendary Planeswalker — Ugin",
+    "manaCost": "{6}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Colorless spells you cast cost {2} less to cast.",
+        "effects": [
+          {
+            "effect": "costReduce",
+            "filter": {
+              "types": [
+                "Colorless"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "n": 2
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "[+1]: Exile the top card of your library face down and look at it. Create a 2/2 colorless Spirit creature token. When that token leaves the battlefield, put the exiled card into your hand.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Exile the top card of your library face down and look at it."
+          },
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "2/2 Spirit"
+          },
+          {
+            "effect": "byHand",
+            "text": "When that token leaves the battlefield, put the exiled card into your hand."
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "loyalty": 1,
+          "counterKind": "loyalty"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "[−3]: Destroy target permanent that's one or more colors.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "graveyard",
+            "destroy": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target permanent that's one or more colors",
+            "filter": {
+              "types": [],
+              "noneOf": [
+                "Instant",
+                "Sorcery"
+              ],
+              "colors": "",
+              "notColors": "",
+              "loose": true
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "loyalty": -3,
+          "counterKind": "loyalty"
+        }
+      }
+    ],
+    "colors": "",
+    "manaValue": 6,
+    "loyalty": "4"
+  }
+}

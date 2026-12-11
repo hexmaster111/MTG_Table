@@ -1,0 +1,58 @@
+{
+  "card": {
+    "name": "Deep-Sea Kraken",
+    "layout": "normal",
+    "manaCost": "{7}{U}{U}{U}",
+    "manaValue": 10,
+    "type": "Creature — Kraken",
+    "text": "This creature can't be blocked.\nSuspend 9—{2}{U} (Rather than cast this card from your hand, you may pay {2}{U} and exile it with nine time counters on it. At the beginning of your upkeep, remove a time counter. When the last is removed, you may cast it without paying its mana cost. It has haste.)\nWhenever an opponent casts a spell, if this card is suspended, remove a time counter from it.",
+    "colors": "U",
+    "power": "6",
+    "toughness": "6"
+  },
+  "rules": {
+    "type": "Creature — Kraken",
+    "power": "6",
+    "toughness": "6",
+    "manaCost": "{7}{U}{U}{U}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This creature can't be blocked.",
+        "effects": [
+          {
+            "effect": "evasion"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever an opponent casts a spell, if this card is suspended, remove a time counter from it.",
+        "effects": [],
+        "choices": [],
+        "trigger": {
+          "event": "cast",
+          "others": true,
+          "filter": {
+            "types": [],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "opponents"
+        }
+      }
+    ],
+    "keywords": [
+      "suspend"
+    ],
+    "colors": "U",
+    "manaValue": 10,
+    "suspend": {
+      "time": 9,
+      "cost": "{2}{U}"
+    }
+  }
+}

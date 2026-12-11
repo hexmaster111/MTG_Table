@@ -1,0 +1,46 @@
+{
+  "card": {
+    "name": "Oros, the Avenger",
+    "layout": "normal",
+    "manaCost": "{3}{R}{W}{B}",
+    "manaValue": 6,
+    "type": "Legendary Creature — Dragon",
+    "text": "Flying\nWhenever Oros deals combat damage to a player, you may pay {2}{W}. If you do, Oros deals 3 damage to each nonwhite creature.",
+    "colors": "WBR",
+    "power": "6",
+    "toughness": "6"
+  },
+  "rules": {
+    "type": "Legendary Creature — Dragon",
+    "power": "6",
+    "toughness": "6",
+    "manaCost": "{3}{R}{W}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever Oros deals combat damage to a player, you may pay {2}{W}. If you do, Oros deals 3 damage to each nonwhite creature.",
+        "effects": [
+          {
+            "effect": "pay",
+            "cost": "{2}{W}"
+          },
+          {
+            "effect": "byHand",
+            "text": "If you do, Oros deals 3 damage to each nonwhite creature."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "dealsCombatDamage",
+          "self": true
+        },
+        "optional": true
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "WBR",
+    "manaValue": 6
+  }
+}

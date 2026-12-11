@@ -1,0 +1,71 @@
+{
+  "card": {
+    "name": "Taj-Nar Swordsmith",
+    "layout": "normal",
+    "manaCost": "{3}{W}",
+    "manaValue": 4,
+    "type": "Creature — Cat Soldier",
+    "text": "When this creature enters, you may pay {X}. If you do, search your library for an Equipment card with mana value X or less, put that card onto the battlefield, then shuffle.",
+    "colors": "W",
+    "power": "2",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Cat Soldier",
+    "power": "2",
+    "toughness": "3",
+    "manaCost": "{3}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, you may pay {X}. If you do, search your library for an Equipment card with mana value X or less, put that card onto the battlefield, then shuffle.",
+        "effects": [
+          {
+            "effect": "pay",
+            "cost": "{X}"
+          },
+          {
+            "effect": "search",
+            "search": {
+              "text": "an Equipment",
+              "types": [
+                "Equipment"
+              ],
+              "count": 1,
+              "to": "battlefield"
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "library",
+            "prompt": "an Equipment",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "whose": "you",
+            "max": 1,
+            "search": {
+              "text": "an Equipment",
+              "types": [
+                "Equipment"
+              ],
+              "count": 1,
+              "to": "battlefield"
+            }
+          }
+        ],
+        "trigger": {
+          "self": true
+        },
+        "optional": true
+      }
+    ],
+    "colors": "W",
+    "manaValue": 4
+  }
+}

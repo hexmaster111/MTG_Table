@@ -1,0 +1,32 @@
+{
+  "card": {
+    "name": "Radiant Fountain",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "When this land enters, you gain 2 life.\n{T}: Add {C}.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "C",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this land enters, you gain 2 life.",
+        "effects": [
+          {
+            "effect": "life",
+            "delta": 2
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "colors": ""
+  }
+}

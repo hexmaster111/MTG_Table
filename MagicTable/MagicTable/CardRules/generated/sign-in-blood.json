@@ -1,0 +1,66 @@
+{
+  "card": {
+    "name": "Sign in Blood",
+    "layout": "normal",
+    "manaCost": "{B}{B}",
+    "manaValue": 2,
+    "type": "Sorcery",
+    "text": "Target player draws two cards and loses 2 life.",
+    "colors": "B"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{B}{B}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Target player draws two cards and loses 2 life.",
+        "effects": [
+          {
+            "effect": "draw",
+            "who": "target",
+            "n": 2,
+            "slot": 0
+          },
+          {
+            "effect": "life",
+            "who": "target",
+            "delta": -2,
+            "slot": 1
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "player",
+            "prompt": "target player",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          },
+          {
+            "kind": "player",
+            "prompt": "target player",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ]
+      }
+    ],
+    "colors": "B",
+    "manaValue": 2
+  }
+}

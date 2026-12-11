@@ -1,0 +1,30 @@
+{
+  "card": {
+    "name": "Living Death",
+    "layout": "normal",
+    "manaCost": "{3}{B}{B}",
+    "manaValue": 5,
+    "type": "Sorcery",
+    "text": "Each player exiles all creature cards from their graveyard, then sacrifices all creatures they control, then puts all cards they exiled this way onto the battlefield.",
+    "colors": "B"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{3}{B}{B}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Each player exiles all creature cards from their graveyard, then sacrifices all creatures they control, then puts all cards they exiled this way onto the battlefield.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Each player exiles all creature cards from their graveyard, then sacrifices all creatures they control, then puts all cards they exiled this way onto the battlefield."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "B",
+    "manaValue": 5
+  }
+}

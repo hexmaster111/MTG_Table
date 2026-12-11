@@ -1,0 +1,68 @@
+{
+  "card": {
+    "name": "Journey to Nowhere",
+    "layout": "normal",
+    "manaCost": "{1}{W}",
+    "manaValue": 2,
+    "type": "Enchantment",
+    "text": "When this enchantment enters, exile target creature.\nWhen this enchantment leaves the battlefield, return the exiled card to the battlefield under its owner's control.",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{1}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this enchantment enters, exile target creature.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "exile"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "self": true
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "When this enchantment leaves the battlefield, return the exiled card to the battlefield under its owner's control.",
+        "effects": [
+          {
+            "effect": "returnExiled"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "leavesBattlefield",
+          "self": true
+        }
+      }
+    ],
+    "colors": "W",
+    "manaValue": 2
+  }
+}

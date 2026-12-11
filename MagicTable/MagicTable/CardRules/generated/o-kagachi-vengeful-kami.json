@@ -1,0 +1,37 @@
+{
+  "card": {
+    "name": "O-Kagachi, Vengeful Kami",
+    "layout": "normal",
+    "manaCost": "{1}{W}{U}{B}{R}{G}",
+    "manaValue": 6,
+    "type": "Legendary Creature — Dragon Spirit",
+    "text": "Flying, trample\nWhenever O-Kagachi deals combat damage to a player, if that player attacked you during their last turn, exile target nonland permanent that player controls.",
+    "colors": "WUBRG",
+    "power": "6",
+    "toughness": "6"
+  },
+  "rules": {
+    "type": "Legendary Creature — Dragon Spirit",
+    "power": "6",
+    "toughness": "6",
+    "manaCost": "{1}{W}{U}{B}{R}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever O-Kagachi deals combat damage to a player, if that player attacked you during their last turn, exile target nonland permanent that player controls.",
+        "effects": [],
+        "choices": [],
+        "trigger": {
+          "event": "dealsCombatDamage",
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "flying",
+      "trample"
+    ],
+    "colors": "WUBRG",
+    "manaValue": 6
+  }
+}

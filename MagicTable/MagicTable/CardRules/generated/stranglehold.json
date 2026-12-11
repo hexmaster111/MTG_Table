@@ -1,0 +1,31 @@
+{
+  "card": {
+    "name": "Stranglehold",
+    "layout": "normal",
+    "manaCost": "{3}{R}",
+    "manaValue": 4,
+    "type": "Enchantment",
+    "text": "Your opponents can't search libraries.\nIf an opponent would begin an extra turn, that player skips that turn instead.",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{3}{R}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Your opponents can't search libraries.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "static",
+        "text": "If an opponent would begin an extra turn, that player skips that turn instead.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "R",
+    "manaValue": 4
+  }
+}

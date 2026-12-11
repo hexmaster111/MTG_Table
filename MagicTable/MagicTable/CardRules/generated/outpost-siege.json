@@ -1,0 +1,125 @@
+{
+  "card": {
+    "name": "Outpost Siege",
+    "layout": "normal",
+    "manaCost": "{3}{R}",
+    "manaValue": 4,
+    "type": "Enchantment",
+    "text": "As this enchantment enters, choose Khans or Dragons.\n• Khans — At the beginning of your upkeep, exile the top card of your library. Until end of turn, you may play that card.\n• Dragons — Whenever a creature you control leaves the battlefield, this enchantment deals 1 damage to any target.",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{3}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "As this enchantment enters, choose Khans or Dragons.",
+        "effects": [
+          {
+            "effect": "chooseMode",
+            "modes": [
+              "Khans",
+              "Dragons"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "mode",
+            "prompt": "Khans / Dragons",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1,
+            "labels": [
+              "Khans",
+              "Dragons"
+            ]
+          }
+        ],
+        "trigger": {
+          "self": true
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "• Khans — At the beginning of your upkeep, exile the top card of your library. Until end of turn, you may play that card.",
+        "effects": [
+          {
+            "effect": "exileTop",
+            "n": 1
+          },
+          {
+            "effect": "byHand",
+            "text": "Until end of turn, you may play that card."
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "upkeep",
+          "self": true,
+          "whose": "you"
+        },
+        "requiresMode": "Khans"
+      },
+      {
+        "kind": "triggered",
+        "text": "• Dragons — Whenever a creature you control leaves the battlefield, this enchantment deals 1 damage to any target.",
+        "effects": [
+          {
+            "effect": "damage",
+            "n": 1,
+            "to": {
+              "slot": 0
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "anyTarget",
+            "prompt": "any target",
+            "filter": {
+              "types": [
+                "creature",
+                "planeswalker"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "event": "leavesBattlefield",
+          "self": true,
+          "others": true,
+          "filter": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you"
+        },
+        "requiresMode": "Dragons"
+      }
+    ],
+    "colors": "R",
+    "manaValue": 4
+  }
+}

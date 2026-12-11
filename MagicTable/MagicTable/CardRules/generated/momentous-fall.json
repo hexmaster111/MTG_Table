@@ -1,0 +1,31 @@
+{
+  "card": {
+    "name": "Momentous Fall",
+    "layout": "normal",
+    "manaCost": "{2}{G}{G}",
+    "manaValue": 4,
+    "type": "Instant",
+    "text": "As an additional cost to cast this spell, sacrifice a creature.\nYou draw cards equal to the sacrificed creature's power, then you gain life equal to its toughness.",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{2}{G}{G}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "You draw cards equal to the sacrificed creature's power, then you gain life equal to its toughness.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "You draw cards equal to the sacrificed creature's power, then you gain life equal to its toughness."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "G",
+    "manaValue": 4
+  }
+}

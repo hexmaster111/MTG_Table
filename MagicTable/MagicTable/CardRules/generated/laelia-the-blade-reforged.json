@@ -1,0 +1,49 @@
+{
+  "card": {
+    "name": "Laelia, the Blade Reforged",
+    "layout": "normal",
+    "manaCost": "{2}{R}",
+    "manaValue": 3,
+    "type": "Legendary Creature — Spirit Warrior",
+    "text": "Haste\nWhenever Laelia attacks, exile the top card of your library. You may play that card this turn.\nWhenever one or more cards are put into exile from your library and/or your graveyard, put a +1/+1 counter on Laelia.",
+    "colors": "R",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Legendary Creature — Spirit Warrior",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{2}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever Laelia attacks, exile the top card of your library. You may play that card this turn.",
+        "effects": [
+          {
+            "effect": "exileTop",
+            "n": 1,
+            "playable": true
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "attacks",
+          "self": true
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever one or more cards are put into exile from your library and/or your graveyard, put a +1/+1 counter on Laelia.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "haste"
+    ],
+    "colors": "R",
+    "manaValue": 3
+  }
+}

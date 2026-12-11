@@ -1,0 +1,32 @@
+{
+  "card": {
+    "name": "Crypt Ghast",
+    "layout": "normal",
+    "manaCost": "{3}{B}",
+    "manaValue": 4,
+    "type": "Creature — Spirit",
+    "text": "Extort (Whenever you cast a spell, you may pay {W/B}. If you do, each opponent loses 1 life and you gain that much life.)\nWhenever you tap a Swamp for mana, add an additional {B}.",
+    "colors": "B",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Spirit",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{3}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever you tap a Swamp for mana, add an additional {B}.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "extort"
+    ],
+    "colors": "B",
+    "manaValue": 4
+  }
+}

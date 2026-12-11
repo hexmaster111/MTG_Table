@@ -1,0 +1,62 @@
+{
+  "card": {
+    "name": "Champion of Lambholt",
+    "layout": "normal",
+    "manaCost": "{1}{G}{G}",
+    "manaValue": 3,
+    "type": "Creature — Human Warrior",
+    "text": "Creatures with power less than this creature's power can't block creatures you control.\nWhenever another creature you control enters, put a +1/+1 counter on this creature.",
+    "colors": "G",
+    "power": "1",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Human Warrior",
+    "power": "1",
+    "toughness": "1",
+    "manaCost": "{1}{G}{G}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Creatures with power less than this creature's power can't block creatures you control.",
+        "effects": [
+          {
+            "effect": "smallCantBlock"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever another creature you control enters, put a +1/+1 counter on this creature.",
+        "effects": [
+          {
+            "effect": "counter",
+            "n": 1,
+            "kind": "+1/+1",
+            "who": {
+              "self": true
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "others": true,
+          "filter": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you"
+        }
+      }
+    ],
+    "colors": "G",
+    "manaValue": 3
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "card": {
+    "name": "Life from the Loam",
+    "layout": "normal",
+    "manaCost": "{1}{G}",
+    "manaValue": 2,
+    "type": "Sorcery",
+    "text": "Return up to three target land cards from your graveyard to your hand.\nDredge 3 (If you would draw a card, you may mill three cards instead. If you do, return this card from your graveyard to your hand.)",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{1}{G}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Return up to three target land cards from your graveyard to your hand.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "hand",
+            "toController": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "up to three target land cards",
+            "filter": {
+              "types": [
+                "land"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "graveyard",
+            "whose": "you",
+            "max": 3
+          }
+        ]
+      }
+    ],
+    "keywords": [
+      "dredge"
+    ],
+    "colors": "G",
+    "manaValue": 2
+  }
+}

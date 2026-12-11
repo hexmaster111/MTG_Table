@@ -1,0 +1,63 @@
+{
+  "card": {
+    "name": "Magus of the Abyss",
+    "layout": "normal",
+    "manaCost": "{3}{B}",
+    "manaValue": 4,
+    "type": "Creature — Human Wizard",
+    "text": "At the beginning of each player's upkeep, destroy target nonartifact creature that player controls of their choice. It can't be regenerated.",
+    "colors": "B",
+    "power": "4",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Human Wizard",
+    "power": "4",
+    "toughness": "3",
+    "manaCost": "{3}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of each player's upkeep, destroy target nonartifact creature that player controls of their choice. It can't be regenerated.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "graveyard",
+            "destroy": true,
+            "noRegen": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target nonartifact creature that player controls of their choice",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [
+                "artifact"
+              ],
+              "colors": "",
+              "notColors": "",
+              "loose": true
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "event": "upkeep",
+          "self": true
+        }
+      }
+    ],
+    "colors": "B",
+    "manaValue": 4
+  }
+}

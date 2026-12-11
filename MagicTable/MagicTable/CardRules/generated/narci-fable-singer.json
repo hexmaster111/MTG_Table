@@ -1,0 +1,58 @@
+{
+  "card": {
+    "name": "Narci, Fable Singer",
+    "layout": "normal",
+    "manaCost": "{1}{W}{B}{G}",
+    "manaValue": 4,
+    "type": "Legendary Creature — Human Bard",
+    "text": "Lifelink\nWhenever you sacrifice an enchantment, draw a card.\nWhenever the final chapter ability of a Saga you control resolves, each opponent loses X life and you gain X life, where X is that Saga's mana value.",
+    "colors": "WBG",
+    "power": "3",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Legendary Creature — Human Bard",
+    "power": "3",
+    "toughness": "3",
+    "manaCost": "{1}{W}{B}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever you sacrifice an enchantment, draw a card.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "sacrificed",
+          "self": true,
+          "others": true,
+          "filter": {
+            "types": [
+              "enchantment"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you"
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever the final chapter ability of a Saga you control resolves, each opponent loses X life and you gain X life, where X is that Saga's mana value.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "lifelink"
+    ],
+    "colors": "WBG",
+    "manaValue": 4
+  }
+}

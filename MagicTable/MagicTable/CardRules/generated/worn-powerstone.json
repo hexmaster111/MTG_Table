@@ -1,0 +1,32 @@
+{
+  "card": {
+    "name": "Worn Powerstone",
+    "layout": "normal",
+    "manaCost": "{3}",
+    "manaValue": 3,
+    "type": "Artifact",
+    "text": "This artifact enters tapped.\n{T}: Add {C}{C}.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact",
+    "produces": "C",
+    "manaCost": "{3}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This artifact enters tapped.",
+        "effects": [
+          {
+            "effect": "entersTapped"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "",
+    "manaValue": 3,
+    "manaUnits": "CC"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "card": {
+    "name": "Viseling",
+    "layout": "normal",
+    "manaCost": "{4}",
+    "manaValue": 4,
+    "type": "Artifact Creature — Phyrexian Construct",
+    "text": "At the beginning of each opponent's upkeep, this creature deals X damage to that player, where X is the number of cards in their hand minus 4.",
+    "colors": "",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Artifact Creature — Phyrexian Construct",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{4}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of each opponent's upkeep, this creature deals X damage to that player, where X is the number of cards in their hand minus 4.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "this creature deals X damage to that player, where X is the number of cards in their hand minus 4."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "upkeep",
+          "self": true,
+          "whose": "opponents"
+        }
+      }
+    ],
+    "colors": "",
+    "manaValue": 4
+  }
+}

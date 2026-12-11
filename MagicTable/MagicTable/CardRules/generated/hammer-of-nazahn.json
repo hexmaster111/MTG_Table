@@ -1,0 +1,98 @@
+{
+  "card": {
+    "name": "Hammer of Nazahn",
+    "layout": "normal",
+    "manaCost": "{4}",
+    "manaValue": 4,
+    "type": "Legendary Artifact — Equipment",
+    "text": "Whenever Hammer of Nazahn or another Equipment you control enters, you may attach that Equipment to target creature you control.\nEquipped creature gets +2/+0 and has indestructible.\nEquip {4}",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Legendary Artifact — Equipment",
+    "manaCost": "{4}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever Hammer of Nazahn or another Equipment you control enters, you may attach that Equipment to target creature you control.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "you may attach that Equipment to target creature you control."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "self": true,
+          "others": true,
+          "filter": {
+            "types": [
+              "Equipment"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you"
+        },
+        "optional": true
+      },
+      {
+        "kind": "static",
+        "text": "Equipped creature gets +2/+0 and has indestructible.",
+        "effects": [
+          {
+            "effect": "attachedBoost",
+            "p": 2
+          },
+          {
+            "effect": "grantKeyword",
+            "attached": true,
+            "keywords": [
+              "indestructible"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "Equip {4}",
+        "effects": [
+          {
+            "effect": "attach"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature you control",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1,
+            "other": true
+          }
+        ],
+        "cost": {
+          "mana": "{4}"
+        }
+      }
+    ],
+    "keywords": [
+      "equip"
+    ],
+    "colors": "",
+    "manaValue": 4
+  }
+}

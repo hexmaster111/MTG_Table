@@ -1,0 +1,46 @@
+{
+  "card": {
+    "name": "Disdainful Stroke",
+    "layout": "normal",
+    "manaCost": "{1}{U}",
+    "manaValue": 2,
+    "type": "Instant",
+    "text": "Counter target spell with mana value 4 or greater.",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{1}{U}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Counter target spell with mana value 4 or greater.",
+        "effects": [
+          {
+            "effect": "counterSpell"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "spell",
+            "prompt": "target spell with mana value 4 or greater",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "loose": true
+            },
+            "zone": "graveyard",
+            "min": 1,
+            "max": 1
+          }
+        ]
+      }
+    ],
+    "colors": "U",
+    "manaValue": 2
+  }
+}

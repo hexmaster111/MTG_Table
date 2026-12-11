@@ -1,0 +1,75 @@
+{
+  "card": {
+    "name": "Curse of Verbosity",
+    "layout": "normal",
+    "manaCost": "{2}{U}",
+    "manaValue": 3,
+    "type": "Enchantment — Aura Curse",
+    "text": "Enchant player\nWhenever enchanted player is attacked, you draw a card. Each opponent attacking that player does the same.",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Enchantment — Aura Curse",
+    "manaCost": "{2}{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Enchant player",
+        "effects": [
+          {
+            "effect": "enchantPlayer"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "player",
+            "prompt": "player to enchant",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "self": true
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever enchanted player is attacked, you draw a card. Each opponent attacking that player does the same.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 1
+          },
+          {
+            "effect": "attackerToo",
+            "inner": [
+              {
+                "effect": "draw",
+                "n": 1
+              }
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "playerAttacked",
+          "others": true
+        }
+      }
+    ],
+    "keywords": [
+      "enchant"
+    ],
+    "colors": "U",
+    "manaValue": 3
+  }
+}

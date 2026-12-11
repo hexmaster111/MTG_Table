@@ -1,0 +1,46 @@
+{
+  "card": {
+    "name": "Sliver Hivelord",
+    "layout": "normal",
+    "manaCost": "{W}{U}{B}{R}{G}",
+    "manaValue": 5,
+    "type": "Legendary Creature — Sliver",
+    "text": "Sliver creatures you control have indestructible. (Damage and effects that say \"destroy\" don't destroy them.)",
+    "colors": "WUBRG",
+    "power": "5",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Legendary Creature — Sliver",
+    "power": "5",
+    "toughness": "5",
+    "manaCost": "{W}{U}{B}{R}{G}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Sliver creatures you control have indestructible.",
+        "effects": [
+          {
+            "effect": "grantKeyword",
+            "filter": {
+              "types": [
+                "Sliver",
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "keywords": [
+              "indestructible"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "WUBRG",
+    "manaValue": 5
+  }
+}

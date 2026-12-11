@@ -1,0 +1,49 @@
+{
+  "card": {
+    "name": "Crackling Doom",
+    "layout": "normal",
+    "manaCost": "{R}{W}{B}",
+    "manaValue": 3,
+    "type": "Instant",
+    "text": "Crackling Doom deals 2 damage to each opponent. Each opponent sacrifices a creature with the greatest power among creatures that player controls.",
+    "colors": "WBR"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{R}{W}{B}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Crackling Doom deals 2 damage to each opponent. Each opponent sacrifices a creature with the greatest power among creatures that player controls.",
+        "effects": [
+          {
+            "effect": "life",
+            "who": "eachOpponent",
+            "delta": -2,
+            "damage": true
+          },
+          {
+            "effect": "sacrificeEach",
+            "who": "eachOpponent",
+            "n": 1,
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "loose": true
+            },
+            "what": "creature with the greatest power among creatures that player controls"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "WBR",
+    "manaValue": 3
+  }
+}

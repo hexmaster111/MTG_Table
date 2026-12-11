@@ -1,0 +1,49 @@
+{
+  "card": {
+    "name": "Borderland Behemoth",
+    "layout": "normal",
+    "manaCost": "{5}{R}{R}",
+    "manaValue": 7,
+    "type": "Creature — Giant Warrior",
+    "text": "Trample\nThis creature gets +4/+4 for each other Giant you control.",
+    "colors": "R",
+    "power": "4",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Giant Warrior",
+    "power": "4",
+    "toughness": "4",
+    "manaCost": "{5}{R}{R}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This creature gets +4/+4 for each other Giant you control.",
+        "effects": [
+          {
+            "effect": "selfBoost",
+            "filter": {
+              "types": [
+                "Giant"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "p": 4,
+            "t": 4,
+            "other": true,
+            "whose": "you"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "trample"
+    ],
+    "colors": "R",
+    "manaValue": 7
+  }
+}

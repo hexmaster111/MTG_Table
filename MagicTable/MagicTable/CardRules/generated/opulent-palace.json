@@ -1,0 +1,28 @@
+{
+  "card": {
+    "name": "Opulent Palace",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "This land enters tapped.\n{T}: Add {B}, {G}, or {U}.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "UBG",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This land enters tapped.",
+        "effects": [
+          {
+            "effect": "entersTapped"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": ""
+  }
+}

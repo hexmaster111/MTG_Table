@@ -1,0 +1,41 @@
+{
+  "card": {
+    "name": "Ludevic, Necro-Alchemist",
+    "layout": "normal",
+    "manaCost": "{1}{U}{R}",
+    "manaValue": 3,
+    "type": "Legendary Creature — Human Wizard",
+    "text": "At the beginning of each player's end step, that player may draw a card if a player other than you lost life this turn.\nPartner (You can have two commanders if both have partner.)",
+    "colors": "UR",
+    "power": "1",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Legendary Creature — Human Wizard",
+    "power": "1",
+    "toughness": "4",
+    "manaCost": "{1}{U}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of each player's end step, that player may draw a card if a player other than you lost life this turn.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "that player may draw a card if a player other than you lost life this turn."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "endStep",
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "partner"
+    ],
+    "colors": "UR",
+    "manaValue": 3
+  }
+}

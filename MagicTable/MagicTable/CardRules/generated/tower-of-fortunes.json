@@ -1,0 +1,35 @@
+{
+  "card": {
+    "name": "Tower of Fortunes",
+    "layout": "normal",
+    "manaCost": "{4}",
+    "manaValue": 4,
+    "type": "Artifact",
+    "text": "{8}, {T}: Draw four cards.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact",
+    "manaCost": "{4}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{8}, {T}: Draw four cards.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 4
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{8}",
+          "tap": true
+        }
+      }
+    ],
+    "colors": "",
+    "manaValue": 4
+  }
+}

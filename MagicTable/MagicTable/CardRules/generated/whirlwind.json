@@ -1,0 +1,39 @@
+{
+  "card": {
+    "name": "Whirlwind",
+    "layout": "normal",
+    "manaCost": "{2}{G}{G}",
+    "manaValue": 4,
+    "type": "Sorcery",
+    "text": "Destroy all creatures with flying.",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{2}{G}{G}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Destroy all creatures with flying.",
+        "effects": [
+          {
+            "effect": "destroyAll",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "creatureKeyword": "flying"
+            }
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "G",
+    "manaValue": 4
+  }
+}

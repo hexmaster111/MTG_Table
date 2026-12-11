@@ -1,0 +1,47 @@
+{
+  "card": {
+    "name": "Ghostblade Eidolon",
+    "layout": "normal",
+    "manaCost": "{2}{W}",
+    "manaValue": 3,
+    "type": "Enchantment Creature — Spirit",
+    "text": "Bestow {5}{W} (If you cast this card for its bestow cost, it's an Aura spell with enchant creature. It becomes a creature again if it's not attached.)\nDouble strike (This creature deals both first-strike and regular combat damage.)\nEnchanted creature gets +1/+1 and has double strike.",
+    "colors": "W",
+    "power": "1",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Enchantment Creature — Spirit",
+    "power": "1",
+    "toughness": "1",
+    "manaCost": "{2}{W}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Enchanted creature gets +1/+1 and has double strike.",
+        "effects": [
+          {
+            "effect": "attachedBoost",
+            "p": 1,
+            "t": 1
+          },
+          {
+            "effect": "grantKeyword",
+            "attached": true,
+            "keywords": [
+              "double"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "bestow",
+      "double"
+    ],
+    "colors": "W",
+    "manaValue": 3
+  }
+}

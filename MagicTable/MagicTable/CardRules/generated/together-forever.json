@@ -1,0 +1,51 @@
+{
+  "card": {
+    "name": "Together Forever",
+    "layout": "normal",
+    "manaCost": "{W}{W}",
+    "manaValue": 2,
+    "type": "Enchantment",
+    "text": "When this enchantment enters, support 2. (Put a +1/+1 counter on each of up to two target creatures.)\n{1}: Choose target creature with a counter on it. When that creature dies this turn, return that card to its owner's hand.",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{W}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this enchantment enters, support 2.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "support 2."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "{1}: Choose target creature with a counter on it. When that creature dies this turn, return that card to its owner's hand.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Choose target creature with a counter on it."
+          },
+          {
+            "effect": "byHand",
+            "text": "When that creature dies this turn, return that card to its owner's hand."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "mana": "{1}"
+        }
+      }
+    ],
+    "colors": "W",
+    "manaValue": 2
+  }
+}

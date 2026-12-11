@@ -1,0 +1,49 @@
+{
+  "card": {
+    "name": "Abzan Falconer",
+    "layout": "normal",
+    "manaCost": "{2}{W}",
+    "manaValue": 3,
+    "type": "Creature — Human Soldier",
+    "text": "Outlast {W} ({W}, {T}: Put a +1/+1 counter on this creature. Outlast only as a sorcery.)\nEach creature you control with a +1/+1 counter on it has flying.",
+    "colors": "W",
+    "power": "2",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Human Soldier",
+    "power": "2",
+    "toughness": "3",
+    "manaCost": "{2}{W}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Each creature you control with a +1/+1 counter on it has flying.",
+        "effects": [
+          {
+            "effect": "grantKeyword",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "withCounter": "+1/+1"
+            },
+            "keywords": [
+              "flying"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "outlast"
+    ],
+    "colors": "W",
+    "manaValue": 3
+  }
+}

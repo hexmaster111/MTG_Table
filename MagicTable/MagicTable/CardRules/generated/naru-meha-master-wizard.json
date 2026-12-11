@@ -1,0 +1,68 @@
+{
+  "card": {
+    "name": "Naru Meha, Master Wizard",
+    "layout": "normal",
+    "manaCost": "{2}{U}{U}",
+    "manaValue": 4,
+    "type": "Legendary Creature — Human Wizard",
+    "text": "Flash\nWhen Naru Meha enters, copy target instant or sorcery spell you control. You may choose new targets for the copy.\nOther Wizards you control get +1/+1.",
+    "colors": "U",
+    "power": "3",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Legendary Creature — Human Wizard",
+    "power": "3",
+    "toughness": "3",
+    "manaCost": "{2}{U}{U}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When Naru Meha enters, copy target instant or sorcery spell you control. You may choose new targets for the copy.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "copy target instant or sorcery spell you control."
+          },
+          {
+            "effect": "byHand",
+            "text": "You may choose new targets for the copy."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "self": true
+        },
+        "optional": true
+      },
+      {
+        "kind": "static",
+        "text": "Other Wizards you control get +1/+1.",
+        "effects": [
+          {
+            "effect": "lord",
+            "other": true,
+            "filter": {
+              "types": [
+                "Wizard"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "p": 1,
+            "t": 1
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "flash"
+    ],
+    "colors": "U",
+    "manaValue": 4
+  }
+}

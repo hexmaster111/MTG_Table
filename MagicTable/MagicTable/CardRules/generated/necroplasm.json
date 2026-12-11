@@ -1,0 +1,63 @@
+{
+  "card": {
+    "name": "Necroplasm",
+    "layout": "normal",
+    "manaCost": "{1}{B}{B}",
+    "manaValue": 3,
+    "type": "Creature — Ooze",
+    "text": "At the beginning of your upkeep, put a +1/+1 counter on this creature.\nAt the beginning of your end step, destroy each creature with mana value equal to the number of +1/+1 counters on this creature.\nDredge 2 (If you would draw a card, you may mill two cards instead. If you do, return this card from your graveyard to your hand.)",
+    "colors": "B",
+    "power": "1",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Ooze",
+    "power": "1",
+    "toughness": "1",
+    "manaCost": "{1}{B}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of your upkeep, put a +1/+1 counter on this creature.",
+        "effects": [
+          {
+            "effect": "counter",
+            "n": 1,
+            "kind": "+1/+1",
+            "who": {
+              "self": true
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "upkeep",
+          "self": true,
+          "whose": "you"
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "At the beginning of your end step, destroy each creature with mana value equal to the number of +1/+1 counters on this creature.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "destroy each creature with mana value equal to the number of +1/+1 counters on this creature."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "endStep",
+          "self": true,
+          "whose": "you"
+        }
+      }
+    ],
+    "keywords": [
+      "dredge"
+    ],
+    "colors": "B",
+    "manaValue": 3
+  }
+}

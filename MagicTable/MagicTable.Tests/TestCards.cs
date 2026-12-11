@@ -100,6 +100,8 @@ internal static class TestCards
             "Indestructible (Effects that say \"destroy\" don't destroy this artifact.)\n{T}: Add one mana of any color."),
         ["Day of the Dragons"] = Card("Day of the Dragons", "normal", "{4}{U}{U}{U}", 7, "Enchantment", "U", null, null, null,
             "When this enchantment enters, exile all creatures you control. Then create that many 5/5 red Dragon creature tokens with flying.\nWhen this enchantment leaves the battlefield, sacrifice all Dragons you control. Then return the exiled cards to the battlefield under your control."),
+        ["Decimate"] = Card("Decimate", "normal", "{2}{R}{G}", 4, "Sorcery", "RG", null, null, null,
+            "Destroy target artifact, target creature, target enchantment, and target land. (You can't cast this spell unless you have legal choices for all its targets.)"),
         ["Decree of Justice"] = Card("Decree of Justice", "normal", "{X}{X}{2}{W}{W}", 4, "Sorcery", "W", null, null, null,
             "Create X 4/4 white Angel creature tokens with flying.\nCycling {2}{W} ({2}{W}, Discard this card: Draw a card.)\nWhen you cycle this card, you may pay {X}. If you do, create X 1/1 white Soldier creature tokens."),
         ["Den Protector"] = Card("Den Protector", "normal", "{1}{G}", 2, "Creature — Human Warrior", "G", "2", "1", null,

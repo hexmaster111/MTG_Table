@@ -1,0 +1,41 @@
+{
+  "card": {
+    "name": "Myriad Construct",
+    "layout": "normal",
+    "manaCost": "{4}",
+    "manaValue": 4,
+    "type": "Artifact Creature — Construct",
+    "text": "Kicker {3}\nIf this creature was kicked, it enters with a +1/+1 counter on it for each nonbasic land your opponents control.\nWhen this creature becomes the target of a spell, sacrifice it and create a number of 1/1 colorless Construct artifact creature tokens equal to its power.",
+    "colors": "",
+    "power": "4",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Artifact Creature — Construct",
+    "power": "4",
+    "toughness": "4",
+    "manaCost": "{4}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "If this creature was kicked, it enters with a +1/+1 counter on it for each nonbasic land your opponents control.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "When this creature becomes the target of a spell, sacrifice it and create a number of 1/1 colorless Construct artifact creature tokens equal to its power.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "kicker"
+    ],
+    "colors": "",
+    "manaValue": 4,
+    "kicker": {
+      "cost": "{3}"
+    }
+  }
+}

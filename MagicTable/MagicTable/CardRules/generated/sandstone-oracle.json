@@ -1,0 +1,59 @@
+{
+  "card": {
+    "name": "Sandstone Oracle",
+    "layout": "normal",
+    "manaCost": "{7}",
+    "manaValue": 7,
+    "type": "Artifact Creature — Sphinx",
+    "text": "Flying\nWhen this creature enters, choose an opponent. If that player has more cards in hand than you, draw cards equal to the difference.",
+    "colors": "",
+    "power": "4",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Artifact Creature — Sphinx",
+    "power": "4",
+    "toughness": "4",
+    "manaCost": "{7}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, choose an opponent. If that player has more cards in hand than you, draw cards equal to the difference.",
+        "effects": [
+          {
+            "effect": "chosen"
+          },
+          {
+            "effect": "byHand",
+            "text": "If that player has more cards in hand than you, draw cards equal to the difference."
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "player",
+            "prompt": "an opponent",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "opponents",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "",
+    "manaValue": 7
+  }
+}

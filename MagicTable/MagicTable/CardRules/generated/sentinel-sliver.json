@@ -1,0 +1,46 @@
+{
+  "card": {
+    "name": "Sentinel Sliver",
+    "layout": "normal",
+    "manaCost": "{1}{W}",
+    "manaValue": 2,
+    "type": "Creature — Sliver",
+    "text": "Sliver creatures you control have vigilance. (Attacking doesn't cause them to tap.)",
+    "colors": "W",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Sliver",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{1}{W}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Sliver creatures you control have vigilance.",
+        "effects": [
+          {
+            "effect": "grantKeyword",
+            "filter": {
+              "types": [
+                "Sliver",
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "keywords": [
+              "vigilance"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "W",
+    "manaValue": 2
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "card": {
+    "name": "Everlasting Torment",
+    "layout": "normal",
+    "manaCost": "{2}{B/R}",
+    "manaValue": 3,
+    "type": "Enchantment",
+    "text": "Players can't gain life.\nDamage can't be prevented.\nAll damage is dealt as though its source had wither. (A source with wither deals damage to creatures in the form of -1/-1 counters.)",
+    "colors": "BR"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{2}{B/R}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Players can't gain life.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "static",
+        "text": "Damage can't be prevented.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "static",
+        "text": "All damage is dealt as though its source had wither.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "BR",
+    "manaValue": 3
+  }
+}

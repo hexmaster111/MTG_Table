@@ -1,0 +1,56 @@
+{
+  "card": {
+    "name": "Orochi Hatchery",
+    "layout": "normal",
+    "manaCost": "{X}{X}",
+    "type": "Artifact",
+    "text": "This artifact enters with X charge counters on it.\n{5}, {T}: Create a 1/1 green Snake creature token for each charge counter on this artifact.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact",
+    "manaCost": "{X}{X}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This artifact enters with X charge counters on it.",
+        "effects": [
+          {
+            "effect": "entersWithCounters",
+            "kind": "charge",
+            "castX": true
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "{5}, {T}: Create a 1/1 green Snake creature token for each charge counter on this artifact.",
+        "effects": [
+          {
+            "effect": "recountX",
+            "from": {
+              "selfCounters": "charge"
+            }
+          },
+          {
+            "effect": "token",
+            "n": -1,
+            "label": "1/1 Snake"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{5}",
+          "tap": true
+        },
+        "xFrom": {
+          "selfCounters": "charge"
+        }
+      }
+    ],
+    "colors": ""
+  }
+}

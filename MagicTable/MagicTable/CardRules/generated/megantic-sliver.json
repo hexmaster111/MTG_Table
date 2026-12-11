@@ -1,0 +1,45 @@
+{
+  "card": {
+    "name": "Megantic Sliver",
+    "layout": "normal",
+    "manaCost": "{5}{G}",
+    "manaValue": 6,
+    "type": "Creature — Sliver",
+    "text": "Sliver creatures you control get +3/+3.",
+    "colors": "G",
+    "power": "3",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Sliver",
+    "power": "3",
+    "toughness": "3",
+    "manaCost": "{5}{G}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Sliver creatures you control get +3/+3.",
+        "effects": [
+          {
+            "effect": "lord",
+            "filter": {
+              "types": [
+                "Sliver",
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "p": 3,
+            "t": 3
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "G",
+    "manaValue": 6
+  }
+}

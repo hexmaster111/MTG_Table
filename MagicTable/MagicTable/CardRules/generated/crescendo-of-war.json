@@ -1,0 +1,67 @@
+{
+  "card": {
+    "name": "Crescendo of War",
+    "layout": "normal",
+    "manaCost": "{3}{W}",
+    "manaValue": 4,
+    "type": "Enchantment",
+    "text": "At the beginning of each upkeep, put a strife counter on this enchantment.\nAttacking creatures get +1/+0 for each strife counter on this enchantment.\nBlocking creatures you control get +1/+0 for each strife counter on this enchantment.",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{3}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of each upkeep, put a strife counter on this enchantment.",
+        "effects": [
+          {
+            "effect": "counter",
+            "n": 1,
+            "kind": "strife",
+            "who": {
+              "self": true
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "upkeep",
+          "self": true
+        }
+      },
+      {
+        "kind": "static",
+        "text": "Attacking creatures get +1/+0 for each strife counter on this enchantment.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "static",
+        "text": "Blocking creatures you control get +1/+0 for each strife counter on this enchantment.",
+        "effects": [
+          {
+            "effect": "lord",
+            "filter": {
+              "types": [
+                "Blocking",
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "p": 1,
+            "perCounter": "strife"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "W",
+    "manaValue": 4
+  }
+}

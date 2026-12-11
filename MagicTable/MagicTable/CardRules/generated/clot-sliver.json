@@ -1,0 +1,62 @@
+{
+  "card": {
+    "name": "Clot Sliver",
+    "layout": "normal",
+    "manaCost": "{1}{B}",
+    "manaValue": 2,
+    "type": "Creature — Sliver",
+    "text": "All Slivers have \"{2}: Regenerate this permanent.\"",
+    "colors": "B",
+    "power": "1",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Sliver",
+    "power": "1",
+    "toughness": "1",
+    "manaCost": "{1}{B}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "All Slivers have \"{2}: Regenerate this permanent.\"",
+        "effects": [
+          {
+            "effect": "grantAbility",
+            "filter": {
+              "types": [
+                "Sliver"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "allPlayers": true,
+            "granted": [
+              {
+                "kind": "activated",
+                "text": "{2}: Regenerate this permanent.",
+                "effects": [
+                  {
+                    "effect": "regenerate",
+                    "what": {
+                      "self": true
+                    }
+                  }
+                ],
+                "supported": true,
+                "choices": [],
+                "cost": {
+                  "mana": "{2}"
+                }
+              }
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "B",
+    "manaValue": 2
+  }
+}

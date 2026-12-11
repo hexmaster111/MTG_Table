@@ -1,0 +1,56 @@
+{
+  "card": {
+    "name": "Destiny Spinner",
+    "layout": "normal",
+    "manaCost": "{1}{G}",
+    "manaValue": 2,
+    "type": "Enchantment Creature — Human",
+    "text": "Creature and enchantment spells you control can't be countered.\n{3}{G}: Target land you control becomes an X/X Elemental creature with trample and haste until end of turn, where X is the number of enchantments you control. It's still a land.",
+    "colors": "G",
+    "power": "2",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Enchantment Creature — Human",
+    "power": "2",
+    "toughness": "3",
+    "manaCost": "{1}{G}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Creature and enchantment spells you control can't be countered.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "{3}{G}: Target land you control becomes an X/X Elemental creature with trample and haste until end of turn, where X is the number of enchantments you control. It's still a land.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Target land you control becomes an X/X Elemental creature with trample and haste until end of turn, where X is the number of enchantments you control."
+          },
+          {
+            "effect": "nothing"
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "mana": "{3}{G}"
+        },
+        "xFrom": {
+          "yours": {
+            "types": [
+              "enchantment"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          }
+        }
+      }
+    ],
+    "colors": "G",
+    "manaValue": 2
+  }
+}

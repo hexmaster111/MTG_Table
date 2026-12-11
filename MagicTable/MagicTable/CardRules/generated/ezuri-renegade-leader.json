@@ -1,0 +1,88 @@
+{
+  "card": {
+    "name": "Ezuri, Renegade Leader",
+    "layout": "normal",
+    "manaCost": "{1}{G}{G}",
+    "manaValue": 3,
+    "type": "Legendary Creature — Elf Warrior",
+    "text": "{G}: Regenerate another target Elf.\n{2}{G}{G}{G}: Elf creatures you control get +3/+3 and gain trample until end of turn.",
+    "colors": "G",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Legendary Creature — Elf Warrior",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{1}{G}{G}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{G}: Regenerate another target Elf.",
+        "effects": [
+          {
+            "effect": "regenerate",
+            "what": {
+              "slot": 0
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "another target Elf",
+            "filter": {
+              "types": [
+                "Elf"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1,
+            "other": true
+          }
+        ],
+        "cost": {
+          "mana": "{G}"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "{2}{G}{G}{G}: Elf creatures you control get +3/+3 and gain trample until end of turn.",
+        "effects": [
+          {
+            "effect": "pump",
+            "p": 3,
+            "t": 3,
+            "who": {
+              "group": {
+                "types": [
+                  "Elf",
+                  "creature"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              },
+              "groupWhose": "you"
+            },
+            "keywords": [
+              "trample"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{2}{G}{G}{G}"
+        }
+      }
+    ],
+    "colors": "G",
+    "manaValue": 3
+  }
+}

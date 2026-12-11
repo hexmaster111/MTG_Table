@@ -1,0 +1,18 @@
+{
+  "card": {
+    "name": "Selesnya Signet",
+    "layout": "normal",
+    "manaCost": "{2}",
+    "manaValue": 2,
+    "type": "Artifact",
+    "text": "{1}, {T}: Add {G}{W}.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact",
+    "produces": "WG",
+    "manaCost": "{2}",
+    "colors": "",
+    "manaValue": 2
+  }
+}

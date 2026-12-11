@@ -1,0 +1,70 @@
+{
+  "card": {
+    "name": "Scuttling Doom Engine",
+    "layout": "normal",
+    "manaCost": "{6}",
+    "manaValue": 6,
+    "type": "Artifact Creature — Construct",
+    "text": "This creature can't be blocked by creatures with power 2 or less.\nWhen this creature dies, it deals 6 damage to target opponent or planeswalker.",
+    "colors": "",
+    "power": "6",
+    "toughness": "6"
+  },
+  "rules": {
+    "type": "Artifact Creature — Construct",
+    "power": "6",
+    "toughness": "6",
+    "manaCost": "{6}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This creature can't be blocked by creatures with power 2 or less.",
+        "effects": [
+          {
+            "effect": "evasion",
+            "power": 2,
+            "less": true
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "When this creature dies, it deals 6 damage to target opponent or planeswalker.",
+        "effects": [
+          {
+            "effect": "damage",
+            "n": 6,
+            "to": {
+              "slot": 0
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "player",
+            "prompt": "target opponent or planeswalker",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "opponents",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "event": "dies",
+          "self": true
+        }
+      }
+    ],
+    "colors": "",
+    "manaValue": 6
+  }
+}

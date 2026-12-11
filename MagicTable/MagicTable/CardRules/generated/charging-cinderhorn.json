@@ -1,0 +1,36 @@
+{
+  "card": {
+    "name": "Charging Cinderhorn",
+    "layout": "normal",
+    "manaCost": "{3}{R}",
+    "manaValue": 4,
+    "type": "Creature — Elemental Ox",
+    "text": "Haste\nAt the beginning of each player's end step, if no creatures attacked this turn, put a fury counter on this creature. Then this creature deals damage equal to the number of fury counters on it to that player.",
+    "colors": "R",
+    "power": "4",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Elemental Ox",
+    "power": "4",
+    "toughness": "2",
+    "manaCost": "{3}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of each player's end step, if no creatures attacked this turn, put a fury counter on this creature. Then this creature deals damage equal to the number of fury counters on it to that player.",
+        "effects": [],
+        "choices": [],
+        "trigger": {
+          "event": "endStep",
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "haste"
+    ],
+    "colors": "R",
+    "manaValue": 4
+  }
+}

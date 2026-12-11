@@ -1,0 +1,76 @@
+{
+  "card": {
+    "name": "Ghired, Conclave Exile",
+    "layout": "normal",
+    "manaCost": "{2}{R}{G}{W}",
+    "manaValue": 5,
+    "type": "Legendary Creature — Human Shaman",
+    "text": "When Ghired enters, create a 4/4 green Rhino creature token with trample.\nWhenever Ghired attacks, populate. The token enters tapped and attacking. (To populate, create a token that's a copy of a creature token you control.)",
+    "colors": "WRG",
+    "power": "2",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Legendary Creature — Human Shaman",
+    "power": "2",
+    "toughness": "5",
+    "manaCost": "{2}{R}{G}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When Ghired enters, create a 4/4 green Rhino creature token with trample.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "4/4 Rhino"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever Ghired attacks, populate. The token enters tapped and attacking.",
+        "effects": [
+          {
+            "effect": "populate"
+          },
+          {
+            "effect": "byHand",
+            "text": "The token enters tapped and attacking."
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "a creature token to copy",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "token": true
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "event": "attacks",
+          "self": true
+        }
+      }
+    ],
+    "colors": "WRG",
+    "manaValue": 5
+  }
+}

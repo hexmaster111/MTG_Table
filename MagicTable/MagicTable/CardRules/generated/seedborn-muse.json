@@ -1,0 +1,29 @@
+{
+  "card": {
+    "name": "Seedborn Muse",
+    "layout": "normal",
+    "manaCost": "{3}{G}{G}",
+    "manaValue": 5,
+    "type": "Creature — Spirit",
+    "text": "Untap all permanents you control during each other player's untap step.",
+    "colors": "G",
+    "power": "2",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Spirit",
+    "power": "2",
+    "toughness": "4",
+    "manaCost": "{3}{G}{G}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Untap all permanents you control during each other player's untap step.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "G",
+    "manaValue": 5
+  }
+}

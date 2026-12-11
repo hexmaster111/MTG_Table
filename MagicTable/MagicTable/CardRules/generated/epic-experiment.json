@@ -1,0 +1,17 @@
+{
+  "card": {
+    "name": "Epic Experiment",
+    "layout": "normal",
+    "manaCost": "{X}{U}{R}",
+    "manaValue": 2,
+    "type": "Sorcery",
+    "text": "Exile the top X cards of your library. You may cast instant and sorcery spells with mana value X or less from among them without paying their mana costs. Then put all cards exiled this way that weren't cast into your graveyard.",
+    "colors": "UR"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{X}{U}{R}",
+    "colors": "UR",
+    "manaValue": 2
+  }
+}

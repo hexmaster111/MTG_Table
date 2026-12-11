@@ -1,0 +1,52 @@
+{
+  "card": {
+    "name": "Felidar Sovereign",
+    "layout": "normal",
+    "manaCost": "{4}{W}{W}",
+    "manaValue": 6,
+    "type": "Creature — Cat Beast",
+    "text": "Vigilance (Attacking doesn't cause this creature to tap.)\nLifelink (Damage dealt by this creature also causes you to gain that much life.)\nAt the beginning of your upkeep, if you have 40 or more life, you win the game.",
+    "colors": "W",
+    "power": "4",
+    "toughness": "6"
+  },
+  "rules": {
+    "type": "Creature — Cat Beast",
+    "power": "4",
+    "toughness": "6",
+    "manaCost": "{4}{W}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of your upkeep, if you have 40 or more life, you win the game.",
+        "effects": [
+          {
+            "effect": "ifState",
+            "cond": {
+              "kind": "life",
+              "n": 40
+            },
+            "then": [
+              {
+                "effect": "win"
+              }
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "upkeep",
+          "self": true,
+          "whose": "you"
+        }
+      }
+    ],
+    "keywords": [
+      "vigilance",
+      "lifelink"
+    ],
+    "colors": "W",
+    "manaValue": 6
+  }
+}

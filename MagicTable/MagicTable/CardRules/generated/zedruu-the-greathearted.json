@@ -1,0 +1,53 @@
+{
+  "card": {
+    "name": "Zedruu the Greathearted",
+    "layout": "normal",
+    "manaCost": "{1}{U}{R}{W}",
+    "manaValue": 4,
+    "type": "Legendary Creature — Minotaur Monk",
+    "text": "At the beginning of your upkeep, you gain X life and draw X cards, where X is the number of permanents you own that your opponents control.\n{U}{R}{W}: Target opponent gains control of target permanent you control.",
+    "colors": "WUR",
+    "power": "2",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Legendary Creature — Minotaur Monk",
+    "power": "2",
+    "toughness": "4",
+    "manaCost": "{1}{U}{R}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of your upkeep, you gain X life and draw X cards, where X is the number of permanents you own that your opponents control.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "you gain X life and draw X cards, where X is the number of permanents you own that your opponents control."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "upkeep",
+          "self": true,
+          "whose": "you"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "{U}{R}{W}: Target opponent gains control of target permanent you control.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Target opponent gains control of target permanent you control."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "mana": "{U}{R}{W}"
+        }
+      }
+    ],
+    "colors": "WUR",
+    "manaValue": 4
+  }
+}

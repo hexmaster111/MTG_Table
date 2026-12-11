@@ -1,0 +1,33 @@
+{
+  "card": {
+    "name": "Sphinx of Jwar Isle",
+    "layout": "normal",
+    "manaCost": "{4}{U}{U}",
+    "manaValue": 6,
+    "type": "Creature — Sphinx",
+    "text": "Flying\nShroud (This creature can't be the target of spells or abilities.)\nYou may look at the top card of your library any time.",
+    "colors": "U",
+    "power": "5",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Creature — Sphinx",
+    "power": "5",
+    "toughness": "5",
+    "manaCost": "{4}{U}{U}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "You may look at the top card of your library any time.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "flying",
+      "shroud"
+    ],
+    "colors": "U",
+    "manaValue": 6
+  }
+}

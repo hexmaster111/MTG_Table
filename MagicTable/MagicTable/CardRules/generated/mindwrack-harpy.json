@@ -1,0 +1,44 @@
+{
+  "card": {
+    "name": "Mindwrack Harpy",
+    "layout": "normal",
+    "manaCost": "{3}{B}",
+    "manaValue": 4,
+    "type": "Enchantment Creature — Harpy",
+    "text": "Flying\nAt the beginning of combat on your turn, each player mills three cards.",
+    "colors": "B",
+    "power": "3",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Enchantment Creature — Harpy",
+    "power": "3",
+    "toughness": "2",
+    "manaCost": "{3}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of combat on your turn, each player mills three cards.",
+        "effects": [
+          {
+            "effect": "mill",
+            "who": "eachPlayer",
+            "n": 3
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "beginCombat",
+          "self": true,
+          "whose": "you"
+        }
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "B",
+    "manaValue": 4
+  }
+}

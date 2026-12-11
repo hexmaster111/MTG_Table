@@ -1,0 +1,61 @@
+{
+  "card": {
+    "name": "Thornwind Faeries",
+    "layout": "normal",
+    "manaCost": "{1}{U}{U}",
+    "manaValue": 3,
+    "type": "Creature — Faerie",
+    "text": "Flying\n{T}: This creature deals 1 damage to any target.",
+    "colors": "U",
+    "power": "1",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Faerie",
+    "power": "1",
+    "toughness": "1",
+    "manaCost": "{1}{U}{U}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{T}: This creature deals 1 damage to any target.",
+        "effects": [
+          {
+            "effect": "damage",
+            "n": 1,
+            "to": {
+              "slot": 0
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "anyTarget",
+            "prompt": "any target",
+            "filter": {
+              "types": [
+                "creature",
+                "planeswalker"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "tap": true
+        }
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "U",
+    "manaValue": 3
+  }
+}

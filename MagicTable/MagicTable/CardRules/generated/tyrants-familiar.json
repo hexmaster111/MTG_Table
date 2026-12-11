@@ -1,0 +1,33 @@
+{
+  "card": {
+    "name": "Tyrant's Familiar",
+    "layout": "normal",
+    "manaCost": "{5}{R}{R}",
+    "manaValue": 7,
+    "type": "Creature — Dragon",
+    "text": "Flying, haste\nLieutenant — As long as you control your commander, this creature gets +2/+2 and has \"Whenever this creature attacks, it deals 7 damage to target creature defending player controls.\"",
+    "colors": "R",
+    "power": "5",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Creature — Dragon",
+    "power": "5",
+    "toughness": "5",
+    "manaCost": "{5}{R}{R}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "As long as you control your commander, this creature gets +2/+2 and has \"Whenever this creature attacks, it deals 7 damage to target creature defending player controls.\"",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "flying",
+      "haste"
+    ],
+    "colors": "R",
+    "manaValue": 7
+  }
+}

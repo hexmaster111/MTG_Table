@@ -1,0 +1,59 @@
+{
+  "card": {
+    "name": "Witch Hunt",
+    "layout": "normal",
+    "manaCost": "{4}{R}",
+    "manaValue": 5,
+    "type": "Enchantment",
+    "text": "Players can't gain life.\nAt the beginning of your upkeep, this enchantment deals 4 damage to you.\nAt the beginning of your end step, target opponent chosen at random gains control of this enchantment.",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{4}{R}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Players can't gain life.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "At the beginning of your upkeep, this enchantment deals 4 damage to you.",
+        "effects": [
+          {
+            "effect": "life",
+            "delta": -4,
+            "damage": true
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "upkeep",
+          "self": true,
+          "whose": "you"
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "At the beginning of your end step, target opponent chosen at random gains control of this enchantment.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "target opponent chosen at random gains control of this enchantment."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "endStep",
+          "self": true,
+          "whose": "you"
+        }
+      }
+    ],
+    "colors": "R",
+    "manaValue": 5
+  }
+}

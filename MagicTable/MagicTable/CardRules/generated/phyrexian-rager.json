@@ -1,0 +1,42 @@
+{
+  "card": {
+    "name": "Phyrexian Rager",
+    "layout": "normal",
+    "manaCost": "{2}{B}",
+    "manaValue": 3,
+    "type": "Creature — Phyrexian Horror",
+    "text": "When this creature enters, you draw a card and you lose 1 life.",
+    "colors": "B",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Phyrexian Horror",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{2}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, you draw a card and you lose 1 life.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 1
+          },
+          {
+            "effect": "life",
+            "delta": -1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "colors": "B",
+    "manaValue": 3
+  }
+}

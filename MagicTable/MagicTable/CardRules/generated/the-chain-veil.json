@@ -1,0 +1,45 @@
+{
+  "card": {
+    "name": "The Chain Veil",
+    "layout": "normal",
+    "manaCost": "{4}",
+    "manaValue": 4,
+    "type": "Legendary Artifact",
+    "text": "At the beginning of your end step, if you didn't activate a loyalty ability of a planeswalker this turn, you lose 2 life.\n{4}, {T}: For each planeswalker you control, you may activate one of its loyalty abilities once this turn as though none of its loyalty abilities have been activated this turn.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Legendary Artifact",
+    "manaCost": "{4}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of your end step, if you didn't activate a loyalty ability of a planeswalker this turn, you lose 2 life.",
+        "effects": [],
+        "choices": [],
+        "trigger": {
+          "event": "endStep",
+          "self": true,
+          "whose": "you"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "{4}, {T}: For each planeswalker you control, you may activate one of its loyalty abilities once this turn as though none of its loyalty abilities have been activated this turn.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "For each planeswalker you control, you may activate one of its loyalty abilities once this turn as though none of its loyalty abilities have been activated this turn."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "mana": "{4}",
+          "tap": true
+        }
+      }
+    ],
+    "colors": "",
+    "manaValue": 4
+  }
+}

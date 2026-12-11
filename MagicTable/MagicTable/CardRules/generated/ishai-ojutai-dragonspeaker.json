@@ -1,0 +1,54 @@
+{
+  "card": {
+    "name": "Ishai, Ojutai Dragonspeaker",
+    "layout": "normal",
+    "manaCost": "{2}{W}{U}",
+    "manaValue": 4,
+    "type": "Legendary Creature — Bird Monk",
+    "text": "Flying\nWhenever an opponent casts a spell, put a +1/+1 counter on Ishai.\nPartner (You can have two commanders if both have partner.)",
+    "colors": "WU",
+    "power": "1",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Legendary Creature — Bird Monk",
+    "power": "1",
+    "toughness": "1",
+    "manaCost": "{2}{W}{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever an opponent casts a spell, put a +1/+1 counter on Ishai.",
+        "effects": [
+          {
+            "effect": "counter",
+            "n": 1,
+            "kind": "+1/+1",
+            "who": {
+              "self": true
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "cast",
+          "others": true,
+          "filter": {
+            "types": [],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "opponents"
+        }
+      }
+    ],
+    "keywords": [
+      "flying",
+      "partner"
+    ],
+    "colors": "WU",
+    "manaValue": 4
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "card": {
+    "name": "Firemind's Foresight",
+    "layout": "normal",
+    "manaCost": "{5}{U}{R}",
+    "manaValue": 7,
+    "type": "Instant",
+    "text": "Search your library for an instant card with mana value 3, reveal it, and put it into your hand. Then repeat this process for instant cards with mana values 2 and 1. Then shuffle.",
+    "colors": "UR"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{5}{U}{R}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Search your library for an instant card with mana value 3, reveal it, and put it into your hand. Then repeat this process for instant cards with mana values 2 and 1. Then shuffle.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Search your library for an instant card with mana value 3, reveal it, and put it into your hand."
+          },
+          {
+            "effect": "byHand",
+            "text": "Then repeat this process for instant cards with mana values 2 and 1."
+          },
+          {
+            "effect": "shuffle"
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "UR",
+    "manaValue": 7
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "card": {
+    "name": "Famine",
+    "layout": "normal",
+    "manaCost": "{3}{B}{B}",
+    "manaValue": 5,
+    "type": "Sorcery",
+    "text": "Famine deals 3 damage to each creature and each player.",
+    "colors": "B"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{3}{B}{B}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Famine deals 3 damage to each creature and each player.",
+        "effects": [
+          {
+            "effect": "all",
+            "effects": [
+              {
+                "effect": "damage",
+                "n": 3,
+                "to": {
+                  "group": {
+                    "types": [
+                      "creature"
+                    ],
+                    "noneOf": [],
+                    "colors": "",
+                    "notColors": ""
+                  }
+                }
+              },
+              {
+                "effect": "life",
+                "who": "eachPlayer",
+                "delta": -3,
+                "damage": true
+              }
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "B",
+    "manaValue": 5
+  }
+}

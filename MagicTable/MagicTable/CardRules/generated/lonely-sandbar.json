@@ -1,0 +1,48 @@
+{
+  "card": {
+    "name": "Lonely Sandbar",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "This land enters tapped.\n{T}: Add {U}.\nCycling {U} ({U}, Discard this card: Draw a card.)",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "U",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This land enters tapped.",
+        "effects": [
+          {
+            "effect": "entersTapped"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "Cycling {U}",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{U}",
+          "discardSelf": true
+        },
+        "fromHand": true
+      }
+    ],
+    "keywords": [
+      "cycling"
+    ],
+    "colors": ""
+  }
+}

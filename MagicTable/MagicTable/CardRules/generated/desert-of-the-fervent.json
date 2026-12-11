@@ -1,0 +1,48 @@
+{
+  "card": {
+    "name": "Desert of the Fervent",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land — Desert",
+    "text": "This land enters tapped.\n{T}: Add {R}.\nCycling {1}{R} ({1}{R}, Discard this card: Draw a card.)",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land — Desert",
+    "produces": "R",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This land enters tapped.",
+        "effects": [
+          {
+            "effect": "entersTapped"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "Cycling {1}{R}",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{1}{R}",
+          "discardSelf": true
+        },
+        "fromHand": true
+      }
+    ],
+    "keywords": [
+      "cycling"
+    ],
+    "colors": ""
+  }
+}

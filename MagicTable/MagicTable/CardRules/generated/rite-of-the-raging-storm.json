@@ -1,0 +1,44 @@
+{
+  "card": {
+    "name": "Rite of the Raging Storm",
+    "layout": "normal",
+    "manaCost": "{3}{R}{R}",
+    "manaValue": 5,
+    "type": "Enchantment",
+    "text": "Creatures named Lightning Rager can't attack you or planeswalkers you control.\nAt the beginning of each player's upkeep, that player creates a 5/1 red Elemental creature token named Lightning Rager. It has trample, haste, and \"At the beginning of the end step, sacrifice this token.\"",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{3}{R}{R}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Creatures named Lightning Rager can't attack you or planeswalkers you control.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "At the beginning of each player's upkeep, that player creates a 5/1 red Elemental creature token named Lightning Rager. It has trample, haste, and \"At the beginning of the end step, sacrifice this token.\"",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "that player creates a 5/1 red Elemental creature token named Lightning Rager."
+          },
+          {
+            "effect": "byHand",
+            "text": "It has trample, haste, and \"At the beginning of the end step, sacrifice this token.\"."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "upkeep",
+          "self": true
+        }
+      }
+    ],
+    "colors": "R",
+    "manaValue": 5
+  }
+}

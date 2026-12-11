@@ -1,0 +1,34 @@
+{
+  "card": {
+    "name": "Harsh Mercy",
+    "layout": "normal",
+    "manaCost": "{2}{W}",
+    "manaValue": 3,
+    "type": "Sorcery",
+    "text": "Each player chooses a creature type. Destroy all creatures that aren't of a type chosen this way. They can't be regenerated.",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{2}{W}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Each player chooses a creature type. Destroy all creatures that aren't of a type chosen this way. They can't be regenerated.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Each player chooses a creature type."
+          },
+          {
+            "effect": "byHand",
+            "text": "Destroy all creatures that aren't of a type chosen this way."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "W",
+    "manaValue": 3
+  }
+}

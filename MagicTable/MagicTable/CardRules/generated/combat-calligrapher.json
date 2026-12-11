@@ -1,0 +1,38 @@
+{
+  "card": {
+    "name": "Combat Calligrapher",
+    "layout": "normal",
+    "manaCost": "{3}{W}",
+    "manaValue": 4,
+    "type": "Creature — Bird Cleric",
+    "text": "Flying\nInklings can't attack you or planeswalkers you control.\nWhenever a player attacks one of your opponents, that attacking player creates a tapped 2/1 white and black Inkling creature token with flying that's attacking that opponent.",
+    "colors": "W",
+    "power": "3",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Bird Cleric",
+    "power": "3",
+    "toughness": "3",
+    "manaCost": "{3}{W}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Inklings can't attack you or planeswalkers you control.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever a player attacks one of your opponents, that attacking player creates a tapped 2/1 white and black Inkling creature token with flying that's attacking that opponent.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "W",
+    "manaValue": 4
+  }
+}

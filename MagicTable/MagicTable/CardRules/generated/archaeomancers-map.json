@@ -1,0 +1,125 @@
+{
+  "card": {
+    "name": "Archaeomancer's Map",
+    "layout": "normal",
+    "manaCost": "{2}{W}",
+    "manaValue": 3,
+    "type": "Artifact",
+    "text": "When this artifact enters, search your library for up to two basic Plains cards, reveal them, put them into your hand, then shuffle.\nWhenever a land an opponent controls enters, if that player controls more lands than you, you may put a land card from your hand onto the battlefield.",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Artifact",
+    "manaCost": "{2}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this artifact enters, search your library for up to two basic Plains cards, reveal them, put them into your hand, then shuffle.",
+        "effects": [
+          {
+            "effect": "search",
+            "search": {
+              "text": "up to two basic Plains",
+              "reveal": true,
+              "basic": true,
+              "types": [
+                "Plains"
+              ],
+              "count": 2,
+              "to": "hand"
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "library",
+            "prompt": "up to two basic Plains",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "whose": "you",
+            "max": 2,
+            "search": {
+              "text": "up to two basic Plains",
+              "reveal": true,
+              "basic": true,
+              "types": [
+                "Plains"
+              ],
+              "count": 2,
+              "to": "hand"
+            }
+          }
+        ],
+        "trigger": {
+          "self": true
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever a land an opponent controls enters, if that player controls more lands than you, you may put a land card from your hand onto the battlefield.",
+        "effects": [
+          {
+            "effect": "ifMore",
+            "filter": {
+              "types": [
+                "land"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "then": [
+              {
+                "effect": "move",
+                "what": {
+                  "slot": 0
+                },
+                "to": "battlefield",
+                "toController": true
+              }
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "land card from your hand",
+            "filter": {
+              "types": [
+                "land"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "hand",
+            "whose": "you",
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "self": true,
+          "others": true,
+          "filter": {
+            "types": [
+              "land"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "opponents"
+        },
+        "optional": true
+      }
+    ],
+    "colors": "W",
+    "manaValue": 3
+  }
+}

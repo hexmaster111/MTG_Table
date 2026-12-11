@@ -1,0 +1,46 @@
+{
+  "card": {
+    "name": "Quick Sliver",
+    "layout": "normal",
+    "manaCost": "{1}{G}",
+    "manaValue": 2,
+    "type": "Creature — Sliver",
+    "text": "Flash\nAny player may cast Sliver spells as though they had flash.",
+    "colors": "G",
+    "power": "1",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Sliver",
+    "power": "1",
+    "toughness": "1",
+    "manaCost": "{1}{G}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Any player may cast Sliver spells as though they had flash.",
+        "effects": [
+          {
+            "effect": "flashGrant",
+            "filter": {
+              "types": [
+                "Sliver"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            }
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "flash"
+    ],
+    "colors": "G",
+    "manaValue": 2
+  }
+}

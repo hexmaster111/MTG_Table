@@ -1,0 +1,75 @@
+{
+  "card": {
+    "name": "Rukarumel, Biologist",
+    "layout": "normal",
+    "manaCost": "{W}{U}{B}{R}{G}",
+    "manaValue": 5,
+    "type": "Legendary Creature — Human Wizard",
+    "text": "As Rukarumel enters, choose a creature type.\nSlivers you control and nontoken creatures you control are the chosen type in addition to their other creature types. The same is true for creature spells you control and creature cards you own that aren't on the battlefield.\n{3}, {T}: Create a 1/1 colorless Sliver creature token.",
+    "colors": "WUBRG",
+    "power": "3",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Legendary Creature — Human Wizard",
+    "power": "3",
+    "toughness": "3",
+    "manaCost": "{W}{U}{B}{R}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "As Rukarumel enters, choose a creature type.",
+        "effects": [
+          {
+            "effect": "chooseType"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "creatureType",
+            "prompt": "a creature type",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "self": true
+        }
+      },
+      {
+        "kind": "static",
+        "text": "Slivers you control and nontoken creatures you control are the chosen type in addition to their other creature types. The same is true for creature spells you control and creature cards you own that aren't on the battlefield.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "{3}, {T}: Create a 1/1 colorless Sliver creature token.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "1/1 Sliver"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{3}",
+          "tap": true
+        }
+      }
+    ],
+    "colors": "WUBRG",
+    "manaValue": 5
+  }
+}

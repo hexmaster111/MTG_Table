@@ -1,0 +1,44 @@
+{
+  "card": {
+    "name": "Bruna, Light of Alabaster",
+    "layout": "normal",
+    "manaCost": "{3}{W}{W}{U}",
+    "manaValue": 6,
+    "type": "Legendary Creature — Angel",
+    "text": "Flying, vigilance\nWhenever Bruna attacks or blocks, you may attach to it any number of Auras on the battlefield and you may put onto the battlefield attached to it any number of Aura cards that could enchant it from your graveyard and/or hand.",
+    "colors": "WU",
+    "power": "5",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Legendary Creature — Angel",
+    "power": "5",
+    "toughness": "5",
+    "manaCost": "{3}{W}{W}{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever Bruna attacks or blocks, you may attach to it any number of Auras on the battlefield and you may put onto the battlefield attached to it any number of Aura cards that could enchant it from your graveyard and/or hand.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "you may attach to it any number of Auras on the battlefield and you may put onto the battlefield attached to it any number of Aura cards that could enchant it from your graveyard and/or hand."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "attacks",
+          "self": true,
+          "alsoBlocks": true
+        },
+        "optional": true
+      }
+    ],
+    "keywords": [
+      "flying",
+      "vigilance"
+    ],
+    "colors": "WU",
+    "manaValue": 6
+  }
+}

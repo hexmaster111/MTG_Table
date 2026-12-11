@@ -1,0 +1,80 @@
+{
+  "card": {
+    "name": "Hangarback Walker",
+    "layout": "normal",
+    "manaCost": "{X}{X}",
+    "type": "Artifact Creature — Construct",
+    "text": "This creature enters with X +1/+1 counters on it.\nWhen this creature dies, create a 1/1 colorless Thopter artifact creature token with flying for each +1/+1 counter on this creature.\n{1}, {T}: Put a +1/+1 counter on this creature.",
+    "colors": "",
+    "power": "0",
+    "toughness": "0"
+  },
+  "rules": {
+    "type": "Artifact Creature — Construct",
+    "power": "0",
+    "toughness": "0",
+    "manaCost": "{X}{X}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This creature enters with X +1/+1 counters on it.",
+        "effects": [
+          {
+            "effect": "entersWithCounters",
+            "kind": "+1/+1",
+            "castX": true
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "When this creature dies, create a 1/1 colorless Thopter artifact creature token with flying for each +1/+1 counter on this creature.",
+        "effects": [
+          {
+            "effect": "recountX",
+            "from": {
+              "selfCounters": "+1/+1"
+            }
+          },
+          {
+            "effect": "token",
+            "n": -1,
+            "label": "1/1 Thopter"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "dies",
+          "self": true
+        },
+        "xFrom": {
+          "selfCounters": "+1/+1"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "{1}, {T}: Put a +1/+1 counter on this creature.",
+        "effects": [
+          {
+            "effect": "counter",
+            "n": 1,
+            "kind": "+1/+1",
+            "who": {
+              "self": true
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{1}",
+          "tap": true
+        }
+      }
+    ],
+    "colors": ""
+  }
+}

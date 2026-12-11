@@ -1,0 +1,31 @@
+{
+  "card": {
+    "name": "Harmonize",
+    "layout": "normal",
+    "manaCost": "{2}{G}{G}",
+    "manaValue": 4,
+    "type": "Sorcery",
+    "text": "Draw three cards.",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{2}{G}{G}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Draw three cards.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 3
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "G",
+    "manaValue": 4
+  }
+}

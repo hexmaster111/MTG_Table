@@ -1,0 +1,40 @@
+{
+  "card": {
+    "name": "Sepulchral Primordial",
+    "layout": "normal",
+    "manaCost": "{5}{B}{B}",
+    "manaValue": 7,
+    "type": "Creature — Avatar",
+    "text": "Intimidate (This creature can't be blocked except by artifact creatures and/or creatures that share a color with it.)\nWhen this creature enters, for each opponent, you may put up to one target creature card from that player's graveyard onto the battlefield under your control.",
+    "colors": "B",
+    "power": "5",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Avatar",
+    "power": "5",
+    "toughness": "4",
+    "manaCost": "{5}{B}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, for each opponent, you may put up to one target creature card from that player's graveyard onto the battlefield under your control.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "for each opponent, you may put up to one target creature card from that player's graveyard onto the battlefield under your control."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "intimidate"
+    ],
+    "colors": "B",
+    "manaValue": 7
+  }
+}

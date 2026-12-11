@@ -1,0 +1,95 @@
+{
+  "card": {
+    "name": "Hull Breach",
+    "layout": "normal",
+    "manaCost": "{R}{G}",
+    "manaValue": 2,
+    "type": "Sorcery",
+    "text": "Choose one —\n• Destroy target artifact.\n• Destroy target enchantment.\n• Destroy target artifact and target enchantment.",
+    "colors": "RG"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{R}{G}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Choose one — • Destroy target artifact. • Destroy target enchantment. • Destroy target artifact and target enchantment.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "graveyard",
+            "destroy": true
+          },
+          {
+            "effect": "move",
+            "what": {
+              "slot": 1
+            },
+            "to": "graveyard",
+            "destroy": true
+          },
+          {
+            "effect": "move",
+            "what": {
+              "slot": 2
+            },
+            "to": "graveyard",
+            "destroy": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target artifact",
+            "filter": {
+              "types": [
+                "artifact"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "max": 1
+          },
+          {
+            "kind": "card",
+            "prompt": "target enchantment",
+            "filter": {
+              "types": [
+                "enchantment"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "max": 1
+          },
+          {
+            "kind": "card",
+            "prompt": "target artifact and target enchantment",
+            "filter": {
+              "types": [
+                "artifact",
+                "enchantment"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "max": 1
+          }
+        ]
+      }
+    ],
+    "colors": "RG",
+    "manaValue": 2
+  }
+}

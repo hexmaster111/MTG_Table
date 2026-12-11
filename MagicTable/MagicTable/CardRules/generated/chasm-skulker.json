@@ -1,0 +1,70 @@
+{
+  "card": {
+    "name": "Chasm Skulker",
+    "layout": "normal",
+    "manaCost": "{2}{U}",
+    "manaValue": 3,
+    "type": "Creature — Squid Horror",
+    "text": "Whenever you draw a card, put a +1/+1 counter on this creature.\nWhen this creature dies, create X 1/1 blue Squid creature tokens with islandwalk, where X is the number of +1/+1 counters on this creature. (They can't be blocked as long as defending player controls an Island.)",
+    "colors": "U",
+    "power": "1",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Squid Horror",
+    "power": "1",
+    "toughness": "1",
+    "manaCost": "{2}{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever you draw a card, put a +1/+1 counter on this creature.",
+        "effects": [
+          {
+            "effect": "counter",
+            "n": 1,
+            "kind": "+1/+1",
+            "who": {
+              "self": true
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "draws",
+          "self": true,
+          "whose": "you"
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "When this creature dies, create X 1/1 blue Squid creature tokens with islandwalk, where X is the number of +1/+1 counters on this creature.",
+        "effects": [
+          {
+            "effect": "recountX",
+            "from": {
+              "selfCounters": "+1/+1"
+            }
+          },
+          {
+            "effect": "token",
+            "n": -1,
+            "label": "1/1 Squid"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "dies",
+          "self": true
+        },
+        "xFrom": {
+          "selfCounters": "+1/+1"
+        }
+      }
+    ],
+    "colors": "U",
+    "manaValue": 3
+  }
+}

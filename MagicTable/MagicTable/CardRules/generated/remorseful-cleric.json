@@ -1,0 +1,56 @@
+{
+  "card": {
+    "name": "Remorseful Cleric",
+    "layout": "normal",
+    "manaCost": "{1}{W}",
+    "manaValue": 2,
+    "type": "Creature — Spirit Cleric",
+    "text": "Flying\nSacrifice this creature: Exile target player's graveyard.",
+    "colors": "W",
+    "power": "2",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Spirit Cleric",
+    "power": "2",
+    "toughness": "1",
+    "manaCost": "{1}{W}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "Sacrifice this creature: Exile target player's graveyard.",
+        "effects": [
+          {
+            "effect": "exileGraveyards",
+            "who": "target",
+            "slot": 0
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "player",
+            "prompt": "target player",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "sacrificeSelf": true
+        }
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "W",
+    "manaValue": 2
+  }
+}

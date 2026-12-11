@@ -1,0 +1,42 @@
+{
+  "card": {
+    "name": "Enigma Sphinx",
+    "layout": "normal",
+    "manaCost": "{4}{W}{U}{B}",
+    "manaValue": 7,
+    "type": "Artifact Creature — Sphinx",
+    "text": "Flying\nWhen this creature is put into your graveyard from the battlefield, put it into your library third from the top.\nCascade (When you cast this spell, exile cards from the top of your library until you exile a nonland card that costs less. You may cast it without paying its mana cost. Put the exiled cards on the bottom in a random order.)",
+    "colors": "WUB",
+    "power": "5",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Artifact Creature — Sphinx",
+    "power": "5",
+    "toughness": "4",
+    "manaCost": "{4}{W}{U}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature is put into your graveyard from the battlefield, put it into your library third from the top.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "put it into your library third from the top."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "graveyarded",
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "flying",
+      "cascade"
+    ],
+    "colors": "WUB",
+    "manaValue": 7
+  }
+}

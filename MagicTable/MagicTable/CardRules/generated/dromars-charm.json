@@ -1,0 +1,103 @@
+{
+  "card": {
+    "name": "Dromar's Charm",
+    "layout": "normal",
+    "manaCost": "{W}{U}{B}",
+    "manaValue": 3,
+    "type": "Instant",
+    "text": "Choose one —\n• You gain 5 life.\n• Counter target spell.\n• Target creature gets -2/-2 until end of turn.",
+    "colors": "WUB"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{W}{U}{B}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Choose one — • You gain 5 life. • Counter target spell. • Target creature gets -2/-2 until end of turn.",
+        "effects": [
+          {
+            "effect": "modes",
+            "modes": [
+              [
+                {
+                  "effect": "life",
+                  "delta": 5
+                }
+              ],
+              [
+                {
+                  "effect": "counterSpell",
+                  "slot": 1
+                }
+              ],
+              [
+                {
+                  "effect": "pump",
+                  "p": -2,
+                  "t": -2,
+                  "who": {
+                    "slot": 2
+                  }
+                }
+              ]
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "mode",
+            "prompt": "one mode",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1,
+            "labels": [
+              "You gain 5 life",
+              "Counter target spell",
+              "Target creature gets -2/-2 until end of turn"
+            ]
+          },
+          {
+            "kind": "spell",
+            "prompt": "target spell",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "graveyard",
+            "max": 1,
+            "forMode": 2
+          },
+          {
+            "kind": "card",
+            "prompt": "target creature",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "max": 1,
+            "forMode": 3
+          }
+        ]
+      }
+    ],
+    "colors": "WUB",
+    "manaValue": 3
+  }
+}

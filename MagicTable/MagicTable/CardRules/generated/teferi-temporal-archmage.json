@@ -1,0 +1,113 @@
+{
+  "card": {
+    "name": "Teferi, Temporal Archmage",
+    "layout": "normal",
+    "manaCost": "{4}{U}{U}",
+    "manaValue": 6,
+    "type": "Legendary Planeswalker — Teferi",
+    "text": "[+1]: Look at the top two cards of your library. Put one of them into your hand and the other on the bottom of your library.\n[−1]: Untap up to four target permanents.\n[−10]: You get an emblem with \"You may activate loyalty abilities of planeswalkers you control on any player's turn any time you could cast an instant.\"\nTeferi, Temporal Archmage can be your commander.",
+    "colors": "U",
+    "loyalty": "5"
+  },
+  "rules": {
+    "type": "Legendary Planeswalker — Teferi",
+    "manaCost": "{4}{U}{U}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "[+1]: Look at the top two cards of your library. Put one of them into your hand and the other on the bottom of your library.",
+        "effects": [
+          {
+            "effect": "lookPut",
+            "n": 2,
+            "to": "hand"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "top",
+            "prompt": "a card to put into your hand",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "whose": "you",
+            "min": 1,
+            "max": 1,
+            "look": 2
+          }
+        ],
+        "cost": {
+          "loyalty": 1,
+          "counterKind": "loyalty"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "[−1]: Untap up to four target permanents.",
+        "effects": [
+          {
+            "effect": "tap",
+            "what": {
+              "slot": 0
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "up to four target permanents",
+            "filter": {
+              "types": [],
+              "noneOf": [
+                "Instant",
+                "Sorcery"
+              ],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "max": 4
+          }
+        ],
+        "cost": {
+          "loyalty": -1,
+          "counterKind": "loyalty"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "[−10]: You get an emblem with \"You may activate loyalty abilities of planeswalkers you control on any player's turn any time you could cast an instant.\"",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "You get an emblem with \"You may activate loyalty abilities of planeswalkers you control on any player's turn any time you could cast an instant.\"."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "loyalty": -10,
+          "counterKind": "loyalty"
+        }
+      },
+      {
+        "kind": "static",
+        "text": "Teferi, Temporal Archmage can be your commander.",
+        "effects": [
+          {
+            "effect": "nothing"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "U",
+    "manaValue": 6,
+    "loyalty": "5"
+  }
+}

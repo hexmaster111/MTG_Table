@@ -1,0 +1,61 @@
+{
+  "card": {
+    "name": "Edgar Markov",
+    "layout": "normal",
+    "manaCost": "{3}{R}{W}{B}",
+    "manaValue": 6,
+    "type": "Legendary Creature — Vampire Knight",
+    "text": "Eminence — Whenever you cast another Vampire spell, if Edgar is in the command zone or on the battlefield, create a 1/1 black Vampire creature token.\nFirst strike, haste\nWhenever Edgar attacks, put a +1/+1 counter on each Vampire you control.",
+    "colors": "WBR",
+    "power": "4",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Legendary Creature — Vampire Knight",
+    "power": "4",
+    "toughness": "4",
+    "manaCost": "{3}{R}{W}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever you cast another Vampire spell, if Edgar is in the command zone or on the battlefield, create a 1/1 black Vampire creature token.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever Edgar attacks, put a +1/+1 counter on each Vampire you control.",
+        "effects": [
+          {
+            "effect": "counter",
+            "n": 1,
+            "kind": "+1/+1",
+            "who": {
+              "group": {
+                "types": [
+                  "Vampire"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              },
+              "groupWhose": "you"
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "attacks",
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "first",
+      "haste"
+    ],
+    "colors": "WBR",
+    "manaValue": 6
+  }
+}

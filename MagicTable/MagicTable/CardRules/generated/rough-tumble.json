@@ -1,0 +1,73 @@
+{
+  "card": {
+    "name": "Rough // Tumble",
+    "layout": "split",
+    "manaCost": "{1}{R} // {5}{R}",
+    "manaValue": 8,
+    "type": "Sorcery // Sorcery",
+    "text": "Rough deals 2 damage to each creature without flying.\n—\nTumble deals 6 damage to each creature with flying.",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Sorcery // Sorcery",
+    "manaCost": "{1}{R}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Rough deals 2 damage to each creature without flying.",
+        "effects": [
+          {
+            "effect": "damage",
+            "n": 2,
+            "to": {
+              "group": {
+                "types": [
+                  "creature"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": "",
+                "withoutKeyword": "flying"
+              }
+            }
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "R",
+    "manaValue": 8,
+    "other": {
+      "type": "Sorcery",
+      "manaCost": "{5}{R}",
+      "abilities": [
+        {
+          "kind": "spell",
+          "text": "Tumble deals 6 damage to each creature with flying.",
+          "effects": [
+            {
+              "effect": "damage",
+              "n": 6,
+              "to": {
+                "group": {
+                  "types": [
+                    "creature"
+                  ],
+                  "noneOf": [],
+                  "colors": "",
+                  "notColors": "",
+                  "creatureKeyword": "flying"
+                }
+              }
+            }
+          ],
+          "supported": true,
+          "choices": []
+        }
+      ],
+      "colors": "R",
+      "manaValue": 6
+    }
+  }
+}

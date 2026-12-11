@@ -1,0 +1,44 @@
+{
+  "card": {
+    "name": "Fortunate Few",
+    "layout": "normal",
+    "manaCost": "{3}{W}{W}",
+    "manaValue": 5,
+    "type": "Sorcery",
+    "text": "Choose a nonland permanent you don't control, then each other player chooses a nonland permanent they don't control that hasn't been chosen this way. Destroy all other nonland permanents.",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{3}{W}{W}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Choose a nonland permanent you don't control, then each other player chooses a nonland permanent they don't control that hasn't been chosen this way. Destroy all other nonland permanents.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Choose a nonland permanent you don't control, then each other player chooses a nonland permanent they don't control that hasn't been chosen this way."
+          },
+          {
+            "effect": "destroyAll",
+            "filter": {
+              "types": [],
+              "noneOf": [
+                "land",
+                "Instant",
+                "Sorcery"
+              ],
+              "colors": "",
+              "notColors": ""
+            },
+            "exceptCreated": true
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "W",
+    "manaValue": 5
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "card": {
+    "name": "Obelisk of Esper",
+    "layout": "normal",
+    "manaCost": "{3}",
+    "manaValue": 3,
+    "type": "Artifact",
+    "text": "{T}: Add {W}, {U}, or {B}.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact",
+    "produces": "WUB",
+    "manaCost": "{3}",
+    "colors": "",
+    "manaValue": 3
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "card": {
+    "name": "Wonder",
+    "layout": "normal",
+    "manaCost": "{3}{U}",
+    "manaValue": 4,
+    "type": "Creature — Incarnation",
+    "text": "Flying\nAs long as this card is in your graveyard and you control an Island, creatures you control have flying.",
+    "colors": "U",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Incarnation",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{3}{U}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "As long as this card is in your graveyard and you control an Island, creatures you control have flying.",
+        "effects": [
+          {
+            "effect": "grantKeyword",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "keywords": [
+              "flying"
+            ],
+            "condition": {
+              "kind": "control",
+              "filter": {
+                "types": [
+                  "Island"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              }
+            },
+            "fromGraveyard": true
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "U",
+    "manaValue": 4
+  }
+}

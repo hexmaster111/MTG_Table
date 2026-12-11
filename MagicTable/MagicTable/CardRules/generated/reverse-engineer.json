@@ -1,0 +1,34 @@
+{
+  "card": {
+    "name": "Reverse Engineer",
+    "layout": "normal",
+    "manaCost": "{3}{U}{U}",
+    "manaValue": 5,
+    "type": "Sorcery",
+    "text": "Improvise (Your artifacts can help cast this spell. Each artifact you tap after you're done activating mana abilities pays for {1}.)\nDraw three cards.",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{3}{U}{U}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Draw three cards.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 3
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "improvise"
+    ],
+    "colors": "U",
+    "manaValue": 5
+  }
+}

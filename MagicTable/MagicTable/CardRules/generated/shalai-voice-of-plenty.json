@@ -1,0 +1,76 @@
+{
+  "card": {
+    "name": "Shalai, Voice of Plenty",
+    "layout": "normal",
+    "manaCost": "{3}{W}",
+    "manaValue": 4,
+    "type": "Legendary Creature — Angel",
+    "text": "Flying\nYou, planeswalkers you control, and other creatures you control have hexproof.\n{4}{G}{G}: Put a +1/+1 counter on each creature you control.",
+    "colors": "W",
+    "power": "3",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Legendary Creature — Angel",
+    "power": "3",
+    "toughness": "4",
+    "manaCost": "{3}{W}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "You, planeswalkers you control, and other creatures you control have hexproof.",
+        "effects": [
+          {
+            "effect": "grantKeyword",
+            "filter": {
+              "types": [
+                "planeswalker",
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "keywords": [
+              "hexproof"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "{4}{G}{G}: Put a +1/+1 counter on each creature you control.",
+        "effects": [
+          {
+            "effect": "counter",
+            "n": 1,
+            "kind": "+1/+1",
+            "who": {
+              "group": {
+                "types": [
+                  "creature"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              },
+              "groupWhose": "you"
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{4}{G}{G}"
+        }
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "W",
+    "manaValue": 4
+  }
+}

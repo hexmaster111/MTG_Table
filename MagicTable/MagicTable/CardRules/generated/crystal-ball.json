@@ -1,0 +1,48 @@
+{
+  "card": {
+    "name": "Crystal Ball",
+    "layout": "normal",
+    "manaCost": "{3}",
+    "manaValue": 3,
+    "type": "Artifact",
+    "text": "{1}, {T}: Scry 2. (Look at the top two cards of your library, then put any number of them on the bottom and the rest on top in any order.)",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact",
+    "manaCost": "{3}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{1}, {T}: Scry 2.",
+        "effects": [
+          {
+            "effect": "scry",
+            "n": 2
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "top",
+            "prompt": "cards to put on the bottom",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "whose": "you",
+            "max": 2
+          }
+        ],
+        "cost": {
+          "mana": "{1}",
+          "tap": true
+        }
+      }
+    ],
+    "colors": "",
+    "manaValue": 3
+  }
+}

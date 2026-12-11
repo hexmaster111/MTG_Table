@@ -1,0 +1,54 @@
+{
+  "card": {
+    "name": "Kindred Discovery",
+    "layout": "normal",
+    "manaCost": "{3}{U}{U}",
+    "manaValue": 5,
+    "type": "Enchantment",
+    "text": "As this enchantment enters, choose a creature type.\nWhenever a creature you control of the chosen type enters or attacks, draw a card.",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{3}{U}{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "As this enchantment enters, choose a creature type.",
+        "effects": [
+          {
+            "effect": "chooseType"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "creatureType",
+            "prompt": "a creature type",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "self": true
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever a creature you control of the chosen type enters or attacks, draw a card.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "U",
+    "manaValue": 5
+  }
+}

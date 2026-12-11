@@ -1,0 +1,72 @@
+{
+  "card": {
+    "name": "Grismold, the Dreadsower",
+    "layout": "normal",
+    "manaCost": "{1}{B}{G}",
+    "manaValue": 3,
+    "type": "Legendary Creature — Troll Shaman",
+    "text": "Trample\nAt the beginning of your end step, each player creates a 1/1 green Plant creature token.\nWhenever a creature token dies, put a +1/+1 counter on Grismold.",
+    "colors": "BG",
+    "power": "3",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Legendary Creature — Troll Shaman",
+    "power": "3",
+    "toughness": "3",
+    "manaCost": "{1}{B}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of your end step, each player creates a 1/1 green Plant creature token.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "each player creates a 1/1 green Plant creature token."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "endStep",
+          "self": true,
+          "whose": "you"
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever a creature token dies, put a +1/+1 counter on Grismold.",
+        "effects": [
+          {
+            "effect": "counter",
+            "n": 1,
+            "kind": "+1/+1",
+            "who": {
+              "self": true
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "dies",
+          "self": true,
+          "others": true,
+          "filter": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": "",
+            "token": true
+          }
+        }
+      }
+    ],
+    "keywords": [
+      "trample"
+    ],
+    "colors": "BG",
+    "manaValue": 3
+  }
+}

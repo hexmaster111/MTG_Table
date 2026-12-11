@@ -1,0 +1,45 @@
+{
+  "card": {
+    "name": "Zendikar Incarnate",
+    "layout": "normal",
+    "manaCost": "{2}{R}{G}",
+    "manaValue": 4,
+    "type": "Creature — Elemental",
+    "text": "Zendikar Incarnate's power is equal to the number of lands you control.",
+    "colors": "RG",
+    "power": "*",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Elemental",
+    "power": "*",
+    "toughness": "4",
+    "manaCost": "{2}{R}{G}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Zendikar Incarnate's power is equal to the number of lands you control.",
+        "effects": [
+          {
+            "effect": "baseStat",
+            "count": {
+              "yours": {
+                "types": [
+                  "land"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              }
+            },
+            "power": true
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "RG",
+    "manaValue": 4
+  }
+}

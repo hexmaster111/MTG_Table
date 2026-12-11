@@ -1,0 +1,54 @@
+{
+  "card": {
+    "name": "Bituminous Blast",
+    "layout": "normal",
+    "manaCost": "{3}{B}{R}",
+    "manaValue": 5,
+    "type": "Instant",
+    "text": "Cascade (When you cast this spell, exile cards from the top of your library until you exile a nonland card that costs less. You may cast it without paying its mana cost. Put the exiled cards on the bottom in a random order.)\nBituminous Blast deals 4 damage to target creature.",
+    "colors": "BR"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{3}{B}{R}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Bituminous Blast deals 4 damage to target creature.",
+        "effects": [
+          {
+            "effect": "damage",
+            "n": 4,
+            "to": {
+              "slot": 0
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ]
+      }
+    ],
+    "keywords": [
+      "cascade"
+    ],
+    "colors": "BR",
+    "manaValue": 5
+  }
+}

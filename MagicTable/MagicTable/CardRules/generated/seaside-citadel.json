@@ -1,0 +1,28 @@
+{
+  "card": {
+    "name": "Seaside Citadel",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "This land enters tapped.\n{T}: Add {G}, {W}, or {U}.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "WUG",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This land enters tapped.",
+        "effects": [
+          {
+            "effect": "entersTapped"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": ""
+  }
+}

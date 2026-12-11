@@ -1,0 +1,51 @@
+{
+  "card": {
+    "name": "Necropolis Regent",
+    "layout": "normal",
+    "manaCost": "{3}{B}{B}{B}",
+    "manaValue": 6,
+    "type": "Creature — Vampire",
+    "text": "Flying\nWhenever a creature you control deals combat damage to a player, put that many +1/+1 counters on it.",
+    "colors": "B",
+    "power": "6",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Creature — Vampire",
+    "power": "6",
+    "toughness": "5",
+    "manaCost": "{3}{B}{B}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever a creature you control deals combat damage to a player, put that many +1/+1 counters on it.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "put that many +1/+1 counters on it."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "dealsCombatDamage",
+          "self": true,
+          "others": true,
+          "filter": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you"
+        }
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "B",
+    "manaValue": 6
+  }
+}

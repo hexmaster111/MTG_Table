@@ -1,0 +1,79 @@
+{
+  "card": {
+    "name": "Ojutai, Soul of Winter",
+    "layout": "normal",
+    "manaCost": "{5}{W}{U}",
+    "manaValue": 7,
+    "type": "Legendary Creature — Dragon",
+    "text": "Flying, vigilance\nWhenever a Dragon you control attacks, tap target nonland permanent an opponent controls. That permanent doesn't untap during its controller's next untap step.",
+    "colors": "WU",
+    "power": "5",
+    "toughness": "6"
+  },
+  "rules": {
+    "type": "Legendary Creature — Dragon",
+    "power": "5",
+    "toughness": "6",
+    "manaCost": "{5}{W}{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever a Dragon you control attacks, tap target nonland permanent an opponent controls. That permanent doesn't untap during its controller's next untap step.",
+        "effects": [
+          {
+            "effect": "tap",
+            "what": {
+              "slot": 0
+            },
+            "tap": true
+          },
+          {
+            "effect": "byHand",
+            "text": "That permanent doesn't untap during its controller's next untap step."
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target nonland permanent an opponent controls",
+            "filter": {
+              "types": [],
+              "noneOf": [
+                "land",
+                "Instant",
+                "Sorcery"
+              ],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "opponents",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "event": "attacks",
+          "self": true,
+          "others": true,
+          "filter": {
+            "types": [
+              "Dragon"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you"
+        }
+      }
+    ],
+    "keywords": [
+      "flying",
+      "vigilance"
+    ],
+    "colors": "WU",
+    "manaValue": 7
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "card": {
+    "name": "Ruination",
+    "layout": "normal",
+    "manaCost": "{3}{R}",
+    "manaValue": 4,
+    "type": "Sorcery",
+    "text": "Destroy all nonbasic lands.",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{3}{R}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Destroy all nonbasic lands.",
+        "effects": [
+          {
+            "effect": "destroyAll",
+            "filter": {
+              "types": [
+                "land"
+              ],
+              "noneOf": [
+                "basic"
+              ],
+              "colors": "",
+              "notColors": ""
+            }
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "R",
+    "manaValue": 4
+  }
+}

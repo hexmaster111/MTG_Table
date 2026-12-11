@@ -1,0 +1,52 @@
+{
+  "card": {
+    "name": "Cleansing Beam",
+    "layout": "normal",
+    "manaCost": "{4}{R}",
+    "manaValue": 5,
+    "type": "Instant",
+    "text": "Radiance — Cleansing Beam deals 2 damage to target creature and each other creature that shares a color with it.",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{4}{R}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Cleansing Beam deals 2 damage to target creature and each other creature that shares a color with it.",
+        "effects": [
+          {
+            "effect": "damage",
+            "n": 2,
+            "to": {
+              "slot": 0
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature and each other creature that shares a color with it",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "loose": true
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ]
+      }
+    ],
+    "colors": "R",
+    "manaValue": 5
+  }
+}

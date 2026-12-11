@@ -1,0 +1,55 @@
+{
+  "card": {
+    "name": "Rise from the Grave",
+    "layout": "normal",
+    "manaCost": "{4}{B}",
+    "manaValue": 5,
+    "type": "Sorcery",
+    "text": "Put target creature card from a graveyard onto the battlefield under your control. That creature is a black Zombie in addition to its other colors and types.",
+    "colors": "B"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{4}{B}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Put target creature card from a graveyard onto the battlefield under your control. That creature is a black Zombie in addition to its other colors and types.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "battlefield",
+            "toController": true
+          },
+          {
+            "effect": "byHand",
+            "text": "That creature is a black Zombie in addition to its other colors and types."
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature card",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "graveyard",
+            "min": 1,
+            "max": 1
+          }
+        ]
+      }
+    ],
+    "colors": "B",
+    "manaValue": 5
+  }
+}

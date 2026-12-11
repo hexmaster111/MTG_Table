@@ -1,0 +1,55 @@
+{
+  "card": {
+    "name": "Sharding Sphinx",
+    "layout": "normal",
+    "manaCost": "{4}{U}{U}",
+    "manaValue": 6,
+    "type": "Artifact Creature — Sphinx",
+    "text": "Flying\nWhenever an artifact creature you control deals combat damage to a player, you may create a 1/1 blue Thopter artifact creature token with flying.",
+    "colors": "U",
+    "power": "4",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Artifact Creature — Sphinx",
+    "power": "4",
+    "toughness": "4",
+    "manaCost": "{4}{U}{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever an artifact creature you control deals combat damage to a player, you may create a 1/1 blue Thopter artifact creature token with flying.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "1/1 Thopter"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "dealsCombatDamage",
+          "self": true,
+          "others": true,
+          "filter": {
+            "types": [
+              "artifact",
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you"
+        },
+        "optional": true
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "U",
+    "manaValue": 6
+  }
+}

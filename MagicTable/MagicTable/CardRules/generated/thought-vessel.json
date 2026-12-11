@@ -1,0 +1,31 @@
+{
+  "card": {
+    "name": "Thought Vessel",
+    "layout": "normal",
+    "manaCost": "{2}",
+    "manaValue": 2,
+    "type": "Artifact",
+    "text": "You have no maximum hand size.\n{T}: Add {C}.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact",
+    "produces": "C",
+    "manaCost": "{2}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "You have no maximum hand size.",
+        "effects": [
+          {
+            "effect": "nothing"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "",
+    "manaValue": 2
+  }
+}

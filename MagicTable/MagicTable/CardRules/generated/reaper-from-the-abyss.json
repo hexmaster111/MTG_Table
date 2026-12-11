@@ -1,0 +1,70 @@
+{
+  "card": {
+    "name": "Reaper from the Abyss",
+    "layout": "normal",
+    "manaCost": "{3}{B}{B}{B}",
+    "manaValue": 6,
+    "type": "Creature — Demon",
+    "text": "Flying\nMorbid — At the beginning of each end step, if a creature died this turn, destroy target non-Demon creature.",
+    "colors": "B",
+    "power": "6",
+    "toughness": "6"
+  },
+  "rules": {
+    "type": "Creature — Demon",
+    "power": "6",
+    "toughness": "6",
+    "manaCost": "{3}{B}{B}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of each end step, if a creature died this turn, destroy target non-Demon creature.",
+        "effects": [
+          {
+            "effect": "ifTurn",
+            "condition": "died",
+            "then": [
+              {
+                "effect": "move",
+                "what": {
+                  "slot": 0
+                },
+                "to": "graveyard",
+                "destroy": true
+              }
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target non-Demon creature",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [
+                "Demon"
+              ],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "event": "endStep",
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "B",
+    "manaValue": 6
+  }
+}

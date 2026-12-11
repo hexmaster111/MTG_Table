@@ -1,0 +1,49 @@
+{
+  "card": {
+    "name": "Bane of Progress",
+    "layout": "normal",
+    "manaCost": "{4}{G}{G}",
+    "manaValue": 6,
+    "type": "Creature — Elemental",
+    "text": "When this creature enters, destroy all artifacts and enchantments. Put a +1/+1 counter on this creature for each permanent destroyed this way.",
+    "colors": "G",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Elemental",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{4}{G}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, destroy all artifacts and enchantments. Put a +1/+1 counter on this creature for each permanent destroyed this way.",
+        "effects": [
+          {
+            "effect": "destroyAll",
+            "filter": {
+              "types": [
+                "artifact",
+                "enchantment"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            }
+          },
+          {
+            "effect": "byHand",
+            "text": "Put a +1/+1 counter on this creature for each permanent destroyed this way."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "colors": "G",
+    "manaValue": 6
+  }
+}

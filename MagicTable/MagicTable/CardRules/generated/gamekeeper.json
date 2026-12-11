@@ -1,0 +1,52 @@
+{
+  "card": {
+    "name": "Gamekeeper",
+    "layout": "normal",
+    "manaCost": "{3}{G}",
+    "manaValue": 4,
+    "type": "Creature — Elf",
+    "text": "When this creature dies, you may exile it. If you do, reveal cards from the top of your library until you reveal a creature card. Put that card onto the battlefield and put all other cards revealed this way into your graveyard.",
+    "colors": "G",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Elf",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{3}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature dies, you may exile it. If you do, reveal cards from the top of your library until you reveal a creature card. Put that card onto the battlefield and put all other cards revealed this way into your graveyard.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "you may exile it."
+          },
+          {
+            "effect": "revealUntil",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "to": "battlefield",
+            "restTo": "graveyard"
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "dies",
+          "self": true
+        },
+        "optional": true
+      }
+    ],
+    "colors": "G",
+    "manaValue": 4
+  }
+}

@@ -1,0 +1,167 @@
+{
+  "card": {
+    "name": "Righteous Confluence",
+    "layout": "normal",
+    "manaCost": "{3}{W}{W}",
+    "manaValue": 5,
+    "type": "Sorcery",
+    "text": "Choose three. You may choose the same mode more than once.\n• Create a 2/2 white Knight creature token with vigilance.\n• Exile target enchantment.\n• You gain 5 life.",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{3}{W}{W}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Choose three. You may choose the same mode more than once. • Create a 2/2 white Knight creature token with vigilance. • Exile target enchantment. • You gain 5 life.",
+        "effects": [
+          {
+            "effect": "modes",
+            "modes": [
+              [
+                {
+                  "effect": "token",
+                  "n": 1,
+                  "label": "2/2 Knight"
+                }
+              ],
+              [
+                {
+                  "effect": "move",
+                  "what": {
+                    "slot": 1
+                  },
+                  "to": "exile"
+                }
+              ],
+              [
+                {
+                  "effect": "life",
+                  "delta": 5
+                }
+              ],
+              [
+                {
+                  "effect": "token",
+                  "n": 1,
+                  "label": "2/2 Knight"
+                }
+              ],
+              [
+                {
+                  "effect": "move",
+                  "what": {
+                    "slot": 2
+                  },
+                  "to": "exile"
+                }
+              ],
+              [
+                {
+                  "effect": "life",
+                  "delta": 5
+                }
+              ],
+              [
+                {
+                  "effect": "token",
+                  "n": 1,
+                  "label": "2/2 Knight"
+                }
+              ],
+              [
+                {
+                  "effect": "move",
+                  "what": {
+                    "slot": 3
+                  },
+                  "to": "exile"
+                }
+              ],
+              [
+                {
+                  "effect": "life",
+                  "delta": 5
+                }
+              ]
+            ],
+            "perCopy": 3
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "mode",
+            "prompt": "3 modes",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 3,
+            "max": 3,
+            "labels": [
+              "Create a 2/2 white Knight creature token with vigilance",
+              "Exile target enchantment",
+              "You gain 5 life"
+            ],
+            "repeat": true
+          },
+          {
+            "kind": "card",
+            "prompt": "target enchantment",
+            "filter": {
+              "types": [
+                "enchantment"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "max": 1,
+            "forMode": 2
+          },
+          {
+            "kind": "card",
+            "prompt": "target enchantment",
+            "filter": {
+              "types": [
+                "enchantment"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "max": 1,
+            "forMode": 2,
+            "forCopy": 1
+          },
+          {
+            "kind": "card",
+            "prompt": "target enchantment",
+            "filter": {
+              "types": [
+                "enchantment"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "max": 1,
+            "forMode": 2,
+            "forCopy": 2
+          }
+        ]
+      }
+    ],
+    "colors": "W",
+    "manaValue": 5
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "card": {
+    "name": "Mazirek, Kraul Death Priest",
+    "layout": "normal",
+    "manaCost": "{3}{B}{G}",
+    "manaValue": 5,
+    "type": "Legendary Creature — Insect Shaman",
+    "text": "Flying\nWhenever a player sacrifices another permanent, put a +1/+1 counter on each creature you control.",
+    "colors": "BG",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Legendary Creature — Insect Shaman",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{3}{B}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever a player sacrifices another permanent, put a +1/+1 counter on each creature you control.",
+        "effects": [
+          {
+            "effect": "counter",
+            "n": 1,
+            "kind": "+1/+1",
+            "who": {
+              "group": {
+                "types": [
+                  "creature"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              },
+              "groupWhose": "you"
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "sacrificed",
+          "others": true,
+          "filter": {
+            "types": [],
+            "noneOf": [
+              "Instant",
+              "Sorcery"
+            ],
+            "colors": "",
+            "notColors": ""
+          }
+        }
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "BG",
+    "manaValue": 5
+  }
+}

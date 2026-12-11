@@ -1,0 +1,37 @@
+{
+  "card": {
+    "name": "Boros Cluestone",
+    "layout": "normal",
+    "manaCost": "{3}",
+    "manaValue": 3,
+    "type": "Artifact",
+    "text": "{T}: Add {R} or {W}.\n{R}{W}, {T}, Sacrifice this artifact: Draw a card.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact",
+    "produces": "WR",
+    "manaCost": "{3}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{R}{W}, {T}, Sacrifice this artifact: Draw a card.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{R}{W}",
+          "tap": true,
+          "sacrificeSelf": true
+        }
+      }
+    ],
+    "colors": "",
+    "manaValue": 3
+  }
+}

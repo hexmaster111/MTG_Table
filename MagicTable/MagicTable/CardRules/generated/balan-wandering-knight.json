@@ -1,0 +1,46 @@
+{
+  "card": {
+    "name": "Balan, Wandering Knight",
+    "layout": "normal",
+    "manaCost": "{2}{W}{W}",
+    "manaValue": 4,
+    "type": "Legendary Creature — Cat Knight",
+    "text": "First strike\nBalan has double strike as long as two or more Equipment are attached to it.\n{1}{W}: Attach all Equipment you control to Balan.",
+    "colors": "W",
+    "power": "3",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Legendary Creature — Cat Knight",
+    "power": "3",
+    "toughness": "3",
+    "manaCost": "{2}{W}{W}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Balan has double strike as long as two or more Equipment are attached to it.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "{1}{W}: Attach all Equipment you control to Balan.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Attach all Equipment you control to Balan."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "mana": "{1}{W}"
+        }
+      }
+    ],
+    "keywords": [
+      "first"
+    ],
+    "colors": "W",
+    "manaValue": 4
+  }
+}

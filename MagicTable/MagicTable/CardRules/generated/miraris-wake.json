@@ -1,0 +1,51 @@
+{
+  "card": {
+    "name": "Mirari's Wake",
+    "layout": "normal",
+    "manaCost": "{3}{G}{W}",
+    "manaValue": 5,
+    "type": "Enchantment",
+    "text": "Creatures you control get +1/+1.\nWhenever you tap a land for mana, add one mana of any type that land produced.",
+    "colors": "WG"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{3}{G}{W}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Creatures you control get +1/+1.",
+        "effects": [
+          {
+            "effect": "lord",
+            "filter": {
+              "types": [
+                "Creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "p": 1,
+            "t": 1
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "static",
+        "text": "Whenever you tap a land for mana, add one mana of any type that land produced.",
+        "effects": [
+          {
+            "effect": "landManaDouble"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "WG",
+    "manaValue": 5
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "card": {
+    "name": "Kolaghan, the Storm's Fury",
+    "layout": "normal",
+    "manaCost": "{3}{B}{R}",
+    "manaValue": 5,
+    "type": "Legendary Creature — Dragon",
+    "text": "Flying\nWhenever a Dragon you control attacks, creatures you control get +1/+0 until end of turn.\nDash {3}{B}{R} (You may cast this spell for its dash cost. If you do, it gains haste, and it's returned from the battlefield to its owner's hand at the beginning of the next end step.)",
+    "colors": "BR",
+    "power": "4",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Legendary Creature — Dragon",
+    "power": "4",
+    "toughness": "5",
+    "manaCost": "{3}{B}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever a Dragon you control attacks, creatures you control get +1/+0 until end of turn.",
+        "effects": [
+          {
+            "effect": "pump",
+            "p": 1,
+            "who": {
+              "group": {
+                "types": [
+                  "creature"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              },
+              "groupWhose": "you"
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "attacks",
+          "self": true,
+          "others": true,
+          "filter": {
+            "types": [
+              "Dragon"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you"
+        }
+      }
+    ],
+    "keywords": [
+      "flying",
+      "dash"
+    ],
+    "colors": "BR",
+    "manaValue": 5
+  }
+}

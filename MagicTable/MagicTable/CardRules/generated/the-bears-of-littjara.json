@@ -1,0 +1,96 @@
+{
+  "card": {
+    "name": "The Bears of Littjara",
+    "layout": "saga",
+    "manaCost": "{1}{G}{U}",
+    "manaValue": 3,
+    "type": "Enchantment — Saga",
+    "text": "(As this Saga enters and after your draw step, add a lore counter. Sacrifice after III.)\nI — Create a 2/2 blue Shapeshifter creature token with changeling.\nII — Any number of target Shapeshifter creatures you control have base power and toughness 4/4.\nIII — Choose up to one target creature or planeswalker. Each creature with power 4 or greater you control deals damage equal to its power to that permanent.",
+    "colors": "UG"
+  },
+  "rules": {
+    "type": "Enchantment — Saga",
+    "manaCost": "{1}{G}{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "I — Create a 2/2 blue Shapeshifter creature token with changeling.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "2/2 Shapeshifter"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "chapter",
+          "self": true,
+          "chapters": [
+            1
+          ]
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "II — Any number of target Shapeshifter creatures you control have base power and toughness 4/4.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Any number of target Shapeshifter creatures you control have base power and toughness 4/4."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "chapter",
+          "self": true,
+          "chapters": [
+            2
+          ]
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "III — Choose up to one target creature or planeswalker. Each creature with power 4 or greater you control deals damage equal to its power to that permanent.",
+        "effects": [
+          {
+            "effect": "chosen"
+          },
+          {
+            "effect": "byHand",
+            "text": "Each creature with power 4 or greater you control deals damage equal to its power to that permanent."
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "up to one target creature or planeswalker",
+            "filter": {
+              "types": [
+                "creature",
+                "planeswalker"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "anyType": true
+            },
+            "zone": "battlefield",
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "event": "chapter",
+          "self": true,
+          "chapters": [
+            3
+          ]
+        }
+      }
+    ],
+    "colors": "UG",
+    "manaValue": 3
+  }
+}

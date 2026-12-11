@@ -1,0 +1,92 @@
+{
+  "card": {
+    "name": "Saheeli, the Gifted",
+    "layout": "normal",
+    "manaCost": "{2}{U}{R}",
+    "manaValue": 4,
+    "type": "Legendary Planeswalker — Saheeli",
+    "text": "[+1]: Create a 1/1 colorless Servo artifact creature token.\n[+1]: The next spell you cast this turn has affinity for artifacts. (It costs {1} less to cast for each artifact you control as you cast it.)\n[−7]: For each artifact you control, create a token that's a copy of it. Those tokens gain haste. Exile those tokens at the beginning of the next end step.\nSaheeli, the Gifted can be your commander.",
+    "colors": "UR",
+    "loyalty": "4"
+  },
+  "rules": {
+    "type": "Legendary Planeswalker — Saheeli",
+    "manaCost": "{2}{U}{R}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "[+1]: Create a 1/1 colorless Servo artifact creature token.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "1/1 Servo"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "loyalty": 1,
+          "counterKind": "loyalty"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "[+1]: The next spell you cast this turn has affinity for artifacts.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "The next spell you cast this turn has affinity for artifacts."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "loyalty": 1,
+          "counterKind": "loyalty"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "[−7]: For each artifact you control, create a token that's a copy of it. Those tokens gain haste. Exile those tokens at the beginning of the next end step.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "For each artifact you control, create a token that's a copy of it."
+          },
+          {
+            "effect": "gainKeywords",
+            "who": {
+              "created": true
+            },
+            "keywords": [
+              "haste"
+            ]
+          },
+          {
+            "effect": "byHand",
+            "text": "Exile those tokens at the beginning of the next end step."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "loyalty": -7,
+          "counterKind": "loyalty"
+        }
+      },
+      {
+        "kind": "static",
+        "text": "Saheeli, the Gifted can be your commander.",
+        "effects": [
+          {
+            "effect": "nothing"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "UR",
+    "manaValue": 4,
+    "loyalty": "4"
+  }
+}

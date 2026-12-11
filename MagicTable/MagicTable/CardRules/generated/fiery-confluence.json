@@ -1,0 +1,203 @@
+{
+  "card": {
+    "name": "Fiery Confluence",
+    "layout": "normal",
+    "manaCost": "{2}{R}{R}",
+    "manaValue": 4,
+    "type": "Sorcery",
+    "text": "Choose three. You may choose the same mode more than once.\n• Fiery Confluence deals 1 damage to each creature.\n• Fiery Confluence deals 2 damage to each opponent.\n• Destroy target artifact.",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{2}{R}{R}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Choose three. You may choose the same mode more than once. • Fiery Confluence deals 1 damage to each creature. • Fiery Confluence deals 2 damage to each opponent. • Destroy target artifact.",
+        "effects": [
+          {
+            "effect": "modes",
+            "modes": [
+              [
+                {
+                  "effect": "damage",
+                  "n": 1,
+                  "to": {
+                    "group": {
+                      "types": [
+                        "creature"
+                      ],
+                      "noneOf": [],
+                      "colors": "",
+                      "notColors": ""
+                    }
+                  }
+                }
+              ],
+              [
+                {
+                  "effect": "life",
+                  "who": "eachOpponent",
+                  "delta": -2,
+                  "damage": true
+                }
+              ],
+              [
+                {
+                  "effect": "move",
+                  "what": {
+                    "slot": 1
+                  },
+                  "to": "graveyard",
+                  "destroy": true
+                }
+              ],
+              [
+                {
+                  "effect": "damage",
+                  "n": 1,
+                  "to": {
+                    "group": {
+                      "types": [
+                        "creature"
+                      ],
+                      "noneOf": [],
+                      "colors": "",
+                      "notColors": ""
+                    }
+                  }
+                }
+              ],
+              [
+                {
+                  "effect": "life",
+                  "who": "eachOpponent",
+                  "delta": -2,
+                  "damage": true
+                }
+              ],
+              [
+                {
+                  "effect": "move",
+                  "what": {
+                    "slot": 2
+                  },
+                  "to": "graveyard",
+                  "destroy": true
+                }
+              ],
+              [
+                {
+                  "effect": "damage",
+                  "n": 1,
+                  "to": {
+                    "group": {
+                      "types": [
+                        "creature"
+                      ],
+                      "noneOf": [],
+                      "colors": "",
+                      "notColors": ""
+                    }
+                  }
+                }
+              ],
+              [
+                {
+                  "effect": "life",
+                  "who": "eachOpponent",
+                  "delta": -2,
+                  "damage": true
+                }
+              ],
+              [
+                {
+                  "effect": "move",
+                  "what": {
+                    "slot": 3
+                  },
+                  "to": "graveyard",
+                  "destroy": true
+                }
+              ]
+            ],
+            "perCopy": 3
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "mode",
+            "prompt": "3 modes",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 3,
+            "max": 3,
+            "labels": [
+              "Fiery Confluence deals 1 damage to each creature",
+              "Fiery Confluence deals 2 damage to each opponent",
+              "Destroy target artifact"
+            ],
+            "repeat": true
+          },
+          {
+            "kind": "card",
+            "prompt": "target artifact",
+            "filter": {
+              "types": [
+                "artifact"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "max": 1,
+            "forMode": 3
+          },
+          {
+            "kind": "card",
+            "prompt": "target artifact",
+            "filter": {
+              "types": [
+                "artifact"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "max": 1,
+            "forMode": 3,
+            "forCopy": 1
+          },
+          {
+            "kind": "card",
+            "prompt": "target artifact",
+            "filter": {
+              "types": [
+                "artifact"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "max": 1,
+            "forMode": 3,
+            "forCopy": 2
+          }
+        ]
+      }
+    ],
+    "colors": "R",
+    "manaValue": 4
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "card": {
+    "name": "Twilight Shepherd",
+    "layout": "normal",
+    "manaCost": "{3}{W}{W}{W}",
+    "manaValue": 6,
+    "type": "Creature — Angel",
+    "text": "Flying, vigilance\nWhen this creature enters, return to your hand all cards in your graveyard that were put there from the battlefield this turn.\nPersist (When this creature dies, if it had no -1/-1 counters on it, return it to the battlefield under its owner's control with a -1/-1 counter on it.)",
+    "colors": "W",
+    "power": "5",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Creature — Angel",
+    "power": "5",
+    "toughness": "5",
+    "manaCost": "{3}{W}{W}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, return to your hand all cards in your graveyard that were put there from the battlefield this turn.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "return to your hand all cards in your graveyard that were put there from the battlefield this turn."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "flying",
+      "vigilance",
+      "persist"
+    ],
+    "colors": "W",
+    "manaValue": 6
+  }
+}

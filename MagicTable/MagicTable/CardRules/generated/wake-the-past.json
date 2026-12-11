@@ -1,0 +1,47 @@
+{
+  "card": {
+    "name": "Wake the Past",
+    "layout": "normal",
+    "manaCost": "{5}{R}{W}",
+    "manaValue": 7,
+    "type": "Sorcery",
+    "text": "Return all artifact cards from your graveyard to the battlefield. They gain haste until end of turn.",
+    "colors": "WR"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{5}{R}{W}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Return all artifact cards from your graveyard to the battlefield. They gain haste until end of turn.",
+        "effects": [
+          {
+            "effect": "massReturn",
+            "filter": {
+              "types": [
+                "artifact"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            }
+          },
+          {
+            "effect": "gainKeywords",
+            "who": {
+              "created": true
+            },
+            "keywords": [
+              "haste"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "WR",
+    "manaValue": 7
+  }
+}

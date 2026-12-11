@@ -1,0 +1,40 @@
+{
+  "card": {
+    "name": "Phyrexian Arena",
+    "layout": "normal",
+    "manaCost": "{1}{B}{B}",
+    "manaValue": 3,
+    "type": "Enchantment",
+    "text": "At the beginning of your upkeep, you draw a card and lose 1 life.",
+    "colors": "B"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{1}{B}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of your upkeep, you draw a card and lose 1 life.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 1
+          },
+          {
+            "effect": "life",
+            "delta": -1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "upkeep",
+          "self": true,
+          "whose": "you"
+        }
+      }
+    ],
+    "colors": "B",
+    "manaValue": 3
+  }
+}

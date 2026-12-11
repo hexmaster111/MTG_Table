@@ -1,0 +1,35 @@
+{
+  "card": {
+    "name": "Swan Song",
+    "layout": "normal",
+    "manaCost": "{U}",
+    "manaValue": 1,
+    "type": "Instant",
+    "text": "Counter target enchantment, instant, or sorcery spell. Its controller creates a 2/2 blue Bird creature token with flying.",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{U}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Counter target enchantment, instant, or sorcery spell. Its controller creates a 2/2 blue Bird creature token with flying.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Counter target enchantment, instant, or sorcery spell."
+          },
+          {
+            "effect": "byHand",
+            "text": "Its controller creates a 2/2 blue Bird creature token with flying."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "U",
+    "manaValue": 1
+  }
+}

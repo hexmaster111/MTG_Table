@@ -1,0 +1,63 @@
+{
+  "card": {
+    "name": "Regal Sliver",
+    "layout": "normal",
+    "manaCost": "{3}{W}",
+    "manaValue": 4,
+    "type": "Creature — Sliver",
+    "text": "Sliver creatures you control have \"When this creature enters, Slivers you control get +1/+1 until end of turn if you're the monarch. Otherwise, you become the monarch.\"",
+    "colors": "W",
+    "power": "3",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Sliver",
+    "power": "3",
+    "toughness": "3",
+    "manaCost": "{3}{W}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Sliver creatures you control have \"When this creature enters, Slivers you control get +1/+1 until end of turn if you're the monarch. Otherwise, you become the monarch.\"",
+        "effects": [
+          {
+            "effect": "grantAbility",
+            "filter": {
+              "types": [
+                "Sliver",
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "granted": [
+              {
+                "kind": "triggered",
+                "text": "When this creature enters, Slivers you control get +1/+1 until end of turn if you're the monarch. Otherwise, you become the monarch.",
+                "effects": [
+                  {
+                    "effect": "byHand",
+                    "text": "Slivers you control get +1/+1 until end of turn if you're the monarch."
+                  },
+                  {
+                    "effect": "byHand",
+                    "text": "Otherwise, you become the monarch."
+                  }
+                ],
+                "choices": [],
+                "trigger": {
+                  "self": true
+                }
+              }
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "W",
+    "manaValue": 4
+  }
+}

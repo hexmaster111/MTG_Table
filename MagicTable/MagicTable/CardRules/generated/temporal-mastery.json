@@ -1,0 +1,37 @@
+{
+  "card": {
+    "name": "Temporal Mastery",
+    "layout": "normal",
+    "manaCost": "{5}{U}{U}",
+    "manaValue": 7,
+    "type": "Sorcery",
+    "text": "Take an extra turn after this one. Exile Temporal Mastery.\nMiracle {1}{U} (You may cast this card for its miracle cost when you draw it if it's the first card you drew this turn.)",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{5}{U}{U}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Take an extra turn after this one. Exile Temporal Mastery.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Take an extra turn after this one."
+          },
+          {
+            "effect": "exileSelf"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "miracle"
+    ],
+    "colors": "U",
+    "manaValue": 7
+  }
+}

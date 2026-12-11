@@ -1,0 +1,73 @@
+{
+  "card": {
+    "name": "Composer of Spring",
+    "layout": "normal",
+    "manaCost": "{1}{G}",
+    "manaValue": 2,
+    "type": "Creature — Satyr Bard",
+    "text": "Constellation — Whenever an enchantment you control enters, you may put a land card from your hand onto the battlefield tapped. If you control six or more enchantments, instead you may put a creature or land card from your hand onto the battlefield tapped.",
+    "colors": "G",
+    "power": "1",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Satyr Bard",
+    "power": "1",
+    "toughness": "3",
+    "manaCost": "{1}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever an enchantment you control enters, you may put a land card from your hand onto the battlefield tapped. If you control six or more enchantments, instead you may put a creature or land card from your hand onto the battlefield tapped.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "battlefield",
+            "tapped": true,
+            "toController": true
+          },
+          {
+            "effect": "byHand",
+            "text": "If you control six or more enchantments, instead you may put a creature or land card from your hand onto the battlefield tapped."
+          }
+        ],
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "land card from your hand",
+            "filter": {
+              "types": [
+                "land"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "hand",
+            "whose": "you",
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "self": true,
+          "others": true,
+          "filter": {
+            "types": [
+              "enchantment"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you"
+        },
+        "optional": true
+      }
+    ],
+    "colors": "G",
+    "manaValue": 2
+  }
+}

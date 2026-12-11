@@ -1,0 +1,44 @@
+{
+  "card": {
+    "name": "Khalni Garden",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "This land enters tapped.\nWhen this land enters, create a 0/1 green Plant creature token.\n{T}: Add {G}.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "G",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This land enters tapped.",
+        "effects": [
+          {
+            "effect": "entersTapped"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "When this land enters, create a 0/1 green Plant creature token.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "0/1 Plant"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "colors": ""
+  }
+}

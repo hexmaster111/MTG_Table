@@ -1,0 +1,41 @@
+{
+  "card": {
+    "name": "Winds of Rath",
+    "layout": "normal",
+    "manaCost": "{3}{W}{W}",
+    "manaValue": 5,
+    "type": "Sorcery",
+    "text": "Destroy all creatures that aren't enchanted. They can't be regenerated.",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{3}{W}{W}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Destroy all creatures that aren't enchanted. They can't be regenerated.",
+        "effects": [
+          {
+            "effect": "destroyAll",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [
+                "enchanted"
+              ],
+              "colors": "",
+              "notColors": ""
+            },
+            "noRegen": true
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "W",
+    "manaValue": 5
+  }
+}

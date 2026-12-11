@@ -1,0 +1,35 @@
+{
+  "card": {
+    "name": "Wolfcaller's Howl",
+    "layout": "normal",
+    "manaCost": "{3}{G}",
+    "manaValue": 4,
+    "type": "Enchantment",
+    "text": "At the beginning of your upkeep, create X 2/2 green Wolf creature tokens, where X is the number of your opponents with four or more cards in hand.",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{3}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of your upkeep, create X 2/2 green Wolf creature tokens, where X is the number of your opponents with four or more cards in hand.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "create X 2/2 green Wolf creature tokens, where X is the number of your opponents with four or more cards in hand."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "upkeep",
+          "self": true,
+          "whose": "you"
+        }
+      }
+    ],
+    "colors": "G",
+    "manaValue": 4
+  }
+}

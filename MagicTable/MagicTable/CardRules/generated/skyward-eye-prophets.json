@@ -1,0 +1,50 @@
+{
+  "card": {
+    "name": "Skyward Eye Prophets",
+    "layout": "normal",
+    "manaCost": "{3}{G}{W}{U}",
+    "manaValue": 6,
+    "type": "Creature — Human Wizard",
+    "text": "Vigilance\n{T}: Reveal the top card of your library. If it's a land card, put it onto the battlefield. Otherwise, put it into your hand.",
+    "colors": "WUG",
+    "power": "3",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Human Wizard",
+    "power": "3",
+    "toughness": "3",
+    "manaCost": "{3}{G}{W}{U}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{T}: Reveal the top card of your library. If it's a land card, put it onto the battlefield. Otherwise, put it into your hand.",
+        "effects": [
+          {
+            "effect": "revealTopSort",
+            "filter": {
+              "types": [
+                "land"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "ifTo": "battlefield",
+            "elseTo": "hand"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "tap": true
+        }
+      }
+    ],
+    "keywords": [
+      "vigilance"
+    ],
+    "colors": "WUG",
+    "manaValue": 6
+  }
+}

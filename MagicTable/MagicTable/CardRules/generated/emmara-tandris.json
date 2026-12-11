@@ -1,0 +1,29 @@
+{
+  "card": {
+    "name": "Emmara Tandris",
+    "layout": "normal",
+    "manaCost": "{5}{G}{W}",
+    "manaValue": 7,
+    "type": "Legendary Creature — Elf Shaman",
+    "text": "Prevent all damage that would be dealt to creature tokens you control.",
+    "colors": "WG",
+    "power": "5",
+    "toughness": "7"
+  },
+  "rules": {
+    "type": "Legendary Creature — Elf Shaman",
+    "power": "5",
+    "toughness": "7",
+    "manaCost": "{5}{G}{W}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Prevent all damage that would be dealt to creature tokens you control.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "WG",
+    "manaValue": 7
+  }
+}

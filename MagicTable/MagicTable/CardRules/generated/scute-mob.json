@@ -1,0 +1,61 @@
+{
+  "card": {
+    "name": "Scute Mob",
+    "layout": "normal",
+    "manaCost": "{G}",
+    "manaValue": 1,
+    "type": "Creature — Insect",
+    "text": "At the beginning of your upkeep, if you control five or more lands, put four +1/+1 counters on this creature.",
+    "colors": "G",
+    "power": "1",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Insect",
+    "power": "1",
+    "toughness": "1",
+    "manaCost": "{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of your upkeep, if you control five or more lands, put four +1/+1 counters on this creature.",
+        "effects": [
+          {
+            "effect": "ifState",
+            "cond": {
+              "kind": "control",
+              "n": 5,
+              "filter": {
+                "types": [
+                  "land"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              }
+            },
+            "then": [
+              {
+                "effect": "counter",
+                "n": 4,
+                "kind": "+1/+1",
+                "who": {
+                  "self": true
+                }
+              }
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "upkeep",
+          "self": true,
+          "whose": "you"
+        }
+      }
+    ],
+    "colors": "G",
+    "manaValue": 1
+  }
+}

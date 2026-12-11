@@ -1,0 +1,39 @@
+{
+  "card": {
+    "name": "Fact or Fiction",
+    "layout": "normal",
+    "manaCost": "{3}{U}",
+    "manaValue": 4,
+    "type": "Instant",
+    "text": "Reveal the top five cards of your library. An opponent separates those cards into two piles. Put one pile into your hand and the other into your graveyard.",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{3}{U}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Reveal the top five cards of your library. An opponent separates those cards into two piles. Put one pile into your hand and the other into your graveyard.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Reveal the top five cards of your library."
+          },
+          {
+            "effect": "byHand",
+            "text": "An opponent separates those cards into two piles."
+          },
+          {
+            "effect": "byHand",
+            "text": "Put one pile into your hand and the other into your graveyard."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "U",
+    "manaValue": 4
+  }
+}

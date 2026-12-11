@@ -1,0 +1,46 @@
+{
+  "card": {
+    "name": "Kinsbaile Cavalier",
+    "layout": "normal",
+    "manaCost": "{3}{W}",
+    "manaValue": 4,
+    "type": "Creature — Kithkin Knight",
+    "text": "Knight creatures you control have double strike.",
+    "colors": "W",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Kithkin Knight",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{3}{W}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Knight creatures you control have double strike.",
+        "effects": [
+          {
+            "effect": "grantKeyword",
+            "filter": {
+              "types": [
+                "Knight",
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "keywords": [
+              "double"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "W",
+    "manaValue": 4
+  }
+}

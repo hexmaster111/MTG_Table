@@ -1,0 +1,47 @@
+{
+  "card": {
+    "name": "Stitcher Geralf",
+    "layout": "normal",
+    "manaCost": "{3}{U}{U}",
+    "manaValue": 5,
+    "type": "Legendary Creature — Human Wizard",
+    "text": "{2}{U}, {T}: Each player mills three cards. Exile up to two creature cards put into graveyards this way. Create an X/X blue Zombie creature token, where X is the total power of the cards exiled this way.",
+    "colors": "U",
+    "power": "3",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Legendary Creature — Human Wizard",
+    "power": "3",
+    "toughness": "4",
+    "manaCost": "{3}{U}{U}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{2}{U}, {T}: Each player mills three cards. Exile up to two creature cards put into graveyards this way. Create an X/X blue Zombie creature token, where X is the total power of the cards exiled this way.",
+        "effects": [
+          {
+            "effect": "mill",
+            "who": "eachPlayer",
+            "n": 3
+          },
+          {
+            "effect": "byHand",
+            "text": "Exile up to two creature cards put into graveyards this way."
+          },
+          {
+            "effect": "byHand",
+            "text": "Create an X/X blue Zombie creature token, where X is the total power of the cards exiled this way."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "mana": "{2}{U}",
+          "tap": true
+        }
+      }
+    ],
+    "colors": "U",
+    "manaValue": 5
+  }
+}

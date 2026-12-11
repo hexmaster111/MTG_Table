@@ -1,0 +1,34 @@
+{
+  "card": {
+    "name": "Treasure Cruise",
+    "layout": "normal",
+    "manaCost": "{7}{U}",
+    "manaValue": 8,
+    "type": "Sorcery",
+    "text": "Delve (Each card you exile from your graveyard while casting this spell pays for {1}.)\nDraw three cards.",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{7}{U}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Draw three cards.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 3
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "delve"
+    ],
+    "colors": "U",
+    "manaValue": 8
+  }
+}

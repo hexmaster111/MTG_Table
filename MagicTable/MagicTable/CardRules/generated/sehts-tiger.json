@@ -1,0 +1,41 @@
+{
+  "card": {
+    "name": "Seht's Tiger",
+    "layout": "normal",
+    "manaCost": "{2}{W}{W}",
+    "manaValue": 4,
+    "type": "Creature — Cat",
+    "text": "Flash (You may cast this spell any time you could cast an instant.)\nWhen this creature enters, you gain protection from the color of your choice until end of turn. (You can't be targeted, dealt damage, or enchanted by anything of the chosen color.)",
+    "colors": "W",
+    "power": "3",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Cat",
+    "power": "3",
+    "toughness": "3",
+    "manaCost": "{2}{W}{W}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, you gain protection from the color of your choice until end of turn.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "you gain protection from the color of your choice until end of turn."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "flash"
+    ],
+    "colors": "W",
+    "manaValue": 4
+  }
+}

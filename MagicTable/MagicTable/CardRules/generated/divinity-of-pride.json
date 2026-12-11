@@ -1,0 +1,33 @@
+{
+  "card": {
+    "name": "Divinity of Pride",
+    "layout": "normal",
+    "manaCost": "{W/B}{W/B}{W/B}{W/B}{W/B}",
+    "manaValue": 5,
+    "type": "Creature — Spirit Avatar",
+    "text": "Flying, lifelink\nThis creature gets +4/+4 as long as you have 25 or more life.",
+    "colors": "WB",
+    "power": "4",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Spirit Avatar",
+    "power": "4",
+    "toughness": "4",
+    "manaCost": "{W/B}{W/B}{W/B}{W/B}{W/B}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This creature gets +4/+4 as long as you have 25 or more life.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "flying",
+      "lifelink"
+    ],
+    "colors": "WB",
+    "manaValue": 5
+  }
+}

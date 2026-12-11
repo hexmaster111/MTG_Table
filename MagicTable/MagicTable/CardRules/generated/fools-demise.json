@@ -1,0 +1,89 @@
+{
+  "card": {
+    "name": "Fool's Demise",
+    "layout": "normal",
+    "manaCost": "{4}{U}",
+    "manaValue": 5,
+    "type": "Enchantment — Aura",
+    "text": "Enchant creature\nWhen enchanted creature dies, return that card to the battlefield under your control.\nWhen this Aura is put into a graveyard from the battlefield, return it to its owner's hand.",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Enchantment — Aura",
+    "manaCost": "{4}{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Enchant creature",
+        "effects": [
+          {
+            "effect": "attach"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "creature to enchant",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1,
+            "other": true
+          }
+        ],
+        "trigger": {
+          "self": true
+        },
+        "optional": true
+      },
+      {
+        "kind": "triggered",
+        "text": "When enchanted creature dies, return that card to the battlefield under your control.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "return that card to the battlefield under your control."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "dies",
+          "others": true,
+          "host": true
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "When this Aura is put into a graveyard from the battlefield, return it to its owner's hand.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "self": true
+            },
+            "to": "hand"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "graveyarded",
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "enchant"
+    ],
+    "colors": "U",
+    "manaValue": 5
+  }
+}

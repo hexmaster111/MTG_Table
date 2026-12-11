@@ -1,0 +1,89 @@
+{
+  "card": {
+    "name": "Black Market Connections",
+    "layout": "normal",
+    "manaCost": "{2}{B}",
+    "manaValue": 3,
+    "type": "Enchantment",
+    "text": "At the beginning of your first main phase, choose one or more —\n• Sell Contraband — Create a Treasure token. You lose 1 life.\n• Buy Information — Draw a card. You lose 2 life.\n• Hire a Mercenary — Create a 3/2 colorless Shapeshifter creature token with changeling. You lose 3 life. (It is every creature type.)",
+    "colors": "B"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{2}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of your first main phase. • Sell Contraband — Create a Treasure token. You lose 1 life. • Buy Information — Draw a card. You lose 2 life. • Hire a Mercenary — Create a 3/2 colorless Shapeshifter creature token with changeling. You lose 3 life.",
+        "effects": [
+          {
+            "effect": "modes",
+            "modes": [
+              [
+                {
+                  "effect": "token",
+                  "n": 1,
+                  "label": "Treasure"
+                },
+                {
+                  "effect": "life",
+                  "delta": -1
+                }
+              ],
+              [
+                {
+                  "effect": "draw",
+                  "n": 1
+                },
+                {
+                  "effect": "life",
+                  "delta": -2
+                }
+              ],
+              [
+                {
+                  "effect": "token",
+                  "n": 1,
+                  "label": "3/2 Shapeshifter"
+                },
+                {
+                  "effect": "life",
+                  "delta": -3
+                }
+              ]
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "mode",
+            "prompt": "one or more modes",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 3,
+            "labels": [
+              "Create a Treasure token. You lose 1 life",
+              "Draw a card. You lose 2 life",
+              "Create a 3/2 colorless Shapeshifter creature token with changeling. You lose 3 life"
+            ]
+          }
+        ],
+        "trigger": {
+          "event": "mainPhase",
+          "self": true,
+          "whose": "you"
+        }
+      }
+    ],
+    "colors": "B",
+    "manaValue": 3
+  }
+}

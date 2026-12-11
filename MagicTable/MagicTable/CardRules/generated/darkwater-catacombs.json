@@ -1,0 +1,15 @@
+{
+  "card": {
+    "name": "Darkwater Catacombs",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "{1}, {T}: Add {U}{B}.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "UB",
+    "colors": ""
+  }
+}

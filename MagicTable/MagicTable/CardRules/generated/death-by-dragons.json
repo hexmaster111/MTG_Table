@@ -1,0 +1,30 @@
+{
+  "card": {
+    "name": "Death by Dragons",
+    "layout": "normal",
+    "manaCost": "{4}{R}{R}",
+    "manaValue": 6,
+    "type": "Sorcery",
+    "text": "Each player other than target player creates a 5/5 red Dragon creature token with flying.",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{4}{R}{R}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Each player other than target player creates a 5/5 red Dragon creature token with flying.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Each player other than target player creates a 5/5 red Dragon creature token with flying."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "R",
+    "manaValue": 6
+  }
+}

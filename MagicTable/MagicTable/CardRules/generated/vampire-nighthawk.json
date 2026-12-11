@@ -1,0 +1,26 @@
+{
+  "card": {
+    "name": "Vampire Nighthawk",
+    "layout": "normal",
+    "manaCost": "{1}{B}{B}",
+    "manaValue": 3,
+    "type": "Creature — Vampire Shaman",
+    "text": "Flying\nDeathtouch (Any amount of damage this deals to a creature is enough to destroy it.)\nLifelink (Damage dealt by this creature also causes you to gain that much life.)",
+    "colors": "B",
+    "power": "2",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Vampire Shaman",
+    "power": "2",
+    "toughness": "3",
+    "manaCost": "{1}{B}{B}",
+    "keywords": [
+      "flying",
+      "deathtouch",
+      "lifelink"
+    ],
+    "colors": "B",
+    "manaValue": 3
+  }
+}

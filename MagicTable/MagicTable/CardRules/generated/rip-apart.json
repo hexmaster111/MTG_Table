@@ -1,0 +1,75 @@
+{
+  "card": {
+    "name": "Rip Apart",
+    "layout": "normal",
+    "manaCost": "{R}{W}",
+    "manaValue": 2,
+    "type": "Sorcery",
+    "text": "Choose one —\n• Rip Apart deals 3 damage to target creature or planeswalker.\n• Destroy target artifact or enchantment.",
+    "colors": "WR"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{R}{W}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Choose one — • Rip Apart deals 3 damage to target creature or planeswalker. • Destroy target artifact or enchantment.",
+        "effects": [
+          {
+            "effect": "damage",
+            "n": 3,
+            "to": {
+              "slot": 0
+            }
+          },
+          {
+            "effect": "move",
+            "what": {
+              "slot": 1
+            },
+            "to": "graveyard",
+            "destroy": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature or planeswalker",
+            "filter": {
+              "types": [
+                "creature",
+                "planeswalker"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "anyType": true
+            },
+            "zone": "battlefield",
+            "max": 1
+          },
+          {
+            "kind": "card",
+            "prompt": "target artifact or enchantment",
+            "filter": {
+              "types": [
+                "artifact",
+                "enchantment"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "anyType": true
+            },
+            "zone": "battlefield",
+            "max": 1
+          }
+        ]
+      }
+    ],
+    "colors": "WR",
+    "manaValue": 2
+  }
+}

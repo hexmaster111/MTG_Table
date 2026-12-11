@@ -1,0 +1,30 @@
+{
+  "card": {
+    "name": "Biomantic Mastery",
+    "layout": "normal",
+    "manaCost": "{4}{G/U}{G/U}{G/U}",
+    "manaValue": 7,
+    "type": "Sorcery",
+    "text": "Draw a card for each creature target player controls, then draw a card for each creature another target player controls.",
+    "colors": "UG"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{4}{G/U}{G/U}{G/U}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Draw a card for each creature target player controls, then draw a card for each creature another target player controls.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Draw a card for each creature target player controls, then draw a card for each creature another target player controls."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "UG",
+    "manaValue": 7
+  }
+}

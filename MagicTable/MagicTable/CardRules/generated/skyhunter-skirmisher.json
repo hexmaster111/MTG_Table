@@ -1,0 +1,25 @@
+{
+  "card": {
+    "name": "Skyhunter Skirmisher",
+    "layout": "normal",
+    "manaCost": "{1}{W}{W}",
+    "manaValue": 3,
+    "type": "Creature — Cat Knight",
+    "text": "Flying, double strike",
+    "colors": "W",
+    "power": "1",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Cat Knight",
+    "power": "1",
+    "toughness": "1",
+    "manaCost": "{1}{W}{W}",
+    "keywords": [
+      "flying",
+      "double"
+    ],
+    "colors": "W",
+    "manaValue": 3
+  }
+}

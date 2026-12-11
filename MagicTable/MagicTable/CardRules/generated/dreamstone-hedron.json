@@ -1,0 +1,38 @@
+{
+  "card": {
+    "name": "Dreamstone Hedron",
+    "layout": "normal",
+    "manaCost": "{6}",
+    "manaValue": 6,
+    "type": "Artifact",
+    "text": "{T}: Add {C}{C}{C}.\n{3}, {T}, Sacrifice this artifact: Draw three cards.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact",
+    "produces": "C",
+    "manaCost": "{6}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{3}, {T}, Sacrifice this artifact: Draw three cards.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 3
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{3}",
+          "tap": true,
+          "sacrificeSelf": true
+        }
+      }
+    ],
+    "colors": "",
+    "manaValue": 6,
+    "manaUnits": "CCC"
+  }
+}

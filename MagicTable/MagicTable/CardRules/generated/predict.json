@@ -1,0 +1,39 @@
+{
+  "card": {
+    "name": "Predict",
+    "layout": "normal",
+    "manaCost": "{1}{U}",
+    "manaValue": 2,
+    "type": "Instant",
+    "text": "Choose a card name, then target player mills a card. If a card with the chosen name was milled this way, you draw two cards. Otherwise, you draw a card.",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{1}{U}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Choose a card name, then target player mills a card. If a card with the chosen name was milled this way, you draw two cards. Otherwise, you draw a card.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Choose a card name, then target player mills a card."
+          },
+          {
+            "effect": "byHand",
+            "text": "If a card with the chosen name was milled this way, you draw two cards."
+          },
+          {
+            "effect": "byHand",
+            "text": "Otherwise, you draw a card."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "U",
+    "manaValue": 2
+  }
+}

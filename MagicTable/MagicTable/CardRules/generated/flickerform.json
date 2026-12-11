@@ -1,0 +1,76 @@
+{
+  "card": {
+    "name": "Flickerform",
+    "layout": "normal",
+    "manaCost": "{1}{W}",
+    "manaValue": 2,
+    "type": "Enchantment — Aura",
+    "text": "Enchant creature\n{2}{W}{W}: Exile enchanted creature and all Auras attached to it. At the beginning of the next end step, return that card to the battlefield under its owner's control. If you do, return the other cards exiled this way to the battlefield under their owners' control attached to that creature.",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Enchantment — Aura",
+    "manaCost": "{1}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Enchant creature",
+        "effects": [
+          {
+            "effect": "attach"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "creature to enchant",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1,
+            "other": true
+          }
+        ],
+        "trigger": {
+          "self": true
+        },
+        "optional": true
+      },
+      {
+        "kind": "activated",
+        "text": "{2}{W}{W}: Exile enchanted creature and all Auras attached to it. At the beginning of the next end step, return that card to the battlefield under its owner's control. If you do, return the other cards exiled this way to the battlefield under their owners' control attached to that creature.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Exile enchanted creature and all Auras attached to it."
+          },
+          {
+            "effect": "byHand",
+            "text": "At the beginning of the next end step, return that card to the battlefield under its owner's control."
+          },
+          {
+            "effect": "byHand",
+            "text": "If you do, return the other cards exiled this way to the battlefield under their owners' control attached to that creature."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "mana": "{2}{W}{W}"
+        }
+      }
+    ],
+    "keywords": [
+      "enchant"
+    ],
+    "colors": "W",
+    "manaValue": 2
+  }
+}

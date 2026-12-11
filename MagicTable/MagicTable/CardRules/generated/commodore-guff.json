@@ -1,0 +1,113 @@
+{
+  "card": {
+    "name": "Commodore Guff",
+    "layout": "normal",
+    "manaCost": "{1}{U}{R}{W}",
+    "manaValue": 4,
+    "type": "Legendary Planeswalker — Guff",
+    "text": "At the beginning of your end step, put a loyalty counter on another target planeswalker you control.\n[+1]: Create a 1/1 red Wizard creature token with \"{T}: Add {R}. Spend this mana only to cast a planeswalker spell.\"\n[−3]: You draw X cards and Commodore Guff deals X damage to each opponent, where X is the number of planeswalkers you control.\nCommodore Guff can be your commander.",
+    "colors": "WUR",
+    "loyalty": "5"
+  },
+  "rules": {
+    "type": "Legendary Planeswalker — Guff",
+    "manaCost": "{1}{U}{R}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of your end step, put a loyalty counter on another target planeswalker you control.",
+        "effects": [
+          {
+            "effect": "counter",
+            "n": 1,
+            "kind": "loyalty",
+            "who": {
+              "slot": 0
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "another target planeswalker you control",
+            "filter": {
+              "types": [
+                "planeswalker"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1,
+            "other": true
+          }
+        ],
+        "trigger": {
+          "event": "endStep",
+          "self": true,
+          "whose": "you"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "[+1]: Create a 1/1 red Wizard creature token with \"{T}: Add {R}. Spend this mana only to cast a planeswalker spell.\"",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "1/1 Wizard"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "loyalty": 1,
+          "counterKind": "loyalty"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "[−3]: You draw X cards and Commodore Guff deals X damage to each opponent, where X is the number of planeswalkers you control.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "You draw X cards and Commodore Guff deals X damage to each opponent, where X is the number of planeswalkers you control."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "loyalty": -3,
+          "counterKind": "loyalty"
+        },
+        "xFrom": {
+          "yours": {
+            "types": [
+              "planeswalker"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          }
+        }
+      },
+      {
+        "kind": "static",
+        "text": "Commodore Guff can be your commander.",
+        "effects": [
+          {
+            "effect": "nothing"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "WUR",
+    "manaValue": 4,
+    "loyalty": "5"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "card": {
+    "name": "Deadly Tempest",
+    "layout": "normal",
+    "manaCost": "{4}{B}{B}",
+    "manaValue": 6,
+    "type": "Sorcery",
+    "text": "Destroy all creatures. Each player loses life equal to the number of creatures they controlled that were destroyed this way.",
+    "colors": "B"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{4}{B}{B}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Destroy all creatures. Each player loses life equal to the number of creatures they controlled that were destroyed this way.",
+        "effects": [
+          {
+            "effect": "destroyAll",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            }
+          },
+          {
+            "effect": "byHand",
+            "text": "Each player loses life equal to the number of creatures they controlled that were destroyed this way."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "B",
+    "manaValue": 6
+  }
+}

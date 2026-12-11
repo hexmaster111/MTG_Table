@@ -1,0 +1,73 @@
+{
+  "card": {
+    "name": "Champion's Helm",
+    "layout": "normal",
+    "manaCost": "{3}",
+    "manaValue": 3,
+    "type": "Artifact — Equipment",
+    "text": "Equipped creature gets +2/+2.\nAs long as equipped creature is legendary, it has hexproof. (It can't be the target of spells or abilities your opponents control.)\nEquip {1}",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact — Equipment",
+    "manaCost": "{3}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Equipped creature gets +2/+2.",
+        "effects": [
+          {
+            "effect": "attachedBoost",
+            "p": 2,
+            "t": 2
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "static",
+        "text": "As long as equipped creature is legendary, it has hexproof.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "Equip {1}",
+        "effects": [
+          {
+            "effect": "attach"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature you control",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1,
+            "other": true
+          }
+        ],
+        "cost": {
+          "mana": "{1}"
+        }
+      }
+    ],
+    "keywords": [
+      "equip"
+    ],
+    "colors": "",
+    "manaValue": 3
+  }
+}

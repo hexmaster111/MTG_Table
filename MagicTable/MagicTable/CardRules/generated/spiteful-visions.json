@@ -1,0 +1,52 @@
+{
+  "card": {
+    "name": "Spiteful Visions",
+    "layout": "normal",
+    "manaCost": "{2}{B/R}{B/R}",
+    "manaValue": 4,
+    "type": "Enchantment",
+    "text": "At the beginning of each player's draw step, that player draws an additional card.\nWhenever a player draws a card, this enchantment deals 1 damage to that player.",
+    "colors": "BR"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{2}{B/R}{B/R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of each player's draw step, that player draws an additional card.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "that player draws an additional card."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "drawStep",
+          "self": true
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever a player draws a card, this enchantment deals 1 damage to that player.",
+        "effects": [
+          {
+            "effect": "life",
+            "who": "eventPlayer",
+            "delta": -1,
+            "damage": true
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "draws",
+          "self": true
+        }
+      }
+    ],
+    "colors": "BR",
+    "manaValue": 4
+  }
+}

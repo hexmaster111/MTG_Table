@@ -1,0 +1,50 @@
+{
+  "card": {
+    "name": "Temporal Spring",
+    "layout": "normal",
+    "manaCost": "{1}{G}{U}",
+    "manaValue": 3,
+    "type": "Sorcery",
+    "text": "Put target permanent on top of its owner's library.",
+    "colors": "UG"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{1}{G}{U}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Put target permanent on top of its owner's library.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target permanent",
+            "filter": {
+              "types": [],
+              "noneOf": [
+                "Instant",
+                "Sorcery"
+              ],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ]
+      }
+    ],
+    "colors": "UG",
+    "manaValue": 3
+  }
+}

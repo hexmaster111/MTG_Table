@@ -1,0 +1,35 @@
+{
+  "card": {
+    "name": "Ichor Wellspring",
+    "layout": "normal",
+    "manaCost": "{2}",
+    "manaValue": 2,
+    "type": "Artifact",
+    "text": "When this artifact enters or is put into a graveyard from the battlefield, draw a card.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact",
+    "manaCost": "{2}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this artifact enters or is put into a graveyard from the battlefield, draw a card.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true,
+          "alsoGraveyarded": true
+        }
+      }
+    ],
+    "colors": "",
+    "manaValue": 2
+  }
+}

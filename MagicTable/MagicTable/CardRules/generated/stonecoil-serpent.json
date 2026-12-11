@@ -1,0 +1,39 @@
+{
+  "card": {
+    "name": "Stonecoil Serpent",
+    "layout": "normal",
+    "manaCost": "{X}",
+    "type": "Artifact Creature — Snake",
+    "text": "Reach, trample, protection from multicolored\nThis creature enters with X +1/+1 counters on it.",
+    "colors": "",
+    "power": "0",
+    "toughness": "0"
+  },
+  "rules": {
+    "type": "Artifact Creature — Snake",
+    "power": "0",
+    "toughness": "0",
+    "manaCost": "{X}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This creature enters with X +1/+1 counters on it.",
+        "effects": [
+          {
+            "effect": "entersWithCounters",
+            "kind": "+1/+1",
+            "castX": true
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "reach",
+      "trample",
+      "protection from multicolored"
+    ],
+    "colors": ""
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "card": {
+    "name": "Oloro, Ageless Ascetic",
+    "layout": "normal",
+    "manaCost": "{3}{W}{U}{B}",
+    "manaValue": 6,
+    "type": "Legendary Creature — Giant Soldier",
+    "text": "At the beginning of your upkeep, you gain 2 life.\nWhenever you gain life, you may pay {1}. If you do, draw a card and each opponent loses 1 life.\nAt the beginning of your upkeep, if Oloro is in the command zone, you gain 2 life.",
+    "colors": "WUB",
+    "power": "4",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Legendary Creature — Giant Soldier",
+    "power": "4",
+    "toughness": "5",
+    "manaCost": "{3}{W}{U}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of your upkeep, you gain 2 life.",
+        "effects": [
+          {
+            "effect": "life",
+            "delta": 2
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "upkeep",
+          "self": true,
+          "whose": "you"
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever you gain life, you may pay {1}. If you do, draw a card and each opponent loses 1 life.",
+        "effects": [
+          {
+            "effect": "pay",
+            "cost": "{1}"
+          },
+          {
+            "effect": "byHand",
+            "text": "If you do, draw a card and each opponent loses 1 life."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "lifeGained",
+          "self": true
+        },
+        "optional": true
+      },
+      {
+        "kind": "triggered",
+        "text": "At the beginning of your upkeep, if Oloro is in the command zone, you gain 2 life.",
+        "effects": [],
+        "choices": [],
+        "trigger": {
+          "event": "upkeep",
+          "self": true,
+          "whose": "you"
+        }
+      }
+    ],
+    "colors": "WUB",
+    "manaValue": 6
+  }
+}

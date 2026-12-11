@@ -1,0 +1,55 @@
+{
+  "card": {
+    "name": "Havengul Lich",
+    "layout": "normal",
+    "manaCost": "{3}{U}{B}",
+    "manaValue": 5,
+    "type": "Creature — Zombie Wizard",
+    "text": "{1}: You may cast target creature card in a graveyard this turn. When you cast it this turn, this creature gains all activated abilities of that card until end of turn.",
+    "colors": "UB",
+    "power": "4",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Zombie Wizard",
+    "power": "4",
+    "toughness": "4",
+    "manaCost": "{3}{U}{B}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{1}: You may cast target creature card in a graveyard this turn. When you cast it this turn, this creature gains all activated abilities of that card until end of turn.",
+        "effects": [
+          {
+            "effect": "castTargetFromGraveyard",
+            "lend": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature card in a graveyard",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "graveyard",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "mana": "{1}"
+        },
+        "optional": true
+      }
+    ],
+    "colors": "UB",
+    "manaValue": 5
+  }
+}

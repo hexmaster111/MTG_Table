@@ -1,0 +1,41 @@
+{
+  "card": {
+    "name": "Mulch",
+    "layout": "normal",
+    "manaCost": "{1}{G}",
+    "manaValue": 2,
+    "type": "Sorcery",
+    "text": "Reveal the top four cards of your library. Put all land cards revealed this way into your hand and the rest into your graveyard.",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{1}{G}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Reveal the top four cards of your library. Put all land cards revealed this way into your hand and the rest into your graveyard.",
+        "effects": [
+          {
+            "effect": "revealTopSplit",
+            "n": 4,
+            "filter": {
+              "types": [
+                "land"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "matchTo": "hand",
+            "restTo": "graveyard"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "G",
+    "manaValue": 2
+  }
+}

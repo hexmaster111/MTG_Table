@@ -1,0 +1,34 @@
+{
+  "card": {
+    "name": "Kher Keep",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Legendary Land",
+    "text": "{T}: Add {C}.\n{1}{R}, {T}: Create a 0/1 red Kobold creature token named Kobolds of Kher Keep.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Legendary Land",
+    "produces": "C",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{1}{R}, {T}: Create a 0/1 red Kobold creature token named Kobolds of Kher Keep.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "0/1 Kobolds of Kher Keep"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{1}{R}",
+          "tap": true
+        }
+      }
+    ],
+    "colors": ""
+  }
+}

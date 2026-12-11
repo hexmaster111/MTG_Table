@@ -1,0 +1,71 @@
+{
+  "card": {
+    "name": "Heap Gate",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land — Gate",
+    "text": "{T}: Add {C}.\n{1}, {T}: Add one mana of any color.\n{1}, {T}, Tap an untapped Gate you control: Create a Treasure token. (It's an artifact with \"{T}, Sacrifice this token: Add one mana of any color.\")",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land — Gate",
+    "produces": "*",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{1}, {T}, Tap an untapped Gate you control: Create a Treasure token.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "Treasure"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "untapped Gate to tap",
+            "filter": {
+              "types": [
+                "Gate"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1,
+            "other": true,
+            "untapped": true
+          }
+        ],
+        "cost": {
+          "mana": "{1}",
+          "tap": true,
+          "tapOthers": {
+            "kind": "card",
+            "prompt": "untapped Gate to tap",
+            "filter": {
+              "types": [
+                "Gate"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1,
+            "other": true,
+            "untapped": true
+          }
+        }
+      }
+    ],
+    "colors": ""
+  }
+}

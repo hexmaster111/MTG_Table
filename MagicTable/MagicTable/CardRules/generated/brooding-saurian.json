@@ -1,0 +1,38 @@
+{
+  "card": {
+    "name": "Brooding Saurian",
+    "layout": "normal",
+    "manaCost": "{2}{G}{G}",
+    "manaValue": 4,
+    "type": "Creature — Lizard",
+    "text": "At the beginning of each end step, each player gains control of all nontoken permanents they own.",
+    "colors": "G",
+    "power": "4",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Lizard",
+    "power": "4",
+    "toughness": "4",
+    "manaCost": "{2}{G}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of each end step, each player gains control of all nontoken permanents they own.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "each player gains control of all nontoken permanents they own."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "endStep",
+          "self": true
+        }
+      }
+    ],
+    "colors": "G",
+    "manaValue": 4
+  }
+}

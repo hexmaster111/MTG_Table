@@ -1,0 +1,42 @@
+{
+  "card": {
+    "name": "Howling Mine",
+    "layout": "normal",
+    "manaCost": "{2}",
+    "manaValue": 2,
+    "type": "Artifact",
+    "text": "At the beginning of each player's draw step, if this artifact is untapped, that player draws an additional card.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact",
+    "manaCost": "{2}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of each player's draw step, if this artifact is untapped, that player draws an additional card.",
+        "effects": [
+          {
+            "effect": "ifState",
+            "cond": {
+              "kind": "untapped"
+            },
+            "then": [
+              {
+                "effect": "byHand",
+                "text": "that player draws an additional card."
+              }
+            ]
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "drawStep",
+          "self": true
+        }
+      }
+    ],
+    "colors": "",
+    "manaValue": 2
+  }
+}

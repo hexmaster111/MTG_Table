@@ -1,0 +1,67 @@
+{
+  "card": {
+    "name": "Font of Fertility",
+    "layout": "normal",
+    "manaCost": "{G}",
+    "manaValue": 1,
+    "type": "Enchantment",
+    "text": "{1}{G}, Sacrifice this enchantment: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle.",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{G}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{1}{G}, Sacrifice this enchantment: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle.",
+        "effects": [
+          {
+            "effect": "search",
+            "search": {
+              "text": "a basic land",
+              "tapped": true,
+              "basic": true,
+              "types": [
+                "land"
+              ],
+              "count": 1,
+              "to": "battlefield"
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "library",
+            "prompt": "a basic land",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "whose": "you",
+            "max": 1,
+            "search": {
+              "text": "a basic land",
+              "tapped": true,
+              "basic": true,
+              "types": [
+                "land"
+              ],
+              "count": 1,
+              "to": "battlefield"
+            }
+          }
+        ],
+        "cost": {
+          "mana": "{1}{G}",
+          "sacrificeSelf": true
+        }
+      }
+    ],
+    "colors": "G",
+    "manaValue": 1
+  }
+}

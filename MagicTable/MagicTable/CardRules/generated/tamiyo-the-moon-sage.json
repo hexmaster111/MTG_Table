@@ -1,0 +1,91 @@
+{
+  "card": {
+    "name": "Tamiyo, the Moon Sage",
+    "layout": "normal",
+    "manaCost": "{3}{U}{U}",
+    "manaValue": 5,
+    "type": "Legendary Planeswalker — Tamiyo",
+    "text": "[+1]: Tap target permanent. It doesn't untap during its controller's next untap step.\n[−2]: Draw a card for each tapped creature target player controls.\n[−8]: You get an emblem with \"You have no maximum hand size\" and \"Whenever a card is put into your graveyard from anywhere, you may return it to your hand.\"",
+    "colors": "U",
+    "loyalty": "4"
+  },
+  "rules": {
+    "type": "Legendary Planeswalker — Tamiyo",
+    "manaCost": "{3}{U}{U}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "[+1]: Tap target permanent. It doesn't untap during its controller's next untap step.",
+        "effects": [
+          {
+            "effect": "tap",
+            "what": {
+              "slot": 0
+            },
+            "tap": true
+          },
+          {
+            "effect": "byHand",
+            "text": "It doesn't untap during its controller's next untap step."
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target permanent",
+            "filter": {
+              "types": [],
+              "noneOf": [
+                "Instant",
+                "Sorcery"
+              ],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "loyalty": 1,
+          "counterKind": "loyalty"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "[−2]: Draw a card for each tapped creature target player controls.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Draw a card for each tapped creature target player controls."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "loyalty": -2,
+          "counterKind": "loyalty"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "[−8]: You get an emblem with \"You have no maximum hand size\" and \"Whenever a card is put into your graveyard from anywhere, you may return it to your hand.\"",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "You get an emblem with \"You have no maximum hand size\" and \"Whenever a card is put into your graveyard from anywhere, you may return it to your hand.\"."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "loyalty": -8,
+          "counterKind": "loyalty"
+        }
+      }
+    ],
+    "colors": "U",
+    "manaValue": 5,
+    "loyalty": "4"
+  }
+}

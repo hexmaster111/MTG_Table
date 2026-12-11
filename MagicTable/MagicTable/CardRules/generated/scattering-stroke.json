@@ -1,0 +1,53 @@
+{
+  "card": {
+    "name": "Scattering Stroke",
+    "layout": "normal",
+    "manaCost": "{2}{U}{U}",
+    "manaValue": 4,
+    "type": "Instant",
+    "text": "Counter target spell. Clash with an opponent. If you win, at the beginning of your next main phase, you may add an amount of {C} equal to that spell's mana value. (Each clashing player reveals the top card of their library, then puts that card on their choice of the top or bottom. A player wins if their card had a greater mana value.)",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{2}{U}{U}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Counter target spell. Clash with an opponent. If you win, at the beginning of your next main phase, you may add an amount of {C} equal to that spell's mana value.",
+        "effects": [
+          {
+            "effect": "counterSpell"
+          },
+          {
+            "effect": "byHand",
+            "text": "Clash with an opponent."
+          },
+          {
+            "effect": "byHand",
+            "text": "If you win, at the beginning of your next main phase, you may add an amount of {C} equal to that spell's mana value."
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "spell",
+            "prompt": "target spell",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "graveyard",
+            "min": 1,
+            "max": 1
+          }
+        ]
+      }
+    ],
+    "colors": "U",
+    "manaValue": 4
+  }
+}

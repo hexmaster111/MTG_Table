@@ -1,0 +1,48 @@
+{
+  "card": {
+    "name": "Damia, Sage of Stone",
+    "layout": "normal",
+    "manaCost": "{4}{B}{G}{U}",
+    "manaValue": 7,
+    "type": "Legendary Creature — Gorgon Wizard",
+    "text": "Deathtouch\nSkip your draw step.\nAt the beginning of your upkeep, if you have fewer than seven cards in hand, draw cards equal to the difference.",
+    "colors": "UBG",
+    "power": "4",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Legendary Creature — Gorgon Wizard",
+    "power": "4",
+    "toughness": "4",
+    "manaCost": "{4}{B}{G}{U}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Skip your draw step.",
+        "effects": [
+          {
+            "effect": "skipDraw"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "At the beginning of your upkeep, if you have fewer than seven cards in hand, draw cards equal to the difference.",
+        "effects": [],
+        "choices": [],
+        "trigger": {
+          "event": "upkeep",
+          "self": true,
+          "whose": "you"
+        }
+      }
+    ],
+    "keywords": [
+      "deathtouch"
+    ],
+    "colors": "UBG",
+    "manaValue": 7
+  }
+}

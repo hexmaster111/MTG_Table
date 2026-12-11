@@ -1,0 +1,44 @@
+{
+  "card": {
+    "name": "Reign of the Pit",
+    "layout": "normal",
+    "manaCost": "{4}{B}{B}",
+    "manaValue": 6,
+    "type": "Sorcery",
+    "text": "Each player sacrifices a creature of their choice. Create an X/X black Demon creature token with flying, where X is the total power of the creatures sacrificed this way.",
+    "colors": "B"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{4}{B}{B}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Each player sacrifices a creature of their choice. Create an X/X black Demon creature token with flying, where X is the total power of the creatures sacrificed this way.",
+        "effects": [
+          {
+            "effect": "sacrificeEach",
+            "who": "eachPlayer",
+            "n": 1,
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "what": "creature"
+          },
+          {
+            "effect": "byHand",
+            "text": "Create an X/X black Demon creature token with flying, where X is the total power of the creatures sacrificed this way."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "B",
+    "manaValue": 6
+  }
+}

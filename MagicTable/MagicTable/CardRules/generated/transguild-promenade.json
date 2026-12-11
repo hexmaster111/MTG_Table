@@ -1,0 +1,48 @@
+{
+  "card": {
+    "name": "Transguild Promenade",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "This land enters tapped.\nWhen this land enters, sacrifice it unless you pay {1}.\n{T}: Add one mana of any color.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "*",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This land enters tapped.",
+        "effects": [
+          {
+            "effect": "entersTapped"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "When this land enters, sacrifice it unless you pay {1}.",
+        "effects": [
+          {
+            "effect": "pay",
+            "cost": "{1}"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true
+        },
+        "onSkip": [
+          {
+            "effect": "sacrificeSelf"
+          }
+        ]
+      }
+    ],
+    "colors": ""
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "card": {
+    "name": "Metallurgic Summonings",
+    "layout": "normal",
+    "manaCost": "{3}{U}{U}",
+    "manaValue": 5,
+    "type": "Enchantment",
+    "text": "Whenever you cast an instant or sorcery spell, create an X/X colorless Construct artifact creature token, where X is that spell's mana value.\n{3}{U}{U}, Exile this enchantment: Return all instant and sorcery cards from your graveyard to your hand. Activate only if you control six or more artifacts.",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{3}{U}{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever you cast an instant or sorcery spell, create an X/X colorless Construct artifact creature token, where X is that spell's mana value.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "*/* Construct",
+            "xSize": true
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "cast",
+          "others": true,
+          "filter": {
+            "types": [
+              "instant",
+              "sorcery"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": "",
+            "anyType": true
+          },
+          "whose": "you"
+        },
+        "xFrom": {
+          "eventManaValue": true
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "{3}{U}{U}, Exile this enchantment: Return all instant and sorcery cards from your graveyard to your hand. Activate only if you control six or more artifacts.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Return all instant and sorcery cards from your graveyard to your hand."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "mana": "{3}{U}{U}",
+          "exileSelf": true
+        }
+      }
+    ],
+    "colors": "U",
+    "manaValue": 5
+  }
+}

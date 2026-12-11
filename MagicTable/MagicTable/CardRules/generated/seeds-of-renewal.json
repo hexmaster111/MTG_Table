@@ -1,0 +1,55 @@
+{
+  "card": {
+    "name": "Seeds of Renewal",
+    "layout": "normal",
+    "manaCost": "{6}{G}",
+    "manaValue": 7,
+    "type": "Sorcery",
+    "text": "Undaunted (This spell costs {1} less to cast for each opponent.)\nReturn up to two target cards from your graveyard to your hand. Exile Seeds of Renewal.",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{6}{G}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Return up to two target cards from your graveyard to your hand. Exile Seeds of Renewal.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "hand",
+            "toController": true
+          },
+          {
+            "effect": "exileSelf"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "up to two target cards",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "graveyard",
+            "whose": "you",
+            "max": 2
+          }
+        ]
+      }
+    ],
+    "keywords": [
+      "undaunted"
+    ],
+    "colors": "G",
+    "manaValue": 7
+  }
+}

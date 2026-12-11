@@ -1,0 +1,18 @@
+{
+  "card": {
+    "name": "Prismatic Lens",
+    "layout": "normal",
+    "manaCost": "{2}",
+    "manaValue": 2,
+    "type": "Artifact",
+    "text": "{T}: Add {C}.\n{1}, {T}: Add one mana of any color.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact",
+    "produces": "*",
+    "manaCost": "{2}",
+    "colors": "",
+    "manaValue": 2
+  }
+}

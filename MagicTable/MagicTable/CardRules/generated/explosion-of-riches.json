@@ -1,0 +1,34 @@
+{
+  "card": {
+    "name": "Explosion of Riches",
+    "layout": "normal",
+    "manaCost": "{5}{R}",
+    "manaValue": 6,
+    "type": "Sorcery",
+    "text": "Draw a card, then each other player may draw a card. Whenever a card is drawn this way, Explosion of Riches deals 5 damage to target opponent chosen at random from among your opponents.",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{5}{R}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Draw a card, then each other player may draw a card. Whenever a card is drawn this way, Explosion of Riches deals 5 damage to target opponent chosen at random from among your opponents.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Draw a card, then each other player may draw a card."
+          },
+          {
+            "effect": "byHand",
+            "text": "Whenever a card is drawn this way, Explosion of Riches deals 5 damage to target opponent chosen at random from among your opponents."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "R",
+    "manaValue": 6
+  }
+}

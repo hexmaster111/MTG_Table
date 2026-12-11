@@ -1,0 +1,51 @@
+{
+  "card": {
+    "name": "Talrand, Sky Summoner",
+    "layout": "normal",
+    "manaCost": "{2}{U}{U}",
+    "manaValue": 4,
+    "type": "Legendary Creature — Merfolk Wizard",
+    "text": "Whenever you cast an instant or sorcery spell, create a 2/2 blue Drake creature token with flying.",
+    "colors": "U",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Legendary Creature — Merfolk Wizard",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{2}{U}{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever you cast an instant or sorcery spell, create a 2/2 blue Drake creature token with flying.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "2/2 Drake"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "cast",
+          "others": true,
+          "filter": {
+            "types": [
+              "instant",
+              "sorcery"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": "",
+            "anyType": true
+          },
+          "whose": "you"
+        }
+      }
+    ],
+    "colors": "U",
+    "manaValue": 4
+  }
+}

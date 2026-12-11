@@ -1,0 +1,65 @@
+{
+  "card": {
+    "name": "Duplicant",
+    "layout": "normal",
+    "manaCost": "{6}",
+    "manaValue": 6,
+    "type": "Artifact Creature — Shapeshifter",
+    "text": "Imprint — When this creature enters, you may exile target nontoken creature.\nAs long as a card exiled with this creature is a creature card, this creature has the power, toughness, and creature types of the last creature card exiled with it. It's still a Shapeshifter.",
+    "colors": "",
+    "power": "2",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Artifact Creature — Shapeshifter",
+    "power": "2",
+    "toughness": "4",
+    "manaCost": "{6}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, you may exile target nontoken creature.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "exile"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target nontoken creature",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "nonToken": true
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "self": true
+        },
+        "optional": true
+      },
+      {
+        "kind": "static",
+        "text": "As long as a card exiled with this creature is a creature card, this creature has the power, toughness, and creature types of the last creature card exiled with it. It's still a Shapeshifter.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "",
+    "manaValue": 6
+  }
+}

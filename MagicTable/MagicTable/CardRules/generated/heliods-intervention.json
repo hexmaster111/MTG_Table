@@ -1,0 +1,26 @@
+{
+  "card": {
+    "name": "Heliod's Intervention",
+    "layout": "normal",
+    "manaCost": "{X}{W}{W}",
+    "manaValue": 2,
+    "type": "Instant",
+    "text": "Choose one —\n• Destroy X target artifacts and/or enchantments.\n• Target player gains twice X life.",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{X}{W}{W}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Choose one — • Destroy X target artifacts and/or enchantments. • Target player gains twice X life.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "W",
+    "manaValue": 2
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "card": {
+    "name": "Extinguish All Hope",
+    "layout": "normal",
+    "manaCost": "{4}{B}{B}",
+    "manaValue": 6,
+    "type": "Sorcery",
+    "text": "Destroy all nonenchantment creatures.",
+    "colors": "B"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{4}{B}{B}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Destroy all nonenchantment creatures.",
+        "effects": [
+          {
+            "effect": "destroyAll",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [
+                "enchantment"
+              ],
+              "colors": "",
+              "notColors": ""
+            }
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "B",
+    "manaValue": 6
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "card": {
+    "name": "Shattered Angel",
+    "layout": "normal",
+    "manaCost": "{3}{W}{W}",
+    "manaValue": 5,
+    "type": "Creature — Phyrexian Angel",
+    "text": "Flying\nWhenever a land an opponent controls enters, you may gain 3 life.",
+    "colors": "W",
+    "power": "3",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Phyrexian Angel",
+    "power": "3",
+    "toughness": "3",
+    "manaCost": "{3}{W}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever a land an opponent controls enters, you may gain 3 life.",
+        "effects": [
+          {
+            "effect": "life",
+            "delta": 3
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true,
+          "others": true,
+          "filter": {
+            "types": [
+              "land"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "opponents"
+        },
+        "optional": true
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "W",
+    "manaValue": 5
+  }
+}

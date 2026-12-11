@@ -1,0 +1,112 @@
+{
+  "card": {
+    "name": "The Eldest Reborn",
+    "layout": "saga",
+    "manaCost": "{4}{B}",
+    "manaValue": 5,
+    "type": "Enchantment — Saga",
+    "text": "(As this Saga enters and after your draw step, add a lore counter. Sacrifice after III.)\nI — Each opponent sacrifices a creature or planeswalker of their choice.\nII — Each opponent discards a card.\nIII — Put target creature or planeswalker card from a graveyard onto the battlefield under your control.",
+    "colors": "B"
+  },
+  "rules": {
+    "type": "Enchantment — Saga",
+    "manaCost": "{4}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "I — Each opponent sacrifices a creature or planeswalker of their choice.",
+        "effects": [
+          {
+            "effect": "sacrificeEach",
+            "who": "eachOpponent",
+            "n": 1,
+            "filter": {
+              "types": [
+                "creature",
+                "planeswalker"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "anyType": true
+            },
+            "what": "creature or planeswalker"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "chapter",
+          "self": true,
+          "chapters": [
+            1
+          ]
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "II — Each opponent discards a card.",
+        "effects": [
+          {
+            "effect": "discard",
+            "who": "eachOpponent",
+            "slot": -1,
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "chapter",
+          "self": true,
+          "chapters": [
+            2
+          ]
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "III — Put target creature or planeswalker card from a graveyard onto the battlefield under your control.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "battlefield",
+            "toController": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature or planeswalker card",
+            "filter": {
+              "types": [
+                "creature",
+                "planeswalker"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "anyType": true
+            },
+            "zone": "graveyard",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "event": "chapter",
+          "self": true,
+          "chapters": [
+            3
+          ]
+        }
+      }
+    ],
+    "colors": "B",
+    "manaValue": 5
+  }
+}

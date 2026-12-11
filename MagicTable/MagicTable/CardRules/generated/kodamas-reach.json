@@ -1,0 +1,65 @@
+{
+  "card": {
+    "name": "Kodama's Reach",
+    "layout": "normal",
+    "manaCost": "{2}{G}",
+    "manaValue": 3,
+    "type": "Sorcery — Arcane",
+    "text": "Search your library for up to two basic land cards, reveal those cards, put one onto the battlefield tapped and the other into your hand, then shuffle.",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Sorcery — Arcane",
+    "manaCost": "{2}{G}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Search your library for up to two basic land cards, reveal those cards, put one onto the battlefield tapped and the other into your hand, then shuffle.",
+        "effects": [
+          {
+            "effect": "search",
+            "search": {
+              "text": "up to two basic land",
+              "reveal": true,
+              "basic": true,
+              "types": [
+                "land"
+              ],
+              "count": 2,
+              "to": "battlefield",
+              "split": true
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "library",
+            "prompt": "up to two basic land",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "whose": "you",
+            "max": 2,
+            "search": {
+              "text": "up to two basic land",
+              "reveal": true,
+              "basic": true,
+              "types": [
+                "land"
+              ],
+              "count": 2,
+              "to": "battlefield",
+              "split": true
+            }
+          }
+        ]
+      }
+    ],
+    "colors": "G",
+    "manaValue": 3
+  }
+}

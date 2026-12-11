@@ -1,0 +1,35 @@
+{
+  "card": {
+    "name": "Thirst for Knowledge",
+    "layout": "normal",
+    "manaCost": "{2}{U}",
+    "manaValue": 3,
+    "type": "Instant",
+    "text": "Draw three cards. Then discard two cards unless you discard an artifact card.",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{2}{U}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Draw three cards. Then discard two cards unless you discard an artifact card.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 3
+          },
+          {
+            "effect": "byHand",
+            "text": "Then discard two cards unless you discard an artifact card."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "U",
+    "manaValue": 3
+  }
+}

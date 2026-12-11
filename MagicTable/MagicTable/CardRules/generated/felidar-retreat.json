@@ -1,0 +1,106 @@
+{
+  "card": {
+    "name": "Felidar Retreat",
+    "layout": "normal",
+    "manaCost": "{3}{W}",
+    "manaValue": 4,
+    "type": "Enchantment",
+    "text": "Landfall — Whenever a land you control enters, choose one —\n• Create a 2/2 white Cat Beast creature token.\n• Put a +1/+1 counter on each creature you control. Those creatures gain vigilance until end of turn.",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{3}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever a land you control enters. • Create a 2/2 white Cat Beast creature token. • Put a +1/+1 counter on each creature you control. Those creatures gain vigilance until end of turn.",
+        "effects": [
+          {
+            "effect": "modes",
+            "modes": [
+              [
+                {
+                  "effect": "token",
+                  "n": 1,
+                  "label": "2/2 Cat Beast"
+                }
+              ],
+              [
+                {
+                  "effect": "counter",
+                  "n": 1,
+                  "kind": "+1/+1",
+                  "who": {
+                    "group": {
+                      "types": [
+                        "creature"
+                      ],
+                      "noneOf": [],
+                      "colors": "",
+                      "notColors": ""
+                    },
+                    "groupWhose": "you"
+                  }
+                },
+                {
+                  "effect": "gainKeywords",
+                  "who": {
+                    "group": {
+                      "types": [
+                        "creature"
+                      ],
+                      "noneOf": [],
+                      "colors": "",
+                      "notColors": ""
+                    },
+                    "groupWhose": "you"
+                  },
+                  "keywords": [
+                    "vigilance"
+                  ]
+                }
+              ]
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "mode",
+            "prompt": "one mode",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1,
+            "labels": [
+              "Create a 2/2 white Cat Beast creature token",
+              "Put a +1/+1 counter on each creature you control. Those creatures gain vigilance until end of turn"
+            ]
+          }
+        ],
+        "trigger": {
+          "self": true,
+          "others": true,
+          "filter": {
+            "types": [
+              "land"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you"
+        }
+      }
+    ],
+    "colors": "W",
+    "manaValue": 4
+  }
+}

@@ -1,0 +1,141 @@
+{
+  "card": {
+    "name": "Nahiri, the Harbinger",
+    "layout": "normal",
+    "manaCost": "{2}{R}{W}",
+    "manaValue": 4,
+    "type": "Legendary Planeswalker — Nahiri",
+    "text": "[+2]: You may discard a card. If you do, draw a card.\n[−2]: Exile target enchantment, tapped artifact, or tapped creature.\n[−8]: Search your library for an artifact or creature card, put it onto the battlefield, then shuffle. It gains haste. Return it to your hand at the beginning of the next end step.",
+    "colors": "WR",
+    "loyalty": "4"
+  },
+  "rules": {
+    "type": "Legendary Planeswalker — Nahiri",
+    "manaCost": "{2}{R}{W}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "[+2]: You may discard a card. If you do, draw a card.",
+        "effects": [
+          {
+            "effect": "discard",
+            "slot": -1,
+            "n": 1
+          },
+          {
+            "effect": "draw",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "loyalty": 2,
+          "counterKind": "loyalty"
+        },
+        "optional": true
+      },
+      {
+        "kind": "activated",
+        "text": "[−2]: Exile target enchantment, tapped artifact, or tapped creature.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "exile"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target enchantment, tapped artifact, or tapped creature",
+            "filter": {
+              "types": [
+                "enchantment",
+                "artifact",
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "anyType": true,
+              "loose": true
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "loyalty": -2,
+          "counterKind": "loyalty"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "[−8]: Search your library for an artifact or creature card, put it onto the battlefield, then shuffle. It gains haste. Return it to your hand at the beginning of the next end step.",
+        "effects": [
+          {
+            "effect": "search",
+            "search": {
+              "text": "an artifact or creature",
+              "types": [
+                "artifact",
+                "creature"
+              ],
+              "count": 1,
+              "to": "battlefield"
+            }
+          },
+          {
+            "effect": "gainKeywords",
+            "who": {
+              "self": true
+            },
+            "keywords": [
+              "haste"
+            ]
+          },
+          {
+            "effect": "byHand",
+            "text": "Return it to your hand at the beginning of the next end step."
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "library",
+            "prompt": "an artifact or creature",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "whose": "you",
+            "max": 1,
+            "search": {
+              "text": "an artifact or creature",
+              "types": [
+                "artifact",
+                "creature"
+              ],
+              "count": 1,
+              "to": "battlefield"
+            }
+          }
+        ],
+        "cost": {
+          "loyalty": -8,
+          "counterKind": "loyalty"
+        }
+      }
+    ],
+    "colors": "WR",
+    "manaValue": 4,
+    "loyalty": "4"
+  }
+}

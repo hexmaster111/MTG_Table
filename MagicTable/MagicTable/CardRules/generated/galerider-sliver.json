@@ -1,0 +1,46 @@
+{
+  "card": {
+    "name": "Galerider Sliver",
+    "layout": "normal",
+    "manaCost": "{U}",
+    "manaValue": 1,
+    "type": "Creature — Sliver",
+    "text": "Sliver creatures you control have flying.",
+    "colors": "U",
+    "power": "1",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Sliver",
+    "power": "1",
+    "toughness": "1",
+    "manaCost": "{U}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Sliver creatures you control have flying.",
+        "effects": [
+          {
+            "effect": "grantKeyword",
+            "filter": {
+              "types": [
+                "Sliver",
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "keywords": [
+              "flying"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "U",
+    "manaValue": 1
+  }
+}

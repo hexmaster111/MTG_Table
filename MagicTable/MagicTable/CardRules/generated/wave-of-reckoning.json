@@ -1,0 +1,30 @@
+{
+  "card": {
+    "name": "Wave of Reckoning",
+    "layout": "normal",
+    "manaCost": "{4}{W}",
+    "manaValue": 5,
+    "type": "Sorcery",
+    "text": "Each creature deals damage to itself equal to its power.",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{4}{W}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Each creature deals damage to itself equal to its power.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Each creature deals damage to itself equal to its power."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "W",
+    "manaValue": 5
+  }
+}

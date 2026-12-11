@@ -1,0 +1,43 @@
+{
+  "card": {
+    "name": "Bounty of the Luxa",
+    "layout": "normal",
+    "manaCost": "{2}{G}{U}",
+    "manaValue": 4,
+    "type": "Enchantment",
+    "text": "At the beginning of your first main phase, remove all flood counters from this enchantment. If no counters were removed this way, put a flood counter on this enchantment and draw a card. Otherwise, add {C}{G}{U}.",
+    "colors": "UG"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{2}{G}{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of your first main phase, remove all flood counters from this enchantment. If no counters were removed this way, put a flood counter on this enchantment and draw a card. Otherwise, add {C}{G}{U}.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "remove all flood counters from this enchantment."
+          },
+          {
+            "effect": "byHand",
+            "text": "If no counters were removed this way, put a flood counter on this enchantment and draw a card."
+          },
+          {
+            "effect": "byHand",
+            "text": "Otherwise, add {C}{G}{U}."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "mainPhase",
+          "self": true,
+          "whose": "you"
+        }
+      }
+    ],
+    "colors": "UG",
+    "manaValue": 4
+  }
+}

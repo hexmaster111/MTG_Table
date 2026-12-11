@@ -1,0 +1,54 @@
+{
+  "card": {
+    "name": "Earthquake",
+    "layout": "normal",
+    "manaCost": "{X}{R}",
+    "manaValue": 1,
+    "type": "Sorcery",
+    "text": "Earthquake deals X damage to each creature without flying and each player.",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{X}{R}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Earthquake deals X damage to each creature without flying and each player.",
+        "effects": [
+          {
+            "effect": "all",
+            "effects": [
+              {
+                "effect": "damage",
+                "n": -1,
+                "to": {
+                  "group": {
+                    "types": [
+                      "creature"
+                    ],
+                    "noneOf": [],
+                    "colors": "",
+                    "notColors": "",
+                    "withoutKeyword": "flying"
+                  }
+                }
+              },
+              {
+                "effect": "life",
+                "who": "eachPlayer",
+                "delta": -1,
+                "perX": true,
+                "damage": true
+              }
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "R",
+    "manaValue": 1
+  }
+}

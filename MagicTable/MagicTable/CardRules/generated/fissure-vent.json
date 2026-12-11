@@ -1,0 +1,74 @@
+{
+  "card": {
+    "name": "Fissure Vent",
+    "layout": "normal",
+    "manaCost": "{3}{R}{R}",
+    "manaValue": 5,
+    "type": "Sorcery",
+    "text": "Choose one or both —\n• Destroy target artifact.\n• Destroy target nonbasic land.",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{3}{R}{R}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Choose one or both — • Destroy target artifact. • Destroy target nonbasic land.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "graveyard",
+            "destroy": true
+          },
+          {
+            "effect": "move",
+            "what": {
+              "slot": 1
+            },
+            "to": "graveyard",
+            "destroy": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target artifact",
+            "filter": {
+              "types": [
+                "artifact"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "max": 1
+          },
+          {
+            "kind": "card",
+            "prompt": "target nonbasic land",
+            "filter": {
+              "types": [
+                "land"
+              ],
+              "noneOf": [
+                "basic"
+              ],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "max": 1
+          }
+        ]
+      }
+    ],
+    "colors": "R",
+    "manaValue": 5
+  }
+}

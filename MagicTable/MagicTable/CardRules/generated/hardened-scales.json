@@ -1,0 +1,30 @@
+{
+  "card": {
+    "name": "Hardened Scales",
+    "layout": "normal",
+    "manaCost": "{G}",
+    "manaValue": 1,
+    "type": "Enchantment",
+    "text": "If one or more +1/+1 counters would be put on a creature you control, that many plus one +1/+1 counters are put on it instead.",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{G}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "If one or more +1/+1 counters would be put on a creature you control, that many plus one +1/+1 counters are put on it instead.",
+        "effects": [
+          {
+            "effect": "counterBoost"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "G",
+    "manaValue": 1
+  }
+}

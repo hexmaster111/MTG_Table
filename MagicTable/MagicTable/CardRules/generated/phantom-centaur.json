@@ -1,0 +1,50 @@
+{
+  "card": {
+    "name": "Phantom Centaur",
+    "layout": "normal",
+    "manaCost": "{2}{G}{G}",
+    "manaValue": 4,
+    "type": "Creature — Centaur Spirit",
+    "text": "Protection from black\nThis creature enters with three +1/+1 counters on it.\nIf damage would be dealt to this creature, prevent that damage. Remove a +1/+1 counter from this creature.",
+    "colors": "G",
+    "power": "2",
+    "toughness": "0"
+  },
+  "rules": {
+    "type": "Creature — Centaur Spirit",
+    "power": "2",
+    "toughness": "0",
+    "manaCost": "{2}{G}{G}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This creature enters with three +1/+1 counters on it.",
+        "effects": [
+          {
+            "effect": "entersWithCounters",
+            "n": 3,
+            "kind": "+1/+1"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "static",
+        "text": "If damage would be dealt to this creature, prevent that damage. Remove a +1/+1 counter from this creature.",
+        "effects": [
+          {
+            "effect": "preventDamage"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "protection from black"
+    ],
+    "colors": "G",
+    "manaValue": 4
+  }
+}

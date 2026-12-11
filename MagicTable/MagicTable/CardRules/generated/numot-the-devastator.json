@@ -1,0 +1,66 @@
+{
+  "card": {
+    "name": "Numot, the Devastator",
+    "layout": "normal",
+    "manaCost": "{3}{U}{R}{W}",
+    "manaValue": 6,
+    "type": "Legendary Creature — Dragon",
+    "text": "Flying\nWhenever Numot deals combat damage to a player, you may pay {2}{R}. If you do, destroy up to two target lands.",
+    "colors": "WUR",
+    "power": "6",
+    "toughness": "6"
+  },
+  "rules": {
+    "type": "Legendary Creature — Dragon",
+    "power": "6",
+    "toughness": "6",
+    "manaCost": "{3}{U}{R}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever Numot deals combat damage to a player, you may pay {2}{R}. If you do, destroy up to two target lands.",
+        "effects": [
+          {
+            "effect": "pay",
+            "cost": "{2}{R}"
+          },
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "graveyard",
+            "destroy": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "up to two target lands",
+            "filter": {
+              "types": [
+                "land"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "max": 2
+          }
+        ],
+        "trigger": {
+          "event": "dealsCombatDamage",
+          "self": true
+        },
+        "optional": true
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "WUR",
+    "manaValue": 6
+  }
+}

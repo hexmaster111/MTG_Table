@@ -1,0 +1,46 @@
+{
+  "card": {
+    "name": "Crystalline Sliver",
+    "layout": "normal",
+    "manaCost": "{W}{U}",
+    "manaValue": 2,
+    "type": "Creature — Sliver",
+    "text": "All Slivers have shroud. (They can't be the targets of spells or abilities.)",
+    "colors": "WU",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Sliver",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{W}{U}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "All Slivers have shroud.",
+        "effects": [
+          {
+            "effect": "grantKeyword",
+            "filter": {
+              "types": [
+                "Sliver"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "keywords": [
+              "shroud"
+            ],
+            "allPlayers": true
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "WU",
+    "manaValue": 2
+  }
+}

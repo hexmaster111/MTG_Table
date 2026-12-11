@@ -1,0 +1,108 @@
+{
+  "card": {
+    "name": "Resounding Thunder",
+    "layout": "normal",
+    "manaCost": "{2}{R}",
+    "manaValue": 3,
+    "type": "Instant",
+    "text": "Resounding Thunder deals 3 damage to any target.\nCycling {5}{B}{R}{G} ({5}{B}{R}{G}, Discard this card: Draw a card.)\nWhen you cycle this card, it deals 6 damage to any target.",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{2}{R}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Resounding Thunder deals 3 damage to any target.",
+        "effects": [
+          {
+            "effect": "damage",
+            "n": 3,
+            "to": {
+              "slot": 0
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "anyTarget",
+            "prompt": "any target",
+            "filter": {
+              "types": [
+                "creature",
+                "planeswalker"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ]
+      },
+      {
+        "kind": "activated",
+        "text": "Cycling {5}{B}{R}{G}",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{5}{B}{R}{G}",
+          "discardSelf": true
+        },
+        "fromHand": true
+      },
+      {
+        "kind": "triggered",
+        "text": "When you cycle this card, it deals 6 damage to any target.",
+        "effects": [
+          {
+            "effect": "damage",
+            "n": 6,
+            "to": {
+              "slot": 0
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "anyTarget",
+            "prompt": "any target",
+            "filter": {
+              "types": [
+                "creature",
+                "planeswalker"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "event": "cycled",
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "cycling"
+    ],
+    "colors": "R",
+    "manaValue": 3
+  }
+}

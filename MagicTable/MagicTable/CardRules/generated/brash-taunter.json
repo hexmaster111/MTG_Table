@@ -1,0 +1,98 @@
+{
+  "card": {
+    "name": "Brash Taunter",
+    "layout": "normal",
+    "manaCost": "{4}{R}",
+    "manaValue": 5,
+    "type": "Creature — Goblin",
+    "text": "Indestructible\nWhenever this creature is dealt damage, it deals that much damage to target opponent.\n{2}{R}, {T}: This creature fights another target creature.",
+    "colors": "R",
+    "power": "1",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Goblin",
+    "power": "1",
+    "toughness": "1",
+    "manaCost": "{4}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever this creature is dealt damage, it deals that much damage to target opponent.",
+        "effects": [
+          {
+            "effect": "damage",
+            "n": -1,
+            "to": {
+              "slot": 0
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "player",
+            "prompt": "target opponent",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "opponents",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "event": "isDealtDamage",
+          "self": true
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "{2}{R}, {T}: This creature fights another target creature.",
+        "effects": [
+          {
+            "effect": "fight",
+            "a": {
+              "self": true
+            },
+            "b": {
+              "slot": 0
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "another target creature",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1,
+            "other": true
+          }
+        ],
+        "cost": {
+          "mana": "{2}{R}",
+          "tap": true
+        }
+      }
+    ],
+    "keywords": [
+      "indestructible"
+    ],
+    "colors": "R",
+    "manaValue": 5
+  }
+}

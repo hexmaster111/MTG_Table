@@ -1,0 +1,37 @@
+{
+  "card": {
+    "name": "Revival Experiment",
+    "layout": "normal",
+    "manaCost": "{4}{B}{G}",
+    "manaValue": 6,
+    "type": "Sorcery",
+    "text": "For each permanent type, return up to one card of that type from your graveyard to the battlefield. You lose 3 life for each card returned this way. Exile Revival Experiment.",
+    "colors": "BG"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{4}{B}{G}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "For each permanent type, return up to one card of that type from your graveyard to the battlefield. You lose 3 life for each card returned this way. Exile Revival Experiment.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "For each permanent type, return up to one card of that type from your graveyard to the battlefield."
+          },
+          {
+            "effect": "byHand",
+            "text": "You lose 3 life for each card returned this way."
+          },
+          {
+            "effect": "exileSelf"
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "BG",
+    "manaValue": 6
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "card": {
+    "name": "Open the Vaults",
+    "layout": "normal",
+    "manaCost": "{4}{W}{W}",
+    "manaValue": 6,
+    "type": "Sorcery",
+    "text": "Return all artifact and enchantment cards from all graveyards to the battlefield under their owners' control. (Auras with nothing to enchant remain in graveyards.)",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{4}{W}{W}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Return all artifact and enchantment cards from all graveyards to the battlefield under their owners' control.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Return all artifact and enchantment cards from all graveyards to the battlefield under their owners' control."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "W",
+    "manaValue": 6
+  }
+}

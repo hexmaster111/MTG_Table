@@ -1,0 +1,69 @@
+{
+  "card": {
+    "name": "Charmbreaker Devils",
+    "layout": "normal",
+    "manaCost": "{5}{R}",
+    "manaValue": 6,
+    "type": "Creature — Devil",
+    "text": "At the beginning of your upkeep, return an instant or sorcery card at random from your graveyard to your hand.\nWhenever you cast an instant or sorcery spell, this creature gets +4/+0 until end of turn.",
+    "colors": "R",
+    "power": "4",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Devil",
+    "power": "4",
+    "toughness": "4",
+    "manaCost": "{5}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of your upkeep, return an instant or sorcery card at random from your graveyard to your hand.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "return an instant or sorcery card at random from your graveyard to your hand."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "upkeep",
+          "self": true,
+          "whose": "you"
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever you cast an instant or sorcery spell, this creature gets +4/+0 until end of turn.",
+        "effects": [
+          {
+            "effect": "pump",
+            "p": 4,
+            "who": {
+              "self": true
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "cast",
+          "others": true,
+          "filter": {
+            "types": [
+              "instant",
+              "sorcery"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": "",
+            "anyType": true
+          },
+          "whose": "you"
+        }
+      }
+    ],
+    "colors": "R",
+    "manaValue": 6
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "card": {
+    "name": "Deepglow Skate",
+    "layout": "normal",
+    "manaCost": "{4}{U}",
+    "manaValue": 5,
+    "type": "Creature — Fish",
+    "text": "When this creature enters, double the number of each kind of counter on any number of target permanents.",
+    "colors": "U",
+    "power": "3",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Fish",
+    "power": "3",
+    "toughness": "3",
+    "manaCost": "{4}{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, double the number of each kind of counter on any number of target permanents.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "double the number of each kind of counter on any number of target permanents."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "colors": "U",
+    "manaValue": 5
+  }
+}

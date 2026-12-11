@@ -1,0 +1,39 @@
+{
+  "card": {
+    "name": "Razorverge Thicket",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "This land enters tapped unless you control two or fewer other lands.\n{T}: Add {G} or {W}.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "WG",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This land enters tapped unless you control two or fewer other lands.",
+        "effects": [
+          {
+            "effect": "entersTapped",
+            "unless": {
+              "types": [
+                "land"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "anyType": true,
+              "loose": true
+            },
+            "count": 1
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": ""
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "card": {
+    "name": "True Conviction",
+    "layout": "normal",
+    "manaCost": "{3}{W}{W}{W}",
+    "manaValue": 6,
+    "type": "Enchantment",
+    "text": "Creatures you control have double strike and lifelink.",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{3}{W}{W}{W}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Creatures you control have double strike and lifelink.",
+        "effects": [
+          {
+            "effect": "grantKeyword",
+            "filter": {
+              "types": [
+                "Creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "keywords": [
+              "double",
+              "lifelink"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "W",
+    "manaValue": 6
+  }
+}

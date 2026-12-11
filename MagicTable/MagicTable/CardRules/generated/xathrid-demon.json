@@ -1,0 +1,47 @@
+{
+  "card": {
+    "name": "Xathrid Demon",
+    "layout": "normal",
+    "manaCost": "{3}{B}{B}{B}",
+    "manaValue": 6,
+    "type": "Creature — Demon",
+    "text": "Flying, trample\nAt the beginning of your upkeep, sacrifice a creature other than this creature, then each opponent loses life equal to the sacrificed creature's power. If you can't sacrifice a creature, tap this creature and you lose 7 life.",
+    "colors": "B",
+    "power": "7",
+    "toughness": "7"
+  },
+  "rules": {
+    "type": "Creature — Demon",
+    "power": "7",
+    "toughness": "7",
+    "manaCost": "{3}{B}{B}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of your upkeep, sacrifice a creature other than this creature, then each opponent loses life equal to the sacrificed creature's power. If you can't sacrifice a creature, tap this creature and you lose 7 life.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "sacrifice a creature other than this creature, then each opponent loses life equal to the sacrificed creature's power."
+          },
+          {
+            "effect": "byHand",
+            "text": "If you can't sacrifice a creature, tap this creature and you lose 7 life."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "upkeep",
+          "self": true,
+          "whose": "you"
+        }
+      }
+    ],
+    "keywords": [
+      "flying",
+      "trample"
+    ],
+    "colors": "B",
+    "manaValue": 6
+  }
+}

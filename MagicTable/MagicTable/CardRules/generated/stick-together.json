@@ -1,0 +1,30 @@
+{
+  "card": {
+    "name": "Stick Together",
+    "layout": "normal",
+    "manaCost": "{3}{W}{W}",
+    "manaValue": 5,
+    "type": "Sorcery",
+    "text": "Each player chooses a party from among creatures they control, then sacrifices the rest. (To choose a party, choose up to one each of Cleric, Rogue, Warrior, and Wizard.)",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{3}{W}{W}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Each player chooses a party from among creatures they control, then sacrifices the rest.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Each player chooses a party from among creatures they control, then sacrifices the rest."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "W",
+    "manaValue": 5
+  }
+}

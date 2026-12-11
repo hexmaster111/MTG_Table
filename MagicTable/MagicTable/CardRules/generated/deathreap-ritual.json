@@ -1,0 +1,42 @@
+{
+  "card": {
+    "name": "Deathreap Ritual",
+    "layout": "normal",
+    "manaCost": "{2}{B}{G}",
+    "manaValue": 4,
+    "type": "Enchantment",
+    "text": "Morbid — At the beginning of each end step, if a creature died this turn, you may draw a card.",
+    "colors": "BG"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{2}{B}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of each end step, if a creature died this turn, you may draw a card.",
+        "effects": [
+          {
+            "effect": "ifTurn",
+            "condition": "died",
+            "then": [
+              {
+                "effect": "draw",
+                "n": 1
+              }
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "endStep",
+          "self": true
+        },
+        "optional": true
+      }
+    ],
+    "colors": "BG",
+    "manaValue": 4
+  }
+}

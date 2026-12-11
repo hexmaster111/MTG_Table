@@ -1,0 +1,47 @@
+{
+  "card": {
+    "name": "False Prophet",
+    "layout": "normal",
+    "manaCost": "{2}{W}{W}",
+    "manaValue": 4,
+    "type": "Creature — Human Cleric",
+    "text": "When this creature dies, exile all creatures.",
+    "colors": "W",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Human Cleric",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{2}{W}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature dies, exile all creatures.",
+        "effects": [
+          {
+            "effect": "destroyAll",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "exile": true
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "dies",
+          "self": true
+        }
+      }
+    ],
+    "colors": "W",
+    "manaValue": 4
+  }
+}

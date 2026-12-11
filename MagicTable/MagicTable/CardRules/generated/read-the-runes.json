@@ -1,0 +1,35 @@
+{
+  "card": {
+    "name": "Read the Runes",
+    "layout": "normal",
+    "manaCost": "{X}{U}",
+    "manaValue": 1,
+    "type": "Instant",
+    "text": "Draw X cards. For each card drawn this way, discard a card unless you sacrifice a permanent.",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{X}{U}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Draw X cards. For each card drawn this way, discard a card unless you sacrifice a permanent.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": -1
+          },
+          {
+            "effect": "byHand",
+            "text": "For each card drawn this way, discard a card unless you sacrifice a permanent."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "U",
+    "manaValue": 1
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "card": {
+    "name": "Lazotep Sliver",
+    "layout": "normal",
+    "manaCost": "{3}{B}",
+    "manaValue": 4,
+    "type": "Creature — Zombie Sliver",
+    "text": "Sliver creatures you control have afflict 2. (Whenever a creature with afflict 2 becomes blocked, defending player loses 2 life.)\nWhenever a nontoken Sliver you control dies, amass Slivers 2. (Put two +1/+1 counters on an Army you control. It's also a Sliver. If you don't control an Army, create a 0/0 black Sliver Army creature token first.)",
+    "colors": "B",
+    "power": "4",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Zombie Sliver",
+    "power": "4",
+    "toughness": "4",
+    "manaCost": "{3}{B}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Sliver creatures you control have afflict 2.",
+        "effects": [
+          {
+            "effect": "grantKeyword",
+            "filter": {
+              "types": [
+                "Sliver",
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "keywords": [
+              "afflict 2"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever a nontoken Sliver you control dies, amass Slivers 2.",
+        "effects": [
+          {
+            "effect": "amass",
+            "type": "Sliver",
+            "n": 2
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "dies",
+          "self": true,
+          "others": true,
+          "filter": {
+            "types": [
+              "Sliver"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": "",
+            "nonToken": true
+          },
+          "whose": "you"
+        }
+      }
+    ],
+    "colors": "B",
+    "manaValue": 4
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "card": {
+    "name": "Wild Mongrel",
+    "layout": "normal",
+    "manaCost": "{1}{G}",
+    "manaValue": 2,
+    "type": "Creature — Dog",
+    "text": "Discard a card: This creature gets +1/+1 and becomes the color of your choice until end of turn.",
+    "colors": "G",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Dog",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{1}{G}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "Discard a card: This creature gets +1/+1 and becomes the color of your choice until end of turn.",
+        "effects": [
+          {
+            "effect": "pump",
+            "p": 1,
+            "t": 1,
+            "who": {
+              "self": true
+            }
+          },
+          {
+            "effect": "byHand",
+            "text": "becomes the color of your choice until end of turn"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "a card to discard",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "hand",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "discard": {
+            "kind": "card",
+            "prompt": "a card to discard",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "hand",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        }
+      }
+    ],
+    "colors": "G",
+    "manaValue": 2
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "card": {
+    "name": "Aeon Engine",
+    "layout": "normal",
+    "manaCost": "{5}",
+    "manaValue": 5,
+    "type": "Artifact",
+    "text": "This artifact enters tapped.\n{T}, Exile this artifact: Reverse the game's turn order. (For example, if play had proceeded clockwise around the table, it now goes counterclockwise.)",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact",
+    "manaCost": "{5}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This artifact enters tapped.",
+        "effects": [
+          {
+            "effect": "entersTapped"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "{T}, Exile this artifact: Reverse the game's turn order.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Reverse the game's turn order."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "tap": true,
+          "exileSelf": true
+        }
+      }
+    ],
+    "colors": "",
+    "manaValue": 5
+  }
+}

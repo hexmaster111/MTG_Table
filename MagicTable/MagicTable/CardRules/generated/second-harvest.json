@@ -1,0 +1,31 @@
+{
+  "card": {
+    "name": "Second Harvest",
+    "layout": "normal",
+    "manaCost": "{2}{G}{G}",
+    "manaValue": 4,
+    "type": "Instant",
+    "text": "For each token you control, create a token that's a copy of that permanent.",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{2}{G}{G}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "For each token you control, create a token that's a copy of that permanent.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "For each token you control, create a token that's a copy of that permanent."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "G",
+    "manaValue": 4
+  }
+}

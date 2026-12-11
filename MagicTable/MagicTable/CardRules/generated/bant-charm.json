@@ -1,0 +1,72 @@
+{
+  "card": {
+    "name": "Bant Charm",
+    "layout": "normal",
+    "manaCost": "{G}{W}{U}",
+    "manaValue": 3,
+    "type": "Instant",
+    "text": "Choose one —\n• Destroy target artifact.\n• Put target creature on the bottom of its owner's library.\n• Counter target instant spell.",
+    "colors": "WUG"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{G}{W}{U}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Choose one — • Destroy target artifact. • Put target creature on the bottom of its owner's library. • Counter target instant spell.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "graveyard",
+            "destroy": true
+          },
+          {
+            "effect": "move",
+            "what": {
+              "slot": 1
+            },
+            "bottom": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target artifact",
+            "filter": {
+              "types": [
+                "artifact"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "max": 1
+          },
+          {
+            "kind": "card",
+            "prompt": "target creature",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "max": 1
+          }
+        ]
+      }
+    ],
+    "colors": "WUG",
+    "manaValue": 3
+  }
+}

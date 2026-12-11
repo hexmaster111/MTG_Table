@@ -1,0 +1,81 @@
+{
+  "card": {
+    "name": "Lotleth Giant",
+    "layout": "normal",
+    "manaCost": "{6}{B}",
+    "manaValue": 7,
+    "type": "Creature — Zombie Giant",
+    "text": "Undergrowth — When this creature enters, it deals 1 damage to target opponent for each creature card in your graveyard.",
+    "colors": "B",
+    "power": "6",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Creature — Zombie Giant",
+    "power": "6",
+    "toughness": "5",
+    "manaCost": "{6}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, it deals 1 damage to target opponent for each creature card in your graveyard.",
+        "effects": [
+          {
+            "effect": "recountX",
+            "from": {
+              "yours": {
+                "types": [
+                  "creature"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              },
+              "graveyard": true
+            }
+          },
+          {
+            "effect": "damage",
+            "n": -1,
+            "to": {
+              "slot": 0
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "player",
+            "prompt": "target opponent",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "opponents",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "self": true
+        },
+        "xFrom": {
+          "yours": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "graveyard": true
+        }
+      }
+    ],
+    "colors": "B",
+    "manaValue": 7
+  }
+}

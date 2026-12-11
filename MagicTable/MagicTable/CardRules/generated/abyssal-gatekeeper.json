@@ -1,0 +1,49 @@
+{
+  "card": {
+    "name": "Abyssal Gatekeeper",
+    "layout": "normal",
+    "manaCost": "{1}{B}",
+    "manaValue": 2,
+    "type": "Creature — Horror",
+    "text": "When this creature dies, each player sacrifices a creature of their choice.",
+    "colors": "B",
+    "power": "1",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Horror",
+    "power": "1",
+    "toughness": "1",
+    "manaCost": "{1}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature dies, each player sacrifices a creature of their choice.",
+        "effects": [
+          {
+            "effect": "sacrificeEach",
+            "who": "eachPlayer",
+            "n": 1,
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "what": "creature"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "dies",
+          "self": true
+        }
+      }
+    ],
+    "colors": "B",
+    "manaValue": 2
+  }
+}

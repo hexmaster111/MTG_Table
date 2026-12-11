@@ -1,0 +1,52 @@
+{
+  "card": {
+    "name": "Dromoka, the Eternal",
+    "layout": "normal",
+    "manaCost": "{3}{G}{W}",
+    "manaValue": 5,
+    "type": "Legendary Creature — Dragon",
+    "text": "Flying\nWhenever a Dragon you control attacks, bolster 2. (Choose a creature with the least toughness among creatures you control and put two +1/+1 counters on it.)",
+    "colors": "WG",
+    "power": "5",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Legendary Creature — Dragon",
+    "power": "5",
+    "toughness": "5",
+    "manaCost": "{3}{G}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever a Dragon you control attacks, bolster 2.",
+        "effects": [
+          {
+            "effect": "bolster",
+            "n": 2
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "attacks",
+          "self": true,
+          "others": true,
+          "filter": {
+            "types": [
+              "Dragon"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you"
+        }
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "WG",
+    "manaValue": 5
+  }
+}

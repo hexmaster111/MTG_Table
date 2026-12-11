@@ -1,0 +1,39 @@
+{
+  "card": {
+    "name": "Armory Automaton",
+    "layout": "normal",
+    "manaCost": "{3}",
+    "manaValue": 3,
+    "type": "Artifact Creature — Construct",
+    "text": "Whenever this creature enters or attacks, you may attach any number of target Equipment to it. (Control of the Equipment doesn't change.)",
+    "colors": "",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Artifact Creature — Construct",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{3}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever this creature enters or attacks, you may attach any number of target Equipment to it.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "you may attach any number of target Equipment to it."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "self": true,
+          "alsoAttacks": true
+        },
+        "optional": true
+      }
+    ],
+    "colors": "",
+    "manaValue": 3
+  }
+}

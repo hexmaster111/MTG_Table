@@ -168,6 +168,9 @@ public static class CardCatalog
     public static async Task<CardSummary?> Find(string? name) =>
         name != null && (await Loaded.Value).ByName.TryGetValue(name.Trim(), out var e) ? e.Card : null;
 
+    /// <summary>Every card, most played first (for tools that look at the whole catalog).</summary>
+    public static async Task<CardSummary[]> All() => (await Loaded.Value).Entries.OrderBy(e => e.Rank).Select(e => e.Card).ToArray();
+
     public static async Task<Printing[]> Printings(string? name) =>
         name != null && (await Loaded.Value).ByName.TryGetValue(name.Trim(), out var e) ? e.Printings : [];
 

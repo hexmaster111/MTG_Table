@@ -1,0 +1,15 @@
+{
+  "card": {
+    "name": "Skycloud Expanse",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "{1}, {T}: Add {W}{U}.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "WU",
+    "colors": ""
+  }
+}

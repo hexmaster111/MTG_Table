@@ -1,0 +1,54 @@
+{
+  "card": {
+    "name": "Night Incarnate",
+    "layout": "normal",
+    "manaCost": "{4}{B}",
+    "manaValue": 5,
+    "type": "Creature — Elemental",
+    "text": "Deathtouch\nWhen this creature leaves the battlefield, all creatures get -3/-3 until end of turn.\nEvoke {3}{B} (You may cast this spell for its evoke cost. If you do, it's sacrificed when it enters.)",
+    "colors": "B",
+    "power": "3",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Elemental",
+    "power": "3",
+    "toughness": "4",
+    "manaCost": "{4}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature leaves the battlefield, all creatures get -3/-3 until end of turn.",
+        "effects": [
+          {
+            "effect": "pump",
+            "p": -3,
+            "t": -3,
+            "who": {
+              "group": {
+                "types": [
+                  "creature"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              }
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "leavesBattlefield",
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "deathtouch",
+      "evoke"
+    ],
+    "colors": "B",
+    "manaValue": 5
+  }
+}

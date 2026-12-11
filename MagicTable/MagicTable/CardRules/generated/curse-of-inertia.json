@@ -1,0 +1,87 @@
+{
+  "card": {
+    "name": "Curse of Inertia",
+    "layout": "normal",
+    "manaCost": "{2}{U}",
+    "manaValue": 3,
+    "type": "Enchantment — Aura Curse",
+    "text": "Enchant player\nWhenever a player attacks enchanted player with one or more creatures, that attacking player may tap or untap target permanent of their choice.",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Enchantment — Aura Curse",
+    "manaCost": "{2}{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Enchant player",
+        "effects": [
+          {
+            "effect": "enchantPlayer"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "player",
+            "prompt": "player to enchant",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "self": true
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever a player attacks enchanted player with one or more creatures, that attacking player may tap or untap target permanent of their choice.",
+        "effects": [
+          {
+            "effect": "toggleTap",
+            "what": {
+              "slot": 0
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target permanent",
+            "filter": {
+              "types": [],
+              "noneOf": [
+                "Instant",
+                "Sorcery"
+              ],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "event": "playerAttacked",
+          "others": true,
+          "byAttacker": true
+        },
+        "optional": true
+      }
+    ],
+    "keywords": [
+      "enchant"
+    ],
+    "colors": "U",
+    "manaValue": 3
+  }
+}

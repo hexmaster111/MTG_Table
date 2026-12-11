@@ -1,0 +1,52 @@
+{
+  "card": {
+    "name": "Archon of Redemption",
+    "layout": "normal",
+    "manaCost": "{3}{W}{W}",
+    "manaValue": 5,
+    "type": "Creature — Archon",
+    "text": "Flying\nWhenever this creature or another creature you control with flying enters, you may gain life equal to that creature's power.",
+    "colors": "W",
+    "power": "3",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Archon",
+    "power": "3",
+    "toughness": "4",
+    "manaCost": "{3}{W}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever this creature or another creature you control with flying enters, you may gain life equal to that creature's power.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "you may gain life equal to that creature's power."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "self": true,
+          "others": true,
+          "filter": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": "",
+            "creatureKeyword": "flying"
+          },
+          "whose": "you"
+        },
+        "optional": true
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "W",
+    "manaValue": 5
+  }
+}

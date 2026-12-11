@@ -1,0 +1,336 @@
+{
+  "card": {
+    "name": "Wretched Confluence",
+    "layout": "normal",
+    "manaCost": "{3}{B}{B}",
+    "manaValue": 5,
+    "type": "Instant",
+    "text": "Choose three. You may choose the same mode more than once.\n• Target player draws a card and loses 1 life.\n• Target creature gets -2/-2 until end of turn.\n• Return target creature card from your graveyard to your hand.",
+    "colors": "B"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{3}{B}{B}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Choose three. You may choose the same mode more than once. • Target player draws a card and loses 1 life. • Target creature gets -2/-2 until end of turn. • Return target creature card from your graveyard to your hand.",
+        "effects": [
+          {
+            "effect": "modes",
+            "modes": [
+              [
+                {
+                  "effect": "draw",
+                  "who": "target",
+                  "n": 1,
+                  "slot": 1
+                },
+                {
+                  "effect": "life",
+                  "who": "target",
+                  "delta": -1,
+                  "slot": 2
+                }
+              ],
+              [
+                {
+                  "effect": "pump",
+                  "p": -2,
+                  "t": -2,
+                  "who": {
+                    "slot": 3
+                  }
+                }
+              ],
+              [
+                {
+                  "effect": "move",
+                  "what": {
+                    "slot": 4
+                  },
+                  "to": "hand",
+                  "toController": true
+                }
+              ],
+              [
+                {
+                  "effect": "draw",
+                  "who": "target",
+                  "n": 1,
+                  "slot": 5
+                },
+                {
+                  "effect": "life",
+                  "who": "target",
+                  "delta": -1,
+                  "slot": 6
+                }
+              ],
+              [
+                {
+                  "effect": "pump",
+                  "p": -2,
+                  "t": -2,
+                  "who": {
+                    "slot": 7
+                  }
+                }
+              ],
+              [
+                {
+                  "effect": "move",
+                  "what": {
+                    "slot": 8
+                  },
+                  "to": "hand",
+                  "toController": true
+                }
+              ],
+              [
+                {
+                  "effect": "draw",
+                  "who": "target",
+                  "n": 1,
+                  "slot": 9
+                },
+                {
+                  "effect": "life",
+                  "who": "target",
+                  "delta": -1,
+                  "slot": 10
+                }
+              ],
+              [
+                {
+                  "effect": "pump",
+                  "p": -2,
+                  "t": -2,
+                  "who": {
+                    "slot": 11
+                  }
+                }
+              ],
+              [
+                {
+                  "effect": "move",
+                  "what": {
+                    "slot": 12
+                  },
+                  "to": "hand",
+                  "toController": true
+                }
+              ]
+            ],
+            "perCopy": 3
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "mode",
+            "prompt": "3 modes",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 3,
+            "max": 3,
+            "labels": [
+              "Target player draws a card and loses 1 life",
+              "Target creature gets -2/-2 until end of turn",
+              "Return target creature card from your graveyard to your hand"
+            ],
+            "repeat": true
+          },
+          {
+            "kind": "player",
+            "prompt": "target player",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "max": 1,
+            "forMode": 1
+          },
+          {
+            "kind": "player",
+            "prompt": "target player",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "max": 1,
+            "forMode": 1
+          },
+          {
+            "kind": "card",
+            "prompt": "target creature",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "max": 1,
+            "forMode": 2
+          },
+          {
+            "kind": "card",
+            "prompt": "target creature card",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "graveyard",
+            "whose": "you",
+            "max": 1,
+            "forMode": 3
+          },
+          {
+            "kind": "player",
+            "prompt": "target player",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "max": 1,
+            "forMode": 1,
+            "forCopy": 1
+          },
+          {
+            "kind": "player",
+            "prompt": "target player",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "max": 1,
+            "forMode": 1,
+            "forCopy": 1
+          },
+          {
+            "kind": "card",
+            "prompt": "target creature",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "max": 1,
+            "forMode": 2,
+            "forCopy": 1
+          },
+          {
+            "kind": "card",
+            "prompt": "target creature card",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "graveyard",
+            "whose": "you",
+            "max": 1,
+            "forMode": 3,
+            "forCopy": 1
+          },
+          {
+            "kind": "player",
+            "prompt": "target player",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "max": 1,
+            "forMode": 1,
+            "forCopy": 2
+          },
+          {
+            "kind": "player",
+            "prompt": "target player",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "max": 1,
+            "forMode": 1,
+            "forCopy": 2
+          },
+          {
+            "kind": "card",
+            "prompt": "target creature",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "max": 1,
+            "forMode": 2,
+            "forCopy": 2
+          },
+          {
+            "kind": "card",
+            "prompt": "target creature card",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "graveyard",
+            "whose": "you",
+            "max": 1,
+            "forMode": 3,
+            "forCopy": 2
+          }
+        ]
+      }
+    ],
+    "colors": "B",
+    "manaValue": 5
+  }
+}

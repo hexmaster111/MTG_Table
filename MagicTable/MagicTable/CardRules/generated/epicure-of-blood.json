@@ -1,0 +1,40 @@
+{
+  "card": {
+    "name": "Epicure of Blood",
+    "layout": "normal",
+    "manaCost": "{4}{B}",
+    "manaValue": 5,
+    "type": "Creature — Vampire",
+    "text": "Whenever you gain life, each opponent loses 1 life.",
+    "colors": "B",
+    "power": "4",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Vampire",
+    "power": "4",
+    "toughness": "4",
+    "manaCost": "{4}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever you gain life, each opponent loses 1 life.",
+        "effects": [
+          {
+            "effect": "life",
+            "who": "eachOpponent",
+            "delta": -1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "lifeGained",
+          "self": true
+        }
+      }
+    ],
+    "colors": "B",
+    "manaValue": 5
+  }
+}

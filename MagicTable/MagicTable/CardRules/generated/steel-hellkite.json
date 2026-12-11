@@ -1,0 +1,58 @@
+{
+  "card": {
+    "name": "Steel Hellkite",
+    "layout": "normal",
+    "manaCost": "{6}",
+    "manaValue": 6,
+    "type": "Artifact Creature — Dragon",
+    "text": "Flying\n{2}: This creature gets +1/+0 until end of turn.\n{X}: Destroy each nonland permanent with mana value X whose controller was dealt combat damage by this creature this turn. Activate only once each turn.",
+    "colors": "",
+    "power": "5",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Artifact Creature — Dragon",
+    "power": "5",
+    "toughness": "5",
+    "manaCost": "{6}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{2}: This creature gets +1/+0 until end of turn.",
+        "effects": [
+          {
+            "effect": "pump",
+            "p": 1,
+            "who": {
+              "self": true
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{2}"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "{X}: Destroy each nonland permanent with mana value X whose controller was dealt combat damage by this creature this turn. Activate only once each turn.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Destroy each nonland permanent with mana value X whose controller was dealt combat damage by this creature this turn."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "mana": "{X}"
+        }
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "",
+    "manaValue": 6
+  }
+}

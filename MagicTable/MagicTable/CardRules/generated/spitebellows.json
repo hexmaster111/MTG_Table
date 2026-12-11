@@ -1,0 +1,61 @@
+{
+  "card": {
+    "name": "Spitebellows",
+    "layout": "normal",
+    "manaCost": "{5}{R}",
+    "manaValue": 6,
+    "type": "Creature — Elemental",
+    "text": "When this creature leaves the battlefield, it deals 6 damage to target creature.\nEvoke {1}{R}{R} (You may cast this spell for its evoke cost. If you do, it's sacrificed when it enters.)",
+    "colors": "R",
+    "power": "6",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Elemental",
+    "power": "6",
+    "toughness": "1",
+    "manaCost": "{5}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature leaves the battlefield, it deals 6 damage to target creature.",
+        "effects": [
+          {
+            "effect": "damage",
+            "n": 6,
+            "to": {
+              "slot": 0
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "event": "leavesBattlefield",
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "evoke"
+    ],
+    "colors": "R",
+    "manaValue": 6
+  }
+}

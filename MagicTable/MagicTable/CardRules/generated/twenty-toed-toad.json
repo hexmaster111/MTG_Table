@@ -1,0 +1,75 @@
+{
+  "card": {
+    "name": "Twenty-Toed Toad",
+    "layout": "normal",
+    "manaCost": "{3}{U}",
+    "manaValue": 4,
+    "type": "Creature — Frog Wizard",
+    "text": "Your maximum hand size is twenty.\nWhenever you attack with two or more creatures, put a +1/+1 counter on this creature and draw a card.\nWhenever this creature attacks, you win the game if there are twenty or more counters on it or you have twenty or more cards in hand.",
+    "colors": "U",
+    "power": "3",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Frog Wizard",
+    "power": "3",
+    "toughness": "3",
+    "manaCost": "{3}{U}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Your maximum hand size is twenty.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever you attack with two or more creatures, put a +1/+1 counter on this creature and draw a card.",
+        "effects": [
+          {
+            "effect": "ifAttackers",
+            "min": 2,
+            "then": [
+              {
+                "effect": "counter",
+                "n": 1,
+                "kind": "+1/+1",
+                "who": {
+                  "self": true
+                }
+              },
+              {
+                "effect": "draw",
+                "n": 1
+              }
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "youAttack",
+          "self": true,
+          "whose": "you"
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever this creature attacks, you win the game if there are twenty or more counters on it or you have twenty or more cards in hand.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "you win the game if there are twenty or more counters on it or you have twenty or more cards in hand."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "attacks",
+          "self": true
+        }
+      }
+    ],
+    "colors": "U",
+    "manaValue": 4
+  }
+}

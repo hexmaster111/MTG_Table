@@ -1,0 +1,37 @@
+{
+  "card": {
+    "name": "Boros Locket",
+    "layout": "normal",
+    "manaCost": "{3}",
+    "manaValue": 3,
+    "type": "Artifact",
+    "text": "{T}: Add {R} or {W}.\n{R/W}{R/W}{R/W}{R/W}, {T}, Sacrifice this artifact: Draw two cards.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact",
+    "produces": "WR",
+    "manaCost": "{3}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{R/W}{R/W}{R/W}{R/W}, {T}, Sacrifice this artifact: Draw two cards.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 2
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{R/W}{R/W}{R/W}{R/W}",
+          "tap": true,
+          "sacrificeSelf": true
+        }
+      }
+    ],
+    "colors": "",
+    "manaValue": 3
+  }
+}

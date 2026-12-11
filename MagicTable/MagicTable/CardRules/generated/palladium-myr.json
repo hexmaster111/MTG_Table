@@ -1,0 +1,23 @@
+{
+  "card": {
+    "name": "Palladium Myr",
+    "layout": "normal",
+    "manaCost": "{3}",
+    "manaValue": 3,
+    "type": "Artifact Creature — Myr",
+    "text": "{T}: Add {C}{C}.",
+    "colors": "",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Artifact Creature — Myr",
+    "power": "2",
+    "toughness": "2",
+    "produces": "C",
+    "manaCost": "{3}",
+    "colors": "",
+    "manaValue": 3,
+    "manaUnits": "CC"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "card": {
+    "name": "Ponder",
+    "layout": "normal",
+    "manaCost": "{U}",
+    "manaValue": 1,
+    "type": "Sorcery",
+    "text": "Look at the top three cards of your library, then put them back in any order. You may shuffle.\nDraw a card.",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{U}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Look at the top three cards of your library, then put them back in any order. You may shuffle. Draw a card.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Look at the top three cards of your library, then put them back in any order."
+          },
+          {
+            "effect": "shuffle"
+          },
+          {
+            "effect": "draw",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "optional": true
+      }
+    ],
+    "colors": "U",
+    "manaValue": 1
+  }
+}

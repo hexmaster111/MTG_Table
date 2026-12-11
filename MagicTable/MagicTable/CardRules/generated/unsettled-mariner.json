@@ -1,0 +1,32 @@
+{
+  "card": {
+    "name": "Unsettled Mariner",
+    "layout": "normal",
+    "manaCost": "{W}{U}",
+    "manaValue": 2,
+    "type": "Creature — Shapeshifter",
+    "text": "Changeling (This card is every creature type.)\nWhenever you or a permanent you control becomes the target of a spell or ability an opponent controls, counter that spell or ability unless its controller pays {1}.",
+    "colors": "WU",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Shapeshifter",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{W}{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever you or a permanent you control becomes the target of a spell or ability an opponent controls, counter that spell or ability unless its controller pays {1}.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "changeling"
+    ],
+    "colors": "WU",
+    "manaValue": 2
+  }
+}

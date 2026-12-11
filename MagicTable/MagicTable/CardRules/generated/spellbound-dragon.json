@@ -1,0 +1,51 @@
+{
+  "card": {
+    "name": "Spellbound Dragon",
+    "layout": "normal",
+    "manaCost": "{3}{U}{R}",
+    "manaValue": 5,
+    "type": "Creature — Dragon",
+    "text": "Flying\nWhenever this creature attacks, draw a card, then discard a card. This creature gets +X/+0 until end of turn, where X is the discarded card's mana value.",
+    "colors": "UR",
+    "power": "3",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Creature — Dragon",
+    "power": "3",
+    "toughness": "5",
+    "manaCost": "{3}{U}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever this creature attacks, draw a card, then discard a card. This creature gets +X/+0 until end of turn, where X is the discarded card's mana value.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 1
+          },
+          {
+            "effect": "discard",
+            "slot": -1,
+            "n": 1
+          },
+          {
+            "effect": "byHand",
+            "text": "This creature gets +X/+0 until end of turn, where X is the discarded card's mana value."
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "attacks",
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "UR",
+    "manaValue": 5
+  }
+}

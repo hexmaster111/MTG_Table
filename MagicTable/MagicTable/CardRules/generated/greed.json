@@ -1,0 +1,35 @@
+{
+  "card": {
+    "name": "Greed",
+    "layout": "normal",
+    "manaCost": "{3}{B}",
+    "manaValue": 4,
+    "type": "Enchantment",
+    "text": "{B}, Pay 2 life: Draw a card.",
+    "colors": "B"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{3}{B}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{B}, Pay 2 life: Draw a card.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{B}",
+          "life": 2
+        }
+      }
+    ],
+    "colors": "B",
+    "manaValue": 4
+  }
+}

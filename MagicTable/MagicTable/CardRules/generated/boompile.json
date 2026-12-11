@@ -1,0 +1,37 @@
+{
+  "card": {
+    "name": "Boompile",
+    "layout": "normal",
+    "manaCost": "{4}",
+    "manaValue": 4,
+    "type": "Artifact",
+    "text": "{T}: Flip a coin. If you win the flip, destroy all nonland permanents.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact",
+    "manaCost": "{4}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{T}: Flip a coin. If you win the flip, destroy all nonland permanents.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Flip a coin."
+          },
+          {
+            "effect": "byHand",
+            "text": "If you win the flip, destroy all nonland permanents."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "tap": true
+        }
+      }
+    ],
+    "colors": "",
+    "manaValue": 4
+  }
+}

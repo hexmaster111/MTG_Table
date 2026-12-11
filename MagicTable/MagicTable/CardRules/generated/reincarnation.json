@@ -1,0 +1,35 @@
+{
+  "card": {
+    "name": "Reincarnation",
+    "layout": "normal",
+    "manaCost": "{1}{G}{G}",
+    "manaValue": 3,
+    "type": "Instant",
+    "text": "Choose target creature. When that creature dies this turn, return a creature card from its owner's graveyard to the battlefield under the control of that creature's owner.",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{1}{G}{G}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Choose target creature. When that creature dies this turn, return a creature card from its owner's graveyard to the battlefield under the control of that creature's owner.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Choose target creature."
+          },
+          {
+            "effect": "byHand",
+            "text": "When that creature dies this turn, return a creature card from its owner's graveyard to the battlefield under the control of that creature's owner."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "G",
+    "manaValue": 3
+  }
+}

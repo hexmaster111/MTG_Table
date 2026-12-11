@@ -1,0 +1,71 @@
+{
+  "card": {
+    "name": "Sangromancer",
+    "layout": "normal",
+    "manaCost": "{2}{B}{B}",
+    "manaValue": 4,
+    "type": "Creature — Vampire Shaman",
+    "text": "Flying\nWhenever a creature an opponent controls dies, you may gain 3 life.\nWhenever an opponent discards a card, you may gain 3 life.",
+    "colors": "B",
+    "power": "3",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Vampire Shaman",
+    "power": "3",
+    "toughness": "3",
+    "manaCost": "{2}{B}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever a creature an opponent controls dies, you may gain 3 life.",
+        "effects": [
+          {
+            "effect": "life",
+            "delta": 3
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "dies",
+          "self": true,
+          "others": true,
+          "filter": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "opponents"
+        },
+        "optional": true
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever an opponent discards a card, you may gain 3 life.",
+        "effects": [
+          {
+            "effect": "life",
+            "delta": 3
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "discards",
+          "self": true,
+          "whose": "opponents"
+        },
+        "optional": true
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "B",
+    "manaValue": 4
+  }
+}

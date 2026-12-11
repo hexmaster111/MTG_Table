@@ -1,0 +1,95 @@
+{
+  "card": {
+    "name": "Endbringer",
+    "layout": "normal",
+    "manaCost": "{5}{C}",
+    "manaValue": 6,
+    "type": "Creature — Eldrazi",
+    "text": "Untap this creature during each other player's untap step.\n{T}: This creature deals 1 damage to any target.\n{C}, {T}: Target creature can't attack or block this turn.\n{C}{C}, {T}: Draw a card.",
+    "colors": "",
+    "power": "5",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Creature — Eldrazi",
+    "power": "5",
+    "toughness": "5",
+    "manaCost": "{5}{C}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Untap this creature during each other player's untap step.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "{T}: This creature deals 1 damage to any target.",
+        "effects": [
+          {
+            "effect": "damage",
+            "n": 1,
+            "to": {
+              "slot": 0
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "anyTarget",
+            "prompt": "any target",
+            "filter": {
+              "types": [
+                "creature",
+                "planeswalker"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "tap": true
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "{C}, {T}: Target creature can't attack or block this turn.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Target creature can't attack or block this turn."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "mana": "{C}",
+          "tap": true
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "{C}{C}, {T}: Draw a card.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{C}{C}",
+          "tap": true
+        }
+      }
+    ],
+    "colors": "",
+    "manaValue": 6
+  }
+}

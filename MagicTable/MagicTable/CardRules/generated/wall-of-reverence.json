@@ -1,0 +1,44 @@
+{
+  "card": {
+    "name": "Wall of Reverence",
+    "layout": "normal",
+    "manaCost": "{3}{W}",
+    "manaValue": 4,
+    "type": "Creature — Spirit Wall",
+    "text": "Defender, flying\nAt the beginning of your end step, you may gain life equal to the power of target creature you control.",
+    "colors": "W",
+    "power": "1",
+    "toughness": "6"
+  },
+  "rules": {
+    "type": "Creature — Spirit Wall",
+    "power": "1",
+    "toughness": "6",
+    "manaCost": "{3}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of your end step, you may gain life equal to the power of target creature you control.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "you may gain life equal to the power of target creature you control."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "endStep",
+          "self": true,
+          "whose": "you"
+        },
+        "optional": true
+      }
+    ],
+    "keywords": [
+      "defender",
+      "flying"
+    ],
+    "colors": "W",
+    "manaValue": 4
+  }
+}

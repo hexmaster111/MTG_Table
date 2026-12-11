@@ -1,0 +1,35 @@
+{
+  "card": {
+    "name": "Dread Summons",
+    "layout": "normal",
+    "manaCost": "{X}{B}{B}",
+    "manaValue": 2,
+    "type": "Sorcery",
+    "text": "Each player mills X cards. For each creature card put into a graveyard this way, you create a tapped 2/2 black Zombie creature token. (To mill a card, a player puts the top card of their library into their graveyard.)",
+    "colors": "B"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{X}{B}{B}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Each player mills X cards. For each creature card put into a graveyard this way, you create a tapped 2/2 black Zombie creature token.",
+        "effects": [
+          {
+            "effect": "mill",
+            "who": "eachPlayer",
+            "n": -1
+          },
+          {
+            "effect": "byHand",
+            "text": "For each creature card put into a graveyard this way, you create a tapped 2/2 black Zombie creature token."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "B",
+    "manaValue": 2
+  }
+}

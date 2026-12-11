@@ -1,0 +1,34 @@
+{
+  "card": {
+    "name": "Prismatic Strands",
+    "layout": "normal",
+    "manaCost": "{2}{W}",
+    "manaValue": 3,
+    "type": "Instant",
+    "text": "Prevent all damage that sources of the color of your choice would deal this turn.\nFlashback—Tap an untapped white creature you control. (You may cast this card from your graveyard for its flashback cost. Then exile it.)",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{2}{W}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Prevent all damage that sources of the color of your choice would deal this turn.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Prevent all damage that sources of the color of your choice would deal this turn."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "flashback"
+    ],
+    "colors": "W",
+    "manaValue": 3
+  }
+}

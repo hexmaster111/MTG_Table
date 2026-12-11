@@ -1,0 +1,30 @@
+{
+  "card": {
+    "name": "Hunter's Prowess",
+    "layout": "normal",
+    "manaCost": "{4}{G}",
+    "manaValue": 5,
+    "type": "Sorcery",
+    "text": "Until end of turn, target creature gets +3/+3 and gains trample and \"Whenever this creature deals combat damage to a player, draw that many cards.\"",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{4}{G}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Until end of turn, target creature gets +3/+3 and gains trample and \"Whenever this creature deals combat damage to a player, draw that many cards.\"",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Until end of turn, target creature gets +3/+3 and gains trample and \"Whenever this creature deals combat damage to a player, draw that many cards.\"."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "G",
+    "manaValue": 5
+  }
+}

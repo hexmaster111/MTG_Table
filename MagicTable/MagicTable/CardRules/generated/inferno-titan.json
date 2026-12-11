@@ -1,0 +1,56 @@
+{
+  "card": {
+    "name": "Inferno Titan",
+    "layout": "normal",
+    "manaCost": "{4}{R}{R}",
+    "manaValue": 6,
+    "type": "Creature — Giant",
+    "text": "{R}: This creature gets +1/+0 until end of turn.\nWhenever this creature enters or attacks, it deals 3 damage divided as you choose among one, two, or three targets.",
+    "colors": "R",
+    "power": "6",
+    "toughness": "6"
+  },
+  "rules": {
+    "type": "Creature — Giant",
+    "power": "6",
+    "toughness": "6",
+    "manaCost": "{4}{R}{R}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{R}: This creature gets +1/+0 until end of turn.",
+        "effects": [
+          {
+            "effect": "pump",
+            "p": 1,
+            "who": {
+              "self": true
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{R}"
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever this creature enters or attacks, it deals 3 damage divided as you choose among one, two, or three targets.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "it deals 3 damage divided as you choose among one, two, or three targets."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "self": true,
+          "alsoAttacks": true
+        }
+      }
+    ],
+    "colors": "R",
+    "manaValue": 6
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "card": {
+    "name": "Heliod, Sun-Crowned",
+    "layout": "normal",
+    "manaCost": "{2}{W}",
+    "manaValue": 3,
+    "type": "Legendary Enchantment Creature — God",
+    "text": "Indestructible\nAs long as your devotion to white is less than five, Heliod isn't a creature.\nWhenever you gain life, put a +1/+1 counter on target creature or enchantment you control.\n{1}{W}: Another target creature gains lifelink until end of turn.",
+    "colors": "W",
+    "power": "5",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Legendary Enchantment Creature — God",
+    "power": "5",
+    "toughness": "5",
+    "manaCost": "{2}{W}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "As long as your devotion to white is less than five, Heliod isn't a creature.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever you gain life, put a +1/+1 counter on target creature or enchantment you control.",
+        "effects": [
+          {
+            "effect": "counter",
+            "n": 1,
+            "kind": "+1/+1",
+            "who": {
+              "slot": 0
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature or enchantment you control",
+            "filter": {
+              "types": [
+                "creature",
+                "enchantment"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "anyType": true
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "event": "lifeGained",
+          "self": true
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "{1}{W}: Another target creature gains lifelink until end of turn.",
+        "effects": [
+          {
+            "effect": "gainKeywords",
+            "who": {
+              "slot": 0
+            },
+            "keywords": [
+              "lifelink"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "another target creature",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1,
+            "other": true
+          }
+        ],
+        "cost": {
+          "mana": "{1}{W}"
+        }
+      }
+    ],
+    "keywords": [
+      "indestructible"
+    ],
+    "colors": "W",
+    "manaValue": 3
+  }
+}

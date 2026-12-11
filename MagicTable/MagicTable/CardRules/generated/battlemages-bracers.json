@@ -1,0 +1,75 @@
+{
+  "card": {
+    "name": "Battlemage's Bracers",
+    "layout": "normal",
+    "manaCost": "{2}{R}",
+    "manaValue": 3,
+    "type": "Artifact — Equipment",
+    "text": "Equipped creature has haste.\nWhenever an ability of equipped creature is activated, if it isn't a mana ability, you may pay {1}. If you do, copy that ability. You may choose new targets for the copy.\nEquip {2}",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Artifact — Equipment",
+    "manaCost": "{2}{R}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Equipped creature has haste.",
+        "effects": [
+          {
+            "effect": "grantKeyword",
+            "attached": true,
+            "keywords": [
+              "haste"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever an ability of equipped creature is activated, if it isn't a mana ability, you may pay {1}. If you do, copy that ability. You may choose new targets for the copy.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "Equip {2}",
+        "effects": [
+          {
+            "effect": "attach"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature you control",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1,
+            "other": true
+          }
+        ],
+        "cost": {
+          "mana": "{2}"
+        }
+      }
+    ],
+    "keywords": [
+      "equip"
+    ],
+    "colors": "R",
+    "manaValue": 3
+  }
+}

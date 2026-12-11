@@ -1,0 +1,43 @@
+{
+  "card": {
+    "name": "Skeletal Changeling",
+    "layout": "normal",
+    "manaCost": "{1}{B}",
+    "manaValue": 2,
+    "type": "Creature — Shapeshifter",
+    "text": "Changeling (This card is every creature type.)\n{1}{B}: Regenerate this creature.",
+    "colors": "B",
+    "power": "1",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Shapeshifter",
+    "power": "1",
+    "toughness": "1",
+    "manaCost": "{1}{B}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{1}{B}: Regenerate this creature.",
+        "effects": [
+          {
+            "effect": "regenerate",
+            "what": {
+              "self": true
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{1}{B}"
+        }
+      }
+    ],
+    "keywords": [
+      "changeling"
+    ],
+    "colors": "B",
+    "manaValue": 2
+  }
+}

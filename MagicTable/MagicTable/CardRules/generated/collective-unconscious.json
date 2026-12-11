@@ -1,0 +1,54 @@
+{
+  "card": {
+    "name": "Collective Unconscious",
+    "layout": "normal",
+    "manaCost": "{4}{G}{G}",
+    "manaValue": 6,
+    "type": "Sorcery",
+    "text": "Draw a card for each creature you control.",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{4}{G}{G}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Draw a card for each creature you control.",
+        "effects": [
+          {
+            "effect": "recountX",
+            "from": {
+              "yours": {
+                "types": [
+                  "creature"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              }
+            }
+          },
+          {
+            "effect": "draw",
+            "n": -1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "xFrom": {
+          "yours": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          }
+        }
+      }
+    ],
+    "colors": "G",
+    "manaValue": 6
+  }
+}

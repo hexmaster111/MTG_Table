@@ -1,0 +1,90 @@
+{
+  "card": {
+    "name": "Anikthea, Hand of Erebos",
+    "layout": "normal",
+    "manaCost": "{2}{W}{B}{G}",
+    "manaValue": 5,
+    "type": "Legendary Enchantment Creature — Demigod",
+    "text": "Menace\nOther enchantment creatures you control have menace.\nWhenever Anikthea enters or attacks, exile up to one target non-Aura enchantment card from your graveyard. Create a token that's a copy of that card, except it's a 3/3 black Zombie creature in addition to its other types.",
+    "colors": "WBG",
+    "power": "4",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Legendary Enchantment Creature — Demigod",
+    "power": "4",
+    "toughness": "4",
+    "manaCost": "{2}{W}{B}{G}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Other enchantment creatures you control have menace.",
+        "effects": [
+          {
+            "effect": "grantKeyword",
+            "filter": {
+              "types": [
+                "enchantment",
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "other": true,
+            "keywords": [
+              "menace"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever Anikthea enters or attacks, exile up to one target non-Aura enchantment card from your graveyard. Create a token that's a copy of that card, except it's a 3/3 black Zombie creature in addition to its other types.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "exile"
+          },
+          {
+            "effect": "byHand",
+            "text": "Create a token that's a copy of that card, except it's a 3/3 black Zombie creature in addition to its other types."
+          }
+        ],
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "up to one target non-Aura enchantment card from your graveyard",
+            "filter": {
+              "types": [
+                "enchantment"
+              ],
+              "noneOf": [
+                "Aura"
+              ],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "graveyard",
+            "whose": "you",
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "self": true,
+          "alsoAttacks": true
+        }
+      }
+    ],
+    "keywords": [
+      "menace"
+    ],
+    "colors": "WBG",
+    "manaValue": 5
+  }
+}

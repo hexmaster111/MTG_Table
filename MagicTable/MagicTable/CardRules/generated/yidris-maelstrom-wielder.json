@@ -1,0 +1,41 @@
+{
+  "card": {
+    "name": "Yidris, Maelstrom Wielder",
+    "layout": "normal",
+    "manaCost": "{U}{B}{R}{G}",
+    "manaValue": 4,
+    "type": "Legendary Creature — Ogre Wizard",
+    "text": "Trample\nWhenever Yidris deals combat damage to a player, as you cast spells from your hand this turn, they gain cascade. (When you cast the spell, exile cards from the top of your library until you exile a nonland card that costs less. You may cast it without paying its mana cost. Put the exiled cards on the bottom in a random order.)",
+    "colors": "UBRG",
+    "power": "5",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Legendary Creature — Ogre Wizard",
+    "power": "5",
+    "toughness": "4",
+    "manaCost": "{U}{B}{R}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever Yidris deals combat damage to a player, as you cast spells from your hand this turn, they gain cascade.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "as you cast spells from your hand this turn, they gain cascade."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "dealsCombatDamage",
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "trample"
+    ],
+    "colors": "UBRG",
+    "manaValue": 4
+  }
+}

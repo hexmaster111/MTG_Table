@@ -1,0 +1,45 @@
+{
+  "card": {
+    "name": "Culling Ritual",
+    "layout": "normal",
+    "manaCost": "{2}{B}{G}",
+    "manaValue": 4,
+    "type": "Sorcery",
+    "text": "Destroy each nonland permanent with mana value 2 or less. Add {B} or {G} for each permanent destroyed this way.",
+    "colors": "BG"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "produces": "BG",
+    "manaCost": "{2}{B}{G}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Destroy each nonland permanent with mana value 2 or less. Add {B} or {G} for each permanent destroyed this way.",
+        "effects": [
+          {
+            "effect": "destroyAll",
+            "filter": {
+              "types": [],
+              "noneOf": [
+                "land",
+                "Instant",
+                "Sorcery"
+              ],
+              "colors": "",
+              "notColors": "",
+              "maxManaValue": 2
+            }
+          },
+          {
+            "effect": "byHand",
+            "text": "Add {B} or {G} for each permanent destroyed this way."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "BG",
+    "manaValue": 4
+  }
+}

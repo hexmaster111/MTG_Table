@@ -1,0 +1,47 @@
+{
+  "card": {
+    "name": "Wrexial, the Risen Deep",
+    "layout": "normal",
+    "manaCost": "{3}{U}{U}{B}",
+    "manaValue": 6,
+    "type": "Legendary Creature — Kraken",
+    "text": "Islandwalk, swampwalk (This creature can't be blocked as long as defending player controls an Island or a Swamp.)\nWhenever Wrexial deals combat damage to a player, you may cast target instant or sorcery card from that player's graveyard without paying its mana cost. If that spell would be put into a graveyard, exile it instead.",
+    "colors": "UB",
+    "power": "5",
+    "toughness": "8"
+  },
+  "rules": {
+    "type": "Legendary Creature — Kraken",
+    "power": "5",
+    "toughness": "8",
+    "manaCost": "{3}{U}{U}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever Wrexial deals combat damage to a player, you may cast target instant or sorcery card from that player's graveyard without paying its mana cost. If that spell would be put into a graveyard, exile it instead.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "you may cast target instant or sorcery card from that player's graveyard without paying its mana cost."
+          },
+          {
+            "effect": "byHand",
+            "text": "If that spell would be put into a graveyard, exile it instead."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "dealsCombatDamage",
+          "self": true
+        },
+        "optional": true
+      }
+    ],
+    "keywords": [
+      "islandwalk",
+      "swampwalk"
+    ],
+    "colors": "UB",
+    "manaValue": 6
+  }
+}

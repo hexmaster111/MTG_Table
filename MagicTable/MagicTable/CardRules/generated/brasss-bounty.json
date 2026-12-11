@@ -1,0 +1,55 @@
+{
+  "card": {
+    "name": "Brass's Bounty",
+    "layout": "normal",
+    "manaCost": "{6}{R}",
+    "manaValue": 7,
+    "type": "Sorcery",
+    "text": "For each land you control, create a Treasure token. (It's an artifact with \"{T}, Sacrifice this token: Add one mana of any color.\")",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{6}{R}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "For each land you control, create a Treasure token.",
+        "effects": [
+          {
+            "effect": "recountX",
+            "from": {
+              "yours": {
+                "types": [
+                  "land"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              }
+            }
+          },
+          {
+            "effect": "token",
+            "n": -1,
+            "label": "Treasure"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "xFrom": {
+          "yours": {
+            "types": [
+              "land"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          }
+        }
+      }
+    ],
+    "colors": "R",
+    "manaValue": 7
+  }
+}

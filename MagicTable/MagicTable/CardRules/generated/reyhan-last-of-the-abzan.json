@@ -1,0 +1,45 @@
+{
+  "card": {
+    "name": "Reyhan, Last of the Abzan",
+    "layout": "normal",
+    "manaCost": "{1}{B}{G}",
+    "manaValue": 3,
+    "type": "Legendary Creature — Human Warrior",
+    "text": "Reyhan enters with three +1/+1 counters on it.\nWhenever a creature you control dies or is put into the command zone, if it had one or more +1/+1 counters on it, you may put that many +1/+1 counters on target creature.\nPartner (You can have two commanders if both have partner.)",
+    "colors": "BG",
+    "power": "0",
+    "toughness": "0"
+  },
+  "rules": {
+    "type": "Legendary Creature — Human Warrior",
+    "power": "0",
+    "toughness": "0",
+    "manaCost": "{1}{B}{G}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Reyhan enters with three +1/+1 counters on it.",
+        "effects": [
+          {
+            "effect": "entersWithCounters",
+            "n": 3,
+            "kind": "+1/+1"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever a creature you control dies or is put into the command zone, if it had one or more +1/+1 counters on it, you may put that many +1/+1 counters on target creature.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "partner"
+    ],
+    "colors": "BG",
+    "manaValue": 3
+  }
+}

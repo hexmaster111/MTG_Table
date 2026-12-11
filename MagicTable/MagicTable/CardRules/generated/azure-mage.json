@@ -1,0 +1,38 @@
+{
+  "card": {
+    "name": "Azure Mage",
+    "layout": "normal",
+    "manaCost": "{1}{U}",
+    "manaValue": 2,
+    "type": "Creature — Human Wizard",
+    "text": "{3}{U}: Draw a card.",
+    "colors": "U",
+    "power": "2",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Human Wizard",
+    "power": "2",
+    "toughness": "1",
+    "manaCost": "{1}{U}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{3}{U}: Draw a card.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{3}{U}"
+        }
+      }
+    ],
+    "colors": "U",
+    "manaValue": 2
+  }
+}

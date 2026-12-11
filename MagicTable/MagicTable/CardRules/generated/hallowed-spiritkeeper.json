@@ -1,0 +1,68 @@
+{
+  "card": {
+    "name": "Hallowed Spiritkeeper",
+    "layout": "normal",
+    "manaCost": "{1}{W}{W}",
+    "manaValue": 3,
+    "type": "Creature — Avatar",
+    "text": "Vigilance\nWhen this creature dies, create X 1/1 white Spirit creature tokens with flying, where X is the number of creature cards in your graveyard.",
+    "colors": "W",
+    "power": "3",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Avatar",
+    "power": "3",
+    "toughness": "2",
+    "manaCost": "{1}{W}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature dies, create X 1/1 white Spirit creature tokens with flying, where X is the number of creature cards in your graveyard.",
+        "effects": [
+          {
+            "effect": "recountX",
+            "from": {
+              "yours": {
+                "types": [
+                  "creature"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              },
+              "graveyard": true
+            }
+          },
+          {
+            "effect": "token",
+            "n": -1,
+            "label": "1/1 Spirit"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "dies",
+          "self": true
+        },
+        "xFrom": {
+          "yours": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "graveyard": true
+        }
+      }
+    ],
+    "keywords": [
+      "vigilance"
+    ],
+    "colors": "W",
+    "manaValue": 3
+  }
+}

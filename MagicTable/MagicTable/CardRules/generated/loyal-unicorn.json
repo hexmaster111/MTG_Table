@@ -1,0 +1,66 @@
+{
+  "card": {
+    "name": "Loyal Unicorn",
+    "layout": "normal",
+    "manaCost": "{3}{W}",
+    "manaValue": 4,
+    "type": "Creature — Unicorn",
+    "text": "Vigilance\nLieutenant — At the beginning of combat on your turn, if you control your commander, prevent all combat damage that would be dealt to creatures you control this turn. Other creatures you control gain vigilance until end of turn.",
+    "colors": "W",
+    "power": "3",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Unicorn",
+    "power": "3",
+    "toughness": "4",
+    "manaCost": "{3}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of combat on your turn, if you control your commander, prevent all combat damage that would be dealt to creatures you control this turn. Other creatures you control gain vigilance until end of turn.",
+        "effects": [
+          {
+            "effect": "ifTurn",
+            "condition": "commander",
+            "then": [
+              {
+                "effect": "byHand",
+                "text": "prevent all combat damage that would be dealt to creatures you control this turn."
+              },
+              {
+                "effect": "gainKeywords",
+                "who": {
+                  "group": {
+                    "types": [
+                      "creature"
+                    ],
+                    "noneOf": [],
+                    "colors": "",
+                    "notColors": ""
+                  },
+                  "groupWhose": "you"
+                },
+                "keywords": [
+                  "vigilance"
+                ]
+              }
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "beginCombat",
+          "self": true,
+          "whose": "you"
+        }
+      }
+    ],
+    "keywords": [
+      "vigilance"
+    ],
+    "colors": "W",
+    "manaValue": 4
+  }
+}

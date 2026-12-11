@@ -1,0 +1,47 @@
+{
+  "card": {
+    "name": "Hellkite Charger",
+    "layout": "normal",
+    "manaCost": "{4}{R}{R}",
+    "manaValue": 6,
+    "type": "Creature — Dragon",
+    "text": "Flying, haste\nWhenever this creature attacks, you may pay {5}{R}{R}. If you do, untap all attacking creatures and after this phase, there is an additional combat phase.",
+    "colors": "R",
+    "power": "5",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Creature — Dragon",
+    "power": "5",
+    "toughness": "5",
+    "manaCost": "{4}{R}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever this creature attacks, you may pay {5}{R}{R}. If you do, untap all attacking creatures and after this phase, there is an additional combat phase.",
+        "effects": [
+          {
+            "effect": "pay",
+            "cost": "{5}{R}{R}"
+          },
+          {
+            "effect": "byHand",
+            "text": "If you do, untap all attacking creatures and after this phase, there is an additional combat phase."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "attacks",
+          "self": true
+        },
+        "optional": true
+      }
+    ],
+    "keywords": [
+      "flying",
+      "haste"
+    ],
+    "colors": "R",
+    "manaValue": 6
+  }
+}

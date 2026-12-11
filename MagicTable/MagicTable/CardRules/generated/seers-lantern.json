@@ -1,0 +1,49 @@
+{
+  "card": {
+    "name": "Seer's Lantern",
+    "layout": "normal",
+    "manaCost": "{3}",
+    "manaValue": 3,
+    "type": "Artifact",
+    "text": "{T}: Add {C}.\n{2}, {T}: Scry 1. (Look at the top card of your library. You may put that card on the bottom.)",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact",
+    "produces": "C",
+    "manaCost": "{3}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{2}, {T}: Scry 1.",
+        "effects": [
+          {
+            "effect": "scry",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "top",
+            "prompt": "cards to put on the bottom",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "whose": "you",
+            "max": 1
+          }
+        ],
+        "cost": {
+          "mana": "{2}",
+          "tap": true
+        }
+      }
+    ],
+    "colors": "",
+    "manaValue": 3
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "card": {
+    "name": "Night Soil",
+    "layout": "normal",
+    "manaCost": "{G}{G}",
+    "manaValue": 2,
+    "type": "Enchantment",
+    "text": "{1}, Exile two creature cards from a single graveyard: Create a 1/1 green Saproling creature token.",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{G}{G}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{1}, Exile two creature cards from a single graveyard: Create a 1/1 green Saproling creature token.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "G",
+    "manaValue": 2
+  }
+}

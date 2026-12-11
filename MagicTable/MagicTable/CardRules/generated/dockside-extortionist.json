@@ -1,0 +1,66 @@
+{
+  "card": {
+    "name": "Dockside Extortionist",
+    "layout": "normal",
+    "manaCost": "{1}{R}",
+    "manaValue": 2,
+    "type": "Creature — Goblin Pirate",
+    "text": "When this creature enters, create X Treasure tokens, where X is the number of artifacts and enchantments your opponents control. (Treasure tokens are artifacts with \"{T}, Sacrifice this token: Add one mana of any color.\")",
+    "colors": "R",
+    "power": "1",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Goblin Pirate",
+    "power": "1",
+    "toughness": "2",
+    "manaCost": "{1}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, create X Treasure tokens, where X is the number of artifacts and enchantments your opponents control.",
+        "effects": [
+          {
+            "effect": "recountX",
+            "from": {
+              "yours": {
+                "types": [
+                  "artifact",
+                  "enchantment"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              },
+              "opponents": true
+            }
+          },
+          {
+            "effect": "token",
+            "n": -1,
+            "label": "Treasure"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true
+        },
+        "xFrom": {
+          "yours": {
+            "types": [
+              "artifact",
+              "enchantment"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "opponents": true
+        }
+      }
+    ],
+    "colors": "R",
+    "manaValue": 2
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "card": {
+    "name": "Stormfist Crusader",
+    "layout": "normal",
+    "manaCost": "{B}{R}",
+    "manaValue": 2,
+    "type": "Creature — Human Knight",
+    "text": "Menace\nAt the beginning of your upkeep, each player draws a card and loses 1 life.",
+    "colors": "BR",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Human Knight",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{B}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of your upkeep, each player draws a card and loses 1 life.",
+        "effects": [
+          {
+            "effect": "draw",
+            "who": "eachPlayer",
+            "n": 1
+          },
+          {
+            "effect": "life",
+            "who": "eachPlayer",
+            "delta": -1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "upkeep",
+          "self": true,
+          "whose": "you"
+        }
+      }
+    ],
+    "keywords": [
+      "menace"
+    ],
+    "colors": "BR",
+    "manaValue": 2
+  }
+}

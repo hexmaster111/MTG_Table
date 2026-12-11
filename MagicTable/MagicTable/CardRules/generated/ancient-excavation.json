@@ -1,0 +1,83 @@
+{
+  "card": {
+    "name": "Ancient Excavation",
+    "layout": "normal",
+    "manaCost": "{2}{U}{B}",
+    "manaValue": 4,
+    "type": "Instant",
+    "text": "Draw cards equal to the number of cards in your hand, then discard a card for each card drawn this way.\nBasic landcycling {2} ({2}, Discard this card: Search your library for a basic land card, reveal it, put it into your hand, then shuffle.)",
+    "colors": "UB"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{2}{U}{B}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Draw cards equal to the number of cards in your hand, then discard a card for each card drawn this way.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Draw cards equal to the number of cards in your hand, then discard a card for each card drawn this way."
+          }
+        ],
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "Basic landcycling {2}",
+        "effects": [
+          {
+            "effect": "search",
+            "search": {
+              "text": "a basic land",
+              "reveal": true,
+              "basic": true,
+              "types": [
+                "Land"
+              ],
+              "count": 1,
+              "to": "hand"
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "library",
+            "prompt": "a basic land",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "whose": "you",
+            "max": 1,
+            "search": {
+              "text": "a basic land",
+              "reveal": true,
+              "basic": true,
+              "types": [
+                "Land"
+              ],
+              "count": 1,
+              "to": "hand"
+            }
+          }
+        ],
+        "cost": {
+          "mana": "{2}",
+          "discardSelf": true
+        },
+        "fromHand": true
+      }
+    ],
+    "keywords": [
+      "basic"
+    ],
+    "colors": "UB",
+    "manaValue": 4
+  }
+}

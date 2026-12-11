@@ -1,0 +1,31 @@
+{
+  "card": {
+    "name": "Mystic Barrier",
+    "layout": "normal",
+    "manaCost": "{4}{W}",
+    "manaValue": 5,
+    "type": "Enchantment",
+    "text": "When this enchantment enters and at the beginning of your upkeep, choose left or right.\nEach player may attack only the nearest opponent in the last chosen direction and planeswalkers controlled by that opponent.",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{4}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this enchantment enters and at the beginning of your upkeep, choose left or right.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "static",
+        "text": "Each player may attack only the nearest opponent in the last chosen direction and planeswalkers controlled by that opponent.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "W",
+    "manaValue": 5
+  }
+}

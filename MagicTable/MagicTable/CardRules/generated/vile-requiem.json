@@ -1,0 +1,87 @@
+{
+  "card": {
+    "name": "Vile Requiem",
+    "layout": "normal",
+    "manaCost": "{2}{B}{B}",
+    "manaValue": 4,
+    "type": "Enchantment",
+    "text": "At the beginning of your upkeep, you may put a verse counter on this enchantment.\n{1}{B}, Sacrifice this enchantment: Destroy up to X target nonblack creatures, where X is the number of verse counters on this enchantment. They can't be regenerated.",
+    "colors": "B"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{2}{B}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of your upkeep, you may put a verse counter on this enchantment.",
+        "effects": [
+          {
+            "effect": "counter",
+            "n": 1,
+            "kind": "verse",
+            "who": {
+              "self": true
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "upkeep",
+          "self": true,
+          "whose": "you"
+        },
+        "optional": true
+      },
+      {
+        "kind": "activated",
+        "text": "{1}{B}, Sacrifice this enchantment: Destroy up to X target nonblack creatures, where X is the number of verse counters on this enchantment. They can't be regenerated.",
+        "effects": [
+          {
+            "effect": "recountX",
+            "from": {
+              "selfCounters": "verse"
+            }
+          },
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "graveyard",
+            "destroy": true,
+            "noRegen": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "up to X target nonblack creatures",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "B"
+            },
+            "zone": "battlefield",
+            "max": 99,
+            "maxIsX": true
+          }
+        ],
+        "cost": {
+          "mana": "{1}{B}",
+          "sacrificeSelf": true
+        },
+        "xFrom": {
+          "selfCounters": "verse"
+        }
+      }
+    ],
+    "colors": "B",
+    "manaValue": 4
+  }
+}

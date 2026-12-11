@@ -1,0 +1,74 @@
+{
+  "card": {
+    "name": "Hunting Wilds",
+    "layout": "normal",
+    "manaCost": "{3}{G}",
+    "manaValue": 4,
+    "type": "Sorcery",
+    "text": "Kicker {3}{G} (You may pay an additional {3}{G} as you cast this spell.)\nSearch your library for up to two Forest cards, put them onto the battlefield tapped, then shuffle.\nIf this spell was kicked, untap all Forests put onto the battlefield this way. They become 3/3 green creatures with haste that are still lands.",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{3}{G}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Search your library for up to two Forest cards, put them onto the battlefield tapped, then shuffle. If this spell was kicked, untap all Forests put onto the battlefield this way. They become 3/3 green creatures with haste that are still lands.",
+        "effects": [
+          {
+            "effect": "search",
+            "search": {
+              "text": "up to two Forest",
+              "tapped": true,
+              "types": [
+                "Forest"
+              ],
+              "count": 2,
+              "to": "battlefield"
+            }
+          },
+          {
+            "effect": "byHand",
+            "text": "If this spell was kicked, untap all Forests put onto the battlefield this way."
+          },
+          {
+            "effect": "byHand",
+            "text": "They become 3/3 green creatures with haste that are still lands."
+          }
+        ],
+        "choices": [
+          {
+            "kind": "library",
+            "prompt": "up to two Forest",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "whose": "you",
+            "max": 2,
+            "search": {
+              "text": "up to two Forest",
+              "tapped": true,
+              "types": [
+                "Forest"
+              ],
+              "count": 2,
+              "to": "battlefield"
+            }
+          }
+        ]
+      }
+    ],
+    "keywords": [
+      "kicker"
+    ],
+    "colors": "G",
+    "manaValue": 4,
+    "kicker": {
+      "cost": "{3}{G}"
+    }
+  }
+}

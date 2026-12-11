@@ -1,0 +1,54 @@
+{
+  "card": {
+    "name": "Footbottom Feast",
+    "layout": "normal",
+    "manaCost": "{2}{B}",
+    "manaValue": 3,
+    "type": "Instant",
+    "text": "Put any number of target creature cards from your graveyard on top of your library.\nDraw a card.",
+    "colors": "B"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{2}{B}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Put any number of target creature cards from your graveyard on top of your library. Draw a card.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            }
+          },
+          {
+            "effect": "draw",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "any number of target creature cards from your graveyard",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "graveyard",
+            "whose": "you",
+            "max": 99
+          }
+        ]
+      }
+    ],
+    "colors": "B",
+    "manaValue": 3
+  }
+}

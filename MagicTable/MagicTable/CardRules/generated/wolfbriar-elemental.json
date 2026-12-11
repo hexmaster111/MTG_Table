@@ -1,0 +1,44 @@
+{
+  "card": {
+    "name": "Wolfbriar Elemental",
+    "layout": "normal",
+    "manaCost": "{2}{G}{G}",
+    "manaValue": 4,
+    "type": "Creature — Elemental",
+    "text": "Multikicker {G} (You may pay an additional {G} any number of times as you cast this spell.)\nWhen this creature enters, create a 2/2 green Wolf creature token for each time it was kicked.",
+    "colors": "G",
+    "power": "4",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Elemental",
+    "power": "4",
+    "toughness": "4",
+    "manaCost": "{2}{G}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, create a 2/2 green Wolf creature token for each time it was kicked.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "create a 2/2 green Wolf creature token for each time it was kicked."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "multikicker"
+    ],
+    "colors": "G",
+    "manaValue": 4,
+    "kicker": {
+      "cost": "{G}",
+      "multi": true
+    }
+  }
+}

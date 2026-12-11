@@ -1,0 +1,37 @@
+{
+  "card": {
+    "name": "Skeletal Scrying",
+    "layout": "normal",
+    "manaCost": "{X}{B}",
+    "manaValue": 1,
+    "type": "Instant",
+    "text": "As an additional cost to cast this spell, exile X cards from your graveyard.\nYou draw X cards and you lose X life.",
+    "colors": "B"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{X}{B}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "You draw X cards and you lose X life.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": -1
+          },
+          {
+            "effect": "life",
+            "delta": -1,
+            "perX": true
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "B",
+    "manaValue": 1
+  }
+}

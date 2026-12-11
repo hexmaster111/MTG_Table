@@ -1,0 +1,73 @@
+{
+  "card": {
+    "name": "Godo, Bandit Warlord",
+    "layout": "normal",
+    "manaCost": "{5}{R}",
+    "manaValue": 6,
+    "type": "Legendary Creature — Human Barbarian",
+    "text": "When Godo enters, you may search your library for an Equipment card, put it onto the battlefield, then shuffle.\nWhenever Godo attacks for the first time each turn, untap it and all Samurai you control. After this phase, there is an additional combat phase.",
+    "colors": "R",
+    "power": "3",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Legendary Creature — Human Barbarian",
+    "power": "3",
+    "toughness": "3",
+    "manaCost": "{5}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When Godo enters, you may search your library for an Equipment card, put it onto the battlefield, then shuffle.",
+        "effects": [
+          {
+            "effect": "search",
+            "search": {
+              "text": "an Equipment",
+              "types": [
+                "Equipment"
+              ],
+              "count": 1,
+              "to": "battlefield"
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "library",
+            "prompt": "an Equipment",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "whose": "you",
+            "max": 1,
+            "search": {
+              "text": "an Equipment",
+              "types": [
+                "Equipment"
+              ],
+              "count": 1,
+              "to": "battlefield"
+            }
+          }
+        ],
+        "trigger": {
+          "self": true
+        },
+        "optional": true
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever Godo attacks for the first time each turn, untap it and all Samurai you control. After this phase, there is an additional combat phase.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "R",
+    "manaValue": 6
+  }
+}

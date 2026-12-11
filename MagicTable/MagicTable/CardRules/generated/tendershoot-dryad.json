@@ -1,0 +1,49 @@
+{
+  "card": {
+    "name": "Tendershoot Dryad",
+    "layout": "normal",
+    "manaCost": "{4}{G}",
+    "manaValue": 5,
+    "type": "Creature — Dryad",
+    "text": "Ascend (If you control ten or more permanents, you get the city's blessing for the rest of the game.)\nAt the beginning of each upkeep, create a 1/1 green Saproling creature token.\nSaprolings you control get +2/+2 as long as you have the city's blessing.",
+    "colors": "G",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Dryad",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{4}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of each upkeep, create a 1/1 green Saproling creature token.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "1/1 Saproling"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "upkeep",
+          "self": true
+        }
+      },
+      {
+        "kind": "static",
+        "text": "Saprolings you control get +2/+2 as long as you have the city's blessing.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "ascend"
+    ],
+    "colors": "G",
+    "manaValue": 5
+  }
+}

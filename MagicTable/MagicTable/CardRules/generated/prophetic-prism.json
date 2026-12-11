@@ -1,0 +1,35 @@
+{
+  "card": {
+    "name": "Prophetic Prism",
+    "layout": "normal",
+    "manaCost": "{2}",
+    "manaValue": 2,
+    "type": "Artifact",
+    "text": "When this artifact enters, draw a card.\n{1}, {T}: Add one mana of any color.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact",
+    "produces": "*",
+    "manaCost": "{2}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this artifact enters, draw a card.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "colors": "",
+    "manaValue": 2
+  }
+}

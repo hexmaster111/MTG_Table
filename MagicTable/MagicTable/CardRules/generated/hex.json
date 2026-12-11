@@ -1,0 +1,51 @@
+{
+  "card": {
+    "name": "Hex",
+    "layout": "normal",
+    "manaCost": "{4}{B}{B}",
+    "manaValue": 6,
+    "type": "Sorcery",
+    "text": "Destroy six target creatures.",
+    "colors": "B"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{4}{B}{B}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Destroy six target creatures.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "graveyard",
+            "destroy": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "six target creatures",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 6,
+            "max": 6
+          }
+        ]
+      }
+    ],
+    "colors": "B",
+    "manaValue": 6
+  }
+}

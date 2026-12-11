@@ -1,0 +1,52 @@
+{
+  "card": {
+    "name": "Spell Crumple",
+    "layout": "normal",
+    "manaCost": "{1}{U}{U}",
+    "manaValue": 3,
+    "type": "Instant",
+    "text": "Counter target spell. If that spell is countered this way, put it on the bottom of its owner's library instead of into that player's graveyard. Put Spell Crumple on the bottom of its owner's library.",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{1}{U}{U}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Counter target spell. If that spell is countered this way, put it on the bottom of its owner's library instead of into that player's graveyard. Put Spell Crumple on the bottom of its owner's library.",
+        "effects": [
+          {
+            "effect": "counterSpell"
+          },
+          {
+            "effect": "byHand",
+            "text": "If that spell is countered this way, put it on the bottom of its owner's library instead of into that player's graveyard."
+          },
+          {
+            "effect": "byHand",
+            "text": "Put Spell Crumple on the bottom of its owner's library."
+          }
+        ],
+        "choices": [
+          {
+            "kind": "spell",
+            "prompt": "target spell",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "graveyard",
+            "min": 1,
+            "max": 1
+          }
+        ]
+      }
+    ],
+    "colors": "U",
+    "manaValue": 3
+  }
+}

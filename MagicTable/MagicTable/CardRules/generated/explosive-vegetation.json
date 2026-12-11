@@ -1,0 +1,63 @@
+{
+  "card": {
+    "name": "Explosive Vegetation",
+    "layout": "normal",
+    "manaCost": "{3}{G}",
+    "manaValue": 4,
+    "type": "Sorcery",
+    "text": "Search your library for up to two basic land cards, put them onto the battlefield tapped, then shuffle.",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{3}{G}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Search your library for up to two basic land cards, put them onto the battlefield tapped, then shuffle.",
+        "effects": [
+          {
+            "effect": "search",
+            "search": {
+              "text": "up to two basic land",
+              "tapped": true,
+              "basic": true,
+              "types": [
+                "land"
+              ],
+              "count": 2,
+              "to": "battlefield"
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "library",
+            "prompt": "up to two basic land",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "whose": "you",
+            "max": 2,
+            "search": {
+              "text": "up to two basic land",
+              "tapped": true,
+              "basic": true,
+              "types": [
+                "land"
+              ],
+              "count": 2,
+              "to": "battlefield"
+            }
+          }
+        ]
+      }
+    ],
+    "colors": "G",
+    "manaValue": 4
+  }
+}

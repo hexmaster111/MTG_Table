@@ -1,0 +1,42 @@
+{
+  "card": {
+    "name": "Maverick Thopterist",
+    "layout": "normal",
+    "manaCost": "{3}{U}{R}",
+    "manaValue": 5,
+    "type": "Creature — Human Artificer",
+    "text": "Improvise (Your artifacts can help cast this spell. Each artifact you tap after you're done activating mana abilities pays for {1}.)\nWhen this creature enters, create two 1/1 colorless Thopter artifact creature tokens with flying.",
+    "colors": "UR",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Human Artificer",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{3}{U}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, create two 1/1 colorless Thopter artifact creature tokens with flying.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 2,
+            "label": "1/1 Thopter"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "improvise"
+    ],
+    "colors": "UR",
+    "manaValue": 5
+  }
+}

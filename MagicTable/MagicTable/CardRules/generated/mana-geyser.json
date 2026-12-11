@@ -1,0 +1,31 @@
+{
+  "card": {
+    "name": "Mana Geyser",
+    "layout": "normal",
+    "manaCost": "{3}{R}{R}",
+    "manaValue": 5,
+    "type": "Sorcery",
+    "text": "Add {R} for each tapped land your opponents control.",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "produces": "R",
+    "manaCost": "{3}{R}{R}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Add {R} for each tapped land your opponents control.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Add {R} for each tapped land your opponents control."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "R",
+    "manaValue": 5
+  }
+}

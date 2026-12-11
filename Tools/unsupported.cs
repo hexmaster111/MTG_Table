@@ -1,8 +1,10 @@
 // Lists every card ability the rules engine can't run, across decks: dotnet run Tools/unsupported.cs -- <deck.cod>...
 #:project ../MagicTable/MagicTable/MagicTable.csproj
+#:property JsonSerializerIsReflectionEnabledByDefault=true
 using System.Xml.Linq;
 using MagicTable.API;
 using MagicTable.Cards;
+MagicTable.Strings.Load(Path.GetFullPath(Path.Combine((string)AppContext.GetData("EntryPointFileDirectoryPath")!, "../MagicTable/MagicTable")));
 var uses = new Dictionary<string, int>();
 foreach (var f in args)
     foreach (var n in XDocument.Load(f).Descendants("card").Select(c => (string)c.Attribute("name")!).Distinct())

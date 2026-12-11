@@ -1,0 +1,61 @@
+{
+  "card": {
+    "name": "Synapse Sliver",
+    "layout": "normal",
+    "manaCost": "{4}{U}",
+    "manaValue": 5,
+    "type": "Creature — Sliver",
+    "text": "Whenever a Sliver deals combat damage to a player, its controller may draw a card.",
+    "colors": "U",
+    "power": "3",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Sliver",
+    "power": "3",
+    "toughness": "3",
+    "manaCost": "{4}{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever a Sliver deals combat damage to a player, its controller may draw a card.",
+        "effects": [
+          {
+            "effect": "playerMay",
+            "who": "eventController",
+            "slot": -1,
+            "then": {
+              "kind": "triggered",
+              "text": "Draw a card.",
+              "effects": [
+                {
+                  "effect": "draw",
+                  "n": 1
+                }
+              ],
+              "supported": true,
+              "choices": []
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "dealsCombatDamage",
+          "self": true,
+          "others": true,
+          "filter": {
+            "types": [
+              "Sliver"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          }
+        }
+      }
+    ],
+    "colors": "U",
+    "manaValue": 5
+  }
+}

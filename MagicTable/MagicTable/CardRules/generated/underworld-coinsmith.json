@@ -1,0 +1,65 @@
+{
+  "card": {
+    "name": "Underworld Coinsmith",
+    "layout": "normal",
+    "manaCost": "{W}{B}",
+    "manaValue": 2,
+    "type": "Enchantment Creature — Human Cleric",
+    "text": "Constellation — Whenever this creature or another enchantment you control enters, you gain 1 life.\n{W}{B}, Pay 1 life: Each opponent loses 1 life.",
+    "colors": "WB",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Enchantment Creature — Human Cleric",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{W}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever this creature or another enchantment you control enters, you gain 1 life.",
+        "effects": [
+          {
+            "effect": "life",
+            "delta": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true,
+          "others": true,
+          "filter": {
+            "types": [
+              "enchantment"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "{W}{B}, Pay 1 life: Each opponent loses 1 life.",
+        "effects": [
+          {
+            "effect": "life",
+            "who": "eachOpponent",
+            "delta": -1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{W}{B}",
+          "life": 1
+        }
+      }
+    ],
+    "colors": "WB",
+    "manaValue": 2
+  }
+}

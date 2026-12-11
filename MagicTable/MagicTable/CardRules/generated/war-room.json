@@ -1,0 +1,23 @@
+{
+  "card": {
+    "name": "War Room",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "{T}: Add {C}.\n{3}, {T}, Pay life equal to the number of colors in your commanders' color identity: Draw a card.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "C",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{3}, {T}, Pay life equal to the number of colors in your commanders' color identity: Draw a card.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": ""
+  }
+}

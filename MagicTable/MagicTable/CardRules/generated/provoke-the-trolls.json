@@ -1,0 +1,55 @@
+{
+  "card": {
+    "name": "Provoke the Trolls",
+    "layout": "normal",
+    "manaCost": "{3}{R}",
+    "manaValue": 4,
+    "type": "Instant",
+    "text": "Provoke the Trolls deals 3 damage to any target. If a creature is dealt damage this way, it gets +5/+0 until end of turn.",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{3}{R}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Provoke the Trolls deals 3 damage to any target. If a creature is dealt damage this way, it gets +5/+0 until end of turn.",
+        "effects": [
+          {
+            "effect": "damage",
+            "n": 3,
+            "to": {
+              "slot": 0
+            }
+          },
+          {
+            "effect": "byHand",
+            "text": "If a creature is dealt damage this way, it gets +5/+0 until end of turn."
+          }
+        ],
+        "choices": [
+          {
+            "kind": "anyTarget",
+            "prompt": "any target",
+            "filter": {
+              "types": [
+                "creature",
+                "planeswalker"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ]
+      }
+    ],
+    "colors": "R",
+    "manaValue": 4
+  }
+}

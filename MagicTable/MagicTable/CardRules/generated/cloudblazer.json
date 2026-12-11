@@ -1,0 +1,45 @@
+{
+  "card": {
+    "name": "Cloudblazer",
+    "layout": "normal",
+    "manaCost": "{3}{W}{U}",
+    "manaValue": 5,
+    "type": "Creature — Human Scout",
+    "text": "Flying\nWhen this creature enters, you gain 2 life and draw two cards.",
+    "colors": "WU",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Human Scout",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{3}{W}{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, you gain 2 life and draw two cards.",
+        "effects": [
+          {
+            "effect": "life",
+            "delta": 2
+          },
+          {
+            "effect": "draw",
+            "n": 2
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "WU",
+    "manaValue": 5
+  }
+}

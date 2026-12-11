@@ -1,0 +1,30 @@
+{
+  "card": {
+    "name": "Calamity of the Titans",
+    "layout": "normal",
+    "manaCost": "{4}{C}{C}",
+    "manaValue": 6,
+    "type": "Sorcery",
+    "text": "As an additional cost to cast this spell, reveal a colorless creature card from your hand.\nExile each creature and planeswalker with mana value less than the revealed card's mana value.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{4}{C}{C}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Exile each creature and planeswalker with mana value less than the revealed card's mana value.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Exile each creature and planeswalker with mana value less than the revealed card's mana value."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "",
+    "manaValue": 6
+  }
+}

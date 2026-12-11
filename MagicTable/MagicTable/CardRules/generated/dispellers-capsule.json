@@ -1,0 +1,58 @@
+{
+  "card": {
+    "name": "Dispeller's Capsule",
+    "layout": "normal",
+    "manaCost": "{W}",
+    "manaValue": 1,
+    "type": "Artifact",
+    "text": "{2}{W}, {T}, Sacrifice this artifact: Destroy target artifact or enchantment.",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Artifact",
+    "manaCost": "{W}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{2}{W}, {T}, Sacrifice this artifact: Destroy target artifact or enchantment.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "graveyard",
+            "destroy": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target artifact or enchantment",
+            "filter": {
+              "types": [
+                "artifact",
+                "enchantment"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "anyType": true
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "mana": "{2}{W}",
+          "tap": true,
+          "sacrificeSelf": true
+        }
+      }
+    ],
+    "colors": "W",
+    "manaValue": 1
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "card": {
+    "name": "Goblin Electromancer",
+    "layout": "normal",
+    "manaCost": "{U}{R}",
+    "manaValue": 2,
+    "type": "Creature — Goblin Wizard",
+    "text": "Instant and sorcery spells you cast cost {1} less to cast.",
+    "colors": "UR",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Goblin Wizard",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{U}{R}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Instant and sorcery spells you cast cost {1} less to cast.",
+        "effects": [
+          {
+            "effect": "costReduce",
+            "filter": {
+              "types": [
+                "Instant",
+                "sorcery"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "UR",
+    "manaValue": 2
+  }
+}

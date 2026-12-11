@@ -1,0 +1,62 @@
+{
+  "card": {
+    "name": "Time Wipe",
+    "layout": "normal",
+    "manaCost": "{2}{W}{W}{U}",
+    "manaValue": 5,
+    "type": "Sorcery",
+    "text": "Return a creature you control to its owner's hand, then destroy all creatures.",
+    "colors": "WU"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{2}{W}{W}{U}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Return a creature you control to its owner's hand, then destroy all creatures.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "hand"
+          },
+          {
+            "effect": "destroyAll",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "a creature you control",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        ]
+      }
+    ],
+    "colors": "WU",
+    "manaValue": 5
+  }
+}

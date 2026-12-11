@@ -1,0 +1,50 @@
+{
+  "card": {
+    "name": "Past in Flames",
+    "layout": "normal",
+    "manaCost": "{3}{R}",
+    "manaValue": 4,
+    "type": "Sorcery",
+    "text": "Each instant and sorcery card in your graveyard gains flashback until end of turn. The flashback cost is equal to its mana cost.\nFlashback {4}{R} (You may cast this card from your graveyard for its flashback cost. Then exile it.)",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{3}{R}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Each instant and sorcery card in your graveyard gains flashback until end of turn. The flashback cost is equal to its mana cost.",
+        "effects": [
+          {
+            "effect": "note",
+            "text": "Each instant and sorcery card in your graveyard gains flashback until end of turn",
+            "who": {
+              "group": {
+                "types": [
+                  "instant",
+                  "sorcery"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              }
+            }
+          },
+          {
+            "effect": "byHand",
+            "text": "The flashback cost is equal to its mana cost."
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "flashback"
+    ],
+    "colors": "R",
+    "manaValue": 4,
+    "flashback": "{4}{R}"
+  }
+}

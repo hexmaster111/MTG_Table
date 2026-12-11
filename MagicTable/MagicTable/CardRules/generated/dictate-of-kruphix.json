@@ -1,0 +1,38 @@
+{
+  "card": {
+    "name": "Dictate of Kruphix",
+    "layout": "normal",
+    "manaCost": "{1}{U}{U}",
+    "manaValue": 3,
+    "type": "Enchantment",
+    "text": "Flash (You may cast this spell any time you could cast an instant.)\nAt the beginning of each player's draw step, that player draws an additional card.",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{1}{U}{U}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of each player's draw step, that player draws an additional card.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "that player draws an additional card."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "drawStep",
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "flash"
+    ],
+    "colors": "U",
+    "manaValue": 3
+  }
+}

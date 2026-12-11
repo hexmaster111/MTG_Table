@@ -1,0 +1,47 @@
+{
+  "card": {
+    "name": "Fire-Belly Changeling",
+    "layout": "normal",
+    "manaCost": "{1}{R}",
+    "manaValue": 2,
+    "type": "Creature — Shapeshifter",
+    "text": "Changeling (This card is every creature type.)\n{R}: This creature gets +1/+0 until end of turn. Activate no more than twice each turn.",
+    "colors": "R",
+    "power": "1",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Shapeshifter",
+    "power": "1",
+    "toughness": "1",
+    "manaCost": "{1}{R}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{R}: This creature gets +1/+0 until end of turn. Activate no more than twice each turn.",
+        "effects": [
+          {
+            "effect": "pump",
+            "p": 1,
+            "who": {
+              "self": true
+            }
+          },
+          {
+            "effect": "byHand",
+            "text": "Activate no more than twice each turn."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "mana": "{R}"
+        }
+      }
+    ],
+    "keywords": [
+      "changeling"
+    ],
+    "colors": "R",
+    "manaValue": 2
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "card": {
+    "name": "Sephara, Sky's Blade",
+    "layout": "normal",
+    "manaCost": "{4}{W}{W}{W}",
+    "manaValue": 7,
+    "type": "Legendary Creature — Angel",
+    "text": "You may pay {W} and tap four untapped creatures you control with flying rather than pay this spell's mana cost.\nFlying, lifelink\nOther creatures you control with flying have indestructible. (Damage and effects that say \"destroy\" don't destroy them.)",
+    "colors": "W",
+    "power": "7",
+    "toughness": "7"
+  },
+  "rules": {
+    "type": "Legendary Creature — Angel",
+    "power": "7",
+    "toughness": "7",
+    "manaCost": "{4}{W}{W}{W}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "You may pay {W} and tap four untapped creatures you control with flying rather than pay this spell's mana cost.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "static",
+        "text": "Other creatures you control with flying have indestructible.",
+        "effects": [
+          {
+            "effect": "grantKeyword",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "creatureKeyword": "flying"
+            },
+            "other": true,
+            "keywords": [
+              "indestructible"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "flying",
+      "lifelink"
+    ],
+    "colors": "W",
+    "manaValue": 7
+  }
+}

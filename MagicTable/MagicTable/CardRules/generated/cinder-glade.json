@@ -1,0 +1,38 @@
+{
+  "card": {
+    "name": "Cinder Glade",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land — Mountain Forest",
+    "text": "({T}: Add {R} or {G}.)\nThis land enters tapped unless you control two or more basic lands.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land — Mountain Forest",
+    "produces": "RG",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This land enters tapped unless you control two or more basic lands.",
+        "effects": [
+          {
+            "effect": "entersTapped",
+            "unless": {
+              "types": [
+                "land"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "basic": true
+            },
+            "count": 2
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": ""
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "card": {
+    "name": "Jeleva, Nephalia's Scourge",
+    "layout": "normal",
+    "manaCost": "{1}{U}{B}{R}",
+    "manaValue": 4,
+    "type": "Legendary Creature — Vampire Wizard",
+    "text": "Flying\nWhen Jeleva enters, each player exiles the top X cards of their library, where X is the amount of mana spent to cast Jeleva.\nWhenever Jeleva attacks, you may cast an instant or sorcery spell from among cards exiled with Jeleva without paying its mana cost.",
+    "colors": "UBR",
+    "power": "1",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Legendary Creature — Vampire Wizard",
+    "power": "1",
+    "toughness": "3",
+    "manaCost": "{1}{U}{B}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When Jeleva enters, each player exiles the top X cards of their library, where X is the amount of mana spent to cast Jeleva.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "each player exiles the top X cards of their library, where X is the amount of mana spent to cast Jeleva."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever Jeleva attacks, you may cast an instant or sorcery spell from among cards exiled with Jeleva without paying its mana cost.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "you may cast an instant or sorcery spell from among cards exiled with Jeleva without paying its mana cost."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "attacks",
+          "self": true
+        },
+        "optional": true
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "UBR",
+    "manaValue": 4
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "card": {
+    "name": "Soul of Zendikar",
+    "layout": "normal",
+    "manaCost": "{4}{G}{G}",
+    "manaValue": 6,
+    "type": "Creature — Avatar",
+    "text": "Reach\n{3}{G}{G}: Create a 3/3 green Beast creature token.\n{3}{G}{G}, Exile this card from your graveyard: Create a 3/3 green Beast creature token.",
+    "colors": "G",
+    "power": "6",
+    "toughness": "6"
+  },
+  "rules": {
+    "type": "Creature — Avatar",
+    "power": "6",
+    "toughness": "6",
+    "manaCost": "{4}{G}{G}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{3}{G}{G}: Create a 3/3 green Beast creature token.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "3/3 Beast"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{3}{G}{G}"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "{3}{G}{G}, Exile this card from your graveyard: Create a 3/3 green Beast creature token.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "reach"
+    ],
+    "colors": "G",
+    "manaValue": 6
+  }
+}

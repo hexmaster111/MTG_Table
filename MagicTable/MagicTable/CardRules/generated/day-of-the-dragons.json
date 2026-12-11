@@ -1,0 +1,65 @@
+{
+  "card": {
+    "name": "Day of the Dragons",
+    "layout": "normal",
+    "manaCost": "{4}{U}{U}{U}",
+    "manaValue": 7,
+    "type": "Enchantment",
+    "text": "When this enchantment enters, exile all creatures you control. Then create that many 5/5 red Dragon creature tokens with flying.\nWhen this enchantment leaves the battlefield, sacrifice all Dragons you control. Then return the exiled cards to the battlefield under your control.",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{4}{U}{U}{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this enchantment enters, exile all creatures you control. Then create that many 5/5 red Dragon creature tokens with flying.",
+        "effects": [
+          {
+            "effect": "destroyAll",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "exile": true
+          },
+          {
+            "effect": "byHand",
+            "text": "Then create that many 5/5 red Dragon creature tokens with flying."
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "When this enchantment leaves the battlefield, sacrifice all Dragons you control. Then return the exiled cards to the battlefield under your control.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "sacrifice all Dragons you control."
+          },
+          {
+            "effect": "byHand",
+            "text": "Then return the exiled cards to the battlefield under your control."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "leavesBattlefield",
+          "self": true
+        }
+      }
+    ],
+    "colors": "U",
+    "manaValue": 7
+  }
+}

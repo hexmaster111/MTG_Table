@@ -1,0 +1,50 @@
+{
+  "card": {
+    "name": "Dazzling Sphinx",
+    "layout": "normal",
+    "manaCost": "{3}{U}{U}",
+    "manaValue": 5,
+    "type": "Creature — Sphinx",
+    "text": "Flying\nWhenever this creature deals combat damage to a player, that player exiles cards from the top of their library until they exile an instant or sorcery card. You may cast that card without paying its mana cost. Then that player puts the exiled cards that weren't cast this way on the bottom of their library in a random order.",
+    "colors": "U",
+    "power": "4",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Creature — Sphinx",
+    "power": "4",
+    "toughness": "5",
+    "manaCost": "{3}{U}{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever this creature deals combat damage to a player, that player exiles cards from the top of their library until they exile an instant or sorcery card. You may cast that card without paying its mana cost. Then that player puts the exiled cards that weren't cast this way on the bottom of their library in a random order.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "that player exiles cards from the top of their library until they exile an instant or sorcery card."
+          },
+          {
+            "effect": "byHand",
+            "text": "You may cast that card without paying its mana cost."
+          },
+          {
+            "effect": "byHand",
+            "text": "Then that player puts the exiled cards that weren't cast this way on the bottom of their library in a random order."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "dealsCombatDamage",
+          "self": true
+        },
+        "optional": true
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "U",
+    "manaValue": 5
+  }
+}

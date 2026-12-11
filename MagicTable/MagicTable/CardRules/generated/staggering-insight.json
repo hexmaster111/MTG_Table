@@ -1,0 +1,67 @@
+{
+  "card": {
+    "name": "Staggering Insight",
+    "layout": "normal",
+    "manaCost": "{W}{U}",
+    "manaValue": 2,
+    "type": "Enchantment — Aura",
+    "text": "Enchant creature\nEnchanted creature gets +1/+1 and has lifelink and \"Whenever this creature deals combat damage to a player, draw a card.\"",
+    "colors": "WU"
+  },
+  "rules": {
+    "type": "Enchantment — Aura",
+    "manaCost": "{W}{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Enchant creature",
+        "effects": [
+          {
+            "effect": "attach"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "creature to enchant",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1,
+            "other": true
+          }
+        ],
+        "trigger": {
+          "self": true
+        },
+        "optional": true
+      },
+      {
+        "kind": "static",
+        "text": "Enchanted creature gets +1/+1 and has lifelink and \"Whenever this creature deals combat damage to a player, draw a card.\"",
+        "effects": [
+          {
+            "effect": "attachedBoost",
+            "p": 1,
+            "t": 1
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "enchant"
+    ],
+    "colors": "WU",
+    "manaValue": 2
+  }
+}

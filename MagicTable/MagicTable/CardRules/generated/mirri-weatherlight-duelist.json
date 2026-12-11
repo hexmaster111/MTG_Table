@@ -1,0 +1,47 @@
+{
+  "card": {
+    "name": "Mirri, Weatherlight Duelist",
+    "layout": "normal",
+    "manaCost": "{1}{G}{W}",
+    "manaValue": 3,
+    "type": "Legendary Creature — Cat Warrior",
+    "text": "First strike\nWhenever Mirri attacks, each opponent can't block with more than one creature this combat.\nAs long as Mirri is tapped, no more than one creature can attack you each combat.",
+    "colors": "WG",
+    "power": "3",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Legendary Creature — Cat Warrior",
+    "power": "3",
+    "toughness": "2",
+    "manaCost": "{1}{G}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever Mirri attacks, each opponent can't block with more than one creature this combat.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "each opponent can't block with more than one creature this combat."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "attacks",
+          "self": true
+        }
+      },
+      {
+        "kind": "static",
+        "text": "As long as Mirri is tapped, no more than one creature can attack you each combat.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "first"
+    ],
+    "colors": "WG",
+    "manaValue": 3
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "card": {
+    "name": "Body Double",
+    "layout": "normal",
+    "manaCost": "{4}{U}",
+    "manaValue": 5,
+    "type": "Creature — Shapeshifter",
+    "text": "You may have this creature enter as a copy of any creature card in a graveyard.",
+    "colors": "U",
+    "power": "0",
+    "toughness": "0"
+  },
+  "rules": {
+    "type": "Creature — Shapeshifter",
+    "power": "0",
+    "toughness": "0",
+    "manaCost": "{4}{U}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "You may have this creature enter as a copy of any creature card in a graveyard.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "U",
+    "manaValue": 5
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "card": {
+    "name": "Comeuppance",
+    "layout": "normal",
+    "manaCost": "{3}{W}",
+    "manaValue": 4,
+    "type": "Instant",
+    "text": "Prevent all damage that would be dealt to you and planeswalkers you control this turn by sources you don't control. If damage from a creature source is prevented this way, Comeuppance deals that much damage to that creature. If damage from a noncreature source is prevented this way, Comeuppance deals that much damage to the source's controller.",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{3}{W}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Prevent all damage that would be dealt to you and planeswalkers you control this turn by sources you don't control. If damage from a creature source is prevented this way, Comeuppance deals that much damage to that creature. If damage from a noncreature source is prevented this way, Comeuppance deals that much damage to the source's controller.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Prevent all damage that would be dealt to you and planeswalkers you control this turn by sources you don't control."
+          },
+          {
+            "effect": "byHand",
+            "text": "If damage from a creature source is prevented this way, Comeuppance deals that much damage to that creature."
+          },
+          {
+            "effect": "byHand",
+            "text": "If damage from a noncreature source is prevented this way, Comeuppance deals that much damage to the source's controller."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "W",
+    "manaValue": 4
+  }
+}

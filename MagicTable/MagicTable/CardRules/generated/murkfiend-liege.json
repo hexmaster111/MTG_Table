@@ -1,0 +1,73 @@
+{
+  "card": {
+    "name": "Murkfiend Liege",
+    "layout": "normal",
+    "manaCost": "{2}{G/U}{G/U}{G/U}",
+    "manaValue": 5,
+    "type": "Creature — Horror",
+    "text": "Other green creatures you control get +1/+1.\nOther blue creatures you control get +1/+1.\nUntap all green and/or blue creatures you control during each other player's untap step.",
+    "colors": "UG",
+    "power": "4",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Horror",
+    "power": "4",
+    "toughness": "4",
+    "manaCost": "{2}{G/U}{G/U}{G/U}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Other green creatures you control get +1/+1.",
+        "effects": [
+          {
+            "effect": "lord",
+            "other": true,
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "G",
+              "notColors": ""
+            },
+            "p": 1,
+            "t": 1
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "static",
+        "text": "Other blue creatures you control get +1/+1.",
+        "effects": [
+          {
+            "effect": "lord",
+            "other": true,
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "U",
+              "notColors": ""
+            },
+            "p": 1,
+            "t": 1
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "static",
+        "text": "Untap all green and/or blue creatures you control during each other player's untap step.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "UG",
+    "manaValue": 5
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "card": {
+    "name": "Propaganda",
+    "layout": "normal",
+    "manaCost": "{2}{U}",
+    "manaValue": 3,
+    "type": "Enchantment",
+    "text": "Creatures can't attack you unless their controller pays {2} for each creature they control that's attacking you.",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{2}{U}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Creatures can't attack you unless their controller pays {2} for each creature they control that's attacking you.",
+        "effects": [
+          {
+            "effect": "attackTax",
+            "cost": "{2}"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "U",
+    "manaValue": 3
+  }
+}

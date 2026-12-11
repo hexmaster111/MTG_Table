@@ -1,0 +1,60 @@
+{
+  "card": {
+    "name": "Plague Boiler",
+    "layout": "normal",
+    "manaCost": "{3}",
+    "manaValue": 3,
+    "type": "Artifact",
+    "text": "At the beginning of your upkeep, put a plague counter on this artifact.\n{1}{B}{G}: Put a plague counter on this artifact or remove a plague counter from it.\nWhen this artifact has three or more plague counters on it, sacrifice it. If you do, destroy all nonland permanents.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact",
+    "manaCost": "{3}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of your upkeep, put a plague counter on this artifact.",
+        "effects": [
+          {
+            "effect": "counter",
+            "n": 1,
+            "kind": "plague",
+            "who": {
+              "self": true
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "upkeep",
+          "self": true,
+          "whose": "you"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "{1}{B}{G}: Put a plague counter on this artifact or remove a plague counter from it.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Put a plague counter on this artifact or remove a plague counter from it."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "mana": "{1}{B}{G}"
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "When this artifact has three or more plague counters on it, sacrifice it. If you do, destroy all nonland permanents.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "",
+    "manaValue": 3
+  }
+}

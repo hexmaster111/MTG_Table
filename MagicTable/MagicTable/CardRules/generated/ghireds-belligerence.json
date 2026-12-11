@@ -1,0 +1,34 @@
+{
+  "card": {
+    "name": "Ghired's Belligerence",
+    "layout": "normal",
+    "manaCost": "{X}{R}{R}",
+    "manaValue": 2,
+    "type": "Sorcery",
+    "text": "Ghired's Belligerence deals X damage divided as you choose among any number of target creatures. Whenever a creature dealt damage this way dies this turn, populate. (Create a token that's a copy of a creature token you control.)",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{X}{R}{R}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Ghired's Belligerence deals X damage divided as you choose among any number of target creatures. Whenever a creature dealt damage this way dies this turn, populate.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Ghired's Belligerence deals X damage divided as you choose among any number of target creatures."
+          },
+          {
+            "effect": "byHand",
+            "text": "Whenever a creature dealt damage this way dies this turn, populate."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "R",
+    "manaValue": 2
+  }
+}

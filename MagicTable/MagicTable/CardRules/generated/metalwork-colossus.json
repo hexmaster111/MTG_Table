@@ -1,0 +1,76 @@
+{
+  "card": {
+    "name": "Metalwork Colossus",
+    "layout": "normal",
+    "manaCost": "{11}",
+    "manaValue": 11,
+    "type": "Artifact Creature — Construct",
+    "text": "This spell costs {X} less to cast, where X is the total mana value of noncreature artifacts you control.\nSacrifice two artifacts: Return this card from your graveyard to your hand.",
+    "colors": "",
+    "power": "10",
+    "toughness": "10"
+  },
+  "rules": {
+    "type": "Artifact Creature — Construct",
+    "power": "10",
+    "toughness": "10",
+    "manaCost": "{11}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This spell costs {X} less to cast, where X is the total mana value of noncreature artifacts you control.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "Sacrifice two artifacts: Return this card from your graveyard to your hand.",
+        "effects": [
+          {
+            "effect": "returnSelfToHand"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "artifacts to sacrifice",
+            "filter": {
+              "types": [
+                "artifact"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 2,
+            "max": 2
+          }
+        ],
+        "cost": {
+          "sacrifice": {
+            "kind": "card",
+            "prompt": "artifacts to sacrifice",
+            "filter": {
+              "types": [
+                "artifact"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 2,
+            "max": 2
+          }
+        },
+        "fromGraveyard": true
+      }
+    ],
+    "colors": "",
+    "manaValue": 11
+  }
+}

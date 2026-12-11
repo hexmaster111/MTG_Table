@@ -1,0 +1,54 @@
+{
+  "card": {
+    "name": "Replication Technique",
+    "layout": "normal",
+    "manaCost": "{4}{U}",
+    "manaValue": 5,
+    "type": "Sorcery",
+    "text": "Demonstrate (When you cast this spell, you may copy it. If you do, choose an opponent to also copy it. Players may choose new targets for their copies.)\nCreate a token that's a copy of target permanent you control.",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{4}{U}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Create a token that's a copy of target permanent you control.",
+        "effects": [
+          {
+            "effect": "copyToken",
+            "what": {
+              "slot": 0
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target permanent you control",
+            "filter": {
+              "types": [],
+              "noneOf": [
+                "Instant",
+                "Sorcery"
+              ],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        ]
+      }
+    ],
+    "keywords": [
+      "demonstrate"
+    ],
+    "colors": "U",
+    "manaValue": 5
+  }
+}

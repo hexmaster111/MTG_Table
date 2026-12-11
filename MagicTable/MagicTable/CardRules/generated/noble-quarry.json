@@ -1,0 +1,45 @@
+{
+  "card": {
+    "name": "Noble Quarry",
+    "layout": "normal",
+    "manaCost": "{2}{G}",
+    "manaValue": 3,
+    "type": "Enchantment Creature — Unicorn",
+    "text": "Bestow {5}{G} (If you cast this card for its bestow cost, it's an Aura spell with enchant creature. It becomes a creature again if it's not attached.)\nAll creatures able to block this creature or enchanted creature do so.\nEnchanted creature gets +1/+1.",
+    "colors": "G",
+    "power": "1",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Enchantment Creature — Unicorn",
+    "power": "1",
+    "toughness": "1",
+    "manaCost": "{2}{G}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "All creatures able to block this creature or enchanted creature do so.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "static",
+        "text": "Enchanted creature gets +1/+1.",
+        "effects": [
+          {
+            "effect": "attachedBoost",
+            "p": 1,
+            "t": 1
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "bestow"
+    ],
+    "colors": "G",
+    "manaValue": 3
+  }
+}

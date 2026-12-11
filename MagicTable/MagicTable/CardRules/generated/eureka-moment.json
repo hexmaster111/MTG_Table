@@ -1,0 +1,57 @@
+{
+  "card": {
+    "name": "Eureka Moment",
+    "layout": "normal",
+    "manaCost": "{2}{G}{U}",
+    "manaValue": 4,
+    "type": "Instant",
+    "text": "Draw two cards. You may put a land card from your hand onto the battlefield.",
+    "colors": "UG"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{2}{G}{U}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Draw two cards. You may put a land card from your hand onto the battlefield.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 2
+          },
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "battlefield",
+            "toController": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "land card from your hand",
+            "filter": {
+              "types": [
+                "land"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "hand",
+            "whose": "you",
+            "max": 1
+          }
+        ],
+        "optional": true
+      }
+    ],
+    "colors": "UG",
+    "manaValue": 4
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "card": {
+    "name": "Soul of New Phyrexia",
+    "layout": "normal",
+    "manaCost": "{6}",
+    "manaValue": 6,
+    "type": "Artifact Creature — Phyrexian Avatar",
+    "text": "Trample\n{5}: Permanents you control gain indestructible until end of turn.\n{5}, Exile this card from your graveyard: Permanents you control gain indestructible until end of turn.",
+    "colors": "",
+    "power": "6",
+    "toughness": "6"
+  },
+  "rules": {
+    "type": "Artifact Creature — Phyrexian Avatar",
+    "power": "6",
+    "toughness": "6",
+    "manaCost": "{6}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{5}: Permanents you control gain indestructible until end of turn.",
+        "effects": [
+          {
+            "effect": "gainKeywords",
+            "who": {
+              "group": {
+                "types": [],
+                "noneOf": [
+                  "Instant",
+                  "Sorcery"
+                ],
+                "colors": "",
+                "notColors": ""
+              },
+              "groupWhose": "you"
+            },
+            "keywords": [
+              "indestructible"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{5}"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "{5}, Exile this card from your graveyard: Permanents you control gain indestructible until end of turn.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "trample"
+    ],
+    "colors": "",
+    "manaValue": 6
+  }
+}

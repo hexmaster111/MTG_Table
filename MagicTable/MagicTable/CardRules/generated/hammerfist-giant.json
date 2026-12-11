@@ -1,0 +1,60 @@
+{
+  "card": {
+    "name": "Hammerfist Giant",
+    "layout": "normal",
+    "manaCost": "{4}{R}{R}",
+    "manaValue": 6,
+    "type": "Creature — Giant Warrior",
+    "text": "{T}: This creature deals 4 damage to each creature without flying and each player.",
+    "colors": "R",
+    "power": "5",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Giant Warrior",
+    "power": "5",
+    "toughness": "4",
+    "manaCost": "{4}{R}{R}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{T}: This creature deals 4 damage to each creature without flying and each player.",
+        "effects": [
+          {
+            "effect": "all",
+            "effects": [
+              {
+                "effect": "damage",
+                "n": 4,
+                "to": {
+                  "group": {
+                    "types": [
+                      "creature"
+                    ],
+                    "noneOf": [],
+                    "colors": "",
+                    "notColors": "",
+                    "withoutKeyword": "flying"
+                  }
+                }
+              },
+              {
+                "effect": "life",
+                "who": "eachPlayer",
+                "delta": -4,
+                "damage": true
+              }
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "tap": true
+        }
+      }
+    ],
+    "colors": "R",
+    "manaValue": 6
+  }
+}

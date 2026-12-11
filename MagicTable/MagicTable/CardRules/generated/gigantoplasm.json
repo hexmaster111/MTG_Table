@@ -1,0 +1,29 @@
+{
+  "card": {
+    "name": "Gigantoplasm",
+    "layout": "normal",
+    "manaCost": "{3}{U}",
+    "manaValue": 4,
+    "type": "Creature — Shapeshifter",
+    "text": "You may have this creature enter as a copy of any creature on the battlefield, except it has \"{X}: This creature has base power and toughness X/X.\"",
+    "colors": "U",
+    "power": "0",
+    "toughness": "0"
+  },
+  "rules": {
+    "type": "Creature — Shapeshifter",
+    "power": "0",
+    "toughness": "0",
+    "manaCost": "{3}{U}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "You may have this creature enter as a copy of any creature on the battlefield, except it has \"{X}: This creature has base power and toughness X/X.\"",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "U",
+    "manaValue": 4
+  }
+}

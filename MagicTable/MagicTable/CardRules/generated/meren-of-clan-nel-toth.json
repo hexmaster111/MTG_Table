@@ -1,0 +1,73 @@
+{
+  "card": {
+    "name": "Meren of Clan Nel Toth",
+    "layout": "normal",
+    "manaCost": "{2}{B}{G}",
+    "manaValue": 4,
+    "type": "Legendary Creature — Human Shaman",
+    "text": "Whenever another creature you control dies, you get an experience counter.\nAt the beginning of your end step, choose target creature card in your graveyard. If that card's mana value is less than or equal to the number of experience counters you have, return it to the battlefield. Otherwise, put it into your hand.",
+    "colors": "BG",
+    "power": "3",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Legendary Creature — Human Shaman",
+    "power": "3",
+    "toughness": "4",
+    "manaCost": "{2}{B}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever another creature you control dies, you get an experience counter.",
+        "effects": [
+          {
+            "effect": "playerCounter",
+            "kind": "experience",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "dies",
+          "others": true,
+          "filter": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you"
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "At the beginning of your end step, choose target creature card in your graveyard. If that card's mana value is less than or equal to the number of experience counters you have, return it to the battlefield. Otherwise, put it into your hand.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "choose target creature card in your graveyard."
+          },
+          {
+            "effect": "byHand",
+            "text": "If that card's mana value is less than or equal to the number of experience counters you have, return it to the battlefield."
+          },
+          {
+            "effect": "byHand",
+            "text": "Otherwise, put it into your hand."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "endStep",
+          "self": true,
+          "whose": "you"
+        }
+      }
+    ],
+    "colors": "BG",
+    "manaValue": 4
+  }
+}

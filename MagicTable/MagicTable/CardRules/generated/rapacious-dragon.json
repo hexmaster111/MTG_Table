@@ -1,0 +1,42 @@
+{
+  "card": {
+    "name": "Rapacious Dragon",
+    "layout": "normal",
+    "manaCost": "{4}{R}",
+    "manaValue": 5,
+    "type": "Creature — Dragon",
+    "text": "Flying\nWhen this creature enters, create two Treasure tokens. (They're artifacts with \"{T}, Sacrifice this token: Add one mana of any color.\")",
+    "colors": "R",
+    "power": "3",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Dragon",
+    "power": "3",
+    "toughness": "3",
+    "manaCost": "{4}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, create two Treasure tokens.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 2,
+            "label": "Treasure"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "R",
+    "manaValue": 5
+  }
+}

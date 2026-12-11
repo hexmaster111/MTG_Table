@@ -1,0 +1,43 @@
+{
+  "card": {
+    "name": "Penumbra Spider",
+    "layout": "normal",
+    "manaCost": "{2}{G}{G}",
+    "manaValue": 4,
+    "type": "Creature — Spider",
+    "text": "Reach\nWhen this creature dies, create a 2/4 black Spider creature token with reach.",
+    "colors": "G",
+    "power": "2",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Spider",
+    "power": "2",
+    "toughness": "4",
+    "manaCost": "{2}{G}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature dies, create a 2/4 black Spider creature token with reach.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "2/4 Spider"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "dies",
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "reach"
+    ],
+    "colors": "G",
+    "manaValue": 4
+  }
+}

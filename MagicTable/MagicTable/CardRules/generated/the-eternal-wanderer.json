@@ -1,0 +1,102 @@
+{
+  "card": {
+    "name": "The Eternal Wanderer",
+    "layout": "normal",
+    "manaCost": "{4}{W}{W}",
+    "manaValue": 6,
+    "type": "Legendary Planeswalker",
+    "text": "No more than one creature can attack The Eternal Wanderer each combat.\n[+1]: Exile up to one target artifact or creature. Return that card to the battlefield under its owner's control at the beginning of that player's next end step.\n[0]: Create a 2/2 white Samurai creature token with double strike.\n[−4]: For each player, choose a creature that player controls. Each player sacrifices all creatures they control not chosen this way.",
+    "colors": "W",
+    "loyalty": "5"
+  },
+  "rules": {
+    "type": "Legendary Planeswalker",
+    "manaCost": "{4}{W}{W}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "No more than one creature can attack The Eternal Wanderer each combat.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "[+1]: Exile up to one target artifact or creature. Return that card to the battlefield under its owner's control at the beginning of that player's next end step.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "exile"
+          },
+          {
+            "effect": "byHand",
+            "text": "Return that card to the battlefield under its owner's control at the beginning of that player's next end step."
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "up to one target artifact or creature",
+            "filter": {
+              "types": [
+                "artifact",
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "anyType": true
+            },
+            "zone": "battlefield",
+            "max": 1
+          }
+        ],
+        "cost": {
+          "loyalty": 1,
+          "counterKind": "loyalty"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "[0]: Create a 2/2 white Samurai creature token with double strike.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "2/2 Samurai"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "counterKind": "loyalty"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "[−4]: For each player, choose a creature that player controls. Each player sacrifices all creatures they control not chosen this way.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "For each player, choose a creature that player controls."
+          },
+          {
+            "effect": "byHand",
+            "text": "Each player sacrifices all creatures they control not chosen this way."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "loyalty": -4,
+          "counterKind": "loyalty"
+        }
+      }
+    ],
+    "colors": "W",
+    "manaValue": 6,
+    "loyalty": "5"
+  }
+}

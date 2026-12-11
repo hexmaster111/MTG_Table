@@ -1,0 +1,45 @@
+{
+  "card": {
+    "name": "Sapling of Colfenor",
+    "layout": "normal",
+    "manaCost": "{3}{B/G}{B/G}",
+    "manaValue": 5,
+    "type": "Legendary Creature — Treefolk Shaman",
+    "text": "Indestructible\nWhenever Sapling of Colfenor attacks, reveal the top card of your library. If it's a creature card, you gain life equal to that card's toughness, lose life equal to its power, then put it into your hand.",
+    "colors": "BG",
+    "power": "2",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Legendary Creature — Treefolk Shaman",
+    "power": "2",
+    "toughness": "5",
+    "manaCost": "{3}{B/G}{B/G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever Sapling of Colfenor attacks, reveal the top card of your library. If it's a creature card, you gain life equal to that card's toughness, lose life equal to its power, then put it into your hand.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "reveal the top card of your library."
+          },
+          {
+            "effect": "byHand",
+            "text": "If it's a creature card, you gain life equal to that card's toughness, lose life equal to its power, then put it into your hand."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "attacks",
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "indestructible"
+    ],
+    "colors": "BG",
+    "manaValue": 5
+  }
+}

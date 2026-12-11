@@ -1,0 +1,30 @@
+{
+  "card": {
+    "name": "Zhur-Taa Druid",
+    "layout": "normal",
+    "manaCost": "{R}{G}",
+    "manaValue": 2,
+    "type": "Creature — Human Druid",
+    "text": "{T}: Add {G}.\nWhenever you tap this creature for mana, it deals 1 damage to each opponent.",
+    "colors": "RG",
+    "power": "1",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Human Druid",
+    "power": "1",
+    "toughness": "1",
+    "produces": "G",
+    "manaCost": "{R}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever you tap this creature for mana, it deals 1 damage to each opponent.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "RG",
+    "manaValue": 2
+  }
+}

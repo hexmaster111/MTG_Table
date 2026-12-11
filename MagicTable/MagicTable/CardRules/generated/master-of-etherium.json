@@ -1,0 +1,69 @@
+{
+  "card": {
+    "name": "Master of Etherium",
+    "layout": "normal",
+    "manaCost": "{2}{U}",
+    "manaValue": 3,
+    "type": "Artifact Creature — Vedalken Wizard",
+    "text": "Master of Etherium's power and toughness are each equal to the number of artifacts you control.\nOther artifact creatures you control get +1/+1.",
+    "colors": "U",
+    "power": "*",
+    "toughness": "*"
+  },
+  "rules": {
+    "type": "Artifact Creature — Vedalken Wizard",
+    "power": "*",
+    "toughness": "*",
+    "manaCost": "{2}{U}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Master of Etherium's power and toughness are each equal to the number of artifacts you control.",
+        "effects": [
+          {
+            "effect": "baseStat",
+            "count": {
+              "yours": {
+                "types": [
+                  "artifact"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              }
+            },
+            "power": true,
+            "toughness": true
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "static",
+        "text": "Other artifact creatures you control get +1/+1.",
+        "effects": [
+          {
+            "effect": "lord",
+            "other": true,
+            "filter": {
+              "types": [
+                "artifact",
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "p": 1,
+            "t": 1
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "U",
+    "manaValue": 3
+  }
+}

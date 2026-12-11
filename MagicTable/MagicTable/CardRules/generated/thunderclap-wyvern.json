@@ -1,0 +1,51 @@
+{
+  "card": {
+    "name": "Thunderclap Wyvern",
+    "layout": "normal",
+    "manaCost": "{2}{W}{U}",
+    "manaValue": 4,
+    "type": "Creature — Drake",
+    "text": "Flash (You may cast this spell any time you could cast an instant.)\nFlying\nOther creatures you control with flying get +1/+1.",
+    "colors": "WU",
+    "power": "2",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Drake",
+    "power": "2",
+    "toughness": "3",
+    "manaCost": "{2}{W}{U}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Other creatures you control with flying get +1/+1.",
+        "effects": [
+          {
+            "effect": "lord",
+            "other": true,
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "creatureKeyword": "flying"
+            },
+            "p": 1,
+            "t": 1
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "flash",
+      "flying"
+    ],
+    "colors": "WU",
+    "manaValue": 4
+  }
+}

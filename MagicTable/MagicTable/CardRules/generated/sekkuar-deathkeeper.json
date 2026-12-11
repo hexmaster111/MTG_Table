@@ -1,0 +1,50 @@
+{
+  "card": {
+    "name": "Sek'Kuar, Deathkeeper",
+    "layout": "normal",
+    "manaCost": "{2}{B}{R}{G}",
+    "manaValue": 5,
+    "type": "Legendary Creature — Orc Shaman",
+    "text": "Whenever another nontoken creature you control dies, create a 3/1 black and red Graveborn creature token with haste.",
+    "colors": "BRG",
+    "power": "4",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Legendary Creature — Orc Shaman",
+    "power": "4",
+    "toughness": "3",
+    "manaCost": "{2}{B}{R}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever another nontoken creature you control dies, create a 3/1 black and red Graveborn creature token with haste.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "3/1 Graveborn"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "dies",
+          "others": true,
+          "filter": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": "",
+            "nonToken": true
+          },
+          "whose": "you"
+        }
+      }
+    ],
+    "colors": "BRG",
+    "manaValue": 5
+  }
+}

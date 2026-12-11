@@ -1,0 +1,28 @@
+{
+  "card": {
+    "name": "Blind Obedience",
+    "layout": "normal",
+    "manaCost": "{1}{W}",
+    "manaValue": 2,
+    "type": "Enchantment",
+    "text": "Extort (Whenever you cast a spell, you may pay {W/B}. If you do, each opponent loses 1 life and you gain that much life.)\nArtifacts and creatures your opponents control enter tapped.",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{1}{W}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Artifacts and creatures your opponents control enter tapped.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "extort"
+    ],
+    "colors": "W",
+    "manaValue": 2
+  }
+}

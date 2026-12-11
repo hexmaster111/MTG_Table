@@ -1,0 +1,69 @@
+{
+  "card": {
+    "name": "Echo Storm",
+    "layout": "normal",
+    "manaCost": "{3}{U}{U}",
+    "manaValue": 5,
+    "type": "Sorcery",
+    "text": "When you cast this spell, copy it for each time you've cast your commander from the command zone this game. You may choose new targets for the copies.\nCreate a token that's a copy of target artifact.",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{3}{U}{U}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Create a token that's a copy of target artifact.",
+        "effects": [
+          {
+            "effect": "copyToken",
+            "what": {
+              "slot": 0
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target artifact",
+            "filter": {
+              "types": [
+                "artifact"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ]
+      },
+      {
+        "kind": "triggered",
+        "text": "When you cast this spell, copy it for each time you've cast your commander from the command zone this game. You may choose new targets for the copies.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "copy it for each time you've cast your commander from the command zone this game."
+          },
+          {
+            "effect": "byHand",
+            "text": "You may choose new targets for the copies."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "cast",
+          "self": true
+        },
+        "optional": true
+      }
+    ],
+    "colors": "U",
+    "manaValue": 5
+  }
+}

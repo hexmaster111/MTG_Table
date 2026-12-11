@@ -1,0 +1,48 @@
+{
+  "card": {
+    "name": "Brave the Elements",
+    "layout": "normal",
+    "manaCost": "{W}",
+    "manaValue": 1,
+    "type": "Instant",
+    "text": "Choose a color. White creatures you control gain protection from the chosen color until end of turn.",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{W}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Choose a color. White creatures you control gain protection from the chosen color until end of turn.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Choose a color."
+          },
+          {
+            "effect": "gainKeywords",
+            "who": {
+              "group": {
+                "types": [
+                  "creature"
+                ],
+                "noneOf": [],
+                "colors": "W",
+                "notColors": ""
+              },
+              "groupWhose": "you"
+            },
+            "keywords": [
+              "protection from the chosen color"
+            ]
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "W",
+    "manaValue": 1
+  }
+}

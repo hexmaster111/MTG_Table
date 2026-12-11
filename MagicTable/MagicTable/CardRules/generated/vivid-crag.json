@@ -1,0 +1,33 @@
+{
+  "card": {
+    "name": "Vivid Crag",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "This land enters tapped with two charge counters on it.\n{T}: Add {R}.\n{T}, Remove a charge counter from this land: Add one mana of any color.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "*",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This land enters tapped with two charge counters on it.",
+        "effects": [
+          {
+            "effect": "entersTapped"
+          },
+          {
+            "effect": "entersWithCounters",
+            "n": 2,
+            "kind": "charge"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": ""
+  }
+}

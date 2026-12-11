@@ -1,0 +1,29 @@
+{
+  "card": {
+    "name": "Rootha, Mercurial Artist",
+    "layout": "normal",
+    "manaCost": "{1}{U}{R}",
+    "manaValue": 3,
+    "type": "Legendary Creature — Orc Shaman",
+    "text": "{2}, Return Rootha to its owner's hand: Copy target instant or sorcery spell you control. You may choose new targets for the copy.",
+    "colors": "UR",
+    "power": "1",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Legendary Creature — Orc Shaman",
+    "power": "1",
+    "toughness": "4",
+    "manaCost": "{1}{U}{R}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{2}, Return Rootha to its owner's hand: Copy target instant or sorcery spell you control. You may choose new targets for the copy.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "UR",
+    "manaValue": 3
+  }
+}

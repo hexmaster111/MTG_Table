@@ -1,0 +1,62 @@
+{
+  "card": {
+    "name": "Breath of Darigaaz",
+    "layout": "normal",
+    "manaCost": "{1}{R}",
+    "manaValue": 2,
+    "type": "Sorcery",
+    "text": "Kicker {2} (You may pay an additional {2} as you cast this spell.)\nBreath of Darigaaz deals 1 damage to each creature without flying and each player. If this spell was kicked, it deals 4 damage to each creature without flying and each player instead.",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{1}{R}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Breath of Darigaaz deals 1 damage to each creature without flying and each player. If this spell was kicked, it deals 4 damage to each creature without flying and each player instead.",
+        "effects": [
+          {
+            "effect": "all",
+            "effects": [
+              {
+                "effect": "damage",
+                "n": 1,
+                "to": {
+                  "group": {
+                    "types": [
+                      "creature"
+                    ],
+                    "noneOf": [],
+                    "colors": "",
+                    "notColors": "",
+                    "withoutKeyword": "flying"
+                  }
+                }
+              },
+              {
+                "effect": "life",
+                "who": "eachPlayer",
+                "delta": -1,
+                "damage": true
+              }
+            ]
+          },
+          {
+            "effect": "byHand",
+            "text": "If this spell was kicked, it deals 4 damage to each creature without flying and each player instead."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "kicker"
+    ],
+    "colors": "R",
+    "manaValue": 2,
+    "kicker": {
+      "cost": "{2}"
+    }
+  }
+}

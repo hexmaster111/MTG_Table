@@ -1,0 +1,26 @@
+{
+  "card": {
+    "name": "Abzan Charm",
+    "layout": "normal",
+    "manaCost": "{W}{B}{G}",
+    "manaValue": 3,
+    "type": "Instant",
+    "text": "Choose one —\n• Exile target creature with power 3 or greater.\n• You draw two cards and you lose 2 life.\n• Distribute two +1/+1 counters among one or two target creatures.",
+    "colors": "WBG"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{W}{B}{G}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Choose one — • Exile target creature with power 3 or greater. • You draw two cards and you lose 2 life. • Distribute two +1/+1 counters among one or two target creatures.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "WBG",
+    "manaValue": 3
+  }
+}

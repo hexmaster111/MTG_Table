@@ -1,0 +1,19 @@
+{
+  "card": {
+    "name": "Talisman of Progress",
+    "layout": "normal",
+    "manaCost": "{2}",
+    "manaValue": 2,
+    "type": "Artifact",
+    "text": "{T}: Add {C}.\n{T}: Add {W} or {U}. This artifact deals 1 damage to you.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact",
+    "produces": "WUC",
+    "manaCost": "{2}",
+    "colors": "",
+    "manaValue": 2,
+    "lifeColors": "WU"
+  }
+}

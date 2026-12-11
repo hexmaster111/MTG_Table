@@ -1,0 +1,56 @@
+{
+  "card": {
+    "name": "Intangible Virtue",
+    "layout": "normal",
+    "manaCost": "{1}{W}",
+    "manaValue": 2,
+    "type": "Enchantment",
+    "text": "Creature tokens you control get +1/+1 and have vigilance.",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{1}{W}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Creature tokens you control get +1/+1 and have vigilance.",
+        "effects": [
+          {
+            "effect": "lord",
+            "filter": {
+              "types": [
+                "Creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "token": true
+            },
+            "p": 1,
+            "t": 1
+          },
+          {
+            "effect": "grantKeyword",
+            "filter": {
+              "types": [
+                "Creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "token": true
+            },
+            "keywords": [
+              "vigilance"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "W",
+    "manaValue": 2
+  }
+}

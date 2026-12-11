@@ -1,0 +1,49 @@
+{
+  "card": {
+    "name": "Kruphix's Insight",
+    "layout": "normal",
+    "manaCost": "{2}{G}",
+    "manaValue": 3,
+    "type": "Sorcery",
+    "text": "Reveal the top six cards of your library. Put up to three enchantment cards from among them into your hand and the rest of the revealed cards into your graveyard.",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{2}{G}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Reveal the top six cards of your library. Put up to three enchantment cards from among them into your hand and the rest of the revealed cards into your graveyard.",
+        "effects": [
+          {
+            "effect": "lookPut",
+            "n": 6,
+            "to": "hand",
+            "restTo": "graveyard"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "top",
+            "prompt": "up to three enchantment cards",
+            "filter": {
+              "types": [
+                "enchantment"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "whose": "you",
+            "max": 3,
+            "look": 6
+          }
+        ]
+      }
+    ],
+    "colors": "G",
+    "manaValue": 3
+  }
+}

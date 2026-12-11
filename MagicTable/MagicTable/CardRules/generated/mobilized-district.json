@@ -1,0 +1,47 @@
+{
+  "card": {
+    "name": "Mobilized District",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "{T}: Add {C}.\n{4}: This land becomes a 3/3 Citizen creature with vigilance until end of turn. It's still a land. This ability costs {1} less to activate for each legendary creature and planeswalker you control.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "C",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{4}: This land becomes a 3/3 Citizen creature with vigilance until end of turn. It's still a land. This ability costs {1} less to activate for each legendary creature and planeswalker you control.",
+        "effects": [
+          {
+            "effect": "animate",
+            "who": {
+              "self": true
+            },
+            "p": 3,
+            "t": 3,
+            "types": "Citizen",
+            "keywords": [
+              "vigilance"
+            ]
+          },
+          {
+            "effect": "nothing"
+          },
+          {
+            "effect": "byHand",
+            "text": "This ability costs {1} less to activate for each legendary creature and planeswalker you control."
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{4}"
+        }
+      }
+    ],
+    "colors": ""
+  }
+}

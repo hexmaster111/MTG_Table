@@ -1,0 +1,38 @@
+{
+  "card": {
+    "name": "Diviner Spirit",
+    "layout": "normal",
+    "manaCost": "{4}{U}",
+    "manaValue": 5,
+    "type": "Creature — Spirit",
+    "text": "Whenever this creature deals combat damage to a player, you and that player each draw that many cards.",
+    "colors": "U",
+    "power": "2",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Spirit",
+    "power": "2",
+    "toughness": "4",
+    "manaCost": "{4}{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever this creature deals combat damage to a player, you and that player each draw that many cards.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "you and that player each draw that many cards."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "dealsCombatDamage",
+          "self": true
+        }
+      }
+    ],
+    "colors": "U",
+    "manaValue": 5
+  }
+}

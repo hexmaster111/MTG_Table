@@ -1,0 +1,71 @@
+{
+  "card": {
+    "name": "Hooded Hydra",
+    "layout": "normal",
+    "manaCost": "{X}{G}{G}",
+    "manaValue": 2,
+    "type": "Creature — Snake Hydra",
+    "text": "This creature enters with X +1/+1 counters on it.\nWhen this creature dies, create a 1/1 green Snake creature token for each +1/+1 counter on it.\nMorph {3}{G}{G}\nAs this creature is turned face up, put five +1/+1 counters on it.",
+    "colors": "G",
+    "power": "0",
+    "toughness": "0"
+  },
+  "rules": {
+    "type": "Creature — Snake Hydra",
+    "power": "0",
+    "toughness": "0",
+    "manaCost": "{X}{G}{G}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This creature enters with X +1/+1 counters on it.",
+        "effects": [
+          {
+            "effect": "entersWithCounters",
+            "kind": "+1/+1",
+            "castX": true
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "When this creature dies, create a 1/1 green Snake creature token for each +1/+1 counter on it.",
+        "effects": [
+          {
+            "effect": "recountX",
+            "from": {
+              "selfCounters": "+1/+1"
+            }
+          },
+          {
+            "effect": "token",
+            "n": -1,
+            "label": "1/1 Snake"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "dies",
+          "self": true
+        },
+        "xFrom": {
+          "selfCounters": "+1/+1"
+        }
+      },
+      {
+        "kind": "static",
+        "text": "As this creature is turned face up, put five +1/+1 counters on it.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "morph"
+    ],
+    "colors": "G",
+    "manaValue": 2
+  }
+}

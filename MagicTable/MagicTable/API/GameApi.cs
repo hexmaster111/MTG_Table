@@ -114,8 +114,12 @@ public static class GameApi
         return infos;
     }
 
-    /// <summary>What the game knows about a card from its catalog entry (no token lookups; see <see cref="InfoOf"/>).</summary>
-    public static CardInfo InfoFrom(CardSummary c)
+    /// <summary>What the game knows about a card from its catalog entry (no token lookups; see <see cref="InfoOf"/>):
+    /// its hand-written rules (CardRules/manual) if it has them, else what the parser reads.</summary>
+    public static CardInfo InfoFrom(CardSummary c) => CardRulesFile.Manual(c.Name) ?? ParsedInfoFrom(c);
+
+    /// <summary>What the parser reads from a card's catalog entry, ignoring any hand-written rules.</summary>
+    public static CardInfo ParsedInfoFrom(CardSummary c)
     {
         // Multi-face cards: the front face is the one that is cast.
         var frontType = c.Type.Split(" // ")[0];

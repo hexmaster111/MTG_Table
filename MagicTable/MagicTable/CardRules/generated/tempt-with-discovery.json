@@ -1,0 +1,42 @@
+{
+  "card": {
+    "name": "Tempt with Discovery",
+    "layout": "normal",
+    "manaCost": "{3}{G}",
+    "manaValue": 4,
+    "type": "Sorcery",
+    "text": "Tempting offer — Search your library for a land card and put it onto the battlefield. Each opponent may search their library for a land card and put it onto the battlefield. For each opponent who searches a library this way, search your library for a land card and put it onto the battlefield. Then each player who searched a library this way shuffles.",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{3}{G}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Search your library for a land card and put it onto the battlefield. Each opponent may search their library for a land card and put it onto the battlefield. For each opponent who searches a library this way, search your library for a land card and put it onto the battlefield. Then each player who searched a library this way shuffles.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Search your library for a land card and put it onto the battlefield."
+          },
+          {
+            "effect": "byHand",
+            "text": "Each opponent may search their library for a land card and put it onto the battlefield."
+          },
+          {
+            "effect": "byHand",
+            "text": "For each opponent who searches a library this way, search your library for a land card and put it onto the battlefield."
+          },
+          {
+            "effect": "byHand",
+            "text": "Then each player who searched a library this way shuffles."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "G",
+    "manaValue": 4
+  }
+}

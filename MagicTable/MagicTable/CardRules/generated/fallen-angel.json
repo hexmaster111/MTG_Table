@@ -1,0 +1,77 @@
+{
+  "card": {
+    "name": "Fallen Angel",
+    "layout": "normal",
+    "manaCost": "{3}{B}{B}",
+    "manaValue": 5,
+    "type": "Creature — Angel",
+    "text": "Flying\nSacrifice a creature: This creature gets +2/+1 until end of turn.",
+    "colors": "B",
+    "power": "3",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Angel",
+    "power": "3",
+    "toughness": "3",
+    "manaCost": "{3}{B}{B}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "Sacrifice a creature: This creature gets +2/+1 until end of turn.",
+        "effects": [
+          {
+            "effect": "pump",
+            "p": 2,
+            "t": 1,
+            "who": {
+              "self": true
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "creature to sacrifice",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "sacrifice": {
+            "kind": "card",
+            "prompt": "creature to sacrifice",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        }
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "B",
+    "manaValue": 5
+  }
+}

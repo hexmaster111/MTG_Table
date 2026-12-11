@@ -1,0 +1,72 @@
+{
+  "card": {
+    "name": "Ohran Frostfang",
+    "layout": "normal",
+    "manaCost": "{3}{G}{G}",
+    "manaValue": 5,
+    "type": "Snow Creature — Snake",
+    "text": "Attacking creatures you control have deathtouch.\nWhenever a creature you control deals combat damage to a player, draw a card.",
+    "colors": "G",
+    "power": "2",
+    "toughness": "6"
+  },
+  "rules": {
+    "type": "Snow Creature — Snake",
+    "power": "2",
+    "toughness": "6",
+    "manaCost": "{3}{G}{G}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Attacking creatures you control have deathtouch.",
+        "effects": [
+          {
+            "effect": "grantKeyword",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "attacking": true
+            },
+            "keywords": [
+              "deathtouch"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever a creature you control deals combat damage to a player, draw a card.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "dealsCombatDamage",
+          "self": true,
+          "others": true,
+          "filter": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you"
+        }
+      }
+    ],
+    "colors": "G",
+    "manaValue": 5
+  }
+}

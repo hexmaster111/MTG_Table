@@ -1,0 +1,35 @@
+{
+  "card": {
+    "name": "Mirror Match",
+    "layout": "normal",
+    "manaCost": "{4}{U}{U}",
+    "manaValue": 6,
+    "type": "Instant",
+    "text": "Cast this spell only during the declare blockers step.\nFor each creature attacking you or a planeswalker you control, create a token that's a copy of that creature and that's blocking that creature. Exile those tokens at end of combat.",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{4}{U}{U}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "For each creature attacking you or a planeswalker you control, create a token that's a copy of that creature and that's blocking that creature. Exile those tokens at end of combat.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "For each creature attacking you or a planeswalker you control, create a token that's a copy of that creature and that's blocking that creature."
+          },
+          {
+            "effect": "byHand",
+            "text": "Exile those tokens at end of combat."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "U",
+    "manaValue": 6
+  }
+}

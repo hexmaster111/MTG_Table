@@ -1,0 +1,63 @@
+{
+  "card": {
+    "name": "Crown of Doom",
+    "layout": "normal",
+    "manaCost": "{3}",
+    "manaValue": 3,
+    "type": "Artifact",
+    "text": "Whenever a creature attacks you or a planeswalker you control, it gets +2/+0 until end of turn.\n{2}: Target player other than this artifact's owner gains control of it. Activate only during your turn.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact",
+    "manaCost": "{3}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever a creature attacks you or a planeswalker you control, it gets +2/+0 until end of turn.",
+        "effects": [
+          {
+            "effect": "pump",
+            "p": 2,
+            "who": {
+              "event": true
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "attacks",
+          "others": true,
+          "filter": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "opponents",
+          "attacksYou": true
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "{2}: Target player other than this artifact's owner gains control of it. Activate only during your turn.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Target player other than this artifact's owner gains control of it."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "mana": "{2}"
+        },
+        "onlyIf": "yourTurn"
+      }
+    ],
+    "colors": "",
+    "manaValue": 3
+  }
+}

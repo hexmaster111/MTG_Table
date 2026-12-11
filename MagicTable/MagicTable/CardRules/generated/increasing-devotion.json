@@ -1,0 +1,39 @@
+{
+  "card": {
+    "name": "Increasing Devotion",
+    "layout": "normal",
+    "manaCost": "{3}{W}{W}",
+    "manaValue": 5,
+    "type": "Sorcery",
+    "text": "Create five 1/1 white Human creature tokens. If this spell was cast from a graveyard, create ten of those tokens instead.\nFlashback {7}{W}{W} (You may cast this card from your graveyard for its flashback cost. Then exile it.)",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{3}{W}{W}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Create five 1/1 white Human creature tokens. If this spell was cast from a graveyard, create ten of those tokens instead.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 5,
+            "label": "1/1 Human"
+          },
+          {
+            "effect": "byHand",
+            "text": "If this spell was cast from a graveyard, create ten of those tokens instead."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "flashback"
+    ],
+    "colors": "W",
+    "manaValue": 5,
+    "flashback": "{7}{W}{W}"
+  }
+}

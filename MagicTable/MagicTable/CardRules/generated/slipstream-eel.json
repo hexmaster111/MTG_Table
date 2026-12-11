@@ -1,0 +1,49 @@
+{
+  "card": {
+    "name": "Slipstream Eel",
+    "layout": "normal",
+    "manaCost": "{5}{U}{U}",
+    "manaValue": 7,
+    "type": "Creature — Fish Beast",
+    "text": "This creature can't attack unless defending player controls an Island.\nCycling {1}{U} ({1}{U}, Discard this card: Draw a card.)",
+    "colors": "U",
+    "power": "6",
+    "toughness": "6"
+  },
+  "rules": {
+    "type": "Creature — Fish Beast",
+    "power": "6",
+    "toughness": "6",
+    "manaCost": "{5}{U}{U}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This creature can't attack unless defending player controls an Island.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "Cycling {1}{U}",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{1}{U}",
+          "discardSelf": true
+        },
+        "fromHand": true
+      }
+    ],
+    "keywords": [
+      "cycling"
+    ],
+    "colors": "U",
+    "manaValue": 7
+  }
+}

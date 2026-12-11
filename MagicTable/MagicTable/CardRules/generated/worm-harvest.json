@@ -1,0 +1,60 @@
+{
+  "card": {
+    "name": "Worm Harvest",
+    "layout": "normal",
+    "manaCost": "{2}{B/G}{B/G}{B/G}",
+    "manaValue": 5,
+    "type": "Sorcery",
+    "text": "Create a 1/1 black and green Worm creature token for each land card in your graveyard.\nRetrace (You may cast this card from your graveyard by discarding a land card in addition to paying its other costs.)",
+    "colors": "BG"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{2}{B/G}{B/G}{B/G}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Create a 1/1 black and green Worm creature token for each land card in your graveyard.",
+        "effects": [
+          {
+            "effect": "recountX",
+            "from": {
+              "yours": {
+                "types": [
+                  "land"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              },
+              "graveyard": true
+            }
+          },
+          {
+            "effect": "token",
+            "n": -1,
+            "label": "1/1 Worm"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "xFrom": {
+          "yours": {
+            "types": [
+              "land"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "graveyard": true
+        }
+      }
+    ],
+    "keywords": [
+      "retrace"
+    ],
+    "colors": "BG",
+    "manaValue": 5
+  }
+}

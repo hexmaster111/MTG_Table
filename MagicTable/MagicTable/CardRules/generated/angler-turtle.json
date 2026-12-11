@@ -1,0 +1,32 @@
+{
+  "card": {
+    "name": "Angler Turtle",
+    "layout": "normal",
+    "manaCost": "{5}{U}{U}",
+    "manaValue": 7,
+    "type": "Creature — Turtle",
+    "text": "Hexproof\nCreatures your opponents control attack each combat if able.",
+    "colors": "U",
+    "power": "5",
+    "toughness": "7"
+  },
+  "rules": {
+    "type": "Creature — Turtle",
+    "power": "5",
+    "toughness": "7",
+    "manaCost": "{5}{U}{U}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Creatures your opponents control attack each combat if able.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "hexproof"
+    ],
+    "colors": "U",
+    "manaValue": 7
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "card": {
+    "name": "Eternal Skylord",
+    "layout": "normal",
+    "manaCost": "{4}{U}",
+    "manaValue": 5,
+    "type": "Creature — Zombie Wizard",
+    "text": "When this creature enters, amass Zombies 2. (Put two +1/+1 counters on an Army you control. It's also a Zombie. If you don't control an Army, create a 0/0 black Zombie Army creature token first.)\nZombie tokens you control have flying.",
+    "colors": "U",
+    "power": "3",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Zombie Wizard",
+    "power": "3",
+    "toughness": "3",
+    "manaCost": "{4}{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, amass Zombies 2.",
+        "effects": [
+          {
+            "effect": "amass",
+            "type": "Zombie",
+            "n": 2
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      },
+      {
+        "kind": "static",
+        "text": "Zombie tokens you control have flying.",
+        "effects": [
+          {
+            "effect": "grantKeyword",
+            "filter": {
+              "types": [
+                "Zombie"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "token": true
+            },
+            "keywords": [
+              "flying"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "U",
+    "manaValue": 5
+  }
+}

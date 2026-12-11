@@ -1,0 +1,56 @@
+{
+  "card": {
+    "name": "Setessan Champion",
+    "layout": "normal",
+    "manaCost": "{2}{G}",
+    "manaValue": 3,
+    "type": "Creature — Human Warrior",
+    "text": "Constellation — Whenever an enchantment you control enters, put a +1/+1 counter on this creature and draw a card.",
+    "colors": "G",
+    "power": "1",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Human Warrior",
+    "power": "1",
+    "toughness": "3",
+    "manaCost": "{2}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever an enchantment you control enters, put a +1/+1 counter on this creature and draw a card.",
+        "effects": [
+          {
+            "effect": "counter",
+            "n": 1,
+            "kind": "+1/+1",
+            "who": {
+              "self": true
+            }
+          },
+          {
+            "effect": "draw",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true,
+          "others": true,
+          "filter": {
+            "types": [
+              "enchantment"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you"
+        }
+      }
+    ],
+    "colors": "G",
+    "manaValue": 3
+  }
+}

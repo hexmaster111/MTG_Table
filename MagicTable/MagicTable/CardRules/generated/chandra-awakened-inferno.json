@@ -1,0 +1,68 @@
+{
+  "card": {
+    "name": "Chandra, Awakened Inferno",
+    "layout": "normal",
+    "manaCost": "{4}{R}{R}",
+    "manaValue": 6,
+    "type": "Legendary Planeswalker — Chandra",
+    "text": "This spell can't be countered.\n[+2]: Each opponent gets an emblem with \"At the beginning of your upkeep, this emblem deals 1 damage to you.\"\n[−3]: Chandra deals 3 damage to each non-Elemental creature.\n[−X]: Chandra deals X damage to target creature or planeswalker. If a permanent dealt damage this way would die this turn, exile it instead.",
+    "colors": "R",
+    "loyalty": "6"
+  },
+  "rules": {
+    "type": "Legendary Planeswalker — Chandra",
+    "manaCost": "{4}{R}{R}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This spell can't be countered.",
+        "effects": [
+          {
+            "effect": "uncounterable"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "[+2]: Each opponent gets an emblem with \"At the beginning of your upkeep, this emblem deals 1 damage to you.\"",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Each opponent gets an emblem with \"At the beginning of your upkeep, this emblem deals 1 damage to you.\"."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "loyalty": 2,
+          "counterKind": "loyalty"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "[−3]: Chandra deals 3 damage to each non-Elemental creature.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Chandra deals 3 damage to each non-Elemental creature."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "loyalty": -3,
+          "counterKind": "loyalty"
+        }
+      },
+      {
+        "kind": "static",
+        "text": "[−X]: Chandra deals X damage to target creature or planeswalker. If a permanent dealt damage this way would die this turn, exile it instead.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "R",
+    "manaValue": 6,
+    "loyalty": "6"
+  }
+}

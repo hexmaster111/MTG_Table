@@ -1,0 +1,41 @@
+{
+  "card": {
+    "name": "Oreskos Explorer",
+    "layout": "normal",
+    "manaCost": "{1}{W}",
+    "manaValue": 2,
+    "type": "Creature — Cat Scout",
+    "text": "When this creature enters, search your library for up to X Plains cards, where X is the number of players who control more lands than you. Reveal those cards, put them into your hand, then shuffle.",
+    "colors": "W",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Cat Scout",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{1}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, search your library for up to X Plains cards, where X is the number of players who control more lands than you. Reveal those cards, put them into your hand, then shuffle.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "search your library for up to X Plains cards, where X is the number of players who control more lands than you."
+          },
+          {
+            "effect": "byHand",
+            "text": "Reveal those cards, put them into your hand, then shuffle."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "colors": "W",
+    "manaValue": 2
+  }
+}

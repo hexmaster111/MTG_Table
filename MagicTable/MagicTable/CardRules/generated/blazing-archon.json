@@ -1,0 +1,32 @@
+{
+  "card": {
+    "name": "Blazing Archon",
+    "layout": "normal",
+    "manaCost": "{6}{W}{W}{W}",
+    "manaValue": 9,
+    "type": "Creature — Archon",
+    "text": "Flying\nCreatures can't attack you.",
+    "colors": "W",
+    "power": "5",
+    "toughness": "6"
+  },
+  "rules": {
+    "type": "Creature — Archon",
+    "power": "5",
+    "toughness": "6",
+    "manaCost": "{6}{W}{W}{W}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Creatures can't attack you.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "W",
+    "manaValue": 9
+  }
+}

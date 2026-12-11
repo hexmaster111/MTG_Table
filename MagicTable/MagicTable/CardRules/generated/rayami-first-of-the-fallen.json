@@ -1,0 +1,35 @@
+{
+  "card": {
+    "name": "Rayami, First of the Fallen",
+    "layout": "normal",
+    "manaCost": "{1}{B}{G}{U}",
+    "manaValue": 4,
+    "type": "Legendary Creature — Vampire",
+    "text": "If a nontoken creature would die, exile that card with a blood counter on it instead.\nAs long as an exiled creature card with a blood counter on it has flying, Rayami has flying. The same is true for first strike, double strike, deathtouch, haste, hexproof, indestructible, lifelink, menace, protection, reach, trample, and vigilance.",
+    "colors": "UBG",
+    "power": "5",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Legendary Creature — Vampire",
+    "power": "5",
+    "toughness": "4",
+    "manaCost": "{1}{B}{G}{U}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "If a nontoken creature would die, exile that card with a blood counter on it instead.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "static",
+        "text": "As long as an exiled creature card with a blood counter on it has flying, Rayami has flying. The same is true for first strike, double strike, deathtouch, haste, hexproof, indestructible, lifelink, menace, protection, reach, trample, and vigilance.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "UBG",
+    "manaValue": 4
+  }
+}

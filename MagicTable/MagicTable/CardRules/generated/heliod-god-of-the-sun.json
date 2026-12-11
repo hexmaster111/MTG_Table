@@ -1,0 +1,71 @@
+{
+  "card": {
+    "name": "Heliod, God of the Sun",
+    "layout": "normal",
+    "manaCost": "{3}{W}",
+    "manaValue": 4,
+    "type": "Legendary Enchantment Creature — God",
+    "text": "Indestructible\nAs long as your devotion to white is less than five, Heliod isn't a creature. (Each {W} in the mana costs of permanents you control counts toward your devotion to white.)\nOther creatures you control have vigilance.\n{2}{W}{W}: Create a 2/1 white Cleric enchantment creature token.",
+    "colors": "W",
+    "power": "5",
+    "toughness": "6"
+  },
+  "rules": {
+    "type": "Legendary Enchantment Creature — God",
+    "power": "5",
+    "toughness": "6",
+    "manaCost": "{3}{W}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "As long as your devotion to white is less than five, Heliod isn't a creature.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "static",
+        "text": "Other creatures you control have vigilance.",
+        "effects": [
+          {
+            "effect": "grantKeyword",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "other": true,
+            "keywords": [
+              "vigilance"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "{2}{W}{W}: Create a 2/1 white Cleric enchantment creature token.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "2/1 Cleric"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{2}{W}{W}"
+        }
+      }
+    ],
+    "keywords": [
+      "indestructible"
+    ],
+    "colors": "W",
+    "manaValue": 4
+  }
+}

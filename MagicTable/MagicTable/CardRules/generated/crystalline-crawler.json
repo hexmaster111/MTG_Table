@@ -1,0 +1,64 @@
+{
+  "card": {
+    "name": "Crystalline Crawler",
+    "layout": "normal",
+    "manaCost": "{4}",
+    "manaValue": 4,
+    "type": "Artifact Creature — Construct",
+    "text": "Converge — This creature enters with a +1/+1 counter on it for each color of mana spent to cast it.\nRemove a +1/+1 counter from this creature: Add one mana of any color.\n{T}: Put a +1/+1 counter on this creature.",
+    "colors": "",
+    "power": "1",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Artifact Creature — Construct",
+    "power": "1",
+    "toughness": "1",
+    "produces": "*",
+    "manaCost": "{4}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This creature enters with a +1/+1 counter on it for each color of mana spent to cast it.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "Remove a +1/+1 counter from this creature: Add one mana of any color.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Add one mana of any color."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "removeCounters": 1,
+          "counterKind": "+1/+1"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "{T}: Put a +1/+1 counter on this creature.",
+        "effects": [
+          {
+            "effect": "counter",
+            "n": 1,
+            "kind": "+1/+1",
+            "who": {
+              "self": true
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "tap": true
+        }
+      }
+    ],
+    "colors": "",
+    "manaValue": 4
+  }
+}

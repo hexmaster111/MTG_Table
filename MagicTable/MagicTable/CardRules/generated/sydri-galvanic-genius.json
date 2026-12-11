@@ -1,0 +1,75 @@
+{
+  "card": {
+    "name": "Sydri, Galvanic Genius",
+    "layout": "normal",
+    "manaCost": "{W}{U}{B}",
+    "manaValue": 3,
+    "type": "Legendary Creature — Human Artificer",
+    "text": "{U}: Target noncreature artifact becomes an artifact creature with power and toughness each equal to its mana value until end of turn.\n{W}{B}: Target artifact creature gains deathtouch and lifelink until end of turn.",
+    "colors": "WUB",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Legendary Creature — Human Artificer",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{W}{U}{B}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{U}: Target noncreature artifact becomes an artifact creature with power and toughness each equal to its mana value until end of turn.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Target noncreature artifact becomes an artifact creature with power and toughness each equal to its mana value until end of turn."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "mana": "{U}"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "{W}{B}: Target artifact creature gains deathtouch and lifelink until end of turn.",
+        "effects": [
+          {
+            "effect": "gainKeywords",
+            "who": {
+              "slot": 0
+            },
+            "keywords": [
+              "deathtouch",
+              "lifelink"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target artifact creature",
+            "filter": {
+              "types": [
+                "artifact",
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "mana": "{W}{B}"
+        }
+      }
+    ],
+    "colors": "WUB",
+    "manaValue": 3
+  }
+}

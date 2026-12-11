@@ -1,0 +1,92 @@
+{
+  "card": {
+    "name": "Cranial Plating",
+    "layout": "normal",
+    "manaCost": "{2}",
+    "manaValue": 2,
+    "type": "Artifact — Equipment",
+    "text": "Equipped creature gets +1/+0 for each artifact you control.\n{B}{B}: Attach this Equipment to target creature you control.\nEquip {1}",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact — Equipment",
+    "manaCost": "{2}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Equipped creature gets +1/+0 for each artifact you control.",
+        "effects": [
+          {
+            "effect": "statBoost",
+            "who": "attached",
+            "p": 1,
+            "per": {
+              "kind": "control",
+              "filter": {
+                "types": [
+                  "artifact"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              }
+            }
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "{B}{B}: Attach this Equipment to target creature you control.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Attach this Equipment to target creature you control."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "mana": "{B}{B}"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "Equip {1}",
+        "effects": [
+          {
+            "effect": "attach"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature you control",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1,
+            "other": true
+          }
+        ],
+        "cost": {
+          "mana": "{1}"
+        }
+      }
+    ],
+    "keywords": [
+      "equip"
+    ],
+    "colors": "",
+    "manaValue": 2
+  }
+}

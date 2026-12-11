@@ -1,0 +1,51 @@
+{
+  "card": {
+    "name": "Vorosh, the Hunter",
+    "layout": "normal",
+    "manaCost": "{3}{B}{G}{U}",
+    "manaValue": 6,
+    "type": "Legendary Creature — Dragon",
+    "text": "Flying\nWhenever Vorosh deals combat damage to a player, you may pay {2}{G}. If you do, put six +1/+1 counters on Vorosh.",
+    "colors": "UBG",
+    "power": "6",
+    "toughness": "6"
+  },
+  "rules": {
+    "type": "Legendary Creature — Dragon",
+    "power": "6",
+    "toughness": "6",
+    "manaCost": "{3}{B}{G}{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever Vorosh deals combat damage to a player, you may pay {2}{G}. If you do, put six +1/+1 counters on Vorosh.",
+        "effects": [
+          {
+            "effect": "pay",
+            "cost": "{2}{G}"
+          },
+          {
+            "effect": "counter",
+            "n": 6,
+            "kind": "+1/+1",
+            "who": {
+              "self": true
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "dealsCombatDamage",
+          "self": true
+        },
+        "optional": true
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "UBG",
+    "manaValue": 6
+  }
+}

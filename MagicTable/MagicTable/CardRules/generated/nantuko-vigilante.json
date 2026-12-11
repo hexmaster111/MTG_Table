@@ -1,0 +1,64 @@
+{
+  "card": {
+    "name": "Nantuko Vigilante",
+    "layout": "normal",
+    "manaCost": "{3}{G}",
+    "manaValue": 4,
+    "type": "Creature — Insect Druid Mutant",
+    "text": "Morph {1}{G} (You may cast this card face down as a 2/2 creature for {3}. Turn it face up any time for its morph cost.)\nWhen this creature is turned face up, destroy target artifact or enchantment.",
+    "colors": "G",
+    "power": "3",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Insect Druid Mutant",
+    "power": "3",
+    "toughness": "2",
+    "manaCost": "{3}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature is turned face up, destroy target artifact or enchantment.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "graveyard",
+            "destroy": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target artifact or enchantment",
+            "filter": {
+              "types": [
+                "artifact",
+                "enchantment"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "anyType": true
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "event": "turnedFaceUp",
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "morph"
+    ],
+    "colors": "G",
+    "manaValue": 4
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "card": {
+    "name": "Shriekmaw",
+    "layout": "normal",
+    "manaCost": "{4}{B}",
+    "manaValue": 5,
+    "type": "Creature — Elemental",
+    "text": "Fear (This creature can't be blocked except by artifact creatures and/or black creatures.)\nWhen this creature enters, destroy target nonartifact, nonblack creature.\nEvoke {1}{B} (You may cast this spell for its evoke cost. If you do, it's sacrificed when it enters.)",
+    "colors": "B",
+    "power": "3",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Elemental",
+    "power": "3",
+    "toughness": "2",
+    "manaCost": "{4}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, destroy target nonartifact, nonblack creature.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "graveyard",
+            "destroy": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target nonartifact nonblack creature",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [
+                "artifact"
+              ],
+              "colors": "",
+              "notColors": "B"
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "fear",
+      "evoke"
+    ],
+    "colors": "B",
+    "manaValue": 5
+  }
+}

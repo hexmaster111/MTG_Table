@@ -1,0 +1,36 @@
+{
+  "card": {
+    "name": "Ancient Amphitheater",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "As this land enters, you may reveal a Giant card from your hand. If you don't, this land enters tapped.\n{T}: Add {R} or {W}.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "WR",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "As this land enters, you may reveal a Giant card from your hand. If you don't, this land enters tapped.",
+        "effects": [
+          {
+            "effect": "entersTapped",
+            "revealFromHand": {
+              "types": [
+                "Giant"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            }
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": ""
+  }
+}

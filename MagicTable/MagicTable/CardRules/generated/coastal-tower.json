@@ -1,0 +1,28 @@
+{
+  "card": {
+    "name": "Coastal Tower",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "This land enters tapped.\n{T}: Add {W} or {U}.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "WU",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This land enters tapped.",
+        "effects": [
+          {
+            "effect": "entersTapped"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": ""
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "card": {
+    "name": "Swarm Intelligence",
+    "layout": "normal",
+    "manaCost": "{6}{U}",
+    "manaValue": 7,
+    "type": "Enchantment",
+    "text": "Whenever you cast an instant or sorcery spell, you may copy that spell. You may choose new targets for the copy.",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{6}{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever you cast an instant or sorcery spell, you may copy that spell. You may choose new targets for the copy.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "you may copy that spell."
+          },
+          {
+            "effect": "byHand",
+            "text": "You may choose new targets for the copy."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "cast",
+          "others": true,
+          "filter": {
+            "types": [
+              "instant",
+              "sorcery"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": "",
+            "anyType": true
+          },
+          "whose": "you"
+        },
+        "optional": true
+      }
+    ],
+    "colors": "U",
+    "manaValue": 7
+  }
+}

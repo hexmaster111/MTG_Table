@@ -1,0 +1,92 @@
+{
+  "card": {
+    "name": "Armadillo Cloak",
+    "layout": "normal",
+    "manaCost": "{1}{G}{W}",
+    "manaValue": 3,
+    "type": "Enchantment — Aura",
+    "text": "Enchant creature\nEnchanted creature gets +2/+2 and has trample.\nWhenever enchanted creature deals damage, you gain that much life.",
+    "colors": "WG"
+  },
+  "rules": {
+    "type": "Enchantment — Aura",
+    "manaCost": "{1}{G}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Enchant creature",
+        "effects": [
+          {
+            "effect": "attach"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "creature to enchant",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1,
+            "other": true
+          }
+        ],
+        "trigger": {
+          "self": true
+        },
+        "optional": true
+      },
+      {
+        "kind": "static",
+        "text": "Enchanted creature gets +2/+2 and has trample.",
+        "effects": [
+          {
+            "effect": "attachedBoost",
+            "p": 2,
+            "t": 2
+          },
+          {
+            "effect": "grantKeyword",
+            "attached": true,
+            "keywords": [
+              "trample"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever enchanted creature deals damage, you gain that much life.",
+        "effects": [
+          {
+            "effect": "life",
+            "delta": 1,
+            "perX": true
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "dealsDamage",
+          "others": true,
+          "host": true
+        }
+      }
+    ],
+    "keywords": [
+      "enchant"
+    ],
+    "colors": "WG",
+    "manaValue": 3
+  }
+}

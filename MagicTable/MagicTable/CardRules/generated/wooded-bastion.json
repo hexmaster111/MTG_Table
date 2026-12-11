@@ -1,0 +1,15 @@
+{
+  "card": {
+    "name": "Wooded Bastion",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "{T}: Add {C}.\n{G/W}, {T}: Add {G}{G}, {G}{W}, or {W}{W}.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "WGC",
+    "colors": ""
+  }
+}

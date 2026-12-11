@@ -1,0 +1,47 @@
+{
+  "card": {
+    "name": "Narset, Enlightened Master",
+    "layout": "normal",
+    "manaCost": "{3}{U}{R}{W}",
+    "manaValue": 6,
+    "type": "Legendary Creature — Human Monk",
+    "text": "First strike, hexproof\nWhenever Narset attacks, exile the top four cards of your library. Until end of turn, you may cast noncreature spells from among those cards without paying their mana costs.",
+    "colors": "WUR",
+    "power": "3",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Legendary Creature — Human Monk",
+    "power": "3",
+    "toughness": "2",
+    "manaCost": "{3}{U}{R}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever Narset attacks, exile the top four cards of your library. Until end of turn, you may cast noncreature spells from among those cards without paying their mana costs.",
+        "effects": [
+          {
+            "effect": "exileTop",
+            "n": 4
+          },
+          {
+            "effect": "byHand",
+            "text": "Until end of turn, you may cast noncreature spells from among those cards without paying their mana costs."
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "attacks",
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "first",
+      "hexproof"
+    ],
+    "colors": "WUR",
+    "manaValue": 6
+  }
+}

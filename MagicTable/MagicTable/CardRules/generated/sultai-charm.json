@@ -1,0 +1,117 @@
+{
+  "card": {
+    "name": "Sultai Charm",
+    "layout": "normal",
+    "manaCost": "{B}{G}{U}",
+    "manaValue": 3,
+    "type": "Instant",
+    "text": "Choose one —\n• Destroy target monocolored creature.\n• Destroy target artifact or enchantment.\n• Draw two cards, then discard a card.",
+    "colors": "UBG"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{B}{G}{U}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Choose one — • Destroy target monocolored creature. • Destroy target artifact or enchantment. • Draw two cards, then discard a card.",
+        "effects": [
+          {
+            "effect": "modes",
+            "modes": [
+              [
+                {
+                  "effect": "move",
+                  "what": {
+                    "slot": 1
+                  },
+                  "to": "graveyard",
+                  "destroy": true
+                }
+              ],
+              [
+                {
+                  "effect": "move",
+                  "what": {
+                    "slot": 2
+                  },
+                  "to": "graveyard",
+                  "destroy": true
+                }
+              ],
+              [
+                {
+                  "effect": "draw",
+                  "n": 2
+                },
+                {
+                  "effect": "discard",
+                  "slot": -1,
+                  "n": 1
+                }
+              ]
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "mode",
+            "prompt": "one mode",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1,
+            "labels": [
+              "Destroy target monocolored creature",
+              "Destroy target artifact or enchantment",
+              "Draw two cards, then discard a card"
+            ]
+          },
+          {
+            "kind": "card",
+            "prompt": "target monocolored creature",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "loose": true
+            },
+            "zone": "battlefield",
+            "max": 1,
+            "forMode": 1
+          },
+          {
+            "kind": "card",
+            "prompt": "target artifact or enchantment",
+            "filter": {
+              "types": [
+                "artifact",
+                "enchantment"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "anyType": true
+            },
+            "zone": "battlefield",
+            "max": 1,
+            "forMode": 2
+          }
+        ]
+      }
+    ],
+    "colors": "UBG",
+    "manaValue": 3
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "card": {
+    "name": "Arahbo, Roar of the World",
+    "layout": "normal",
+    "manaCost": "{3}{G}{W}",
+    "manaValue": 5,
+    "type": "Legendary Creature — Cat Avatar",
+    "text": "Eminence — At the beginning of combat on your turn, if Arahbo is in the command zone or on the battlefield, another target Cat you control gets +3/+3 until end of turn.\nWhenever another Cat you control attacks, you may pay {1}{G}{W}. If you do, it gains trample and gets +X/+X until end of turn, where X is its power.",
+    "colors": "WG",
+    "power": "5",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Legendary Creature — Cat Avatar",
+    "power": "5",
+    "toughness": "5",
+    "manaCost": "{3}{G}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of combat on your turn, if Arahbo is in the command zone or on the battlefield, another target Cat you control gets +3/+3 until end of turn.",
+        "effects": [
+          {
+            "effect": "ifState",
+            "cond": {
+              "kind": "always"
+            },
+            "then": [
+              {
+                "effect": "pump",
+                "p": 3,
+                "t": 3,
+                "who": {
+                  "slot": 0
+                }
+              }
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "another target Cat you control",
+            "filter": {
+              "types": [
+                "Cat"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1,
+            "other": true
+          }
+        ],
+        "trigger": {
+          "event": "beginCombat",
+          "self": true,
+          "whose": "you"
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever another Cat you control attacks, you may pay {1}{G}{W}. If you do, it gains trample and gets +X/+X until end of turn, where X is its power.",
+        "effects": [
+          {
+            "effect": "pay",
+            "cost": "{1}{G}{W}"
+          },
+          {
+            "effect": "byHand",
+            "text": "If you do, it gains trample and gets +X/+X until end of turn, where X is its power."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "attacks",
+          "others": true,
+          "filter": {
+            "types": [
+              "Cat"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you"
+        },
+        "optional": true
+      }
+    ],
+    "colors": "WG",
+    "manaValue": 5
+  }
+}

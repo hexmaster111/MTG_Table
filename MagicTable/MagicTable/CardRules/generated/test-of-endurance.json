@@ -1,0 +1,44 @@
+{
+  "card": {
+    "name": "Test of Endurance",
+    "layout": "normal",
+    "manaCost": "{2}{W}{W}",
+    "manaValue": 4,
+    "type": "Enchantment",
+    "text": "At the beginning of your upkeep, if you have 50 or more life, you win the game.",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{2}{W}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of your upkeep, if you have 50 or more life, you win the game.",
+        "effects": [
+          {
+            "effect": "ifState",
+            "cond": {
+              "kind": "life",
+              "n": 50
+            },
+            "then": [
+              {
+                "effect": "win"
+              }
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "upkeep",
+          "self": true,
+          "whose": "you"
+        }
+      }
+    ],
+    "colors": "W",
+    "manaValue": 4
+  }
+}

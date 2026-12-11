@@ -1,0 +1,18 @@
+{
+  "card": {
+    "name": "Darksteel Citadel",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Artifact Land",
+    "text": "Indestructible\n{T}: Add {C}.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact Land",
+    "produces": "C",
+    "keywords": [
+      "indestructible"
+    ],
+    "colors": ""
+  }
+}

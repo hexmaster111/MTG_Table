@@ -1,0 +1,59 @@
+{
+  "card": {
+    "name": "Investigator's Journal",
+    "layout": "normal",
+    "manaCost": "{2}",
+    "manaValue": 2,
+    "type": "Artifact — Book Clue",
+    "text": "This artifact enters with a number of suspect counters on it equal to the greatest number of creatures a player controls.\n{2}, {T}, Remove a suspect counter from this artifact: Draw a card.\n{2}, Sacrifice this artifact: Draw a card.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact — Book Clue",
+    "manaCost": "{2}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This artifact enters with a number of suspect counters on it equal to the greatest number of creatures a player controls.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "{2}, {T}, Remove a suspect counter from this artifact: Draw a card.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{2}",
+          "tap": true,
+          "removeCounters": 1,
+          "counterKind": "suspect"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "{2}, Sacrifice this artifact: Draw a card.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{2}",
+          "sacrificeSelf": true
+        }
+      }
+    ],
+    "colors": "",
+    "manaValue": 2
+  }
+}

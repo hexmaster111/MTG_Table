@@ -1,0 +1,43 @@
+{
+  "card": {
+    "name": "Memory Erosion",
+    "layout": "normal",
+    "manaCost": "{1}{U}{U}",
+    "manaValue": 3,
+    "type": "Enchantment",
+    "text": "Whenever an opponent casts a spell, that player mills two cards.",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{1}{U}{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever an opponent casts a spell, that player mills two cards.",
+        "effects": [
+          {
+            "effect": "mill",
+            "who": "eventPlayer",
+            "n": 2
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "cast",
+          "others": true,
+          "filter": {
+            "types": [],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "opponents"
+        }
+      }
+    ],
+    "colors": "U",
+    "manaValue": 3
+  }
+}

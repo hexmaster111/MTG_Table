@@ -1,0 +1,32 @@
+{
+  "card": {
+    "name": "Nighthowler",
+    "layout": "normal",
+    "manaCost": "{1}{B}{B}",
+    "manaValue": 3,
+    "type": "Enchantment Creature — Horror",
+    "text": "Bestow {2}{B}{B} (If you cast this card for its bestow cost, it's an Aura spell with enchant creature. It becomes a creature again if it's not attached.)\nThis creature and enchanted creature each get +X/+X, where X is the number of creature cards in all graveyards.",
+    "colors": "B",
+    "power": "0",
+    "toughness": "0"
+  },
+  "rules": {
+    "type": "Enchantment Creature — Horror",
+    "power": "0",
+    "toughness": "0",
+    "manaCost": "{1}{B}{B}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This creature and enchanted creature each get +X/+X, where X is the number of creature cards in all graveyards.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "bestow"
+    ],
+    "colors": "B",
+    "manaValue": 3
+  }
+}

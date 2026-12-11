@@ -1,0 +1,43 @@
+{
+  "card": {
+    "name": "Gingerbread Cabin",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land — Forest",
+    "text": "({T}: Add {G}.)\nThis land enters tapped unless you control three or more other Forests.\nWhen this land enters untapped, create a Food token. (It's an artifact with \"{2}, {T}, Sacrifice this token: You gain 3 life.\")",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land — Forest",
+    "produces": "G",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This land enters tapped unless you control three or more other Forests.",
+        "effects": [
+          {
+            "effect": "entersTapped",
+            "unless": {
+              "types": [
+                "Forest"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "count": 3
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "When this land enters untapped, create a Food token.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": ""
+  }
+}

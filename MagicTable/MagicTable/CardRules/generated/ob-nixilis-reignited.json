@@ -1,0 +1,92 @@
+{
+  "card": {
+    "name": "Ob Nixilis Reignited",
+    "layout": "normal",
+    "manaCost": "{3}{B}{B}",
+    "manaValue": 5,
+    "type": "Legendary Planeswalker — Nixilis",
+    "text": "[+1]: You draw a card and you lose 1 life.\n[−3]: Destroy target creature.\n[−8]: Target opponent gets an emblem with \"Whenever a player draws a card, you lose 2 life.\"",
+    "colors": "B",
+    "loyalty": "5"
+  },
+  "rules": {
+    "type": "Legendary Planeswalker — Nixilis",
+    "manaCost": "{3}{B}{B}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "[+1]: You draw a card and you lose 1 life.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 1
+          },
+          {
+            "effect": "life",
+            "delta": -1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "loyalty": 1,
+          "counterKind": "loyalty"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "[−3]: Destroy target creature.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "graveyard",
+            "destroy": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "loyalty": -3,
+          "counterKind": "loyalty"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "[−8]: Target opponent gets an emblem with \"Whenever a player draws a card, you lose 2 life.\"",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Target opponent gets an emblem with \"Whenever a player draws a card, you lose 2 life.\"."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "loyalty": -8,
+          "counterKind": "loyalty"
+        }
+      }
+    ],
+    "colors": "B",
+    "manaValue": 5,
+    "loyalty": "5"
+  }
+}

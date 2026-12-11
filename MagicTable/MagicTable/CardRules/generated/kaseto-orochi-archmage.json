@@ -1,0 +1,60 @@
+{
+  "card": {
+    "name": "Kaseto, Orochi Archmage",
+    "layout": "normal",
+    "manaCost": "{1}{G}{U}",
+    "manaValue": 3,
+    "type": "Legendary Creature — Snake Wizard",
+    "text": "{G}{U}: Target creature can't be blocked this turn. If that creature is a Snake, it gets +2/+2 until end of turn.",
+    "colors": "UG",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Legendary Creature — Snake Wizard",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{1}{G}{U}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{G}{U}: Target creature can't be blocked this turn. If that creature is a Snake, it gets +2/+2 until end of turn.",
+        "effects": [
+          {
+            "effect": "unblockable",
+            "who": {
+              "slot": 0
+            }
+          },
+          {
+            "effect": "byHand",
+            "text": "If that creature is a Snake, it gets +2/+2 until end of turn."
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "mana": "{G}{U}"
+        }
+      }
+    ],
+    "colors": "UG",
+    "manaValue": 3
+  }
+}

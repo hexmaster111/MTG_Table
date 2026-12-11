@@ -1,0 +1,41 @@
+{
+  "card": {
+    "name": "Barter in Blood",
+    "layout": "normal",
+    "manaCost": "{2}{B}{B}",
+    "manaValue": 4,
+    "type": "Sorcery",
+    "text": "Each player sacrifices two creatures of their choice.",
+    "colors": "B"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{2}{B}{B}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Each player sacrifices two creatures of their choice.",
+        "effects": [
+          {
+            "effect": "sacrificeEach",
+            "who": "eachPlayer",
+            "n": 2,
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "what": "creatures"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "B",
+    "manaValue": 4
+  }
+}

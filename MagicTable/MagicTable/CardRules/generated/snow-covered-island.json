@@ -1,0 +1,15 @@
+{
+  "card": {
+    "name": "Snow-Covered Island",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Basic Snow Land — Island",
+    "text": "({T}: Add {U}.)",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Basic Snow Land — Island",
+    "produces": "U",
+    "colors": ""
+  }
+}

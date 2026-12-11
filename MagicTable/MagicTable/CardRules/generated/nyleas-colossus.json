@@ -1,0 +1,47 @@
+{
+  "card": {
+    "name": "Nylea's Colossus",
+    "layout": "normal",
+    "manaCost": "{6}{G}",
+    "manaValue": 7,
+    "type": "Enchantment Creature — Giant",
+    "text": "Constellation — Whenever this creature or another enchantment you control enters, double target creature's power and toughness until end of turn.",
+    "colors": "G",
+    "power": "6",
+    "toughness": "6"
+  },
+  "rules": {
+    "type": "Enchantment Creature — Giant",
+    "power": "6",
+    "toughness": "6",
+    "manaCost": "{6}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever this creature or another enchantment you control enters, double target creature's power and toughness until end of turn.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "double target creature's power and toughness until end of turn."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "self": true,
+          "others": true,
+          "filter": {
+            "types": [
+              "enchantment"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you"
+        }
+      }
+    ],
+    "colors": "G",
+    "manaValue": 7
+  }
+}

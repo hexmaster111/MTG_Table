@@ -1,0 +1,55 @@
+{
+  "card": {
+    "name": "Ondu Spiritdancer",
+    "layout": "normal",
+    "manaCost": "{4}{W}",
+    "manaValue": 5,
+    "type": "Creature — Kor Cleric",
+    "text": "Whenever an enchantment you control enters, you may create a token that's a copy of it. Do this only once each turn.",
+    "colors": "W",
+    "power": "3",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Kor Cleric",
+    "power": "3",
+    "toughness": "3",
+    "manaCost": "{4}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever an enchantment you control enters, you may create a token that's a copy of it. Do this only once each turn.",
+        "effects": [
+          {
+            "effect": "copyToken",
+            "what": {
+              "event": true
+            }
+          },
+          {
+            "effect": "byHand",
+            "text": "Do this only once each turn."
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true,
+          "others": true,
+          "filter": {
+            "types": [
+              "enchantment"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you"
+        },
+        "optional": true
+      }
+    ],
+    "colors": "W",
+    "manaValue": 5
+  }
+}

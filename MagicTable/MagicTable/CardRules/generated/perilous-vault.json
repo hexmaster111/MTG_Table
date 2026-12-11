@@ -1,0 +1,46 @@
+{
+  "card": {
+    "name": "Perilous Vault",
+    "layout": "normal",
+    "manaCost": "{4}",
+    "manaValue": 4,
+    "type": "Artifact",
+    "text": "{5}, {T}, Exile this artifact: Exile all nonland permanents.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact",
+    "manaCost": "{4}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{5}, {T}, Exile this artifact: Exile all nonland permanents.",
+        "effects": [
+          {
+            "effect": "destroyAll",
+            "filter": {
+              "types": [],
+              "noneOf": [
+                "land",
+                "Instant",
+                "Sorcery"
+              ],
+              "colors": "",
+              "notColors": ""
+            },
+            "exile": true
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{5}",
+          "tap": true,
+          "exileSelf": true
+        }
+      }
+    ],
+    "colors": "",
+    "manaValue": 4
+  }
+}

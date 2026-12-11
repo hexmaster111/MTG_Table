@@ -1,0 +1,46 @@
+{
+  "card": {
+    "name": "Abstruse Archaic",
+    "layout": "normal",
+    "manaCost": "{4}",
+    "manaValue": 4,
+    "type": "Creature — Avatar",
+    "text": "Vigilance\n{1}, {T}: Copy target activated or triggered ability you control from a colorless source. You may choose new targets for the copy. (Mana abilities can't be targeted.)",
+    "colors": "",
+    "power": "3",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Avatar",
+    "power": "3",
+    "toughness": "4",
+    "manaCost": "{4}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{1}, {T}: Copy target activated or triggered ability you control from a colorless source. You may choose new targets for the copy.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Copy target activated or triggered ability you control from a colorless source."
+          },
+          {
+            "effect": "byHand",
+            "text": "You may choose new targets for the copy."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "mana": "{1}",
+          "tap": true
+        },
+        "optional": true
+      }
+    ],
+    "keywords": [
+      "vigilance"
+    ],
+    "colors": "",
+    "manaValue": 4
+  }
+}

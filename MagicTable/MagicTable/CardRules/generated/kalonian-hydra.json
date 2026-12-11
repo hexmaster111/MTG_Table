@@ -1,0 +1,66 @@
+{
+  "card": {
+    "name": "Kalonian Hydra",
+    "layout": "normal",
+    "manaCost": "{3}{G}{G}",
+    "manaValue": 5,
+    "type": "Creature — Hydra",
+    "text": "Trample\nThis creature enters with four +1/+1 counters on it.\nWhenever this creature attacks, double the number of +1/+1 counters on each creature you control.",
+    "colors": "G",
+    "power": "0",
+    "toughness": "0"
+  },
+  "rules": {
+    "type": "Creature — Hydra",
+    "power": "0",
+    "toughness": "0",
+    "manaCost": "{3}{G}{G}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This creature enters with four +1/+1 counters on it.",
+        "effects": [
+          {
+            "effect": "entersWithCounters",
+            "n": 4,
+            "kind": "+1/+1"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever this creature attacks, double the number of +1/+1 counters on each creature you control.",
+        "effects": [
+          {
+            "effect": "doubleCounters",
+            "who": {
+              "group": {
+                "types": [
+                  "creature"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              },
+              "groupWhose": "you"
+            },
+            "kind": "+1/+1"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "attacks",
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "trample"
+    ],
+    "colors": "G",
+    "manaValue": 5
+  }
+}

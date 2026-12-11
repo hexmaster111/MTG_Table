@@ -1,0 +1,25 @@
+{
+  "card": {
+    "name": "Thornweald Archer",
+    "layout": "normal",
+    "manaCost": "{1}{G}",
+    "manaValue": 2,
+    "type": "Creature — Elf Archer",
+    "text": "Reach (This creature can block creatures with flying.)\nDeathtouch (Any amount of damage this deals to a creature is enough to destroy it.)",
+    "colors": "G",
+    "power": "2",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Elf Archer",
+    "power": "2",
+    "toughness": "1",
+    "manaCost": "{1}{G}",
+    "keywords": [
+      "reach",
+      "deathtouch"
+    ],
+    "colors": "G",
+    "manaValue": 2
+  }
+}

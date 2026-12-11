@@ -1,0 +1,70 @@
+{
+  "card": {
+    "name": "Prototype Portal",
+    "layout": "normal",
+    "manaCost": "{4}",
+    "manaValue": 4,
+    "type": "Artifact",
+    "text": "Imprint — When this artifact enters, you may exile an artifact card from your hand.\n{X}, {T}: Create a token that's a copy of the exiled card. X is the mana value of that card.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact",
+    "manaCost": "{4}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this artifact enters, you may exile an artifact card from your hand.",
+        "effects": [
+          {
+            "effect": "imprint",
+            "setColors": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "a artifact card to exile",
+            "filter": {
+              "types": [
+                "artifact"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "hand",
+            "whose": "you",
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "self": true
+        },
+        "optional": true
+      },
+      {
+        "kind": "activated",
+        "text": "{X}, {T}: Create a token that's a copy of the exiled card. X is the mana value of that card.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Create a token that's a copy of the exiled card."
+          },
+          {
+            "effect": "byHand",
+            "text": "X is the mana value of that card."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "mana": "{X}",
+          "tap": true
+        }
+      }
+    ],
+    "colors": "",
+    "manaValue": 4
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "card": {
+    "name": "Awakening Zone",
+    "layout": "normal",
+    "manaCost": "{2}{G}",
+    "manaValue": 3,
+    "type": "Enchantment",
+    "text": "At the beginning of your upkeep, you may create a 0/1 colorless Eldrazi Spawn creature token. It has \"Sacrifice this token: Add {C}.\"",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{2}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of your upkeep, you may create a 0/1 colorless Eldrazi Spawn creature token. It has \"Sacrifice this token: Add {C}.\"",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "0/1 Eldrazi Spawn"
+          },
+          {
+            "effect": "nothing"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "upkeep",
+          "self": true,
+          "whose": "you"
+        },
+        "optional": true
+      }
+    ],
+    "colors": "G",
+    "manaValue": 3
+  }
+}

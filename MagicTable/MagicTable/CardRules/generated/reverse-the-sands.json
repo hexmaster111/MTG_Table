@@ -1,0 +1,30 @@
+{
+  "card": {
+    "name": "Reverse the Sands",
+    "layout": "normal",
+    "manaCost": "{6}{W}{W}",
+    "manaValue": 8,
+    "type": "Sorcery",
+    "text": "Redistribute any number of players' life totals. (Each of those players gets one life total back.)",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{6}{W}{W}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Redistribute any number of players' life totals.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Redistribute any number of players' life totals."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "W",
+    "manaValue": 8
+  }
+}

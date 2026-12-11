@@ -1,0 +1,42 @@
+{
+  "card": {
+    "name": "Cold-Eyed Selkie",
+    "layout": "normal",
+    "manaCost": "{1}{G/U}{G/U}",
+    "manaValue": 3,
+    "type": "Creature — Merfolk Rogue",
+    "text": "Islandwalk (This creature can't be blocked as long as defending player controls an Island.)\nWhenever this creature deals combat damage to a player, you may draw that many cards.",
+    "colors": "UG",
+    "power": "1",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Merfolk Rogue",
+    "power": "1",
+    "toughness": "1",
+    "manaCost": "{1}{G/U}{G/U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever this creature deals combat damage to a player, you may draw that many cards.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "you may draw that many cards."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "dealsCombatDamage",
+          "self": true
+        },
+        "optional": true
+      }
+    ],
+    "keywords": [
+      "islandwalk"
+    ],
+    "colors": "UG",
+    "manaValue": 3
+  }
+}

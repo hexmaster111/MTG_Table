@@ -1,0 +1,56 @@
+{
+  "card": {
+    "name": "Arcanis the Omnipotent",
+    "layout": "normal",
+    "manaCost": "{3}{U}{U}{U}",
+    "manaValue": 6,
+    "type": "Legendary Creature — Wizard",
+    "text": "{T}: Draw three cards.\n{2}{U}{U}: Return Arcanis to its owner's hand.",
+    "colors": "U",
+    "power": "3",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Legendary Creature — Wizard",
+    "power": "3",
+    "toughness": "4",
+    "manaCost": "{3}{U}{U}{U}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{T}: Draw three cards.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 3
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "tap": true
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "{2}{U}{U}: Return Arcanis to its owner's hand.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "self": true
+            },
+            "to": "hand"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{2}{U}{U}"
+        }
+      }
+    ],
+    "colors": "U",
+    "manaValue": 6
+  }
+}

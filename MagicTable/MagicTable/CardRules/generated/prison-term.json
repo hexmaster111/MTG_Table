@@ -1,0 +1,94 @@
+{
+  "card": {
+    "name": "Prison Term",
+    "layout": "normal",
+    "manaCost": "{1}{W}{W}",
+    "manaValue": 3,
+    "type": "Enchantment — Aura",
+    "text": "Enchant creature\nEnchanted creature can't attack or block, and its activated abilities can't be activated.\nWhenever a creature an opponent controls enters, you may attach this Aura to that creature.",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Enchantment — Aura",
+    "manaCost": "{1}{W}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Enchant creature",
+        "effects": [
+          {
+            "effect": "attach"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "creature to enchant",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1,
+            "other": true
+          }
+        ],
+        "trigger": {
+          "self": true
+        },
+        "optional": true
+      },
+      {
+        "kind": "static",
+        "text": "Enchanted creature can't attack or block, and its activated abilities can't be activated.",
+        "effects": [
+          {
+            "effect": "cant",
+            "attached": true,
+            "attack": true,
+            "block": true,
+            "abilities": true
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever a creature an opponent controls enters, you may attach this Aura to that creature.",
+        "effects": [
+          {
+            "effect": "attachToEvent"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true,
+          "others": true,
+          "filter": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "opponents"
+        },
+        "optional": true
+      }
+    ],
+    "keywords": [
+      "enchant"
+    ],
+    "colors": "W",
+    "manaValue": 3
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "card": {
+    "name": "Emmara, Soul of the Accord",
+    "layout": "normal",
+    "manaCost": "{G}{W}",
+    "manaValue": 2,
+    "type": "Legendary Creature — Elf Cleric",
+    "text": "Whenever Emmara becomes tapped, create a 1/1 white Soldier creature token with lifelink.",
+    "colors": "WG",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Legendary Creature — Elf Cleric",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{G}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever Emmara becomes tapped, create a 1/1 white Soldier creature token with lifelink.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "1/1 Soldier"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "becomesTapped",
+          "self": true
+        }
+      }
+    ],
+    "colors": "WG",
+    "manaValue": 2
+  }
+}

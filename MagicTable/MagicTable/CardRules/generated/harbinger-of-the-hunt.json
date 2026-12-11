@@ -1,0 +1,66 @@
+{
+  "card": {
+    "name": "Harbinger of the Hunt",
+    "layout": "normal",
+    "manaCost": "{3}{R}{G}",
+    "manaValue": 5,
+    "type": "Creature — Dragon",
+    "text": "Flying\n{2}{R}: This creature deals 1 damage to each creature without flying.\n{2}{G}: This creature deals 1 damage to each other creature with flying.",
+    "colors": "RG",
+    "power": "5",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Dragon",
+    "power": "5",
+    "toughness": "3",
+    "manaCost": "{3}{R}{G}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{2}{R}: This creature deals 1 damage to each creature without flying.",
+        "effects": [
+          {
+            "effect": "damage",
+            "n": 1,
+            "to": {
+              "group": {
+                "types": [
+                  "creature"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": "",
+                "withoutKeyword": "flying"
+              }
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{2}{R}"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "{2}{G}: This creature deals 1 damage to each other creature with flying.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "This creature deals 1 damage to each other creature with flying."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "mana": "{2}{G}"
+        }
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "RG",
+    "manaValue": 5
+  }
+}

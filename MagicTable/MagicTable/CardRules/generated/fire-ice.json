@@ -1,0 +1,76 @@
+{
+  "card": {
+    "name": "Fire // Ice",
+    "layout": "split",
+    "manaCost": "{1}{R} // {1}{U}",
+    "manaValue": 4,
+    "type": "Instant // Instant",
+    "text": "Fire deals 2 damage divided as you choose among one or two targets.\n—\nTap target permanent.\nDraw a card.",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Instant // Instant",
+    "manaCost": "{1}{R}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Fire deals 2 damage divided as you choose among one or two targets.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Fire deals 2 damage divided as you choose among one or two targets."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "R",
+    "manaValue": 4,
+    "other": {
+      "type": "Instant",
+      "manaCost": "{1}{U}",
+      "flash": true,
+      "abilities": [
+        {
+          "kind": "spell",
+          "text": "Tap target permanent. Draw a card.",
+          "effects": [
+            {
+              "effect": "tap",
+              "what": {
+                "slot": 0
+              },
+              "tap": true
+            },
+            {
+              "effect": "draw",
+              "n": 1
+            }
+          ],
+          "supported": true,
+          "choices": [
+            {
+              "kind": "card",
+              "prompt": "target permanent",
+              "filter": {
+                "types": [],
+                "noneOf": [
+                  "Instant",
+                  "Sorcery"
+                ],
+                "colors": "",
+                "notColors": ""
+              },
+              "zone": "battlefield",
+              "min": 1,
+              "max": 1
+            }
+          ]
+        }
+      ],
+      "colors": "R",
+      "manaValue": 2
+    }
+  }
+}

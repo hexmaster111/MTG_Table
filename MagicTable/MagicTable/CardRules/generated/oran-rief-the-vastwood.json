@@ -1,0 +1,42 @@
+{
+  "card": {
+    "name": "Oran-Rief, the Vastwood",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "This land enters tapped.\n{T}: Add {G}.\n{T}: Put a +1/+1 counter on each green creature that entered this turn.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "G",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This land enters tapped.",
+        "effects": [
+          {
+            "effect": "entersTapped"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "{T}: Put a +1/+1 counter on each green creature that entered this turn.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Put a +1/+1 counter on each green creature that entered this turn."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "tap": true
+        }
+      }
+    ],
+    "colors": ""
+  }
+}

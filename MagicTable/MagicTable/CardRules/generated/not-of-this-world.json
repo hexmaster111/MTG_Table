@@ -1,0 +1,31 @@
+{
+  "card": {
+    "name": "Not of This World",
+    "layout": "normal",
+    "manaCost": "{7}",
+    "manaValue": 7,
+    "type": "Kindred Instant — Eldrazi",
+    "text": "Counter target spell or ability that targets a permanent you control.\nThis spell costs {7} less to cast if it targets a spell or ability that targets a creature you control with power 7 or greater.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Kindred Instant — Eldrazi",
+    "manaCost": "{7}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Counter target spell or ability that targets a permanent you control.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Counter target spell or ability that targets a permanent you control."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "",
+    "manaValue": 7
+  }
+}

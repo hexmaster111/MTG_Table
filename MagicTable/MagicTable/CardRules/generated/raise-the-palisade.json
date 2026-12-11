@@ -1,0 +1,48 @@
+{
+  "card": {
+    "name": "Raise the Palisade",
+    "layout": "normal",
+    "manaCost": "{4}{U}",
+    "manaValue": 5,
+    "type": "Sorcery",
+    "text": "Choose a creature type. Return all creatures that aren't of the chosen type to their owners' hands.",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{4}{U}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Choose a creature type. Return all creatures that aren't of the chosen type to their owners' hands.",
+        "effects": [
+          {
+            "effect": "chosen"
+          },
+          {
+            "effect": "byHand",
+            "text": "Return all creatures that aren't of the chosen type to their owners' hands."
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "creatureType",
+            "prompt": "a creature type",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ]
+      }
+    ],
+    "colors": "U",
+    "manaValue": 5
+  }
+}

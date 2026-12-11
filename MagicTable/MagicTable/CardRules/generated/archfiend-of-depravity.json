@@ -1,0 +1,42 @@
+{
+  "card": {
+    "name": "Archfiend of Depravity",
+    "layout": "normal",
+    "manaCost": "{3}{B}{B}",
+    "manaValue": 5,
+    "type": "Creature — Demon",
+    "text": "Flying\nAt the beginning of each opponent's end step, that player chooses up to two creatures they control, then sacrifices the rest.",
+    "colors": "B",
+    "power": "5",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Demon",
+    "power": "5",
+    "toughness": "4",
+    "manaCost": "{3}{B}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of each opponent's end step, that player chooses up to two creatures they control, then sacrifices the rest.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "that player chooses up to two creatures they control, then sacrifices the rest."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "endStep",
+          "self": true,
+          "whose": "opponents"
+        }
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "B",
+    "manaValue": 5
+  }
+}

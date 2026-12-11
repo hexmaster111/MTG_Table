@@ -1,0 +1,46 @@
+{
+  "card": {
+    "name": "Author of Shadows",
+    "layout": "normal",
+    "manaCost": "{4}{B}",
+    "manaValue": 5,
+    "type": "Creature — Shade Warlock",
+    "text": "When this creature enters, exile all opponents' graveyards. Choose a nonland card exiled this way. You may cast that card for as long as it remains exiled, and you may spend mana as though it were mana of any color to cast that spell.",
+    "colors": "B",
+    "power": "3",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Shade Warlock",
+    "power": "3",
+    "toughness": "3",
+    "manaCost": "{4}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, exile all opponents' graveyards. Choose a nonland card exiled this way. You may cast that card for as long as it remains exiled, and you may spend mana as though it were mana of any color to cast that spell.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "exile all opponents' graveyards."
+          },
+          {
+            "effect": "byHand",
+            "text": "Choose a nonland card exiled this way."
+          },
+          {
+            "effect": "byHand",
+            "text": "You may cast that card for as long as it remains exiled, and you may spend mana as though it were mana of any color to cast that spell."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "self": true
+        },
+        "optional": true
+      }
+    ],
+    "colors": "B",
+    "manaValue": 5
+  }
+}

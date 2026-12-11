@@ -1,0 +1,25 @@
+{
+  "card": {
+    "name": "Norn's Annex",
+    "layout": "normal",
+    "manaCost": "{3}{W/P}{W/P}",
+    "manaValue": 5,
+    "type": "Artifact",
+    "text": "({W/P} can be paid with either {W} or 2 life.)\nCreatures can't attack you or planeswalkers you control unless their controller pays {W/P} for each of those creatures.",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Artifact",
+    "manaCost": "{3}{W/P}{W/P}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Creatures can't attack you or planeswalkers you control unless their controller pays {W/P} for each of those creatures.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "W",
+    "manaValue": 5
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "card": {
+    "name": "Spellheart Chimera",
+    "layout": "normal",
+    "manaCost": "{1}{U}{R}",
+    "manaValue": 3,
+    "type": "Creature — Chimera",
+    "text": "Flying, trample\nSpellheart Chimera's power is equal to the number of instant and sorcery cards in your graveyard.",
+    "colors": "UR",
+    "power": "*",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Chimera",
+    "power": "*",
+    "toughness": "3",
+    "manaCost": "{1}{U}{R}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Spellheart Chimera's power is equal to the number of instant and sorcery cards in your graveyard.",
+        "effects": [
+          {
+            "effect": "baseStat",
+            "count": {
+              "yours": {
+                "types": [
+                  "instant",
+                  "sorcery"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              },
+              "graveyard": true
+            },
+            "power": true
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "flying",
+      "trample"
+    ],
+    "colors": "UR",
+    "manaValue": 3
+  }
+}

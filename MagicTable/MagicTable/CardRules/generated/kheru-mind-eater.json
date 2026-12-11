@@ -1,0 +1,47 @@
+{
+  "card": {
+    "name": "Kheru Mind-Eater",
+    "layout": "normal",
+    "manaCost": "{2}{B}",
+    "manaValue": 3,
+    "type": "Creature — Vampire",
+    "text": "Menace\nWhenever this creature deals combat damage to a player, that player exiles a card from their hand face down.\nYou may look at cards exiled with this creature, and you may play lands and cast spells from among those cards.",
+    "colors": "B",
+    "power": "1",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Vampire",
+    "power": "1",
+    "toughness": "3",
+    "manaCost": "{2}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever this creature deals combat damage to a player, that player exiles a card from their hand face down.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "that player exiles a card from their hand face down."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "dealsCombatDamage",
+          "self": true
+        }
+      },
+      {
+        "kind": "static",
+        "text": "You may look at cards exiled with this creature, and you may play lands and cast spells from among those cards.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "menace"
+    ],
+    "colors": "B",
+    "manaValue": 3
+  }
+}

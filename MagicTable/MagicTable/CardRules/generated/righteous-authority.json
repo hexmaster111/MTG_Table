@@ -1,0 +1,66 @@
+{
+  "card": {
+    "name": "Righteous Authority",
+    "layout": "normal",
+    "manaCost": "{3}{W}{U}",
+    "manaValue": 5,
+    "type": "Enchantment — Aura",
+    "text": "Enchant creature\nEnchanted creature gets +1/+1 for each card in its controller's hand.\nAt the beginning of the draw step of enchanted creature's controller, that player draws an additional card.",
+    "colors": "WU"
+  },
+  "rules": {
+    "type": "Enchantment — Aura",
+    "manaCost": "{3}{W}{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Enchant creature",
+        "effects": [
+          {
+            "effect": "attach"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "creature to enchant",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1,
+            "other": true
+          }
+        ],
+        "trigger": {
+          "self": true
+        },
+        "optional": true
+      },
+      {
+        "kind": "static",
+        "text": "Enchanted creature gets +1/+1 for each card in its controller's hand.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "At the beginning of the draw step of enchanted creature's controller, that player draws an additional card.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "enchant"
+    ],
+    "colors": "WU",
+    "manaValue": 5
+  }
+}

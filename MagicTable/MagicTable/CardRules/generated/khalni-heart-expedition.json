@@ -1,0 +1,98 @@
+{
+  "card": {
+    "name": "Khalni Heart Expedition",
+    "layout": "normal",
+    "manaCost": "{1}{G}",
+    "manaValue": 2,
+    "type": "Enchantment",
+    "text": "Landfall — Whenever a land you control enters, you may put a quest counter on this enchantment.\nRemove three quest counters from this enchantment and sacrifice it: Search your library for up to two basic land cards, put them onto the battlefield tapped, then shuffle.",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{1}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever a land you control enters, you may put a quest counter on this enchantment.",
+        "effects": [
+          {
+            "effect": "counter",
+            "n": 1,
+            "kind": "quest",
+            "who": {
+              "self": true
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true,
+          "others": true,
+          "filter": {
+            "types": [
+              "land"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you"
+        },
+        "optional": true
+      },
+      {
+        "kind": "activated",
+        "text": "Remove three quest counters from this enchantment and sacrifice it: Search your library for up to two basic land cards, put them onto the battlefield tapped, then shuffle.",
+        "effects": [
+          {
+            "effect": "search",
+            "search": {
+              "text": "up to two basic land",
+              "tapped": true,
+              "basic": true,
+              "types": [
+                "land"
+              ],
+              "count": 2,
+              "to": "battlefield"
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "library",
+            "prompt": "up to two basic land",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "whose": "you",
+            "max": 2,
+            "search": {
+              "text": "up to two basic land",
+              "tapped": true,
+              "basic": true,
+              "types": [
+                "land"
+              ],
+              "count": 2,
+              "to": "battlefield"
+            }
+          }
+        ],
+        "cost": {
+          "sacrificeSelf": true,
+          "removeCounters": 3,
+          "counterKind": "quest"
+        }
+      }
+    ],
+    "colors": "G",
+    "manaValue": 2
+  }
+}

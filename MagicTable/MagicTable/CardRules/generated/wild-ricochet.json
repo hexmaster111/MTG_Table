@@ -1,0 +1,40 @@
+{
+  "card": {
+    "name": "Wild Ricochet",
+    "layout": "normal",
+    "manaCost": "{2}{R}{R}",
+    "manaValue": 4,
+    "type": "Instant",
+    "text": "You may choose new targets for target instant or sorcery spell. Then copy that spell. You may choose new targets for the copy.",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{2}{R}{R}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "You may choose new targets for target instant or sorcery spell. Then copy that spell. You may choose new targets for the copy.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "You may choose new targets for target instant or sorcery spell."
+          },
+          {
+            "effect": "byHand",
+            "text": "Then copy that spell."
+          },
+          {
+            "effect": "byHand",
+            "text": "You may choose new targets for the copy."
+          }
+        ],
+        "choices": [],
+        "optional": true
+      }
+    ],
+    "colors": "R",
+    "manaValue": 4
+  }
+}

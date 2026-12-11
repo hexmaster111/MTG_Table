@@ -1,0 +1,46 @@
+{
+  "card": {
+    "name": "Rolling Temblor",
+    "layout": "normal",
+    "manaCost": "{2}{R}",
+    "manaValue": 3,
+    "type": "Sorcery",
+    "text": "Rolling Temblor deals 2 damage to each creature without flying.\nFlashback {4}{R}{R} (You may cast this card from your graveyard for its flashback cost. Then exile it.)",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{2}{R}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Rolling Temblor deals 2 damage to each creature without flying.",
+        "effects": [
+          {
+            "effect": "damage",
+            "n": 2,
+            "to": {
+              "group": {
+                "types": [
+                  "creature"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": "",
+                "withoutKeyword": "flying"
+              }
+            }
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "flashback"
+    ],
+    "colors": "R",
+    "manaValue": 3,
+    "flashback": "{4}{R}{R}"
+  }
+}

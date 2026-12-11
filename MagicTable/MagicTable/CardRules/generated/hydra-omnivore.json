@@ -1,0 +1,39 @@
+{
+  "card": {
+    "name": "Hydra Omnivore",
+    "layout": "normal",
+    "manaCost": "{4}{G}{G}",
+    "manaValue": 6,
+    "type": "Creature — Hydra",
+    "text": "Whenever this creature deals combat damage to an opponent, it deals that much damage to each other opponent.",
+    "colors": "G",
+    "power": "8",
+    "toughness": "8"
+  },
+  "rules": {
+    "type": "Creature — Hydra",
+    "power": "8",
+    "toughness": "8",
+    "manaCost": "{4}{G}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever this creature deals combat damage to an opponent, it deals that much damage to each other opponent.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "it deals that much damage to each other opponent."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "dealsCombatDamage",
+          "self": true,
+          "toOpponent": true
+        }
+      }
+    ],
+    "colors": "G",
+    "manaValue": 6
+  }
+}

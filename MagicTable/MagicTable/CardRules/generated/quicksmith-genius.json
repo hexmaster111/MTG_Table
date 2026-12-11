@@ -1,0 +1,54 @@
+{
+  "card": {
+    "name": "Quicksmith Genius",
+    "layout": "normal",
+    "manaCost": "{2}{R}",
+    "manaValue": 3,
+    "type": "Creature — Human Artificer",
+    "text": "Whenever an artifact you control enters, you may discard a card. If you do, draw a card.",
+    "colors": "R",
+    "power": "3",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Human Artificer",
+    "power": "3",
+    "toughness": "2",
+    "manaCost": "{2}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever an artifact you control enters, you may discard a card. If you do, draw a card.",
+        "effects": [
+          {
+            "effect": "discard",
+            "slot": -1,
+            "n": 1
+          },
+          {
+            "effect": "draw",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true,
+          "others": true,
+          "filter": {
+            "types": [
+              "artifact"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you"
+        },
+        "optional": true
+      }
+    ],
+    "colors": "R",
+    "manaValue": 3
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "card": {
+    "name": "Bastion Protector",
+    "layout": "normal",
+    "manaCost": "{2}{W}",
+    "manaValue": 3,
+    "type": "Creature — Human Soldier",
+    "text": "Commander creatures you control get +2/+2 and have indestructible.",
+    "colors": "W",
+    "power": "3",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Human Soldier",
+    "power": "3",
+    "toughness": "3",
+    "manaCost": "{2}{W}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Commander creatures you control get +2/+2 and have indestructible.",
+        "effects": [
+          {
+            "effect": "lord",
+            "filter": {
+              "types": [
+                "Commander",
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "p": 2,
+            "t": 2
+          },
+          {
+            "effect": "grantKeyword",
+            "filter": {
+              "types": [
+                "Commander",
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "keywords": [
+              "indestructible"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "W",
+    "manaValue": 3
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "card": {
+    "name": "Word of Seizing",
+    "layout": "normal",
+    "manaCost": "{3}{R}{R}",
+    "manaValue": 5,
+    "type": "Instant",
+    "text": "Split second (As long as this spell is on the stack, players can't cast spells or activate abilities that aren't mana abilities.)\nUntap target permanent and gain control of it until end of turn. It gains haste until end of turn.",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{3}{R}{R}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Untap target permanent and gain control of it until end of turn. It gains haste until end of turn.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Untap target permanent and gain control of it until end of turn."
+          },
+          {
+            "effect": "gainKeywords",
+            "who": {
+              "self": true
+            },
+            "keywords": [
+              "haste"
+            ]
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "split"
+    ],
+    "colors": "R",
+    "manaValue": 5
+  }
+}

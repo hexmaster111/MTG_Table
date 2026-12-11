@@ -1,0 +1,107 @@
+{
+  "card": {
+    "name": "Whirler Rogue",
+    "layout": "normal",
+    "manaCost": "{2}{U}{U}",
+    "manaValue": 4,
+    "type": "Creature — Human Rogue Artificer",
+    "text": "When this creature enters, create two 1/1 colorless Thopter artifact creature tokens with flying.\nTap two untapped artifacts you control: Target creature can't be blocked this turn.",
+    "colors": "U",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Human Rogue Artificer",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{2}{U}{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, create two 1/1 colorless Thopter artifact creature tokens with flying.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 2,
+            "label": "1/1 Thopter"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "Tap two untapped artifacts you control: Target creature can't be blocked this turn.",
+        "effects": [
+          {
+            "effect": "unblockable",
+            "who": {
+              "slot": 1
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "untapped artifacts to tap",
+            "filter": {
+              "types": [
+                "artifact"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 2,
+            "max": 2,
+            "other": true,
+            "untapped": true
+          },
+          {
+            "kind": "card",
+            "prompt": "target creature",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "tapOthers": {
+            "kind": "card",
+            "prompt": "untapped artifacts to tap",
+            "filter": {
+              "types": [
+                "artifact"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 2,
+            "max": 2,
+            "other": true,
+            "untapped": true
+          }
+        }
+      }
+    ],
+    "colors": "U",
+    "manaValue": 4
+  }
+}

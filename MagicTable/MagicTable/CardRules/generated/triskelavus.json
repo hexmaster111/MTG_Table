@@ -1,0 +1,60 @@
+{
+  "card": {
+    "name": "Triskelavus",
+    "layout": "normal",
+    "manaCost": "{7}",
+    "manaValue": 7,
+    "type": "Artifact Creature — Construct",
+    "text": "Flying\nThis creature enters with three +1/+1 counters on it.\n{1}, Remove a +1/+1 counter from this creature: Create a 1/1 colorless Triskelavite artifact creature token with flying. It has \"Sacrifice this token: This token deals 1 damage to any target.\"",
+    "colors": "",
+    "power": "1",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Artifact Creature — Construct",
+    "power": "1",
+    "toughness": "1",
+    "manaCost": "{7}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This creature enters with three +1/+1 counters on it.",
+        "effects": [
+          {
+            "effect": "entersWithCounters",
+            "n": 3,
+            "kind": "+1/+1"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "{1}, Remove a +1/+1 counter from this creature: Create a 1/1 colorless Triskelavite artifact creature token with flying. It has \"Sacrifice this token: This token deals 1 damage to any target.\"",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "1/1 Triskelavite"
+          },
+          {
+            "effect": "nothing"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{1}",
+          "removeCounters": 1,
+          "counterKind": "+1/+1"
+        }
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "",
+    "manaValue": 7
+  }
+}

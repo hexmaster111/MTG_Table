@@ -1,0 +1,31 @@
+{
+  "card": {
+    "name": "Llanowar Reborn",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "This land enters tapped.\n{T}: Add {G}.\nGraft 1 (This land enters with a +1/+1 counter on it. Whenever a creature enters, you may move a +1/+1 counter from this land onto it.)",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "G",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This land enters tapped.",
+        "effects": [
+          {
+            "effect": "entersTapped"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "graft"
+    ],
+    "colors": ""
+  }
+}

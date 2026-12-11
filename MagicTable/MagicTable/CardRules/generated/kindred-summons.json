@@ -1,0 +1,52 @@
+{
+  "card": {
+    "name": "Kindred Summons",
+    "layout": "normal",
+    "manaCost": "{5}{G}{G}",
+    "manaValue": 7,
+    "type": "Instant",
+    "text": "Choose a creature type. Reveal cards from the top of your library until you reveal X creature cards of the chosen type, where X is the number of creatures you control of that type. Put those cards onto the battlefield, then shuffle the rest of the revealed cards into your library.",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{5}{G}{G}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Choose a creature type. Reveal cards from the top of your library until you reveal X creature cards of the chosen type, where X is the number of creatures you control of that type. Put those cards onto the battlefield, then shuffle the rest of the revealed cards into your library.",
+        "effects": [
+          {
+            "effect": "chosen"
+          },
+          {
+            "effect": "byHand",
+            "text": "Reveal cards from the top of your library until you reveal X creature cards of the chosen type, where X is the number of creatures you control of that type."
+          },
+          {
+            "effect": "byHand",
+            "text": "Put those cards onto the battlefield, then shuffle the rest of the revealed cards into your library."
+          }
+        ],
+        "choices": [
+          {
+            "kind": "creatureType",
+            "prompt": "a creature type",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ]
+      }
+    ],
+    "colors": "G",
+    "manaValue": 7
+  }
+}

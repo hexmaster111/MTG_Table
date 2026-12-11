@@ -1,0 +1,56 @@
+{
+  "card": {
+    "name": "Satyr Wayfinder",
+    "layout": "normal",
+    "manaCost": "{1}{G}",
+    "manaValue": 2,
+    "type": "Creature — Satyr",
+    "text": "When this creature enters, reveal the top four cards of your library. You may put a land card from among them into your hand. Put the rest into your graveyard.",
+    "colors": "G",
+    "power": "1",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Satyr",
+    "power": "1",
+    "toughness": "1",
+    "manaCost": "{1}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, reveal the top four cards of your library. You may put a land card from among them into your hand. Put the rest into your graveyard.",
+        "effects": [
+          {
+            "effect": "lookPut",
+            "n": 4,
+            "to": "hand",
+            "restTo": "graveyard"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "top",
+            "prompt": "a land card",
+            "filter": {
+              "types": [
+                "land"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "whose": "you",
+            "max": 1,
+            "look": 4
+          }
+        ],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "colors": "G",
+    "manaValue": 2
+  }
+}

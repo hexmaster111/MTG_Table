@@ -1,0 +1,43 @@
+{
+  "card": {
+    "name": "Magus of the Mind",
+    "layout": "normal",
+    "manaCost": "{4}{U}{U}",
+    "manaValue": 6,
+    "type": "Creature — Human Wizard",
+    "text": "{U}, {T}, Sacrifice this creature: Shuffle your library, then exile the top X cards, where X is one plus the number of spells cast this turn. Until end of turn, you may play lands and cast spells from among cards exiled this way without paying their mana costs.",
+    "colors": "U",
+    "power": "4",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Creature — Human Wizard",
+    "power": "4",
+    "toughness": "5",
+    "manaCost": "{4}{U}{U}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{U}, {T}, Sacrifice this creature: Shuffle your library, then exile the top X cards, where X is one plus the number of spells cast this turn. Until end of turn, you may play lands and cast spells from among cards exiled this way without paying their mana costs.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Shuffle your library, then exile the top X cards, where X is one plus the number of spells cast this turn."
+          },
+          {
+            "effect": "byHand",
+            "text": "Until end of turn, you may play lands and cast spells from among cards exiled this way without paying their mana costs."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "mana": "{U}",
+          "tap": true,
+          "sacrificeSelf": true
+        }
+      }
+    ],
+    "colors": "U",
+    "manaValue": 6
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "card": {
+    "name": "Explore",
+    "layout": "normal",
+    "manaCost": "{1}{G}",
+    "manaValue": 2,
+    "type": "Sorcery",
+    "text": "You may play an additional land this turn.\nDraw a card.",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{1}{G}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "You may play an additional land this turn. Draw a card.",
+        "effects": [
+          {
+            "effect": "extraLandTurn",
+            "n": 1
+          },
+          {
+            "effect": "draw",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "optional": true
+      }
+    ],
+    "colors": "G",
+    "manaValue": 2
+  }
+}

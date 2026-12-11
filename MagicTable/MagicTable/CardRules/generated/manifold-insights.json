@@ -1,0 +1,38 @@
+{
+  "card": {
+    "name": "Manifold Insights",
+    "layout": "normal",
+    "manaCost": "{2}{U}",
+    "manaValue": 3,
+    "type": "Sorcery",
+    "text": "Reveal the top ten cards of your library. Starting with the next opponent in turn order, each opponent chooses a different nonland card from among them. Put the chosen cards into your hand and the rest on the bottom of your library in a random order.",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{2}{U}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Reveal the top ten cards of your library. Starting with the next opponent in turn order, each opponent chooses a different nonland card from among them. Put the chosen cards into your hand and the rest on the bottom of your library in a random order.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Reveal the top ten cards of your library."
+          },
+          {
+            "effect": "byHand",
+            "text": "Starting with the next opponent in turn order, each opponent chooses a different nonland card from among them."
+          },
+          {
+            "effect": "byHand",
+            "text": "Put the chosen cards into your hand and the rest on the bottom of your library in a random order."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "U",
+    "manaValue": 3
+  }
+}

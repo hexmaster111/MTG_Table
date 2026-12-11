@@ -1,0 +1,62 @@
+{
+  "card": {
+    "name": "Daxos of Meletis",
+    "layout": "normal",
+    "manaCost": "{1}{W}{U}",
+    "manaValue": 3,
+    "type": "Legendary Creature — Human Soldier",
+    "text": "Daxos can't be blocked by creatures with power 3 or greater.\nWhenever Daxos deals combat damage to a player, exile the top card of that player's library. You gain life equal to that card's mana value. Until end of turn, you may cast that card and you may spend mana as though it were mana of any color to cast that spell.",
+    "colors": "WU",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Legendary Creature — Human Soldier",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{1}{W}{U}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Daxos can't be blocked by creatures with power 3 or greater.",
+        "effects": [
+          {
+            "effect": "evasion",
+            "power": 3
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever Daxos deals combat damage to a player, exile the top card of that player's library. You gain life equal to that card's mana value. Until end of turn, you may cast that card and you may spend mana as though it were mana of any color to cast that spell.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "exile the top card of that player's library."
+          },
+          {
+            "effect": "life",
+            "delta": 1,
+            "perX": true
+          },
+          {
+            "effect": "byHand",
+            "text": "Until end of turn, you may cast that card and you may spend mana as though it were mana of any color to cast that spell."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "dealsCombatDamage",
+          "self": true
+        },
+        "xFrom": {
+          "eventManaValue": true
+        }
+      }
+    ],
+    "colors": "WU",
+    "manaValue": 3
+  }
+}

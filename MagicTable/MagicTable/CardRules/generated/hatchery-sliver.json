@@ -1,0 +1,50 @@
+{
+  "card": {
+    "name": "Hatchery Sliver",
+    "layout": "normal",
+    "manaCost": "{1}{G}",
+    "manaValue": 2,
+    "type": "Creature — Sliver",
+    "text": "Replicate {1}{G} (When you cast this spell, copy it for each time you paid its replicate cost.)\nEach Sliver spell you cast has replicate. The replicate cost is equal to its mana cost. (A copy of a permanent spell becomes a token.)",
+    "colors": "G",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Sliver",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{1}{G}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Each Sliver spell you cast has replicate. The replicate cost is equal to its mana cost.",
+        "effects": [
+          {
+            "effect": "replicateGrant",
+            "filter": {
+              "types": [
+                "Sliver"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            }
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "replicate"
+    ],
+    "colors": "G",
+    "manaValue": 2,
+    "kicker": {
+      "cost": "{1}{G}",
+      "multi": true,
+      "replicate": true
+    }
+  }
+}

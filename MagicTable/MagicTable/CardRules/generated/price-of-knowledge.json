@@ -1,0 +1,41 @@
+{
+  "card": {
+    "name": "Price of Knowledge",
+    "layout": "normal",
+    "manaCost": "{6}{B}",
+    "manaValue": 7,
+    "type": "Enchantment",
+    "text": "Players have no maximum hand size.\nAt the beginning of each opponent's upkeep, this enchantment deals damage to that player equal to the number of cards in that player's hand.",
+    "colors": "B"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{6}{B}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Players have no maximum hand size.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "At the beginning of each opponent's upkeep, this enchantment deals damage to that player equal to the number of cards in that player's hand.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "this enchantment deals damage to that player equal to the number of cards in that player's hand."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "upkeep",
+          "self": true,
+          "whose": "opponents"
+        }
+      }
+    ],
+    "colors": "B",
+    "manaValue": 7
+  }
+}

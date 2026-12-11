@@ -1,0 +1,65 @@
+{
+  "card": {
+    "name": "Cacophony Unleashed",
+    "layout": "normal",
+    "manaCost": "{5}{B}{B}",
+    "manaValue": 7,
+    "type": "Enchantment",
+    "text": "When this enchantment enters, if you cast it, destroy all nonenchantment creatures.\nWhenever this enchantment or another enchantment you control enters, until end of turn, this enchantment becomes a legendary 6/6 Nightmare God creature with menace and deathtouch. It's still an enchantment.",
+    "colors": "B"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{5}{B}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this enchantment enters, if you cast it, destroy all nonenchantment creatures.",
+        "effects": [],
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever this enchantment or another enchantment you control enters, until end of turn, this enchantment becomes a legendary 6/6 Nightmare God creature with menace and deathtouch. It's still an enchantment.",
+        "effects": [
+          {
+            "effect": "animate",
+            "who": {
+              "self": true
+            },
+            "p": 6,
+            "t": 6,
+            "types": "Nightmare God",
+            "keywords": [
+              "menace",
+              "deathtouch"
+            ]
+          },
+          {
+            "effect": "nothing"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true,
+          "others": true,
+          "filter": {
+            "types": [
+              "enchantment"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you"
+        }
+      }
+    ],
+    "colors": "B",
+    "manaValue": 7
+  }
+}

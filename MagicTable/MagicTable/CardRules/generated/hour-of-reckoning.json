@@ -1,0 +1,42 @@
+{
+  "card": {
+    "name": "Hour of Reckoning",
+    "layout": "normal",
+    "manaCost": "{4}{W}{W}{W}",
+    "manaValue": 7,
+    "type": "Sorcery",
+    "text": "Convoke (Your creatures can help cast this spell. Each creature you tap while casting this spell pays for {1} or one mana of that creature's color.)\nDestroy all nontoken creatures.",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{4}{W}{W}{W}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Destroy all nontoken creatures.",
+        "effects": [
+          {
+            "effect": "destroyAll",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "nonToken": true
+            }
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "convoke"
+    ],
+    "colors": "W",
+    "manaValue": 7
+  }
+}

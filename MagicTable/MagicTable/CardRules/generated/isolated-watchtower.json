@@ -1,0 +1,49 @@
+{
+  "card": {
+    "name": "Isolated Watchtower",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "{T}: Add {C}.\n{2}, {T}: Scry 1, then you may reveal the top card of your library. If a basic land card is revealed this way, put it onto the battlefield tapped. Activate only if an opponent controls at least two more lands than you.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "C",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{2}, {T}: Scry 1, then you may reveal the top card of your library. If a basic land card is revealed this way, put it onto the battlefield tapped. Activate only if an opponent controls at least two more lands than you.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Scry 1, then you may reveal the top card of your library."
+          },
+          {
+            "effect": "byHand",
+            "text": "If a basic land card is revealed this way, put it onto the battlefield tapped."
+          }
+        ],
+        "choices": [
+          {
+            "kind": "top",
+            "prompt": "cards to put on the bottom",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "whose": "you",
+            "max": 1
+          }
+        ],
+        "cost": {
+          "mana": "{2}",
+          "tap": true
+        }
+      }
+    ],
+    "colors": ""
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "card": {
+    "name": "Audacious Reshapers",
+    "layout": "normal",
+    "manaCost": "{2}{R}",
+    "manaValue": 3,
+    "type": "Creature — Human Artificer",
+    "text": "{T}, Sacrifice an artifact: Reveal cards from the top of your library until you reveal an artifact card. Put that card onto the battlefield and the rest on the bottom of your library in a random order. This creature deals damage to you equal to the number of cards revealed this way.",
+    "colors": "R",
+    "power": "3",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Human Artificer",
+    "power": "3",
+    "toughness": "3",
+    "manaCost": "{2}{R}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{T}, Sacrifice an artifact: Reveal cards from the top of your library until you reveal an artifact card. Put that card onto the battlefield and the rest on the bottom of your library in a random order. This creature deals damage to you equal to the number of cards revealed this way.",
+        "effects": [
+          {
+            "effect": "revealUntil",
+            "filter": {
+              "types": [
+                "artifact"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "to": "battlefield"
+          },
+          {
+            "effect": "byHand",
+            "text": "This creature deals damage to you equal to the number of cards revealed this way."
+          }
+        ],
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "artifact to sacrifice",
+            "filter": {
+              "types": [
+                "artifact"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "tap": true,
+          "sacrifice": {
+            "kind": "card",
+            "prompt": "artifact to sacrifice",
+            "filter": {
+              "types": [
+                "artifact"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        }
+      }
+    ],
+    "colors": "R",
+    "manaValue": 3
+  }
+}

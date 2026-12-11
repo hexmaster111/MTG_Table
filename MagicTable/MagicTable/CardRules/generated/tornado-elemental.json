@@ -1,0 +1,55 @@
+{
+  "card": {
+    "name": "Tornado Elemental",
+    "layout": "normal",
+    "manaCost": "{5}{G}{G}",
+    "manaValue": 7,
+    "type": "Creature — Elemental",
+    "text": "When this creature enters, it deals 6 damage to each creature with flying.\nYou may have this creature assign its combat damage as though it weren't blocked.",
+    "colors": "G",
+    "power": "6",
+    "toughness": "6"
+  },
+  "rules": {
+    "type": "Creature — Elemental",
+    "power": "6",
+    "toughness": "6",
+    "manaCost": "{5}{G}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, it deals 6 damage to each creature with flying.",
+        "effects": [
+          {
+            "effect": "damage",
+            "n": 6,
+            "to": {
+              "group": {
+                "types": [
+                  "creature"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": "",
+                "creatureKeyword": "flying"
+              }
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      },
+      {
+        "kind": "static",
+        "text": "You may have this creature assign its combat damage as though it weren't blocked.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "G",
+    "manaValue": 7
+  }
+}

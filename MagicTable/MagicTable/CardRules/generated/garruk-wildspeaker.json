@@ -1,0 +1,103 @@
+{
+  "card": {
+    "name": "Garruk Wildspeaker",
+    "layout": "normal",
+    "manaCost": "{2}{G}{G}",
+    "manaValue": 4,
+    "type": "Legendary Planeswalker — Garruk",
+    "text": "[+1]: Untap two target lands.\n[−1]: Create a 3/3 green Beast creature token.\n[−4]: Creatures you control get +3/+3 and gain trample until end of turn.",
+    "colors": "G",
+    "loyalty": "3"
+  },
+  "rules": {
+    "type": "Legendary Planeswalker — Garruk",
+    "manaCost": "{2}{G}{G}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "[+1]: Untap two target lands.",
+        "effects": [
+          {
+            "effect": "tap",
+            "what": {
+              "slot": 0
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "two target lands",
+            "filter": {
+              "types": [
+                "land"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 2,
+            "max": 2
+          }
+        ],
+        "cost": {
+          "loyalty": 1,
+          "counterKind": "loyalty"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "[−1]: Create a 3/3 green Beast creature token.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "3/3 Beast"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "loyalty": -1,
+          "counterKind": "loyalty"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "[−4]: Creatures you control get +3/+3 and gain trample until end of turn.",
+        "effects": [
+          {
+            "effect": "pump",
+            "p": 3,
+            "t": 3,
+            "who": {
+              "group": {
+                "types": [
+                  "Creature"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              },
+              "groupWhose": "you"
+            },
+            "keywords": [
+              "trample"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "loyalty": -4,
+          "counterKind": "loyalty"
+        }
+      }
+    ],
+    "colors": "G",
+    "manaValue": 4,
+    "loyalty": "3"
+  }
+}

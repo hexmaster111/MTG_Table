@@ -1,0 +1,33 @@
+{
+  "card": {
+    "name": "Mirage Mirror",
+    "layout": "normal",
+    "manaCost": "{3}",
+    "manaValue": 3,
+    "type": "Artifact",
+    "text": "{2}: This artifact becomes a copy of target artifact, creature, enchantment, or land until end of turn.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact",
+    "manaCost": "{3}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{2}: This artifact becomes a copy of target artifact, creature, enchantment, or land until end of turn.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "This artifact becomes a copy of target artifact, creature, enchantment, or land until end of turn."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "mana": "{2}"
+        }
+      }
+    ],
+    "colors": "",
+    "manaValue": 3
+  }
+}

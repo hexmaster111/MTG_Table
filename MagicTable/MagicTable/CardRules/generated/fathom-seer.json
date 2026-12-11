@@ -1,0 +1,45 @@
+{
+  "card": {
+    "name": "Fathom Seer",
+    "layout": "normal",
+    "manaCost": "{1}{U}",
+    "manaValue": 2,
+    "type": "Creature — Illusion",
+    "text": "Morph—Return two Islands you control to their owner's hand. (You may cast this card face down as a 2/2 creature for {3}. Turn it face up any time for its morph cost.)\nWhen this creature is turned face up, draw two cards.",
+    "colors": "U",
+    "power": "1",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Illusion",
+    "power": "1",
+    "toughness": "3",
+    "manaCost": "{1}{U}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Morph—Return two Islands you control to their owner's hand.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "When this creature is turned face up, draw two cards.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 2
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "turnedFaceUp",
+          "self": true
+        }
+      }
+    ],
+    "colors": "U",
+    "manaValue": 2
+  }
+}

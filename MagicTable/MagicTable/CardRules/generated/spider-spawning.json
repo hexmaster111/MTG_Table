@@ -1,0 +1,61 @@
+{
+  "card": {
+    "name": "Spider Spawning",
+    "layout": "normal",
+    "manaCost": "{4}{G}",
+    "manaValue": 5,
+    "type": "Sorcery",
+    "text": "Create a 1/2 green Spider creature token with reach for each creature card in your graveyard.\nFlashback {6}{B} (You may cast this card from your graveyard for its flashback cost. Then exile it.)",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{4}{G}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Create a 1/2 green Spider creature token with reach for each creature card in your graveyard.",
+        "effects": [
+          {
+            "effect": "recountX",
+            "from": {
+              "yours": {
+                "types": [
+                  "creature"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              },
+              "graveyard": true
+            }
+          },
+          {
+            "effect": "token",
+            "n": -1,
+            "label": "1/2 Spider"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "xFrom": {
+          "yours": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "graveyard": true
+        }
+      }
+    ],
+    "keywords": [
+      "flashback"
+    ],
+    "colors": "G",
+    "manaValue": 5,
+    "flashback": "{6}{B}"
+  }
+}

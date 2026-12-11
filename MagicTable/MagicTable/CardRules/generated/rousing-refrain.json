@@ -1,0 +1,46 @@
+{
+  "card": {
+    "name": "Rousing Refrain",
+    "layout": "normal",
+    "manaCost": "{3}{R}{R}",
+    "manaValue": 5,
+    "type": "Sorcery",
+    "text": "Add {R} for each card in target opponent's hand. Until end of turn, you don't lose this mana as steps and phases end. Exile Rousing Refrain with three time counters on it.\nSuspend 3—{1}{R} (Rather than cast this card from your hand, you may pay {1}{R} and exile it with three time counters on it. At the beginning of your upkeep, remove a time counter. When the last is removed, you may cast it without paying its mana cost.)",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "produces": "R",
+    "manaCost": "{3}{R}{R}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Add {R} for each card in target opponent's hand. Until end of turn, you don't lose this mana as steps and phases end. Exile Rousing Refrain with three time counters on it.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Add {R} for each card in target opponent's hand."
+          },
+          {
+            "effect": "byHand",
+            "text": "Until end of turn, you don't lose this mana as steps and phases end."
+          },
+          {
+            "effect": "byHand",
+            "text": "Exile Rousing Refrain with three time counters on it."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "suspend"
+    ],
+    "colors": "R",
+    "manaValue": 5,
+    "suspend": {
+      "time": 3,
+      "cost": "{1}{R}"
+    }
+  }
+}

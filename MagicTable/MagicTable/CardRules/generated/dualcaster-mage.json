@@ -1,0 +1,46 @@
+{
+  "card": {
+    "name": "Dualcaster Mage",
+    "layout": "normal",
+    "manaCost": "{1}{R}{R}",
+    "manaValue": 3,
+    "type": "Creature — Human Wizard",
+    "text": "Flash\nWhen this creature enters, copy target instant or sorcery spell. You may choose new targets for the copy.",
+    "colors": "R",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Human Wizard",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{1}{R}{R}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, copy target instant or sorcery spell. You may choose new targets for the copy.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "copy target instant or sorcery spell."
+          },
+          {
+            "effect": "byHand",
+            "text": "You may choose new targets for the copy."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "self": true
+        },
+        "optional": true
+      }
+    ],
+    "keywords": [
+      "flash"
+    ],
+    "colors": "R",
+    "manaValue": 3
+  }
+}

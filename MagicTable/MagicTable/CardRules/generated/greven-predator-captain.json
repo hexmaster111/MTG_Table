@@ -1,0 +1,73 @@
+{
+  "card": {
+    "name": "Greven, Predator Captain",
+    "layout": "normal",
+    "manaCost": "{3}{B}{R}",
+    "manaValue": 5,
+    "type": "Legendary Creature — Phyrexian Human Warrior",
+    "text": "Menace\nGreven gets +X/+0, where X is the amount of life you've lost this turn.\nWhenever Greven attacks, you may sacrifice another creature. If you do, you draw cards equal to that creature's power and you lose life equal to that creature's toughness.",
+    "colors": "BR",
+    "power": "5",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Legendary Creature — Phyrexian Human Warrior",
+    "power": "5",
+    "toughness": "5",
+    "manaCost": "{3}{B}{R}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Greven gets +X/+0, where X is the amount of life you've lost this turn.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever Greven attacks, you may sacrifice another creature. If you do, you draw cards equal to that creature's power and you lose life equal to that creature's toughness.",
+        "effects": [
+          {
+            "effect": "sacrifice",
+            "what": {
+              "slot": 0
+            },
+            "stopIfNone": true
+          },
+          {
+            "effect": "byHand",
+            "text": "If you do, you draw cards equal to that creature's power and you lose life equal to that creature's toughness."
+          }
+        ],
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "creature to sacrifice",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1,
+            "other": true
+          }
+        ],
+        "trigger": {
+          "event": "attacks",
+          "self": true
+        },
+        "optional": true
+      }
+    ],
+    "keywords": [
+      "menace"
+    ],
+    "colors": "BR",
+    "manaValue": 5
+  }
+}

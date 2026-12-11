@@ -1,0 +1,23 @@
+{
+  "card": {
+    "name": "Gond Gate",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land — Gate",
+    "text": "Gates you control enter untapped.\n{T}: Add {C}.\n{T}: Add one mana of any color that a Gate you control could produce.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land — Gate",
+    "produces": "*",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Gates you control enter untapped.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": ""
+  }
+}

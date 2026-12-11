@@ -1,0 +1,39 @@
+{
+  "card": {
+    "name": "Murmurs from Beyond",
+    "layout": "normal",
+    "manaCost": "{2}{U}",
+    "manaValue": 3,
+    "type": "Instant — Arcane",
+    "text": "Reveal the top three cards of your library. An opponent chooses one of them. Put that card into your graveyard and the rest into your hand.",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Instant — Arcane",
+    "manaCost": "{2}{U}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Reveal the top three cards of your library. An opponent chooses one of them. Put that card into your graveyard and the rest into your hand.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Reveal the top three cards of your library."
+          },
+          {
+            "effect": "byHand",
+            "text": "An opponent chooses one of them."
+          },
+          {
+            "effect": "byHand",
+            "text": "Put that card into your graveyard and the rest into your hand."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "U",
+    "manaValue": 3
+  }
+}

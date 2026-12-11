@@ -1,0 +1,101 @@
+{
+  "card": {
+    "name": "Avenger of Zendikar",
+    "layout": "normal",
+    "manaCost": "{5}{G}{G}",
+    "manaValue": 7,
+    "type": "Creature — Elemental",
+    "text": "When this creature enters, create a 0/1 green Plant creature token for each land you control.\nLandfall — Whenever a land you control enters, you may put a +1/+1 counter on each Plant creature you control.",
+    "colors": "G",
+    "power": "5",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Creature — Elemental",
+    "power": "5",
+    "toughness": "5",
+    "manaCost": "{5}{G}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, create a 0/1 green Plant creature token for each land you control.",
+        "effects": [
+          {
+            "effect": "recountX",
+            "from": {
+              "yours": {
+                "types": [
+                  "land"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              }
+            }
+          },
+          {
+            "effect": "token",
+            "n": -1,
+            "label": "0/1 Plant"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true
+        },
+        "xFrom": {
+          "yours": {
+            "types": [
+              "land"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          }
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever a land you control enters, you may put a +1/+1 counter on each Plant creature you control.",
+        "effects": [
+          {
+            "effect": "counter",
+            "n": 1,
+            "kind": "+1/+1",
+            "who": {
+              "group": {
+                "types": [
+                  "Plant",
+                  "creature"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              },
+              "groupWhose": "you"
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true,
+          "others": true,
+          "filter": {
+            "types": [
+              "land"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you"
+        },
+        "optional": true
+      }
+    ],
+    "colors": "G",
+    "manaValue": 7
+  }
+}

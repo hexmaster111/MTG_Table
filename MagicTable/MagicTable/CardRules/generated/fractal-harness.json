@@ -1,0 +1,94 @@
+{
+  "card": {
+    "name": "Fractal Harness",
+    "layout": "normal",
+    "manaCost": "{X}{2}{G}",
+    "manaValue": 3,
+    "type": "Artifact — Equipment",
+    "text": "When this Equipment enters, create a 0/0 green and blue Fractal creature token. Put X +1/+1 counters on it and attach this Equipment to it.\nWhenever equipped creature attacks, double the number of +1/+1 counters on it.\nEquip {2}",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Artifact — Equipment",
+    "manaCost": "{X}{2}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this Equipment enters, create a 0/0 green and blue Fractal creature token. Put X +1/+1 counters on it and attach this Equipment to it.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "0/0 Fractal"
+          },
+          {
+            "effect": "byHand",
+            "text": "Put X +1/+1 counters on it and attach this Equipment to it."
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever equipped creature attacks, double the number of +1/+1 counters on it.",
+        "effects": [
+          {
+            "effect": "doubleCounters",
+            "who": {
+              "event": true
+            },
+            "kind": "+1/+1"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "attacks",
+          "others": true,
+          "host": true
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "Equip {2}",
+        "effects": [
+          {
+            "effect": "attach"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature you control",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1,
+            "other": true
+          }
+        ],
+        "cost": {
+          "mana": "{2}"
+        }
+      }
+    ],
+    "keywords": [
+      "equip"
+    ],
+    "colors": "G",
+    "manaValue": 3
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "card": {
+    "name": "Aura Gnarlid",
+    "layout": "normal",
+    "manaCost": "{2}{G}",
+    "manaValue": 3,
+    "type": "Creature — Beast",
+    "text": "Creatures with power less than this creature's power can't block it.\nThis creature gets +1/+1 for each Aura on the battlefield.",
+    "colors": "G",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Beast",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{2}{G}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Creatures with power less than this creature's power can't block it.",
+        "effects": [
+          {
+            "effect": "evasion",
+            "less": true,
+            "thanSelf": true
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "static",
+        "text": "This creature gets +1/+1 for each Aura on the battlefield.",
+        "effects": [
+          {
+            "effect": "selfBoost",
+            "filter": {
+              "types": [
+                "Aura"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "p": 1,
+            "t": 1
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "G",
+    "manaValue": 3
+  }
+}

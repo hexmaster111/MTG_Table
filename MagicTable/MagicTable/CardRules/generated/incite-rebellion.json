@@ -1,0 +1,30 @@
+{
+  "card": {
+    "name": "Incite Rebellion",
+    "layout": "normal",
+    "manaCost": "{4}{R}{R}",
+    "manaValue": 6,
+    "type": "Sorcery",
+    "text": "For each player, Incite Rebellion deals damage to that player and each creature that player controls equal to the number of creatures they control.",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{4}{R}{R}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "For each player, Incite Rebellion deals damage to that player and each creature that player controls equal to the number of creatures they control.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "For each player, Incite Rebellion deals damage to that player and each creature that player controls equal to the number of creatures they control."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "R",
+    "manaValue": 6
+  }
+}

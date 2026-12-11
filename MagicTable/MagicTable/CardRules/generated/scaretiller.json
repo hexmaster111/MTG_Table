@@ -1,0 +1,113 @@
+{
+  "card": {
+    "name": "Scaretiller",
+    "layout": "normal",
+    "manaCost": "{4}",
+    "manaValue": 4,
+    "type": "Artifact Creature — Scarecrow",
+    "text": "Whenever this creature becomes tapped, choose one —\n• You may put a land card from your hand onto the battlefield tapped.\n• Return target land card from your graveyard to the battlefield tapped.",
+    "colors": "",
+    "power": "1",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Artifact Creature — Scarecrow",
+    "power": "1",
+    "toughness": "4",
+    "manaCost": "{4}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever this creature becomes tapped. • You may put a land card from your hand onto the battlefield tapped. • Return target land card from your graveyard to the battlefield tapped.",
+        "effects": [
+          {
+            "effect": "modes",
+            "modes": [
+              [
+                {
+                  "effect": "move",
+                  "what": {
+                    "slot": 1
+                  },
+                  "to": "battlefield",
+                  "tapped": true,
+                  "toController": true
+                }
+              ],
+              [
+                {
+                  "effect": "move",
+                  "what": {
+                    "slot": 2
+                  },
+                  "to": "battlefield",
+                  "tapped": true,
+                  "toController": true
+                }
+              ]
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "mode",
+            "prompt": "one mode",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1,
+            "labels": [
+              "You may put a land card from your hand onto the battlefield tapped",
+              "Return target land card from your graveyard to the battlefield tapped"
+            ]
+          },
+          {
+            "kind": "card",
+            "prompt": "land card from your hand",
+            "filter": {
+              "types": [
+                "land"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "hand",
+            "whose": "you",
+            "max": 1,
+            "forMode": 1
+          },
+          {
+            "kind": "card",
+            "prompt": "target land card",
+            "filter": {
+              "types": [
+                "land"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "graveyard",
+            "whose": "you",
+            "max": 1,
+            "forMode": 2
+          }
+        ],
+        "trigger": {
+          "event": "becomesTapped",
+          "self": true
+        }
+      }
+    ],
+    "colors": "",
+    "manaValue": 4
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "card": {
+    "name": "Scion of the Ur-Dragon",
+    "layout": "normal",
+    "manaCost": "{W}{U}{B}{R}{G}",
+    "manaValue": 5,
+    "type": "Legendary Creature — Dragon Avatar",
+    "text": "Flying\n{2}: Search your library for a Dragon permanent card and put it into your graveyard. If you do, Scion of the Ur-Dragon becomes a copy of that card until end of turn. Then shuffle.",
+    "colors": "WUBRG",
+    "power": "4",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Legendary Creature — Dragon Avatar",
+    "power": "4",
+    "toughness": "4",
+    "manaCost": "{W}{U}{B}{R}{G}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{2}: Search your library for a Dragon permanent card and put it into your graveyard. If you do, Scion of the Ur-Dragon becomes a copy of that card until end of turn. Then shuffle.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Search your library for a Dragon permanent card and put it into your graveyard."
+          },
+          {
+            "effect": "byHand",
+            "text": "If you do, Scion of the Ur-Dragon becomes a copy of that card until end of turn."
+          },
+          {
+            "effect": "shuffle"
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "mana": "{2}"
+        }
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "WUBRG",
+    "manaValue": 5
+  }
+}

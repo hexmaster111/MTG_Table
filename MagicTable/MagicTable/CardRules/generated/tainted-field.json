@@ -1,0 +1,15 @@
+{
+  "card": {
+    "name": "Tainted Field",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "{T}: Add {C}.\n{T}: Add {W} or {B}. Activate only if you control a Swamp.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "WBC",
+    "colors": ""
+  }
+}

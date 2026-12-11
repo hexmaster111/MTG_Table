@@ -1,0 +1,35 @@
+{
+  "card": {
+    "name": "Silent Arbiter",
+    "layout": "normal",
+    "manaCost": "{4}",
+    "manaValue": 4,
+    "type": "Artifact Creature — Construct",
+    "text": "No more than one creature can attack each combat.\nNo more than one creature can block each combat.",
+    "colors": "",
+    "power": "1",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Artifact Creature — Construct",
+    "power": "1",
+    "toughness": "5",
+    "manaCost": "{4}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "No more than one creature can attack each combat.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "static",
+        "text": "No more than one creature can block each combat.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "",
+    "manaValue": 4
+  }
+}

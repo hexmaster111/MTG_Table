@@ -1,0 +1,15 @@
+{
+  "card": {
+    "name": "Ancient Den",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Artifact Land",
+    "text": "{T}: Add {W}.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact Land",
+    "produces": "W",
+    "colors": ""
+  }
+}

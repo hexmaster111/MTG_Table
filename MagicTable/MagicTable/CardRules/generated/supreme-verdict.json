@@ -1,0 +1,49 @@
+{
+  "card": {
+    "name": "Supreme Verdict",
+    "layout": "normal",
+    "manaCost": "{1}{W}{W}{U}",
+    "manaValue": 4,
+    "type": "Sorcery",
+    "text": "This spell can't be countered.\nDestroy all creatures.",
+    "colors": "WU"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{1}{W}{W}{U}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Destroy all creatures.",
+        "effects": [
+          {
+            "effect": "destroyAll",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            }
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "static",
+        "text": "This spell can't be countered.",
+        "effects": [
+          {
+            "effect": "uncounterable"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "WU",
+    "manaValue": 4
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "card": {
+    "name": "Ambition's Cost",
+    "layout": "normal",
+    "manaCost": "{3}{B}",
+    "manaValue": 4,
+    "type": "Sorcery",
+    "text": "You draw three cards and lose 3 life.",
+    "colors": "B"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{3}{B}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "You draw three cards and lose 3 life.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 3
+          },
+          {
+            "effect": "life",
+            "delta": -3
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "B",
+    "manaValue": 4
+  }
+}

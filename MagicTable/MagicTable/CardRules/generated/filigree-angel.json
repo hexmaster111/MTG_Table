@@ -1,0 +1,65 @@
+{
+  "card": {
+    "name": "Filigree Angel",
+    "layout": "normal",
+    "manaCost": "{5}{W}{W}{U}",
+    "manaValue": 8,
+    "type": "Artifact Creature — Angel",
+    "text": "Flying\nWhen this creature enters, you gain 3 life for each artifact you control.",
+    "colors": "WU",
+    "power": "4",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Artifact Creature — Angel",
+    "power": "4",
+    "toughness": "4",
+    "manaCost": "{5}{W}{W}{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, you gain 3 life for each artifact you control.",
+        "effects": [
+          {
+            "effect": "recountX",
+            "from": {
+              "yours": {
+                "types": [
+                  "artifact"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              }
+            }
+          },
+          {
+            "effect": "life",
+            "delta": 3,
+            "perX": true
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true
+        },
+        "xFrom": {
+          "yours": {
+            "types": [
+              "artifact"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          }
+        }
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "WU",
+    "manaValue": 8
+  }
+}

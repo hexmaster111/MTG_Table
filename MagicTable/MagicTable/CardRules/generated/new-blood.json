@@ -1,0 +1,51 @@
+{
+  "card": {
+    "name": "New Blood",
+    "layout": "normal",
+    "manaCost": "{2}{B}{B}",
+    "manaValue": 4,
+    "type": "Sorcery",
+    "text": "As an additional cost to cast this spell, tap an untapped Vampire you control.\nGain control of target creature. Change the text of that creature by replacing all instances of one creature type with Vampire.",
+    "colors": "B"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{2}{B}{B}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Gain control of target creature. Change the text of that creature by replacing all instances of one creature type with Vampire.",
+        "effects": [
+          {
+            "effect": "gainControl",
+            "forever": true
+          },
+          {
+            "effect": "byHand",
+            "text": "Change the text of that creature by replacing all instances of one creature type with Vampire."
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ]
+      }
+    ],
+    "colors": "B",
+    "manaValue": 4
+  }
+}

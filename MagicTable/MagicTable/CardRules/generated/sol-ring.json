@@ -1,0 +1,19 @@
+{
+  "card": {
+    "name": "Sol Ring",
+    "layout": "normal",
+    "manaCost": "{1}",
+    "manaValue": 1,
+    "type": "Artifact",
+    "text": "{T}: Add {C}{C}.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact",
+    "produces": "C",
+    "manaCost": "{1}",
+    "colors": "",
+    "manaValue": 1,
+    "manaUnits": "CC"
+  }
+}

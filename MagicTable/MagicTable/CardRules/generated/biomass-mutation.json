@@ -1,0 +1,31 @@
+{
+  "card": {
+    "name": "Biomass Mutation",
+    "layout": "normal",
+    "manaCost": "{X}{G/U}{G/U}",
+    "manaValue": 2,
+    "type": "Instant",
+    "text": "Creatures you control have base power and toughness X/X until end of turn.",
+    "colors": "UG"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{X}{G/U}{G/U}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Creatures you control have base power and toughness X/X until end of turn.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Creatures you control have base power and toughness X/X until end of turn."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "UG",
+    "manaValue": 2
+  }
+}

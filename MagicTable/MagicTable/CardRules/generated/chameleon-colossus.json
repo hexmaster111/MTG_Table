@@ -1,0 +1,41 @@
+{
+  "card": {
+    "name": "Chameleon Colossus",
+    "layout": "normal",
+    "manaCost": "{2}{G}{G}",
+    "manaValue": 4,
+    "type": "Creature — Shapeshifter",
+    "text": "Changeling (This card is every creature type.)\nProtection from black\n{2}{G}{G}: This creature gets +X/+X until end of turn, where X is its power.",
+    "colors": "G",
+    "power": "4",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Shapeshifter",
+    "power": "4",
+    "toughness": "4",
+    "manaCost": "{2}{G}{G}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{2}{G}{G}: This creature gets +X/+X until end of turn, where X is its power.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "This creature gets +X/+X until end of turn, where X is its power."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "mana": "{2}{G}{G}"
+        }
+      }
+    ],
+    "keywords": [
+      "changeling",
+      "protection from black"
+    ],
+    "colors": "G",
+    "manaValue": 4
+  }
+}

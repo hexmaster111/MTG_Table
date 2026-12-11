@@ -1,0 +1,30 @@
+{
+  "card": {
+    "name": "Fell the Mighty",
+    "layout": "normal",
+    "manaCost": "{4}{W}",
+    "manaValue": 5,
+    "type": "Sorcery",
+    "text": "Destroy all creatures with power greater than target creature's power.",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{4}{W}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Destroy all creatures with power greater than target creature's power.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Destroy all creatures with power greater than target creature's power."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "W",
+    "manaValue": 5
+  }
+}

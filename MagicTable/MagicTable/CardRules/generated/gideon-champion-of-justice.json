@@ -1,0 +1,83 @@
+{
+  "card": {
+    "name": "Gideon, Champion of Justice",
+    "layout": "normal",
+    "manaCost": "{2}{W}{W}",
+    "manaValue": 4,
+    "type": "Legendary Planeswalker — Gideon",
+    "text": "[+1]: Put a loyalty counter on Gideon for each creature target opponent controls.\n[0]: Until end of turn, Gideon becomes a Human Soldier creature with power and toughness each equal to the number of loyalty counters on him and gains indestructible. He's still a planeswalker. Prevent all damage that would be dealt to him this turn.\n[−15]: Exile all other permanents.",
+    "colors": "W",
+    "loyalty": "4"
+  },
+  "rules": {
+    "type": "Legendary Planeswalker — Gideon",
+    "manaCost": "{2}{W}{W}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "[+1]: Put a loyalty counter on Gideon for each creature target opponent controls.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Put a loyalty counter on Gideon for each creature target opponent controls."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "loyalty": 1,
+          "counterKind": "loyalty"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "[0]: Until end of turn, Gideon becomes a Human Soldier creature with power and toughness each equal to the number of loyalty counters on him and gains indestructible. He's still a planeswalker. Prevent all damage that would be dealt to him this turn.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Until end of turn, Gideon becomes a Human Soldier creature with power and toughness each equal to the number of loyalty counters on him and gains indestructible."
+          },
+          {
+            "effect": "byHand",
+            "text": "He's still a planeswalker."
+          },
+          {
+            "effect": "byHand",
+            "text": "Prevent all damage that would be dealt to him this turn."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "counterKind": "loyalty"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "[−15]: Exile all other permanents.",
+        "effects": [
+          {
+            "effect": "destroyAll",
+            "filter": {
+              "types": [],
+              "noneOf": [
+                "Instant",
+                "Sorcery"
+              ],
+              "colors": "",
+              "notColors": ""
+            },
+            "exile": true
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "loyalty": -15,
+          "counterKind": "loyalty"
+        }
+      }
+    ],
+    "colors": "W",
+    "manaValue": 4,
+    "loyalty": "4"
+  }
+}

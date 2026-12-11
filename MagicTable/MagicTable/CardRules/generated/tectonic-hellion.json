@@ -1,0 +1,41 @@
+{
+  "card": {
+    "name": "Tectonic Hellion",
+    "layout": "normal",
+    "manaCost": "{5}{R}{R}",
+    "manaValue": 7,
+    "type": "Creature — Hellion",
+    "text": "Haste\nWhenever this creature attacks, each player who controls the most lands sacrifices two lands of their choice.",
+    "colors": "R",
+    "power": "8",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Creature — Hellion",
+    "power": "8",
+    "toughness": "5",
+    "manaCost": "{5}{R}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever this creature attacks, each player who controls the most lands sacrifices two lands of their choice.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "each player who controls the most lands sacrifices two lands of their choice."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "attacks",
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "haste"
+    ],
+    "colors": "R",
+    "manaValue": 7
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "card": {
+    "name": "Coastal Breach",
+    "layout": "normal",
+    "manaCost": "{6}{U}",
+    "manaValue": 7,
+    "type": "Sorcery",
+    "text": "Undaunted (This spell costs {1} less to cast for each opponent.)\nReturn all nonland permanents to their owners' hands.",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{6}{U}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Return all nonland permanents to their owners' hands.",
+        "effects": [
+          {
+            "effect": "bounceAll",
+            "filter": {
+              "types": [],
+              "noneOf": [
+                "land",
+                "Instant",
+                "Sorcery"
+              ],
+              "colors": "",
+              "notColors": ""
+            }
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "undaunted"
+    ],
+    "colors": "U",
+    "manaValue": 7
+  }
+}

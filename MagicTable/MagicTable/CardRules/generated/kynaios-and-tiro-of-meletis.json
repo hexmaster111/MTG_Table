@@ -1,0 +1,44 @@
+{
+  "card": {
+    "name": "Kynaios and Tiro of Meletis",
+    "layout": "normal",
+    "manaCost": "{R}{G}{W}{U}",
+    "manaValue": 4,
+    "type": "Legendary Creature — Human Soldier",
+    "text": "At the beginning of your end step, draw a card. Each player may put a land card from their hand onto the battlefield, then each opponent who didn't draws a card.",
+    "colors": "WURG",
+    "power": "2",
+    "toughness": "8"
+  },
+  "rules": {
+    "type": "Legendary Creature — Human Soldier",
+    "power": "2",
+    "toughness": "8",
+    "manaCost": "{R}{G}{W}{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of your end step, draw a card. Each player may put a land card from their hand onto the battlefield, then each opponent who didn't draws a card.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 1
+          },
+          {
+            "effect": "byHand",
+            "text": "Each player may put a land card from their hand onto the battlefield, then each opponent who didn't draws a card."
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "endStep",
+          "self": true,
+          "whose": "you"
+        }
+      }
+    ],
+    "colors": "WURG",
+    "manaValue": 4
+  }
+}

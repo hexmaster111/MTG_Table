@@ -1,0 +1,88 @@
+{
+  "card": {
+    "name": "Slice and Dice",
+    "layout": "normal",
+    "manaCost": "{4}{R}{R}",
+    "manaValue": 6,
+    "type": "Sorcery",
+    "text": "Slice and Dice deals 4 damage to each creature.\nCycling {2}{R} ({2}{R}, Discard this card: Draw a card.)\nWhen you cycle this card, you may have it deal 1 damage to each creature.",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{4}{R}{R}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Slice and Dice deals 4 damage to each creature.",
+        "effects": [
+          {
+            "effect": "damage",
+            "n": 4,
+            "to": {
+              "group": {
+                "types": [
+                  "creature"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              }
+            }
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "Cycling {2}{R}",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{2}{R}",
+          "discardSelf": true
+        },
+        "fromHand": true
+      },
+      {
+        "kind": "triggered",
+        "text": "When you cycle this card, you may have it deal 1 damage to each creature.",
+        "effects": [
+          {
+            "effect": "damage",
+            "n": 1,
+            "to": {
+              "group": {
+                "types": [
+                  "creature"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              }
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "cycled",
+          "self": true
+        },
+        "optional": true
+      }
+    ],
+    "keywords": [
+      "cycling"
+    ],
+    "colors": "R",
+    "manaValue": 6
+  }
+}

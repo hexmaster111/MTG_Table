@@ -1,0 +1,33 @@
+{
+  "card": {
+    "name": "Seething Song",
+    "layout": "normal",
+    "manaCost": "{2}{R}",
+    "manaValue": 3,
+    "type": "Instant",
+    "text": "Add {R}{R}{R}{R}{R}.",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Instant",
+    "produces": "R",
+    "manaCost": "{2}{R}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Add {R}{R}{R}{R}{R}.",
+        "effects": [
+          {
+            "effect": "addMana",
+            "units": "RRRRR"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "R",
+    "manaValue": 3
+  }
+}

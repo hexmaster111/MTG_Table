@@ -1,0 +1,48 @@
+{
+  "card": {
+    "name": "Tezzeret's Gambit",
+    "layout": "normal",
+    "manaCost": "{3}{U/P}",
+    "manaValue": 4,
+    "type": "Sorcery",
+    "text": "({U/P} can be paid with either {U} or 2 life.)\nDraw two cards, then proliferate. (Choose any number of permanents and/or players, then give each another counter of each kind already there.)",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{3}{U/P}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Draw two cards, then proliferate.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 2
+          },
+          {
+            "effect": "proliferate"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "permanents to proliferate",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "max": 99,
+            "withCounters": true
+          }
+        ]
+      }
+    ],
+    "colors": "U",
+    "manaValue": 4
+  }
+}

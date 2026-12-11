@@ -1,0 +1,58 @@
+{
+  "card": {
+    "name": "Gisa and Geralf",
+    "layout": "normal",
+    "manaCost": "{2}{U}{B}",
+    "manaValue": 4,
+    "type": "Legendary Creature — Human Wizard",
+    "text": "When Gisa and Geralf enters, mill four cards.\nOnce during each of your turns, you may cast a Zombie creature spell from your graveyard.",
+    "colors": "UB",
+    "power": "4",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Legendary Creature — Human Wizard",
+    "power": "4",
+    "toughness": "4",
+    "manaCost": "{2}{U}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When Gisa and Geralf enters, mill four cards.",
+        "effects": [
+          {
+            "effect": "mill",
+            "n": 4
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      },
+      {
+        "kind": "static",
+        "text": "Once during each of your turns, you may cast a Zombie creature spell from your graveyard.",
+        "effects": [
+          {
+            "effect": "graveyardCastStatic",
+            "filter": {
+              "types": [
+                "Zombie",
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            }
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "UB",
+    "manaValue": 4
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "card": {
+    "name": "Unwinding Clock",
+    "layout": "normal",
+    "manaCost": "{4}",
+    "manaValue": 4,
+    "type": "Artifact",
+    "text": "Untap all artifacts you control during each other player's untap step.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact",
+    "manaCost": "{4}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Untap all artifacts you control during each other player's untap step.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "",
+    "manaValue": 4
+  }
+}

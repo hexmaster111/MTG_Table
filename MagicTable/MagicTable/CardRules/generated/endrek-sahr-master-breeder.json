@@ -1,0 +1,58 @@
+{
+  "card": {
+    "name": "Endrek Sahr, Master Breeder",
+    "layout": "normal",
+    "manaCost": "{4}{B}",
+    "manaValue": 5,
+    "type": "Legendary Creature — Human Wizard",
+    "text": "Whenever you cast a creature spell, create X 1/1 black Thrull creature tokens, where X is that spell's mana value.\nWhen you control seven or more Thrulls, sacrifice Endrek Sahr.",
+    "colors": "B",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Legendary Creature — Human Wizard",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{4}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever you cast a creature spell, create X 1/1 black Thrull creature tokens, where X is that spell's mana value.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": -1,
+            "label": "1/1 Thrull"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "cast",
+          "others": true,
+          "filter": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you"
+        },
+        "xFrom": {
+          "eventManaValue": true
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "When you control seven or more Thrulls, sacrifice Endrek Sahr.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "B",
+    "manaValue": 5
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "card": {
+    "name": "Thundermaw Hellkite",
+    "layout": "normal",
+    "manaCost": "{3}{R}{R}",
+    "manaValue": 5,
+    "type": "Creature — Dragon",
+    "text": "Flying\nHaste (This creature can attack and {T} as soon as it comes under your control.)\nWhen this creature enters, it deals 1 damage to each creature with flying your opponents control. Tap those creatures.",
+    "colors": "R",
+    "power": "5",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Creature — Dragon",
+    "power": "5",
+    "toughness": "5",
+    "manaCost": "{3}{R}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, it deals 1 damage to each creature with flying your opponents control. Tap those creatures.",
+        "effects": [
+          {
+            "effect": "damage",
+            "n": 1,
+            "to": {
+              "group": {
+                "types": [
+                  "creature"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": "",
+                "creatureKeyword": "flying"
+              },
+              "groupWhose": "opponents"
+            }
+          },
+          {
+            "effect": "byHand",
+            "text": "Tap those creatures."
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "flying",
+      "haste"
+    ],
+    "colors": "R",
+    "manaValue": 5
+  }
+}

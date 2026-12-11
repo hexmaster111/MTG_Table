@@ -1,0 +1,38 @@
+{
+  "card": {
+    "name": "Fog Bank",
+    "layout": "normal",
+    "manaCost": "{1}{U}",
+    "manaValue": 2,
+    "type": "Creature — Wall",
+    "text": "Defender (This creature can't attack.)\nFlying\nPrevent all combat damage that would be dealt to and dealt by this creature.",
+    "colors": "U",
+    "power": "0",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Wall",
+    "power": "0",
+    "toughness": "2",
+    "manaCost": "{1}{U}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Prevent all combat damage that would be dealt to and dealt by this creature.",
+        "effects": [
+          {
+            "effect": "preventCombatSelf"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "defender",
+      "flying"
+    ],
+    "colors": "U",
+    "manaValue": 2
+  }
+}

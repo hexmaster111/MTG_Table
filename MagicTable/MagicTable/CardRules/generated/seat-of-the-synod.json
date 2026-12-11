@@ -1,0 +1,15 @@
+{
+  "card": {
+    "name": "Seat of the Synod",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Artifact Land",
+    "text": "{T}: Add {U}.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact Land",
+    "produces": "U",
+    "colors": ""
+  }
+}

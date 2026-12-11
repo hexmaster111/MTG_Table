@@ -1,0 +1,79 @@
+{
+  "card": {
+    "name": "Arbor Colossus",
+    "layout": "normal",
+    "manaCost": "{2}{G}{G}{G}",
+    "manaValue": 5,
+    "type": "Creature — Giant",
+    "text": "Reach\n{3}{G}{G}{G}: Monstrosity 3. (If this creature isn't monstrous, put three +1/+1 counters on it and it becomes monstrous.)\nWhen this creature becomes monstrous, destroy target creature with flying an opponent controls.",
+    "colors": "G",
+    "power": "6",
+    "toughness": "6"
+  },
+  "rules": {
+    "type": "Creature — Giant",
+    "power": "6",
+    "toughness": "6",
+    "manaCost": "{2}{G}{G}{G}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{3}{G}{G}{G}: Monstrosity 3.",
+        "effects": [
+          {
+            "effect": "monstrosity",
+            "n": 3
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{3}{G}{G}{G}"
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "When this creature becomes monstrous, destroy target creature with flying an opponent controls.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "graveyard",
+            "destroy": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature with flying an opponent controls",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "creatureKeyword": "flying"
+            },
+            "zone": "battlefield",
+            "whose": "opponents",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "event": "monstrous",
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "reach"
+    ],
+    "colors": "G",
+    "manaValue": 5
+  }
+}

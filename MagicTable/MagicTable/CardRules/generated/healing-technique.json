@@ -1,0 +1,64 @@
+{
+  "card": {
+    "name": "Healing Technique",
+    "layout": "normal",
+    "manaCost": "{3}{G}",
+    "manaValue": 4,
+    "type": "Sorcery",
+    "text": "Demonstrate (When you cast this spell, you may copy it. If you do, choose an opponent to also copy it. Players may choose new targets for their copies.)\nReturn target card from your graveyard to your hand. You gain life equal to that card's mana value. Exile Healing Technique.",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{3}{G}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Return target card from your graveyard to your hand. You gain life equal to that card's mana value. Exile Healing Technique.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "hand",
+            "toController": true
+          },
+          {
+            "effect": "setXManaValue"
+          },
+          {
+            "effect": "life",
+            "delta": 1,
+            "perX": true
+          },
+          {
+            "effect": "exileSelf"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target card",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "graveyard",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        ]
+      }
+    ],
+    "keywords": [
+      "demonstrate"
+    ],
+    "colors": "G",
+    "manaValue": 4
+  }
+}

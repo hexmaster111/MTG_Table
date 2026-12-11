@@ -1,0 +1,39 @@
+{
+  "card": {
+    "name": "Wrath of God",
+    "layout": "normal",
+    "manaCost": "{2}{W}{W}",
+    "manaValue": 4,
+    "type": "Sorcery",
+    "text": "Destroy all creatures. They can't be regenerated.",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{2}{W}{W}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Destroy all creatures. They can't be regenerated.",
+        "effects": [
+          {
+            "effect": "destroyAll",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "noRegen": true
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "W",
+    "manaValue": 4
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "card": {
+    "name": "Breena, the Demagogue",
+    "layout": "normal",
+    "manaCost": "{1}{W}{B}",
+    "manaValue": 3,
+    "type": "Legendary Creature — Bird Warlock",
+    "text": "Flying\nWhenever a player attacks one of your opponents, if that opponent has more life than another of your opponents, that attacking player draws a card and you put two +1/+1 counters on a creature you control.",
+    "colors": "WB",
+    "power": "1",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Legendary Creature — Bird Warlock",
+    "power": "1",
+    "toughness": "3",
+    "manaCost": "{1}{W}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever a player attacks one of your opponents, if that opponent has more life than another of your opponents, that attacking player draws a card and you put two +1/+1 counters on a creature you control.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "WB",
+    "manaValue": 3
+  }
+}

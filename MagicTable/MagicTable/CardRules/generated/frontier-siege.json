@@ -1,0 +1,113 @@
+{
+  "card": {
+    "name": "Frontier Siege",
+    "layout": "normal",
+    "manaCost": "{3}{G}",
+    "manaValue": 4,
+    "type": "Enchantment",
+    "text": "As this enchantment enters, choose Khans or Dragons.\n• Khans — At the beginning of each of your main phases, add {G}{G}.\n• Dragons — Whenever a creature you control with flying enters, you may have it fight target creature you don't control.",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{3}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "As this enchantment enters, choose Khans or Dragons.",
+        "effects": [
+          {
+            "effect": "chooseMode",
+            "modes": [
+              "Khans",
+              "Dragons"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "mode",
+            "prompt": "Khans / Dragons",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1,
+            "labels": [
+              "Khans",
+              "Dragons"
+            ]
+          }
+        ],
+        "trigger": {
+          "self": true
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "• Khans — At the beginning of each of your main phases, add {G}{G}.",
+        "effects": [],
+        "choices": [],
+        "requiresMode": "Khans"
+      },
+      {
+        "kind": "triggered",
+        "text": "• Dragons — Whenever a creature you control with flying enters, you may have it fight target creature you don't control.",
+        "effects": [
+          {
+            "effect": "fight",
+            "a": {
+              "event": true
+            },
+            "b": {
+              "slot": 0
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature you don't control",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "opponents",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "self": true,
+          "others": true,
+          "filter": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": "",
+            "creatureKeyword": "flying"
+          },
+          "whose": "you"
+        },
+        "optional": true,
+        "requiresMode": "Dragons"
+      }
+    ],
+    "colors": "G",
+    "manaValue": 4
+  }
+}

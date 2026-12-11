@@ -1,0 +1,69 @@
+{
+  "card": {
+    "name": "Dread Cacodemon",
+    "layout": "normal",
+    "manaCost": "{7}{B}{B}{B}",
+    "manaValue": 10,
+    "type": "Creature — Demon",
+    "text": "When this creature enters, if you cast it from your hand, destroy all creatures your opponents control, then tap all other creatures you control.",
+    "colors": "B",
+    "power": "8",
+    "toughness": "8"
+  },
+  "rules": {
+    "type": "Creature — Demon",
+    "power": "8",
+    "toughness": "8",
+    "manaCost": "{7}{B}{B}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, if you cast it from your hand, destroy all creatures your opponents control, then tap all other creatures you control.",
+        "effects": [
+          {
+            "effect": "ifState",
+            "cond": {
+              "kind": "castFromHand"
+            },
+            "then": [
+              {
+                "effect": "destroyAll",
+                "filter": {
+                  "types": [
+                    "creature"
+                  ],
+                  "noneOf": [],
+                  "colors": "",
+                  "notColors": ""
+                },
+                "whose": "opponents"
+              },
+              {
+                "effect": "tap",
+                "what": {
+                  "group": {
+                    "types": [
+                      "creature"
+                    ],
+                    "noneOf": [],
+                    "colors": "",
+                    "notColors": ""
+                  },
+                  "groupWhose": "you"
+                },
+                "tap": true
+              }
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "colors": "B",
+    "manaValue": 10
+  }
+}

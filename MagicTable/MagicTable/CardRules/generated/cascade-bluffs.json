@@ -1,0 +1,15 @@
+{
+  "card": {
+    "name": "Cascade Bluffs",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "{T}: Add {C}.\n{U/R}, {T}: Add {U}{U}, {U}{R}, or {R}{R}.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "URC",
+    "colors": ""
+  }
+}

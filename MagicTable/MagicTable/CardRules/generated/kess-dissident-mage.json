@@ -1,0 +1,32 @@
+{
+  "card": {
+    "name": "Kess, Dissident Mage",
+    "layout": "normal",
+    "manaCost": "{1}{U}{B}{R}",
+    "manaValue": 4,
+    "type": "Legendary Creature — Human Wizard",
+    "text": "Flying\nOnce during each of your turns, you may cast an instant or sorcery spell from your graveyard. If a spell cast this way would be put into your graveyard, exile it instead.",
+    "colors": "UBR",
+    "power": "3",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Legendary Creature — Human Wizard",
+    "power": "3",
+    "toughness": "4",
+    "manaCost": "{1}{U}{B}{R}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Once during each of your turns, you may cast an instant or sorcery spell from your graveyard. If a spell cast this way would be put into your graveyard, exile it instead.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "UBR",
+    "manaValue": 4
+  }
+}

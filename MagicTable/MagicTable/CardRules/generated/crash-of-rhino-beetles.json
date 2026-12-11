@@ -1,0 +1,32 @@
+{
+  "card": {
+    "name": "Crash of Rhino Beetles",
+    "layout": "normal",
+    "manaCost": "{4}{G}",
+    "manaValue": 5,
+    "type": "Creature — Insect",
+    "text": "Trample\nThis creature gets +10/+10 as long as you control ten or more lands.",
+    "colors": "G",
+    "power": "5",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Creature — Insect",
+    "power": "5",
+    "toughness": "5",
+    "manaCost": "{4}{G}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This creature gets +10/+10 as long as you control ten or more lands.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "trample"
+    ],
+    "colors": "G",
+    "manaValue": 5
+  }
+}

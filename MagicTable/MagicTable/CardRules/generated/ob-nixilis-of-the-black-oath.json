@@ -1,0 +1,88 @@
+{
+  "card": {
+    "name": "Ob Nixilis of the Black Oath",
+    "layout": "normal",
+    "manaCost": "{3}{B}{B}",
+    "manaValue": 5,
+    "type": "Legendary Planeswalker — Nixilis",
+    "text": "[+2]: Each opponent loses 1 life. You gain life equal to the life lost this way.\n[−2]: Create a 5/5 black Demon creature token with flying. You lose 2 life.\n[−8]: You get an emblem with \"{1}{B}, Sacrifice a creature: You gain X life and draw X cards, where X is the sacrificed creature's power.\"\nOb Nixilis of the Black Oath can be your commander.",
+    "colors": "B",
+    "loyalty": "3"
+  },
+  "rules": {
+    "type": "Legendary Planeswalker — Nixilis",
+    "manaCost": "{3}{B}{B}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "[+2]: Each opponent loses 1 life. You gain life equal to the life lost this way.",
+        "effects": [
+          {
+            "effect": "life",
+            "who": "eachOpponent",
+            "delta": -1
+          },
+          {
+            "effect": "gainEqual"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "loyalty": 2,
+          "counterKind": "loyalty"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "[−2]: Create a 5/5 black Demon creature token with flying. You lose 2 life.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "5/5 Demon"
+          },
+          {
+            "effect": "life",
+            "delta": -2
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "loyalty": -2,
+          "counterKind": "loyalty"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "[−8]: You get an emblem with \"{1}{B}, Sacrifice a creature: You gain X life and draw X cards, where X is the sacrificed creature's power.\"",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "You get an emblem with \"{1}{B}, Sacrifice a creature: You gain X life and draw X cards, where X is the sacrificed creature's power.\"."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "loyalty": -8,
+          "counterKind": "loyalty"
+        }
+      },
+      {
+        "kind": "static",
+        "text": "Ob Nixilis of the Black Oath can be your commander.",
+        "effects": [
+          {
+            "effect": "nothing"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "B",
+    "manaValue": 5,
+    "loyalty": "3"
+  }
+}

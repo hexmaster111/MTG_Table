@@ -1,0 +1,39 @@
+{
+  "card": {
+    "name": "Steam Augury",
+    "layout": "normal",
+    "manaCost": "{2}{U}{R}",
+    "manaValue": 4,
+    "type": "Instant",
+    "text": "Reveal the top five cards of your library and separate them into two piles. An opponent chooses one of those piles. Put that pile into your hand and the other into your graveyard.",
+    "colors": "UR"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{2}{U}{R}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Reveal the top five cards of your library and separate them into two piles. An opponent chooses one of those piles. Put that pile into your hand and the other into your graveyard.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Reveal the top five cards of your library and separate them into two piles."
+          },
+          {
+            "effect": "byHand",
+            "text": "An opponent chooses one of those piles."
+          },
+          {
+            "effect": "byHand",
+            "text": "Put that pile into your hand and the other into your graveyard."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "UR",
+    "manaValue": 4
+  }
+}

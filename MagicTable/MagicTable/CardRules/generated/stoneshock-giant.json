@@ -1,0 +1,65 @@
+{
+  "card": {
+    "name": "Stoneshock Giant",
+    "layout": "normal",
+    "manaCost": "{3}{R}{R}",
+    "manaValue": 5,
+    "type": "Creature — Giant",
+    "text": "{6}{R}{R}: Monstrosity 3. (If this creature isn't monstrous, put three +1/+1 counters on it and it becomes monstrous.)\nWhen this creature becomes monstrous, creatures without flying your opponents control can't block this turn.",
+    "colors": "R",
+    "power": "5",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Giant",
+    "power": "5",
+    "toughness": "4",
+    "manaCost": "{3}{R}{R}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{6}{R}{R}: Monstrosity 3.",
+        "effects": [
+          {
+            "effect": "monstrosity",
+            "n": 3
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{6}{R}{R}"
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "When this creature becomes monstrous, creatures without flying your opponents control can't block this turn.",
+        "effects": [
+          {
+            "effect": "cantBlockTurn",
+            "who": {
+              "group": {
+                "types": [
+                  "creature"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": "",
+                "withoutKeyword": "flying"
+              },
+              "groupWhose": "opponents"
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "monstrous",
+          "self": true
+        }
+      }
+    ],
+    "colors": "R",
+    "manaValue": 5
+  }
+}

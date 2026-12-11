@@ -1,0 +1,42 @@
+{
+  "card": {
+    "name": "Kozilek, the Great Distortion",
+    "layout": "normal",
+    "manaCost": "{8}{C}{C}",
+    "manaValue": 10,
+    "type": "Legendary Creature — Eldrazi",
+    "text": "When you cast this spell, if you have fewer than seven cards in hand, draw cards equal to the difference.\nMenace\nDiscard a card with mana value X: Counter target spell with mana value X.",
+    "colors": "",
+    "power": "12",
+    "toughness": "12"
+  },
+  "rules": {
+    "type": "Legendary Creature — Eldrazi",
+    "power": "12",
+    "toughness": "12",
+    "manaCost": "{8}{C}{C}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When you cast this spell, if you have fewer than seven cards in hand, draw cards equal to the difference.",
+        "effects": [],
+        "choices": [],
+        "trigger": {
+          "event": "cast",
+          "self": true
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "Discard a card with mana value X: Counter target spell with mana value X.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "menace"
+    ],
+    "colors": "",
+    "manaValue": 10
+  }
+}

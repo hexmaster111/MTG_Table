@@ -1,0 +1,65 @@
+{
+  "card": {
+    "name": "Oath of Teferi",
+    "layout": "normal",
+    "manaCost": "{3}{W}{U}",
+    "manaValue": 5,
+    "type": "Legendary Enchantment",
+    "text": "When Oath of Teferi enters, exile another target permanent you control. Return it to the battlefield under its owner's control at the beginning of the next end step.\nYou may activate the loyalty abilities of planeswalkers you control twice each turn rather than only once.",
+    "colors": "WU"
+  },
+  "rules": {
+    "type": "Legendary Enchantment",
+    "manaCost": "{3}{W}{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When Oath of Teferi enters, exile another target permanent you control. Return it to the battlefield under its owner's control at the beginning of the next end step.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "exile"
+          },
+          {
+            "effect": "delayedReturn"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "another target permanent you control",
+            "filter": {
+              "types": [],
+              "noneOf": [
+                "Instant",
+                "Sorcery"
+              ],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1,
+            "other": true
+          }
+        ],
+        "trigger": {
+          "self": true
+        }
+      },
+      {
+        "kind": "static",
+        "text": "You may activate the loyalty abilities of planeswalkers you control twice each turn rather than only once.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "WU",
+    "manaValue": 5
+  }
+}

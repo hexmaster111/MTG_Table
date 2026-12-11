@@ -1,0 +1,65 @@
+{
+  "card": {
+    "name": "Golgari Grave-Troll",
+    "layout": "normal",
+    "manaCost": "{4}{G}",
+    "manaValue": 5,
+    "type": "Creature — Troll Skeleton",
+    "text": "This creature enters with a +1/+1 counter on it for each creature card in your graveyard.\n{1}, Remove a +1/+1 counter from this creature: Regenerate this creature.\nDredge 6 (If you would draw a card, you may mill six cards instead. If you do, return this card from your graveyard to your hand.)",
+    "colors": "G",
+    "power": "0",
+    "toughness": "0"
+  },
+  "rules": {
+    "type": "Creature — Troll Skeleton",
+    "power": "0",
+    "toughness": "0",
+    "manaCost": "{4}{G}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This creature enters with a +1/+1 counter on it for each creature card in your graveyard.",
+        "effects": [
+          {
+            "effect": "entersWithCounters",
+            "kind": "+1/+1",
+            "perGraveyard": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            }
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "{1}, Remove a +1/+1 counter from this creature: Regenerate this creature.",
+        "effects": [
+          {
+            "effect": "regenerate",
+            "what": {
+              "self": true
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{1}",
+          "removeCounters": 1,
+          "counterKind": "+1/+1"
+        }
+      }
+    ],
+    "keywords": [
+      "dredge"
+    ],
+    "colors": "G",
+    "manaValue": 5
+  }
+}

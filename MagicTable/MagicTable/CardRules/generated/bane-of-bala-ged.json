@@ -1,0 +1,38 @@
+{
+  "card": {
+    "name": "Bane of Bala Ged",
+    "layout": "normal",
+    "manaCost": "{7}",
+    "manaValue": 7,
+    "type": "Creature — Eldrazi",
+    "text": "Whenever this creature attacks, defending player exiles two permanents they control.",
+    "colors": "",
+    "power": "7",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Creature — Eldrazi",
+    "power": "7",
+    "toughness": "5",
+    "manaCost": "{7}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever this creature attacks, defending player exiles two permanents they control.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "defending player exiles two permanents they control."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "attacks",
+          "self": true
+        }
+      }
+    ],
+    "colors": "",
+    "manaValue": 7
+  }
+}

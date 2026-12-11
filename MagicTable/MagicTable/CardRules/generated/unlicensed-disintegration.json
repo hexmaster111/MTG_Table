@@ -1,0 +1,56 @@
+{
+  "card": {
+    "name": "Unlicensed Disintegration",
+    "layout": "normal",
+    "manaCost": "{1}{B}{R}",
+    "manaValue": 3,
+    "type": "Instant",
+    "text": "Destroy target creature. If you control an artifact, Unlicensed Disintegration deals 3 damage to that creature's controller.",
+    "colors": "BR"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{1}{B}{R}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Destroy target creature. If you control an artifact, Unlicensed Disintegration deals 3 damage to that creature's controller.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "graveyard",
+            "destroy": true
+          },
+          {
+            "effect": "byHand",
+            "text": "If you control an artifact, Unlicensed Disintegration deals 3 damage to that creature's controller."
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ]
+      }
+    ],
+    "colors": "BR",
+    "manaValue": 3
+  }
+}

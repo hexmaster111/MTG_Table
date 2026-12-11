@@ -1,0 +1,89 @@
+{
+  "card": {
+    "name": "Nahiri, the Lithomancer",
+    "layout": "normal",
+    "manaCost": "{3}{W}{W}",
+    "manaValue": 5,
+    "type": "Legendary Planeswalker — Nahiri",
+    "text": "[+2]: Create a 1/1 white Kor Soldier creature token. You may attach an Equipment you control to it.\n[−2]: You may put an Equipment card from your hand or graveyard onto the battlefield.\n[−10]: Create a colorless Equipment artifact token named Stoneforged Blade. It has indestructible, \"Equipped creature gets +5/+5 and has double strike,\" and equip {0}.\nNahiri, the Lithomancer can be your commander.",
+    "colors": "W",
+    "loyalty": "3"
+  },
+  "rules": {
+    "type": "Legendary Planeswalker — Nahiri",
+    "manaCost": "{3}{W}{W}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "[+2]: Create a 1/1 white Kor Soldier creature token. You may attach an Equipment you control to it.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "1/1 Kor Soldier"
+          },
+          {
+            "effect": "byHand",
+            "text": "You may attach an Equipment you control to it."
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "loyalty": 2,
+          "counterKind": "loyalty"
+        },
+        "optional": true
+      },
+      {
+        "kind": "activated",
+        "text": "[−2]: You may put an Equipment card from your hand or graveyard onto the battlefield.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "You may put an Equipment card from your hand or graveyard onto the battlefield."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "loyalty": -2,
+          "counterKind": "loyalty"
+        },
+        "optional": true
+      },
+      {
+        "kind": "activated",
+        "text": "[−10]: Create a colorless Equipment artifact token named Stoneforged Blade. It has indestructible, \"Equipped creature gets +5/+5 and has double strike,\" and equip {0}.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Create a colorless Equipment artifact token named Stoneforged Blade."
+          },
+          {
+            "effect": "byHand",
+            "text": "It has indestructible, \"Equipped creature gets +5/+5 and has double strike,\" and equip {0}."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "loyalty": -10,
+          "counterKind": "loyalty"
+        }
+      },
+      {
+        "kind": "static",
+        "text": "Nahiri, the Lithomancer can be your commander.",
+        "effects": [
+          {
+            "effect": "nothing"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "W",
+    "manaValue": 5,
+    "loyalty": "3"
+  }
+}

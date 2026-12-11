@@ -1,0 +1,55 @@
+{
+  "card": {
+    "name": "Dispatch",
+    "layout": "normal",
+    "manaCost": "{W}",
+    "manaValue": 1,
+    "type": "Instant",
+    "text": "Tap target creature.\nMetalcraft — If you control three or more artifacts, exile that creature.",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{W}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Tap target creature. If you control three or more artifacts, exile that creature.",
+        "effects": [
+          {
+            "effect": "tap",
+            "what": {
+              "slot": 0
+            },
+            "tap": true
+          },
+          {
+            "effect": "byHand",
+            "text": "If you control three or more artifacts, exile that creature."
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ]
+      }
+    ],
+    "colors": "W",
+    "manaValue": 1
+  }
+}

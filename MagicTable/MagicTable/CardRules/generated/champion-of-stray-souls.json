@@ -1,0 +1,105 @@
+{
+  "card": {
+    "name": "Champion of Stray Souls",
+    "layout": "normal",
+    "manaCost": "{4}{B}{B}",
+    "manaValue": 6,
+    "type": "Creature — Skeleton Warrior",
+    "text": "{3}{B}{B}, {T}, Sacrifice X other creatures: Return X target creature cards from your graveyard to the battlefield.\n{5}{B}{B}: Put this card from your graveyard on top of your library.",
+    "colors": "B",
+    "power": "4",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Skeleton Warrior",
+    "power": "4",
+    "toughness": "4",
+    "manaCost": "{4}{B}{B}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{3}{B}{B}, {T}, Sacrifice X other creatures: Return X target creature cards from your graveyard to the battlefield.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 1
+            },
+            "to": "battlefield",
+            "toController": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "other creatures to sacrifice (X)",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "max": 99
+          },
+          {
+            "kind": "card",
+            "prompt": "x target creature cards",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "graveyard",
+            "whose": "you",
+            "max": 99,
+            "maxIsX": true
+          }
+        ],
+        "cost": {
+          "mana": "{3}{B}{B}",
+          "tap": true,
+          "sacrifice": {
+            "kind": "card",
+            "prompt": "other creatures to sacrifice (X)",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "max": 99
+          },
+          "sacrificeX": true
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "{5}{B}{B}: Put this card from your graveyard on top of your library.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Put this card from your graveyard on top of your library."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "mana": "{5}{B}{B}"
+        }
+      }
+    ],
+    "colors": "B",
+    "manaValue": 6
+  }
+}

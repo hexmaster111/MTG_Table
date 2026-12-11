@@ -1,0 +1,29 @@
+{
+  "card": {
+    "name": "Bountiful Promenade",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "This land enters tapped unless you have two or more opponents.\n{T}: Add {G} or {W}.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "WG",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This land enters tapped unless you have two or more opponents.",
+        "effects": [
+          {
+            "effect": "entersTapped",
+            "minOpponents": 2
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": ""
+  }
+}

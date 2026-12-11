@@ -1,0 +1,38 @@
+{
+  "card": {
+    "name": "Foreboding Ruins",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "As this land enters, you may reveal a Swamp or Mountain card from your hand. If you don't, this land enters tapped.\n{T}: Add {B} or {R}.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "BR",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "As this land enters, you may reveal a Swamp or Mountain card from your hand. If you don't, this land enters tapped.",
+        "effects": [
+          {
+            "effect": "entersTapped",
+            "revealFromHand": {
+              "types": [
+                "Swamp",
+                "Mountain"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "anyType": true
+            }
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": ""
+  }
+}

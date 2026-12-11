@@ -1,0 +1,33 @@
+{
+  "card": {
+    "name": "Containment Priest",
+    "layout": "normal",
+    "manaCost": "{1}{W}",
+    "manaValue": 2,
+    "type": "Creature — Human Cleric",
+    "text": "Flash\nIf a nontoken creature would enter and it wasn't cast, exile it instead.",
+    "colors": "W",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Human Cleric",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{1}{W}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "If a nontoken creature would enter and it wasn't cast, exile it instead.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "flash"
+    ],
+    "colors": "W",
+    "manaValue": 2
+  }
+}

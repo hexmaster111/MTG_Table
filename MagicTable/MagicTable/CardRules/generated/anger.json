@@ -1,0 +1,60 @@
+{
+  "card": {
+    "name": "Anger",
+    "layout": "normal",
+    "manaCost": "{3}{R}",
+    "manaValue": 4,
+    "type": "Creature — Incarnation",
+    "text": "Haste\nAs long as this card is in your graveyard and you control a Mountain, creatures you control have haste.",
+    "colors": "R",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Incarnation",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{3}{R}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "As long as this card is in your graveyard and you control a Mountain, creatures you control have haste.",
+        "effects": [
+          {
+            "effect": "grantKeyword",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "keywords": [
+              "haste"
+            ],
+            "condition": {
+              "kind": "control",
+              "filter": {
+                "types": [
+                  "Mountain"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              }
+            },
+            "fromGraveyard": true
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "haste"
+    ],
+    "colors": "R",
+    "manaValue": 4
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "card": {
+    "name": "Veteran Explorer",
+    "layout": "normal",
+    "manaCost": "{G}",
+    "manaValue": 1,
+    "type": "Creature — Human Soldier Scout",
+    "text": "When this creature dies, each player may search their library for up to two basic land cards, put them onto the battlefield, then shuffle.",
+    "colors": "G",
+    "power": "1",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Human Soldier Scout",
+    "power": "1",
+    "toughness": "1",
+    "manaCost": "{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature dies, each player may search their library for up to two basic land cards, put them onto the battlefield, then shuffle.",
+        "effects": [
+          {
+            "effect": "eachSearch",
+            "who": "eachPlayer",
+            "slot": -1,
+            "search": {
+              "text": "up to two basic land",
+              "basic": true,
+              "types": [
+                "land"
+              ],
+              "count": 2,
+              "to": "battlefield"
+            },
+            "optional": true
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "dies",
+          "self": true
+        }
+      }
+    ],
+    "colors": "G",
+    "manaValue": 1
+  }
+}

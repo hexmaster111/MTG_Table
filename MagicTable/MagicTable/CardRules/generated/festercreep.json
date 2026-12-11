@@ -1,0 +1,64 @@
+{
+  "card": {
+    "name": "Festercreep",
+    "layout": "normal",
+    "manaCost": "{1}{B}",
+    "manaValue": 2,
+    "type": "Creature — Elemental",
+    "text": "This creature enters with a +1/+1 counter on it.\n{1}{B}, Remove a +1/+1 counter from this creature: All other creatures get -1/-1 until end of turn.",
+    "colors": "B",
+    "power": "0",
+    "toughness": "0"
+  },
+  "rules": {
+    "type": "Creature — Elemental",
+    "power": "0",
+    "toughness": "0",
+    "manaCost": "{1}{B}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This creature enters with a +1/+1 counter on it.",
+        "effects": [
+          {
+            "effect": "entersWithCounters",
+            "n": 1,
+            "kind": "+1/+1"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "{1}{B}, Remove a +1/+1 counter from this creature: All other creatures get -1/-1 until end of turn.",
+        "effects": [
+          {
+            "effect": "pump",
+            "p": -1,
+            "t": -1,
+            "who": {
+              "group": {
+                "types": [
+                  "creature"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              }
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{1}{B}",
+          "removeCounters": 1,
+          "counterKind": "+1/+1"
+        }
+      }
+    ],
+    "colors": "B",
+    "manaValue": 2
+  }
+}

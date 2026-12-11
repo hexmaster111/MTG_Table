@@ -1,0 +1,65 @@
+{
+  "card": {
+    "name": "Bruse Tarl, Boorish Herder",
+    "layout": "normal",
+    "manaCost": "{2}{R}{W}",
+    "manaValue": 4,
+    "type": "Legendary Creature — Human Ally",
+    "text": "Whenever Bruse Tarl enters or attacks, target creature you control gains double strike and lifelink until end of turn.\nPartner (You can have two commanders if both have partner.)",
+    "colors": "WR",
+    "power": "3",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Legendary Creature — Human Ally",
+    "power": "3",
+    "toughness": "3",
+    "manaCost": "{2}{R}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever Bruse Tarl enters or attacks, target creature you control gains double strike and lifelink until end of turn.",
+        "effects": [
+          {
+            "effect": "gainKeywords",
+            "who": {
+              "slot": 0
+            },
+            "keywords": [
+              "double",
+              "lifelink"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature you control",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "self": true,
+          "alsoAttacks": true
+        }
+      }
+    ],
+    "keywords": [
+      "partner"
+    ],
+    "colors": "WR",
+    "manaValue": 4
+  }
+}

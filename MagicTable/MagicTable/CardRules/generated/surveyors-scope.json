@@ -1,0 +1,38 @@
+{
+  "card": {
+    "name": "Surveyor's Scope",
+    "layout": "normal",
+    "manaCost": "{2}",
+    "manaValue": 2,
+    "type": "Artifact",
+    "text": "{T}, Exile this artifact: Search your library for up to X basic land cards, where X is the number of players who control at least two more lands than you. Put those cards onto the battlefield, then shuffle.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact",
+    "manaCost": "{2}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{T}, Exile this artifact: Search your library for up to X basic land cards, where X is the number of players who control at least two more lands than you. Put those cards onto the battlefield, then shuffle.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Search your library for up to X basic land cards, where X is the number of players who control at least two more lands than you."
+          },
+          {
+            "effect": "byHand",
+            "text": "Put those cards onto the battlefield, then shuffle."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "tap": true,
+          "exileSelf": true
+        }
+      }
+    ],
+    "colors": "",
+    "manaValue": 2
+  }
+}

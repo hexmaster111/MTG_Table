@@ -1,0 +1,52 @@
+{
+  "card": {
+    "name": "Distorting Wake",
+    "layout": "normal",
+    "manaCost": "{X}{U}{U}{U}",
+    "manaValue": 3,
+    "type": "Sorcery",
+    "text": "Return X target nonland permanents to their owners' hands.",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{X}{U}{U}{U}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Return X target nonland permanents to their owners' hands.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "hand"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "x target nonland permanents",
+            "filter": {
+              "types": [],
+              "noneOf": [
+                "land",
+                "Instant",
+                "Sorcery"
+              ],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "max": 99,
+            "maxIsX": true
+          }
+        ]
+      }
+    ],
+    "colors": "U",
+    "manaValue": 3
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "card": {
+    "name": "Incubation Druid",
+    "layout": "normal",
+    "manaCost": "{1}{G}",
+    "manaValue": 2,
+    "type": "Creature — Elf Druid",
+    "text": "{T}: Add one mana of any type that a land you control could produce. If this creature has a +1/+1 counter on it, add three mana of that type instead.\n{3}{G}{G}: Adapt 3. (If this creature has no +1/+1 counters on it, put three +1/+1 counters on it.)",
+    "colors": "G",
+    "power": "0",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Elf Druid",
+    "power": "0",
+    "toughness": "2",
+    "manaCost": "{1}{G}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{3}{G}{G}: Adapt 3.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Adapt 3."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "mana": "{3}{G}{G}"
+        }
+      }
+    ],
+    "colors": "G",
+    "manaValue": 2
+  }
+}

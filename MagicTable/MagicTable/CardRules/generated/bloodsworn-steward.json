@@ -1,0 +1,63 @@
+{
+  "card": {
+    "name": "Bloodsworn Steward",
+    "layout": "normal",
+    "manaCost": "{2}{R}{R}",
+    "manaValue": 4,
+    "type": "Creature — Vampire Knight",
+    "text": "Flying\nCommander creatures you control get +2/+2 and have haste.",
+    "colors": "R",
+    "power": "4",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Vampire Knight",
+    "power": "4",
+    "toughness": "4",
+    "manaCost": "{2}{R}{R}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Commander creatures you control get +2/+2 and have haste.",
+        "effects": [
+          {
+            "effect": "lord",
+            "filter": {
+              "types": [
+                "Commander",
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "p": 2,
+            "t": 2
+          },
+          {
+            "effect": "grantKeyword",
+            "filter": {
+              "types": [
+                "Commander",
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "keywords": [
+              "haste"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "R",
+    "manaValue": 4
+  }
+}

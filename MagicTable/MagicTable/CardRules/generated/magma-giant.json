@@ -1,0 +1,59 @@
+{
+  "card": {
+    "name": "Magma Giant",
+    "layout": "normal",
+    "manaCost": "{5}{R}{R}",
+    "manaValue": 7,
+    "type": "Creature — Giant",
+    "text": "When this creature enters, it deals 2 damage to each creature and each player.",
+    "colors": "R",
+    "power": "5",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Creature — Giant",
+    "power": "5",
+    "toughness": "5",
+    "manaCost": "{5}{R}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, it deals 2 damage to each creature and each player.",
+        "effects": [
+          {
+            "effect": "all",
+            "effects": [
+              {
+                "effect": "damage",
+                "n": 2,
+                "to": {
+                  "group": {
+                    "types": [
+                      "creature"
+                    ],
+                    "noneOf": [],
+                    "colors": "",
+                    "notColors": ""
+                  }
+                }
+              },
+              {
+                "effect": "life",
+                "who": "eachPlayer",
+                "delta": -2,
+                "damage": true
+              }
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "colors": "R",
+    "manaValue": 7
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "card": {
+    "name": "Thragtusk",
+    "layout": "normal",
+    "manaCost": "{4}{G}",
+    "manaValue": 5,
+    "type": "Creature — Beast",
+    "text": "When this creature enters, you gain 5 life.\nWhen this creature leaves the battlefield, create a 3/3 green Beast creature token.",
+    "colors": "G",
+    "power": "5",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Beast",
+    "power": "5",
+    "toughness": "3",
+    "manaCost": "{4}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, you gain 5 life.",
+        "effects": [
+          {
+            "effect": "life",
+            "delta": 5
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "When this creature leaves the battlefield, create a 3/3 green Beast creature token.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "3/3 Beast"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "leavesBattlefield",
+          "self": true
+        }
+      }
+    ],
+    "colors": "G",
+    "manaValue": 5
+  }
+}

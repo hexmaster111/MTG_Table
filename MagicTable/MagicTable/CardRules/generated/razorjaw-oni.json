@@ -1,0 +1,29 @@
+{
+  "card": {
+    "name": "Razorjaw Oni",
+    "layout": "normal",
+    "manaCost": "{3}{B}",
+    "manaValue": 4,
+    "type": "Creature — Demon Spirit",
+    "text": "Black creatures can't block.",
+    "colors": "B",
+    "power": "4",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Creature — Demon Spirit",
+    "power": "4",
+    "toughness": "5",
+    "manaCost": "{3}{B}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Black creatures can't block.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "B",
+    "manaValue": 4
+  }
+}

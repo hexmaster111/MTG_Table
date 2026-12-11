@@ -1,0 +1,40 @@
+{
+  "card": {
+    "name": "Desolation Twin",
+    "layout": "normal",
+    "manaCost": "{10}",
+    "manaValue": 10,
+    "type": "Creature — Eldrazi",
+    "text": "When you cast this spell, create a 10/10 colorless Eldrazi creature token.",
+    "colors": "",
+    "power": "10",
+    "toughness": "10"
+  },
+  "rules": {
+    "type": "Creature — Eldrazi",
+    "power": "10",
+    "toughness": "10",
+    "manaCost": "{10}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When you cast this spell, create a 10/10 colorless Eldrazi creature token.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "10/10 Eldrazi"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "cast",
+          "self": true
+        }
+      }
+    ],
+    "colors": "",
+    "manaValue": 10
+  }
+}

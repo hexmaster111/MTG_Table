@@ -1,0 +1,72 @@
+{
+  "card": {
+    "name": "Court Hussar",
+    "layout": "normal",
+    "manaCost": "{2}{U}",
+    "manaValue": 3,
+    "type": "Creature — Vedalken Knight",
+    "text": "Vigilance\nWhen this creature enters, look at the top three cards of your library, then put one of them into your hand and the rest on the bottom of your library in any order.\nWhen this creature enters, sacrifice it unless {W} was spent to cast it.",
+    "colors": "U",
+    "power": "1",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Vedalken Knight",
+    "power": "1",
+    "toughness": "3",
+    "manaCost": "{2}{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, look at the top three cards of your library, then put one of them into your hand and the rest on the bottom of your library in any order.",
+        "effects": [
+          {
+            "effect": "lookPut",
+            "n": 3,
+            "to": "hand"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "top",
+            "prompt": "a card to put into your hand",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "whose": "you",
+            "min": 1,
+            "max": 1,
+            "look": 3
+          }
+        ],
+        "trigger": {
+          "self": true
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, sacrifice it unless {W} was spent to cast it.",
+        "effects": [],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true
+        },
+        "onSkip": [
+          {
+            "effect": "sacrificeSelf"
+          }
+        ]
+      }
+    ],
+    "keywords": [
+      "vigilance"
+    ],
+    "colors": "U",
+    "manaValue": 3
+  }
+}

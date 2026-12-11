@@ -1,0 +1,51 @@
+{
+  "card": {
+    "name": "Deep Analysis",
+    "layout": "normal",
+    "manaCost": "{3}{U}",
+    "manaValue": 4,
+    "type": "Sorcery",
+    "text": "Target player draws two cards.\nFlashback—{1}{U}, Pay 3 life. (You may cast this card from your graveyard for its flashback cost. Then exile it.)",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{3}{U}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Target player draws two cards.",
+        "effects": [
+          {
+            "effect": "draw",
+            "who": "target",
+            "n": 2,
+            "slot": 0
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "player",
+            "prompt": "target player",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ]
+      }
+    ],
+    "keywords": [
+      "flashback",
+      "pay"
+    ],
+    "colors": "U",
+    "manaValue": 4
+  }
+}

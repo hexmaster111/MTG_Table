@@ -1,0 +1,28 @@
+{
+  "card": {
+    "name": "Azorius Guildgate",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land — Gate",
+    "text": "This land enters tapped.\n{T}: Add {W} or {U}.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land — Gate",
+    "produces": "WU",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This land enters tapped.",
+        "effects": [
+          {
+            "effect": "entersTapped"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": ""
+  }
+}

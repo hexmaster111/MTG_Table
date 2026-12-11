@@ -1,0 +1,53 @@
+{
+  "card": {
+    "name": "Utter End",
+    "layout": "normal",
+    "manaCost": "{2}{W}{B}",
+    "manaValue": 4,
+    "type": "Instant",
+    "text": "Exile target nonland permanent.",
+    "colors": "WB"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{2}{W}{B}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Exile target nonland permanent.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "exile"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target nonland permanent",
+            "filter": {
+              "types": [],
+              "noneOf": [
+                "land",
+                "Instant",
+                "Sorcery"
+              ],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ]
+      }
+    ],
+    "colors": "WB",
+    "manaValue": 4
+  }
+}

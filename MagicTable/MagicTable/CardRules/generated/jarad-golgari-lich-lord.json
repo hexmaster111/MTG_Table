@@ -1,0 +1,149 @@
+{
+  "card": {
+    "name": "Jarad, Golgari Lich Lord",
+    "layout": "normal",
+    "manaCost": "{B}{B}{G}{G}",
+    "manaValue": 4,
+    "type": "Legendary Creature — Zombie Elf",
+    "text": "Jarad gets +1/+1 for each creature card in your graveyard.\n{1}{B}{G}, Sacrifice another creature: Each opponent loses life equal to the sacrificed creature's power.\nSacrifice a Swamp and a Forest: Return this card from your graveyard to your hand.",
+    "colors": "BG",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Legendary Creature — Zombie Elf",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{B}{B}{G}{G}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Jarad gets +1/+1 for each creature card in your graveyard.",
+        "effects": [
+          {
+            "effect": "statBoost",
+            "who": "self",
+            "p": 1,
+            "t": 1,
+            "per": {
+              "kind": "x",
+              "x": {
+                "yours": {
+                  "types": [
+                    "creature"
+                  ],
+                  "noneOf": [],
+                  "colors": "",
+                  "notColors": ""
+                },
+                "graveyard": true
+              }
+            }
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "{1}{B}{G}, Sacrifice another creature: Each opponent loses life equal to the sacrificed creature's power.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Each opponent loses life equal to the sacrificed creature's power."
+          }
+        ],
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "creature to sacrifice",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1,
+            "other": true
+          }
+        ],
+        "cost": {
+          "mana": "{1}{B}{G}",
+          "sacrifice": {
+            "kind": "card",
+            "prompt": "creature to sacrifice",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1,
+            "other": true
+          }
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "Sacrifice a Swamp and a Forest: Return this card from your graveyard to your hand.",
+        "effects": [
+          {
+            "effect": "returnSelfToHand"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "Swamp and a Forest to sacrifice",
+            "filter": {
+              "types": [
+                "Swamp",
+                "Forest"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "sacrifice": {
+            "kind": "card",
+            "prompt": "Swamp and a Forest to sacrifice",
+            "filter": {
+              "types": [
+                "Swamp",
+                "Forest"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        },
+        "fromGraveyard": true
+      }
+    ],
+    "colors": "BG",
+    "manaValue": 4
+  }
+}

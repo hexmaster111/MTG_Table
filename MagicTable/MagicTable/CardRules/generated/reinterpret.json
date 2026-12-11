@@ -1,0 +1,18 @@
+{
+  "card": {
+    "name": "Reinterpret",
+    "layout": "normal",
+    "manaCost": "{2}{U}{R}",
+    "manaValue": 4,
+    "type": "Instant",
+    "text": "Counter target spell. You may cast a spell with equal or lesser mana value from your hand without paying its mana cost.",
+    "colors": "UR"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{2}{U}{R}",
+    "flash": true,
+    "colors": "UR",
+    "manaValue": 4
+  }
+}

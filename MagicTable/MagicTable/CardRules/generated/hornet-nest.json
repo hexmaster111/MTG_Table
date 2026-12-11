@@ -1,0 +1,43 @@
+{
+  "card": {
+    "name": "Hornet Nest",
+    "layout": "normal",
+    "manaCost": "{2}{G}",
+    "manaValue": 3,
+    "type": "Creature — Insect",
+    "text": "Defender (This creature can't attack.)\nWhenever this creature is dealt damage, create that many 1/1 green Insect creature tokens with flying and deathtouch. (Any amount of damage a creature with deathtouch deals to a creature is enough to destroy it.)",
+    "colors": "G",
+    "power": "0",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Insect",
+    "power": "0",
+    "toughness": "2",
+    "manaCost": "{2}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever this creature is dealt damage, create that many 1/1 green Insect creature tokens with flying and deathtouch.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": -1,
+            "label": "1/1 Insect"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "isDealtDamage",
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "defender"
+    ],
+    "colors": "G",
+    "manaValue": 3
+  }
+}

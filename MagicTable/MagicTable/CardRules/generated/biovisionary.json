@@ -1,0 +1,33 @@
+{
+  "card": {
+    "name": "Biovisionary",
+    "layout": "normal",
+    "manaCost": "{1}{G}{U}",
+    "manaValue": 3,
+    "type": "Creature — Human Wizard",
+    "text": "At the beginning of the end step, if you control four or more creatures named Biovisionary, you win the game.",
+    "colors": "UG",
+    "power": "2",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Human Wizard",
+    "power": "2",
+    "toughness": "3",
+    "manaCost": "{1}{G}{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of the end step, if you control four or more creatures named Biovisionary, you win the game.",
+        "effects": [],
+        "choices": [],
+        "trigger": {
+          "event": "endStep",
+          "self": true
+        }
+      }
+    ],
+    "colors": "UG",
+    "manaValue": 3
+  }
+}

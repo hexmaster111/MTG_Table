@@ -1,0 +1,18 @@
+{
+  "card": {
+    "name": "Gruul Signet",
+    "layout": "normal",
+    "manaCost": "{2}",
+    "manaValue": 2,
+    "type": "Artifact",
+    "text": "{1}, {T}: Add {R}{G}.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact",
+    "produces": "RG",
+    "manaCost": "{2}",
+    "colors": "",
+    "manaValue": 2
+  }
+}

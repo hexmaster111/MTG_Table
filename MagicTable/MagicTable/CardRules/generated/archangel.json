@@ -1,0 +1,25 @@
+{
+  "card": {
+    "name": "Archangel",
+    "layout": "normal",
+    "manaCost": "{5}{W}{W}",
+    "manaValue": 7,
+    "type": "Creature — Angel",
+    "text": "Flying, vigilance",
+    "colors": "W",
+    "power": "5",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Creature — Angel",
+    "power": "5",
+    "toughness": "5",
+    "manaCost": "{5}{W}{W}",
+    "keywords": [
+      "flying",
+      "vigilance"
+    ],
+    "colors": "W",
+    "manaValue": 7
+  }
+}

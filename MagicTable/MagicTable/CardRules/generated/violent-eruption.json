@@ -1,0 +1,34 @@
+{
+  "card": {
+    "name": "Violent Eruption",
+    "layout": "normal",
+    "manaCost": "{1}{R}{R}{R}",
+    "manaValue": 4,
+    "type": "Instant",
+    "text": "Violent Eruption deals 4 damage divided as you choose among any number of targets.\nMadness {1}{R}{R} (If you discard this card, discard it into exile. When you do, cast it for its madness cost or put it into your graveyard.)",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{1}{R}{R}{R}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Violent Eruption deals 4 damage divided as you choose among any number of targets.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Violent Eruption deals 4 damage divided as you choose among any number of targets."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "madness"
+    ],
+    "colors": "R",
+    "manaValue": 4
+  }
+}

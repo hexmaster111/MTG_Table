@@ -1,0 +1,27 @@
+{
+  "card": {
+    "name": "Elementalist's Palette",
+    "layout": "normal",
+    "manaCost": "{3}",
+    "manaValue": 3,
+    "type": "Artifact",
+    "text": "Whenever you cast a spell with {X} in its mana cost, put two charge counters on this artifact.\n{T}: Add one mana of any color.\n{T}: Add {C} for each charge counter on this artifact. Spend this mana only on costs that contain {X}.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact",
+    "produces": "*",
+    "manaCost": "{3}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever you cast a spell with {X} in its mana cost, put two charge counters on this artifact.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "",
+    "manaValue": 3,
+    "manaPerCounter": "charge"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "card": {
+    "name": "Armistice",
+    "layout": "normal",
+    "manaCost": "{2}{W}",
+    "manaValue": 3,
+    "type": "Enchantment",
+    "text": "{3}{W}{W}: You draw a card and target opponent gains 3 life.",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{2}{W}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{3}{W}{W}: You draw a card and target opponent gains 3 life.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "You draw a card and target opponent gains 3 life."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "mana": "{3}{W}{W}"
+        }
+      }
+    ],
+    "colors": "W",
+    "manaValue": 3
+  }
+}

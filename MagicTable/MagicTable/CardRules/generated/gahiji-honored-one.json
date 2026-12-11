@@ -1,0 +1,29 @@
+{
+  "card": {
+    "name": "Gahiji, Honored One",
+    "layout": "normal",
+    "manaCost": "{2}{R}{G}{W}",
+    "manaValue": 5,
+    "type": "Legendary Creature — Beast",
+    "text": "Whenever a creature attacks one of your opponents or a planeswalker an opponent controls, that creature gets +2/+0 until end of turn.",
+    "colors": "WRG",
+    "power": "4",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Legendary Creature — Beast",
+    "power": "4",
+    "toughness": "4",
+    "manaCost": "{2}{R}{G}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever a creature attacks one of your opponents or a planeswalker an opponent controls, that creature gets +2/+0 until end of turn.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "WRG",
+    "manaValue": 5
+  }
+}

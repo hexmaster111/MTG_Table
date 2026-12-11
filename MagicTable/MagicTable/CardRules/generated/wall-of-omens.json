@@ -1,0 +1,41 @@
+{
+  "card": {
+    "name": "Wall of Omens",
+    "layout": "normal",
+    "manaCost": "{1}{W}",
+    "manaValue": 2,
+    "type": "Creature — Wall",
+    "text": "Defender\nWhen this creature enters, draw a card.",
+    "colors": "W",
+    "power": "0",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Wall",
+    "power": "0",
+    "toughness": "4",
+    "manaCost": "{1}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, draw a card.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "defender"
+    ],
+    "colors": "W",
+    "manaValue": 2
+  }
+}

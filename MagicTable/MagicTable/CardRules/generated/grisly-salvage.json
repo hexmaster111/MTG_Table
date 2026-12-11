@@ -1,0 +1,52 @@
+{
+  "card": {
+    "name": "Grisly Salvage",
+    "layout": "normal",
+    "manaCost": "{B}{G}",
+    "manaValue": 2,
+    "type": "Instant",
+    "text": "Reveal the top five cards of your library. You may put a creature or land card from among them into your hand. Put the rest into your graveyard.",
+    "colors": "BG"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{B}{G}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Reveal the top five cards of your library. You may put a creature or land card from among them into your hand. Put the rest into your graveyard.",
+        "effects": [
+          {
+            "effect": "lookPut",
+            "n": 5,
+            "to": "hand",
+            "restTo": "graveyard"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "top",
+            "prompt": "a creature or land card",
+            "filter": {
+              "types": [
+                "creature",
+                "land"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "anyType": true
+            },
+            "whose": "you",
+            "max": 1,
+            "look": 5
+          }
+        ]
+      }
+    ],
+    "colors": "BG",
+    "manaValue": 2
+  }
+}

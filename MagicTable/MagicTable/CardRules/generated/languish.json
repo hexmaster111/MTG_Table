@@ -1,0 +1,42 @@
+{
+  "card": {
+    "name": "Languish",
+    "layout": "normal",
+    "manaCost": "{2}{B}{B}",
+    "manaValue": 4,
+    "type": "Sorcery",
+    "text": "All creatures get -4/-4 until end of turn.",
+    "colors": "B"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{2}{B}{B}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "All creatures get -4/-4 until end of turn.",
+        "effects": [
+          {
+            "effect": "pump",
+            "p": -4,
+            "t": -4,
+            "who": {
+              "group": {
+                "types": [
+                  "creature"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              }
+            }
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "B",
+    "manaValue": 4
+  }
+}

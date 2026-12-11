@@ -1,0 +1,35 @@
+{
+  "card": {
+    "name": "Forge of Heroes",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "{T}: Add {C}.\n{T}: Choose target commander that entered this turn. Put a +1/+1 counter on it if it's a creature and a loyalty counter on it if it's a planeswalker.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "C",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{T}: Choose target commander that entered this turn. Put a +1/+1 counter on it if it's a creature and a loyalty counter on it if it's a planeswalker.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Choose target commander that entered this turn."
+          },
+          {
+            "effect": "byHand",
+            "text": "Put a +1/+1 counter on it if it's a creature and a loyalty counter on it if it's a planeswalker."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "tap": true
+        }
+      }
+    ],
+    "colors": ""
+  }
+}

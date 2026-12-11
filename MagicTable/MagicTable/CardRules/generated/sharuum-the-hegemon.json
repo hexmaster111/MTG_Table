@@ -1,0 +1,63 @@
+{
+  "card": {
+    "name": "Sharuum the Hegemon",
+    "layout": "normal",
+    "manaCost": "{3}{W}{U}{B}",
+    "manaValue": 6,
+    "type": "Legendary Artifact Creature — Sphinx",
+    "text": "Flying\nWhen Sharuum enters, you may return target artifact card from your graveyard to the battlefield.",
+    "colors": "WUB",
+    "power": "5",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Legendary Artifact Creature — Sphinx",
+    "power": "5",
+    "toughness": "5",
+    "manaCost": "{3}{W}{U}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When Sharuum enters, you may return target artifact card from your graveyard to the battlefield.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "battlefield",
+            "toController": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target artifact card",
+            "filter": {
+              "types": [
+                "artifact"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "graveyard",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "self": true
+        },
+        "optional": true
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "WUB",
+    "manaValue": 6
+  }
+}

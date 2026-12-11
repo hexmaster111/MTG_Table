@@ -1,0 +1,29 @@
+{
+  "card": {
+    "name": "Avatar of Slaughter",
+    "layout": "normal",
+    "manaCost": "{6}{R}{R}",
+    "manaValue": 8,
+    "type": "Creature — Avatar",
+    "text": "All creatures have double strike and attack each combat if able.",
+    "colors": "R",
+    "power": "8",
+    "toughness": "8"
+  },
+  "rules": {
+    "type": "Creature — Avatar",
+    "power": "8",
+    "toughness": "8",
+    "manaCost": "{6}{R}{R}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "All creatures have double strike and attack each combat if able.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "R",
+    "manaValue": 8
+  }
+}

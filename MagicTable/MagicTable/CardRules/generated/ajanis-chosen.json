@@ -1,0 +1,53 @@
+{
+  "card": {
+    "name": "Ajani's Chosen",
+    "layout": "normal",
+    "manaCost": "{2}{W}{W}",
+    "manaValue": 4,
+    "type": "Creature — Cat Soldier",
+    "text": "Whenever an enchantment you control enters, create a 2/2 white Cat creature token. If that enchantment is an Aura, you may attach it to the token.",
+    "colors": "W",
+    "power": "3",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Cat Soldier",
+    "power": "3",
+    "toughness": "3",
+    "manaCost": "{2}{W}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever an enchantment you control enters, create a 2/2 white Cat creature token. If that enchantment is an Aura, you may attach it to the token.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "2/2 Cat"
+          },
+          {
+            "effect": "byHand",
+            "text": "If that enchantment is an Aura, you may attach it to the token."
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true,
+          "others": true,
+          "filter": {
+            "types": [
+              "enchantment"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you"
+        }
+      }
+    ],
+    "colors": "W",
+    "manaValue": 4
+  }
+}

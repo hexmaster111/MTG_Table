@@ -1,0 +1,59 @@
+{
+  "card": {
+    "name": "Atraxa, Praetors' Voice",
+    "layout": "normal",
+    "manaCost": "{G}{W}{U}{B}",
+    "manaValue": 4,
+    "type": "Legendary Creature — Phyrexian Angel Horror",
+    "text": "Flying, vigilance, deathtouch, lifelink\nAt the beginning of your end step, proliferate. (Choose any number of permanents and/or players, then give each another counter of each kind already there.)",
+    "colors": "WUBG",
+    "power": "4",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Legendary Creature — Phyrexian Angel Horror",
+    "power": "4",
+    "toughness": "4",
+    "manaCost": "{G}{W}{U}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of your end step, proliferate.",
+        "effects": [
+          {
+            "effect": "proliferate"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "permanents to proliferate",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "max": 99,
+            "withCounters": true
+          }
+        ],
+        "trigger": {
+          "event": "endStep",
+          "self": true,
+          "whose": "you"
+        }
+      }
+    ],
+    "keywords": [
+      "flying",
+      "vigilance",
+      "deathtouch",
+      "lifelink"
+    ],
+    "colors": "WUBG",
+    "manaValue": 4
+  }
+}

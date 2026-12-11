@@ -1,0 +1,15 @@
+{
+  "card": {
+    "name": "Shadowblood Ridge",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "{1}, {T}: Add {B}{R}.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "BR",
+    "colors": ""
+  }
+}

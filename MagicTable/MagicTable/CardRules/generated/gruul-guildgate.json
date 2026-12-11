@@ -1,0 +1,28 @@
+{
+  "card": {
+    "name": "Gruul Guildgate",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land — Gate",
+    "text": "This land enters tapped.\n{T}: Add {R} or {G}.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land — Gate",
+    "produces": "RG",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This land enters tapped.",
+        "effects": [
+          {
+            "effect": "entersTapped"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": ""
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "card": {
+    "name": "Esix, Fractal Bloom",
+    "layout": "normal",
+    "manaCost": "{4}{G}{U}",
+    "manaValue": 6,
+    "type": "Legendary Creature — Fractal",
+    "text": "Flying\nThe first time you would create one or more tokens during each of your turns, you may instead choose a creature other than Esix and create that many tokens that are copies of that creature.",
+    "colors": "UG",
+    "power": "4",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Legendary Creature — Fractal",
+    "power": "4",
+    "toughness": "4",
+    "manaCost": "{4}{G}{U}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "The first time you would create one or more tokens during each of your turns, you may instead choose a creature other than Esix and create that many tokens that are copies of that creature.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "UG",
+    "manaValue": 6
+  }
+}

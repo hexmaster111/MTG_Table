@@ -1,0 +1,31 @@
+{
+  "card": {
+    "name": "Sky Diamond",
+    "layout": "normal",
+    "manaCost": "{2}",
+    "manaValue": 2,
+    "type": "Artifact",
+    "text": "This artifact enters tapped.\n{T}: Add {U}.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact",
+    "produces": "U",
+    "manaCost": "{2}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This artifact enters tapped.",
+        "effects": [
+          {
+            "effect": "entersTapped"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "",
+    "manaValue": 2
+  }
+}

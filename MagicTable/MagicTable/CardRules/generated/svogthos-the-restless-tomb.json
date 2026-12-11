@@ -1,0 +1,31 @@
+{
+  "card": {
+    "name": "Svogthos, the Restless Tomb",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "{T}: Add {C}.\n{3}{B}{G}: Until end of turn, this land becomes a black and green Plant Zombie creature with \"This creature's power and toughness are each equal to the number of creature cards in your graveyard.\" It's still a land.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "C",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{3}{B}{G}: Until end of turn, this land becomes a black and green Plant Zombie creature with \"This creature's power and toughness are each equal to the number of creature cards in your graveyard.\" It's still a land.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Until end of turn, this land becomes a black and green Plant Zombie creature with \"This creature's power and toughness are each equal to the number of creature cards in your graveyard.\" It's still a land."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "mana": "{3}{B}{G}"
+        }
+      }
+    ],
+    "colors": ""
+  }
+}

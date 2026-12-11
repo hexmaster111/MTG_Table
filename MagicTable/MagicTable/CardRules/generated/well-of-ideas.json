@@ -1,0 +1,56 @@
+{
+  "card": {
+    "name": "Well of Ideas",
+    "layout": "normal",
+    "manaCost": "{5}{U}",
+    "manaValue": 6,
+    "type": "Enchantment",
+    "text": "When this enchantment enters, draw two cards.\nAt the beginning of each other player's draw step, that player draws an additional card.\nAt the beginning of your draw step, draw two additional cards.",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{5}{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this enchantment enters, draw two cards.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 2
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "At the beginning of each other player's draw step, that player draws an additional card.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "At the beginning of your draw step, draw two additional cards.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "draw two additional cards."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "drawStep",
+          "self": true,
+          "whose": "you"
+        }
+      }
+    ],
+    "colors": "U",
+    "manaValue": 6
+  }
+}

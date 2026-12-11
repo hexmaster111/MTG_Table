@@ -1,0 +1,41 @@
+{
+  "card": {
+    "name": "Sewer Nemesis",
+    "layout": "normal",
+    "manaCost": "{3}{B}",
+    "manaValue": 4,
+    "type": "Creature — Horror",
+    "text": "As this creature enters, choose a player.\nSewer Nemesis's power and toughness are each equal to the number of cards in the chosen player's graveyard.\nWhenever the chosen player casts a spell, that player mills a card.",
+    "colors": "B",
+    "power": "*",
+    "toughness": "*"
+  },
+  "rules": {
+    "type": "Creature — Horror",
+    "power": "*",
+    "toughness": "*",
+    "manaCost": "{3}{B}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "As this creature enters, choose a player.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "static",
+        "text": "Sewer Nemesis's power and toughness are each equal to the number of cards in the chosen player's graveyard.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever the chosen player casts a spell, that player mills a card.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "B",
+    "manaValue": 4
+  }
+}

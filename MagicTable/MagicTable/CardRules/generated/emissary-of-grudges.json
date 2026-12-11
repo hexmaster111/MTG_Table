@@ -1,0 +1,39 @@
+{
+  "card": {
+    "name": "Emissary of Grudges",
+    "layout": "normal",
+    "manaCost": "{5}{R}",
+    "manaValue": 6,
+    "type": "Creature — Efreet",
+    "text": "Flying, haste\nAs this creature enters, secretly choose an opponent.\nReveal the player you chose: Choose new targets for target spell or ability if it's controlled by the chosen player and if it targets you or a permanent you control. Activate only once.",
+    "colors": "R",
+    "power": "6",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Creature — Efreet",
+    "power": "6",
+    "toughness": "5",
+    "manaCost": "{5}{R}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "As this creature enters, secretly choose an opponent.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "static",
+        "text": "Reveal the player you chose: Choose new targets for target spell or ability if it's controlled by the chosen player and if it targets you or a permanent you control. Activate only once.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "flying",
+      "haste"
+    ],
+    "colors": "R",
+    "manaValue": 6
+  }
+}

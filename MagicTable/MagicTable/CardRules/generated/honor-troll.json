@@ -1,0 +1,44 @@
+{
+  "card": {
+    "name": "Honor Troll",
+    "layout": "normal",
+    "manaCost": "{2}{G}",
+    "manaValue": 3,
+    "type": "Creature — Troll Druid",
+    "text": "Vigilance\nIf you would gain life, you gain that much life plus 1 instead.\nThis creature gets +2/+1 as long as you have 25 or more life.",
+    "colors": "G",
+    "power": "2",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Troll Druid",
+    "power": "2",
+    "toughness": "3",
+    "manaCost": "{2}{G}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "If you would gain life, you gain that much life plus 1 instead.",
+        "effects": [
+          {
+            "effect": "lifeBoost",
+            "plus": 1
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "static",
+        "text": "This creature gets +2/+1 as long as you have 25 or more life.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "vigilance"
+    ],
+    "colors": "G",
+    "manaValue": 3
+  }
+}

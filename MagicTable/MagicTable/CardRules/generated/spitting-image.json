@@ -1,0 +1,52 @@
+{
+  "card": {
+    "name": "Spitting Image",
+    "layout": "normal",
+    "manaCost": "{4}{G/U}{G/U}",
+    "manaValue": 6,
+    "type": "Sorcery",
+    "text": "Create a token that's a copy of target creature.\nRetrace (You may cast this card from your graveyard by discarding a land card in addition to paying its other costs.)",
+    "colors": "UG"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{4}{G/U}{G/U}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Create a token that's a copy of target creature.",
+        "effects": [
+          {
+            "effect": "copyToken",
+            "what": {
+              "slot": 0
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ]
+      }
+    ],
+    "keywords": [
+      "retrace"
+    ],
+    "colors": "UG",
+    "manaValue": 6
+  }
+}

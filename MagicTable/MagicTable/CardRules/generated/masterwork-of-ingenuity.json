@@ -1,0 +1,25 @@
+{
+  "card": {
+    "name": "Masterwork of Ingenuity",
+    "layout": "normal",
+    "manaCost": "{1}",
+    "manaValue": 1,
+    "type": "Artifact — Equipment",
+    "text": "You may have this Equipment enter as a copy of any Equipment on the battlefield.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact — Equipment",
+    "manaCost": "{1}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "You may have this Equipment enter as a copy of any Equipment on the battlefield.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "",
+    "manaValue": 1
+  }
+}

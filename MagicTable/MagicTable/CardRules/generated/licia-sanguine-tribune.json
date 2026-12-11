@@ -1,0 +1,52 @@
+{
+  "card": {
+    "name": "Licia, Sanguine Tribune",
+    "layout": "normal",
+    "manaCost": "{5}{R}{W}{B}",
+    "manaValue": 8,
+    "type": "Legendary Creature — Vampire Soldier",
+    "text": "This spell costs {1} less to cast for each 1 life you gained this turn.\nFirst strike, lifelink\nPay 5 life: Put three +1/+1 counters on Licia. Activate only during your turn and only once each turn.",
+    "colors": "WBR",
+    "power": "4",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Legendary Creature — Vampire Soldier",
+    "power": "4",
+    "toughness": "4",
+    "manaCost": "{5}{R}{W}{B}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This spell costs {1} less to cast for each 1 life you gained this turn.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "Pay 5 life: Put three +1/+1 counters on Licia. Activate only during your turn and only once each turn.",
+        "effects": [
+          {
+            "effect": "counter",
+            "n": 3,
+            "kind": "+1/+1",
+            "who": {
+              "self": true
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "life": 5
+        }
+      }
+    ],
+    "keywords": [
+      "first",
+      "lifelink"
+    ],
+    "colors": "WBR",
+    "manaValue": 8
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "card": {
+    "name": "Experiment One",
+    "layout": "normal",
+    "manaCost": "{G}",
+    "manaValue": 1,
+    "type": "Creature — Human Ooze",
+    "text": "Evolve (Whenever a creature you control enters, if that creature has greater power or toughness than this creature, put a +1/+1 counter on this creature.)\nRemove two +1/+1 counters from this creature: Regenerate it. (The next time this creature would be destroyed this turn, instead tap it, remove it from combat, and heal all damage on it.)",
+    "colors": "G",
+    "power": "1",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Human Ooze",
+    "power": "1",
+    "toughness": "1",
+    "manaCost": "{G}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "Remove two +1/+1 counters from this creature: Regenerate it.",
+        "effects": [
+          {
+            "effect": "regenerate",
+            "what": {
+              "self": true
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "removeCounters": 2,
+          "counterKind": "+1/+1"
+        }
+      }
+    ],
+    "keywords": [
+      "evolve"
+    ],
+    "colors": "G",
+    "manaValue": 1
+  }
+}

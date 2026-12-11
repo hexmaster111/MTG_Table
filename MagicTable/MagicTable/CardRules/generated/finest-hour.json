@@ -1,0 +1,28 @@
+{
+  "card": {
+    "name": "Finest Hour",
+    "layout": "normal",
+    "manaCost": "{2}{G}{W}{U}",
+    "manaValue": 5,
+    "type": "Enchantment",
+    "text": "Exalted (Whenever a creature you control attacks alone, that creature gets +1/+1 until end of turn.)\nWhenever a creature you control attacks alone, if it's the first combat phase of the turn, untap that creature. After this phase, there is an additional combat phase.",
+    "colors": "WUG"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{2}{G}{W}{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever a creature you control attacks alone, if it's the first combat phase of the turn, untap that creature. After this phase, there is an additional combat phase.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "exalted"
+    ],
+    "colors": "WUG",
+    "manaValue": 5
+  }
+}

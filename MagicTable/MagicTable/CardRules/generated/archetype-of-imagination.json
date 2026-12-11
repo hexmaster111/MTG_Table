@@ -1,0 +1,51 @@
+{
+  "card": {
+    "name": "Archetype of Imagination",
+    "layout": "normal",
+    "manaCost": "{4}{U}{U}",
+    "manaValue": 6,
+    "type": "Enchantment Creature — Human Wizard",
+    "text": "Creatures you control have flying.\nCreatures your opponents control lose flying and can't have or gain flying.",
+    "colors": "U",
+    "power": "3",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Enchantment Creature — Human Wizard",
+    "power": "3",
+    "toughness": "2",
+    "manaCost": "{4}{U}{U}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Creatures you control have flying.",
+        "effects": [
+          {
+            "effect": "grantKeyword",
+            "filter": {
+              "types": [
+                "Creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "keywords": [
+              "flying"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "static",
+        "text": "Creatures your opponents control lose flying and can't have or gain flying.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "U",
+    "manaValue": 6
+  }
+}

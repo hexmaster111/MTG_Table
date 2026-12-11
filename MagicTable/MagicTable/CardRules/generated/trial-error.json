@@ -1,0 +1,51 @@
+{
+  "card": {
+    "name": "Trial // Error",
+    "layout": "split",
+    "manaCost": "{W}{U} // {U}{B}",
+    "manaValue": 4,
+    "type": "Instant // Instant",
+    "text": "Return all creatures blocking or blocked by target creature to their owner's hand.\n—\nCounter target multicolored spell.",
+    "colors": "WU"
+  },
+  "rules": {
+    "type": "Instant // Instant",
+    "manaCost": "{W}{U}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Return all creatures blocking or blocked by target creature to their owner's hand.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Return all creatures blocking or blocked by target creature to their owner's hand."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "WU",
+    "manaValue": 4,
+    "other": {
+      "type": "Instant",
+      "manaCost": "{U}{B}",
+      "flash": true,
+      "abilities": [
+        {
+          "kind": "spell",
+          "text": "Counter target multicolored spell.",
+          "effects": [
+            {
+              "effect": "byHand",
+              "text": "Counter target multicolored spell."
+            }
+          ],
+          "choices": []
+        }
+      ],
+      "colors": "WU",
+      "manaValue": 2
+    }
+  }
+}

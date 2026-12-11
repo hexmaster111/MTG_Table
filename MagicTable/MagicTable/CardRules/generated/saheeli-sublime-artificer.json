@@ -1,0 +1,62 @@
+{
+  "card": {
+    "name": "Saheeli, Sublime Artificer",
+    "layout": "normal",
+    "manaCost": "{1}{U/R}{U/R}",
+    "manaValue": 3,
+    "type": "Legendary Planeswalker — Saheeli",
+    "text": "Whenever you cast a noncreature spell, create a 1/1 colorless Servo artifact creature token.\n[−2]: Target artifact you control becomes a copy of another target artifact or creature you control until end of turn, except it's an artifact in addition to its other types.",
+    "colors": "UR",
+    "loyalty": "5"
+  },
+  "rules": {
+    "type": "Legendary Planeswalker — Saheeli",
+    "manaCost": "{1}{U/R}{U/R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever you cast a noncreature spell, create a 1/1 colorless Servo artifact creature token.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "1/1 Servo"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "cast",
+          "others": true,
+          "filter": {
+            "types": [],
+            "noneOf": [
+              "creature"
+            ],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "[−2]: Target artifact you control becomes a copy of another target artifact or creature you control until end of turn, except it's an artifact in addition to its other types.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Target artifact you control becomes a copy of another target artifact or creature you control until end of turn, except it's an artifact in addition to its other types."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "loyalty": -2,
+          "counterKind": "loyalty"
+        }
+      }
+    ],
+    "colors": "UR",
+    "manaValue": 3,
+    "loyalty": "5"
+  }
+}

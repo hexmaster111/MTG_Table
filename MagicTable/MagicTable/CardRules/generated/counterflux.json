@@ -1,0 +1,60 @@
+{
+  "card": {
+    "name": "Counterflux",
+    "layout": "normal",
+    "manaCost": "{U}{U}{R}",
+    "manaValue": 3,
+    "type": "Instant",
+    "text": "This spell can't be countered.\nCounter target spell you don't control.\nOverload {1}{U}{U}{R} (You may cast this spell for its overload cost. If you do, change \"target\" in its text to \"each.\")",
+    "colors": "UR"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{U}{U}{R}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Counter target spell you don't control.",
+        "effects": [
+          {
+            "effect": "counterSpell"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "spell",
+            "prompt": "target spell you don't control",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "loose": true
+            },
+            "zone": "graveyard",
+            "min": 1,
+            "max": 1
+          }
+        ]
+      },
+      {
+        "kind": "static",
+        "text": "This spell can't be countered.",
+        "effects": [
+          {
+            "effect": "uncounterable"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "overload"
+    ],
+    "colors": "UR",
+    "manaValue": 3
+  }
+}

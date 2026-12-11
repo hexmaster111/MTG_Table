@@ -1,0 +1,51 @@
+{
+  "card": {
+    "name": "Feldon of the Third Path",
+    "layout": "normal",
+    "manaCost": "{1}{R}{R}",
+    "manaValue": 3,
+    "type": "Legendary Creature — Human Artificer",
+    "text": "{2}{R}, {T}: Create a token that's a copy of target creature card in your graveyard, except it's an artifact in addition to its other types. It gains haste. Sacrifice it at the beginning of the next end step.",
+    "colors": "R",
+    "power": "2",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Legendary Creature — Human Artificer",
+    "power": "2",
+    "toughness": "3",
+    "manaCost": "{1}{R}{R}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{2}{R}, {T}: Create a token that's a copy of target creature card in your graveyard, except it's an artifact in addition to its other types. It gains haste. Sacrifice it at the beginning of the next end step.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Create a token that's a copy of target creature card in your graveyard, except it's an artifact in addition to its other types."
+          },
+          {
+            "effect": "gainKeywords",
+            "who": {
+              "self": true
+            },
+            "keywords": [
+              "haste"
+            ]
+          },
+          {
+            "effect": "byHand",
+            "text": "Sacrifice it at the beginning of the next end step."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "mana": "{2}{R}",
+          "tap": true
+        }
+      }
+    ],
+    "colors": "R",
+    "manaValue": 3
+  }
+}

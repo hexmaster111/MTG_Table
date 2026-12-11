@@ -1,0 +1,30 @@
+{
+  "card": {
+    "name": "Fireball",
+    "layout": "normal",
+    "manaCost": "{X}{R}",
+    "manaValue": 1,
+    "type": "Sorcery",
+    "text": "This spell costs {1} more to cast for each target beyond the first.\nFireball deals X damage divided evenly, rounded down, among any number of targets.",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{X}{R}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Fireball deals X damage divided evenly, rounded down, among any number of targets.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Fireball deals X damage divided evenly, rounded down, among any number of targets."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "R",
+    "manaValue": 1
+  }
+}

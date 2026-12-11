@@ -1,0 +1,26 @@
+{
+  "card": {
+    "name": "Leyline Prowler",
+    "layout": "normal",
+    "manaCost": "{1}{B}{G}",
+    "manaValue": 3,
+    "type": "Creature — Nightmare Beast",
+    "text": "Deathtouch, lifelink\n{T}: Add one mana of any color.",
+    "colors": "BG",
+    "power": "2",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Nightmare Beast",
+    "power": "2",
+    "toughness": "3",
+    "produces": "*",
+    "manaCost": "{1}{B}{G}",
+    "keywords": [
+      "deathtouch",
+      "lifelink"
+    ],
+    "colors": "BG",
+    "manaValue": 3
+  }
+}

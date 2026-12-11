@@ -1,0 +1,48 @@
+{
+  "card": {
+    "name": "Deploy the Gatewatch",
+    "layout": "normal",
+    "manaCost": "{4}{W}{W}",
+    "manaValue": 6,
+    "type": "Sorcery",
+    "text": "Look at the top seven cards of your library. Put up to two planeswalker cards from among them onto the battlefield. Put the rest on the bottom of your library in a random order.",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{4}{W}{W}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Look at the top seven cards of your library. Put up to two planeswalker cards from among them onto the battlefield. Put the rest on the bottom of your library in a random order.",
+        "effects": [
+          {
+            "effect": "lookPut",
+            "n": 7,
+            "to": "battlefield"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "top",
+            "prompt": "up to two planeswalker cards",
+            "filter": {
+              "types": [
+                "planeswalker"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "whose": "you",
+            "max": 2,
+            "look": 7
+          }
+        ]
+      }
+    ],
+    "colors": "W",
+    "manaValue": 6
+  }
+}

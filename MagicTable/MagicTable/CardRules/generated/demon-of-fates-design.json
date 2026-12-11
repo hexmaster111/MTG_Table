@@ -1,0 +1,82 @@
+{
+  "card": {
+    "name": "Demon of Fate's Design",
+    "layout": "normal",
+    "manaCost": "{4}{B}{B}",
+    "manaValue": 6,
+    "type": "Enchantment Creature — Demon",
+    "text": "Flying, trample\nOnce during each of your turns, you may cast an enchantment spell by paying life equal to its mana value rather than paying its mana cost.\n{2}{B}, Sacrifice another enchantment: This creature gets +X/+0 until end of turn, where X is the sacrificed enchantment's mana value.",
+    "colors": "B",
+    "power": "6",
+    "toughness": "6"
+  },
+  "rules": {
+    "type": "Enchantment Creature — Demon",
+    "power": "6",
+    "toughness": "6",
+    "manaCost": "{4}{B}{B}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Once during each of your turns, you may cast an enchantment spell by paying life equal to its mana value rather than paying its mana cost.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "{2}{B}, Sacrifice another enchantment: This creature gets +X/+0 until end of turn, where X is the sacrificed enchantment's mana value.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "This creature gets +X/+0 until end of turn, where X is the sacrificed enchantment's mana value."
+          }
+        ],
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "enchantment to sacrifice",
+            "filter": {
+              "types": [
+                "enchantment"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1,
+            "other": true
+          }
+        ],
+        "cost": {
+          "mana": "{2}{B}",
+          "sacrifice": {
+            "kind": "card",
+            "prompt": "enchantment to sacrifice",
+            "filter": {
+              "types": [
+                "enchantment"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1,
+            "other": true
+          }
+        }
+      }
+    ],
+    "keywords": [
+      "flying",
+      "trample"
+    ],
+    "colors": "B",
+    "manaValue": 6
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "card": {
+    "name": "Zetalpa, Primal Dawn",
+    "layout": "normal",
+    "manaCost": "{6}{W}{W}",
+    "manaValue": 8,
+    "type": "Legendary Creature — Elder Dinosaur",
+    "text": "Flying, double strike, vigilance, trample, indestructible",
+    "colors": "W",
+    "power": "4",
+    "toughness": "8"
+  },
+  "rules": {
+    "type": "Legendary Creature — Elder Dinosaur",
+    "power": "4",
+    "toughness": "8",
+    "manaCost": "{6}{W}{W}",
+    "keywords": [
+      "flying",
+      "double",
+      "vigilance",
+      "trample",
+      "indestructible"
+    ],
+    "colors": "W",
+    "manaValue": 8
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "card": {
+    "name": "Decree of Pain",
+    "layout": "normal",
+    "manaCost": "{6}{B}{B}",
+    "manaValue": 8,
+    "type": "Sorcery",
+    "text": "Destroy all creatures. They can't be regenerated. Draw a card for each creature destroyed this way.\nCycling {3}{B}{B} ({3}{B}{B}, Discard this card: Draw a card.)\nWhen you cycle this card, all creatures get -2/-2 until end of turn.",
+    "colors": "B"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{6}{B}{B}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Destroy all creatures. They can't be regenerated. Draw a card for each creature destroyed this way.",
+        "effects": [
+          {
+            "effect": "destroyAll",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "noRegen": true
+          },
+          {
+            "effect": "byHand",
+            "text": "Draw a card for each creature destroyed this way."
+          }
+        ],
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "Cycling {3}{B}{B}",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{3}{B}{B}",
+          "discardSelf": true
+        },
+        "fromHand": true
+      },
+      {
+        "kind": "triggered",
+        "text": "When you cycle this card, all creatures get -2/-2 until end of turn.",
+        "effects": [
+          {
+            "effect": "pump",
+            "p": -2,
+            "t": -2,
+            "who": {
+              "group": {
+                "types": [
+                  "creature"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              }
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "cycled",
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "cycling"
+    ],
+    "colors": "B",
+    "manaValue": 8
+  }
+}

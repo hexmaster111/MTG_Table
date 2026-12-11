@@ -1,0 +1,92 @@
+{
+  "card": {
+    "name": "Incubation // Incongruity",
+    "layout": "split",
+    "manaCost": "{G/U} // {1}{G}{U}",
+    "manaValue": 4,
+    "type": "Sorcery // Instant",
+    "text": "Look at the top five cards of your library. You may reveal a creature card from among them and put it into your hand. Put the rest on the bottom of your library in a random order.\n—\nExile target creature. That creature's controller creates a 3/3 green Frog Lizard creature token.",
+    "colors": "UG"
+  },
+  "rules": {
+    "type": "Sorcery // Instant",
+    "manaCost": "{G/U}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Look at the top five cards of your library. You may reveal a creature card from among them and put it into your hand. Put the rest on the bottom of your library in a random order.",
+        "effects": [
+          {
+            "effect": "lookPut",
+            "n": 5,
+            "to": "hand"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "top",
+            "prompt": "a creature card",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "whose": "you",
+            "max": 1,
+            "look": 5
+          }
+        ]
+      }
+    ],
+    "colors": "UG",
+    "manaValue": 4,
+    "other": {
+      "type": "Instant",
+      "manaCost": "{1}{G}{U}",
+      "flash": true,
+      "abilities": [
+        {
+          "kind": "spell",
+          "text": "Exile target creature. That creature's controller creates a 3/3 green Frog Lizard creature token.",
+          "effects": [
+            {
+              "effect": "move",
+              "what": {
+                "slot": 0
+              },
+              "to": "exile"
+            },
+            {
+              "effect": "byHand",
+              "text": "That creature's controller creates a 3/3 green Frog Lizard creature token."
+            }
+          ],
+          "supported": true,
+          "choices": [
+            {
+              "kind": "card",
+              "prompt": "target creature",
+              "filter": {
+                "types": [
+                  "creature"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              },
+              "zone": "battlefield",
+              "min": 1,
+              "max": 1
+            }
+          ]
+        }
+      ],
+      "colors": "UG",
+      "manaValue": 3
+    }
+  }
+}

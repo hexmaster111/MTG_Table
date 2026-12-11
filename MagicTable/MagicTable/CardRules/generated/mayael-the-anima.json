@@ -1,0 +1,58 @@
+{
+  "card": {
+    "name": "Mayael the Anima",
+    "layout": "normal",
+    "manaCost": "{R}{G}{W}",
+    "manaValue": 3,
+    "type": "Legendary Creature — Elf Shaman",
+    "text": "{3}{R}{G}{W}, {T}: Look at the top five cards of your library. You may put a creature card with power 5 or greater from among them onto the battlefield. Put the rest on the bottom of your library in any order.",
+    "colors": "WRG",
+    "power": "2",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Legendary Creature — Elf Shaman",
+    "power": "2",
+    "toughness": "3",
+    "manaCost": "{R}{G}{W}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{3}{R}{G}{W}, {T}: Look at the top five cards of your library. You may put a creature card with power 5 or greater from among them onto the battlefield. Put the rest on the bottom of your library in any order.",
+        "effects": [
+          {
+            "effect": "lookPut",
+            "n": 5,
+            "to": "battlefield"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "top",
+            "prompt": "a creature with power 5 or greater card",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "stat": "power",
+              "statN": 5
+            },
+            "whose": "you",
+            "max": 1,
+            "look": 5
+          }
+        ],
+        "cost": {
+          "mana": "{3}{R}{G}{W}",
+          "tap": true
+        }
+      }
+    ],
+    "colors": "WRG",
+    "manaValue": 3
+  }
+}

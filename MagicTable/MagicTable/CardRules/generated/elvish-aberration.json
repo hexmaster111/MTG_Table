@@ -1,0 +1,75 @@
+{
+  "card": {
+    "name": "Elvish Aberration",
+    "layout": "normal",
+    "manaCost": "{5}{G}",
+    "manaValue": 6,
+    "type": "Creature — Elf Mutant",
+    "text": "{T}: Add {G}{G}{G}.\nForestcycling {2} ({2}, Discard this card: Search your library for a Forest card, reveal it, put it into your hand, then shuffle.)",
+    "colors": "G",
+    "power": "4",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Creature — Elf Mutant",
+    "power": "4",
+    "toughness": "5",
+    "produces": "G",
+    "manaCost": "{5}{G}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "Forestcycling {2}",
+        "effects": [
+          {
+            "effect": "search",
+            "search": {
+              "text": "a Forest",
+              "reveal": true,
+              "types": [
+                "Forest"
+              ],
+              "count": 1,
+              "to": "hand"
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "library",
+            "prompt": "a Forest",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "whose": "you",
+            "max": 1,
+            "search": {
+              "text": "a Forest",
+              "reveal": true,
+              "types": [
+                "Forest"
+              ],
+              "count": 1,
+              "to": "hand"
+            }
+          }
+        ],
+        "cost": {
+          "mana": "{2}",
+          "discardSelf": true
+        },
+        "fromHand": true
+      }
+    ],
+    "keywords": [
+      "forestcycling"
+    ],
+    "colors": "G",
+    "manaValue": 6,
+    "manaUnits": "GGG"
+  }
+}

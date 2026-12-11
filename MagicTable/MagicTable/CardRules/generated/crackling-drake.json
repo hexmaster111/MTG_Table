@@ -1,0 +1,47 @@
+{
+  "card": {
+    "name": "Crackling Drake",
+    "layout": "normal",
+    "manaCost": "{U}{U}{R}{R}",
+    "manaValue": 4,
+    "type": "Creature — Drake",
+    "text": "Flying\nCrackling Drake's power is equal to the total number of instant and sorcery cards you own in exile and in your graveyard.\nWhen this creature enters, draw a card.",
+    "colors": "UR",
+    "power": "*",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Drake",
+    "power": "*",
+    "toughness": "4",
+    "manaCost": "{U}{U}{R}{R}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Crackling Drake's power is equal to the total number of instant and sorcery cards you own in exile and in your graveyard.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, draw a card.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "UR",
+    "manaValue": 4
+  }
+}

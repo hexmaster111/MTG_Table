@@ -1,0 +1,57 @@
+{
+  "card": {
+    "name": "Empowered Autogenerator",
+    "layout": "normal",
+    "manaCost": "{4}",
+    "manaValue": 4,
+    "type": "Artifact",
+    "text": "This artifact enters tapped.\n{T}: Put a charge counter on this artifact. Add X mana of any one color, where X is the number of charge counters on this artifact.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact",
+    "produces": "*",
+    "manaCost": "{4}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This artifact enters tapped.",
+        "effects": [
+          {
+            "effect": "entersTapped"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "{T}: Put a charge counter on this artifact. Add X mana of any one color, where X is the number of charge counters on this artifact.",
+        "effects": [
+          {
+            "effect": "counter",
+            "n": 1,
+            "kind": "charge",
+            "who": {
+              "self": true
+            }
+          },
+          {
+            "effect": "byHand",
+            "text": "Add X mana of any one color, where X is the number of charge counters on this artifact."
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "tap": true
+        },
+        "xFrom": {
+          "selfCounters": "charge"
+        }
+      }
+    ],
+    "colors": "",
+    "manaValue": 4
+  }
+}

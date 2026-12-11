@@ -1,0 +1,98 @@
+{
+  "card": {
+    "name": "Love Song of Night and Day",
+    "layout": "saga",
+    "manaCost": "{2}{W}",
+    "manaValue": 3,
+    "type": "Enchantment — Saga",
+    "text": "Read ahead (Choose a chapter and start with that many lore counters. Add one after your draw step. Skipped chapters don't trigger. Sacrifice after III.)\nI — You and target opponent each draw two cards.\nII — Create a 1/1 white Bird creature token with flying.\nIII — Put a +1/+1 counter on each of up to two target creatures.",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Enchantment — Saga",
+    "manaCost": "{2}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "I — You and target opponent each draw two cards.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "You and target opponent each draw two cards."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "chapter",
+          "self": true,
+          "chapters": [
+            1
+          ]
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "II — Create a 1/1 white Bird creature token with flying.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "1/1 Bird"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "chapter",
+          "self": true,
+          "chapters": [
+            2
+          ]
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "III — Put a +1/+1 counter on each of up to two target creatures.",
+        "effects": [
+          {
+            "effect": "counter",
+            "n": 1,
+            "kind": "+1/+1",
+            "who": {
+              "slot": 0
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "up to two target creatures",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "max": 2
+          }
+        ],
+        "trigger": {
+          "event": "chapter",
+          "self": true,
+          "chapters": [
+            3
+          ]
+        }
+      }
+    ],
+    "keywords": [
+      "read"
+    ],
+    "colors": "W",
+    "manaValue": 3
+  }
+}

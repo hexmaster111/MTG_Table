@@ -1,0 +1,51 @@
+{
+  "card": {
+    "name": "Tuvasa the Sunlit",
+    "layout": "normal",
+    "manaCost": "{G}{W}{U}",
+    "manaValue": 3,
+    "type": "Legendary Creature — Merfolk Shaman",
+    "text": "Tuvasa gets +1/+1 for each enchantment you control.\nWhenever you cast your first enchantment spell each turn, draw a card.",
+    "colors": "WUG",
+    "power": "1",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Legendary Creature — Merfolk Shaman",
+    "power": "1",
+    "toughness": "1",
+    "manaCost": "{G}{W}{U}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Tuvasa gets +1/+1 for each enchantment you control.",
+        "effects": [
+          {
+            "effect": "selfBoost",
+            "filter": {
+              "types": [
+                "enchantment"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "p": 1,
+            "t": 1,
+            "whose": "you"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever you cast your first enchantment spell each turn, draw a card.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "WUG",
+    "manaValue": 3
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "card": {
+    "name": "Starstorm",
+    "layout": "normal",
+    "manaCost": "{X}{R}{R}",
+    "manaValue": 2,
+    "type": "Instant",
+    "text": "Starstorm deals X damage to each creature.\nCycling {3} ({3}, Discard this card: Draw a card.)",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{X}{R}{R}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Starstorm deals X damage to each creature.",
+        "effects": [
+          {
+            "effect": "damage",
+            "n": -1,
+            "to": {
+              "group": {
+                "types": [
+                  "creature"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              }
+            }
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "Cycling {3}",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{3}",
+          "discardSelf": true
+        },
+        "fromHand": true
+      }
+    ],
+    "keywords": [
+      "cycling"
+    ],
+    "colors": "R",
+    "manaValue": 2
+  }
+}

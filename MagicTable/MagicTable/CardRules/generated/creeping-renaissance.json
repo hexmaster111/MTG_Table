@@ -1,0 +1,38 @@
+{
+  "card": {
+    "name": "Creeping Renaissance",
+    "layout": "normal",
+    "manaCost": "{3}{G}{G}",
+    "manaValue": 5,
+    "type": "Sorcery",
+    "text": "Choose a permanent type. Return all cards of the chosen type from your graveyard to your hand.\nFlashback {5}{G}{G} (You may cast this card from your graveyard for its flashback cost. Then exile it.)",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{3}{G}{G}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Choose a permanent type. Return all cards of the chosen type from your graveyard to your hand.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Choose a permanent type."
+          },
+          {
+            "effect": "byHand",
+            "text": "Return all cards of the chosen type from your graveyard to your hand."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "flashback"
+    ],
+    "colors": "G",
+    "manaValue": 5,
+    "flashback": "{5}{G}{G}"
+  }
+}

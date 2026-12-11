@@ -1,0 +1,57 @@
+{
+  "card": {
+    "name": "Banishing Stroke",
+    "layout": "normal",
+    "manaCost": "{5}{W}",
+    "manaValue": 6,
+    "type": "Instant",
+    "text": "Put target artifact, creature, or enchantment on the bottom of its owner's library.\nMiracle {W} (You may cast this card for its miracle cost when you draw it if it's the first card you drew this turn.)",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{5}{W}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Put target artifact, creature, or enchantment on the bottom of its owner's library.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "bottom": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target artifact, creature, or enchantment",
+            "filter": {
+              "types": [
+                "artifact",
+                "creature",
+                "enchantment"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "anyType": true
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ]
+      }
+    ],
+    "keywords": [
+      "miracle"
+    ],
+    "colors": "W",
+    "manaValue": 6
+  }
+}

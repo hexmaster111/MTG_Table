@@ -1,0 +1,25 @@
+{
+  "card": {
+    "name": "Deadly Recluse",
+    "layout": "normal",
+    "manaCost": "{1}{G}",
+    "manaValue": 2,
+    "type": "Creature — Spider",
+    "text": "Reach (This creature can block creatures with flying.)\nDeathtouch (Any amount of damage this deals to a creature is enough to destroy it.)",
+    "colors": "G",
+    "power": "1",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Spider",
+    "power": "1",
+    "toughness": "2",
+    "manaCost": "{1}{G}",
+    "keywords": [
+      "reach",
+      "deathtouch"
+    ],
+    "colors": "G",
+    "manaValue": 2
+  }
+}

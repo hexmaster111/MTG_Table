@@ -1,0 +1,47 @@
+{
+  "card": {
+    "name": "Soul's Attendant",
+    "layout": "normal",
+    "manaCost": "{W}",
+    "manaValue": 1,
+    "type": "Creature — Human Cleric",
+    "text": "Whenever another creature enters, you may gain 1 life.",
+    "colors": "W",
+    "power": "1",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Human Cleric",
+    "power": "1",
+    "toughness": "1",
+    "manaCost": "{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever another creature enters, you may gain 1 life.",
+        "effects": [
+          {
+            "effect": "life",
+            "delta": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "others": true,
+          "filter": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          }
+        },
+        "optional": true
+      }
+    ],
+    "colors": "W",
+    "manaValue": 1
+  }
+}

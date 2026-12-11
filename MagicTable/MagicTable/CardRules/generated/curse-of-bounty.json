@@ -1,0 +1,99 @@
+{
+  "card": {
+    "name": "Curse of Bounty",
+    "layout": "normal",
+    "manaCost": "{1}{G}",
+    "manaValue": 2,
+    "type": "Enchantment — Aura Curse",
+    "text": "Enchant player\nWhenever enchanted player is attacked, untap all nonland permanents you control. Each opponent attacking that player untaps all nonland permanents they control.",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Enchantment — Aura Curse",
+    "manaCost": "{1}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Enchant player",
+        "effects": [
+          {
+            "effect": "enchantPlayer"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "player",
+            "prompt": "player to enchant",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "self": true
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever enchanted player is attacked, untap all nonland permanents you control. Each opponent attacking that player untaps all nonland permanents they control.",
+        "effects": [
+          {
+            "effect": "tap",
+            "what": {
+              "group": {
+                "types": [],
+                "noneOf": [
+                  "land",
+                  "Instant",
+                  "Sorcery"
+                ],
+                "colors": "",
+                "notColors": ""
+              },
+              "groupWhose": "you"
+            }
+          },
+          {
+            "effect": "attackerToo",
+            "inner": [
+              {
+                "effect": "tap",
+                "what": {
+                  "group": {
+                    "types": [],
+                    "noneOf": [
+                      "land",
+                      "Instant",
+                      "Sorcery"
+                    ],
+                    "colors": "",
+                    "notColors": ""
+                  },
+                  "groupWhose": "you"
+                }
+              }
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "playerAttacked",
+          "others": true
+        }
+      }
+    ],
+    "keywords": [
+      "enchant"
+    ],
+    "colors": "G",
+    "manaValue": 2
+  }
+}

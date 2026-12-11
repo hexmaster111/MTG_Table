@@ -1,0 +1,32 @@
+{
+  "card": {
+    "name": "Raksha Golden Cub",
+    "layout": "normal",
+    "manaCost": "{5}{W}{W}",
+    "manaValue": 7,
+    "type": "Legendary Creature — Cat Soldier",
+    "text": "Vigilance\nAs long as Raksha Golden Cub is equipped, Cat creatures you control get +2/+2 and have double strike.",
+    "colors": "W",
+    "power": "3",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Legendary Creature — Cat Soldier",
+    "power": "3",
+    "toughness": "4",
+    "manaCost": "{5}{W}{W}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "As long as Raksha Golden Cub is equipped, Cat creatures you control get +2/+2 and have double strike.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "vigilance"
+    ],
+    "colors": "W",
+    "manaValue": 7
+  }
+}

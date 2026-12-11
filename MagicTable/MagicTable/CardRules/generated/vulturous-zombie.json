@@ -1,0 +1,32 @@
+{
+  "card": {
+    "name": "Vulturous Zombie",
+    "layout": "normal",
+    "manaCost": "{3}{B}{G}",
+    "manaValue": 5,
+    "type": "Creature — Plant Zombie",
+    "text": "Flying\nWhenever a card is put into an opponent's graveyard from anywhere, put a +1/+1 counter on this creature.",
+    "colors": "BG",
+    "power": "3",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Plant Zombie",
+    "power": "3",
+    "toughness": "3",
+    "manaCost": "{3}{B}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever a card is put into an opponent's graveyard from anywhere, put a +1/+1 counter on this creature.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "BG",
+    "manaValue": 5
+  }
+}

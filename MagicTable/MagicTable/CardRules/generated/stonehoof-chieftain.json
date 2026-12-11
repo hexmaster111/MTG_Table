@@ -1,0 +1,58 @@
+{
+  "card": {
+    "name": "Stonehoof Chieftain",
+    "layout": "normal",
+    "manaCost": "{7}{G}",
+    "manaValue": 8,
+    "type": "Creature — Centaur Warrior",
+    "text": "Trample, indestructible\nWhenever another creature you control attacks, it gains trample and indestructible until end of turn.",
+    "colors": "G",
+    "power": "8",
+    "toughness": "8"
+  },
+  "rules": {
+    "type": "Creature — Centaur Warrior",
+    "power": "8",
+    "toughness": "8",
+    "manaCost": "{7}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever another creature you control attacks, it gains trample and indestructible until end of turn.",
+        "effects": [
+          {
+            "effect": "gainKeywords",
+            "who": {
+              "event": true
+            },
+            "keywords": [
+              "trample",
+              "indestructible"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "attacks",
+          "others": true,
+          "filter": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you"
+        }
+      }
+    ],
+    "keywords": [
+      "trample",
+      "indestructible"
+    ],
+    "colors": "G",
+    "manaValue": 8
+  }
+}

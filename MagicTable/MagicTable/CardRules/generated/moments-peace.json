@@ -1,0 +1,35 @@
+{
+  "card": {
+    "name": "Moment's Peace",
+    "layout": "normal",
+    "manaCost": "{1}{G}",
+    "manaValue": 2,
+    "type": "Instant",
+    "text": "Prevent all combat damage that would be dealt this turn.\nFlashback {2}{G} (You may cast this card from your graveyard for its flashback cost. Then exile it.)",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{1}{G}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Prevent all combat damage that would be dealt this turn.",
+        "effects": [
+          {
+            "effect": "fog"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "flashback"
+    ],
+    "colors": "G",
+    "manaValue": 2,
+    "flashback": "{2}{G}"
+  }
+}

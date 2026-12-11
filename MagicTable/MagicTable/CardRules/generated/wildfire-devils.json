@@ -1,0 +1,29 @@
+{
+  "card": {
+    "name": "Wildfire Devils",
+    "layout": "normal",
+    "manaCost": "{3}{R}",
+    "manaValue": 4,
+    "type": "Creature — Devil",
+    "text": "When this creature enters and at the beginning of your upkeep, choose a player at random. That player exiles an instant or sorcery card from their graveyard. Copy that card. You may cast the copy without paying its mana cost.",
+    "colors": "R",
+    "power": "4",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Devil",
+    "power": "4",
+    "toughness": "2",
+    "manaCost": "{3}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters and at the beginning of your upkeep, choose a player at random. That player exiles an instant or sorcery card from their graveyard. Copy that card. You may cast the copy without paying its mana cost.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "R",
+    "manaValue": 4
+  }
+}

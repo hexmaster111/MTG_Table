@@ -1,0 +1,25 @@
+{
+  "card": {
+    "name": "Tithe Drinker",
+    "layout": "normal",
+    "manaCost": "{W}{B}",
+    "manaValue": 2,
+    "type": "Creature — Vampire",
+    "text": "Lifelink (Damage dealt by this creature also causes you to gain that much life.)\nExtort (Whenever you cast a spell, you may pay {W/B}. If you do, each opponent loses 1 life and you gain that much life.)",
+    "colors": "WB",
+    "power": "2",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Vampire",
+    "power": "2",
+    "toughness": "1",
+    "manaCost": "{W}{B}",
+    "keywords": [
+      "lifelink",
+      "extort"
+    ],
+    "colors": "WB",
+    "manaValue": 2
+  }
+}

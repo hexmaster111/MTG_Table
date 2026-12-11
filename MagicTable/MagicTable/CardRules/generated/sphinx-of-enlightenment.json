@@ -1,0 +1,62 @@
+{
+  "card": {
+    "name": "Sphinx of Enlightenment",
+    "layout": "normal",
+    "manaCost": "{4}{U}{U}",
+    "manaValue": 6,
+    "type": "Creature — Sphinx",
+    "text": "Flying\nWhen this creature enters, target opponent draws a card and you draw three cards.",
+    "colors": "U",
+    "power": "5",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Creature — Sphinx",
+    "power": "5",
+    "toughness": "5",
+    "manaCost": "{4}{U}{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, target opponent draws a card and you draw three cards.",
+        "effects": [
+          {
+            "effect": "draw",
+            "who": "target",
+            "n": 1,
+            "slot": 0
+          },
+          {
+            "effect": "draw",
+            "n": 3
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "player",
+            "prompt": "target opponent",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "opponents",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "U",
+    "manaValue": 6
+  }
+}

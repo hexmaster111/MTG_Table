@@ -1,0 +1,47 @@
+{
+  "card": {
+    "name": "Riptide Survivor",
+    "layout": "normal",
+    "manaCost": "{2}{U}",
+    "manaValue": 3,
+    "type": "Creature — Human Wizard",
+    "text": "Morph {1}{U}{U} (You may cast this card face down as a 2/2 creature for {3}. Turn it face up any time for its morph cost.)\nWhen this creature is turned face up, discard two cards, then draw three cards.",
+    "colors": "U",
+    "power": "2",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Human Wizard",
+    "power": "2",
+    "toughness": "1",
+    "manaCost": "{2}{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature is turned face up, discard two cards, then draw three cards.",
+        "effects": [
+          {
+            "effect": "discard",
+            "slot": -1,
+            "n": 2
+          },
+          {
+            "effect": "draw",
+            "n": 3
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "turnedFaceUp",
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "morph"
+    ],
+    "colors": "U",
+    "manaValue": 3
+  }
+}

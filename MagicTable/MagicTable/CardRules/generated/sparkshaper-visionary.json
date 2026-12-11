@@ -1,0 +1,43 @@
+{
+  "card": {
+    "name": "Sparkshaper Visionary",
+    "layout": "normal",
+    "manaCost": "{2}{U}",
+    "manaValue": 3,
+    "type": "Creature — Human Wizard",
+    "text": "At the beginning of combat on your turn, choose any number of target planeswalkers you control. Until end of turn, they become 3/3 blue Bird creatures with flying, hexproof, and \"Whenever this creature deals combat damage to a player, scry 1.\" (They're no longer planeswalkers. Loyalty abilities can still be activated.)",
+    "colors": "U",
+    "power": "0",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Creature — Human Wizard",
+    "power": "0",
+    "toughness": "5",
+    "manaCost": "{2}{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of combat on your turn, choose any number of target planeswalkers you control. Until end of turn, they become 3/3 blue Bird creatures with flying, hexproof, and \"Whenever this creature deals combat damage to a player, scry 1.\"",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "choose any number of target planeswalkers you control."
+          },
+          {
+            "effect": "byHand",
+            "text": "Until end of turn, they become 3/3 blue Bird creatures with flying, hexproof, and \"Whenever this creature deals combat damage to a player, scry 1.\"."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "beginCombat",
+          "self": true,
+          "whose": "you"
+        }
+      }
+    ],
+    "colors": "U",
+    "manaValue": 3
+  }
+}

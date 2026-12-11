@@ -1,0 +1,71 @@
+{
+  "card": {
+    "name": "Vitu-Ghazi Guildmage",
+    "layout": "normal",
+    "manaCost": "{G}{W}",
+    "manaValue": 2,
+    "type": "Creature — Dryad Shaman",
+    "text": "{4}{G}{W}: Create a 3/3 green Centaur creature token.\n{2}{G}{W}: Populate. (Create a token that's a copy of a creature token you control.)",
+    "colors": "WG",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Dryad Shaman",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{G}{W}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{4}{G}{W}: Create a 3/3 green Centaur creature token.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "3/3 Centaur"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{4}{G}{W}"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "{2}{G}{W}: Populate.",
+        "effects": [
+          {
+            "effect": "populate"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "a creature token to copy",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "token": true
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "mana": "{2}{G}{W}"
+        }
+      }
+    ],
+    "colors": "WG",
+    "manaValue": 2
+  }
+}

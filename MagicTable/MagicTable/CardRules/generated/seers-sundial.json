@@ -1,0 +1,49 @@
+{
+  "card": {
+    "name": "Seer's Sundial",
+    "layout": "normal",
+    "manaCost": "{4}",
+    "manaValue": 4,
+    "type": "Artifact",
+    "text": "Landfall — Whenever a land you control enters, you may pay {2}. If you do, draw a card.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact",
+    "manaCost": "{4}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever a land you control enters, you may pay {2}. If you do, draw a card.",
+        "effects": [
+          {
+            "effect": "pay",
+            "cost": "{2}"
+          },
+          {
+            "effect": "draw",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true,
+          "others": true,
+          "filter": {
+            "types": [
+              "land"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you"
+        },
+        "optional": true
+      }
+    ],
+    "colors": "",
+    "manaValue": 4
+  }
+}

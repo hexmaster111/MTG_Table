@@ -1,0 +1,33 @@
+{
+  "card": {
+    "name": "Skyfire Phoenix",
+    "layout": "normal",
+    "manaCost": "{2}{R}{R}",
+    "manaValue": 4,
+    "type": "Creature — Phoenix",
+    "text": "Flying, haste\nWhen you cast your commander, return this card from your graveyard to the battlefield.",
+    "colors": "R",
+    "power": "3",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Phoenix",
+    "power": "3",
+    "toughness": "3",
+    "manaCost": "{2}{R}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When you cast your commander, return this card from your graveyard to the battlefield.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "flying",
+      "haste"
+    ],
+    "colors": "R",
+    "manaValue": 4
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "card": {
+    "name": "Dominate",
+    "layout": "normal",
+    "manaCost": "{X}{1}{U}{U}",
+    "manaValue": 3,
+    "type": "Instant",
+    "text": "Gain control of target creature with mana value X or less.",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{X}{1}{U}{U}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Gain control of target creature with mana value X or less.",
+        "effects": [
+          {
+            "effect": "gainControl",
+            "forever": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature with mana value X or less",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "loose": true
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ]
+      }
+    ],
+    "colors": "U",
+    "manaValue": 3
+  }
+}

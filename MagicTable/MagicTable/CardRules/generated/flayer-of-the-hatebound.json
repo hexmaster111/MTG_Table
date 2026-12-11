@@ -1,0 +1,32 @@
+{
+  "card": {
+    "name": "Flayer of the Hatebound",
+    "layout": "normal",
+    "manaCost": "{5}{R}",
+    "manaValue": 6,
+    "type": "Creature — Devil",
+    "text": "Undying (When this creature dies, if it had no +1/+1 counters on it, return it to the battlefield under its owner's control with a +1/+1 counter on it.)\nWhenever this creature or another creature enters from your graveyard, that creature deals damage equal to its power to any target.",
+    "colors": "R",
+    "power": "4",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Devil",
+    "power": "4",
+    "toughness": "2",
+    "manaCost": "{5}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever this creature or another creature enters from your graveyard, that creature deals damage equal to its power to any target.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "undying"
+    ],
+    "colors": "R",
+    "manaValue": 6
+  }
+}

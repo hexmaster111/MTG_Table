@@ -1,0 +1,91 @@
+{
+  "card": {
+    "name": "Diregraf Captain",
+    "layout": "normal",
+    "manaCost": "{1}{U}{B}",
+    "manaValue": 3,
+    "type": "Creature — Zombie Soldier",
+    "text": "Deathtouch\nOther Zombie creatures you control get +1/+1.\nWhenever another Zombie you control dies, target opponent loses 1 life.",
+    "colors": "UB",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Zombie Soldier",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{1}{U}{B}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Other Zombie creatures you control get +1/+1.",
+        "effects": [
+          {
+            "effect": "lord",
+            "other": true,
+            "filter": {
+              "types": [
+                "Zombie",
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "p": 1,
+            "t": 1
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever another Zombie you control dies, target opponent loses 1 life.",
+        "effects": [
+          {
+            "effect": "life",
+            "who": "target",
+            "delta": -1,
+            "slot": 0
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "player",
+            "prompt": "target opponent",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "opponents",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "event": "dies",
+          "others": true,
+          "filter": {
+            "types": [
+              "Zombie"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you"
+        }
+      }
+    ],
+    "keywords": [
+      "deathtouch"
+    ],
+    "colors": "UB",
+    "manaValue": 3
+  }
+}

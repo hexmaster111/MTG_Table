@@ -1,0 +1,103 @@
+{
+  "card": {
+    "name": "Chandra, Legacy of Fire",
+    "layout": "normal",
+    "manaCost": "{4}{R}",
+    "manaValue": 5,
+    "type": "Legendary Planeswalker — Chandra",
+    "text": "At the beginning of your end step, Chandra deals X damage to each opponent, where X is the number of planeswalkers you control.\n[+1]: Add {R} for each planeswalker you control.\n[0]: Remove a loyalty counter from each of any number of permanents you control. Exile that many cards from the top of your library. You may play them this turn.",
+    "colors": "R",
+    "loyalty": "3"
+  },
+  "rules": {
+    "type": "Legendary Planeswalker — Chandra",
+    "produces": "R",
+    "manaCost": "{4}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of your end step, Chandra deals X damage to each opponent, where X is the number of planeswalkers you control.",
+        "effects": [
+          {
+            "effect": "recountX",
+            "from": {
+              "yours": {
+                "types": [
+                  "planeswalker"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              }
+            }
+          },
+          {
+            "effect": "life",
+            "who": "eachOpponent",
+            "delta": -1,
+            "perX": true,
+            "damage": true
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "endStep",
+          "self": true,
+          "whose": "you"
+        },
+        "xFrom": {
+          "yours": {
+            "types": [
+              "planeswalker"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          }
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "[+1]: Add {R} for each planeswalker you control.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Add {R} for each planeswalker you control."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "loyalty": 1,
+          "counterKind": "loyalty"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "[0]: Remove a loyalty counter from each of any number of permanents you control. Exile that many cards from the top of your library. You may play them this turn.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Remove a loyalty counter from each of any number of permanents you control."
+          },
+          {
+            "effect": "byHand",
+            "text": "Exile that many cards from the top of your library."
+          },
+          {
+            "effect": "byHand",
+            "text": "You may play them this turn."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "counterKind": "loyalty"
+        },
+        "optional": true
+      }
+    ],
+    "colors": "R",
+    "manaValue": 5,
+    "loyalty": "3"
+  }
+}

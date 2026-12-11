@@ -1,0 +1,61 @@
+{
+  "card": {
+    "name": "Sweltering Suns",
+    "layout": "normal",
+    "manaCost": "{1}{R}{R}",
+    "manaValue": 3,
+    "type": "Sorcery",
+    "text": "Sweltering Suns deals 3 damage to each creature.\nCycling {3} ({3}, Discard this card: Draw a card.)",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{1}{R}{R}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Sweltering Suns deals 3 damage to each creature.",
+        "effects": [
+          {
+            "effect": "damage",
+            "n": 3,
+            "to": {
+              "group": {
+                "types": [
+                  "creature"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              }
+            }
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "Cycling {3}",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{3}",
+          "discardSelf": true
+        },
+        "fromHand": true
+      }
+    ],
+    "keywords": [
+      "cycling"
+    ],
+    "colors": "R",
+    "manaValue": 3
+  }
+}

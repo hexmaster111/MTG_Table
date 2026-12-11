@@ -1,0 +1,47 @@
+{
+  "card": {
+    "name": "Elvish Archdruid",
+    "layout": "normal",
+    "manaCost": "{1}{G}{G}",
+    "manaValue": 3,
+    "type": "Creature — Elf Druid",
+    "text": "Other Elf creatures you control get +1/+1.\n{T}: Add {G} for each Elf you control.",
+    "colors": "G",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Elf Druid",
+    "power": "2",
+    "toughness": "2",
+    "produces": "G",
+    "manaCost": "{1}{G}{G}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Other Elf creatures you control get +1/+1.",
+        "effects": [
+          {
+            "effect": "lord",
+            "other": true,
+            "filter": {
+              "types": [
+                "Elf",
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "p": 1,
+            "t": 1
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "G",
+    "manaValue": 3
+  }
+}

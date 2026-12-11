@@ -1,0 +1,45 @@
+{
+  "card": {
+    "name": "Lu Xun, Scholar General",
+    "layout": "normal",
+    "manaCost": "{2}{U}{U}",
+    "manaValue": 4,
+    "type": "Legendary Creature — Human Soldier",
+    "text": "Horsemanship (This creature can't be blocked except by creatures with horsemanship.)\nWhenever Lu Xun deals damage to an opponent, you may draw a card.",
+    "colors": "U",
+    "power": "1",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Legendary Creature — Human Soldier",
+    "power": "1",
+    "toughness": "3",
+    "manaCost": "{2}{U}{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever Lu Xun deals damage to an opponent, you may draw a card.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "dealsCombatDamage",
+          "self": true,
+          "anyDamage": true,
+          "toOpponent": true
+        },
+        "optional": true
+      }
+    ],
+    "keywords": [
+      "horsemanship"
+    ],
+    "colors": "U",
+    "manaValue": 4
+  }
+}

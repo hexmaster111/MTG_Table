@@ -1,0 +1,30 @@
+{
+  "card": {
+    "name": "Wash Out",
+    "layout": "normal",
+    "manaCost": "{3}{U}",
+    "manaValue": 4,
+    "type": "Sorcery",
+    "text": "Return all permanents of the color of your choice to their owners' hands.",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{3}{U}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Return all permanents of the color of your choice to their owners' hands.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Return all permanents of the color of your choice to their owners' hands."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "U",
+    "manaValue": 4
+  }
+}

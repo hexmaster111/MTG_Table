@@ -1,0 +1,38 @@
+{
+  "card": {
+    "name": "Spirited Companion",
+    "layout": "normal",
+    "manaCost": "{1}{W}",
+    "manaValue": 2,
+    "type": "Enchantment Creature — Dog",
+    "text": "When this creature enters, draw a card.",
+    "colors": "W",
+    "power": "1",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Enchantment Creature — Dog",
+    "power": "1",
+    "toughness": "1",
+    "manaCost": "{1}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, draw a card.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "colors": "W",
+    "manaValue": 2
+  }
+}

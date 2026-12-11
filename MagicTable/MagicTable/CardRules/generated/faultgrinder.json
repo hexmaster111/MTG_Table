@@ -1,0 +1,62 @@
+{
+  "card": {
+    "name": "Faultgrinder",
+    "layout": "normal",
+    "manaCost": "{6}{R}",
+    "manaValue": 7,
+    "type": "Creature — Elemental",
+    "text": "Trample\nWhen this creature enters, destroy target land.\nEvoke {4}{R} (You may cast this spell for its evoke cost. If you do, it's sacrificed when it enters.)",
+    "colors": "R",
+    "power": "4",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Elemental",
+    "power": "4",
+    "toughness": "4",
+    "manaCost": "{6}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, destroy target land.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "graveyard",
+            "destroy": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target land",
+            "filter": {
+              "types": [
+                "land"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "trample",
+      "evoke"
+    ],
+    "colors": "R",
+    "manaValue": 7
+  }
+}

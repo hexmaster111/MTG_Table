@@ -1,0 +1,32 @@
+{
+  "card": {
+    "name": "Siege Behemoth",
+    "layout": "normal",
+    "manaCost": "{5}{G}{G}",
+    "manaValue": 7,
+    "type": "Creature — Beast",
+    "text": "Hexproof\nAs long as this creature is attacking, for each creature you control, you may have that creature assign its combat damage as though it weren't blocked.",
+    "colors": "G",
+    "power": "7",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Beast",
+    "power": "7",
+    "toughness": "4",
+    "manaCost": "{5}{G}{G}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "As long as this creature is attacking, for each creature you control, you may have that creature assign its combat damage as though it weren't blocked.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "hexproof"
+    ],
+    "colors": "G",
+    "manaValue": 7
+  }
+}

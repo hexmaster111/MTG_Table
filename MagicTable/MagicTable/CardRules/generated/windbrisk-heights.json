@@ -1,0 +1,78 @@
+{
+  "card": {
+    "name": "Windbrisk Heights",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "Hideaway 4 (When this land enters, look at the top four cards of your library, exile one face down, then put the rest on the bottom in a random order.)\nThis land enters tapped.\n{T}: Add {W}.\n{W}, {T}: You may play the exiled card without paying its mana cost if you attacked with three or more creatures this turn.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "W",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Hideaway 4",
+        "effects": [
+          {
+            "effect": "hideaway",
+            "n": 4
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "top",
+            "prompt": "a card to exile face down",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "whose": "you",
+            "min": 1,
+            "max": 1,
+            "look": 4
+          }
+        ],
+        "trigger": {
+          "self": true
+        }
+      },
+      {
+        "kind": "static",
+        "text": "This land enters tapped.",
+        "effects": [
+          {
+            "effect": "entersTapped"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "{W}, {T}: You may play the exiled card without paying its mana cost if you attacked with three or more creatures this turn.",
+        "effects": [
+          {
+            "effect": "playHidden",
+            "minAttackers": 3
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{W}",
+          "tap": true
+        },
+        "optional": true
+      }
+    ],
+    "keywords": [
+      "hideaway"
+    ],
+    "colors": ""
+  }
+}

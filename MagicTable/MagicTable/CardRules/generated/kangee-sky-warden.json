@@ -1,0 +1,70 @@
+{
+  "card": {
+    "name": "Kangee, Sky Warden",
+    "layout": "normal",
+    "manaCost": "{3}{W}{U}",
+    "manaValue": 5,
+    "type": "Legendary Creature — Bird Wizard",
+    "text": "Flying, vigilance\nWhenever Kangee attacks, attacking creatures with flying get +2/+0 until end of turn.\nWhenever Kangee blocks, blocking creatures with flying get +0/+2 until end of turn.",
+    "colors": "WU",
+    "power": "3",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Legendary Creature — Bird Wizard",
+    "power": "3",
+    "toughness": "3",
+    "manaCost": "{3}{W}{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever Kangee attacks, attacking creatures with flying get +2/+0 until end of turn.",
+        "effects": [
+          {
+            "effect": "pump",
+            "p": 2,
+            "who": {
+              "group": {
+                "types": [
+                  "creature"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": "",
+                "creatureKeyword": "flying",
+                "attacking": true
+              }
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "attacks",
+          "self": true
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever Kangee blocks, blocking creatures with flying get +0/+2 until end of turn.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "blocking creatures with flying get +0/+2 until end of turn."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "blocks",
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "flying",
+      "vigilance"
+    ],
+    "colors": "WU",
+    "manaValue": 5
+  }
+}

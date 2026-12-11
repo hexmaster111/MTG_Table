@@ -1,0 +1,15 @@
+{
+  "card": {
+    "name": "Urza's Mine",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land — Urza's Mine",
+    "text": "{T}: Add {C}. If you control an Urza's Power-Plant and an Urza's Tower, add {C}{C} instead.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land — Urza's Mine",
+    "produces": "C",
+    "colors": ""
+  }
+}

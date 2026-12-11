@@ -1,0 +1,33 @@
+{
+  "card": {
+    "name": "Grasp of Fate",
+    "layout": "normal",
+    "manaCost": "{1}{W}{W}",
+    "manaValue": 3,
+    "type": "Enchantment",
+    "text": "When this enchantment enters, for each opponent, exile up to one target nonland permanent that player controls until this enchantment leaves the battlefield. (Those permanents return under their owners' control.)",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{1}{W}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this enchantment enters, for each opponent, exile up to one target nonland permanent that player controls until this enchantment leaves the battlefield.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "for each opponent, exile up to one target nonland permanent that player controls until this enchantment leaves the battlefield."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "colors": "W",
+    "manaValue": 3
+  }
+}

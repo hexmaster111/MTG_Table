@@ -1,0 +1,44 @@
+{
+  "card": {
+    "name": "Yavimaya Enchantress",
+    "layout": "normal",
+    "manaCost": "{2}{G}",
+    "manaValue": 3,
+    "type": "Creature — Human Druid",
+    "text": "This creature gets +1/+1 for each enchantment on the battlefield.",
+    "colors": "G",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Human Druid",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{2}{G}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This creature gets +1/+1 for each enchantment on the battlefield.",
+        "effects": [
+          {
+            "effect": "selfBoost",
+            "filter": {
+              "types": [
+                "enchantment"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "p": 1,
+            "t": 1
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "G",
+    "manaValue": 3
+  }
+}

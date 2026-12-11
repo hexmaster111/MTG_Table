@@ -1,0 +1,18 @@
+{
+  "card": {
+    "name": "Obelisk of Jund",
+    "layout": "normal",
+    "manaCost": "{3}",
+    "manaValue": 3,
+    "type": "Artifact",
+    "text": "{T}: Add {B}, {R}, or {G}.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact",
+    "produces": "BRG",
+    "manaCost": "{3}",
+    "colors": "",
+    "manaValue": 3
+  }
+}

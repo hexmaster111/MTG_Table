@@ -1,0 +1,136 @@
+{
+  "card": {
+    "name": "Vindictive Lich",
+    "layout": "normal",
+    "manaCost": "{3}{B}",
+    "manaValue": 4,
+    "type": "Creature — Zombie Wizard",
+    "text": "When this creature dies, choose one or more. Each mode must target a different player.\n• Target opponent sacrifices a creature of their choice.\n• Target opponent discards two cards.\n• Target opponent loses 5 life.",
+    "colors": "B",
+    "power": "4",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Zombie Wizard",
+    "power": "4",
+    "toughness": "1",
+    "manaCost": "{3}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature dies. • Target opponent sacrifices a creature of their choice. • Target opponent discards two cards. • Target opponent loses 5 life.",
+        "effects": [
+          {
+            "effect": "modes",
+            "modes": [
+              [
+                {
+                  "effect": "sacrificeEach",
+                  "who": "target",
+                  "n": 1,
+                  "filter": {
+                    "types": [
+                      "creature"
+                    ],
+                    "noneOf": [],
+                    "colors": "",
+                    "notColors": ""
+                  },
+                  "what": "creature",
+                  "slot": 1
+                }
+              ],
+              [
+                {
+                  "effect": "discard",
+                  "who": "target",
+                  "slot": 2,
+                  "n": 2
+                }
+              ],
+              [
+                {
+                  "effect": "life",
+                  "who": "target",
+                  "delta": -5,
+                  "slot": 3
+                }
+              ]
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "mode",
+            "prompt": "one or more modes",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 3,
+            "labels": [
+              "Target opponent sacrifices a creature of their choice",
+              "Target opponent discards two cards",
+              "Target opponent loses 5 life"
+            ],
+            "differentPlayers": true
+          },
+          {
+            "kind": "player",
+            "prompt": "target opponent",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "opponents",
+            "max": 1,
+            "forMode": 1
+          },
+          {
+            "kind": "player",
+            "prompt": "target opponent",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "opponents",
+            "max": 1,
+            "forMode": 2
+          },
+          {
+            "kind": "player",
+            "prompt": "target opponent",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "opponents",
+            "max": 1,
+            "forMode": 3
+          }
+        ],
+        "trigger": {
+          "event": "dies",
+          "self": true
+        }
+      }
+    ],
+    "colors": "B",
+    "manaValue": 4
+  }
+}

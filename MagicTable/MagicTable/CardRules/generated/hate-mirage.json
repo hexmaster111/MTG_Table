@@ -1,0 +1,62 @@
+{
+  "card": {
+    "name": "Hate Mirage",
+    "layout": "normal",
+    "manaCost": "{3}{R}",
+    "manaValue": 4,
+    "type": "Sorcery",
+    "text": "Choose up to two target creatures you don't control. For each of those creatures, create a token that's a copy of that creature. Those tokens gain haste. Exile them at the beginning of the next end step.",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{3}{R}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Choose up to two target creatures you don't control. For each of those creatures, create a token that's a copy of that creature. Those tokens gain haste. Exile them at the beginning of the next end step.",
+        "effects": [
+          {
+            "effect": "chosen"
+          },
+          {
+            "effect": "byHand",
+            "text": "For each of those creatures, create a token that's a copy of that creature."
+          },
+          {
+            "effect": "gainKeywords",
+            "who": {
+              "created": true
+            },
+            "keywords": [
+              "haste"
+            ]
+          },
+          {
+            "effect": "byHand",
+            "text": "Exile them at the beginning of the next end step."
+          }
+        ],
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "up to two target creatures you don't control",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "opponents",
+            "max": 2
+          }
+        ]
+      }
+    ],
+    "colors": "R",
+    "manaValue": 4
+  }
+}

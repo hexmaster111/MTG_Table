@@ -1,0 +1,44 @@
+{
+  "card": {
+    "name": "Lorescale Coatl",
+    "layout": "normal",
+    "manaCost": "{1}{G}{U}",
+    "manaValue": 3,
+    "type": "Creature — Snake",
+    "text": "Whenever you draw a card, put a +1/+1 counter on this creature.",
+    "colors": "UG",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Snake",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{1}{G}{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever you draw a card, put a +1/+1 counter on this creature.",
+        "effects": [
+          {
+            "effect": "counter",
+            "n": 1,
+            "kind": "+1/+1",
+            "who": {
+              "self": true
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "draws",
+          "self": true,
+          "whose": "you"
+        }
+      }
+    ],
+    "colors": "UG",
+    "manaValue": 3
+  }
+}

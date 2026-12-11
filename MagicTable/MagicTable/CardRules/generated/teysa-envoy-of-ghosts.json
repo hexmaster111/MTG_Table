@@ -1,0 +1,33 @@
+{
+  "card": {
+    "name": "Teysa, Envoy of Ghosts",
+    "layout": "normal",
+    "manaCost": "{5}{W}{B}",
+    "manaValue": 7,
+    "type": "Legendary Creature — Human Advisor",
+    "text": "Vigilance, protection from creatures\nWhenever a creature deals combat damage to you, destroy that creature. Create a 1/1 white and black Spirit creature token with flying.",
+    "colors": "WB",
+    "power": "4",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Legendary Creature — Human Advisor",
+    "power": "4",
+    "toughness": "4",
+    "manaCost": "{5}{W}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever a creature deals combat damage to you, destroy that creature. Create a 1/1 white and black Spirit creature token with flying.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "vigilance",
+      "protection from creatures"
+    ],
+    "colors": "WB",
+    "manaValue": 7
+  }
+}

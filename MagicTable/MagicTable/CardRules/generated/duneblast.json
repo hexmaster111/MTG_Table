@@ -1,0 +1,34 @@
+{
+  "card": {
+    "name": "Duneblast",
+    "layout": "normal",
+    "manaCost": "{4}{W}{B}{G}",
+    "manaValue": 7,
+    "type": "Sorcery",
+    "text": "Choose up to one creature. Destroy the rest.",
+    "colors": "WBG"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{4}{W}{B}{G}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Choose up to one creature. Destroy the rest.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Choose up to one creature."
+          },
+          {
+            "effect": "byHand",
+            "text": "Destroy the rest."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "WBG",
+    "manaValue": 7
+  }
+}

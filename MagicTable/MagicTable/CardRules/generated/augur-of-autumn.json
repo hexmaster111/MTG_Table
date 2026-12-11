@@ -1,0 +1,41 @@
+{
+  "card": {
+    "name": "Augur of Autumn",
+    "layout": "normal",
+    "manaCost": "{1}{G}{G}",
+    "manaValue": 3,
+    "type": "Creature — Human Druid",
+    "text": "You may look at the top card of your library any time.\nYou may play lands from the top of your library.\nCoven — As long as you control three or more creatures with different powers, you may cast creature spells from the top of your library.",
+    "colors": "G",
+    "power": "2",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Human Druid",
+    "power": "2",
+    "toughness": "3",
+    "manaCost": "{1}{G}{G}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "You may look at the top card of your library any time.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "static",
+        "text": "You may play lands from the top of your library.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "static",
+        "text": "As long as you control three or more creatures with different powers, you may cast creature spells from the top of your library.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "G",
+    "manaValue": 3
+  }
+}

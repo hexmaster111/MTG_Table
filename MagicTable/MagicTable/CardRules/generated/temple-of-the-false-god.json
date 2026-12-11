@@ -1,0 +1,15 @@
+{
+  "card": {
+    "name": "Temple of the False God",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "{T}: Add {C}{C}. Activate only if you control five or more lands.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "C",
+    "colors": ""
+  }
+}

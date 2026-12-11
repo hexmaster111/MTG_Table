@@ -1,0 +1,69 @@
+{
+  "card": {
+    "name": "Kaldra Compleat",
+    "layout": "normal",
+    "manaCost": "{7}",
+    "manaValue": 7,
+    "type": "Legendary Artifact — Equipment",
+    "text": "Living weapon\nIndestructible\nEquipped creature gets +5/+5 and has first strike, trample, indestructible, haste, and \"Whenever this creature deals combat damage to a creature, exile that creature.\"\nEquip {7}",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Legendary Artifact — Equipment",
+    "manaCost": "{7}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Equipped creature gets +5/+5 and has first strike, trample, indestructible, haste, and \"Whenever this creature deals combat damage to a creature, exile that creature.\"",
+        "effects": [
+          {
+            "effect": "attachedBoost",
+            "p": 5,
+            "t": 5
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "Equip {7}",
+        "effects": [
+          {
+            "effect": "attach"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature you control",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1,
+            "other": true
+          }
+        ],
+        "cost": {
+          "mana": "{7}"
+        }
+      }
+    ],
+    "keywords": [
+      "living",
+      "indestructible",
+      "equip"
+    ],
+    "colors": "",
+    "manaValue": 7
+  }
+}

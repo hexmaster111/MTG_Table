@@ -77,7 +77,7 @@ public sealed class EffectContext
 
 /// <summary>One thing an ability does. Static ones (<see cref="LordEffect"/> ...) are looked at by the engine and do
 /// nothing when run.</summary>
-[JsonPolymorphic(TypeDiscriminatorPropertyName = "kind")]
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "effect")]
 [JsonDerivedType(typeof(DrawEffect), "draw")]
 [JsonDerivedType(typeof(LifeEffect), "life")]
 [JsonDerivedType(typeof(MillEffect), "mill")]
@@ -284,6 +284,14 @@ public sealed class EffectContext
 [JsonDerivedType(typeof(ShuffleIntoLibraryEffect), "shuffleInto")]
 [JsonDerivedType(typeof(CantAttackYouEffect), "cantAttackYou")]
 [JsonDerivedType(typeof(GoadedAttachedEffect), "goadedAttached")]
+[JsonDerivedType(typeof(RemoveAllCountersEffect), "removeAllCounters")]
+[JsonDerivedType(typeof(SacrificeColoredEffect), "sacrificeColored")]
+[JsonDerivedType(typeof(GainControlAllEffect), "gainControlAll")]
+[JsonDerivedType(typeof(DelayedSacrificeEffect), "delayedSacrifice")]
+[JsonDerivedType(typeof(SetXPowerEffect), "setXPower")]
+[JsonDerivedType(typeof(RevealTopSplitEffect), "revealTopSplit")]
+[JsonDerivedType(typeof(HandTopBottomEffect), "handTopBottom")]
+[JsonDerivedType(typeof(BecomeFrogEffect), "becomeFrog")]
 public abstract record Effect
 {
     public virtual void Apply(EffectContext x) { }

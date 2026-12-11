@@ -1,0 +1,51 @@
+{
+  "card": {
+    "name": "Wilderness Elemental",
+    "layout": "normal",
+    "manaCost": "{1}{R}{G}",
+    "manaValue": 3,
+    "type": "Creature — Elemental",
+    "text": "Trample\nWilderness Elemental's power is equal to the number of nonbasic lands your opponents control.",
+    "colors": "RG",
+    "power": "*",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Elemental",
+    "power": "*",
+    "toughness": "3",
+    "manaCost": "{1}{R}{G}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Wilderness Elemental's power is equal to the number of nonbasic lands your opponents control.",
+        "effects": [
+          {
+            "effect": "baseStat",
+            "count": {
+              "yours": {
+                "types": [
+                  "land"
+                ],
+                "noneOf": [
+                  "basic"
+                ],
+                "colors": "",
+                "notColors": ""
+              },
+              "opponents": true
+            },
+            "power": true
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "trample"
+    ],
+    "colors": "RG",
+    "manaValue": 3
+  }
+}

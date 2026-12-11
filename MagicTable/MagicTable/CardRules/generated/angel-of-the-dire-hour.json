@@ -1,0 +1,60 @@
+{
+  "card": {
+    "name": "Angel of the Dire Hour",
+    "layout": "normal",
+    "manaCost": "{5}{W}{W}",
+    "manaValue": 7,
+    "type": "Creature — Angel",
+    "text": "Flash\nFlying\nWhen this creature enters, if you cast it from your hand, exile all attacking creatures.",
+    "colors": "W",
+    "power": "5",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Angel",
+    "power": "5",
+    "toughness": "4",
+    "manaCost": "{5}{W}{W}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, if you cast it from your hand, exile all attacking creatures.",
+        "effects": [
+          {
+            "effect": "ifState",
+            "cond": {
+              "kind": "castFromHand"
+            },
+            "then": [
+              {
+                "effect": "destroyAll",
+                "filter": {
+                  "types": [
+                    "creature"
+                  ],
+                  "noneOf": [],
+                  "colors": "",
+                  "notColors": "",
+                  "attacking": true
+                },
+                "exile": true
+              }
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "flash",
+      "flying"
+    ],
+    "colors": "W",
+    "manaValue": 7
+  }
+}

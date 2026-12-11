@@ -1,0 +1,40 @@
+{
+  "card": {
+    "name": "Sprouting Thrinax",
+    "layout": "normal",
+    "manaCost": "{B}{R}{G}",
+    "manaValue": 3,
+    "type": "Creature — Lizard",
+    "text": "When this creature dies, create three 1/1 green Saproling creature tokens.",
+    "colors": "BRG",
+    "power": "3",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Lizard",
+    "power": "3",
+    "toughness": "3",
+    "manaCost": "{B}{R}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature dies, create three 1/1 green Saproling creature tokens.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 3,
+            "label": "1/1 Saproling"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "dies",
+          "self": true
+        }
+      }
+    ],
+    "colors": "BRG",
+    "manaValue": 3
+  }
+}

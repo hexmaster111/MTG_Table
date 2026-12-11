@@ -1,0 +1,40 @@
+{
+  "card": {
+    "name": "Sunblast Angel",
+    "layout": "normal",
+    "manaCost": "{4}{W}{W}",
+    "manaValue": 6,
+    "type": "Creature — Angel",
+    "text": "Flying\nWhen this creature enters, destroy all tapped creatures.",
+    "colors": "W",
+    "power": "4",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Creature — Angel",
+    "power": "4",
+    "toughness": "5",
+    "manaCost": "{4}{W}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, destroy all tapped creatures.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "destroy all tapped creatures."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "W",
+    "manaValue": 6
+  }
+}

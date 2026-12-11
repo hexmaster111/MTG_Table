@@ -1,0 +1,73 @@
+{
+  "card": {
+    "name": "Flamekin Village",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "As this land enters, you may reveal an Elemental card from your hand. If you don't, this land enters tapped.\n{T}: Add {R}.\n{R}, {T}: Target creature gains haste until end of turn.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "R",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "As this land enters, you may reveal an Elemental card from your hand. If you don't, this land enters tapped.",
+        "effects": [
+          {
+            "effect": "entersTapped",
+            "revealFromHand": {
+              "types": [
+                "Elemental"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            }
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "{R}, {T}: Target creature gains haste until end of turn.",
+        "effects": [
+          {
+            "effect": "gainKeywords",
+            "who": {
+              "slot": 0
+            },
+            "keywords": [
+              "haste"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "mana": "{R}",
+          "tap": true
+        }
+      }
+    ],
+    "colors": ""
+  }
+}

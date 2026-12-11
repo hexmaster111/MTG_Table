@@ -1,0 +1,76 @@
+{
+  "card": {
+    "name": "Silversmote Ghoul",
+    "layout": "normal",
+    "manaCost": "{2}{B}",
+    "manaValue": 3,
+    "type": "Creature — Zombie Vampire",
+    "text": "At the beginning of your end step, if you gained 3 or more life this turn, return this card from your graveyard to the battlefield tapped.\n{1}{B}, Sacrifice this creature: Draw a card.",
+    "colors": "B",
+    "power": "3",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Zombie Vampire",
+    "power": "3",
+    "toughness": "1",
+    "manaCost": "{2}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of your end step, if you gained 3 or more life this turn, return this card from your graveyard to the battlefield tapped.",
+        "effects": [
+          {
+            "effect": "ifState",
+            "cond": {
+              "kind": "gainedLife",
+              "n": 3
+            },
+            "then": [
+              {
+                "effect": "all",
+                "effects": [
+                  {
+                    "effect": "returnSelf"
+                  },
+                  {
+                    "effect": "tap",
+                    "what": {
+                      "self": true
+                    },
+                    "tap": true
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "endStep",
+          "self": true,
+          "whose": "you"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "{1}{B}, Sacrifice this creature: Draw a card.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{1}{B}",
+          "sacrificeSelf": true
+        }
+      }
+    ],
+    "colors": "B",
+    "manaValue": 3
+  }
+}

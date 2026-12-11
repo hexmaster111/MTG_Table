@@ -1,0 +1,15 @@
+{
+  "card": {
+    "name": "Overflowing Basin",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "{1}, {T}: Add {G}{U}.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "UG",
+    "colors": ""
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "card": {
+    "name": "Qasali Pridemage",
+    "layout": "normal",
+    "manaCost": "{G}{W}",
+    "manaValue": 2,
+    "type": "Creature — Cat Wizard",
+    "text": "Exalted (Whenever a creature you control attacks alone, that creature gets +1/+1 until end of turn.)\n{1}, Sacrifice this creature: Destroy target artifact or enchantment.",
+    "colors": "WG",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Cat Wizard",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{G}{W}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{1}, Sacrifice this creature: Destroy target artifact or enchantment.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "graveyard",
+            "destroy": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target artifact or enchantment",
+            "filter": {
+              "types": [
+                "artifact",
+                "enchantment"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "anyType": true
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "mana": "{1}",
+          "sacrificeSelf": true
+        }
+      }
+    ],
+    "keywords": [
+      "exalted"
+    ],
+    "colors": "WG",
+    "manaValue": 2
+  }
+}

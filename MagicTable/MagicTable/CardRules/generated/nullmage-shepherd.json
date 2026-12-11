@@ -1,0 +1,95 @@
+{
+  "card": {
+    "name": "Nullmage Shepherd",
+    "layout": "normal",
+    "manaCost": "{3}{G}",
+    "manaValue": 4,
+    "type": "Creature — Elf Shaman",
+    "text": "Tap four untapped creatures you control: Destroy target artifact or enchantment.",
+    "colors": "G",
+    "power": "2",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Elf Shaman",
+    "power": "2",
+    "toughness": "4",
+    "manaCost": "{3}{G}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "Tap four untapped creatures you control: Destroy target artifact or enchantment.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 1
+            },
+            "to": "graveyard",
+            "destroy": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "untapped creatures to tap",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 4,
+            "max": 4,
+            "other": true,
+            "untapped": true
+          },
+          {
+            "kind": "card",
+            "prompt": "target artifact or enchantment",
+            "filter": {
+              "types": [
+                "artifact",
+                "enchantment"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "anyType": true
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "tapOthers": {
+            "kind": "card",
+            "prompt": "untapped creatures to tap",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 4,
+            "max": 4,
+            "other": true,
+            "untapped": true
+          }
+        }
+      }
+    ],
+    "colors": "G",
+    "manaValue": 4
+  }
+}

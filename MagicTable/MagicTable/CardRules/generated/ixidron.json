@@ -1,0 +1,35 @@
+{
+  "card": {
+    "name": "Ixidron",
+    "layout": "normal",
+    "manaCost": "{3}{U}{U}",
+    "manaValue": 5,
+    "type": "Creature — Illusion",
+    "text": "As this creature enters, turn all other nontoken creatures face down. (They're 2/2 creatures.)\nIxidron's power and toughness are each equal to the number of face-down creatures on the battlefield.",
+    "colors": "U",
+    "power": "*",
+    "toughness": "*"
+  },
+  "rules": {
+    "type": "Creature — Illusion",
+    "power": "*",
+    "toughness": "*",
+    "manaCost": "{3}{U}{U}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "As this creature enters, turn all other nontoken creatures face down.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "static",
+        "text": "Ixidron's power and toughness are each equal to the number of face-down creatures on the battlefield.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "U",
+    "manaValue": 5
+  }
+}

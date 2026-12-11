@@ -1,0 +1,35 @@
+{
+  "card": {
+    "name": "Mandate of Peace",
+    "layout": "normal",
+    "manaCost": "{1}{W}",
+    "manaValue": 2,
+    "type": "Instant",
+    "text": "Cast this spell only during combat.\nYour opponents can't cast spells this turn.\nEnd the combat phase. (Remove all attackers and blockers from combat. Exile all spells and abilities from the stack, including this spell.)",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{1}{W}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Your opponents can't cast spells this turn. End the combat phase.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Your opponents can't cast spells this turn."
+          },
+          {
+            "effect": "byHand",
+            "text": "End the combat phase."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "W",
+    "manaValue": 2
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "card": {
+    "name": "Vow of Flight",
+    "layout": "normal",
+    "manaCost": "{2}{U}",
+    "manaValue": 3,
+    "type": "Enchantment — Aura",
+    "text": "Enchant creature\nEnchanted creature gets +2/+2, has flying, and can't attack you or planeswalkers you control.",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Enchantment — Aura",
+    "manaCost": "{2}{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Enchant creature",
+        "effects": [
+          {
+            "effect": "attach"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "creature to enchant",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1,
+            "other": true
+          }
+        ],
+        "trigger": {
+          "self": true
+        },
+        "optional": true
+      },
+      {
+        "kind": "static",
+        "text": "Enchanted creature gets +2/+2, has flying, and can't attack you or planeswalkers you control.",
+        "effects": [
+          {
+            "effect": "attachedBoost",
+            "p": 2,
+            "t": 2
+          },
+          {
+            "effect": "grantKeyword",
+            "attached": true,
+            "keywords": [
+              "flying"
+            ]
+          },
+          {
+            "effect": "cantAttackYou"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "enchant"
+    ],
+    "colors": "U",
+    "manaValue": 3
+  }
+}

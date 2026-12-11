@@ -1,0 +1,38 @@
+{
+  "card": {
+    "name": "The Ur-Dragon",
+    "layout": "normal",
+    "manaCost": "{4}{W}{U}{B}{R}{G}",
+    "manaValue": 9,
+    "type": "Legendary Creature — Dragon Avatar",
+    "text": "Eminence — As long as The Ur-Dragon is in the command zone or on the battlefield, other Dragon spells you cast cost {1} less to cast.\nFlying\nWhenever one or more Dragons you control attack, draw that many cards, then you may put a permanent card from your hand onto the battlefield.",
+    "colors": "WUBRG",
+    "power": "10",
+    "toughness": "10"
+  },
+  "rules": {
+    "type": "Legendary Creature — Dragon Avatar",
+    "power": "10",
+    "toughness": "10",
+    "manaCost": "{4}{W}{U}{B}{R}{G}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "As long as The Ur-Dragon is in the command zone or on the battlefield, other Dragon spells you cast cost {1} less to cast.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever one or more Dragons you control attack, draw that many cards, then you may put a permanent card from your hand onto the battlefield.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "WUBRG",
+    "manaValue": 9
+  }
+}

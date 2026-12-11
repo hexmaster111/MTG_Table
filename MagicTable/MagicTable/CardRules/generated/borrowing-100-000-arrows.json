@@ -1,0 +1,30 @@
+{
+  "card": {
+    "name": "Borrowing 100,000 Arrows",
+    "layout": "normal",
+    "manaCost": "{2}{U}",
+    "manaValue": 3,
+    "type": "Sorcery",
+    "text": "Draw a card for each tapped creature target opponent controls.",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{2}{U}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Draw a card for each tapped creature target opponent controls.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Draw a card for each tapped creature target opponent controls."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "U",
+    "manaValue": 3
+  }
+}

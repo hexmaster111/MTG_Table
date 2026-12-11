@@ -1,0 +1,44 @@
+{
+  "card": {
+    "name": "Malfegor",
+    "layout": "normal",
+    "manaCost": "{2}{B}{B}{R}{R}",
+    "manaValue": 6,
+    "type": "Legendary Creature — Demon Dragon",
+    "text": "Flying\nWhen Malfegor enters, discard your hand. Each opponent sacrifices a creature of their choice for each card discarded this way.",
+    "colors": "BR",
+    "power": "6",
+    "toughness": "6"
+  },
+  "rules": {
+    "type": "Legendary Creature — Demon Dragon",
+    "power": "6",
+    "toughness": "6",
+    "manaCost": "{2}{B}{B}{R}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When Malfegor enters, discard your hand. Each opponent sacrifices a creature of their choice for each card discarded this way.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "discard your hand."
+          },
+          {
+            "effect": "byHand",
+            "text": "Each opponent sacrifices a creature of their choice for each card discarded this way."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "BR",
+    "manaValue": 6
+  }
+}

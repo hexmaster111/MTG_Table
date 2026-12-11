@@ -1,0 +1,43 @@
+{
+  "card": {
+    "name": "Simic Keyrune",
+    "layout": "normal",
+    "manaCost": "{3}",
+    "manaValue": 3,
+    "type": "Artifact",
+    "text": "{T}: Add {G} or {U}.\n{G}{U}: This artifact becomes a 2/3 green and blue Crab artifact creature with hexproof until end of turn. (It can't be the target of spells or abilities your opponents control.)",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact",
+    "produces": "UG",
+    "manaCost": "{3}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{G}{U}: This artifact becomes a 2/3 green and blue Crab artifact creature with hexproof until end of turn.",
+        "effects": [
+          {
+            "effect": "animate",
+            "who": {
+              "self": true
+            },
+            "p": 2,
+            "t": 3,
+            "types": "Crab",
+            "keywords": [
+              "hexproof"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{G}{U}"
+        }
+      }
+    ],
+    "colors": "",
+    "manaValue": 3
+  }
+}

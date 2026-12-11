@@ -1,0 +1,43 @@
+{
+  "card": {
+    "name": "Azorius Keyrune",
+    "layout": "normal",
+    "manaCost": "{3}",
+    "manaValue": 3,
+    "type": "Artifact",
+    "text": "{T}: Add {W} or {U}.\n{W}{U}: This artifact becomes a 2/2 white and blue Bird artifact creature with flying until end of turn.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact",
+    "produces": "WU",
+    "manaCost": "{3}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{W}{U}: This artifact becomes a 2/2 white and blue Bird artifact creature with flying until end of turn.",
+        "effects": [
+          {
+            "effect": "animate",
+            "who": {
+              "self": true
+            },
+            "p": 2,
+            "t": 2,
+            "types": "Bird",
+            "keywords": [
+              "flying"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{W}{U}"
+        }
+      }
+    ],
+    "colors": "",
+    "manaValue": 3
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "card": {
+    "name": "Mosswort Bridge",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "Hideaway 4 (When this land enters, look at the top four cards of your library, exile one face down, then put the rest on the bottom in a random order.)\nThis land enters tapped.\n{T}: Add {G}.\n{G}, {T}: You may play the exiled card without paying its mana cost if creatures you control have total power 10 or greater.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "G",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Hideaway 4",
+        "effects": [
+          {
+            "effect": "hideaway",
+            "n": 4
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "top",
+            "prompt": "a card to exile face down",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "whose": "you",
+            "min": 1,
+            "max": 1,
+            "look": 4
+          }
+        ],
+        "trigger": {
+          "self": true
+        }
+      },
+      {
+        "kind": "static",
+        "text": "This land enters tapped.",
+        "effects": [
+          {
+            "effect": "entersTapped"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "{G}, {T}: You may play the exiled card without paying its mana cost if creatures you control have total power 10 or greater.",
+        "effects": [
+          {
+            "effect": "playHidden",
+            "minPower": 10
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{G}",
+          "tap": true
+        },
+        "optional": true
+      }
+    ],
+    "keywords": [
+      "hideaway"
+    ],
+    "colors": ""
+  }
+}

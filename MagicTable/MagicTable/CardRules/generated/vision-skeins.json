@@ -1,0 +1,33 @@
+{
+  "card": {
+    "name": "Vision Skeins",
+    "layout": "normal",
+    "manaCost": "{1}{U}",
+    "manaValue": 2,
+    "type": "Instant",
+    "text": "Each player draws two cards.",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{1}{U}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Each player draws two cards.",
+        "effects": [
+          {
+            "effect": "draw",
+            "who": "eachPlayer",
+            "n": 2
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "U",
+    "manaValue": 2
+  }
+}

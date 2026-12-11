@@ -1,0 +1,30 @@
+{
+  "card": {
+    "name": "Full Flowering",
+    "layout": "normal",
+    "manaCost": "{X}{X}{G}",
+    "manaValue": 1,
+    "type": "Sorcery",
+    "text": "Populate X times. (To populate, create a token that's a copy of a creature token you control. Do this X times.)",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{X}{X}{G}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Populate X times.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Populate X times."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "G",
+    "manaValue": 1
+  }
+}

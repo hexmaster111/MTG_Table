@@ -1,0 +1,52 @@
+{
+  "card": {
+    "name": "Gray Merchant of Asphodel",
+    "layout": "normal",
+    "manaCost": "{3}{B}{B}",
+    "manaValue": 5,
+    "type": "Creature — Zombie",
+    "text": "When this creature enters, each opponent loses X life, where X is your devotion to black. You gain life equal to the life lost this way. (Each {B} in the mana costs of permanents you control counts toward your devotion to black.)",
+    "colors": "B",
+    "power": "2",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Zombie",
+    "power": "2",
+    "toughness": "4",
+    "manaCost": "{3}{B}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, each opponent loses X life, where X is your devotion to black. You gain life equal to the life lost this way.",
+        "effects": [
+          {
+            "effect": "recountX",
+            "from": {
+              "devotion": "B"
+            }
+          },
+          {
+            "effect": "life",
+            "who": "eachOpponent",
+            "delta": -1,
+            "perX": true
+          },
+          {
+            "effect": "gainEqual"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true
+        },
+        "xFrom": {
+          "devotion": "B"
+        }
+      }
+    ],
+    "colors": "B",
+    "manaValue": 5
+  }
+}

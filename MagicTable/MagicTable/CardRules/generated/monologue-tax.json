@@ -1,0 +1,44 @@
+{
+  "card": {
+    "name": "Monologue Tax",
+    "layout": "normal",
+    "manaCost": "{2}{W}",
+    "manaValue": 3,
+    "type": "Enchantment",
+    "text": "Whenever an opponent casts their second spell each turn, you create a Treasure token.",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{2}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever an opponent casts their second spell each turn, you create a Treasure token.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "Treasure"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "cast",
+          "others": true,
+          "filter": {
+            "types": [],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "opponents",
+          "nthSpell": 2
+        }
+      }
+    ],
+    "colors": "W",
+    "manaValue": 3
+  }
+}

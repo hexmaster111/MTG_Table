@@ -1,0 +1,63 @@
+{
+  "card": {
+    "name": "Hibernation Sliver",
+    "layout": "normal",
+    "manaCost": "{U}{B}",
+    "manaValue": 2,
+    "type": "Creature — Sliver",
+    "text": "All Slivers have \"Pay 2 life: Return this permanent to its owner's hand.\"",
+    "colors": "UB",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Sliver",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{U}{B}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "All Slivers have \"Pay 2 life: Return this permanent to its owner's hand.\"",
+        "effects": [
+          {
+            "effect": "grantAbility",
+            "filter": {
+              "types": [
+                "Sliver"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "allPlayers": true,
+            "granted": [
+              {
+                "kind": "activated",
+                "text": "Pay 2 life: Return this permanent to its owner's hand.",
+                "effects": [
+                  {
+                    "effect": "move",
+                    "what": {
+                      "self": true
+                    },
+                    "to": "hand"
+                  }
+                ],
+                "supported": true,
+                "choices": [],
+                "cost": {
+                  "life": 2
+                }
+              }
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "UB",
+    "manaValue": 2
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "card": {
+    "name": "Fresh Meat",
+    "layout": "normal",
+    "manaCost": "{3}{G}",
+    "manaValue": 4,
+    "type": "Instant",
+    "text": "Create a 3/3 green Beast creature token for each creature put into your graveyard from the battlefield this turn.",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{3}{G}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Create a 3/3 green Beast creature token for each creature put into your graveyard from the battlefield this turn.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Create a 3/3 green Beast creature token for each creature put into your graveyard from the battlefield this turn."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "G",
+    "manaValue": 4
+  }
+}

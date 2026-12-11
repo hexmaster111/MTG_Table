@@ -1,0 +1,28 @@
+{
+  "card": {
+    "name": "Selesnya Guildgate",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land — Gate",
+    "text": "This land enters tapped.\n{T}: Add {G} or {W}.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land — Gate",
+    "produces": "WG",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This land enters tapped.",
+        "effects": [
+          {
+            "effect": "entersTapped"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": ""
+  }
+}

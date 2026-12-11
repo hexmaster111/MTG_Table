@@ -1,0 +1,46 @@
+{
+  "card": {
+    "name": "Silent-Blade Oni",
+    "layout": "normal",
+    "manaCost": "{3}{U}{U}{B}{B}",
+    "manaValue": 7,
+    "type": "Creature — Demon Ninja",
+    "text": "Ninjutsu {4}{U}{B} ({4}{U}{B}, Return an unblocked attacker you control to hand: Put this card onto the battlefield from your hand tapped and attacking.)\nWhenever this creature deals combat damage to a player, look at that player's hand. You may cast a spell from among those cards without paying its mana cost.",
+    "colors": "UB",
+    "power": "6",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Creature — Demon Ninja",
+    "power": "6",
+    "toughness": "5",
+    "manaCost": "{3}{U}{U}{B}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever this creature deals combat damage to a player, look at that player's hand. You may cast a spell from among those cards without paying its mana cost.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "look at that player's hand."
+          },
+          {
+            "effect": "byHand",
+            "text": "You may cast a spell from among those cards without paying its mana cost."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "dealsCombatDamage",
+          "self": true
+        },
+        "optional": true
+      }
+    ],
+    "keywords": [
+      "ninjutsu"
+    ],
+    "colors": "UB",
+    "manaValue": 7
+  }
+}

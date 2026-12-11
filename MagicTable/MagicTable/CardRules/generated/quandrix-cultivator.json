@@ -1,0 +1,71 @@
+{
+  "card": {
+    "name": "Quandrix Cultivator",
+    "layout": "normal",
+    "manaCost": "{1}{G}{G/U}{U}",
+    "manaValue": 4,
+    "type": "Creature — Turtle Druid",
+    "text": "When this creature enters, you may search your library for a basic Forest or Island card, put it onto the battlefield, then shuffle.",
+    "colors": "UG",
+    "power": "3",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Turtle Druid",
+    "power": "3",
+    "toughness": "4",
+    "manaCost": "{1}{G}{G/U}{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, you may search your library for a basic Forest or Island card, put it onto the battlefield, then shuffle.",
+        "effects": [
+          {
+            "effect": "search",
+            "search": {
+              "text": "a basic Forest or Island",
+              "basic": true,
+              "types": [
+                "Forest",
+                "Island"
+              ],
+              "count": 1,
+              "to": "battlefield"
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "library",
+            "prompt": "a basic Forest or Island",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "whose": "you",
+            "max": 1,
+            "search": {
+              "text": "a basic Forest or Island",
+              "basic": true,
+              "types": [
+                "Forest",
+                "Island"
+              ],
+              "count": 1,
+              "to": "battlefield"
+            }
+          }
+        ],
+        "trigger": {
+          "self": true
+        },
+        "optional": true
+      }
+    ],
+    "colors": "UG",
+    "manaValue": 4
+  }
+}

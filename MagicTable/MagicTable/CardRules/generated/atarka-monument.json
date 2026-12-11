@@ -1,0 +1,43 @@
+{
+  "card": {
+    "name": "Atarka Monument",
+    "layout": "normal",
+    "manaCost": "{3}",
+    "manaValue": 3,
+    "type": "Artifact",
+    "text": "{T}: Add {R} or {G}.\n{4}{R}{G}: This artifact becomes a 4/4 red and green Dragon artifact creature with flying until end of turn.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact",
+    "produces": "RG",
+    "manaCost": "{3}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{4}{R}{G}: This artifact becomes a 4/4 red and green Dragon artifact creature with flying until end of turn.",
+        "effects": [
+          {
+            "effect": "animate",
+            "who": {
+              "self": true
+            },
+            "p": 4,
+            "t": 4,
+            "types": "Dragon",
+            "keywords": [
+              "flying"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{4}{R}{G}"
+        }
+      }
+    ],
+    "colors": "",
+    "manaValue": 3
+  }
+}

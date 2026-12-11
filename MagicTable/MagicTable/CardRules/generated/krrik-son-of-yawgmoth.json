@@ -1,0 +1,59 @@
+{
+  "card": {
+    "name": "K'rrik, Son of Yawgmoth",
+    "layout": "normal",
+    "manaCost": "{4}{B/P}{B/P}{B/P}",
+    "manaValue": 7,
+    "type": "Legendary Creature — Phyrexian Horror Minion",
+    "text": "({B/P} can be paid with either {B} or 2 life.)\nLifelink\nFor each {B} in a cost, you may pay 2 life rather than pay that mana.\nWhenever you cast a black spell, put a +1/+1 counter on K'rrik.",
+    "colors": "B",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Legendary Creature — Phyrexian Horror Minion",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{4}{B/P}{B/P}{B/P}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "For each {B} in a cost, you may pay 2 life rather than pay that mana.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever you cast a black spell, put a +1/+1 counter on K'rrik.",
+        "effects": [
+          {
+            "effect": "counter",
+            "n": 1,
+            "kind": "+1/+1",
+            "who": {
+              "self": true
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "cast",
+          "others": true,
+          "filter": {
+            "types": [],
+            "noneOf": [],
+            "colors": "B",
+            "notColors": ""
+          },
+          "whose": "you"
+        }
+      }
+    ],
+    "keywords": [
+      "lifelink"
+    ],
+    "colors": "B",
+    "manaValue": 7
+  }
+}

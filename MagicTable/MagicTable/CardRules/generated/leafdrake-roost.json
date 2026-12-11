@@ -1,0 +1,71 @@
+{
+  "card": {
+    "name": "Leafdrake Roost",
+    "layout": "normal",
+    "manaCost": "{3}{G}{U}",
+    "manaValue": 5,
+    "type": "Enchantment — Aura",
+    "text": "Enchant land\nEnchanted land has \"{G}{U}, {T}: Create a 2/2 green and blue Drake creature token with flying.\"",
+    "colors": "UG"
+  },
+  "rules": {
+    "type": "Enchantment — Aura",
+    "manaCost": "{3}{G}{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Enchant land",
+        "effects": [
+          {
+            "effect": "attach"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "land to enchant",
+            "filter": {
+              "types": [
+                "land"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1,
+            "other": true
+          }
+        ],
+        "trigger": {
+          "self": true
+        },
+        "optional": true
+      },
+      {
+        "kind": "activated",
+        "text": "Enchanted land has \"{G}{U}, {T}: Create a 2/2 green and blue Drake creature token with flying.\"",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "2/2 Drake"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{G}{U}",
+          "tapHost": true
+        }
+      }
+    ],
+    "keywords": [
+      "enchant"
+    ],
+    "colors": "UG",
+    "manaValue": 5
+  }
+}

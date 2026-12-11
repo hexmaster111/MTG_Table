@@ -1,0 +1,44 @@
+{
+  "card": {
+    "name": "Diluvian Primordial",
+    "layout": "normal",
+    "manaCost": "{5}{U}{U}",
+    "manaValue": 7,
+    "type": "Creature — Avatar",
+    "text": "Flying\nWhen this creature enters, for each opponent, you may cast up to one target instant or sorcery card from that player's graveyard without paying its mana cost. If a spell cast this way would be put into a graveyard, exile it instead.",
+    "colors": "U",
+    "power": "5",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Creature — Avatar",
+    "power": "5",
+    "toughness": "5",
+    "manaCost": "{5}{U}{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, for each opponent, you may cast up to one target instant or sorcery card from that player's graveyard without paying its mana cost. If a spell cast this way would be put into a graveyard, exile it instead.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "for each opponent, you may cast up to one target instant or sorcery card from that player's graveyard without paying its mana cost."
+          },
+          {
+            "effect": "byHand",
+            "text": "If a spell cast this way would be put into a graveyard, exile it instead."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "U",
+    "manaValue": 7
+  }
+}

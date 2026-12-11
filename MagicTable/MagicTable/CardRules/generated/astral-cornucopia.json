@@ -1,0 +1,48 @@
+{
+  "card": {
+    "name": "Astral Cornucopia",
+    "layout": "normal",
+    "manaCost": "{X}{X}{X}",
+    "type": "Artifact",
+    "text": "This artifact enters with X charge counters on it.\n{T}: Choose a color. Add one mana of that color for each charge counter on this artifact.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact",
+    "manaCost": "{X}{X}{X}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This artifact enters with X charge counters on it.",
+        "effects": [
+          {
+            "effect": "entersWithCounters",
+            "kind": "charge",
+            "castX": true
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "{T}: Choose a color. Add one mana of that color for each charge counter on this artifact.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Choose a color."
+          },
+          {
+            "effect": "byHand",
+            "text": "Add one mana of that color for each charge counter on this artifact."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "tap": true
+        }
+      }
+    ],
+    "colors": ""
+  }
+}

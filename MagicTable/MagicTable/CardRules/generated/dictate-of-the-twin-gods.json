@@ -1,0 +1,29 @@
+{
+  "card": {
+    "name": "Dictate of the Twin Gods",
+    "layout": "normal",
+    "manaCost": "{3}{R}{R}",
+    "manaValue": 5,
+    "type": "Enchantment",
+    "text": "Flash\nIf a source would deal damage to a permanent or player, it deals double that damage to that permanent or player instead.",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{3}{R}{R}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "If a source would deal damage to a permanent or player, it deals double that damage to that permanent or player instead.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "flash"
+    ],
+    "colors": "R",
+    "manaValue": 5
+  }
+}

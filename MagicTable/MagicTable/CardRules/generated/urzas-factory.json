@@ -1,0 +1,34 @@
+{
+  "card": {
+    "name": "Urza's Factory",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land — Urza's",
+    "text": "{T}: Add {C}.\n{7}, {T}: Create a 2/2 colorless Assembly-Worker artifact creature token.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land — Urza's",
+    "produces": "C",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{7}, {T}: Create a 2/2 colorless Assembly-Worker artifact creature token.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "2/2 Assembly-Worker"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{7}",
+          "tap": true
+        }
+      }
+    ],
+    "colors": ""
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "card": {
+    "name": "Molten Disaster",
+    "layout": "normal",
+    "manaCost": "{X}{R}{R}",
+    "manaValue": 2,
+    "type": "Sorcery",
+    "text": "Kicker {R} (You may pay an additional {R} as you cast this spell.)\nIf this spell was kicked, it has split second. (As long as this spell is on the stack, players can't cast spells or activate abilities that aren't mana abilities.)\nMolten Disaster deals X damage to each creature without flying and each player.",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{X}{R}{R}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "If this spell was kicked, it has split second. Molten Disaster deals X damage to each creature without flying and each player.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "If this spell was kicked, it has split second."
+          },
+          {
+            "effect": "all",
+            "effects": [
+              {
+                "effect": "damage",
+                "n": -1,
+                "to": {
+                  "group": {
+                    "types": [
+                      "creature"
+                    ],
+                    "noneOf": [],
+                    "colors": "",
+                    "notColors": "",
+                    "withoutKeyword": "flying"
+                  }
+                }
+              },
+              {
+                "effect": "life",
+                "who": "eachPlayer",
+                "delta": -1,
+                "perX": true,
+                "damage": true
+              }
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "kicker"
+    ],
+    "colors": "R",
+    "manaValue": 2,
+    "kicker": {
+      "cost": "{R}"
+    }
+  }
+}

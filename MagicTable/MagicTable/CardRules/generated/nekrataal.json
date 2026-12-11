@@ -1,0 +1,67 @@
+{
+  "card": {
+    "name": "Nekrataal",
+    "layout": "normal",
+    "manaCost": "{2}{B}{B}",
+    "manaValue": 4,
+    "type": "Creature — Human Assassin",
+    "text": "First strike\nWhen this creature enters, destroy target nonartifact, nonblack creature. That creature can't be regenerated.",
+    "colors": "B",
+    "power": "2",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Human Assassin",
+    "power": "2",
+    "toughness": "1",
+    "manaCost": "{2}{B}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, destroy target nonartifact, nonblack creature. That creature can't be regenerated.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "graveyard",
+            "destroy": true
+          },
+          {
+            "effect": "byHand",
+            "text": "That creature can't be regenerated."
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target nonartifact nonblack creature",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [
+                "artifact"
+              ],
+              "colors": "",
+              "notColors": "B"
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "first"
+    ],
+    "colors": "B",
+    "manaValue": 4
+  }
+}

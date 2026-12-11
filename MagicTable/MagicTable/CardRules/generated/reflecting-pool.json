@@ -1,0 +1,14 @@
+{
+  "card": {
+    "name": "Reflecting Pool",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "{T}: Add one mana of any type that a land you control could produce.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "colors": ""
+  }
+}

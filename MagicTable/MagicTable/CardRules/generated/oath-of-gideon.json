@@ -1,0 +1,41 @@
+{
+  "card": {
+    "name": "Oath of Gideon",
+    "layout": "normal",
+    "manaCost": "{2}{W}",
+    "manaValue": 3,
+    "type": "Legendary Enchantment",
+    "text": "When Oath of Gideon enters, create two 1/1 white Kor Ally creature tokens.\nEach planeswalker you control enters with an additional loyalty counter on it.",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Legendary Enchantment",
+    "manaCost": "{2}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When Oath of Gideon enters, create two 1/1 white Kor Ally creature tokens.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 2,
+            "label": "1/1 Kor Ally"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      },
+      {
+        "kind": "static",
+        "text": "Each planeswalker you control enters with an additional loyalty counter on it.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "W",
+    "manaValue": 3
+  }
+}

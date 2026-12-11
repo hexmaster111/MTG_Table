@@ -1,0 +1,51 @@
+{
+  "card": {
+    "name": "Aeon Chronicler",
+    "layout": "normal",
+    "manaCost": "{3}{U}{U}",
+    "manaValue": 5,
+    "type": "Creature — Avatar",
+    "text": "Aeon Chronicler's power and toughness are each equal to the number of cards in your hand.\nSuspend X—{X}{3}{U}. X can't be 0.\nWhenever a time counter is removed from this card while it's exiled, draw a card.",
+    "colors": "U",
+    "power": "*",
+    "toughness": "*"
+  },
+  "rules": {
+    "type": "Creature — Avatar",
+    "power": "*",
+    "toughness": "*",
+    "manaCost": "{3}{U}{U}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Aeon Chronicler's power and toughness are each equal to the number of cards in your hand.",
+        "effects": [
+          {
+            "effect": "baseStat",
+            "count": {
+              "hand": true
+            },
+            "power": true,
+            "toughness": true
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "static",
+        "text": "Suspend X—{X}{3}{U}. X can't be 0.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever a time counter is removed from this card while it's exiled, draw a card.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "U",
+    "manaValue": 5
+  }
+}

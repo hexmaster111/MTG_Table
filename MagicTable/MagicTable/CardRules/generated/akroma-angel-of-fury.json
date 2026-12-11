@@ -1,0 +1,59 @@
+{
+  "card": {
+    "name": "Akroma, Angel of Fury",
+    "layout": "normal",
+    "manaCost": "{5}{R}{R}{R}",
+    "manaValue": 8,
+    "type": "Legendary Creature — Angel",
+    "text": "This spell can't be countered.\nFlying, trample, protection from white and from blue\n{R}: Akroma gets +1/+0 until end of turn.\nMorph {3}{R}{R}{R} (You may cast this card face down as a 2/2 creature for {3}. Turn her face up any time for her morph cost.)",
+    "colors": "R",
+    "power": "6",
+    "toughness": "6"
+  },
+  "rules": {
+    "type": "Legendary Creature — Angel",
+    "power": "6",
+    "toughness": "6",
+    "manaCost": "{5}{R}{R}{R}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This spell can't be countered.",
+        "effects": [
+          {
+            "effect": "uncounterable"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "{R}: Akroma gets +1/+0 until end of turn.",
+        "effects": [
+          {
+            "effect": "pump",
+            "p": 1,
+            "who": {
+              "self": true
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{R}"
+        }
+      }
+    ],
+    "keywords": [
+      "flying",
+      "trample",
+      "protection from white",
+      "protection from blue",
+      "morph"
+    ],
+    "colors": "R",
+    "manaValue": 8
+  }
+}

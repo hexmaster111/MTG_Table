@@ -1,0 +1,35 @@
+{
+  "card": {
+    "name": "Desperate Ravings",
+    "layout": "normal",
+    "manaCost": "{1}{R}",
+    "manaValue": 2,
+    "type": "Instant",
+    "text": "Draw two cards, then discard a card at random.\nFlashback {2}{U} (You may cast this card from your graveyard for its flashback cost. Then exile it.)",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{1}{R}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Draw two cards, then discard a card at random.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Draw two cards, then discard a card at random."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "flashback"
+    ],
+    "colors": "R",
+    "manaValue": 2,
+    "flashback": "{2}{U}"
+  }
+}

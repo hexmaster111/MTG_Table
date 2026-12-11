@@ -1,0 +1,70 @@
+{
+  "card": {
+    "name": "Spawning Grounds",
+    "layout": "normal",
+    "manaCost": "{6}{G}{G}",
+    "manaValue": 8,
+    "type": "Enchantment — Aura",
+    "text": "Enchant land\nEnchanted land has \"{T}: Create a 5/5 green Beast creature token with trample.\"",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Enchantment — Aura",
+    "manaCost": "{6}{G}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Enchant land",
+        "effects": [
+          {
+            "effect": "attach"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "land to enchant",
+            "filter": {
+              "types": [
+                "land"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1,
+            "other": true
+          }
+        ],
+        "trigger": {
+          "self": true
+        },
+        "optional": true
+      },
+      {
+        "kind": "activated",
+        "text": "Enchanted land has \"{T}: Create a 5/5 green Beast creature token with trample.\"",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "5/5 Beast"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "tapHost": true
+        }
+      }
+    ],
+    "keywords": [
+      "enchant"
+    ],
+    "colors": "G",
+    "manaValue": 8
+  }
+}

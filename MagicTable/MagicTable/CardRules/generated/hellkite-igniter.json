@@ -1,0 +1,68 @@
+{
+  "card": {
+    "name": "Hellkite Igniter",
+    "layout": "normal",
+    "manaCost": "{5}{R}{R}",
+    "manaValue": 7,
+    "type": "Creature — Dragon",
+    "text": "Flying, haste\n{1}{R}: This creature gets +X/+0 until end of turn, where X is the number of artifacts you control.",
+    "colors": "R",
+    "power": "5",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Creature — Dragon",
+    "power": "5",
+    "toughness": "5",
+    "manaCost": "{5}{R}{R}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{1}{R}: This creature gets +X/+0 until end of turn, where X is the number of artifacts you control.",
+        "effects": [
+          {
+            "effect": "recountX",
+            "from": {
+              "yours": {
+                "types": [
+                  "artifact"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              }
+            }
+          },
+          {
+            "effect": "pump",
+            "who": {
+              "self": true
+            },
+            "xp": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{1}{R}"
+        },
+        "xFrom": {
+          "yours": {
+            "types": [
+              "artifact"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          }
+        }
+      }
+    ],
+    "keywords": [
+      "flying",
+      "haste"
+    ],
+    "colors": "R",
+    "manaValue": 7
+  }
+}

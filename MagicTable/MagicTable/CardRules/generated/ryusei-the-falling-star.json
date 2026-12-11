@@ -1,0 +1,53 @@
+{
+  "card": {
+    "name": "Ryusei, the Falling Star",
+    "layout": "normal",
+    "manaCost": "{5}{R}",
+    "manaValue": 6,
+    "type": "Legendary Creature — Dragon Spirit",
+    "text": "Flying\nWhen Ryusei dies, it deals 5 damage to each creature without flying.",
+    "colors": "R",
+    "power": "5",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Legendary Creature — Dragon Spirit",
+    "power": "5",
+    "toughness": "5",
+    "manaCost": "{5}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When Ryusei dies, it deals 5 damage to each creature without flying.",
+        "effects": [
+          {
+            "effect": "damage",
+            "n": 5,
+            "to": {
+              "group": {
+                "types": [
+                  "creature"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": "",
+                "withoutKeyword": "flying"
+              }
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "dies",
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "R",
+    "manaValue": 6
+  }
+}

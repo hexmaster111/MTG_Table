@@ -1,0 +1,35 @@
+{
+  "card": {
+    "name": "Inkshield",
+    "layout": "normal",
+    "manaCost": "{3}{W}{B}",
+    "manaValue": 5,
+    "type": "Instant",
+    "text": "Prevent all combat damage that would be dealt to you this turn. For each 1 damage prevented this way, create a 2/1 white and black Inkling creature token with flying.",
+    "colors": "WB"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{3}{W}{B}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Prevent all combat damage that would be dealt to you this turn. For each 1 damage prevented this way, create a 2/1 white and black Inkling creature token with flying.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Prevent all combat damage that would be dealt to you this turn."
+          },
+          {
+            "effect": "byHand",
+            "text": "For each 1 damage prevented this way, create a 2/1 white and black Inkling creature token with flying."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "WB",
+    "manaValue": 5
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "card": {
+    "name": "Inspiring Refrain",
+    "layout": "normal",
+    "manaCost": "{4}{U}{U}",
+    "manaValue": 6,
+    "type": "Sorcery",
+    "text": "Draw two cards. Exile Inspiring Refrain with three time counters on it.\nSuspend 3—{2}{U} (Rather than cast this card from your hand, you may pay {2}{U} and exile it with three time counters on it. At the beginning of your upkeep, remove a time counter. When the last is removed, you may cast it without paying its mana cost.)",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{4}{U}{U}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Draw two cards. Exile Inspiring Refrain with three time counters on it.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 2
+          },
+          {
+            "effect": "byHand",
+            "text": "Exile Inspiring Refrain with three time counters on it."
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "suspend"
+    ],
+    "colors": "U",
+    "manaValue": 6,
+    "suspend": {
+      "time": 3,
+      "cost": "{2}{U}"
+    }
+  }
+}

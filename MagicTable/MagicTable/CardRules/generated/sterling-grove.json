@@ -1,0 +1,86 @@
+{
+  "card": {
+    "name": "Sterling Grove",
+    "layout": "normal",
+    "manaCost": "{G}{W}",
+    "manaValue": 2,
+    "type": "Enchantment",
+    "text": "Other enchantments you control have shroud. (They can't be the targets of spells or abilities.)\n{1}, Sacrifice this enchantment: Search your library for an enchantment card, reveal it, then shuffle and put that card on top.",
+    "colors": "WG"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{G}{W}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Other enchantments you control have shroud.",
+        "effects": [
+          {
+            "effect": "grantKeyword",
+            "filter": {
+              "types": [
+                "enchantment"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "other": true,
+            "keywords": [
+              "shroud"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "{1}, Sacrifice this enchantment: Search your library for an enchantment card, reveal it, then shuffle and put that card on top.",
+        "effects": [
+          {
+            "effect": "search",
+            "search": {
+              "text": "an enchantment",
+              "reveal": true,
+              "types": [
+                "enchantment"
+              ],
+              "count": 1
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "library",
+            "prompt": "an enchantment",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "whose": "you",
+            "max": 1,
+            "search": {
+              "text": "an enchantment",
+              "reveal": true,
+              "types": [
+                "enchantment"
+              ],
+              "count": 1
+            }
+          }
+        ],
+        "cost": {
+          "mana": "{1}",
+          "sacrificeSelf": true
+        }
+      }
+    ],
+    "colors": "WG",
+    "manaValue": 2
+  }
+}

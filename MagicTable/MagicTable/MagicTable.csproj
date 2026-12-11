@@ -18,6 +18,14 @@
     </ItemGroup>
 
     <ItemGroup>
+      <!-- generated: parser snapshots for the regression tests (Tools/cardrules.cs), not read by the app.
+           manual: hand-written card rules, which the app reads (CardRulesFile.Manual). -->
+      <Content Remove="CardRules\**" />
+      <None Include="CardRules\generated\**" />
+      <None Include="CardRules\manual\**" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+
+    <ItemGroup>
       <Folder Include="Storage\Decks\" />
     </ItemGroup>
 

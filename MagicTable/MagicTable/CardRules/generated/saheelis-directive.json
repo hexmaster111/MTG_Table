@@ -1,0 +1,42 @@
+{
+  "card": {
+    "name": "Saheeli's Directive",
+    "layout": "normal",
+    "manaCost": "{X}{R}{R}{R}",
+    "manaValue": 3,
+    "type": "Sorcery",
+    "text": "Improvise (Each artifact you tap after you're done activating mana abilities pays for {1}.)\nReveal the top X cards of your library. You may put any number of artifact cards with mana value X or less from among them onto the battlefield. Then put all cards revealed this way that weren't put onto the battlefield into your graveyard.",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{X}{R}{R}{R}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Reveal the top X cards of your library. You may put any number of artifact cards with mana value X or less from among them onto the battlefield. Then put all cards revealed this way that weren't put onto the battlefield into your graveyard.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Reveal the top X cards of your library."
+          },
+          {
+            "effect": "byHand",
+            "text": "You may put any number of artifact cards with mana value X or less from among them onto the battlefield."
+          },
+          {
+            "effect": "byHand",
+            "text": "Then put all cards revealed this way that weren't put onto the battlefield into your graveyard."
+          }
+        ],
+        "choices": [],
+        "optional": true
+      }
+    ],
+    "keywords": [
+      "improvise"
+    ],
+    "colors": "R",
+    "manaValue": 3
+  }
+}

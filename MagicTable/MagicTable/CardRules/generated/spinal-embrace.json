@@ -1,0 +1,67 @@
+{
+  "card": {
+    "name": "Spinal Embrace",
+    "layout": "normal",
+    "manaCost": "{3}{U}{U}{B}",
+    "manaValue": 6,
+    "type": "Instant",
+    "text": "Cast this spell only during combat.\nUntap target creature you don't control and gain control of it. It gains haste until end of turn. At the beginning of the next end step, sacrifice it. If you do, you gain life equal to its toughness.",
+    "colors": "UB"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{3}{U}{U}{B}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Untap target creature you don't control and gain control of it. It gains haste until end of turn. At the beginning of the next end step, sacrifice it. If you do, you gain life equal to its toughness.",
+        "effects": [
+          {
+            "effect": "tap",
+            "what": {
+              "slot": 0
+            }
+          },
+          {
+            "effect": "gainKeywords",
+            "who": {
+              "slot": 0
+            },
+            "keywords": [
+              "haste"
+            ]
+          },
+          {
+            "effect": "byHand",
+            "text": "At the beginning of the next end step, sacrifice it."
+          },
+          {
+            "effect": "byHand",
+            "text": "If you do, you gain life equal to its toughness."
+          }
+        ],
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature you don't control and gain control of it",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "loose": true
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ]
+      }
+    ],
+    "colors": "UB",
+    "manaValue": 6
+  }
+}

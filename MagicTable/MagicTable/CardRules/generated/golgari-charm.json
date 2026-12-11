@@ -1,0 +1,111 @@
+{
+  "card": {
+    "name": "Golgari Charm",
+    "layout": "normal",
+    "manaCost": "{B}{G}",
+    "manaValue": 2,
+    "type": "Instant",
+    "text": "Choose one —\n• All creatures get -1/-1 until end of turn.\n• Destroy target enchantment.\n• Regenerate each creature you control.",
+    "colors": "BG"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{B}{G}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Choose one — • All creatures get -1/-1 until end of turn. • Destroy target enchantment. • Regenerate each creature you control.",
+        "effects": [
+          {
+            "effect": "modes",
+            "modes": [
+              [
+                {
+                  "effect": "pump",
+                  "p": -1,
+                  "t": -1,
+                  "who": {
+                    "group": {
+                      "types": [
+                        "creature"
+                      ],
+                      "noneOf": [],
+                      "colors": "",
+                      "notColors": ""
+                    }
+                  }
+                }
+              ],
+              [
+                {
+                  "effect": "move",
+                  "what": {
+                    "slot": 1
+                  },
+                  "to": "graveyard",
+                  "destroy": true
+                }
+              ],
+              [
+                {
+                  "effect": "regenerate",
+                  "what": {
+                    "group": {
+                      "types": [
+                        "creature"
+                      ],
+                      "noneOf": [],
+                      "colors": "",
+                      "notColors": ""
+                    },
+                    "groupWhose": "you"
+                  }
+                }
+              ]
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "mode",
+            "prompt": "one mode",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1,
+            "labels": [
+              "All creatures get -1/-1 until end of turn",
+              "Destroy target enchantment",
+              "Regenerate each creature you control"
+            ]
+          },
+          {
+            "kind": "card",
+            "prompt": "target enchantment",
+            "filter": {
+              "types": [
+                "enchantment"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "max": 1,
+            "forMode": 2
+          }
+        ]
+      }
+    ],
+    "colors": "BG",
+    "manaValue": 2
+  }
+}

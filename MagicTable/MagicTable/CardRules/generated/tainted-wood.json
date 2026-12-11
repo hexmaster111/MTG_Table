@@ -1,0 +1,15 @@
+{
+  "card": {
+    "name": "Tainted Wood",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "{T}: Add {C}.\n{T}: Add {B} or {G}. Activate only if you control a Swamp.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "BGC",
+    "colors": ""
+  }
+}

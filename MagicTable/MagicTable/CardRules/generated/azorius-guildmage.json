@@ -1,0 +1,71 @@
+{
+  "card": {
+    "name": "Azorius Guildmage",
+    "layout": "normal",
+    "manaCost": "{W/U}{W/U}",
+    "manaValue": 2,
+    "type": "Creature — Vedalken Wizard",
+    "text": "{2}{W}: Tap target creature.\n{2}{U}: Counter target activated ability. (Mana abilities can't be targeted.)",
+    "colors": "WU",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Vedalken Wizard",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{W/U}{W/U}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{2}{W}: Tap target creature.",
+        "effects": [
+          {
+            "effect": "tap",
+            "what": {
+              "slot": 0
+            },
+            "tap": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "mana": "{2}{W}"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "{2}{U}: Counter target activated ability.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Counter target activated ability."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "mana": "{2}{U}"
+        }
+      }
+    ],
+    "colors": "WU",
+    "manaValue": 2
+  }
+}

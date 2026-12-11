@@ -1,0 +1,61 @@
+{
+  "card": {
+    "name": "Wing Shards",
+    "layout": "normal",
+    "manaCost": "{1}{W}{W}",
+    "manaValue": 3,
+    "type": "Instant",
+    "text": "Target player sacrifices an attacking creature of their choice.\nStorm (When you cast this spell, copy it for each spell cast before it this turn. You may choose new targets for the copies.)",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{1}{W}{W}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Target player sacrifices an attacking creature of their choice.",
+        "effects": [
+          {
+            "effect": "sacrificeEach",
+            "who": "target",
+            "n": 1,
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "attacking": true
+            },
+            "what": "attacking creature",
+            "slot": 0
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "player",
+            "prompt": "target player",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ]
+      }
+    ],
+    "keywords": [
+      "storm"
+    ],
+    "colors": "W",
+    "manaValue": 3
+  }
+}

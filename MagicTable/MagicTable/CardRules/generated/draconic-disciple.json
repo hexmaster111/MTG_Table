@@ -1,0 +1,42 @@
+{
+  "card": {
+    "name": "Draconic Disciple",
+    "layout": "normal",
+    "manaCost": "{1}{R}{G}",
+    "manaValue": 3,
+    "type": "Creature — Human Shaman",
+    "text": "{T}: Add one mana of any color.\n{7}, {T}, Sacrifice this creature: Create a 5/5 red Dragon creature token with flying.",
+    "colors": "RG",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Human Shaman",
+    "power": "2",
+    "toughness": "2",
+    "produces": "*",
+    "manaCost": "{1}{R}{G}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{7}, {T}, Sacrifice this creature: Create a 5/5 red Dragon creature token with flying.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "5/5 Dragon"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{7}",
+          "tap": true,
+          "sacrificeSelf": true
+        }
+      }
+    ],
+    "colors": "RG",
+    "manaValue": 3
+  }
+}

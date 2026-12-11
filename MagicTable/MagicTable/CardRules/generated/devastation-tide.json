@@ -1,0 +1,43 @@
+{
+  "card": {
+    "name": "Devastation Tide",
+    "layout": "normal",
+    "manaCost": "{3}{U}{U}",
+    "manaValue": 5,
+    "type": "Sorcery",
+    "text": "Return all nonland permanents to their owners' hands.\nMiracle {1}{U} (You may cast this card for its miracle cost when you draw it if it's the first card you drew this turn.)",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{3}{U}{U}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Return all nonland permanents to their owners' hands.",
+        "effects": [
+          {
+            "effect": "bounceAll",
+            "filter": {
+              "types": [],
+              "noneOf": [
+                "land",
+                "Instant",
+                "Sorcery"
+              ],
+              "colors": "",
+              "notColors": ""
+            }
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "miracle"
+    ],
+    "colors": "U",
+    "manaValue": 5
+  }
+}

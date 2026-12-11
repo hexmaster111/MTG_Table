@@ -1,0 +1,38 @@
+{
+  "card": {
+    "name": "Sunken Hollow",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land — Island Swamp",
+    "text": "({T}: Add {U} or {B}.)\nThis land enters tapped unless you control two or more basic lands.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land — Island Swamp",
+    "produces": "UB",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This land enters tapped unless you control two or more basic lands.",
+        "effects": [
+          {
+            "effect": "entersTapped",
+            "unless": {
+              "types": [
+                "land"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "basic": true
+            },
+            "count": 2
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": ""
+  }
+}

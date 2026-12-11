@@ -1,0 +1,109 @@
+{
+  "card": {
+    "name": "Ghave, Guru of Spores",
+    "layout": "normal",
+    "manaCost": "{2}{W}{B}{G}",
+    "manaValue": 5,
+    "type": "Legendary Creature — Fungus Shaman",
+    "text": "Ghave enters with five +1/+1 counters on it.\n{1}, Remove a +1/+1 counter from a creature you control: Create a 1/1 green Saproling creature token.\n{1}, Sacrifice a creature: Put a +1/+1 counter on target creature.",
+    "colors": "WBG",
+    "power": "0",
+    "toughness": "0"
+  },
+  "rules": {
+    "type": "Legendary Creature — Fungus Shaman",
+    "power": "0",
+    "toughness": "0",
+    "manaCost": "{2}{W}{B}{G}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Ghave enters with five +1/+1 counters on it.",
+        "effects": [
+          {
+            "effect": "entersWithCounters",
+            "n": 5,
+            "kind": "+1/+1"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "{1}, Remove a +1/+1 counter from a creature you control: Create a 1/1 green Saproling creature token.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "{1}, Sacrifice a creature: Put a +1/+1 counter on target creature.",
+        "effects": [
+          {
+            "effect": "counter",
+            "n": 1,
+            "kind": "+1/+1",
+            "who": {
+              "slot": 1
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "creature to sacrifice",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          },
+          {
+            "kind": "card",
+            "prompt": "target creature",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "mana": "{1}",
+          "sacrifice": {
+            "kind": "card",
+            "prompt": "creature to sacrifice",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        }
+      }
+    ],
+    "colors": "WBG",
+    "manaValue": 5
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "card": {
+    "name": "Reconstruct History",
+    "layout": "normal",
+    "manaCost": "{2}{R}{W}",
+    "manaValue": 4,
+    "type": "Sorcery",
+    "text": "Return up to one target artifact card, up to one target enchantment card, up to one target instant card, up to one target sorcery card, and up to one target planeswalker card from your graveyard to your hand.\nExile Reconstruct History.",
+    "colors": "WR"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{2}{R}{W}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Return up to one target artifact card, up to one target enchantment card, up to one target instant card, up to one target sorcery card, and up to one target planeswalker card from your graveyard to your hand. Exile Reconstruct History.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Return up to one target artifact card, up to one target enchantment card, up to one target instant card, up to one target sorcery card, and up to one target planeswalker card from your graveyard to your hand."
+          },
+          {
+            "effect": "exileSelf"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "WR",
+    "manaValue": 4
+  }
+}

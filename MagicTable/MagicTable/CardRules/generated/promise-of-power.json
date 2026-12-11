@@ -1,0 +1,28 @@
+{
+  "card": {
+    "name": "Promise of Power",
+    "layout": "normal",
+    "manaCost": "{2}{B}{B}{B}",
+    "manaValue": 5,
+    "type": "Sorcery",
+    "text": "Choose one —\n• You draw five cards and you lose 5 life.\n• Create an X/X black Demon creature token with flying, where X is the number of cards in your hand.\nEntwine {4} (Choose both if you pay the entwine cost.)",
+    "colors": "B"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{2}{B}{B}{B}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Choose one — • You draw five cards and you lose 5 life. • Create an X/X black Demon creature token with flying, where X is the number of cards in your hand.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "entwine"
+    ],
+    "colors": "B",
+    "manaValue": 5
+  }
+}

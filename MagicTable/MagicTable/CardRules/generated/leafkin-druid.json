@@ -1,0 +1,22 @@
+{
+  "card": {
+    "name": "Leafkin Druid",
+    "layout": "normal",
+    "manaCost": "{1}{G}",
+    "manaValue": 2,
+    "type": "Creature — Elemental Druid",
+    "text": "{T}: Add {G}. If you control four or more creatures, add {G}{G} instead.",
+    "colors": "G",
+    "power": "0",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Elemental Druid",
+    "power": "0",
+    "toughness": "3",
+    "produces": "G",
+    "manaCost": "{1}{G}",
+    "colors": "G",
+    "manaValue": 2
+  }
+}

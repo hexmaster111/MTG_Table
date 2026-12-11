@@ -1,0 +1,79 @@
+{
+  "card": {
+    "name": "Thunderfoot Baloth",
+    "layout": "normal",
+    "manaCost": "{4}{G}{G}",
+    "manaValue": 6,
+    "type": "Creature — Beast",
+    "text": "Trample\nLieutenant — As long as you control your commander, this creature gets +2/+2 and other creatures you control get +2/+2 and have trample.",
+    "colors": "G",
+    "power": "5",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Creature — Beast",
+    "power": "5",
+    "toughness": "5",
+    "manaCost": "{4}{G}{G}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "As long as you control your commander, this creature gets +2/+2 and other creatures you control get +2/+2 and have trample.",
+        "effects": [
+          {
+            "effect": "statBoost",
+            "who": "self",
+            "p": 2,
+            "t": 2,
+            "condition": {
+              "kind": "commander"
+            }
+          },
+          {
+            "effect": "statBoost",
+            "who": "group",
+            "p": 2,
+            "t": 2,
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "other": true,
+            "condition": {
+              "kind": "commander"
+            }
+          },
+          {
+            "effect": "grantKeyword",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "other": true,
+            "keywords": [
+              "trample"
+            ],
+            "condition": {
+              "kind": "commander"
+            }
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "trample"
+    ],
+    "colors": "G",
+    "manaValue": 6
+  }
+}

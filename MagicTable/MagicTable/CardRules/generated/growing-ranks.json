@@ -1,0 +1,53 @@
+{
+  "card": {
+    "name": "Growing Ranks",
+    "layout": "normal",
+    "manaCost": "{2}{G/W}{G/W}",
+    "manaValue": 4,
+    "type": "Enchantment",
+    "text": "At the beginning of your upkeep, populate. (Create a token that's a copy of a creature token you control.)",
+    "colors": "WG"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{2}{G/W}{G/W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of your upkeep, populate.",
+        "effects": [
+          {
+            "effect": "populate"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "a creature token to copy",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "token": true
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "event": "upkeep",
+          "self": true,
+          "whose": "you"
+        }
+      }
+    ],
+    "colors": "WG",
+    "manaValue": 4
+  }
+}

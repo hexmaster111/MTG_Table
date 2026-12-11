@@ -1,0 +1,36 @@
+{
+  "card": {
+    "name": "Brainstorm",
+    "layout": "normal",
+    "manaCost": "{U}",
+    "manaValue": 1,
+    "type": "Instant",
+    "text": "Draw three cards, then put two cards from your hand on top of your library in any order.",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{U}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Draw three cards, then put two cards from your hand on top of your library in any order.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 3
+          },
+          {
+            "effect": "handToTop",
+            "n": 2
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "U",
+    "manaValue": 1
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "card": {
+    "name": "Enchanter's Bane",
+    "layout": "normal",
+    "manaCost": "{1}{R}",
+    "manaValue": 2,
+    "type": "Enchantment",
+    "text": "At the beginning of your end step, target enchantment deals damage equal to its mana value to its controller unless that player sacrifices it.",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{1}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of your end step, target enchantment deals damage equal to its mana value to its controller unless that player sacrifices it.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "target enchantment deals damage equal to its mana value to its controller unless that player sacrifices it."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "endStep",
+          "self": true,
+          "whose": "you"
+        }
+      }
+    ],
+    "colors": "R",
+    "manaValue": 2
+  }
+}

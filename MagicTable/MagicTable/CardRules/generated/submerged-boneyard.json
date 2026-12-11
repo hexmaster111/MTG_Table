@@ -1,0 +1,28 @@
+{
+  "card": {
+    "name": "Submerged Boneyard",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "This land enters tapped.\n{T}: Add {U} or {B}.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "UB",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This land enters tapped.",
+        "effects": [
+          {
+            "effect": "entersTapped"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": ""
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "card": {
+    "name": "Gisela, Blade of Goldnight",
+    "layout": "normal",
+    "manaCost": "{4}{R}{W}{W}",
+    "manaValue": 7,
+    "type": "Legendary Creature — Angel",
+    "text": "Flying, first strike\nIf a source would deal damage to an opponent or a permanent an opponent controls, that source deals double that damage to that player or permanent instead.\nIf a source would deal damage to you or a permanent you control, prevent half that damage, rounded up.",
+    "colors": "WR",
+    "power": "5",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Legendary Creature — Angel",
+    "power": "5",
+    "toughness": "5",
+    "manaCost": "{4}{R}{W}{W}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "If a source would deal damage to an opponent or a permanent an opponent controls, that source deals double that damage to that player or permanent instead.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "static",
+        "text": "If a source would deal damage to you or a permanent you control, prevent half that damage, rounded up.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "flying",
+      "first"
+    ],
+    "colors": "WR",
+    "manaValue": 7
+  }
+}

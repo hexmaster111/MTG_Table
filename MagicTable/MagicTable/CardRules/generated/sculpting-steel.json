@@ -1,0 +1,25 @@
+{
+  "card": {
+    "name": "Sculpting Steel",
+    "layout": "normal",
+    "manaCost": "{3}",
+    "manaValue": 3,
+    "type": "Artifact",
+    "text": "You may have this artifact enter as a copy of any artifact on the battlefield.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact",
+    "manaCost": "{3}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "You may have this artifact enter as a copy of any artifact on the battlefield.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "",
+    "manaValue": 3
+  }
+}

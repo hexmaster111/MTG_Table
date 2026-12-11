@@ -1,0 +1,75 @@
+{
+  "card": {
+    "name": "Hellkite Tyrant",
+    "layout": "normal",
+    "manaCost": "{4}{R}{R}",
+    "manaValue": 6,
+    "type": "Creature — Dragon",
+    "text": "Flying, trample\nWhenever this creature deals combat damage to a player, gain control of all artifacts that player controls.\nAt the beginning of your upkeep, if you control twenty or more artifacts, you win the game.",
+    "colors": "R",
+    "power": "6",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Creature — Dragon",
+    "power": "6",
+    "toughness": "5",
+    "manaCost": "{4}{R}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever this creature deals combat damage to a player, gain control of all artifacts that player controls.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "gain control of all artifacts that player controls."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "dealsCombatDamage",
+          "self": true
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "At the beginning of your upkeep, if you control twenty or more artifacts, you win the game.",
+        "effects": [
+          {
+            "effect": "ifState",
+            "cond": {
+              "kind": "control",
+              "n": 20,
+              "filter": {
+                "types": [
+                  "artifact"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              }
+            },
+            "then": [
+              {
+                "effect": "win"
+              }
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "upkeep",
+          "self": true,
+          "whose": "you"
+        }
+      }
+    ],
+    "keywords": [
+      "flying",
+      "trample"
+    ],
+    "colors": "R",
+    "manaValue": 6
+  }
+}

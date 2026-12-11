@@ -1,0 +1,76 @@
+{
+  "card": {
+    "name": "Shamanic Revelation",
+    "layout": "normal",
+    "manaCost": "{3}{G}{G}",
+    "manaValue": 5,
+    "type": "Sorcery",
+    "text": "Draw a card for each creature you control.\nFerocious — You gain 4 life for each creature you control with power 4 or greater.",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{3}{G}{G}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Draw a card for each creature you control. You gain 4 life for each creature you control with power 4 or greater.",
+        "effects": [
+          {
+            "effect": "recountX",
+            "from": {
+              "yours": {
+                "types": [
+                  "creature"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              }
+            }
+          },
+          {
+            "effect": "draw",
+            "n": -1
+          },
+          {
+            "effect": "recountX",
+            "from": {
+              "yours": {
+                "types": [
+                  "creature"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": "",
+                "stat": "power",
+                "statN": 4
+              }
+            }
+          },
+          {
+            "effect": "life",
+            "delta": 4,
+            "perX": true
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "xFrom": {
+          "yours": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": "",
+            "stat": "power",
+            "statN": 4
+          }
+        }
+      }
+    ],
+    "colors": "G",
+    "manaValue": 5
+  }
+}

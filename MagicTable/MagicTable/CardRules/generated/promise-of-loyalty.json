@@ -1,0 +1,34 @@
+{
+  "card": {
+    "name": "Promise of Loyalty",
+    "layout": "normal",
+    "manaCost": "{4}{W}",
+    "manaValue": 5,
+    "type": "Sorcery",
+    "text": "Each player puts a vow counter on a creature they control and sacrifices the rest. Each of those creatures can't attack you or planeswalkers you control for as long as it has a vow counter on it.",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{4}{W}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Each player puts a vow counter on a creature they control and sacrifices the rest. Each of those creatures can't attack you or planeswalkers you control for as long as it has a vow counter on it.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Each player puts a vow counter on a creature they control and sacrifices the rest."
+          },
+          {
+            "effect": "byHand",
+            "text": "Each of those creatures can't attack you or planeswalkers you control for as long as it has a vow counter on it."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "W",
+    "manaValue": 5
+  }
+}

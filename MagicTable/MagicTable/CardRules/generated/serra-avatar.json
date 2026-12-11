@@ -1,0 +1,45 @@
+{
+  "card": {
+    "name": "Serra Avatar",
+    "layout": "normal",
+    "manaCost": "{4}{W}{W}{W}",
+    "manaValue": 7,
+    "type": "Creature — Avatar",
+    "text": "Serra Avatar's power and toughness are each equal to your life total.\nWhen Serra Avatar is put into a graveyard from anywhere, shuffle it into its owner's library.",
+    "colors": "W",
+    "power": "*",
+    "toughness": "*"
+  },
+  "rules": {
+    "type": "Creature — Avatar",
+    "power": "*",
+    "toughness": "*",
+    "manaCost": "{4}{W}{W}{W}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Serra Avatar's power and toughness are each equal to your life total.",
+        "effects": [
+          {
+            "effect": "baseStat",
+            "count": {
+              "life": true
+            },
+            "power": true,
+            "toughness": true
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "When Serra Avatar is put into a graveyard from anywhere, shuffle it into its owner's library.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "W",
+    "manaValue": 7
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "card": {
+    "name": "Black Market",
+    "layout": "normal",
+    "manaCost": "{3}{B}{B}",
+    "manaValue": 5,
+    "type": "Enchantment",
+    "text": "Whenever a creature dies, put a charge counter on this enchantment.\nAt the beginning of your first main phase, add {B} for each charge counter on this enchantment.",
+    "colors": "B"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{3}{B}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever a creature dies, put a charge counter on this enchantment.",
+        "effects": [
+          {
+            "effect": "counter",
+            "n": 1,
+            "kind": "charge",
+            "who": {
+              "self": true
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "dies",
+          "self": true,
+          "others": true,
+          "filter": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          }
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "At the beginning of your first main phase, add {B} for each charge counter on this enchantment.",
+        "effects": [
+          {
+            "effect": "addMana",
+            "units": "B",
+            "perCounter": "charge"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "mainPhase",
+          "self": true,
+          "whose": "you"
+        }
+      }
+    ],
+    "colors": "B",
+    "manaValue": 5
+  }
+}

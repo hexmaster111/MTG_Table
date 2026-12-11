@@ -1,0 +1,48 @@
+{
+  "card": {
+    "name": "Satyr Enchanter",
+    "layout": "normal",
+    "manaCost": "{1}{G}{W}",
+    "manaValue": 3,
+    "type": "Creature — Satyr Druid",
+    "text": "Whenever you cast an enchantment spell, draw a card.",
+    "colors": "WG",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Satyr Druid",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{1}{G}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever you cast an enchantment spell, draw a card.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "cast",
+          "others": true,
+          "filter": {
+            "types": [
+              "enchantment"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you"
+        }
+      }
+    ],
+    "colors": "WG",
+    "manaValue": 3
+  }
+}

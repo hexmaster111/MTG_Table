@@ -1,0 +1,51 @@
+{
+  "card": {
+    "name": "Dauntless Escort",
+    "layout": "normal",
+    "manaCost": "{1}{G}{W}",
+    "manaValue": 3,
+    "type": "Creature — Rhino Soldier",
+    "text": "Sacrifice this creature: Creatures you control gain indestructible until end of turn.",
+    "colors": "WG",
+    "power": "3",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Rhino Soldier",
+    "power": "3",
+    "toughness": "3",
+    "manaCost": "{1}{G}{W}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "Sacrifice this creature: Creatures you control gain indestructible until end of turn.",
+        "effects": [
+          {
+            "effect": "gainKeywords",
+            "who": {
+              "group": {
+                "types": [
+                  "Creature"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              },
+              "groupWhose": "you"
+            },
+            "keywords": [
+              "indestructible"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "sacrificeSelf": true
+        }
+      }
+    ],
+    "colors": "WG",
+    "manaValue": 3
+  }
+}

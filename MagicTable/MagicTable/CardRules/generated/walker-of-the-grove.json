@@ -1,0 +1,43 @@
+{
+  "card": {
+    "name": "Walker of the Grove",
+    "layout": "normal",
+    "manaCost": "{6}{G}{G}",
+    "manaValue": 8,
+    "type": "Creature — Elemental",
+    "text": "When this creature leaves the battlefield, create a 4/4 green Elemental creature token.\nEvoke {4}{G} (You may cast this spell for its evoke cost. If you do, it's sacrificed when it enters.)",
+    "colors": "G",
+    "power": "7",
+    "toughness": "7"
+  },
+  "rules": {
+    "type": "Creature — Elemental",
+    "power": "7",
+    "toughness": "7",
+    "manaCost": "{6}{G}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature leaves the battlefield, create a 4/4 green Elemental creature token.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "4/4 Elemental"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "leavesBattlefield",
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "evoke"
+    ],
+    "colors": "G",
+    "manaValue": 8
+  }
+}

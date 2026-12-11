@@ -1,0 +1,42 @@
+{
+  "card": {
+    "name": "Endless Cockroaches",
+    "layout": "normal",
+    "manaCost": "{1}{B}{B}",
+    "manaValue": 3,
+    "type": "Creature — Insect",
+    "text": "When this creature dies, return it to its owner's hand.",
+    "colors": "B",
+    "power": "1",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Insect",
+    "power": "1",
+    "toughness": "1",
+    "manaCost": "{1}{B}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature dies, return it to its owner's hand.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "self": true
+            },
+            "to": "hand"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "dies",
+          "self": true
+        }
+      }
+    ],
+    "colors": "B",
+    "manaValue": 3
+  }
+}

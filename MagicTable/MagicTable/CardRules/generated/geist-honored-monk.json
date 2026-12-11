@@ -1,0 +1,65 @@
+{
+  "card": {
+    "name": "Geist-Honored Monk",
+    "layout": "normal",
+    "manaCost": "{3}{W}{W}",
+    "manaValue": 5,
+    "type": "Creature — Human Monk",
+    "text": "Vigilance\nGeist-Honored Monk's power and toughness are each equal to the number of creatures you control.\nWhen this creature enters, create two 1/1 white Spirit creature tokens with flying.",
+    "colors": "W",
+    "power": "*",
+    "toughness": "*"
+  },
+  "rules": {
+    "type": "Creature — Human Monk",
+    "power": "*",
+    "toughness": "*",
+    "manaCost": "{3}{W}{W}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Geist-Honored Monk's power and toughness are each equal to the number of creatures you control.",
+        "effects": [
+          {
+            "effect": "baseStat",
+            "count": {
+              "yours": {
+                "types": [
+                  "creature"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              }
+            },
+            "power": true,
+            "toughness": true
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, create two 1/1 white Spirit creature tokens with flying.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 2,
+            "label": "1/1 Spirit"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "vigilance"
+    ],
+    "colors": "W",
+    "manaValue": 5
+  }
+}

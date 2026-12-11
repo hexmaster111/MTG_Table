@@ -1,0 +1,73 @@
+{
+  "card": {
+    "name": "Vizkopa Guildmage",
+    "layout": "normal",
+    "manaCost": "{W}{B}",
+    "manaValue": 2,
+    "type": "Creature — Human Wizard",
+    "text": "{1}{W}{B}: Target creature gains lifelink until end of turn.\n{1}{W}{B}: Whenever you gain life this turn, each opponent loses that much life.",
+    "colors": "WB",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Human Wizard",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{W}{B}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{1}{W}{B}: Target creature gains lifelink until end of turn.",
+        "effects": [
+          {
+            "effect": "gainKeywords",
+            "who": {
+              "slot": 0
+            },
+            "keywords": [
+              "lifelink"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "mana": "{1}{W}{B}"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "{1}{W}{B}: Whenever you gain life this turn, each opponent loses that much life.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Whenever you gain life this turn, each opponent loses that much life."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "mana": "{1}{W}{B}"
+        }
+      }
+    ],
+    "colors": "WB",
+    "manaValue": 2
+  }
+}

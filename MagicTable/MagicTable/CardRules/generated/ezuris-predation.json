@@ -1,0 +1,61 @@
+{
+  "card": {
+    "name": "Ezuri's Predation",
+    "layout": "normal",
+    "manaCost": "{5}{G}{G}{G}",
+    "manaValue": 8,
+    "type": "Sorcery",
+    "text": "For each creature your opponents control, create a 4/4 green Phyrexian Beast creature token. Each of those tokens fights a different one of those creatures.",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{5}{G}{G}{G}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "For each creature your opponents control, create a 4/4 green Phyrexian Beast creature token. Each of those tokens fights a different one of those creatures.",
+        "effects": [
+          {
+            "effect": "recountX",
+            "from": {
+              "yours": {
+                "types": [
+                  "creature"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              },
+              "opponents": true
+            }
+          },
+          {
+            "effect": "token",
+            "n": -1,
+            "label": "4/4 Phyrexian Beast"
+          },
+          {
+            "effect": "byHand",
+            "text": "Each of those tokens fights a different one of those creatures."
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "xFrom": {
+          "yours": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "opponents": true
+        }
+      }
+    ],
+    "colors": "G",
+    "manaValue": 8
+  }
+}

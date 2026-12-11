@@ -1,0 +1,60 @@
+{
+  "card": {
+    "name": "Nezumi Graverobber // Nighteyes the Desecrator",
+    "layout": "flip",
+    "manaCost": "{1}{B} // ",
+    "manaValue": 2,
+    "type": "Creature — Rat Rogue // Legendary Creature — Rat Wizard",
+    "text": "{1}{B}: Exile target card from an opponent's graveyard. If no cards are in that graveyard, flip this creature.\n—\n{4}{B}: Put target creature card from a graveyard onto the battlefield under your control.",
+    "colors": "B",
+    "power": "2 // 4",
+    "toughness": "1 // 2"
+  },
+  "rules": {
+    "type": "Creature — Rat Rogue // Legendary Creature — Rat Wizard",
+    "power": "2 // 4",
+    "toughness": "1 // 2",
+    "manaCost": "{1}{B}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{1}{B}: Exile target card from an opponent's graveyard. If no cards are in that graveyard, flip this creature.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "exile"
+          },
+          {
+            "effect": "byHand",
+            "text": "If no cards are in that graveyard, flip this creature."
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target card from an opponent's graveyard",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "graveyard",
+            "whose": "opponents",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "mana": "{1}{B}"
+        }
+      }
+    ],
+    "colors": "B",
+    "manaValue": 2
+  }
+}

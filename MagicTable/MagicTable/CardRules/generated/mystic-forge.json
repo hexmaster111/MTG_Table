@@ -1,0 +1,47 @@
+{
+  "card": {
+    "name": "Mystic Forge",
+    "layout": "normal",
+    "manaCost": "{4}",
+    "manaValue": 4,
+    "type": "Artifact",
+    "text": "You may look at the top card of your library any time.\nYou may cast artifact spells and colorless spells from the top of your library.\n{T}, Pay 1 life: Exile the top card of your library.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact",
+    "manaCost": "{4}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "You may look at the top card of your library any time.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "static",
+        "text": "You may cast artifact spells and colorless spells from the top of your library.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "{T}, Pay 1 life: Exile the top card of your library.",
+        "effects": [
+          {
+            "effect": "exileTop",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "tap": true,
+          "life": 1
+        }
+      }
+    ],
+    "colors": "",
+    "manaValue": 4
+  }
+}

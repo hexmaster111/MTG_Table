@@ -1,0 +1,47 @@
+{
+  "card": {
+    "name": "Necrotic Hex",
+    "layout": "normal",
+    "manaCost": "{6}{B}",
+    "manaValue": 7,
+    "type": "Sorcery",
+    "text": "Each player sacrifices six creatures of their choice. You create six tapped 2/2 black Zombie creature tokens.",
+    "colors": "B"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{6}{B}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Each player sacrifices six creatures of their choice. You create six tapped 2/2 black Zombie creature tokens.",
+        "effects": [
+          {
+            "effect": "sacrificeEach",
+            "who": "eachPlayer",
+            "n": 6,
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "what": "creatures"
+          },
+          {
+            "effect": "token",
+            "n": 6,
+            "label": "2/2 Zombie",
+            "tapped": true
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "B",
+    "manaValue": 7
+  }
+}

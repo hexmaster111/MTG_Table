@@ -1,0 +1,90 @@
+{
+  "card": {
+    "name": "Infernal Offering",
+    "layout": "normal",
+    "manaCost": "{4}{B}",
+    "manaValue": 5,
+    "type": "Sorcery",
+    "text": "Choose an opponent. You and that player each sacrifice a creature. Each player who sacrificed a creature this way draws two cards.\nChoose an opponent. Return a creature card from your graveyard to the battlefield, then that player returns a creature card from their graveyard to the battlefield.",
+    "colors": "B"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{4}{B}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Choose an opponent. You and that player each sacrifice a creature. Each player who sacrificed a creature this way draws two cards. Choose an opponent. Return a creature card from your graveyard to the battlefield, then that player returns a creature card from their graveyard to the battlefield.",
+        "effects": [
+          {
+            "effect": "chosen"
+          },
+          {
+            "effect": "byHand",
+            "text": "You and that player each sacrifice a creature."
+          },
+          {
+            "effect": "byHand",
+            "text": "Each player who sacrificed a creature this way draws two cards."
+          },
+          {
+            "effect": "chosen",
+            "slot": 1
+          },
+          {
+            "effect": "byHand",
+            "text": "Return a creature card from your graveyard to the battlefield, then that player returns a creature card from their graveyard to the battlefield."
+          }
+        ],
+        "choices": [
+          {
+            "kind": "player",
+            "prompt": "an opponent",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "opponents",
+            "min": 1,
+            "max": 1
+          },
+          {
+            "kind": "player",
+            "prompt": "an opponent",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "opponents",
+            "min": 1,
+            "max": 1
+          },
+          {
+            "kind": "card",
+            "prompt": "a creature card",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "graveyard",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        ]
+      }
+    ],
+    "colors": "B",
+    "manaValue": 5
+  }
+}

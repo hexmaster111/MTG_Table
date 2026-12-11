@@ -1,0 +1,45 @@
+{
+  "card": {
+    "name": "Mire Triton",
+    "layout": "normal",
+    "manaCost": "{1}{B}",
+    "manaValue": 2,
+    "type": "Creature — Zombie Merfolk",
+    "text": "Deathtouch\nWhen this creature enters, mill two cards and you gain 2 life. (To mill two cards, put the top two cards of your library into your graveyard.)",
+    "colors": "B",
+    "power": "2",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Zombie Merfolk",
+    "power": "2",
+    "toughness": "1",
+    "manaCost": "{1}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, mill two cards and you gain 2 life.",
+        "effects": [
+          {
+            "effect": "mill",
+            "n": 2
+          },
+          {
+            "effect": "life",
+            "delta": 2
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "deathtouch"
+    ],
+    "colors": "B",
+    "manaValue": 2
+  }
+}

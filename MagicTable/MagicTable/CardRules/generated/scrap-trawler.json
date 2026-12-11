@@ -1,0 +1,29 @@
+{
+  "card": {
+    "name": "Scrap Trawler",
+    "layout": "normal",
+    "manaCost": "{3}",
+    "manaValue": 3,
+    "type": "Artifact Creature — Construct",
+    "text": "Whenever this creature dies or another artifact you control is put into a graveyard from the battlefield, return to your hand target artifact card in your graveyard with lesser mana value.",
+    "colors": "",
+    "power": "3",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Artifact Creature — Construct",
+    "power": "3",
+    "toughness": "2",
+    "manaCost": "{3}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever this creature dies or another artifact you control is put into a graveyard from the battlefield, return to your hand target artifact card in your graveyard with lesser mana value.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "",
+    "manaValue": 3
+  }
+}

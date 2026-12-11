@@ -1,0 +1,36 @@
+{
+  "card": {
+    "name": "Rix Maadi, Dungeon Palace",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "{T}: Add {C}.\n{1}{B}{R}, {T}: Each player discards a card. Activate only as a sorcery.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "C",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{1}{B}{R}, {T}: Each player discards a card. Activate only as a sorcery.",
+        "effects": [
+          {
+            "effect": "discard",
+            "who": "eachPlayer",
+            "slot": -1,
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{1}{B}{R}",
+          "tap": true
+        },
+        "onlyIf": "sorcery"
+      }
+    ],
+    "colors": ""
+  }
+}

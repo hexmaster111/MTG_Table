@@ -1,0 +1,40 @@
+{
+  "card": {
+    "name": "Spellbreaker Behemoth",
+    "layout": "normal",
+    "manaCost": "{1}{R}{G}{G}",
+    "manaValue": 4,
+    "type": "Creature — Beast",
+    "text": "This spell can't be countered.\nCreature spells you control with power 5 or greater can't be countered.",
+    "colors": "RG",
+    "power": "5",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Creature — Beast",
+    "power": "5",
+    "toughness": "5",
+    "manaCost": "{1}{R}{G}{G}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This spell can't be countered.",
+        "effects": [
+          {
+            "effect": "uncounterable"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "static",
+        "text": "Creature spells you control with power 5 or greater can't be countered.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "RG",
+    "manaValue": 4
+  }
+}

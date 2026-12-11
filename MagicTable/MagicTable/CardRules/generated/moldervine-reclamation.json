@@ -1,0 +1,49 @@
+{
+  "card": {
+    "name": "Moldervine Reclamation",
+    "layout": "normal",
+    "manaCost": "{3}{B}{G}",
+    "manaValue": 5,
+    "type": "Enchantment",
+    "text": "Whenever a creature you control dies, you gain 1 life and draw a card.",
+    "colors": "BG"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{3}{B}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever a creature you control dies, you gain 1 life and draw a card.",
+        "effects": [
+          {
+            "effect": "life",
+            "delta": 1
+          },
+          {
+            "effect": "draw",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "dies",
+          "self": true,
+          "others": true,
+          "filter": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you"
+        }
+      }
+    ],
+    "colors": "BG",
+    "manaValue": 5
+  }
+}

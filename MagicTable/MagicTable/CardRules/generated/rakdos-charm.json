@@ -1,0 +1,26 @@
+{
+  "card": {
+    "name": "Rakdos Charm",
+    "layout": "normal",
+    "manaCost": "{B}{R}",
+    "manaValue": 2,
+    "type": "Instant",
+    "text": "Choose one —\n• Exile target player's graveyard.\n• Destroy target artifact.\n• Each creature deals 1 damage to its controller.",
+    "colors": "BR"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{B}{R}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Choose one — • Exile target player's graveyard. • Destroy target artifact. • Each creature deals 1 damage to its controller.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "BR",
+    "manaValue": 2
+  }
+}

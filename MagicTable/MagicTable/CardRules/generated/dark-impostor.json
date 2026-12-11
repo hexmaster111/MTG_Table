@@ -1,0 +1,65 @@
+{
+  "card": {
+    "name": "Dark Impostor",
+    "layout": "normal",
+    "manaCost": "{2}{B}",
+    "manaValue": 3,
+    "type": "Creature — Vampire Assassin",
+    "text": "{4}{B}{B}: Exile target creature and put a +1/+1 counter on this creature.\nThis creature has all activated abilities of all creature cards exiled with it.",
+    "colors": "B",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Vampire Assassin",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{2}{B}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{4}{B}{B}: Exile target creature and put a +1/+1 counter on this creature.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "exile"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature and put a +1/+1 counter on this creature",
+            "filter": {
+              "types": [
+                "creature",
+                "+1/+1"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "loose": true
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "mana": "{4}{B}{B}"
+        }
+      },
+      {
+        "kind": "static",
+        "text": "This creature has all activated abilities of all creature cards exiled with it.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "B",
+    "manaValue": 3
+  }
+}

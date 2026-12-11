@@ -1,0 +1,68 @@
+{
+  "card": {
+    "name": "Flayer of Loyalties",
+    "layout": "normal",
+    "manaCost": "{8}{C}{C}",
+    "manaValue": 10,
+    "type": "Creature — Eldrazi",
+    "text": "When you cast this spell, gain control of target creature until end of turn. Untap that creature. Until end of turn, it has base power and toughness 10/10 and gains trample, annihilator 2, and haste.\nAnnihilator 2 (Whenever this creature attacks, defending player sacrifices two permanents of their choice.)\nTrample",
+    "colors": "",
+    "power": "10",
+    "toughness": "10"
+  },
+  "rules": {
+    "type": "Creature — Eldrazi",
+    "power": "10",
+    "toughness": "10",
+    "manaCost": "{8}{C}{C}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When you cast this spell, gain control of target creature until end of turn. Untap that creature. Until end of turn, it has base power and toughness 10/10 and gains trample, annihilator 2, and haste.",
+        "effects": [
+          {
+            "effect": "gainControl"
+          },
+          {
+            "effect": "tap",
+            "what": {
+              "slot": 0
+            }
+          },
+          {
+            "effect": "byHand",
+            "text": "Until end of turn, it has base power and toughness 10/10 and gains trample, annihilator 2, and haste."
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "event": "cast",
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "annihilator",
+      "trample"
+    ],
+    "colors": "",
+    "manaValue": 10
+  }
+}

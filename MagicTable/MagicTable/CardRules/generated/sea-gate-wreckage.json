@@ -1,0 +1,33 @@
+{
+  "card": {
+    "name": "Sea Gate Wreckage",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "{T}: Add {C}. ({C} represents colorless mana.)\n{2}{C}, {T}: Draw a card. Activate only if you have no cards in hand.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "C",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{2}{C}, {T}: Draw a card. Activate only if you have no cards in hand.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{2}{C}",
+          "tap": true
+        }
+      }
+    ],
+    "colors": ""
+  }
+}

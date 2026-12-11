@@ -1,0 +1,35 @@
+{
+  "card": {
+    "name": "Corpsejack Menace",
+    "layout": "normal",
+    "manaCost": "{2}{B}{G}",
+    "manaValue": 4,
+    "type": "Creature — Fungus",
+    "text": "If one or more +1/+1 counters would be put on a creature you control, twice that many +1/+1 counters are put on it instead.",
+    "colors": "BG",
+    "power": "4",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Fungus",
+    "power": "4",
+    "toughness": "4",
+    "manaCost": "{2}{B}{G}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "If one or more +1/+1 counters would be put on a creature you control, twice that many +1/+1 counters are put on it instead.",
+        "effects": [
+          {
+            "effect": "counterBoost",
+            "twice": true
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "BG",
+    "manaValue": 4
+  }
+}

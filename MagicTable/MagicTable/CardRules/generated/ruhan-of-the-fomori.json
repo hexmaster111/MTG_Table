@@ -1,0 +1,43 @@
+{
+  "card": {
+    "name": "Ruhan of the Fomori",
+    "layout": "normal",
+    "manaCost": "{1}{U}{R}{W}",
+    "manaValue": 4,
+    "type": "Legendary Creature — Giant Warrior",
+    "text": "At the beginning of combat on your turn, choose an opponent at random. Ruhan attacks that player this combat if able.",
+    "colors": "WUR",
+    "power": "7",
+    "toughness": "7"
+  },
+  "rules": {
+    "type": "Legendary Creature — Giant Warrior",
+    "power": "7",
+    "toughness": "7",
+    "manaCost": "{1}{U}{R}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of combat on your turn, choose an opponent at random. Ruhan attacks that player this combat if able.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "choose an opponent at random."
+          },
+          {
+            "effect": "byHand",
+            "text": "Ruhan attacks that player this combat if able."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "beginCombat",
+          "self": true,
+          "whose": "you"
+        }
+      }
+    ],
+    "colors": "WUR",
+    "manaValue": 4
+  }
+}

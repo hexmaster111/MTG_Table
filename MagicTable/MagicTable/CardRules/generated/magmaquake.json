@@ -1,0 +1,62 @@
+{
+  "card": {
+    "name": "Magmaquake",
+    "layout": "normal",
+    "manaCost": "{X}{R}{R}",
+    "manaValue": 2,
+    "type": "Instant",
+    "text": "Magmaquake deals X damage to each creature without flying and each planeswalker.",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{X}{R}{R}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Magmaquake deals X damage to each creature without flying and each planeswalker.",
+        "effects": [
+          {
+            "effect": "all",
+            "effects": [
+              {
+                "effect": "damage",
+                "n": -1,
+                "to": {
+                  "group": {
+                    "types": [
+                      "creature"
+                    ],
+                    "noneOf": [],
+                    "colors": "",
+                    "notColors": "",
+                    "withoutKeyword": "flying"
+                  }
+                }
+              },
+              {
+                "effect": "damage",
+                "n": -1,
+                "to": {
+                  "group": {
+                    "types": [
+                      "planeswalker"
+                    ],
+                    "noneOf": [],
+                    "colors": "",
+                    "notColors": ""
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "R",
+    "manaValue": 2
+  }
+}

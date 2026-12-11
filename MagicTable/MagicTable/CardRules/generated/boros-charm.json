@@ -1,0 +1,121 @@
+{
+  "card": {
+    "name": "Boros Charm",
+    "layout": "normal",
+    "manaCost": "{R}{W}",
+    "manaValue": 2,
+    "type": "Instant",
+    "text": "Choose one —\n• Boros Charm deals 4 damage to target player or planeswalker.\n• Permanents you control gain indestructible until end of turn.\n• Target creature gains double strike until end of turn.",
+    "colors": "WR"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{R}{W}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Choose one — • Boros Charm deals 4 damage to target player or planeswalker. • Permanents you control gain indestructible until end of turn. • Target creature gains double strike until end of turn.",
+        "effects": [
+          {
+            "effect": "modes",
+            "modes": [
+              [
+                {
+                  "effect": "damage",
+                  "n": 4,
+                  "to": {
+                    "slot": 1
+                  }
+                }
+              ],
+              [
+                {
+                  "effect": "gainKeywords",
+                  "who": {
+                    "group": {
+                      "types": [],
+                      "noneOf": [
+                        "Instant",
+                        "Sorcery"
+                      ],
+                      "colors": "",
+                      "notColors": ""
+                    },
+                    "groupWhose": "you"
+                  },
+                  "keywords": [
+                    "indestructible"
+                  ]
+                }
+              ],
+              [
+                {
+                  "effect": "gainKeywords",
+                  "who": {
+                    "slot": 2
+                  },
+                  "keywords": [
+                    "double"
+                  ]
+                }
+              ]
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "mode",
+            "prompt": "one mode",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1,
+            "labels": [
+              "Boros Charm deals 4 damage to target player or planeswalker",
+              "Permanents you control gain indestructible until end of turn",
+              "Target creature gains double strike until end of turn"
+            ]
+          },
+          {
+            "kind": "player",
+            "prompt": "target player or planeswalker",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "max": 1,
+            "forMode": 1
+          },
+          {
+            "kind": "card",
+            "prompt": "target creature",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "max": 1,
+            "forMode": 3
+          }
+        ]
+      }
+    ],
+    "colors": "WR",
+    "manaValue": 2
+  }
+}

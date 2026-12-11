@@ -1,0 +1,38 @@
+{
+  "card": {
+    "name": "Guardian Archon",
+    "layout": "normal",
+    "manaCost": "{4}{W}{W}",
+    "manaValue": 6,
+    "type": "Creature — Archon",
+    "text": "Flying\nAs this creature enters, secretly choose an opponent.\nReveal the player you chose: You and target permanent you control each gain protection from the chosen player until end of turn. Activate only once.",
+    "colors": "W",
+    "power": "5",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Creature — Archon",
+    "power": "5",
+    "toughness": "5",
+    "manaCost": "{4}{W}{W}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "As this creature enters, secretly choose an opponent.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "static",
+        "text": "Reveal the player you chose: You and target permanent you control each gain protection from the chosen player until end of turn. Activate only once.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "W",
+    "manaValue": 6
+  }
+}

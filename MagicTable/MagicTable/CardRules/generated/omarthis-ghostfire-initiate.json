@@ -1,0 +1,55 @@
+{
+  "card": {
+    "name": "Omarthis, Ghostfire Initiate",
+    "layout": "normal",
+    "manaCost": "{X}{X}",
+    "type": "Legendary Creature — Spirit Snake",
+    "text": "Omarthis enters with X +1/+1 counters on it.\nWhenever you put one or more +1/+1 counters on another colorless creature, you may put a +1/+1 counter on Omarthis.\nWhen Omarthis dies, manifest a number of cards from the top of your library equal to the number of counters on it.",
+    "colors": "",
+    "power": "0",
+    "toughness": "0"
+  },
+  "rules": {
+    "type": "Legendary Creature — Spirit Snake",
+    "power": "0",
+    "toughness": "0",
+    "manaCost": "{X}{X}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Omarthis enters with X +1/+1 counters on it.",
+        "effects": [
+          {
+            "effect": "entersWithCounters",
+            "kind": "+1/+1",
+            "castX": true
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever you put one or more +1/+1 counters on another colorless creature, you may put a +1/+1 counter on Omarthis.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "When Omarthis dies, manifest a number of cards from the top of your library equal to the number of counters on it.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "manifest a number of cards from the top of your library equal to the number of counters on it."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "dies",
+          "self": true
+        }
+      }
+    ],
+    "colors": ""
+  }
+}

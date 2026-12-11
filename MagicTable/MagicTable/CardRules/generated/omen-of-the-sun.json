@@ -1,0 +1,72 @@
+{
+  "card": {
+    "name": "Omen of the Sun",
+    "layout": "normal",
+    "manaCost": "{2}{W}",
+    "manaValue": 3,
+    "type": "Enchantment",
+    "text": "Flash\nWhen this enchantment enters, create two 1/1 white Human Soldier creature tokens and you gain 2 life.\n{2}{W}, Sacrifice this enchantment: Scry 2.",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{2}{W}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this enchantment enters, create two 1/1 white Human Soldier creature tokens and you gain 2 life.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 2,
+            "label": "1/1 Human Soldier"
+          },
+          {
+            "effect": "life",
+            "delta": 2
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "{2}{W}, Sacrifice this enchantment: Scry 2.",
+        "effects": [
+          {
+            "effect": "scry",
+            "n": 2
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "top",
+            "prompt": "cards to put on the bottom",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "whose": "you",
+            "max": 2
+          }
+        ],
+        "cost": {
+          "mana": "{2}{W}",
+          "sacrificeSelf": true
+        }
+      }
+    ],
+    "keywords": [
+      "flash"
+    ],
+    "colors": "W",
+    "manaValue": 3
+  }
+}

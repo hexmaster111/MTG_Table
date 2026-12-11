@@ -1,0 +1,32 @@
+{
+  "card": {
+    "name": "Novijen, Heart of Progress",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "{T}: Add {C}.\n{G}{U}, {T}: Put a +1/+1 counter on each creature that entered this turn.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "C",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{G}{U}, {T}: Put a +1/+1 counter on each creature that entered this turn.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Put a +1/+1 counter on each creature that entered this turn."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "mana": "{G}{U}",
+          "tap": true
+        }
+      }
+    ],
+    "colors": ""
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "card": {
+    "name": "Joraga Warcaller",
+    "layout": "normal",
+    "manaCost": "{G}",
+    "manaValue": 1,
+    "type": "Creature — Elf Warrior",
+    "text": "Multikicker {1}{G} (You may pay an additional {1}{G} any number of times as you cast this spell.)\nThis creature enters with a +1/+1 counter on it for each time it was kicked.\nOther Elf creatures you control get +1/+1 for each +1/+1 counter on this creature.",
+    "colors": "G",
+    "power": "1",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Elf Warrior",
+    "power": "1",
+    "toughness": "1",
+    "manaCost": "{G}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This creature enters with a +1/+1 counter on it for each time it was kicked.",
+        "effects": [
+          {
+            "effect": "entersWithCounters",
+            "kind": "+1/+1",
+            "perKick": true
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "static",
+        "text": "Other Elf creatures you control get +1/+1 for each +1/+1 counter on this creature.",
+        "effects": [
+          {
+            "effect": "lord",
+            "other": true,
+            "filter": {
+              "types": [
+                "Elf",
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "p": 1,
+            "t": 1,
+            "perCounter": "+1/+1"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "multikicker"
+    ],
+    "colors": "G",
+    "manaValue": 1,
+    "kicker": {
+      "cost": "{1}{G}",
+      "multi": true
+    }
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "card": {
+    "name": "Plaxmanta",
+    "layout": "normal",
+    "manaCost": "{1}{U}",
+    "manaValue": 2,
+    "type": "Creature — Beast",
+    "text": "Flash\nWhen this creature enters, creatures you control gain shroud until end of turn. (They can't be the targets of spells or abilities.)\nWhen this creature enters, sacrifice it unless {G} was spent to cast it.",
+    "colors": "U",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Beast",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{1}{U}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, creatures you control gain shroud until end of turn.",
+        "effects": [
+          {
+            "effect": "gainKeywords",
+            "who": {
+              "group": {
+                "types": [
+                  "creature"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              },
+              "groupWhose": "you"
+            },
+            "keywords": [
+              "shroud"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, sacrifice it unless {G} was spent to cast it.",
+        "effects": [],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true
+        },
+        "onSkip": [
+          {
+            "effect": "sacrificeSelf"
+          }
+        ]
+      }
+    ],
+    "keywords": [
+      "flash"
+    ],
+    "colors": "U",
+    "manaValue": 2
+  }
+}

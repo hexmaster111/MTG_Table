@@ -1,0 +1,66 @@
+{
+  "card": {
+    "name": "Chain Reaction",
+    "layout": "normal",
+    "manaCost": "{2}{R}{R}",
+    "manaValue": 4,
+    "type": "Sorcery",
+    "text": "Chain Reaction deals X damage to each creature, where X is the number of creatures on the battlefield.",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{2}{R}{R}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Chain Reaction deals X damage to each creature, where X is the number of creatures on the battlefield.",
+        "effects": [
+          {
+            "effect": "recountX",
+            "from": {
+              "yours": {
+                "types": [
+                  "creature"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              },
+              "allPlayers": true
+            }
+          },
+          {
+            "effect": "damage",
+            "n": -1,
+            "to": {
+              "group": {
+                "types": [
+                  "creature"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              }
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "xFrom": {
+          "yours": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "allPlayers": true
+        }
+      }
+    ],
+    "colors": "R",
+    "manaValue": 4
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "card": {
+    "name": "Panic Spellbomb",
+    "layout": "normal",
+    "manaCost": "{1}",
+    "manaValue": 1,
+    "type": "Artifact",
+    "text": "{T}, Sacrifice this artifact: Target creature can't block this turn.\nWhen this artifact is put into a graveyard from the battlefield, you may pay {R}. If you do, draw a card.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact",
+    "manaCost": "{1}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{T}, Sacrifice this artifact: Target creature can't block this turn.",
+        "effects": [
+          {
+            "effect": "cantBlockTurn",
+            "who": {
+              "slot": 0
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "tap": true,
+          "sacrificeSelf": true
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "When this artifact is put into a graveyard from the battlefield, you may pay {R}. If you do, draw a card.",
+        "effects": [
+          {
+            "effect": "pay",
+            "cost": "{R}"
+          },
+          {
+            "effect": "draw",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "graveyarded",
+          "self": true
+        },
+        "optional": true
+      }
+    ],
+    "colors": "",
+    "manaValue": 1
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "card": {
+    "name": "Krosan Tusker",
+    "layout": "normal",
+    "manaCost": "{5}{G}{G}",
+    "manaValue": 7,
+    "type": "Creature — Boar Beast",
+    "text": "Cycling {2}{G} ({2}{G}, Discard this card: Draw a card.)\nWhen you cycle this card, you may search your library for a basic land card, reveal that card, put it into your hand, then shuffle. (Do this before you draw.)",
+    "colors": "G",
+    "power": "6",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Creature — Boar Beast",
+    "power": "6",
+    "toughness": "5",
+    "manaCost": "{5}{G}{G}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "Cycling {2}{G}",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{2}{G}",
+          "discardSelf": true
+        },
+        "fromHand": true
+      },
+      {
+        "kind": "triggered",
+        "text": "When you cycle this card, you may search your library for a basic land card, reveal that card, put it into your hand, then shuffle.",
+        "effects": [
+          {
+            "effect": "search",
+            "search": {
+              "text": "a basic land",
+              "reveal": true,
+              "basic": true,
+              "types": [
+                "land"
+              ],
+              "count": 1,
+              "to": "hand"
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "library",
+            "prompt": "a basic land",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "whose": "you",
+            "max": 1,
+            "search": {
+              "text": "a basic land",
+              "reveal": true,
+              "basic": true,
+              "types": [
+                "land"
+              ],
+              "count": 1,
+              "to": "hand"
+            }
+          }
+        ],
+        "trigger": {
+          "event": "cycled",
+          "self": true
+        },
+        "optional": true
+      }
+    ],
+    "keywords": [
+      "cycling"
+    ],
+    "colors": "G",
+    "manaValue": 7
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "card": {
+    "name": "Reveillark",
+    "layout": "normal",
+    "manaCost": "{4}{W}",
+    "manaValue": 5,
+    "type": "Creature — Elemental",
+    "text": "Flying\nWhen this creature leaves the battlefield, return up to two target creature cards with power 2 or less from your graveyard to the battlefield.\nEvoke {5}{W} (You may cast this spell for its evoke cost. If you do, it's sacrificed when it enters.)",
+    "colors": "W",
+    "power": "4",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Elemental",
+    "power": "4",
+    "toughness": "3",
+    "manaCost": "{4}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature leaves the battlefield, return up to two target creature cards with power 2 or less from your graveyard to the battlefield.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "battlefield",
+            "toController": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "up to two target creature cards with power 2 or less",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "stat": "power",
+              "statN": 2,
+              "statLess": true
+            },
+            "zone": "graveyard",
+            "whose": "you",
+            "max": 2
+          }
+        ],
+        "trigger": {
+          "event": "leavesBattlefield",
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "flying",
+      "evoke"
+    ],
+    "colors": "W",
+    "manaValue": 5
+  }
+}

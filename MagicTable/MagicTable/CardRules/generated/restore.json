@@ -1,0 +1,51 @@
+{
+  "card": {
+    "name": "Restore",
+    "layout": "normal",
+    "manaCost": "{1}{G}",
+    "manaValue": 2,
+    "type": "Sorcery",
+    "text": "Put target land card from a graveyard onto the battlefield under your control.",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{1}{G}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Put target land card from a graveyard onto the battlefield under your control.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "battlefield",
+            "toController": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target land card",
+            "filter": {
+              "types": [
+                "land"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "graveyard",
+            "min": 1,
+            "max": 1
+          }
+        ]
+      }
+    ],
+    "colors": "G",
+    "manaValue": 2
+  }
+}

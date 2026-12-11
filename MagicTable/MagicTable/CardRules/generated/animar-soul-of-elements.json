@@ -1,0 +1,62 @@
+{
+  "card": {
+    "name": "Animar, Soul of Elements",
+    "layout": "normal",
+    "manaCost": "{G}{U}{R}",
+    "manaValue": 3,
+    "type": "Legendary Creature — Elemental",
+    "text": "Protection from white and from black\nWhenever you cast a creature spell, put a +1/+1 counter on Animar.\nCreature spells you cast cost {1} less to cast for each +1/+1 counter on Animar.",
+    "colors": "URG",
+    "power": "1",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Legendary Creature — Elemental",
+    "power": "1",
+    "toughness": "1",
+    "manaCost": "{G}{U}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever you cast a creature spell, put a +1/+1 counter on Animar.",
+        "effects": [
+          {
+            "effect": "counter",
+            "n": 1,
+            "kind": "+1/+1",
+            "who": {
+              "self": true
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "cast",
+          "others": true,
+          "filter": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you"
+        }
+      },
+      {
+        "kind": "static",
+        "text": "Creature spells you cast cost {1} less to cast for each +1/+1 counter on Animar.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "protection from white",
+      "protection from black"
+    ],
+    "colors": "URG",
+    "manaValue": 3
+  }
+}

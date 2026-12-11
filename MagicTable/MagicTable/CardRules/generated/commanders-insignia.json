@@ -1,0 +1,44 @@
+{
+  "card": {
+    "name": "Commander's Insignia",
+    "layout": "normal",
+    "manaCost": "{2}{W}{W}",
+    "manaValue": 4,
+    "type": "Enchantment",
+    "text": "Creatures you control get +1/+1 for each time you've cast your commander from the command zone this game.",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{2}{W}{W}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Creatures you control get +1/+1 for each time you've cast your commander from the command zone this game.",
+        "effects": [
+          {
+            "effect": "statBoost",
+            "who": "group",
+            "p": 1,
+            "t": 1,
+            "filter": {
+              "types": [
+                "Creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "per": {
+              "kind": "commanderCasts"
+            }
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "W",
+    "manaValue": 4
+  }
+}

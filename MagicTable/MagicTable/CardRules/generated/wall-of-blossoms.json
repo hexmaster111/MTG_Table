@@ -1,0 +1,41 @@
+{
+  "card": {
+    "name": "Wall of Blossoms",
+    "layout": "normal",
+    "manaCost": "{1}{G}",
+    "manaValue": 2,
+    "type": "Creature — Plant Wall",
+    "text": "Defender\nWhen this creature enters, draw a card.",
+    "colors": "G",
+    "power": "0",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Plant Wall",
+    "power": "0",
+    "toughness": "4",
+    "manaCost": "{1}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, draw a card.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "defender"
+    ],
+    "colors": "G",
+    "manaValue": 2
+  }
+}

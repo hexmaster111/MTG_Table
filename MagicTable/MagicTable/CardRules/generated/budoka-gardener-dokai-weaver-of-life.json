@@ -1,0 +1,63 @@
+{
+  "card": {
+    "name": "Budoka Gardener // Dokai, Weaver of Life",
+    "layout": "flip",
+    "manaCost": "{1}{G} // ",
+    "manaValue": 2,
+    "type": "Creature — Human Monk // Legendary Creature — Human Monk",
+    "text": "{T}: You may put a land card from your hand onto the battlefield. If you control ten or more lands, flip this creature.\n—\n{4}{G}{G}, {T}: Create an X/X green Elemental creature token, where X is the number of lands you control.",
+    "colors": "G",
+    "power": "2 // 3",
+    "toughness": "1 // 3"
+  },
+  "rules": {
+    "type": "Creature — Human Monk // Legendary Creature — Human Monk",
+    "power": "2 // 3",
+    "toughness": "1 // 3",
+    "manaCost": "{1}{G}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{T}: You may put a land card from your hand onto the battlefield. If you control ten or more lands, flip this creature.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "battlefield",
+            "toController": true
+          },
+          {
+            "effect": "byHand",
+            "text": "If you control ten or more lands, flip this creature."
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "land card from your hand",
+            "filter": {
+              "types": [
+                "land"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "hand",
+            "whose": "you",
+            "max": 1
+          }
+        ],
+        "cost": {
+          "tap": true
+        },
+        "optional": true
+      }
+    ],
+    "colors": "G",
+    "manaValue": 2
+  }
+}

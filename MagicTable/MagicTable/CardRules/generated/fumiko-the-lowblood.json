@@ -1,0 +1,35 @@
+{
+  "card": {
+    "name": "Fumiko the Lowblood",
+    "layout": "normal",
+    "manaCost": "{2}{R}{R}",
+    "manaValue": 4,
+    "type": "Legendary Creature — Human Samurai",
+    "text": "Fumiko has bushido X, where X is the number of attacking creatures. (Whenever this creature blocks or becomes blocked, it gets +X/+X until end of turn.)\nCreatures your opponents control attack each combat if able.",
+    "colors": "R",
+    "power": "3",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Legendary Creature — Human Samurai",
+    "power": "3",
+    "toughness": "2",
+    "manaCost": "{2}{R}{R}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Fumiko has bushido X, where X is the number of attacking creatures.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "static",
+        "text": "Creatures your opponents control attack each combat if able.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "R",
+    "manaValue": 4
+  }
+}

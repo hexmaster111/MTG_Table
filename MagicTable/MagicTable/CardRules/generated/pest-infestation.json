@@ -1,0 +1,57 @@
+{
+  "card": {
+    "name": "Pest Infestation",
+    "layout": "normal",
+    "manaCost": "{X}{X}{G}",
+    "manaValue": 1,
+    "type": "Sorcery",
+    "text": "Destroy up to X target artifacts and/or enchantments. Create twice X 1/1 black and green Pest creature tokens with \"When this token dies, you gain 1 life.\"",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{X}{X}{G}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Destroy up to X target artifacts and/or enchantments. Create twice X 1/1 black and green Pest creature tokens with \"When this token dies, you gain 1 life.\"",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "graveyard",
+            "destroy": true
+          },
+          {
+            "effect": "byHand",
+            "text": "Create twice X 1/1 black and green Pest creature tokens with \"When this token dies, you gain 1 life.\"."
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "up to X target artifacts and/or enchantments",
+            "filter": {
+              "types": [
+                "artifact",
+                "enchantment"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "anyType": true
+            },
+            "zone": "battlefield",
+            "max": 99,
+            "maxIsX": true
+          }
+        ]
+      }
+    ],
+    "colors": "G",
+    "manaValue": 1
+  }
+}

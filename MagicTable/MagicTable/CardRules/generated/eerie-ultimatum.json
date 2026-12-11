@@ -1,0 +1,53 @@
+{
+  "card": {
+    "name": "Eerie Ultimatum",
+    "layout": "normal",
+    "manaCost": "{W}{W}{B}{B}{B}{G}{G}",
+    "manaValue": 7,
+    "type": "Sorcery",
+    "text": "Return any number of permanent cards with different names from your graveyard to the battlefield.",
+    "colors": "WBG"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{W}{W}{B}{B}{B}{G}{G}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Return any number of permanent cards with different names from your graveyard to the battlefield.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "battlefield",
+            "toController": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "any number of permanent cards with different names",
+            "filter": {
+              "types": [],
+              "noneOf": [
+                "Instant",
+                "Sorcery"
+              ],
+              "colors": "",
+              "notColors": "",
+              "loose": true
+            },
+            "zone": "graveyard",
+            "whose": "you",
+            "max": 99
+          }
+        ]
+      }
+    ],
+    "colors": "WBG",
+    "manaValue": 7
+  }
+}

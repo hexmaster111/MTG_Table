@@ -1,0 +1,72 @@
+{
+  "card": {
+    "name": "Hunted Troll",
+    "layout": "normal",
+    "manaCost": "{2}{G}{G}",
+    "manaValue": 4,
+    "type": "Creature — Troll Warrior",
+    "text": "When this creature enters, target opponent creates four 1/1 blue Faerie creature tokens with flying.\n{G}: Regenerate this creature.",
+    "colors": "G",
+    "power": "8",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Troll Warrior",
+    "power": "8",
+    "toughness": "4",
+    "manaCost": "{2}{G}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, target opponent creates four 1/1 blue Faerie creature tokens with flying.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 4,
+            "label": "1/1 Faerie",
+            "playerSlot": 0
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "player",
+            "prompt": "target opponent",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "opponents",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "self": true
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "{G}: Regenerate this creature.",
+        "effects": [
+          {
+            "effect": "regenerate",
+            "what": {
+              "self": true
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{G}"
+        }
+      }
+    ],
+    "colors": "G",
+    "manaValue": 4
+  }
+}

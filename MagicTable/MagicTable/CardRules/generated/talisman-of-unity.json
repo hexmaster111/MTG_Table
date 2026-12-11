@@ -1,0 +1,19 @@
+{
+  "card": {
+    "name": "Talisman of Unity",
+    "layout": "normal",
+    "manaCost": "{2}",
+    "manaValue": 2,
+    "type": "Artifact",
+    "text": "{T}: Add {C}.\n{T}: Add {G} or {W}. This artifact deals 1 damage to you.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact",
+    "produces": "WGC",
+    "manaCost": "{2}",
+    "colors": "",
+    "manaValue": 2,
+    "lifeColors": "GW"
+  }
+}

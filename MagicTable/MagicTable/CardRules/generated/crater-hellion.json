@@ -1,0 +1,40 @@
+{
+  "card": {
+    "name": "Crater Hellion",
+    "layout": "normal",
+    "manaCost": "{4}{R}{R}",
+    "manaValue": 6,
+    "type": "Creature — Hellion Beast",
+    "text": "Echo {4}{R}{R} (At the beginning of your upkeep, if this came under your control since the beginning of your last upkeep, sacrifice it unless you pay its echo cost.)\nWhen this creature enters, it deals 4 damage to each other creature.",
+    "colors": "R",
+    "power": "6",
+    "toughness": "6"
+  },
+  "rules": {
+    "type": "Creature — Hellion Beast",
+    "power": "6",
+    "toughness": "6",
+    "manaCost": "{4}{R}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, it deals 4 damage to each other creature.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "it deals 4 damage to each other creature."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "echo"
+    ],
+    "colors": "R",
+    "manaValue": 6
+  }
+}

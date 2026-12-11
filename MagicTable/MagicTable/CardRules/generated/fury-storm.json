@@ -1,0 +1,56 @@
+{
+  "card": {
+    "name": "Fury Storm",
+    "layout": "normal",
+    "manaCost": "{2}{R}{R}",
+    "manaValue": 4,
+    "type": "Instant",
+    "text": "When you cast this spell, copy it for each time you've cast your commander from the command zone this game. You may choose new targets for the copies.\nCopy target instant or sorcery spell. You may choose new targets for the copy.",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{2}{R}{R}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Copy target instant or sorcery spell. You may choose new targets for the copy.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Copy target instant or sorcery spell."
+          },
+          {
+            "effect": "byHand",
+            "text": "You may choose new targets for the copy."
+          }
+        ],
+        "choices": [],
+        "optional": true
+      },
+      {
+        "kind": "triggered",
+        "text": "When you cast this spell, copy it for each time you've cast your commander from the command zone this game. You may choose new targets for the copies.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "copy it for each time you've cast your commander from the command zone this game."
+          },
+          {
+            "effect": "byHand",
+            "text": "You may choose new targets for the copies."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "cast",
+          "self": true
+        },
+        "optional": true
+      }
+    ],
+    "colors": "R",
+    "manaValue": 4
+  }
+}

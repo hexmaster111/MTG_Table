@@ -1,0 +1,16 @@
+{
+  "card": {
+    "name": "Underground River",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "{T}: Add {C}.\n{T}: Add {U} or {B}. This land deals 1 damage to you.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "UBC",
+    "colors": "",
+    "lifeColors": "UB"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "card": {
+    "name": "Burgeoning",
+    "layout": "normal",
+    "manaCost": "{G}",
+    "manaValue": 1,
+    "type": "Enchantment",
+    "text": "Whenever an opponent plays a land, you may put a land card from your hand onto the battlefield.",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever an opponent plays a land, you may put a land card from your hand onto the battlefield.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "G",
+    "manaValue": 1
+  }
+}

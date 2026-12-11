@@ -1,0 +1,81 @@
+{
+  "card": {
+    "name": "Anje Falkenrath",
+    "layout": "normal",
+    "manaCost": "{1}{B}{R}",
+    "manaValue": 3,
+    "type": "Legendary Creature — Vampire",
+    "text": "Haste\n{T}, Discard a card: Draw a card.\nWhenever you discard a card, if it has madness, untap Anje Falkenrath.",
+    "colors": "BR",
+    "power": "1",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Legendary Creature — Vampire",
+    "power": "1",
+    "toughness": "3",
+    "manaCost": "{1}{B}{R}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{T}, Discard a card: Draw a card.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "a card to discard",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "hand",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "tap": true,
+          "discard": {
+            "kind": "card",
+            "prompt": "a card to discard",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "hand",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever you discard a card, if it has madness, untap Anje Falkenrath.",
+        "effects": [],
+        "choices": [],
+        "trigger": {
+          "event": "discards",
+          "self": true,
+          "whose": "you"
+        }
+      }
+    ],
+    "keywords": [
+      "haste"
+    ],
+    "colors": "BR",
+    "manaValue": 3
+  }
+}

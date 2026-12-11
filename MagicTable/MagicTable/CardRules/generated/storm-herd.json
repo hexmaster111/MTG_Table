@@ -1,0 +1,41 @@
+{
+  "card": {
+    "name": "Storm Herd",
+    "layout": "normal",
+    "manaCost": "{8}{W}{W}",
+    "manaValue": 10,
+    "type": "Sorcery",
+    "text": "Create X 1/1 white Pegasus creature tokens with flying, where X is your life total.",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{8}{W}{W}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Create X 1/1 white Pegasus creature tokens with flying, where X is your life total.",
+        "effects": [
+          {
+            "effect": "recountX",
+            "from": {
+              "life": true
+            }
+          },
+          {
+            "effect": "token",
+            "n": -1,
+            "label": "1/1 Pegasus"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "xFrom": {
+          "life": true
+        }
+      }
+    ],
+    "colors": "W",
+    "manaValue": 10
+  }
+}

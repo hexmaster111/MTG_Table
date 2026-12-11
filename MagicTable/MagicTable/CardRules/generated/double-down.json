@@ -1,0 +1,25 @@
+{
+  "card": {
+    "name": "Double Down",
+    "layout": "normal",
+    "manaCost": "{3}{U}",
+    "manaValue": 4,
+    "type": "Enchantment",
+    "text": "Whenever you cast an outlaw spell, copy that spell. (Assassins, Mercenaries, Pirates, Rogues, and Warlocks are outlaws. Copies of permanent spells become tokens.)",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{3}{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever you cast an outlaw spell, copy that spell.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "U",
+    "manaValue": 4
+  }
+}

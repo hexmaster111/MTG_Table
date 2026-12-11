@@ -1,0 +1,48 @@
+{
+  "card": {
+    "name": "Mirrorworks",
+    "layout": "normal",
+    "manaCost": "{5}",
+    "manaValue": 5,
+    "type": "Artifact",
+    "text": "Whenever another nontoken artifact you control enters, you may pay {2}. If you do, create a token that's a copy of that artifact.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact",
+    "manaCost": "{5}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever another nontoken artifact you control enters, you may pay {2}. If you do, create a token that's a copy of that artifact.",
+        "effects": [
+          {
+            "effect": "pay",
+            "cost": "{2}"
+          },
+          {
+            "effect": "byHand",
+            "text": "If you do, create a token that's a copy of that artifact."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "others": true,
+          "filter": {
+            "types": [
+              "artifact"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": "",
+            "nonToken": true
+          },
+          "whose": "you"
+        },
+        "optional": true
+      }
+    ],
+    "colors": "",
+    "manaValue": 5
+  }
+}

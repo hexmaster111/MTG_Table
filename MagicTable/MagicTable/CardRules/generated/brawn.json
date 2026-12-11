@@ -1,0 +1,60 @@
+{
+  "card": {
+    "name": "Brawn",
+    "layout": "normal",
+    "manaCost": "{3}{G}",
+    "manaValue": 4,
+    "type": "Creature — Incarnation",
+    "text": "Trample\nAs long as this card is in your graveyard and you control a Forest, creatures you control have trample.",
+    "colors": "G",
+    "power": "3",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Incarnation",
+    "power": "3",
+    "toughness": "3",
+    "manaCost": "{3}{G}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "As long as this card is in your graveyard and you control a Forest, creatures you control have trample.",
+        "effects": [
+          {
+            "effect": "grantKeyword",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "keywords": [
+              "trample"
+            ],
+            "condition": {
+              "kind": "control",
+              "filter": {
+                "types": [
+                  "Forest"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              }
+            },
+            "fromGraveyard": true
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "trample"
+    ],
+    "colors": "G",
+    "manaValue": 4
+  }
+}

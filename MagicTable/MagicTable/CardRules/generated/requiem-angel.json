@@ -1,0 +1,54 @@
+{
+  "card": {
+    "name": "Requiem Angel",
+    "layout": "normal",
+    "manaCost": "{5}{W}",
+    "manaValue": 6,
+    "type": "Creature — Angel",
+    "text": "Flying\nWhenever another non-Spirit creature you control dies, create a 1/1 white Spirit creature token with flying.",
+    "colors": "W",
+    "power": "5",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Creature — Angel",
+    "power": "5",
+    "toughness": "5",
+    "manaCost": "{5}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever another non-Spirit creature you control dies, create a 1/1 white Spirit creature token with flying.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "1/1 Spirit"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "dies",
+          "others": true,
+          "filter": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [
+              "Spirit"
+            ],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you"
+        }
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "W",
+    "manaValue": 6
+  }
+}

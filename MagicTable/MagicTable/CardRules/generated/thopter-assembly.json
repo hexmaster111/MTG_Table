@@ -1,0 +1,37 @@
+{
+  "card": {
+    "name": "Thopter Assembly",
+    "layout": "normal",
+    "manaCost": "{6}",
+    "manaValue": 6,
+    "type": "Artifact Creature — Thopter",
+    "text": "Flying\nAt the beginning of your upkeep, if you control no Thopters other than this creature, return this creature to its owner's hand and create five 1/1 colorless Thopter artifact creature tokens with flying.",
+    "colors": "",
+    "power": "5",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Artifact Creature — Thopter",
+    "power": "5",
+    "toughness": "5",
+    "manaCost": "{6}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of your upkeep, if you control no Thopters other than this creature, return this creature to its owner's hand and create five 1/1 colorless Thopter artifact creature tokens with flying.",
+        "effects": [],
+        "choices": [],
+        "trigger": {
+          "event": "upkeep",
+          "self": true,
+          "whose": "you"
+        }
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "",
+    "manaValue": 6
+  }
+}

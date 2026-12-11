@@ -1,0 +1,25 @@
+{
+  "card": {
+    "name": "Widespread Panic",
+    "layout": "normal",
+    "manaCost": "{2}{R}",
+    "manaValue": 3,
+    "type": "Enchantment",
+    "text": "Whenever a spell or ability causes its controller to shuffle their library, that player puts a card from their hand on top of their library.",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{2}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever a spell or ability causes its controller to shuffle their library, that player puts a card from their hand on top of their library.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "R",
+    "manaValue": 3
+  }
+}

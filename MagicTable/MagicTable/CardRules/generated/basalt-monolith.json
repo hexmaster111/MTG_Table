@@ -1,0 +1,44 @@
+{
+  "card": {
+    "name": "Basalt Monolith",
+    "layout": "normal",
+    "manaCost": "{3}",
+    "manaValue": 3,
+    "type": "Artifact",
+    "text": "This artifact doesn't untap during your untap step.\n{T}: Add {C}{C}{C}.\n{3}: Untap this artifact.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact",
+    "produces": "C",
+    "manaCost": "{3}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This artifact doesn't untap during your untap step.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "{3}: Untap this artifact.",
+        "effects": [
+          {
+            "effect": "tap",
+            "what": {
+              "self": true
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{3}"
+        }
+      }
+    ],
+    "colors": "",
+    "manaValue": 3,
+    "manaUnits": "CCC"
+  }
+}

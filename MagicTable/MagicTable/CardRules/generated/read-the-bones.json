@@ -1,0 +1,52 @@
+{
+  "card": {
+    "name": "Read the Bones",
+    "layout": "normal",
+    "manaCost": "{2}{B}",
+    "manaValue": 3,
+    "type": "Sorcery",
+    "text": "Scry 2, then draw two cards. You lose 2 life. (To scry 2, look at the top two cards of your library, then put any number of them on the bottom and the rest on top in any order.)",
+    "colors": "B"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{2}{B}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Scry 2, then draw two cards. You lose 2 life.",
+        "effects": [
+          {
+            "effect": "scry",
+            "n": 2
+          },
+          {
+            "effect": "draw",
+            "n": 2
+          },
+          {
+            "effect": "life",
+            "delta": -2
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "top",
+            "prompt": "cards to put on the bottom",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "whose": "you",
+            "max": 2
+          }
+        ]
+      }
+    ],
+    "colors": "B",
+    "manaValue": 3
+  }
+}

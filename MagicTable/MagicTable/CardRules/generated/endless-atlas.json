@@ -1,0 +1,35 @@
+{
+  "card": {
+    "name": "Endless Atlas",
+    "layout": "normal",
+    "manaCost": "{2}",
+    "manaValue": 2,
+    "type": "Artifact",
+    "text": "{2}, {T}: Draw a card. Activate only if you control three or more lands with the same name.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact",
+    "manaCost": "{2}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{2}, {T}: Draw a card. Activate only if you control three or more lands with the same name.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{2}",
+          "tap": true
+        }
+      }
+    ],
+    "colors": "",
+    "manaValue": 2
+  }
+}

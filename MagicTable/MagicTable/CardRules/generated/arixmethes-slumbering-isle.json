@@ -1,0 +1,70 @@
+{
+  "card": {
+    "name": "Arixmethes, Slumbering Isle",
+    "layout": "normal",
+    "manaCost": "{2}{G}{U}",
+    "manaValue": 4,
+    "type": "Legendary Creature — Kraken",
+    "text": "Arixmethes enters tapped with five slumber counters on it.\nAs long as Arixmethes has a slumber counter on it, it's a land. (It's not a creature.)\nWhenever you cast a spell, you may remove a slumber counter from Arixmethes.\n{T}: Add {G}{U}.",
+    "colors": "UG",
+    "power": "12",
+    "toughness": "12"
+  },
+  "rules": {
+    "type": "Legendary Creature — Kraken",
+    "power": "12",
+    "toughness": "12",
+    "produces": "UG",
+    "manaCost": "{2}{G}{U}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Arixmethes enters tapped with five slumber counters on it.",
+        "effects": [
+          {
+            "effect": "entersTapped"
+          },
+          {
+            "effect": "entersWithCounters",
+            "n": 5,
+            "kind": "slumber"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "static",
+        "text": "As long as Arixmethes has a slumber counter on it, it's a land.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever you cast a spell, you may remove a slumber counter from Arixmethes.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "you may remove a slumber counter from Arixmethes."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "cast",
+          "others": true,
+          "filter": {
+            "types": [],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you"
+        },
+        "optional": true
+      }
+    ],
+    "colors": "UG",
+    "manaValue": 4,
+    "manaUnits": "GU"
+  }
+}

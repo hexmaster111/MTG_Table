@@ -1,0 +1,44 @@
+{
+  "card": {
+    "name": "Archangel of Strife",
+    "layout": "normal",
+    "manaCost": "{5}{W}{W}",
+    "manaValue": 7,
+    "type": "Creature — Angel",
+    "text": "Flying\nAs this creature enters, each player chooses war or peace.\nCreatures controlled by players who chose war get +3/+0.\nCreatures controlled by players who chose peace get +0/+3.",
+    "colors": "W",
+    "power": "6",
+    "toughness": "6"
+  },
+  "rules": {
+    "type": "Creature — Angel",
+    "power": "6",
+    "toughness": "6",
+    "manaCost": "{5}{W}{W}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "As this creature enters, each player chooses war or peace.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "static",
+        "text": "Creatures controlled by players who chose war get +3/+0.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "static",
+        "text": "Creatures controlled by players who chose peace get +0/+3.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "W",
+    "manaValue": 7
+  }
+}

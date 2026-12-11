@@ -1,0 +1,39 @@
+{
+  "card": {
+    "name": "Skittering Cicada",
+    "layout": "normal",
+    "manaCost": "{3}",
+    "manaValue": 3,
+    "type": "Creature — Insect",
+    "text": "Flash\nYou may cast colorless spells as though they had flash.\nWhenever you cast a colorless spell, until end of turn, this creature gains trample and gets +X/+X, where X is that spell's mana value.",
+    "colors": "",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Insect",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{3}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "You may cast colorless spells as though they had flash.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever you cast a colorless spell, until end of turn, this creature gains trample and gets +X/+X, where X is that spell's mana value.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "flash"
+    ],
+    "colors": "",
+    "manaValue": 3
+  }
+}

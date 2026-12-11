@@ -1,0 +1,30 @@
+{
+  "card": {
+    "name": "Firespout",
+    "layout": "normal",
+    "manaCost": "{2}{R/G}",
+    "manaValue": 3,
+    "type": "Sorcery",
+    "text": "Firespout deals 3 damage to each creature without flying if {R} was spent to cast this spell and 3 damage to each creature with flying if {G} was spent to cast this spell. (Do both if {R}{G} was spent.)",
+    "colors": "RG"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{2}{R/G}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Firespout deals 3 damage to each creature without flying if {R} was spent to cast this spell and 3 damage to each creature with flying if {G} was spent to cast this spell.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Firespout deals 3 damage to each creature without flying if {R} was spent to cast this spell and 3 damage to each creature with flying if {G} was spent to cast this spell."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "RG",
+    "manaValue": 3
+  }
+}

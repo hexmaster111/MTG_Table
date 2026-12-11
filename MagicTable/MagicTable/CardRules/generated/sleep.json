@@ -1,0 +1,34 @@
+{
+  "card": {
+    "name": "Sleep",
+    "layout": "normal",
+    "manaCost": "{2}{U}{U}",
+    "manaValue": 4,
+    "type": "Sorcery",
+    "text": "Tap all creatures target player controls. Those creatures don't untap during that player's next untap step.",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{2}{U}{U}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Tap all creatures target player controls. Those creatures don't untap during that player's next untap step.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Tap all creatures target player controls."
+          },
+          {
+            "effect": "byHand",
+            "text": "Those creatures don't untap during that player's next untap step."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "U",
+    "manaValue": 4
+  }
+}

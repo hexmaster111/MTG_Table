@@ -1,0 +1,29 @@
+{
+  "card": {
+    "name": "Grab the Reins",
+    "layout": "normal",
+    "manaCost": "{3}{R}",
+    "manaValue": 4,
+    "type": "Instant",
+    "text": "Choose one —\n• Until end of turn, you gain control of target creature and it gains haste.\n• Sacrifice a creature. Grab the Reins deals damage equal to that creature's power to any target.\nEntwine {2}{R} (Choose both if you pay the entwine cost.)",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{3}{R}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Choose one — • Until end of turn, you gain control of target creature and it gains haste. • Sacrifice a creature. Grab the Reins deals damage equal to that creature's power to any target.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "entwine"
+    ],
+    "colors": "R",
+    "manaValue": 4
+  }
+}

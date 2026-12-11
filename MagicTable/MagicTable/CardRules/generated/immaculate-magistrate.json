@@ -1,0 +1,37 @@
+{
+  "card": {
+    "name": "Immaculate Magistrate",
+    "layout": "normal",
+    "manaCost": "{3}{G}",
+    "manaValue": 4,
+    "type": "Creature — Elf Shaman",
+    "text": "{T}: Put a +1/+1 counter on target creature for each Elf you control.",
+    "colors": "G",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Elf Shaman",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{3}{G}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{T}: Put a +1/+1 counter on target creature for each Elf you control.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Put a +1/+1 counter on target creature for each Elf you control."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "tap": true
+        }
+      }
+    ],
+    "colors": "G",
+    "manaValue": 4
+  }
+}

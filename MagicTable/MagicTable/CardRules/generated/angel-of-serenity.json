@@ -1,0 +1,77 @@
+{
+  "card": {
+    "name": "Angel of Serenity",
+    "layout": "normal",
+    "manaCost": "{4}{W}{W}{W}",
+    "manaValue": 7,
+    "type": "Creature — Angel",
+    "text": "Flying\nWhen this creature enters, you may exile up to three other target creatures from the battlefield and/or creature cards from graveyards.\nWhen this creature leaves the battlefield, return the exiled cards to their owners' hands.",
+    "colors": "W",
+    "power": "5",
+    "toughness": "6"
+  },
+  "rules": {
+    "type": "Creature — Angel",
+    "power": "5",
+    "toughness": "6",
+    "manaCost": "{4}{W}{W}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, you may exile up to three other target creatures from the battlefield and/or creature cards from graveyards.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "exile"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "up to three other target creatures from the battlefield and/or creature cards from graveyards",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "anyType": true,
+              "loose": true
+            },
+            "zone": "battlefield",
+            "max": 3
+          }
+        ],
+        "trigger": {
+          "self": true
+        },
+        "optional": true
+      },
+      {
+        "kind": "triggered",
+        "text": "When this creature leaves the battlefield, return the exiled cards to their owners' hands.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "return the exiled cards to their owners' hands."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "leavesBattlefield",
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "W",
+    "manaValue": 7
+  }
+}

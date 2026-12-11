@@ -1,0 +1,33 @@
+{
+  "card": {
+    "name": "Unnerve",
+    "layout": "normal",
+    "manaCost": "{3}{B}",
+    "manaValue": 4,
+    "type": "Sorcery",
+    "text": "Each opponent discards two cards.",
+    "colors": "B"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{3}{B}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Each opponent discards two cards.",
+        "effects": [
+          {
+            "effect": "discard",
+            "who": "eachOpponent",
+            "slot": -1,
+            "n": 2
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "B",
+    "manaValue": 4
+  }
+}

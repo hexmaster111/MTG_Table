@@ -1,0 +1,35 @@
+{
+  "card": {
+    "name": "True-Name Nemesis",
+    "layout": "normal",
+    "manaCost": "{1}{U}{U}",
+    "manaValue": 3,
+    "type": "Creature — Merfolk Rogue",
+    "text": "As this creature enters, choose a player.\nThis creature has protection from the chosen player.",
+    "colors": "U",
+    "power": "3",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Merfolk Rogue",
+    "power": "3",
+    "toughness": "1",
+    "manaCost": "{1}{U}{U}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "As this creature enters, choose a player.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "static",
+        "text": "This creature has protection from the chosen player.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "U",
+    "manaValue": 3
+  }
+}

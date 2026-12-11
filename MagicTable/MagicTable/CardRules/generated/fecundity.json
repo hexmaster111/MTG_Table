@@ -1,0 +1,43 @@
+{
+  "card": {
+    "name": "Fecundity",
+    "layout": "normal",
+    "manaCost": "{2}{G}",
+    "manaValue": 3,
+    "type": "Enchantment",
+    "text": "Whenever a creature dies, that creature's controller may draw a card.",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{2}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever a creature dies, that creature's controller may draw a card.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "that creature's controller may draw a card."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "dies",
+          "self": true,
+          "others": true,
+          "filter": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          }
+        }
+      }
+    ],
+    "colors": "G",
+    "manaValue": 3
+  }
+}

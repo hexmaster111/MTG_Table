@@ -1,0 +1,25 @@
+{
+  "card": {
+    "name": "Duelist's Heritage",
+    "layout": "normal",
+    "manaCost": "{2}{W}",
+    "manaValue": 3,
+    "type": "Enchantment",
+    "text": "Whenever one or more creatures attack, you may have target attacking creature gain double strike until end of turn.",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{2}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever one or more creatures attack, you may have target attacking creature gain double strike until end of turn.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "W",
+    "manaValue": 3
+  }
+}

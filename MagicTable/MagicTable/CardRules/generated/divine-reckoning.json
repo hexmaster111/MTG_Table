@@ -1,0 +1,38 @@
+{
+  "card": {
+    "name": "Divine Reckoning",
+    "layout": "normal",
+    "manaCost": "{2}{W}{W}",
+    "manaValue": 4,
+    "type": "Sorcery",
+    "text": "Each player chooses a creature they control. Destroy the rest.\nFlashback {5}{W}{W} (You may cast this card from your graveyard for its flashback cost. Then exile it.)",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{2}{W}{W}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Each player chooses a creature they control. Destroy the rest.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Each player chooses a creature they control."
+          },
+          {
+            "effect": "byHand",
+            "text": "Destroy the rest."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "flashback"
+    ],
+    "colors": "W",
+    "manaValue": 4,
+    "flashback": "{5}{W}{W}"
+  }
+}

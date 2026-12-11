@@ -1,0 +1,63 @@
+{
+  "card": {
+    "name": "Plaxcaster Frogling",
+    "layout": "normal",
+    "manaCost": "{1}{G}{U}",
+    "manaValue": 3,
+    "type": "Creature — Frog Mutant",
+    "text": "Graft 3 (This creature enters with three +1/+1 counters on it. Whenever another creature enters, you may move a +1/+1 counter from this creature onto it.)\n{2}: Target creature with a +1/+1 counter on it gains shroud until end of turn. (It can't be the target of spells or abilities.)",
+    "colors": "UG",
+    "power": "0",
+    "toughness": "0"
+  },
+  "rules": {
+    "type": "Creature — Frog Mutant",
+    "power": "0",
+    "toughness": "0",
+    "manaCost": "{1}{G}{U}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{2}: Target creature with a +1/+1 counter on it gains shroud until end of turn.",
+        "effects": [
+          {
+            "effect": "gainKeywords",
+            "who": {
+              "slot": 0
+            },
+            "keywords": [
+              "shroud"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature with a +1/+1 counter on it",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "withCounter": "+1/+1"
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "mana": "{2}"
+        }
+      }
+    ],
+    "keywords": [
+      "graft"
+    ],
+    "colors": "UG",
+    "manaValue": 3
+  }
+}

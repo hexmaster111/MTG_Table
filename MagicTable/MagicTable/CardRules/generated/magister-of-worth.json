@@ -1,0 +1,48 @@
+{
+  "card": {
+    "name": "Magister of Worth",
+    "layout": "normal",
+    "manaCost": "{4}{W}{B}",
+    "manaValue": 6,
+    "type": "Creature — Angel",
+    "text": "Flying\nWill of the council — When this creature enters, starting with you, each player votes for grace or condemnation. If grace gets more votes, each player returns each creature card from their graveyard to the battlefield. If condemnation gets more votes or the vote is tied, destroy all creatures other than this creature.",
+    "colors": "WB",
+    "power": "4",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Angel",
+    "power": "4",
+    "toughness": "4",
+    "manaCost": "{4}{W}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, starting with you, each player votes for grace or condemnation. If grace gets more votes, each player returns each creature card from their graveyard to the battlefield. If condemnation gets more votes or the vote is tied, destroy all creatures other than this creature.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "starting with you, each player votes for grace or condemnation."
+          },
+          {
+            "effect": "byHand",
+            "text": "If grace gets more votes, each player returns each creature card from their graveyard to the battlefield."
+          },
+          {
+            "effect": "byHand",
+            "text": "If condemnation gets more votes or the vote is tied, destroy all creatures other than this creature."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "WB",
+    "manaValue": 6
+  }
+}

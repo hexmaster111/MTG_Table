@@ -1,0 +1,62 @@
+{
+  "card": {
+    "name": "Sunrise Sovereign",
+    "layout": "normal",
+    "manaCost": "{5}{R}",
+    "manaValue": 6,
+    "type": "Creature — Giant Warrior",
+    "text": "Other Giant creatures you control get +2/+2 and have trample.",
+    "colors": "R",
+    "power": "5",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Creature — Giant Warrior",
+    "power": "5",
+    "toughness": "5",
+    "manaCost": "{5}{R}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Other Giant creatures you control get +2/+2 and have trample.",
+        "effects": [
+          {
+            "effect": "lord",
+            "other": true,
+            "filter": {
+              "types": [
+                "Giant",
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "p": 2,
+            "t": 2
+          },
+          {
+            "effect": "grantKeyword",
+            "filter": {
+              "types": [
+                "Giant",
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "other": true,
+            "keywords": [
+              "trample"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "R",
+    "manaValue": 6
+  }
+}

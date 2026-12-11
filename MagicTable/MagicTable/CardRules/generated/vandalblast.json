@@ -1,0 +1,55 @@
+{
+  "card": {
+    "name": "Vandalblast",
+    "layout": "normal",
+    "manaCost": "{R}",
+    "manaValue": 1,
+    "type": "Sorcery",
+    "text": "Destroy target artifact you don't control.\nOverload {4}{R} (You may cast this spell for its overload cost. If you do, change \"target\" in its text to \"each.\")",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{R}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Destroy target artifact you don't control.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "graveyard",
+            "destroy": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target artifact you don't control",
+            "filter": {
+              "types": [
+                "artifact"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "opponents",
+            "min": 1,
+            "max": 1
+          }
+        ]
+      }
+    ],
+    "keywords": [
+      "overload"
+    ],
+    "colors": "R",
+    "manaValue": 1
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "card": {
+    "name": "Spike Feeder",
+    "layout": "normal",
+    "manaCost": "{1}{G}{G}",
+    "manaValue": 3,
+    "type": "Creature — Spike",
+    "text": "This creature enters with two +1/+1 counters on it.\n{2}, Remove a +1/+1 counter from this creature: Put a +1/+1 counter on target creature.\nRemove a +1/+1 counter from this creature: You gain 2 life.",
+    "colors": "G",
+    "power": "0",
+    "toughness": "0"
+  },
+  "rules": {
+    "type": "Creature — Spike",
+    "power": "0",
+    "toughness": "0",
+    "manaCost": "{1}{G}{G}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This creature enters with two +1/+1 counters on it.",
+        "effects": [
+          {
+            "effect": "entersWithCounters",
+            "n": 2,
+            "kind": "+1/+1"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "{2}, Remove a +1/+1 counter from this creature: Put a +1/+1 counter on target creature.",
+        "effects": [
+          {
+            "effect": "counter",
+            "n": 1,
+            "kind": "+1/+1",
+            "who": {
+              "slot": 0
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "mana": "{2}",
+          "removeCounters": 1,
+          "counterKind": "+1/+1"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "Remove a +1/+1 counter from this creature: You gain 2 life.",
+        "effects": [
+          {
+            "effect": "life",
+            "delta": 2
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "removeCounters": 1,
+          "counterKind": "+1/+1"
+        }
+      }
+    ],
+    "colors": "G",
+    "manaValue": 3
+  }
+}

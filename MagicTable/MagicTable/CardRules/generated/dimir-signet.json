@@ -1,0 +1,18 @@
+{
+  "card": {
+    "name": "Dimir Signet",
+    "layout": "normal",
+    "manaCost": "{2}",
+    "manaValue": 2,
+    "type": "Artifact",
+    "text": "{1}, {T}: Add {U}{B}.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact",
+    "produces": "UB",
+    "manaCost": "{2}",
+    "colors": "",
+    "manaValue": 2
+  }
+}

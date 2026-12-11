@@ -1,0 +1,60 @@
+{
+  "card": {
+    "name": "Veyran, Voice of Duality",
+    "layout": "normal",
+    "manaCost": "{1}{U}{R}",
+    "manaValue": 3,
+    "type": "Legendary Creature — Efreet Wizard",
+    "text": "Magecraft — Whenever you cast or copy an instant or sorcery spell, Veyran gets +1/+1 until end of turn.\nIf you casting or copying an instant or sorcery spell causes a triggered ability of a permanent you control to trigger, that ability triggers an additional time.",
+    "colors": "UR",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Legendary Creature — Efreet Wizard",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{1}{U}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever you cast or copy an instant or sorcery spell, Veyran gets +1/+1 until end of turn.",
+        "effects": [
+          {
+            "effect": "pump",
+            "p": 1,
+            "t": 1,
+            "who": {
+              "self": true
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "cast",
+          "others": true,
+          "filter": {
+            "types": [
+              "instant",
+              "sorcery"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": "",
+            "anyType": true
+          },
+          "whose": "you"
+        }
+      },
+      {
+        "kind": "static",
+        "text": "If you casting or copying an instant or sorcery spell causes a triggered ability of a permanent you control to trigger, that ability triggers an additional time.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "UR",
+    "manaValue": 3
+  }
+}

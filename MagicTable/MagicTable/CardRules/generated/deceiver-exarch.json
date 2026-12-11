@@ -1,0 +1,113 @@
+{
+  "card": {
+    "name": "Deceiver Exarch",
+    "layout": "normal",
+    "manaCost": "{2}{U}",
+    "manaValue": 3,
+    "type": "Creature — Phyrexian Cleric",
+    "text": "Flash (You may cast this spell any time you could cast an instant.)\nWhen this creature enters, choose one —\n• Untap target permanent you control.\n• Tap target permanent an opponent controls.",
+    "colors": "U",
+    "power": "1",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Phyrexian Cleric",
+    "power": "1",
+    "toughness": "4",
+    "manaCost": "{2}{U}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters. • Untap target permanent you control. • Tap target permanent an opponent controls.",
+        "effects": [
+          {
+            "effect": "modes",
+            "modes": [
+              [
+                {
+                  "effect": "tap",
+                  "what": {
+                    "slot": 1
+                  }
+                }
+              ],
+              [
+                {
+                  "effect": "tap",
+                  "what": {
+                    "slot": 2
+                  },
+                  "tap": true
+                }
+              ]
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "mode",
+            "prompt": "one mode",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1,
+            "labels": [
+              "Untap target permanent you control",
+              "Tap target permanent an opponent controls"
+            ]
+          },
+          {
+            "kind": "card",
+            "prompt": "target permanent you control",
+            "filter": {
+              "types": [],
+              "noneOf": [
+                "Instant",
+                "Sorcery"
+              ],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "max": 1,
+            "forMode": 1
+          },
+          {
+            "kind": "card",
+            "prompt": "target permanent an opponent controls",
+            "filter": {
+              "types": [],
+              "noneOf": [
+                "Instant",
+                "Sorcery"
+              ],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "opponents",
+            "max": 1,
+            "forMode": 2
+          }
+        ],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "flash"
+    ],
+    "colors": "U",
+    "manaValue": 3
+  }
+}

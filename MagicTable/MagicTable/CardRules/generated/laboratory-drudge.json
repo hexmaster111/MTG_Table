@@ -1,0 +1,45 @@
+{
+  "card": {
+    "name": "Laboratory Drudge",
+    "layout": "normal",
+    "manaCost": "{3}{U}",
+    "manaValue": 4,
+    "type": "Creature — Zombie Horror",
+    "text": "At the beginning of each end step, draw a card if you've cast a spell from a graveyard or activated an ability of a card in a graveyard this turn.",
+    "colors": "U",
+    "power": "3",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Zombie Horror",
+    "power": "3",
+    "toughness": "4",
+    "manaCost": "{3}{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of each end step, draw a card if you've cast a spell from a graveyard or activated an ability of a card in a graveyard this turn.",
+        "effects": [
+          {
+            "effect": "ifTurn",
+            "condition": "graveyardUse",
+            "then": [
+              {
+                "effect": "draw",
+                "n": 1
+              }
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "endStep",
+          "self": true
+        }
+      }
+    ],
+    "colors": "U",
+    "manaValue": 4
+  }
+}

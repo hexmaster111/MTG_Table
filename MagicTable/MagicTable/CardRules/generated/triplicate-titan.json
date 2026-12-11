@@ -1,0 +1,45 @@
+{
+  "card": {
+    "name": "Triplicate Titan",
+    "layout": "normal",
+    "manaCost": "{9}",
+    "manaValue": 9,
+    "type": "Artifact Creature — Golem",
+    "text": "Flying, vigilance, trample\nWhen this creature dies, create a 3/3 colorless Golem artifact creature token with flying, a 3/3 colorless Golem artifact creature token with vigilance, and a 3/3 colorless Golem artifact creature token with trample.",
+    "colors": "",
+    "power": "9",
+    "toughness": "9"
+  },
+  "rules": {
+    "type": "Artifact Creature — Golem",
+    "power": "9",
+    "toughness": "9",
+    "manaCost": "{9}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature dies, create a 3/3 colorless Golem artifact creature token with flying, a 3/3 colorless Golem artifact creature token with vigilance, and a 3/3 colorless Golem artifact creature token with trample.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "3/3 Golem"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "dies",
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "flying",
+      "vigilance",
+      "trample"
+    ],
+    "colors": "",
+    "manaValue": 9
+  }
+}

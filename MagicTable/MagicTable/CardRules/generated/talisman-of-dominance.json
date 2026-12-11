@@ -1,0 +1,19 @@
+{
+  "card": {
+    "name": "Talisman of Dominance",
+    "layout": "normal",
+    "manaCost": "{2}",
+    "manaValue": 2,
+    "type": "Artifact",
+    "text": "{T}: Add {C}.\n{T}: Add {U} or {B}. This artifact deals 1 damage to you.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact",
+    "produces": "UBC",
+    "manaCost": "{2}",
+    "colors": "",
+    "manaValue": 2,
+    "lifeColors": "UB"
+  }
+}

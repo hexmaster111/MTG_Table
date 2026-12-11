@@ -1,0 +1,56 @@
+{
+  "card": {
+    "name": "Lightkeeper of Emeria",
+    "layout": "normal",
+    "manaCost": "{3}{W}",
+    "manaValue": 4,
+    "type": "Creature — Angel",
+    "text": "Multikicker {W} (You may pay an additional {W} any number of times as you cast this spell.)\nFlying\nWhen this creature enters, you gain 2 life for each time it was kicked.",
+    "colors": "W",
+    "power": "2",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Angel",
+    "power": "2",
+    "toughness": "4",
+    "manaCost": "{3}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, you gain 2 life for each time it was kicked.",
+        "effects": [
+          {
+            "effect": "recountX",
+            "from": {
+              "kicks": true
+            }
+          },
+          {
+            "effect": "life",
+            "delta": 2,
+            "perX": true
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true
+        },
+        "xFrom": {
+          "kicks": true
+        }
+      }
+    ],
+    "keywords": [
+      "multikicker",
+      "flying"
+    ],
+    "colors": "W",
+    "manaValue": 4,
+    "kicker": {
+      "cost": "{W}",
+      "multi": true
+    }
+  }
+}

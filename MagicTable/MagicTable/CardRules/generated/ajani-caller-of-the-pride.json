@@ -1,0 +1,120 @@
+{
+  "card": {
+    "name": "Ajani, Caller of the Pride",
+    "layout": "normal",
+    "manaCost": "{1}{W}{W}",
+    "manaValue": 3,
+    "type": "Legendary Planeswalker — Ajani",
+    "text": "[+1]: Put a +1/+1 counter on up to one target creature.\n[−3]: Target creature gains flying and double strike until end of turn.\n[−8]: Create X 2/2 white Cat creature tokens, where X is your life total.",
+    "colors": "W",
+    "loyalty": "4"
+  },
+  "rules": {
+    "type": "Legendary Planeswalker — Ajani",
+    "manaCost": "{1}{W}{W}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "[+1]: Put a +1/+1 counter on up to one target creature.",
+        "effects": [
+          {
+            "effect": "counter",
+            "n": 1,
+            "kind": "+1/+1",
+            "who": {
+              "slot": 0
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "up to one target creature",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "max": 1
+          }
+        ],
+        "cost": {
+          "loyalty": 1,
+          "counterKind": "loyalty"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "[−3]: Target creature gains flying and double strike until end of turn.",
+        "effects": [
+          {
+            "effect": "gainKeywords",
+            "who": {
+              "slot": 0
+            },
+            "keywords": [
+              "flying",
+              "double"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "loyalty": -3,
+          "counterKind": "loyalty"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "[−8]: Create X 2/2 white Cat creature tokens, where X is your life total.",
+        "effects": [
+          {
+            "effect": "recountX",
+            "from": {
+              "life": true
+            }
+          },
+          {
+            "effect": "token",
+            "n": -1,
+            "label": "2/2 Cat"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "loyalty": -8,
+          "counterKind": "loyalty"
+        },
+        "xFrom": {
+          "life": true
+        }
+      }
+    ],
+    "colors": "W",
+    "manaValue": 3,
+    "loyalty": "4"
+  }
+}

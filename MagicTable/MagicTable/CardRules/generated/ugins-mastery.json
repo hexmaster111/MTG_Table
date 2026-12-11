@@ -1,0 +1,31 @@
+{
+  "card": {
+    "name": "Ugin's Mastery",
+    "layout": "normal",
+    "manaCost": "{4}",
+    "manaValue": 4,
+    "type": "Enchantment",
+    "text": "Whenever you cast a colorless creature spell, manifest the top card of your library. (Put it onto the battlefield face down as a 2/2 creature. Turn it face up any time for its mana cost if it's a creature card.)\nWhenever you attack with creatures with total power 6 or greater, you may turn a face-down creature you control face up.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{4}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever you cast a colorless creature spell, manifest the top card of your library.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever you attack with creatures with total power 6 or greater, you may turn a face-down creature you control face up.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "",
+    "manaValue": 4
+  }
+}

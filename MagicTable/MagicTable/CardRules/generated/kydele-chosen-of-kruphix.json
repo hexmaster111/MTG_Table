@@ -1,0 +1,25 @@
+{
+  "card": {
+    "name": "Kydele, Chosen of Kruphix",
+    "layout": "normal",
+    "manaCost": "{2}{G}{U}",
+    "manaValue": 4,
+    "type": "Legendary Creature — Human Wizard",
+    "text": "{T}: Add {C} for each card you've drawn this turn.\nPartner (You can have two commanders if both have partner.)",
+    "colors": "UG",
+    "power": "2",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Legendary Creature — Human Wizard",
+    "power": "2",
+    "toughness": "3",
+    "produces": "C",
+    "manaCost": "{2}{G}{U}",
+    "keywords": [
+      "partner"
+    ],
+    "colors": "UG",
+    "manaValue": 4
+  }
+}

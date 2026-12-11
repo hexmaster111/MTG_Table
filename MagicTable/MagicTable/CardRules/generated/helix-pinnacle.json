@@ -1,0 +1,67 @@
+{
+  "card": {
+    "name": "Helix Pinnacle",
+    "layout": "normal",
+    "manaCost": "{G}",
+    "manaValue": 1,
+    "type": "Enchantment",
+    "text": "Shroud (This enchantment can't be the target of spells or abilities.)\n{X}: Put X tower counters on this enchantment.\nAt the beginning of your upkeep, if there are 100 or more tower counters on this enchantment, you win the game.",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{G}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{X}: Put X tower counters on this enchantment.",
+        "effects": [
+          {
+            "effect": "counter",
+            "n": -1,
+            "kind": "tower",
+            "who": {
+              "self": true
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{X}"
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "At the beginning of your upkeep, if there are 100 or more tower counters on this enchantment, you win the game.",
+        "effects": [
+          {
+            "effect": "ifState",
+            "cond": {
+              "kind": "selfCounters",
+              "n": 100,
+              "counter": "tower"
+            },
+            "then": [
+              {
+                "effect": "win"
+              }
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "upkeep",
+          "self": true,
+          "whose": "you"
+        }
+      }
+    ],
+    "keywords": [
+      "shroud"
+    ],
+    "colors": "G",
+    "manaValue": 1
+  }
+}

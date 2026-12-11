@@ -1,0 +1,47 @@
+{
+  "card": {
+    "name": "Selfless Squire",
+    "layout": "normal",
+    "manaCost": "{3}{W}",
+    "manaValue": 4,
+    "type": "Creature — Human Soldier",
+    "text": "Flash\nWhen this creature enters, prevent all damage that would be dealt to you this turn.\nWhenever damage that would be dealt to you is prevented, put that many +1/+1 counters on this creature.",
+    "colors": "W",
+    "power": "1",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Human Soldier",
+    "power": "1",
+    "toughness": "1",
+    "manaCost": "{3}{W}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, prevent all damage that would be dealt to you this turn.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "prevent all damage that would be dealt to you this turn."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever damage that would be dealt to you is prevented, put that many +1/+1 counters on this creature.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "flash"
+    ],
+    "colors": "W",
+    "manaValue": 4
+  }
+}

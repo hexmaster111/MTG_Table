@@ -1,0 +1,41 @@
+{
+  "card": {
+    "name": "Melek, Izzet Paragon",
+    "layout": "normal",
+    "manaCost": "{4}{U}{R}",
+    "manaValue": 6,
+    "type": "Legendary Creature — Weird Wizard",
+    "text": "Play with the top card of your library revealed.\nYou may cast instant and sorcery spells from the top of your library.\nWhenever you cast an instant or sorcery spell from your library, copy it. You may choose new targets for the copy.",
+    "colors": "UR",
+    "power": "2",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Legendary Creature — Weird Wizard",
+    "power": "2",
+    "toughness": "4",
+    "manaCost": "{4}{U}{R}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Play with the top card of your library revealed.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "static",
+        "text": "You may cast instant and sorcery spells from the top of your library.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever you cast an instant or sorcery spell from your library, copy it. You may choose new targets for the copy.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "UR",
+    "manaValue": 6
+  }
+}

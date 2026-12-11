@@ -1,0 +1,25 @@
+{
+  "card": {
+    "name": "Incendiary Command",
+    "layout": "normal",
+    "manaCost": "{3}{R}{R}",
+    "manaValue": 5,
+    "type": "Sorcery",
+    "text": "Choose two —\n• Incendiary Command deals 4 damage to target player or planeswalker.\n• Incendiary Command deals 2 damage to each creature.\n• Destroy target nonbasic land.\n• Each player discards all the cards in their hand, then draws that many cards.",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{3}{R}{R}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Choose two — • Incendiary Command deals 4 damage to target player or planeswalker. • Incendiary Command deals 2 damage to each creature. • Destroy target nonbasic land. • Each player discards all the cards in their hand, then draws that many cards.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "R",
+    "manaValue": 5
+  }
+}

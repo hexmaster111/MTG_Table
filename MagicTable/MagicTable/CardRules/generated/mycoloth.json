@@ -1,0 +1,53 @@
+{
+  "card": {
+    "name": "Mycoloth",
+    "layout": "normal",
+    "manaCost": "{3}{G}{G}",
+    "manaValue": 5,
+    "type": "Creature — Fungus",
+    "text": "Devour 2 (As this creature enters, you may sacrifice any number of creatures. It enters with twice that many +1/+1 counters on it.)\nAt the beginning of your upkeep, create a 1/1 green Saproling creature token for each +1/+1 counter on this creature.",
+    "colors": "G",
+    "power": "4",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Fungus",
+    "power": "4",
+    "toughness": "4",
+    "manaCost": "{3}{G}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of your upkeep, create a 1/1 green Saproling creature token for each +1/+1 counter on this creature.",
+        "effects": [
+          {
+            "effect": "recountX",
+            "from": {
+              "selfCounters": "+1/+1"
+            }
+          },
+          {
+            "effect": "token",
+            "n": -1,
+            "label": "1/1 Saproling"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "upkeep",
+          "self": true,
+          "whose": "you"
+        },
+        "xFrom": {
+          "selfCounters": "+1/+1"
+        }
+      }
+    ],
+    "keywords": [
+      "devour"
+    ],
+    "colors": "G",
+    "manaValue": 5
+  }
+}

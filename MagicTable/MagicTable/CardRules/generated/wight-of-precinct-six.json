@@ -1,0 +1,52 @@
+{
+  "card": {
+    "name": "Wight of Precinct Six",
+    "layout": "normal",
+    "manaCost": "{1}{B}",
+    "manaValue": 2,
+    "type": "Creature — Zombie",
+    "text": "This creature gets +1/+1 for each creature card in your opponents' graveyards.",
+    "colors": "B",
+    "power": "1",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Zombie",
+    "power": "1",
+    "toughness": "1",
+    "manaCost": "{1}{B}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This creature gets +1/+1 for each creature card in your opponents' graveyards.",
+        "effects": [
+          {
+            "effect": "statBoost",
+            "who": "self",
+            "p": 1,
+            "t": 1,
+            "per": {
+              "kind": "x",
+              "x": {
+                "yours": {
+                  "types": [
+                    "creature"
+                  ],
+                  "noneOf": [],
+                  "colors": "",
+                  "notColors": ""
+                },
+                "graveyard": true,
+                "opponents": true
+              }
+            }
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "B",
+    "manaValue": 2
+  }
+}

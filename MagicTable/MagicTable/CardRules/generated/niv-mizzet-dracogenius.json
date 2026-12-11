@@ -1,0 +1,79 @@
+{
+  "card": {
+    "name": "Niv-Mizzet, Dracogenius",
+    "layout": "normal",
+    "manaCost": "{2}{U}{U}{R}{R}",
+    "manaValue": 6,
+    "type": "Legendary Creature — Dragon Wizard",
+    "text": "Flying\nWhenever Niv-Mizzet deals damage to a player, you may draw a card.\n{U}{R}: Niv-Mizzet deals 1 damage to any target.",
+    "colors": "UR",
+    "power": "5",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Legendary Creature — Dragon Wizard",
+    "power": "5",
+    "toughness": "5",
+    "manaCost": "{2}{U}{U}{R}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever Niv-Mizzet deals damage to a player, you may draw a card.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "dealsCombatDamage",
+          "self": true,
+          "anyDamage": true
+        },
+        "optional": true
+      },
+      {
+        "kind": "activated",
+        "text": "{U}{R}: Niv-Mizzet deals 1 damage to any target.",
+        "effects": [
+          {
+            "effect": "damage",
+            "n": 1,
+            "to": {
+              "slot": 0
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "anyTarget",
+            "prompt": "any target",
+            "filter": {
+              "types": [
+                "creature",
+                "planeswalker"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "mana": "{U}{R}"
+        }
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "UR",
+    "manaValue": 6
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "card": {
+    "name": "Dragonlord's Servant",
+    "layout": "normal",
+    "manaCost": "{1}{R}",
+    "manaValue": 2,
+    "type": "Creature — Goblin Shaman",
+    "text": "Dragon spells you cast cost {1} less to cast.",
+    "colors": "R",
+    "power": "1",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Goblin Shaman",
+    "power": "1",
+    "toughness": "3",
+    "manaCost": "{1}{R}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Dragon spells you cast cost {1} less to cast.",
+        "effects": [
+          {
+            "effect": "costReduce",
+            "filter": {
+              "types": [
+                "Dragon"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "R",
+    "manaValue": 2
+  }
+}

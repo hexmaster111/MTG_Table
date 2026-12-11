@@ -1,0 +1,41 @@
+{
+  "card": {
+    "name": "Borderland Explorer",
+    "layout": "normal",
+    "manaCost": "{1}{G}",
+    "manaValue": 2,
+    "type": "Creature — Elf Scout",
+    "text": "When this creature enters, each player may discard a card. Each player who discarded a card this way may search their library for a basic land card, reveal it, put it into their hand, then shuffle.",
+    "colors": "G",
+    "power": "3",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Elf Scout",
+    "power": "3",
+    "toughness": "1",
+    "manaCost": "{1}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, each player may discard a card. Each player who discarded a card this way may search their library for a basic land card, reveal it, put it into their hand, then shuffle.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "each player may discard a card."
+          },
+          {
+            "effect": "byHand",
+            "text": "Each player who discarded a card this way may search their library for a basic land card, reveal it, put it into their hand, then shuffle."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "colors": "G",
+    "manaValue": 2
+  }
+}

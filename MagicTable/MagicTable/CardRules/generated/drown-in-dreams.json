@@ -1,0 +1,96 @@
+{
+  "card": {
+    "name": "Drown in Dreams",
+    "layout": "normal",
+    "manaCost": "{X}{2}{U}",
+    "manaValue": 3,
+    "type": "Instant",
+    "text": "Choose one. If you control a commander as you cast this spell, you may choose both instead.\n• Target player draws X cards.\n• Target player mills twice X cards.",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{X}{2}{U}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Choose one. If you control a commander as you cast this spell, you may choose both instead. • Target player draws X cards. • Target player mills twice X cards.",
+        "effects": [
+          {
+            "effect": "modes",
+            "modes": [
+              [
+                {
+                  "effect": "draw",
+                  "who": "target",
+                  "n": -1,
+                  "slot": 1
+                }
+              ],
+              [
+                {
+                  "effect": "mill",
+                  "who": "target",
+                  "n": -1,
+                  "slot": 2,
+                  "times": 2
+                }
+              ]
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "mode",
+            "prompt": "one mode (both if you control a commander)",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 2,
+            "labels": [
+              "Target player draws X cards",
+              "Target player mills twice X cards"
+            ],
+            "oneUnlessCommander": true
+          },
+          {
+            "kind": "player",
+            "prompt": "target player",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "max": 1,
+            "forMode": 1
+          },
+          {
+            "kind": "player",
+            "prompt": "target player",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "max": 1,
+            "forMode": 2
+          }
+        ]
+      }
+    ],
+    "colors": "U",
+    "manaValue": 3
+  }
+}

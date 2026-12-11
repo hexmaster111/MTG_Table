@@ -1,0 +1,46 @@
+{
+  "card": {
+    "name": "Bloodthirsty Aerialist",
+    "layout": "normal",
+    "manaCost": "{1}{B}{B}",
+    "manaValue": 3,
+    "type": "Creature — Vampire Rogue",
+    "text": "Flying\nWhenever you gain life, put a +1/+1 counter on this creature.",
+    "colors": "B",
+    "power": "2",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Vampire Rogue",
+    "power": "2",
+    "toughness": "3",
+    "manaCost": "{1}{B}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever you gain life, put a +1/+1 counter on this creature.",
+        "effects": [
+          {
+            "effect": "counter",
+            "n": 1,
+            "kind": "+1/+1",
+            "who": {
+              "self": true
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "lifeGained",
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "B",
+    "manaValue": 3
+  }
+}

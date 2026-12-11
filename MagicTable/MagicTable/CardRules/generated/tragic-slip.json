@@ -1,0 +1,68 @@
+{
+  "card": {
+    "name": "Tragic Slip",
+    "layout": "normal",
+    "manaCost": "{B}",
+    "manaValue": 1,
+    "type": "Instant",
+    "text": "Target creature gets -1/-1 until end of turn.\nMorbid — That creature gets -13/-13 until end of turn instead if a creature died this turn.",
+    "colors": "B"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{B}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Target creature gets -1/-1 until end of turn. That creature gets -13/-13 until end of turn instead if a creature died this turn.",
+        "effects": [
+          {
+            "effect": "ifTurnElse",
+            "condition": "died",
+            "then": [
+              {
+                "effect": "pump",
+                "p": -13,
+                "t": -13,
+                "who": {
+                  "slot": 0
+                }
+              }
+            ],
+            "else": [
+              {
+                "effect": "pump",
+                "p": -1,
+                "t": -1,
+                "who": {
+                  "slot": 0
+                }
+              }
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ]
+      }
+    ],
+    "colors": "B",
+    "manaValue": 1
+  }
+}

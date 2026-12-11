@@ -1,0 +1,51 @@
+{
+  "card": {
+    "name": "Lazotep Plating",
+    "layout": "normal",
+    "manaCost": "{1}{U}",
+    "manaValue": 2,
+    "type": "Instant",
+    "text": "Amass Zombies 1. (Put a +1/+1 counter on an Army you control. It's also a Zombie. If you don't control an Army, create a 0/0 black Zombie Army creature token first.)\nYou and permanents you control gain hexproof until end of turn. (You and they can't be the targets of spells or abilities your opponents control.)",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{1}{U}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Amass Zombies 1. You and permanents you control gain hexproof until end of turn.",
+        "effects": [
+          {
+            "effect": "amass",
+            "type": "Zombie",
+            "n": 1
+          },
+          {
+            "effect": "gainKeywords",
+            "who": {
+              "group": {
+                "types": [],
+                "noneOf": [
+                  "Instant",
+                  "Sorcery"
+                ],
+                "colors": "",
+                "notColors": ""
+              },
+              "groupWhose": "you"
+            },
+            "keywords": [
+              "hexproof"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "U",
+    "manaValue": 2
+  }
+}

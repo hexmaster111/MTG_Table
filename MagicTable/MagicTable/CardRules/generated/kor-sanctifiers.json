@@ -1,0 +1,71 @@
+{
+  "card": {
+    "name": "Kor Sanctifiers",
+    "layout": "normal",
+    "manaCost": "{2}{W}",
+    "manaValue": 3,
+    "type": "Creature — Kor Cleric",
+    "text": "Kicker {W} (You may pay an additional {W} as you cast this spell.)\nWhen this creature enters, if it was kicked, destroy target artifact or enchantment.",
+    "colors": "W",
+    "power": "2",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Kor Cleric",
+    "power": "2",
+    "toughness": "3",
+    "manaCost": "{2}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, if it was kicked, destroy target artifact or enchantment.",
+        "effects": [
+          {
+            "effect": "ifKicked",
+            "then": [
+              {
+                "effect": "move",
+                "what": {
+                  "slot": 0
+                },
+                "to": "graveyard",
+                "destroy": true
+              }
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target artifact or enchantment",
+            "filter": {
+              "types": [
+                "artifact",
+                "enchantment"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "anyType": true
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "kicker"
+    ],
+    "colors": "W",
+    "manaValue": 3,
+    "kicker": {
+      "cost": "{W}"
+    }
+  }
+}

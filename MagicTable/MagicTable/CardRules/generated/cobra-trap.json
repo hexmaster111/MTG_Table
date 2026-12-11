@@ -1,0 +1,33 @@
+{
+  "card": {
+    "name": "Cobra Trap",
+    "layout": "normal",
+    "manaCost": "{4}{G}{G}",
+    "manaValue": 6,
+    "type": "Instant — Trap",
+    "text": "If a noncreature permanent under your control was destroyed this turn by a spell or ability an opponent controlled, you may pay {G} rather than pay this spell's mana cost.\nCreate four 1/1 green Snake creature tokens.",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Instant — Trap",
+    "manaCost": "{4}{G}{G}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Create four 1/1 green Snake creature tokens.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 4,
+            "label": "1/1 Snake"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "G",
+    "manaValue": 6
+  }
+}

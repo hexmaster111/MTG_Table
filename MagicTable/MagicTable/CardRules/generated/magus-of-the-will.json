@@ -1,0 +1,43 @@
+{
+  "card": {
+    "name": "Magus of the Will",
+    "layout": "normal",
+    "manaCost": "{2}{B}",
+    "manaValue": 3,
+    "type": "Creature — Human Wizard",
+    "text": "{2}{B}, {T}, Exile this creature: Until end of turn, you may play lands and cast spells from your graveyard. If a card would be put into your graveyard from anywhere this turn, exile that card instead.",
+    "colors": "B",
+    "power": "3",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Human Wizard",
+    "power": "3",
+    "toughness": "3",
+    "manaCost": "{2}{B}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{2}{B}, {T}, Exile this creature: Until end of turn, you may play lands and cast spells from your graveyard. If a card would be put into your graveyard from anywhere this turn, exile that card instead.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Until end of turn, you may play lands and cast spells from your graveyard."
+          },
+          {
+            "effect": "byHand",
+            "text": "If a card would be put into your graveyard from anywhere this turn, exile that card instead."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "mana": "{2}{B}",
+          "tap": true,
+          "exileSelf": true
+        }
+      }
+    ],
+    "colors": "B",
+    "manaValue": 3
+  }
+}

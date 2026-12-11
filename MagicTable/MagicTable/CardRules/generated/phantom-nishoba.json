@@ -1,0 +1,60 @@
+{
+  "card": {
+    "name": "Phantom Nishoba",
+    "layout": "normal",
+    "manaCost": "{5}{G}{W}",
+    "manaValue": 7,
+    "type": "Creature — Cat Beast Spirit",
+    "text": "Trample\nThis creature enters with seven +1/+1 counters on it.\nWhenever this creature deals damage, you gain that much life.\nIf damage would be dealt to this creature, prevent that damage. Remove a +1/+1 counter from this creature.",
+    "colors": "WG",
+    "power": "0",
+    "toughness": "0"
+  },
+  "rules": {
+    "type": "Creature — Cat Beast Spirit",
+    "power": "0",
+    "toughness": "0",
+    "manaCost": "{5}{G}{W}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This creature enters with seven +1/+1 counters on it.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever this creature deals damage, you gain that much life.",
+        "effects": [
+          {
+            "effect": "life",
+            "delta": 1,
+            "perX": true
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "dealsDamage",
+          "self": true
+        }
+      },
+      {
+        "kind": "static",
+        "text": "If damage would be dealt to this creature, prevent that damage. Remove a +1/+1 counter from this creature.",
+        "effects": [
+          {
+            "effect": "preventDamage"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "trample"
+    ],
+    "colors": "WG",
+    "manaValue": 7
+  }
+}

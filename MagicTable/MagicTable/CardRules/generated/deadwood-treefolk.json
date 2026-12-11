@@ -1,0 +1,32 @@
+{
+  "card": {
+    "name": "Deadwood Treefolk",
+    "layout": "normal",
+    "manaCost": "{5}{G}",
+    "manaValue": 6,
+    "type": "Creature — Treefolk",
+    "text": "Vanishing 3 (This creature enters with three time counters on it. At the beginning of your upkeep, remove a time counter from it. When the last is removed, sacrifice it.)\nWhen this creature enters or leaves the battlefield, return another target creature card from your graveyard to your hand.",
+    "colors": "G",
+    "power": "3",
+    "toughness": "6"
+  },
+  "rules": {
+    "type": "Creature — Treefolk",
+    "power": "3",
+    "toughness": "6",
+    "manaCost": "{5}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters or leaves the battlefield, return another target creature card from your graveyard to your hand.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "vanishing"
+    ],
+    "colors": "G",
+    "manaValue": 6
+  }
+}

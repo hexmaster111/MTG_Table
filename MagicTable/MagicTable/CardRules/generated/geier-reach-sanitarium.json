@@ -1,0 +1,32 @@
+{
+  "card": {
+    "name": "Geier Reach Sanitarium",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Legendary Land",
+    "text": "{T}: Add {C}.\n{2}, {T}: Each player draws a card, then discards a card.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Legendary Land",
+    "produces": "C",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{2}, {T}: Each player draws a card, then discards a card.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Each player draws a card, then discards a card."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "mana": "{2}",
+          "tap": true
+        }
+      }
+    ],
+    "colors": ""
+  }
+}

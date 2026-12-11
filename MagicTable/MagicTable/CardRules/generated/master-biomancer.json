@@ -1,0 +1,29 @@
+{
+  "card": {
+    "name": "Master Biomancer",
+    "layout": "normal",
+    "manaCost": "{2}{G}{U}",
+    "manaValue": 4,
+    "type": "Creature — Elf Wizard",
+    "text": "Each other creature you control enters with a number of additional +1/+1 counters on it equal to this creature's power and as a Mutant in addition to its other types.",
+    "colors": "UG",
+    "power": "2",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Elf Wizard",
+    "power": "2",
+    "toughness": "4",
+    "manaCost": "{2}{G}{U}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Each other creature you control enters with a number of additional +1/+1 counters on it equal to this creature's power and as a Mutant in addition to its other types.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "UG",
+    "manaValue": 4
+  }
+}

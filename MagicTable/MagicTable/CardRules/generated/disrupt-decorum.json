@@ -1,0 +1,41 @@
+{
+  "card": {
+    "name": "Disrupt Decorum",
+    "layout": "normal",
+    "manaCost": "{2}{R}{R}",
+    "manaValue": 4,
+    "type": "Sorcery",
+    "text": "Goad all creatures you don't control. (Until your next turn, those creatures attack each combat if able and attack a player other than you if able.)",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{2}{R}{R}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Goad all creatures you don't control.",
+        "effects": [
+          {
+            "effect": "goad",
+            "what": {
+              "group": {
+                "types": [
+                  "creature"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              },
+              "groupWhose": "opponents"
+            }
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "R",
+    "manaValue": 4
+  }
+}

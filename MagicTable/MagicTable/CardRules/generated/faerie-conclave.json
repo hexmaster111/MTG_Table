@@ -1,0 +1,54 @@
+{
+  "card": {
+    "name": "Faerie Conclave",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "This land enters tapped.\n{T}: Add {U}.\n{1}{U}: This land becomes a 2/1 blue Faerie creature with flying until end of turn. It's still a land.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "U",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This land enters tapped.",
+        "effects": [
+          {
+            "effect": "entersTapped"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "{1}{U}: This land becomes a 2/1 blue Faerie creature with flying until end of turn. It's still a land.",
+        "effects": [
+          {
+            "effect": "animate",
+            "who": {
+              "self": true
+            },
+            "p": 2,
+            "t": 1,
+            "types": "Faerie",
+            "keywords": [
+              "flying"
+            ]
+          },
+          {
+            "effect": "nothing"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{1}{U}"
+        }
+      }
+    ],
+    "colors": ""
+  }
+}

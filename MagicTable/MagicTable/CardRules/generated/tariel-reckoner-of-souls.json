@@ -1,0 +1,45 @@
+{
+  "card": {
+    "name": "Tariel, Reckoner of Souls",
+    "layout": "normal",
+    "manaCost": "{4}{R}{W}{B}",
+    "manaValue": 7,
+    "type": "Legendary Creature — Angel",
+    "text": "Flying, vigilance\n{T}: Choose a creature card at random from target opponent's graveyard. Put that card onto the battlefield under your control.",
+    "colors": "WBR",
+    "power": "4",
+    "toughness": "7"
+  },
+  "rules": {
+    "type": "Legendary Creature — Angel",
+    "power": "4",
+    "toughness": "7",
+    "manaCost": "{4}{R}{W}{B}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{T}: Choose a creature card at random from target opponent's graveyard. Put that card onto the battlefield under your control.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Choose a creature card at random from target opponent's graveyard."
+          },
+          {
+            "effect": "byHand",
+            "text": "Put that card onto the battlefield under your control."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "tap": true
+        }
+      }
+    ],
+    "keywords": [
+      "flying",
+      "vigilance"
+    ],
+    "colors": "WBR",
+    "manaValue": 7
+  }
+}

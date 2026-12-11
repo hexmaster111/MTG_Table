@@ -1,0 +1,51 @@
+{
+  "card": {
+    "name": "Kirri, Talented Sprout",
+    "layout": "normal",
+    "manaCost": "{1}{R}{G}{W}",
+    "manaValue": 4,
+    "type": "Legendary Creature — Plant Druid",
+    "text": "Other Plants and Treefolk you control get +2/+0.\nAt the beginning of each of your postcombat main phases, return target Plant, Treefolk, or land card from your graveyard to your hand.",
+    "colors": "WRG",
+    "power": "0",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Legendary Creature — Plant Druid",
+    "power": "0",
+    "toughness": "3",
+    "manaCost": "{1}{R}{G}{W}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Other Plants and Treefolk you control get +2/+0.",
+        "effects": [
+          {
+            "effect": "lord",
+            "other": true,
+            "filter": {
+              "types": [
+                "Plant",
+                "Treefolk"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "p": 2
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "At the beginning of each of your postcombat main phases, return target Plant, Treefolk, or land card from your graveyard to your hand.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "WRG",
+    "manaValue": 4
+  }
+}

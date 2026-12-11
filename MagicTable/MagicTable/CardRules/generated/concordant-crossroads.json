@@ -1,0 +1,42 @@
+{
+  "card": {
+    "name": "Concordant Crossroads",
+    "layout": "normal",
+    "manaCost": "{G}",
+    "manaValue": 1,
+    "type": "World Enchantment",
+    "text": "All creatures have haste.",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "World Enchantment",
+    "manaCost": "{G}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "All creatures have haste.",
+        "effects": [
+          {
+            "effect": "grantKeyword",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "keywords": [
+              "haste"
+            ],
+            "allPlayers": true
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "G",
+    "manaValue": 1
+  }
+}

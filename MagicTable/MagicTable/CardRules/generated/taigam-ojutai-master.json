@@ -1,0 +1,51 @@
+{
+  "card": {
+    "name": "Taigam, Ojutai Master",
+    "layout": "normal",
+    "manaCost": "{2}{W}{U}",
+    "manaValue": 4,
+    "type": "Legendary Creature — Human Monk",
+    "text": "Instant, sorcery, and Dragon spells you control can't be countered.\nWhenever you cast an instant or sorcery spell from your hand, if Taigam attacked this turn, that spell gains rebound. (Exile the spell as it resolves. At the beginning of your next upkeep, you may cast that card from exile without paying its mana cost.)",
+    "colors": "WU",
+    "power": "3",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Legendary Creature — Human Monk",
+    "power": "3",
+    "toughness": "4",
+    "manaCost": "{2}{W}{U}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Instant, sorcery, and Dragon spells you control can't be countered.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever you cast an instant or sorcery spell from your hand, if Taigam attacked this turn, that spell gains rebound.",
+        "effects": [],
+        "choices": [],
+        "trigger": {
+          "event": "cast",
+          "others": true,
+          "filter": {
+            "types": [
+              "instant",
+              "sorcery"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": "",
+            "anyType": true
+          },
+          "whose": "you",
+          "castFrom": "hand"
+        }
+      }
+    ],
+    "colors": "WU",
+    "manaValue": 4
+  }
+}

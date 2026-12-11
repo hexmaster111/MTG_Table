@@ -1,0 +1,67 @@
+{
+  "card": {
+    "name": "Teneb, the Harvester",
+    "layout": "normal",
+    "manaCost": "{3}{W}{B}{G}",
+    "manaValue": 6,
+    "type": "Legendary Creature — Dragon",
+    "text": "Flying\nWhenever Teneb deals combat damage to a player, you may pay {2}{B}. If you do, put target creature card from a graveyard onto the battlefield under your control.",
+    "colors": "WBG",
+    "power": "6",
+    "toughness": "6"
+  },
+  "rules": {
+    "type": "Legendary Creature — Dragon",
+    "power": "6",
+    "toughness": "6",
+    "manaCost": "{3}{W}{B}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever Teneb deals combat damage to a player, you may pay {2}{B}. If you do, put target creature card from a graveyard onto the battlefield under your control.",
+        "effects": [
+          {
+            "effect": "pay",
+            "cost": "{2}{B}"
+          },
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "battlefield",
+            "toController": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature card",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "graveyard",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "event": "dealsCombatDamage",
+          "self": true
+        },
+        "optional": true
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "WBG",
+    "manaValue": 6
+  }
+}

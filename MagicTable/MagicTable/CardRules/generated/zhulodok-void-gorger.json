@@ -1,0 +1,29 @@
+{
+  "card": {
+    "name": "Zhulodok, Void Gorger",
+    "layout": "normal",
+    "manaCost": "{5}{C}",
+    "manaValue": 6,
+    "type": "Legendary Creature — Eldrazi",
+    "text": "Colorless spells you cast from your hand with mana value 7 or greater have \"Cascade, cascade.\" (When you cast one, exile cards from the top of your library until you exile a nonland card that costs less. You may cast it without paying its mana cost. Put the exiled cards on the bottom in a random order. Then do it again.)",
+    "colors": "",
+    "power": "7",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Legendary Creature — Eldrazi",
+    "power": "7",
+    "toughness": "4",
+    "manaCost": "{5}{C}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Colorless spells you cast from your hand with mana value 7 or greater have \"Cascade, cascade.\"",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "",
+    "manaValue": 6
+  }
+}

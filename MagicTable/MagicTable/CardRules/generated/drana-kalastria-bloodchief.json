@@ -1,0 +1,40 @@
+{
+  "card": {
+    "name": "Drana, Kalastria Bloodchief",
+    "layout": "normal",
+    "manaCost": "{3}{B}{B}",
+    "manaValue": 5,
+    "type": "Legendary Creature — Vampire Shaman",
+    "text": "Flying\n{X}{B}{B}: Target creature gets -0/-X until end of turn and Drana gets +X/+0 until end of turn.",
+    "colors": "B",
+    "power": "4",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Legendary Creature — Vampire Shaman",
+    "power": "4",
+    "toughness": "4",
+    "manaCost": "{3}{B}{B}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{X}{B}{B}: Target creature gets -0/-X until end of turn and Drana gets +X/+0 until end of turn.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Target creature gets -0/-X until end of turn and Drana gets +X/+0 until end of turn."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "mana": "{X}{B}{B}"
+        }
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "B",
+    "manaValue": 5
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "card": {
+    "name": "Steel-Plume Marshal",
+    "layout": "normal",
+    "manaCost": "{3}{W}{W}",
+    "manaValue": 5,
+    "type": "Creature — Bird Soldier",
+    "text": "Flying\nWhenever this creature attacks, other attacking creatures you control with flying get +2/+2 until end of turn.",
+    "colors": "W",
+    "power": "3",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Bird Soldier",
+    "power": "3",
+    "toughness": "3",
+    "manaCost": "{3}{W}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever this creature attacks, other attacking creatures you control with flying get +2/+2 until end of turn.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "other attacking creatures you control with flying get +2/+2 until end of turn."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "attacks",
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "W",
+    "manaValue": 5
+  }
+}

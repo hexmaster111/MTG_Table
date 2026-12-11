@@ -1,0 +1,22 @@
+{
+  "card": {
+    "name": "Magus of the Coffers",
+    "layout": "normal",
+    "manaCost": "{4}{B}",
+    "manaValue": 5,
+    "type": "Creature — Human Wizard",
+    "text": "{2}, {T}: Add {B} for each Swamp you control.",
+    "colors": "B",
+    "power": "4",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Human Wizard",
+    "power": "4",
+    "toughness": "4",
+    "produces": "B",
+    "manaCost": "{4}{B}",
+    "colors": "B",
+    "manaValue": 5
+  }
+}

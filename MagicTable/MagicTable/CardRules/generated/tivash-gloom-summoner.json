@@ -1,0 +1,56 @@
+{
+  "card": {
+    "name": "Tivash, Gloom Summoner",
+    "layout": "normal",
+    "manaCost": "{4}{B}",
+    "manaValue": 5,
+    "type": "Legendary Creature — Human Warlock",
+    "text": "Lifelink\nAt the beginning of your end step, if you gained life this turn, you may pay X life, where X is the amount of life you gained this turn. If you do, create an X/X black Demon creature token with flying.",
+    "colors": "B",
+    "power": "4",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Legendary Creature — Human Warlock",
+    "power": "4",
+    "toughness": "4",
+    "manaCost": "{4}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of your end step, if you gained life this turn, you may pay X life, where X is the amount of life you gained this turn. If you do, create an X/X black Demon creature token with flying.",
+        "effects": [
+          {
+            "effect": "ifState",
+            "cond": {
+              "kind": "gainedLife",
+              "n": 1
+            },
+            "then": [
+              {
+                "effect": "byHand",
+                "text": "you may pay X life, where X is the amount of life you gained this turn."
+              },
+              {
+                "effect": "byHand",
+                "text": "If you do, create an X/X black Demon creature token with flying."
+              }
+            ]
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "endStep",
+          "self": true,
+          "whose": "you"
+        },
+        "optional": true
+      }
+    ],
+    "keywords": [
+      "lifelink"
+    ],
+    "colors": "B",
+    "manaValue": 5
+  }
+}

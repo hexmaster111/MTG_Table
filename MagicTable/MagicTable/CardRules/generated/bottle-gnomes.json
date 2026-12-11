@@ -1,0 +1,38 @@
+{
+  "card": {
+    "name": "Bottle Gnomes",
+    "layout": "normal",
+    "manaCost": "{3}",
+    "manaValue": 3,
+    "type": "Artifact Creature — Gnome",
+    "text": "Sacrifice this creature: You gain 3 life.",
+    "colors": "",
+    "power": "1",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Artifact Creature — Gnome",
+    "power": "1",
+    "toughness": "3",
+    "manaCost": "{3}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "Sacrifice this creature: You gain 3 life.",
+        "effects": [
+          {
+            "effect": "life",
+            "delta": 3
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "sacrificeSelf": true
+        }
+      }
+    ],
+    "colors": "",
+    "manaValue": 3
+  }
+}

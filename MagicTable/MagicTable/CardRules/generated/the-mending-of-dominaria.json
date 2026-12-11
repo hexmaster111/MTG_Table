@@ -1,0 +1,81 @@
+{
+  "card": {
+    "name": "The Mending of Dominaria",
+    "layout": "saga",
+    "manaCost": "{3}{G}{G}",
+    "manaValue": 5,
+    "type": "Enchantment — Saga",
+    "text": "(As this Saga enters and after your draw step, add a lore counter. Sacrifice after III.)\nI, II — Mill two cards, then you may return a creature card from your graveyard to your hand.\nIII — Return all land cards from your graveyard to the battlefield, then shuffle your graveyard into your library.",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Enchantment — Saga",
+    "manaCost": "{3}{G}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "I, II — Mill two cards, then you may return a creature card from your graveyard to your hand.",
+        "effects": [
+          {
+            "effect": "mill",
+            "n": 2
+          },
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "hand",
+            "toController": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "a creature card",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "graveyard",
+            "whose": "you",
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "event": "chapter",
+          "self": true,
+          "chapters": [
+            1,
+            2
+          ]
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "III — Return all land cards from your graveyard to the battlefield, then shuffle your graveyard into your library.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Return all land cards from your graveyard to the battlefield, then shuffle your graveyard into your library."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "chapter",
+          "self": true,
+          "chapters": [
+            3
+          ]
+        }
+      }
+    ],
+    "colors": "G",
+    "manaValue": 5
+  }
+}

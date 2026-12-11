@@ -1,0 +1,31 @@
+{
+  "card": {
+    "name": "Homeward Path",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "{T}: Add {C}.\n{T}: Each player gains control of all creatures they own.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "C",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{T}: Each player gains control of all creatures they own.",
+        "effects": [
+          {
+            "effect": "ownersRegain"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "tap": true
+        }
+      }
+    ],
+    "colors": ""
+  }
+}

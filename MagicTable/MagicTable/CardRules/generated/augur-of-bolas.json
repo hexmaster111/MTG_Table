@@ -1,0 +1,57 @@
+{
+  "card": {
+    "name": "Augur of Bolas",
+    "layout": "normal",
+    "manaCost": "{1}{U}",
+    "manaValue": 2,
+    "type": "Creature — Merfolk Wizard",
+    "text": "When this creature enters, look at the top three cards of your library. You may reveal an instant or sorcery card from among them and put it into your hand. Put the rest on the bottom of your library in any order.",
+    "colors": "U",
+    "power": "1",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Merfolk Wizard",
+    "power": "1",
+    "toughness": "3",
+    "manaCost": "{1}{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, look at the top three cards of your library. You may reveal an instant or sorcery card from among them and put it into your hand. Put the rest on the bottom of your library in any order.",
+        "effects": [
+          {
+            "effect": "lookPut",
+            "n": 3,
+            "to": "hand"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "top",
+            "prompt": "an instant or sorcery card",
+            "filter": {
+              "types": [
+                "instant",
+                "sorcery"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "anyType": true
+            },
+            "whose": "you",
+            "max": 1,
+            "look": 3
+          }
+        ],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "colors": "U",
+    "manaValue": 2
+  }
+}

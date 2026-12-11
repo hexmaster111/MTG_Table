@@ -1,0 +1,40 @@
+{
+  "card": {
+    "name": "Squee, Goblin Nabob",
+    "layout": "normal",
+    "manaCost": "{2}{R}",
+    "manaValue": 3,
+    "type": "Legendary Creature — Goblin",
+    "text": "At the beginning of your upkeep, you may return this card from your graveyard to your hand.",
+    "colors": "R",
+    "power": "1",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Legendary Creature — Goblin",
+    "power": "1",
+    "toughness": "1",
+    "manaCost": "{2}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of your upkeep, you may return this card from your graveyard to your hand.",
+        "effects": [
+          {
+            "effect": "returnSelfToHand"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "upkeep",
+          "self": true,
+          "whose": "you"
+        },
+        "optional": true
+      }
+    ],
+    "colors": "R",
+    "manaValue": 3
+  }
+}

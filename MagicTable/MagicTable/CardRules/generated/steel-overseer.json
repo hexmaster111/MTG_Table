@@ -1,0 +1,51 @@
+{
+  "card": {
+    "name": "Steel Overseer",
+    "layout": "normal",
+    "manaCost": "{2}",
+    "manaValue": 2,
+    "type": "Artifact Creature — Construct",
+    "text": "{T}: Put a +1/+1 counter on each artifact creature you control.",
+    "colors": "",
+    "power": "1",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Artifact Creature — Construct",
+    "power": "1",
+    "toughness": "1",
+    "manaCost": "{2}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{T}: Put a +1/+1 counter on each artifact creature you control.",
+        "effects": [
+          {
+            "effect": "counter",
+            "n": 1,
+            "kind": "+1/+1",
+            "who": {
+              "group": {
+                "types": [
+                  "artifact",
+                  "creature"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              },
+              "groupWhose": "you"
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "tap": true
+        }
+      }
+    ],
+    "colors": "",
+    "manaValue": 2
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "card": {
+    "name": "Etali, Primal Storm",
+    "layout": "normal",
+    "manaCost": "{4}{R}{R}",
+    "manaValue": 6,
+    "type": "Legendary Creature — Elder Dinosaur",
+    "text": "Whenever Etali attacks, exile the top card of each player's library, then you may cast any number of spells from among those cards without paying their mana costs.",
+    "colors": "R",
+    "power": "6",
+    "toughness": "6"
+  },
+  "rules": {
+    "type": "Legendary Creature — Elder Dinosaur",
+    "power": "6",
+    "toughness": "6",
+    "manaCost": "{4}{R}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever Etali attacks, exile the top card of each player's library, then you may cast any number of spells from among those cards without paying their mana costs.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "exile the top card of each player's library, then you may cast any number of spells from among those cards without paying their mana costs."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "attacks",
+          "self": true
+        }
+      }
+    ],
+    "colors": "R",
+    "manaValue": 6
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "card": {
+    "name": "Gravespawn Sovereign",
+    "layout": "normal",
+    "manaCost": "{4}{B}{B}",
+    "manaValue": 6,
+    "type": "Creature — Zombie",
+    "text": "Tap five untapped Zombies you control: Put target creature card from a graveyard onto the battlefield under your control.",
+    "colors": "B",
+    "power": "3",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Zombie",
+    "power": "3",
+    "toughness": "3",
+    "manaCost": "{4}{B}{B}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "Tap five untapped Zombies you control: Put target creature card from a graveyard onto the battlefield under your control.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 1
+            },
+            "to": "battlefield",
+            "toController": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "untapped Zombies to tap",
+            "filter": {
+              "types": [
+                "Zombie"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 5,
+            "max": 5,
+            "other": true,
+            "untapped": true
+          },
+          {
+            "kind": "card",
+            "prompt": "target creature card",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "graveyard",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "tapOthers": {
+            "kind": "card",
+            "prompt": "untapped Zombies to tap",
+            "filter": {
+              "types": [
+                "Zombie"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 5,
+            "max": 5,
+            "other": true,
+            "untapped": true
+          }
+        }
+      }
+    ],
+    "colors": "B",
+    "manaValue": 6
+  }
+}

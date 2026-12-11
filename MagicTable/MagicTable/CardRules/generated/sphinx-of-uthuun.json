@@ -1,0 +1,48 @@
+{
+  "card": {
+    "name": "Sphinx of Uthuun",
+    "layout": "normal",
+    "manaCost": "{5}{U}{U}",
+    "manaValue": 7,
+    "type": "Creature — Sphinx",
+    "text": "Flying\nWhen this creature enters, reveal the top five cards of your library. An opponent separates those cards into two piles. Put one pile into your hand and the other into your graveyard.",
+    "colors": "U",
+    "power": "5",
+    "toughness": "6"
+  },
+  "rules": {
+    "type": "Creature — Sphinx",
+    "power": "5",
+    "toughness": "6",
+    "manaCost": "{5}{U}{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, reveal the top five cards of your library. An opponent separates those cards into two piles. Put one pile into your hand and the other into your graveyard.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "reveal the top five cards of your library."
+          },
+          {
+            "effect": "byHand",
+            "text": "An opponent separates those cards into two piles."
+          },
+          {
+            "effect": "byHand",
+            "text": "Put one pile into your hand and the other into your graveyard."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "U",
+    "manaValue": 7
+  }
+}

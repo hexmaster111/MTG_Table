@@ -1,0 +1,71 @@
+{
+  "card": {
+    "name": "Thraximundar",
+    "layout": "normal",
+    "manaCost": "{4}{U}{B}{R}",
+    "manaValue": 7,
+    "type": "Legendary Creature — Zombie Assassin",
+    "text": "Haste\nWhenever Thraximundar attacks, defending player sacrifices a creature of their choice.\nWhenever a player sacrifices a creature, you may put a +1/+1 counter on Thraximundar.",
+    "colors": "UBR",
+    "power": "6",
+    "toughness": "6"
+  },
+  "rules": {
+    "type": "Legendary Creature — Zombie Assassin",
+    "power": "6",
+    "toughness": "6",
+    "manaCost": "{4}{U}{B}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever Thraximundar attacks, defending player sacrifices a creature of their choice.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "defending player sacrifices a creature of their choice."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "attacks",
+          "self": true
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever a player sacrifices a creature, you may put a +1/+1 counter on Thraximundar.",
+        "effects": [
+          {
+            "effect": "counter",
+            "n": 1,
+            "kind": "+1/+1",
+            "who": {
+              "self": true
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "sacrificed",
+          "self": true,
+          "others": true,
+          "filter": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          }
+        },
+        "optional": true
+      }
+    ],
+    "keywords": [
+      "haste"
+    ],
+    "colors": "UBR",
+    "manaValue": 7
+  }
+}

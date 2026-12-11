@@ -1,0 +1,28 @@
+{
+  "card": {
+    "name": "Nomad Outpost",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "This land enters tapped.\n{T}: Add {R}, {W}, or {B}.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "WBR",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This land enters tapped.",
+        "effects": [
+          {
+            "effect": "entersTapped"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": ""
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "card": {
+    "name": "Mossfire Valley",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "{1}, {T}: Add {R}{G}.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "RG",
+    "colors": ""
+  }
+}

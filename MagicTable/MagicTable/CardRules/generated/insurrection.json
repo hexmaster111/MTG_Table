@@ -1,0 +1,56 @@
+{
+  "card": {
+    "name": "Insurrection",
+    "layout": "normal",
+    "manaCost": "{5}{R}{R}{R}",
+    "manaValue": 8,
+    "type": "Sorcery",
+    "text": "Untap all creatures and gain control of them until end of turn. They gain haste until end of turn.",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{5}{R}{R}{R}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Untap all creatures and gain control of them until end of turn. They gain haste until end of turn.",
+        "effects": [
+          {
+            "effect": "gainControlAll",
+            "who": {
+              "group": {
+                "types": [
+                  "creature"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              }
+            }
+          },
+          {
+            "effect": "gainKeywords",
+            "who": {
+              "group": {
+                "types": [
+                  "creature"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              }
+            },
+            "keywords": [
+              "haste"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "R",
+    "manaValue": 8
+  }
+}

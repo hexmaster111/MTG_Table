@@ -1,0 +1,62 @@
+{
+  "card": {
+    "name": "Descendants' Fury",
+    "layout": "normal",
+    "manaCost": "{3}{R}",
+    "manaValue": 4,
+    "type": "Enchantment",
+    "text": "Whenever one or more creatures you control deal combat damage to a player, you may sacrifice one of them. If you do, reveal cards from the top of your library until you reveal a creature card that shares a creature type with the sacrificed creature. Put that card onto the battlefield and the rest on the bottom of your library in a random order.",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{3}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever one or more creatures you control deal combat damage to a player, you may sacrifice one of them. If you do, reveal cards from the top of your library until you reveal a creature card that shares a creature type with the sacrificed creature. Put that card onto the battlefield and the rest on the bottom of your library in a random order.",
+        "effects": [
+          {
+            "effect": "sacrifice",
+            "what": {
+              "slot": 0
+            },
+            "stopIfNone": true
+          },
+          {
+            "effect": "byHand",
+            "text": "If you do, reveal cards from the top of your library until you reveal a creature card that shares a creature type with the sacrificed creature."
+          },
+          {
+            "effect": "byHand",
+            "text": "Put that card onto the battlefield and the rest on the bottom of your library in a random order."
+          }
+        ],
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "of them to sacrifice",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "event": "combatDamagePlayer",
+          "self": true,
+          "whose": "you"
+        },
+        "optional": true
+      }
+    ],
+    "colors": "R",
+    "manaValue": 4
+  }
+}

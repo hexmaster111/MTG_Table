@@ -1,0 +1,46 @@
+{
+  "card": {
+    "name": "Chief of the Foundry",
+    "layout": "normal",
+    "manaCost": "{3}",
+    "manaValue": 3,
+    "type": "Artifact Creature — Construct",
+    "text": "Other artifact creatures you control get +1/+1.",
+    "colors": "",
+    "power": "2",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Artifact Creature — Construct",
+    "power": "2",
+    "toughness": "3",
+    "manaCost": "{3}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Other artifact creatures you control get +1/+1.",
+        "effects": [
+          {
+            "effect": "lord",
+            "other": true,
+            "filter": {
+              "types": [
+                "artifact",
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "p": 1,
+            "t": 1
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "",
+    "manaValue": 3
+  }
+}

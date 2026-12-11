@@ -1,0 +1,30 @@
+{
+  "card": {
+    "name": "All Is Dust",
+    "layout": "normal",
+    "manaCost": "{7}",
+    "manaValue": 7,
+    "type": "Kindred Sorcery — Eldrazi",
+    "text": "Each player sacrifices all permanents they control that are one or more colors.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Kindred Sorcery — Eldrazi",
+    "manaCost": "{7}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Each player sacrifices all permanents they control that are one or more colors.",
+        "effects": [
+          {
+            "effect": "sacrificeColored"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "",
+    "manaValue": 7
+  }
+}

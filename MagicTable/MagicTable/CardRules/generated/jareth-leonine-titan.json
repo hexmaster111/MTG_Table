@@ -1,0 +1,63 @@
+{
+  "card": {
+    "name": "Jareth, Leonine Titan",
+    "layout": "normal",
+    "manaCost": "{3}{W}{W}{W}",
+    "manaValue": 6,
+    "type": "Legendary Creature — Cat Giant",
+    "text": "Whenever Jareth blocks, it gets +7/+7 until end of turn.\n{W}: Jareth gains protection from the color of your choice until end of turn.",
+    "colors": "W",
+    "power": "4",
+    "toughness": "7"
+  },
+  "rules": {
+    "type": "Legendary Creature — Cat Giant",
+    "power": "4",
+    "toughness": "7",
+    "manaCost": "{3}{W}{W}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever Jareth blocks, it gets +7/+7 until end of turn.",
+        "effects": [
+          {
+            "effect": "pump",
+            "p": 7,
+            "t": 7,
+            "who": {
+              "self": true
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "blocks",
+          "self": true
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "{W}: Jareth gains protection from the color of your choice until end of turn.",
+        "effects": [
+          {
+            "effect": "gainKeywords",
+            "who": {
+              "self": true
+            },
+            "keywords": [
+              "protection from the color of your choice"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{W}"
+        }
+      }
+    ],
+    "colors": "W",
+    "manaValue": 6
+  }
+}

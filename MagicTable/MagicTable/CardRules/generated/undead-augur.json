@@ -1,0 +1,53 @@
+{
+  "card": {
+    "name": "Undead Augur",
+    "layout": "normal",
+    "manaCost": "{B}{B}",
+    "manaValue": 2,
+    "type": "Creature — Zombie Wizard",
+    "text": "Whenever this creature or another Zombie you control dies, you draw a card and lose 1 life.",
+    "colors": "B",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Zombie Wizard",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{B}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever this creature or another Zombie you control dies, you draw a card and lose 1 life.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 1
+          },
+          {
+            "effect": "life",
+            "delta": -1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "dies",
+          "self": true,
+          "others": true,
+          "filter": {
+            "types": [
+              "Zombie"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you"
+        }
+      }
+    ],
+    "colors": "B",
+    "manaValue": 2
+  }
+}

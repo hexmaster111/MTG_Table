@@ -1,0 +1,58 @@
+{
+  "card": {
+    "name": "Nomads' Assembly",
+    "layout": "normal",
+    "manaCost": "{4}{W}{W}",
+    "manaValue": 6,
+    "type": "Sorcery",
+    "text": "Create a 1/1 white Kor Soldier creature token for each creature you control.\nRebound (If you cast this spell from your hand, exile it as it resolves. At the beginning of your next upkeep, you may cast this card from exile without paying its mana cost.)",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{4}{W}{W}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Create a 1/1 white Kor Soldier creature token for each creature you control.",
+        "effects": [
+          {
+            "effect": "recountX",
+            "from": {
+              "yours": {
+                "types": [
+                  "creature"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              }
+            }
+          },
+          {
+            "effect": "token",
+            "n": -1,
+            "label": "1/1 Kor Soldier"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "xFrom": {
+          "yours": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          }
+        }
+      }
+    ],
+    "keywords": [
+      "rebound"
+    ],
+    "colors": "W",
+    "manaValue": 6
+  }
+}

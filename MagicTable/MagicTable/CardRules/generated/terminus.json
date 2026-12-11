@@ -1,0 +1,33 @@
+{
+  "card": {
+    "name": "Terminus",
+    "layout": "normal",
+    "manaCost": "{4}{W}{W}",
+    "manaValue": 6,
+    "type": "Sorcery",
+    "text": "Put all creatures on the bottom of their owners' libraries.\nMiracle {W} (You may cast this card for its miracle cost when you draw it if it's the first card you drew this turn.)",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{4}{W}{W}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Put all creatures on the bottom of their owners' libraries.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Put all creatures on the bottom of their owners' libraries."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "miracle"
+    ],
+    "colors": "W",
+    "manaValue": 6
+  }
+}

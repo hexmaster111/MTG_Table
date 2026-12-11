@@ -1,0 +1,89 @@
+{
+  "card": {
+    "name": "Heart-Piercer Manticore",
+    "layout": "normal",
+    "manaCost": "{2}{R}{R}",
+    "manaValue": 4,
+    "type": "Creature — Manticore",
+    "text": "When this creature enters, you may sacrifice another creature. When you do, this creature deals damage equal to that creature's power to any target.\nEmbalm {5}{R} ({5}{R}, Exile this card from your graveyard: Create a token that's a copy of it, except it's a white Zombie Manticore with no mana cost. Embalm only as a sorcery.)",
+    "colors": "R",
+    "power": "4",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Manticore",
+    "power": "4",
+    "toughness": "3",
+    "manaCost": "{2}{R}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, you may sacrifice another creature. When you do, this creature deals damage equal to that creature's power to any target.",
+        "effects": [
+          {
+            "effect": "sacrifice",
+            "what": {
+              "slot": 0
+            },
+            "stopIfNone": true
+          },
+          {
+            "effect": "damage",
+            "n": -1,
+            "to": {
+              "slot": 1
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "creature to sacrifice",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1,
+            "other": true
+          },
+          {
+            "kind": "anyTarget",
+            "prompt": "any target",
+            "filter": {
+              "types": [
+                "creature",
+                "planeswalker"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "self": true
+        },
+        "optional": true,
+        "xFrom": {
+          "eventPower": true
+        }
+      }
+    ],
+    "keywords": [
+      "embalm"
+    ],
+    "colors": "R",
+    "manaValue": 4
+  }
+}

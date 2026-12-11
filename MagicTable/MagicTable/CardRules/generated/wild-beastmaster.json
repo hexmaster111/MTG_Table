@@ -1,0 +1,54 @@
+{
+  "card": {
+    "name": "Wild Beastmaster",
+    "layout": "normal",
+    "manaCost": "{2}{G}",
+    "manaValue": 3,
+    "type": "Creature — Human Shaman",
+    "text": "Whenever this creature attacks, each other creature you control gets +X/+X until end of turn, where X is this creature's power.",
+    "colors": "G",
+    "power": "1",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Human Shaman",
+    "power": "1",
+    "toughness": "1",
+    "manaCost": "{2}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever this creature attacks, each other creature you control gets +X/+X until end of turn, where X is this creature's power.",
+        "effects": [
+          {
+            "effect": "pump",
+            "who": {
+              "group": {
+                "types": [
+                  "creature"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              },
+              "groupWhose": "you"
+            },
+            "xp": 1,
+            "xt": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "attacks",
+          "self": true
+        },
+        "xFrom": {
+          "eventPower": true
+        }
+      }
+    ],
+    "colors": "G",
+    "manaValue": 3
+  }
+}

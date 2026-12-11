@@ -1,0 +1,46 @@
+{
+  "card": {
+    "name": "Selvala, Explorer Returned",
+    "layout": "normal",
+    "manaCost": "{1}{G}{W}",
+    "manaValue": 3,
+    "type": "Legendary Creature — Elf Scout",
+    "text": "Parley — {T}: Each player reveals the top card of their library. For each nonland card revealed this way, add {G} and you gain 1 life. Then each player draws a card. (Activate only as an instant.)",
+    "colors": "WG",
+    "power": "2",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Legendary Creature — Elf Scout",
+    "power": "2",
+    "toughness": "4",
+    "manaCost": "{1}{G}{W}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{T}: Each player reveals the top card of their library. For each nonland card revealed this way, add {G} and you gain 1 life. Then each player draws a card.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Each player reveals the top card of their library."
+          },
+          {
+            "effect": "byHand",
+            "text": "For each nonland card revealed this way, add {G} and you gain 1 life."
+          },
+          {
+            "effect": "draw",
+            "who": "eachPlayer",
+            "n": 1
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "tap": true
+        }
+      }
+    ],
+    "colors": "WG",
+    "manaValue": 3
+  }
+}

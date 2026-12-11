@@ -1,0 +1,33 @@
+{
+  "card": {
+    "name": "Haunted Fengraf",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "{T}: Add {C}.\n{3}, {T}, Sacrifice this land: Return a creature card at random from your graveyard to your hand.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "C",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{3}, {T}, Sacrifice this land: Return a creature card at random from your graveyard to your hand.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Return a creature card at random from your graveyard to your hand."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "mana": "{3}",
+          "tap": true,
+          "sacrificeSelf": true
+        }
+      }
+    ],
+    "colors": ""
+  }
+}

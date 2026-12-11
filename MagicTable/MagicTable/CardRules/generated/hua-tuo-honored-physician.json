@@ -1,0 +1,57 @@
+{
+  "card": {
+    "name": "Hua Tuo, Honored Physician",
+    "layout": "normal",
+    "manaCost": "{1}{G}{G}",
+    "manaValue": 3,
+    "type": "Legendary Creature — Human",
+    "text": "{T}: Put target creature card from your graveyard on top of your library. Activate only during your turn, before attackers are declared.",
+    "colors": "G",
+    "power": "1",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Legendary Creature — Human",
+    "power": "1",
+    "toughness": "2",
+    "manaCost": "{1}{G}{G}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{T}: Put target creature card from your graveyard on top of your library. Activate only during your turn, before attackers are declared.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature card from your graveyard",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "graveyard",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "tap": true
+        }
+      }
+    ],
+    "colors": "G",
+    "manaValue": 3
+  }
+}

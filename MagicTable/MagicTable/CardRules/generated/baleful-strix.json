@@ -1,0 +1,42 @@
+{
+  "card": {
+    "name": "Baleful Strix",
+    "layout": "normal",
+    "manaCost": "{U}{B}",
+    "manaValue": 2,
+    "type": "Artifact Creature — Bird",
+    "text": "Flying, deathtouch\nWhen this creature enters, draw a card.",
+    "colors": "UB",
+    "power": "1",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Artifact Creature — Bird",
+    "power": "1",
+    "toughness": "1",
+    "manaCost": "{U}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, draw a card.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "flying",
+      "deathtouch"
+    ],
+    "colors": "UB",
+    "manaValue": 2
+  }
+}

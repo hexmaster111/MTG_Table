@@ -1,0 +1,43 @@
+{
+  "card": {
+    "name": "Troll Ascetic",
+    "layout": "normal",
+    "manaCost": "{1}{G}{G}",
+    "manaValue": 3,
+    "type": "Creature — Troll Shaman",
+    "text": "Hexproof (This creature can't be the target of spells or abilities your opponents control.)\n{1}{G}: Regenerate this creature.",
+    "colors": "G",
+    "power": "3",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Troll Shaman",
+    "power": "3",
+    "toughness": "2",
+    "manaCost": "{1}{G}{G}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{1}{G}: Regenerate this creature.",
+        "effects": [
+          {
+            "effect": "regenerate",
+            "what": {
+              "self": true
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{1}{G}"
+        }
+      }
+    ],
+    "keywords": [
+      "hexproof"
+    ],
+    "colors": "G",
+    "manaValue": 3
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "card": {
+    "name": "Scatter the Seeds",
+    "layout": "normal",
+    "manaCost": "{3}{G}{G}",
+    "manaValue": 5,
+    "type": "Instant",
+    "text": "Convoke (Your creatures can help cast this spell. Each creature you tap while casting this spell pays for {1} or one mana of that creature's color.)\nCreate three 1/1 green Saproling creature tokens.",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{3}{G}{G}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Create three 1/1 green Saproling creature tokens.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 3,
+            "label": "1/1 Saproling"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "convoke"
+    ],
+    "colors": "G",
+    "manaValue": 5
+  }
+}

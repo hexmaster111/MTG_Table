@@ -1,0 +1,51 @@
+{
+  "card": {
+    "name": "Aethersnatch",
+    "layout": "normal",
+    "manaCost": "{4}{U}{U}",
+    "manaValue": 6,
+    "type": "Instant",
+    "text": "Gain control of target spell. You may choose new targets for it. (If that spell becomes a permanent, it enters under your control.)",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{4}{U}{U}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Gain control of target spell. You may choose new targets for it.",
+        "effects": [
+          {
+            "effect": "gainControl",
+            "forever": true
+          },
+          {
+            "effect": "byHand",
+            "text": "You may choose new targets for it."
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target spell",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "optional": true
+      }
+    ],
+    "colors": "U",
+    "manaValue": 6
+  }
+}

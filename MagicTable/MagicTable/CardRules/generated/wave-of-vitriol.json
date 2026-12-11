@@ -1,0 +1,38 @@
+{
+  "card": {
+    "name": "Wave of Vitriol",
+    "layout": "normal",
+    "manaCost": "{5}{G}{G}",
+    "manaValue": 7,
+    "type": "Sorcery",
+    "text": "Each player sacrifices all artifacts, enchantments, and nonbasic lands they control. For each land sacrificed this way, its controller may search their library for a basic land card and put it onto the battlefield tapped. Then each player who searched their library this way shuffles.",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{5}{G}{G}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Each player sacrifices all artifacts, enchantments, and nonbasic lands they control. For each land sacrificed this way, its controller may search their library for a basic land card and put it onto the battlefield tapped. Then each player who searched their library this way shuffles.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Each player sacrifices all artifacts, enchantments, and nonbasic lands they control."
+          },
+          {
+            "effect": "byHand",
+            "text": "For each land sacrificed this way, its controller may search their library for a basic land card and put it onto the battlefield tapped."
+          },
+          {
+            "effect": "byHand",
+            "text": "Then each player who searched their library this way shuffles."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "G",
+    "manaValue": 7
+  }
+}

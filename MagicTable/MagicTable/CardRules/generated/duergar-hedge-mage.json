@@ -1,0 +1,129 @@
+{
+  "card": {
+    "name": "Duergar Hedge-Mage",
+    "layout": "normal",
+    "manaCost": "{2}{R/W}",
+    "manaValue": 3,
+    "type": "Creature — Dwarf Shaman",
+    "text": "When this creature enters, if you control two or more Mountains, you may destroy target artifact.\nWhen this creature enters, if you control two or more Plains, you may destroy target enchantment.",
+    "colors": "WR",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Dwarf Shaman",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{2}{R/W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, if you control two or more Mountains, you may destroy target artifact.",
+        "effects": [
+          {
+            "effect": "ifState",
+            "cond": {
+              "kind": "control",
+              "n": 2,
+              "filter": {
+                "types": [
+                  "Mountain"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              }
+            },
+            "then": [
+              {
+                "effect": "move",
+                "what": {
+                  "slot": 0
+                },
+                "to": "graveyard",
+                "destroy": true
+              }
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target artifact",
+            "filter": {
+              "types": [
+                "artifact"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "self": true
+        },
+        "optional": true
+      },
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, if you control two or more Plains, you may destroy target enchantment.",
+        "effects": [
+          {
+            "effect": "ifState",
+            "cond": {
+              "kind": "control",
+              "n": 2,
+              "filter": {
+                "types": [
+                  "Plains"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              }
+            },
+            "then": [
+              {
+                "effect": "move",
+                "what": {
+                  "slot": 0
+                },
+                "to": "graveyard",
+                "destroy": true
+              }
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target enchantment",
+            "filter": {
+              "types": [
+                "enchantment"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "self": true
+        },
+        "optional": true
+      }
+    ],
+    "colors": "WR",
+    "manaValue": 3
+  }
+}

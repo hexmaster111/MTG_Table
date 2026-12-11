@@ -1,0 +1,41 @@
+{
+  "card": {
+    "name": "Drakuseth, Maw of Flames",
+    "layout": "normal",
+    "manaCost": "{4}{R}{R}{R}",
+    "manaValue": 7,
+    "type": "Legendary Creature — Dragon",
+    "text": "Flying\nWhenever Drakuseth attacks, Drakuseth deals 4 damage to any target and 3 damage to each of up to two other targets.",
+    "colors": "R",
+    "power": "7",
+    "toughness": "7"
+  },
+  "rules": {
+    "type": "Legendary Creature — Dragon",
+    "power": "7",
+    "toughness": "7",
+    "manaCost": "{4}{R}{R}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever Drakuseth attacks, Drakuseth deals 4 damage to any target and 3 damage to each of up to two other targets.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Drakuseth deals 4 damage to any target and 3 damage to each of up to two other targets."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "attacks",
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "R",
+    "manaValue": 7
+  }
+}

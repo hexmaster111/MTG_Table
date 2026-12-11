@@ -1,0 +1,97 @@
+{
+  "card": {
+    "name": "Zimone, Quandrix Prodigy",
+    "layout": "normal",
+    "manaCost": "{G}{U}",
+    "manaValue": 2,
+    "type": "Legendary Creature — Human Wizard",
+    "text": "{1}, {T}: You may put a land card from your hand onto the battlefield tapped.\n{4}, {T}: Draw a card. If you control eight or more lands, draw two cards instead.",
+    "colors": "UG",
+    "power": "1",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Legendary Creature — Human Wizard",
+    "power": "1",
+    "toughness": "2",
+    "manaCost": "{G}{U}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{1}, {T}: You may put a land card from your hand onto the battlefield tapped.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "battlefield",
+            "tapped": true,
+            "toController": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "land card from your hand",
+            "filter": {
+              "types": [
+                "land"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "hand",
+            "whose": "you",
+            "max": 1
+          }
+        ],
+        "cost": {
+          "mana": "{1}",
+          "tap": true
+        },
+        "optional": true
+      },
+      {
+        "kind": "activated",
+        "text": "{4}, {T}: Draw a card. If you control eight or more lands, draw two cards instead.",
+        "effects": [
+          {
+            "effect": "ifControl",
+            "filter": {
+              "types": [
+                "land"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "n": 8,
+            "then": [
+              {
+                "effect": "draw",
+                "n": 2
+              }
+            ],
+            "else": [
+              {
+                "effect": "draw",
+                "n": 1
+              }
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{4}",
+          "tap": true
+        }
+      }
+    ],
+    "colors": "UG",
+    "manaValue": 2
+  }
+}

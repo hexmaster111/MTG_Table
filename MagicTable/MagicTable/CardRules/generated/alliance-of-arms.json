@@ -1,0 +1,34 @@
+{
+  "card": {
+    "name": "Alliance of Arms",
+    "layout": "normal",
+    "manaCost": "{W}",
+    "manaValue": 1,
+    "type": "Sorcery",
+    "text": "Join forces — Starting with you, each player may pay any amount of mana. Each player creates X 1/1 white Soldier creature tokens, where X is the total amount of mana paid this way.",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{W}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Starting with you, each player may pay any amount of mana. Each player creates X 1/1 white Soldier creature tokens, where X is the total amount of mana paid this way.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Starting with you, each player may pay any amount of mana."
+          },
+          {
+            "effect": "byHand",
+            "text": "Each player creates X 1/1 white Soldier creature tokens, where X is the total amount of mana paid this way."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "W",
+    "manaValue": 1
+  }
+}

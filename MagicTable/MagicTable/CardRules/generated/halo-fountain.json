@@ -1,0 +1,37 @@
+{
+  "card": {
+    "name": "Halo Fountain",
+    "layout": "normal",
+    "manaCost": "{2}{W}",
+    "manaValue": 3,
+    "type": "Artifact",
+    "text": "{W}, {T}, Untap a tapped creature you control: Create a 1/1 green and white Citizen creature token.\n{W}{W}, {T}, Untap two tapped creatures you control: Draw a card.\n{W}{W}{W}{W}{W}, {T}, Untap fifteen tapped creatures you control: You win the game.",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Artifact",
+    "manaCost": "{2}{W}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{W}, {T}, Untap a tapped creature you control: Create a 1/1 green and white Citizen creature token.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "{W}{W}, {T}, Untap two tapped creatures you control: Draw a card.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "{W}{W}{W}{W}{W}, {T}, Untap fifteen tapped creatures you control: You win the game.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "W",
+    "manaValue": 3
+  }
+}

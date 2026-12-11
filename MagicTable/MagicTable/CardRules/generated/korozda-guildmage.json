@@ -1,0 +1,115 @@
+{
+  "card": {
+    "name": "Korozda Guildmage",
+    "layout": "normal",
+    "manaCost": "{B}{G}",
+    "manaValue": 2,
+    "type": "Creature — Elf Shaman",
+    "text": "{1}{B}{G}: Target creature gets +1/+1 and gains intimidate until end of turn. (It can't be blocked except by artifact creatures and/or creatures that share a color with it.)\n{2}{B}{G}, Sacrifice a nontoken creature: Create X 1/1 green Saproling creature tokens, where X is the sacrificed creature's toughness.",
+    "colors": "BG",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Elf Shaman",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{B}{G}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{1}{B}{G}: Target creature gets +1/+1 and gains intimidate until end of turn.",
+        "effects": [
+          {
+            "effect": "pump",
+            "p": 1,
+            "t": 1,
+            "who": {
+              "slot": 0
+            },
+            "keywords": [
+              "intimidate"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "mana": "{1}{B}{G}"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "{2}{B}{G}, Sacrifice a nontoken creature: Create X 1/1 green Saproling creature tokens, where X is the sacrificed creature's toughness.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": -1,
+            "label": "1/1 Saproling"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "nontoken creature to sacrifice",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "nonToken": true
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "mana": "{2}{B}{G}",
+          "sacrifice": {
+            "kind": "card",
+            "prompt": "nontoken creature to sacrifice",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "nonToken": true
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        },
+        "xFrom": {
+          "sacrificedToughness": true
+        }
+      }
+    ],
+    "colors": "BG",
+    "manaValue": 2
+  }
+}

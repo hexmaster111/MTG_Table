@@ -1,0 +1,34 @@
+{
+  "card": {
+    "name": "Collective Voyage",
+    "layout": "normal",
+    "manaCost": "{G}",
+    "manaValue": 1,
+    "type": "Sorcery",
+    "text": "Join forces — Starting with you, each player may pay any amount of mana. Each player searches their library for up to X basic land cards, where X is the total amount of mana paid this way, puts them onto the battlefield tapped, then shuffles.",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{G}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Starting with you, each player may pay any amount of mana. Each player searches their library for up to X basic land cards, where X is the total amount of mana paid this way, puts them onto the battlefield tapped, then shuffles.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Starting with you, each player may pay any amount of mana."
+          },
+          {
+            "effect": "byHand",
+            "text": "Each player searches their library for up to X basic land cards, where X is the total amount of mana paid this way, puts them onto the battlefield tapped, then shuffles."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "G",
+    "manaValue": 1
+  }
+}

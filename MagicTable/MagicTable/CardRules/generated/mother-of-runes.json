@@ -1,0 +1,60 @@
+{
+  "card": {
+    "name": "Mother of Runes",
+    "layout": "normal",
+    "manaCost": "{W}",
+    "manaValue": 1,
+    "type": "Creature — Human Cleric",
+    "text": "{T}: Target creature you control gains protection from the color of your choice until end of turn.",
+    "colors": "W",
+    "power": "1",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Human Cleric",
+    "power": "1",
+    "toughness": "1",
+    "manaCost": "{W}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{T}: Target creature you control gains protection from the color of your choice until end of turn.",
+        "effects": [
+          {
+            "effect": "gainKeywords",
+            "who": {
+              "slot": 0
+            },
+            "keywords": [
+              "protection from the color of your choice"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature you control",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "tap": true
+        }
+      }
+    ],
+    "colors": "W",
+    "manaValue": 1
+  }
+}

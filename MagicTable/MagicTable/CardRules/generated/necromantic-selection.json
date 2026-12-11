@@ -1,0 +1,54 @@
+{
+  "card": {
+    "name": "Necromantic Selection",
+    "layout": "normal",
+    "manaCost": "{4}{B}{B}{B}",
+    "manaValue": 7,
+    "type": "Sorcery",
+    "text": "Destroy all creatures, then return a creature card put into a graveyard this way to the battlefield under your control. It's a black Zombie in addition to its other colors and types. Exile Necromantic Selection.",
+    "colors": "B"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{4}{B}{B}{B}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Destroy all creatures, then return a creature card put into a graveyard this way to the battlefield under your control. It's a black Zombie in addition to its other colors and types. Exile Necromantic Selection.",
+        "effects": [
+          {
+            "effect": "destroyAll",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            }
+          },
+          {
+            "effect": "pickDestroyed",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "addTypes": "Zombie",
+            "addColors": "B"
+          },
+          {
+            "effect": "exileSelf"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "B",
+    "manaValue": 7
+  }
+}

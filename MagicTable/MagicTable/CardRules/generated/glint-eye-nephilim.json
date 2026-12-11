@@ -1,0 +1,86 @@
+{
+  "card": {
+    "name": "Glint-Eye Nephilim",
+    "layout": "normal",
+    "manaCost": "{U}{B}{R}{G}",
+    "manaValue": 4,
+    "type": "Creature — Nephilim",
+    "text": "Whenever this creature deals combat damage to a player, draw that many cards.\n{1}, Discard a card: This creature gets +1/+1 until end of turn.",
+    "colors": "UBRG",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Nephilim",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{U}{B}{R}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever this creature deals combat damage to a player, draw that many cards.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "draw that many cards."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "dealsCombatDamage",
+          "self": true
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "{1}, Discard a card: This creature gets +1/+1 until end of turn.",
+        "effects": [
+          {
+            "effect": "pump",
+            "p": 1,
+            "t": 1,
+            "who": {
+              "self": true
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "a card to discard",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "hand",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "mana": "{1}",
+          "discard": {
+            "kind": "card",
+            "prompt": "a card to discard",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "hand",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        }
+      }
+    ],
+    "colors": "UBRG",
+    "manaValue": 4
+  }
+}

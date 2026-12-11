@@ -1,0 +1,218 @@
+{
+  "card": {
+    "name": "Breya, Etherium Shaper",
+    "layout": "normal",
+    "manaCost": "{W}{U}{B}{R}",
+    "manaValue": 4,
+    "type": "Legendary Artifact Creature — Human",
+    "text": "When Breya enters, create two 1/1 blue Thopter artifact creature tokens with flying.\n{2}, Sacrifice two artifacts: Choose one —\n• Breya deals 3 damage to target player or planeswalker.\n• Target creature gets -4/-4 until end of turn.\n• You gain 5 life.",
+    "colors": "WUBR",
+    "power": "4",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Legendary Artifact Creature — Human",
+    "power": "4",
+    "toughness": "4",
+    "manaCost": "{W}{U}{B}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When Breya enters, create two 1/1 blue Thopter artifact creature tokens with flying.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 2,
+            "label": "1/1 Thopter"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "{2}, Sacrifice two artifacts: Breya deals 3 damage to target player or planeswalker.",
+        "effects": [
+          {
+            "effect": "damage",
+            "n": 3,
+            "to": {
+              "slot": 1
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "artifacts to sacrifice",
+            "filter": {
+              "types": [
+                "artifact"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 2,
+            "max": 2
+          },
+          {
+            "kind": "player",
+            "prompt": "target player or planeswalker",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "mana": "{2}",
+          "sacrifice": {
+            "kind": "card",
+            "prompt": "artifacts to sacrifice",
+            "filter": {
+              "types": [
+                "artifact"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 2,
+            "max": 2
+          }
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "{2}, Sacrifice two artifacts: Target creature gets -4/-4 until end of turn.",
+        "effects": [
+          {
+            "effect": "pump",
+            "p": -4,
+            "t": -4,
+            "who": {
+              "slot": 1
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "artifacts to sacrifice",
+            "filter": {
+              "types": [
+                "artifact"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 2,
+            "max": 2
+          },
+          {
+            "kind": "card",
+            "prompt": "target creature",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "mana": "{2}",
+          "sacrifice": {
+            "kind": "card",
+            "prompt": "artifacts to sacrifice",
+            "filter": {
+              "types": [
+                "artifact"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 2,
+            "max": 2
+          }
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "{2}, Sacrifice two artifacts: You gain 5 life.",
+        "effects": [
+          {
+            "effect": "life",
+            "delta": 5
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "artifacts to sacrifice",
+            "filter": {
+              "types": [
+                "artifact"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 2,
+            "max": 2
+          }
+        ],
+        "cost": {
+          "mana": "{2}",
+          "sacrifice": {
+            "kind": "card",
+            "prompt": "artifacts to sacrifice",
+            "filter": {
+              "types": [
+                "artifact"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 2,
+            "max": 2
+          }
+        }
+      }
+    ],
+    "colors": "WUBR",
+    "manaValue": 4
+  }
+}

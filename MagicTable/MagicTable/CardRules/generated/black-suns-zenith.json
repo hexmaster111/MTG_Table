@@ -1,0 +1,45 @@
+{
+  "card": {
+    "name": "Black Sun's Zenith",
+    "layout": "normal",
+    "manaCost": "{X}{B}{B}",
+    "manaValue": 2,
+    "type": "Sorcery",
+    "text": "Put X -1/-1 counters on each creature. Shuffle Black Sun's Zenith into its owner's library.",
+    "colors": "B"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{X}{B}{B}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Put X -1/-1 counters on each creature. Shuffle Black Sun's Zenith into its owner's library.",
+        "effects": [
+          {
+            "effect": "counter",
+            "n": -1,
+            "kind": "-1/-1",
+            "who": {
+              "group": {
+                "types": [
+                  "creature"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              }
+            }
+          },
+          {
+            "effect": "shuffleSelf"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "B",
+    "manaValue": 2
+  }
+}

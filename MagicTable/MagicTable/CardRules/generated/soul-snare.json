@@ -1,0 +1,56 @@
+{
+  "card": {
+    "name": "Soul Snare",
+    "layout": "normal",
+    "manaCost": "{W}",
+    "manaValue": 1,
+    "type": "Enchantment",
+    "text": "{W}, Sacrifice this enchantment: Exile target creature that's attacking you or a planeswalker you control.",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{W}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{W}, Sacrifice this enchantment: Exile target creature that's attacking you or a planeswalker you control.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "exile"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature that's attacking you or a planeswalker you control",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "loose": true
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "mana": "{W}",
+          "sacrificeSelf": true
+        }
+      }
+    ],
+    "colors": "W",
+    "manaValue": 1
+  }
+}

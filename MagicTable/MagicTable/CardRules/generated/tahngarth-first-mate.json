@@ -1,0 +1,35 @@
+{
+  "card": {
+    "name": "Tahngarth, First Mate",
+    "layout": "normal",
+    "manaCost": "{2}{R}{G}",
+    "manaValue": 4,
+    "type": "Legendary Creature — Minotaur Warrior",
+    "text": "Tahngarth can't be blocked by more than one creature.\nWhenever an opponent attacks with one or more creatures, if Tahngarth is tapped, you may have that opponent gain control of Tahngarth until end of combat. If you do, choose a player or planeswalker that opponent is attacking. Tahngarth is attacking that player or planeswalker.",
+    "colors": "RG",
+    "power": "5",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Legendary Creature — Minotaur Warrior",
+    "power": "5",
+    "toughness": "5",
+    "manaCost": "{2}{R}{G}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Tahngarth can't be blocked by more than one creature.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever an opponent attacks with one or more creatures, if Tahngarth is tapped, you may have that opponent gain control of Tahngarth until end of combat. If you do, choose a player or planeswalker that opponent is attacking. Tahngarth is attacking that player or planeswalker.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "RG",
+    "manaValue": 4
+  }
+}

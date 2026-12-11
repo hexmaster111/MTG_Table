@@ -1,0 +1,57 @@
+{
+  "card": {
+    "name": "Nekusar, the Mindrazer",
+    "layout": "normal",
+    "manaCost": "{2}{U}{B}{R}",
+    "manaValue": 5,
+    "type": "Legendary Creature — Zombie Wizard",
+    "text": "At the beginning of each player's draw step, that player draws an additional card.\nWhenever an opponent draws a card, Nekusar deals 1 damage to that player.",
+    "colors": "UBR",
+    "power": "2",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Legendary Creature — Zombie Wizard",
+    "power": "2",
+    "toughness": "4",
+    "manaCost": "{2}{U}{B}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of each player's draw step, that player draws an additional card.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "that player draws an additional card."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "drawStep",
+          "self": true
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever an opponent draws a card, Nekusar deals 1 damage to that player.",
+        "effects": [
+          {
+            "effect": "life",
+            "who": "eventPlayer",
+            "delta": -1,
+            "damage": true
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "draws",
+          "self": true,
+          "whose": "opponents"
+        }
+      }
+    ],
+    "colors": "UBR",
+    "manaValue": 5
+  }
+}

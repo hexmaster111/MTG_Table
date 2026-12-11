@@ -1,0 +1,156 @@
+{
+  "card": {
+    "name": "Questing Phelddagrif",
+    "layout": "normal",
+    "manaCost": "{1}{G}{W}{U}",
+    "manaValue": 4,
+    "type": "Creature — Phelddagrif",
+    "text": "{G}: This creature gets +1/+1 until end of turn. Target opponent creates a 1/1 green Hippo creature token.\n{W}: This creature gains protection from black and from red until end of turn. Target opponent gains 2 life.\n{U}: This creature gains flying until end of turn. Target opponent may draw a card.",
+    "colors": "WUG",
+    "power": "4",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Phelddagrif",
+    "power": "4",
+    "toughness": "4",
+    "manaCost": "{1}{G}{W}{U}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{G}: This creature gets +1/+1 until end of turn. Target opponent creates a 1/1 green Hippo creature token.",
+        "effects": [
+          {
+            "effect": "pump",
+            "p": 1,
+            "t": 1,
+            "who": {
+              "self": true
+            }
+          },
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "1/1 Hippo",
+            "playerSlot": 0
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "player",
+            "prompt": "target opponent",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "opponents",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "mana": "{G}"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "{W}: This creature gains protection from black and from red until end of turn. Target opponent gains 2 life.",
+        "effects": [
+          {
+            "effect": "gainKeywords",
+            "who": {
+              "self": true
+            },
+            "keywords": [
+              "protection from black",
+              "protection from red"
+            ]
+          },
+          {
+            "effect": "life",
+            "who": "target",
+            "delta": 2,
+            "slot": 0
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "player",
+            "prompt": "target opponent",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "opponents",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "mana": "{W}"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "{U}: This creature gains flying until end of turn. Target opponent may draw a card.",
+        "effects": [
+          {
+            "effect": "gainKeywords",
+            "who": {
+              "self": true
+            },
+            "keywords": [
+              "flying"
+            ]
+          },
+          {
+            "effect": "playerMay",
+            "who": "target",
+            "then": {
+              "kind": "triggered",
+              "text": "Draw a card.",
+              "effects": [
+                {
+                  "effect": "draw",
+                  "n": 1
+                }
+              ],
+              "supported": true,
+              "choices": []
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "player",
+            "prompt": "target opponent",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "opponents",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "mana": "{U}"
+        }
+      }
+    ],
+    "colors": "WUG",
+    "manaValue": 4
+  }
+}

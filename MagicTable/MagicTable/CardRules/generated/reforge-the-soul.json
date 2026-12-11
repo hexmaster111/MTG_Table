@@ -1,0 +1,39 @@
+{
+  "card": {
+    "name": "Reforge the Soul",
+    "layout": "normal",
+    "manaCost": "{3}{R}{R}",
+    "manaValue": 5,
+    "type": "Sorcery",
+    "text": "Each player discards their hand, then draws seven cards.\nMiracle {1}{R} (You may cast this card for its miracle cost when you draw it if it's the first card you drew this turn.)",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{3}{R}{R}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Each player discards their hand, then draws seven cards.",
+        "effects": [
+          {
+            "effect": "discardHand",
+            "who": "eachPlayer"
+          },
+          {
+            "effect": "draw",
+            "who": "eachPlayer",
+            "n": 7
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "miracle"
+    ],
+    "colors": "R",
+    "manaValue": 5
+  }
+}

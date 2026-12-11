@@ -1,0 +1,48 @@
+{
+  "card": {
+    "name": "Dragon Whelp",
+    "layout": "normal",
+    "manaCost": "{2}{R}{R}",
+    "manaValue": 4,
+    "type": "Creature — Dragon",
+    "text": "Flying\n{R}: This creature gets +1/+0 until end of turn. If this ability has been activated four or more times this turn, sacrifice this creature at the beginning of the next end step.",
+    "colors": "R",
+    "power": "2",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Dragon",
+    "power": "2",
+    "toughness": "3",
+    "manaCost": "{2}{R}{R}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{R}: This creature gets +1/+0 until end of turn. If this ability has been activated four or more times this turn, sacrifice this creature at the beginning of the next end step.",
+        "effects": [
+          {
+            "effect": "pump",
+            "p": 1,
+            "who": {
+              "self": true
+            }
+          },
+          {
+            "effect": "byHand",
+            "text": "If this ability has been activated four or more times this turn, sacrifice this creature at the beginning of the next end step."
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{R}"
+        }
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "R",
+    "manaValue": 4
+  }
+}

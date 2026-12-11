@@ -1,0 +1,38 @@
+{
+  "card": {
+    "name": "Vorel of the Hull Clade",
+    "layout": "normal",
+    "manaCost": "{1}{G}{U}",
+    "manaValue": 3,
+    "type": "Legendary Creature — Human Merfolk",
+    "text": "{G}{U}, {T}: Double the number of each kind of counter on target artifact, creature, or land.",
+    "colors": "UG",
+    "power": "1",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Legendary Creature — Human Merfolk",
+    "power": "1",
+    "toughness": "4",
+    "manaCost": "{1}{G}{U}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{G}{U}, {T}: Double the number of each kind of counter on target artifact, creature, or land.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Double the number of each kind of counter on target artifact, creature, or land."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "mana": "{G}{U}",
+          "tap": true
+        }
+      }
+    ],
+    "colors": "UG",
+    "manaValue": 3
+  }
+}

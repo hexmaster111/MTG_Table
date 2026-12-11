@@ -1,0 +1,78 @@
+{
+  "card": {
+    "name": "Nyx Weaver",
+    "layout": "normal",
+    "manaCost": "{1}{B}{G}",
+    "manaValue": 3,
+    "type": "Enchantment Creature — Spider",
+    "text": "Reach\nAt the beginning of your upkeep, mill two cards. (Put the top two cards of your library into your graveyard.)\n{1}{B}{G}, Exile this creature: Return target card from your graveyard to your hand.",
+    "colors": "BG",
+    "power": "2",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Enchantment Creature — Spider",
+    "power": "2",
+    "toughness": "3",
+    "manaCost": "{1}{B}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of your upkeep, mill two cards.",
+        "effects": [
+          {
+            "effect": "mill",
+            "n": 2
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "upkeep",
+          "self": true,
+          "whose": "you"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "{1}{B}{G}, Exile this creature: Return target card from your graveyard to your hand.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "hand",
+            "toController": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target card",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "graveyard",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "mana": "{1}{B}{G}",
+          "exileSelf": true
+        }
+      }
+    ],
+    "keywords": [
+      "reach"
+    ],
+    "colors": "BG",
+    "manaValue": 3
+  }
+}

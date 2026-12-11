@@ -1,0 +1,76 @@
+{
+  "card": {
+    "name": "Skirsdag High Priest",
+    "layout": "normal",
+    "manaCost": "{1}{B}",
+    "manaValue": 2,
+    "type": "Creature — Human Cleric",
+    "text": "Morbid — {T}, Tap two untapped creatures you control: Create a 5/5 black Demon creature token with flying. Activate only if a creature died this turn.",
+    "colors": "B",
+    "power": "1",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Human Cleric",
+    "power": "1",
+    "toughness": "2",
+    "manaCost": "{1}{B}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{T}, Tap two untapped creatures you control: Create a 5/5 black Demon creature token with flying. Activate only if a creature died this turn.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "5/5 Demon"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "untapped creatures to tap",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 2,
+            "max": 2,
+            "other": true,
+            "untapped": true
+          }
+        ],
+        "cost": {
+          "tap": true,
+          "tapOthers": {
+            "kind": "card",
+            "prompt": "untapped creatures to tap",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 2,
+            "max": 2,
+            "other": true,
+            "untapped": true
+          }
+        }
+      }
+    ],
+    "colors": "B",
+    "manaValue": 2
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "card": {
+    "name": "Faith's Fetters",
+    "layout": "normal",
+    "manaCost": "{3}{W}",
+    "manaValue": 4,
+    "type": "Enchantment — Aura",
+    "text": "Enchant permanent\nWhen this Aura enters, you gain 4 life.\nEnchanted permanent can't attack or block, and its activated abilities can't be activated unless they're mana abilities.",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Enchantment — Aura",
+    "manaCost": "{3}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Enchant permanent",
+        "effects": [
+          {
+            "effect": "attach"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "permanent to enchant",
+            "filter": {
+              "types": [],
+              "noneOf": [
+                "Instant",
+                "Sorcery"
+              ],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1,
+            "other": true
+          }
+        ],
+        "trigger": {
+          "self": true
+        },
+        "optional": true
+      },
+      {
+        "kind": "triggered",
+        "text": "When this Aura enters, you gain 4 life.",
+        "effects": [
+          {
+            "effect": "life",
+            "delta": 4
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      },
+      {
+        "kind": "static",
+        "text": "Enchanted permanent can't attack or block, and its activated abilities can't be activated unless they're mana abilities.",
+        "effects": [
+          {
+            "effect": "cant",
+            "attached": true,
+            "attack": true,
+            "block": true,
+            "abilities": true
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "enchant"
+    ],
+    "colors": "W",
+    "manaValue": 4
+  }
+}

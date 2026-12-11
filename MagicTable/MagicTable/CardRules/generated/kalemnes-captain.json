@@ -1,0 +1,66 @@
+{
+  "card": {
+    "name": "Kalemne's Captain",
+    "layout": "normal",
+    "manaCost": "{3}{W}{W}",
+    "manaValue": 5,
+    "type": "Creature — Giant Soldier",
+    "text": "Vigilance\n{5}{W}{W}: Monstrosity 3. (If this creature isn't monstrous, put three +1/+1 counters on it and it becomes monstrous.)\nWhen this creature becomes monstrous, exile all artifacts and enchantments.",
+    "colors": "W",
+    "power": "5",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Creature — Giant Soldier",
+    "power": "5",
+    "toughness": "5",
+    "manaCost": "{3}{W}{W}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{5}{W}{W}: Monstrosity 3.",
+        "effects": [
+          {
+            "effect": "monstrosity",
+            "n": 3
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{5}{W}{W}"
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "When this creature becomes monstrous, exile all artifacts and enchantments.",
+        "effects": [
+          {
+            "effect": "destroyAll",
+            "filter": {
+              "types": [
+                "artifact",
+                "enchantment"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "exile": true
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "monstrous",
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "vigilance"
+    ],
+    "colors": "W",
+    "manaValue": 5
+  }
+}

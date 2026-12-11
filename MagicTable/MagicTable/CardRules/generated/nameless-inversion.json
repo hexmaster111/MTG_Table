@@ -1,0 +1,34 @@
+{
+  "card": {
+    "name": "Nameless Inversion",
+    "layout": "normal",
+    "manaCost": "{1}{B}",
+    "manaValue": 2,
+    "type": "Kindred Instant — Shapeshifter",
+    "text": "Changeling (This card is every creature type.)\nTarget creature gets +3/-3 and loses all creature types until end of turn.",
+    "colors": "B"
+  },
+  "rules": {
+    "type": "Kindred Instant — Shapeshifter",
+    "manaCost": "{1}{B}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Target creature gets +3/-3 and loses all creature types until end of turn.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Target creature gets +3/-3 and loses all creature types until end of turn."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "changeling"
+    ],
+    "colors": "B",
+    "manaValue": 2
+  }
+}

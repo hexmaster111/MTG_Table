@@ -1,0 +1,103 @@
+{
+  "card": {
+    "name": "Garruk, Primal Hunter",
+    "layout": "normal",
+    "manaCost": "{2}{G}{G}{G}",
+    "manaValue": 5,
+    "type": "Legendary Planeswalker — Garruk",
+    "text": "[+1]: Create a 3/3 green Beast creature token.\n[−3]: Draw cards equal to the greatest power among creatures you control.\n[−6]: Create a 6/6 green Wurm creature token for each land you control.",
+    "colors": "G",
+    "loyalty": "3"
+  },
+  "rules": {
+    "type": "Legendary Planeswalker — Garruk",
+    "manaCost": "{2}{G}{G}{G}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "[+1]: Create a 3/3 green Beast creature token.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "3/3 Beast"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "loyalty": 1,
+          "counterKind": "loyalty"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "[−3]: Draw cards equal to the greatest power among creatures you control.",
+        "effects": [
+          {
+            "effect": "recountX",
+            "from": {
+              "greatestPower": true
+            }
+          },
+          {
+            "effect": "draw",
+            "n": -1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "loyalty": -3,
+          "counterKind": "loyalty"
+        },
+        "xFrom": {
+          "greatestPower": true
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "[−6]: Create a 6/6 green Wurm creature token for each land you control.",
+        "effects": [
+          {
+            "effect": "recountX",
+            "from": {
+              "yours": {
+                "types": [
+                  "land"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              }
+            }
+          },
+          {
+            "effect": "token",
+            "n": -1,
+            "label": "6/6 Wurm"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "loyalty": -6,
+          "counterKind": "loyalty"
+        },
+        "xFrom": {
+          "yours": {
+            "types": [
+              "land"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          }
+        }
+      }
+    ],
+    "colors": "G",
+    "manaValue": 5,
+    "loyalty": "3"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "card": {
+    "name": "Blatant Thievery",
+    "layout": "normal",
+    "manaCost": "{4}{U}{U}{U}",
+    "manaValue": 7,
+    "type": "Sorcery",
+    "text": "For each opponent, gain control of target permanent that player controls.",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{4}{U}{U}{U}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "For each opponent, gain control of target permanent that player controls.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "For each opponent, gain control of target permanent that player controls."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "U",
+    "manaValue": 7
+  }
+}

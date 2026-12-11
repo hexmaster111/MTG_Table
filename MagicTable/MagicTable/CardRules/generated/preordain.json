@@ -1,0 +1,48 @@
+{
+  "card": {
+    "name": "Preordain",
+    "layout": "normal",
+    "manaCost": "{U}",
+    "manaValue": 1,
+    "type": "Sorcery",
+    "text": "Scry 2, then draw a card. (To scry 2, look at the top two cards of your library, then put any number of them on the bottom and the rest on top in any order.)",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{U}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Scry 2, then draw a card.",
+        "effects": [
+          {
+            "effect": "scry",
+            "n": 2
+          },
+          {
+            "effect": "draw",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "top",
+            "prompt": "cards to put on the bottom",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "whose": "you",
+            "max": 2
+          }
+        ]
+      }
+    ],
+    "colors": "U",
+    "manaValue": 1
+  }
+}

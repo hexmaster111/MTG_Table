@@ -1,0 +1,41 @@
+{
+  "card": {
+    "name": "Goblin Welder",
+    "layout": "normal",
+    "manaCost": "{R}",
+    "manaValue": 1,
+    "type": "Creature — Goblin Artificer",
+    "text": "{T}: Choose target artifact a player controls and target artifact card in that player's graveyard. If both targets are still legal as this ability resolves, that player simultaneously sacrifices the artifact and returns the artifact card to the battlefield.",
+    "colors": "R",
+    "power": "1",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Goblin Artificer",
+    "power": "1",
+    "toughness": "1",
+    "manaCost": "{R}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{T}: Choose target artifact a player controls and target artifact card in that player's graveyard. If both targets are still legal as this ability resolves, that player simultaneously sacrifices the artifact and returns the artifact card to the battlefield.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Choose target artifact a player controls and target artifact card in that player's graveyard."
+          },
+          {
+            "effect": "byHand",
+            "text": "If both targets are still legal as this ability resolves, that player simultaneously sacrifices the artifact and returns the artifact card to the battlefield."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "tap": true
+        }
+      }
+    ],
+    "colors": "R",
+    "manaValue": 1
+  }
+}

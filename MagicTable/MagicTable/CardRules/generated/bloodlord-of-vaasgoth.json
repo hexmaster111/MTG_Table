@@ -1,0 +1,52 @@
+{
+  "card": {
+    "name": "Bloodlord of Vaasgoth",
+    "layout": "normal",
+    "manaCost": "{3}{B}{B}",
+    "manaValue": 5,
+    "type": "Creature — Vampire Warrior",
+    "text": "Bloodthirst 3 (If an opponent was dealt damage this turn, this creature enters with three +1/+1 counters on it.)\nFlying\nWhenever you cast a Vampire creature spell, it gains bloodthirst 3.",
+    "colors": "B",
+    "power": "3",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Vampire Warrior",
+    "power": "3",
+    "toughness": "3",
+    "manaCost": "{3}{B}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever you cast a Vampire creature spell, it gains bloodthirst 3.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "it gains bloodthirst 3."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "cast",
+          "others": true,
+          "filter": {
+            "types": [
+              "Vampire",
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you"
+        }
+      }
+    ],
+    "keywords": [
+      "bloodthirst",
+      "flying"
+    ],
+    "colors": "B",
+    "manaValue": 5
+  }
+}

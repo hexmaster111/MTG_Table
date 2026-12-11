@@ -1,0 +1,39 @@
+{
+  "card": {
+    "name": "Expressive Iteration",
+    "layout": "normal",
+    "manaCost": "{U}{R}",
+    "manaValue": 2,
+    "type": "Sorcery",
+    "text": "Look at the top three cards of your library. Put one of them into your hand, put one of them on the bottom of your library, and exile one of them. You may play the exiled card this turn.",
+    "colors": "UR"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{U}{R}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Look at the top three cards of your library. Put one of them into your hand, put one of them on the bottom of your library, and exile one of them. You may play the exiled card this turn.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Look at the top three cards of your library."
+          },
+          {
+            "effect": "byHand",
+            "text": "Put one of them into your hand, put one of them on the bottom of your library, and exile one of them."
+          },
+          {
+            "effect": "byHand",
+            "text": "You may play the exiled card this turn."
+          }
+        ],
+        "choices": [],
+        "optional": true
+      }
+    ],
+    "colors": "UR",
+    "manaValue": 2
+  }
+}

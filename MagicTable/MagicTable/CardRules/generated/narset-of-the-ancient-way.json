@@ -1,0 +1,81 @@
+{
+  "card": {
+    "name": "Narset of the Ancient Way",
+    "layout": "normal",
+    "manaCost": "{1}{U}{R}{W}",
+    "manaValue": 4,
+    "type": "Legendary Planeswalker — Narset",
+    "text": "[+1]: You gain 2 life. Add {U}, {R}, or {W}. Spend this mana only to cast a noncreature spell.\n[−2]: Draw a card, then you may discard a card. When you discard a nonland card this way, Narset deals damage equal to that card's mana value to target creature or planeswalker.\n[−6]: You get an emblem with \"Whenever you cast a noncreature spell, this emblem deals 2 damage to any target.\"",
+    "colors": "WUR",
+    "loyalty": "4"
+  },
+  "rules": {
+    "type": "Legendary Planeswalker — Narset",
+    "manaCost": "{1}{U}{R}{W}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "[+1]: You gain 2 life. Add {U}, {R}, or {W}. Spend this mana only to cast a noncreature spell.",
+        "effects": [
+          {
+            "effect": "life",
+            "delta": 2
+          },
+          {
+            "effect": "byHand",
+            "text": "Add {U}, {R}, or {W}."
+          },
+          {
+            "effect": "byHand",
+            "text": "Spend this mana only to cast a noncreature spell."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "loyalty": 1,
+          "counterKind": "loyalty"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "[−2]: Draw a card, then you may discard a card. When you discard a nonland card this way, Narset deals damage equal to that card's mana value to target creature or planeswalker.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Draw a card, then you may discard a card."
+          },
+          {
+            "effect": "byHand",
+            "text": "When you discard a nonland card this way, Narset deals damage equal to that card's mana value to target creature or planeswalker."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "loyalty": -2,
+          "counterKind": "loyalty"
+        },
+        "xFrom": {
+          "eventManaValue": true
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "[−6]: You get an emblem with \"Whenever you cast a noncreature spell, this emblem deals 2 damage to any target.\"",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "You get an emblem with \"Whenever you cast a noncreature spell, this emblem deals 2 damage to any target.\"."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "loyalty": -6,
+          "counterKind": "loyalty"
+        }
+      }
+    ],
+    "colors": "WUR",
+    "manaValue": 4,
+    "loyalty": "4"
+  }
+}

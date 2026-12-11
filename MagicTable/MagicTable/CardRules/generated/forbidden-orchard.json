@@ -1,0 +1,23 @@
+{
+  "card": {
+    "name": "Forbidden Orchard",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "{T}: Add one mana of any color.\nWhenever you tap this land for mana, target opponent creates a 1/1 colorless Spirit creature token.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "*",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever you tap this land for mana, target opponent creates a 1/1 colorless Spirit creature token.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": ""
+  }
+}

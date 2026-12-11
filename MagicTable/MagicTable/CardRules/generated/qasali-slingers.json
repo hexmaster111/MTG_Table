@@ -1,0 +1,74 @@
+{
+  "card": {
+    "name": "Qasali Slingers",
+    "layout": "normal",
+    "manaCost": "{4}{G}",
+    "manaValue": 5,
+    "type": "Creature — Cat Warrior",
+    "text": "Reach\nWhenever this creature or another Cat you control enters, you may destroy target artifact or enchantment.",
+    "colors": "G",
+    "power": "3",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Creature — Cat Warrior",
+    "power": "3",
+    "toughness": "5",
+    "manaCost": "{4}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever this creature or another Cat you control enters, you may destroy target artifact or enchantment.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "graveyard",
+            "destroy": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target artifact or enchantment",
+            "filter": {
+              "types": [
+                "artifact",
+                "enchantment"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "anyType": true
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "self": true,
+          "others": true,
+          "filter": {
+            "types": [
+              "Cat"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you"
+        },
+        "optional": true
+      }
+    ],
+    "keywords": [
+      "reach"
+    ],
+    "colors": "G",
+    "manaValue": 5
+  }
+}

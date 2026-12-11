@@ -1,0 +1,41 @@
+{
+  "card": {
+    "name": "Caller of the Claw",
+    "layout": "normal",
+    "manaCost": "{2}{G}",
+    "manaValue": 3,
+    "type": "Creature — Elf",
+    "text": "Flash\nWhen this creature enters, create a 2/2 green Bear creature token for each nontoken creature put into your graveyard from the battlefield this turn.",
+    "colors": "G",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Elf",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{2}{G}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, create a 2/2 green Bear creature token for each nontoken creature put into your graveyard from the battlefield this turn.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "create a 2/2 green Bear creature token for each nontoken creature put into your graveyard from the battlefield this turn."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "flash"
+    ],
+    "colors": "G",
+    "manaValue": 3
+  }
+}

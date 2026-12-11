@@ -1,0 +1,32 @@
+{
+  "card": {
+    "name": "Tide Skimmer",
+    "layout": "normal",
+    "manaCost": "{3}{U}",
+    "manaValue": 4,
+    "type": "Creature — Drake",
+    "text": "Flying\nWhenever you attack with two or more creatures with flying, draw a card.",
+    "colors": "U",
+    "power": "2",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Drake",
+    "power": "2",
+    "toughness": "3",
+    "manaCost": "{3}{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever you attack with two or more creatures with flying, draw a card.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "U",
+    "manaValue": 4
+  }
+}

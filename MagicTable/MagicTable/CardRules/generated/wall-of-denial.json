@@ -1,0 +1,26 @@
+{
+  "card": {
+    "name": "Wall of Denial",
+    "layout": "normal",
+    "manaCost": "{1}{W}{U}",
+    "manaValue": 3,
+    "type": "Creature — Wall",
+    "text": "Defender, flying\nShroud (This creature can't be the target of spells or abilities.)",
+    "colors": "WU",
+    "power": "0",
+    "toughness": "8"
+  },
+  "rules": {
+    "type": "Creature — Wall",
+    "power": "0",
+    "toughness": "8",
+    "manaCost": "{1}{W}{U}",
+    "keywords": [
+      "defender",
+      "flying",
+      "shroud"
+    ],
+    "colors": "WU",
+    "manaValue": 3
+  }
+}

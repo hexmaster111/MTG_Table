@@ -1,0 +1,79 @@
+{
+  "card": {
+    "name": "Taunting Sliver",
+    "layout": "normal",
+    "manaCost": "{3}{U}",
+    "manaValue": 4,
+    "type": "Creature — Sliver",
+    "text": "Sliver creatures you control have \"When this creature enters, goad target creature an opponent controls.\" (Until your next turn, that creature attacks each combat if able and attacks a player other than you if able.)",
+    "colors": "U",
+    "power": "3",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Sliver",
+    "power": "3",
+    "toughness": "3",
+    "manaCost": "{3}{U}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Sliver creatures you control have \"When this creature enters, goad target creature an opponent controls.\"",
+        "effects": [
+          {
+            "effect": "grantAbility",
+            "filter": {
+              "types": [
+                "Sliver",
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "granted": [
+              {
+                "kind": "triggered",
+                "text": "When this creature enters, goad target creature an opponent controls.",
+                "effects": [
+                  {
+                    "effect": "goad",
+                    "what": {
+                      "slot": 0
+                    }
+                  }
+                ],
+                "supported": true,
+                "choices": [
+                  {
+                    "kind": "card",
+                    "prompt": "target creature an opponent controls",
+                    "filter": {
+                      "types": [
+                        "creature"
+                      ],
+                      "noneOf": [],
+                      "colors": "",
+                      "notColors": ""
+                    },
+                    "zone": "battlefield",
+                    "whose": "opponents",
+                    "min": 1,
+                    "max": 1
+                  }
+                ],
+                "trigger": {
+                  "self": true
+                }
+              }
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "U",
+    "manaValue": 4
+  }
+}

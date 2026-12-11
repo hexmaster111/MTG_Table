@@ -1,0 +1,67 @@
+{
+  "card": {
+    "name": "Lorthos, the Tidemaker",
+    "layout": "normal",
+    "manaCost": "{5}{U}{U}{U}",
+    "manaValue": 8,
+    "type": "Legendary Creature — Octopus",
+    "text": "Whenever Lorthos attacks, you may pay {8}. If you do, tap up to eight target permanents. Those permanents don't untap during their controllers' next untap steps.",
+    "colors": "U",
+    "power": "8",
+    "toughness": "8"
+  },
+  "rules": {
+    "type": "Legendary Creature — Octopus",
+    "power": "8",
+    "toughness": "8",
+    "manaCost": "{5}{U}{U}{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever Lorthos attacks, you may pay {8}. If you do, tap up to eight target permanents. Those permanents don't untap during their controllers' next untap steps.",
+        "effects": [
+          {
+            "effect": "pay",
+            "cost": "{8}"
+          },
+          {
+            "effect": "tap",
+            "what": {
+              "slot": 0
+            },
+            "tap": true
+          },
+          {
+            "effect": "byHand",
+            "text": "Those permanents don't untap during their controllers' next untap steps."
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "up to eight target permanents",
+            "filter": {
+              "types": [],
+              "noneOf": [
+                "Instant",
+                "Sorcery"
+              ],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "max": 8
+          }
+        ],
+        "trigger": {
+          "event": "attacks",
+          "self": true
+        },
+        "optional": true
+      }
+    ],
+    "colors": "U",
+    "manaValue": 8
+  }
+}

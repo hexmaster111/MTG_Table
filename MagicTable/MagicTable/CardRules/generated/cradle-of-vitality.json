@@ -1,0 +1,39 @@
+{
+  "card": {
+    "name": "Cradle of Vitality",
+    "layout": "normal",
+    "manaCost": "{3}{W}",
+    "manaValue": 4,
+    "type": "Enchantment",
+    "text": "Whenever you gain life, you may pay {1}{W}. If you do, put a +1/+1 counter on target creature for each 1 life you gained.",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{3}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever you gain life, you may pay {1}{W}. If you do, put a +1/+1 counter on target creature for each 1 life you gained.",
+        "effects": [
+          {
+            "effect": "pay",
+            "cost": "{1}{W}"
+          },
+          {
+            "effect": "byHand",
+            "text": "If you do, put a +1/+1 counter on target creature for each 1 life you gained."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "lifeGained",
+          "self": true
+        },
+        "optional": true
+      }
+    ],
+    "colors": "W",
+    "manaValue": 4
+  }
+}

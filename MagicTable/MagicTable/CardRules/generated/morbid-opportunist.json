@@ -1,0 +1,48 @@
+{
+  "card": {
+    "name": "Morbid Opportunist",
+    "layout": "normal",
+    "manaCost": "{2}{B}",
+    "manaValue": 3,
+    "type": "Creature — Human Rogue",
+    "text": "Whenever one or more other creatures die, draw a card. This ability triggers only once each turn.",
+    "colors": "B",
+    "power": "1",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Human Rogue",
+    "power": "1",
+    "toughness": "3",
+    "manaCost": "{2}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever one or more other creatures die, draw a card. This ability triggers only once each turn.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "dies",
+          "others": true,
+          "filter": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          }
+        },
+        "oncePerTurn": true
+      }
+    ],
+    "colors": "B",
+    "manaValue": 3
+  }
+}

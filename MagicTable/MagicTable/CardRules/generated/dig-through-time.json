@@ -1,0 +1,51 @@
+{
+  "card": {
+    "name": "Dig Through Time",
+    "layout": "normal",
+    "manaCost": "{6}{U}{U}",
+    "manaValue": 8,
+    "type": "Instant",
+    "text": "Delve (Each card you exile from your graveyard while casting this spell pays for {1}.)\nLook at the top seven cards of your library. Put two of them into your hand and the rest on the bottom of your library in any order.",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{6}{U}{U}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Look at the top seven cards of your library. Put two of them into your hand and the rest on the bottom of your library in any order.",
+        "effects": [
+          {
+            "effect": "lookPut",
+            "n": 7,
+            "to": "hand"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "top",
+            "prompt": "2 cards to put into your hand",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "whose": "you",
+            "min": 2,
+            "max": 2,
+            "look": 7
+          }
+        ]
+      }
+    ],
+    "keywords": [
+      "delve"
+    ],
+    "colors": "U",
+    "manaValue": 8
+  }
+}

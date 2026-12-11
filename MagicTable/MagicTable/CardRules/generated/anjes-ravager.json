@@ -1,0 +1,47 @@
+{
+  "card": {
+    "name": "Anje's Ravager",
+    "layout": "normal",
+    "manaCost": "{2}{R}",
+    "manaValue": 3,
+    "type": "Creature — Vampire Berserker",
+    "text": "This creature attacks each combat if able.\nWhenever this creature attacks, discard your hand, then draw three cards.\nMadness {1}{R} (If you discard this card, discard it into exile. When you do, cast it for its madness cost or put it into your graveyard.)",
+    "colors": "R",
+    "power": "3",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Vampire Berserker",
+    "power": "3",
+    "toughness": "3",
+    "manaCost": "{2}{R}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This creature attacks each combat if able.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever this creature attacks, discard your hand, then draw three cards.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "discard your hand, then draw three cards."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "attacks",
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "madness"
+    ],
+    "colors": "R",
+    "manaValue": 3
+  }
+}

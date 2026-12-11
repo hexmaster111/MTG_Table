@@ -1,0 +1,48 @@
+{
+  "card": {
+    "name": "Serum Visions",
+    "layout": "normal",
+    "manaCost": "{U}",
+    "manaValue": 1,
+    "type": "Sorcery",
+    "text": "Draw a card. Scry 2.",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{U}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Draw a card. Scry 2.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 1
+          },
+          {
+            "effect": "scry",
+            "n": 2
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "top",
+            "prompt": "cards to put on the bottom",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "whose": "you",
+            "max": 2
+          }
+        ]
+      }
+    ],
+    "colors": "U",
+    "manaValue": 1
+  }
+}

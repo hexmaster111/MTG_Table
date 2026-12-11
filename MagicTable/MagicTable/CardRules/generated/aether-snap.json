@@ -1,0 +1,41 @@
+{
+  "card": {
+    "name": "Aether Snap",
+    "layout": "normal",
+    "manaCost": "{3}{B}{B}",
+    "manaValue": 5,
+    "type": "Sorcery",
+    "text": "Remove all counters from all permanents and exile all tokens.",
+    "colors": "B"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{3}{B}{B}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Remove all counters from all permanents and exile all tokens.",
+        "effects": [
+          {
+            "effect": "removeAllCounters"
+          },
+          {
+            "effect": "destroyAll",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "token": true
+            },
+            "exile": true
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "B",
+    "manaValue": 5
+  }
+}

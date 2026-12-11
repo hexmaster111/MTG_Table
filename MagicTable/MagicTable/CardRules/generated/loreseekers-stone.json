@@ -1,0 +1,39 @@
+{
+  "card": {
+    "name": "Loreseeker's Stone",
+    "layout": "normal",
+    "manaCost": "{6}",
+    "manaValue": 6,
+    "type": "Artifact",
+    "text": "{3}, {T}: Draw three cards. This ability costs {1} more to activate for each card in your hand.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact",
+    "manaCost": "{6}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{3}, {T}: Draw three cards. This ability costs {1} more to activate for each card in your hand.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 3
+          },
+          {
+            "effect": "byHand",
+            "text": "This ability costs {1} more to activate for each card in your hand."
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{3}",
+          "tap": true
+        }
+      }
+    ],
+    "colors": "",
+    "manaValue": 6
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "card": {
+    "name": "Gleaming Overseer",
+    "layout": "normal",
+    "manaCost": "{1}{U}{B}",
+    "manaValue": 3,
+    "type": "Creature — Zombie Wizard",
+    "text": "When this creature enters, amass Zombies 1. (Put a +1/+1 counter on an Army you control. It's also a Zombie. If you don't control an Army, create a 0/0 black Zombie Army creature token first.)\nZombie tokens you control have hexproof and menace.",
+    "colors": "UB",
+    "power": "1",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Zombie Wizard",
+    "power": "1",
+    "toughness": "4",
+    "manaCost": "{1}{U}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, amass Zombies 1.",
+        "effects": [
+          {
+            "effect": "amass",
+            "type": "Zombie",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      },
+      {
+        "kind": "static",
+        "text": "Zombie tokens you control have hexproof and menace.",
+        "effects": [
+          {
+            "effect": "grantKeyword",
+            "filter": {
+              "types": [
+                "Zombie"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "token": true
+            },
+            "keywords": [
+              "hexproof",
+              "menace"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "UB",
+    "manaValue": 3
+  }
+}

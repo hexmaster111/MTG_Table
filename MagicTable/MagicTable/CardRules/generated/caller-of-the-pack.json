@@ -1,0 +1,25 @@
+{
+  "card": {
+    "name": "Caller of the Pack",
+    "layout": "normal",
+    "manaCost": "{5}{G}{G}",
+    "manaValue": 7,
+    "type": "Creature — Beast",
+    "text": "Trample\nMyriad (Whenever this creature attacks, for each opponent other than defending player, you may create a token copy that's tapped and attacking that player or a planeswalker they control. Exile the tokens at end of combat.)",
+    "colors": "G",
+    "power": "8",
+    "toughness": "6"
+  },
+  "rules": {
+    "type": "Creature — Beast",
+    "power": "8",
+    "toughness": "6",
+    "manaCost": "{5}{G}{G}",
+    "keywords": [
+      "trample",
+      "myriad"
+    ],
+    "colors": "G",
+    "manaValue": 7
+  }
+}

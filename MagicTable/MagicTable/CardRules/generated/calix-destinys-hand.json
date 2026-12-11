@@ -1,0 +1,92 @@
+{
+  "card": {
+    "name": "Calix, Destiny's Hand",
+    "layout": "normal",
+    "manaCost": "{2}{G}{W}",
+    "manaValue": 4,
+    "type": "Legendary Planeswalker — Calix",
+    "text": "[+1]: Look at the top four cards of your library. You may reveal an enchantment card from among them and put that card into your hand. Put the rest on the bottom of your library in a random order.\n[−3]: Exile target creature or enchantment you don't control until target enchantment you control leaves the battlefield.\n[−7]: Return all enchantment cards from your graveyard to the battlefield.",
+    "colors": "WG",
+    "loyalty": "4"
+  },
+  "rules": {
+    "type": "Legendary Planeswalker — Calix",
+    "manaCost": "{2}{G}{W}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "[+1]: Look at the top four cards of your library. You may reveal an enchantment card from among them and put that card into your hand. Put the rest on the bottom of your library in a random order.",
+        "effects": [
+          {
+            "effect": "lookPut",
+            "n": 4,
+            "to": "hand"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "top",
+            "prompt": "an enchantment card",
+            "filter": {
+              "types": [
+                "enchantment"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "whose": "you",
+            "max": 1,
+            "look": 4
+          }
+        ],
+        "cost": {
+          "loyalty": 1,
+          "counterKind": "loyalty"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "[−3]: Exile target creature or enchantment you don't control until target enchantment you control leaves the battlefield.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Exile target creature or enchantment you don't control until target enchantment you control leaves the battlefield."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "loyalty": -3,
+          "counterKind": "loyalty"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "[−7]: Return all enchantment cards from your graveyard to the battlefield.",
+        "effects": [
+          {
+            "effect": "massReturn",
+            "filter": {
+              "types": [
+                "enchantment"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "loyalty": -7,
+          "counterKind": "loyalty"
+        }
+      }
+    ],
+    "colors": "WG",
+    "manaValue": 4,
+    "loyalty": "4"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "card": {
+    "name": "Abyssal Persecutor",
+    "layout": "normal",
+    "manaCost": "{2}{B}{B}",
+    "manaValue": 4,
+    "type": "Creature — Demon",
+    "text": "Flying, trample\nYou can't win the game and your opponents can't lose the game.",
+    "colors": "B",
+    "power": "6",
+    "toughness": "6"
+  },
+  "rules": {
+    "type": "Creature — Demon",
+    "power": "6",
+    "toughness": "6",
+    "manaCost": "{2}{B}{B}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "You can't win the game and your opponents can't lose the game.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "flying",
+      "trample"
+    ],
+    "colors": "B",
+    "manaValue": 4
+  }
+}

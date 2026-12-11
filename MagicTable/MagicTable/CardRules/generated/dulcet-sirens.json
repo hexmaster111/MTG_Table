@@ -1,0 +1,41 @@
+{
+  "card": {
+    "name": "Dulcet Sirens",
+    "layout": "normal",
+    "manaCost": "{2}{U}",
+    "manaValue": 3,
+    "type": "Creature — Siren",
+    "text": "{U}, {T}: Target creature attacks target opponent this turn if able.\nMorph {U} (You may cast this card face down as a 2/2 creature for {3}. Turn it face up any time for its morph cost.)",
+    "colors": "U",
+    "power": "1",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Siren",
+    "power": "1",
+    "toughness": "3",
+    "manaCost": "{2}{U}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{U}, {T}: Target creature attacks target opponent this turn if able.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Target creature attacks target opponent this turn if able."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "mana": "{U}",
+          "tap": true
+        }
+      }
+    ],
+    "keywords": [
+      "morph"
+    ],
+    "colors": "U",
+    "manaValue": 3
+  }
+}

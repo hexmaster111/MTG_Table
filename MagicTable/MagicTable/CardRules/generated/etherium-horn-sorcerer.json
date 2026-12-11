@@ -1,0 +1,44 @@
+{
+  "card": {
+    "name": "Etherium-Horn Sorcerer",
+    "layout": "normal",
+    "manaCost": "{4}{U}{R}",
+    "manaValue": 6,
+    "type": "Artifact Creature — Minotaur Wizard Sorcerer",
+    "text": "{1}{U}{R}: Return this creature to its owner's hand.\nCascade (When you cast this spell, exile cards from the top of your library until you exile a nonland card that costs less. You may cast it without paying its mana cost. Put the exiled cards on the bottom in a random order.)",
+    "colors": "UR",
+    "power": "3",
+    "toughness": "6"
+  },
+  "rules": {
+    "type": "Artifact Creature — Minotaur Wizard Sorcerer",
+    "power": "3",
+    "toughness": "6",
+    "manaCost": "{4}{U}{R}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{1}{U}{R}: Return this creature to its owner's hand.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "self": true
+            },
+            "to": "hand"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{1}{U}{R}"
+        }
+      }
+    ],
+    "keywords": [
+      "cascade"
+    ],
+    "colors": "UR",
+    "manaValue": 6
+  }
+}

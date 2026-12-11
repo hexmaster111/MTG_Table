@@ -1,0 +1,59 @@
+{
+  "card": {
+    "name": "Eye of Doom",
+    "layout": "normal",
+    "manaCost": "{4}",
+    "manaValue": 4,
+    "type": "Artifact",
+    "text": "When this artifact enters, each player chooses a nonland permanent and puts a doom counter on it.\n{2}, {T}, Sacrifice this artifact: Destroy each permanent with a doom counter on it.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact",
+    "manaCost": "{4}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this artifact enters, each player chooses a nonland permanent and puts a doom counter on it.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "each player chooses a nonland permanent and puts a doom counter on it."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "{2}, {T}, Sacrifice this artifact: Destroy each permanent with a doom counter on it.",
+        "effects": [
+          {
+            "effect": "destroyAll",
+            "filter": {
+              "types": [],
+              "noneOf": [
+                "Instant",
+                "Sorcery"
+              ],
+              "colors": "",
+              "notColors": "",
+              "withCounter": "doom"
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{2}",
+          "tap": true,
+          "sacrificeSelf": true
+        }
+      }
+    ],
+    "colors": "",
+    "manaValue": 4
+  }
+}

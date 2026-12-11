@@ -1,0 +1,42 @@
+{
+  "card": {
+    "name": "Toxic Deluge",
+    "layout": "normal",
+    "manaCost": "{2}{B}",
+    "manaValue": 3,
+    "type": "Sorcery",
+    "text": "As an additional cost to cast this spell, pay X life.\nAll creatures get -X/-X until end of turn.",
+    "colors": "B"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{2}{B}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "All creatures get -X/-X until end of turn.",
+        "effects": [
+          {
+            "effect": "pump",
+            "who": {
+              "group": {
+                "types": [
+                  "creature"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              }
+            },
+            "xp": -1,
+            "xt": -1
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "B",
+    "manaValue": 3
+  }
+}

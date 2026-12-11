@@ -1,0 +1,41 @@
+{
+  "card": {
+    "name": "Gerrard, Weatherlight Hero",
+    "layout": "normal",
+    "manaCost": "{2}{R}{W}",
+    "manaValue": 4,
+    "type": "Legendary Creature — Human Soldier",
+    "text": "First strike\nWhen Gerrard dies, exile it and return to the battlefield all artifact and creature cards in your graveyard that were put there from the battlefield this turn.",
+    "colors": "WR",
+    "power": "3",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Legendary Creature — Human Soldier",
+    "power": "3",
+    "toughness": "3",
+    "manaCost": "{2}{R}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When Gerrard dies, exile it and return to the battlefield all artifact and creature cards in your graveyard that were put there from the battlefield this turn.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "exile it and return to the battlefield all artifact and creature cards in your graveyard that were put there from the battlefield this turn."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "dies",
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "first"
+    ],
+    "colors": "WR",
+    "manaValue": 4
+  }
+}

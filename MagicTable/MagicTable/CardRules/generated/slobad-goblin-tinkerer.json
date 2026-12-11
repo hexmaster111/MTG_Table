@@ -1,0 +1,90 @@
+{
+  "card": {
+    "name": "Slobad, Goblin Tinkerer",
+    "layout": "normal",
+    "manaCost": "{1}{R}",
+    "manaValue": 2,
+    "type": "Legendary Creature — Goblin Artificer",
+    "text": "Sacrifice an artifact: Target artifact gains indestructible until end of turn.",
+    "colors": "R",
+    "power": "1",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Legendary Creature — Goblin Artificer",
+    "power": "1",
+    "toughness": "2",
+    "manaCost": "{1}{R}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "Sacrifice an artifact: Target artifact gains indestructible until end of turn.",
+        "effects": [
+          {
+            "effect": "gainKeywords",
+            "who": {
+              "slot": 1
+            },
+            "keywords": [
+              "indestructible"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "artifact to sacrifice",
+            "filter": {
+              "types": [
+                "artifact"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          },
+          {
+            "kind": "card",
+            "prompt": "target artifact",
+            "filter": {
+              "types": [
+                "artifact"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "sacrifice": {
+            "kind": "card",
+            "prompt": "artifact to sacrifice",
+            "filter": {
+              "types": [
+                "artifact"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        }
+      }
+    ],
+    "colors": "R",
+    "manaValue": 2
+  }
+}

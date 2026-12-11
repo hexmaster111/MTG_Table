@@ -1,0 +1,57 @@
+{
+  "card": {
+    "name": "Bathe in Light",
+    "layout": "normal",
+    "manaCost": "{1}{W}",
+    "manaValue": 2,
+    "type": "Instant",
+    "text": "Radiance — Choose a color. Target creature and each other creature that shares a color with it gain protection from the chosen color until end of turn.",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{1}{W}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Choose a color. Target creature and each other creature that shares a color with it gain protection from the chosen color until end of turn.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Choose a color."
+          },
+          {
+            "effect": "gainKeywords",
+            "who": {
+              "slot": 0
+            },
+            "keywords": [
+              "protection from the chosen color"
+            ]
+          }
+        ],
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature and each other creature that shares a color with it",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "loose": true
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ]
+      }
+    ],
+    "colors": "W",
+    "manaValue": 2
+  }
+}

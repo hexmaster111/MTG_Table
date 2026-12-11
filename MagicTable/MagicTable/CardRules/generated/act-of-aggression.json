@@ -1,0 +1,63 @@
+{
+  "card": {
+    "name": "Act of Aggression",
+    "layout": "normal",
+    "manaCost": "{3}{R/P}{R/P}",
+    "manaValue": 5,
+    "type": "Instant",
+    "text": "({R/P} can be paid with either {R} or 2 life.)\nGain control of target creature an opponent controls until end of turn. Untap that creature. It gains haste until end of turn.",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{3}{R/P}{R/P}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Gain control of target creature an opponent controls until end of turn. Untap that creature. It gains haste until end of turn.",
+        "effects": [
+          {
+            "effect": "gainControl"
+          },
+          {
+            "effect": "tap",
+            "what": {
+              "slot": 0
+            }
+          },
+          {
+            "effect": "gainKeywords",
+            "who": {
+              "slot": 0
+            },
+            "keywords": [
+              "haste"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature an opponent controls",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "opponents",
+            "min": 1,
+            "max": 1
+          }
+        ]
+      }
+    ],
+    "colors": "R",
+    "manaValue": 5
+  }
+}

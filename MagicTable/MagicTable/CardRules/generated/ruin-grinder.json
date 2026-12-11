@@ -1,0 +1,89 @@
+{
+  "card": {
+    "name": "Ruin Grinder",
+    "layout": "normal",
+    "manaCost": "{5}{R}",
+    "manaValue": 6,
+    "type": "Artifact Creature — Construct",
+    "text": "Menace\nWhen this creature dies, each player may discard their hand and draw seven cards.\nMountaincycling {2} ({2}, Discard this card: Search your library for a Mountain card, reveal it, put it into your hand, then shuffle.)",
+    "colors": "R",
+    "power": "7",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Artifact Creature — Construct",
+    "power": "7",
+    "toughness": "4",
+    "manaCost": "{5}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature dies, each player may discard their hand and draw seven cards.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "each player may discard their hand and draw seven cards."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "dies",
+          "self": true
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "Mountaincycling {2}",
+        "effects": [
+          {
+            "effect": "search",
+            "search": {
+              "text": "a Mountain",
+              "reveal": true,
+              "types": [
+                "Mountain"
+              ],
+              "count": 1,
+              "to": "hand"
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "library",
+            "prompt": "a Mountain",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "whose": "you",
+            "max": 1,
+            "search": {
+              "text": "a Mountain",
+              "reveal": true,
+              "types": [
+                "Mountain"
+              ],
+              "count": 1,
+              "to": "hand"
+            }
+          }
+        ],
+        "cost": {
+          "mana": "{2}",
+          "discardSelf": true
+        },
+        "fromHand": true
+      }
+    ],
+    "keywords": [
+      "menace",
+      "mountaincycling"
+    ],
+    "colors": "R",
+    "manaValue": 6
+  }
+}

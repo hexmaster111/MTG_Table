@@ -1,0 +1,42 @@
+{
+  "card": {
+    "name": "Broodmate Dragon",
+    "layout": "normal",
+    "manaCost": "{3}{B}{R}{G}",
+    "manaValue": 6,
+    "type": "Creature — Dragon",
+    "text": "Flying\nWhen this creature enters, create a 4/4 red Dragon creature token with flying.",
+    "colors": "BRG",
+    "power": "4",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Dragon",
+    "power": "4",
+    "toughness": "4",
+    "manaCost": "{3}{B}{R}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, create a 4/4 red Dragon creature token with flying.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "4/4 Dragon"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "BRG",
+    "manaValue": 6
+  }
+}

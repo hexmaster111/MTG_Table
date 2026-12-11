@@ -1,0 +1,30 @@
+{
+  "card": {
+    "name": "In Garruk's Wake",
+    "layout": "normal",
+    "manaCost": "{7}{B}{B}",
+    "manaValue": 9,
+    "type": "Sorcery",
+    "text": "Destroy all creatures you don't control and all planeswalkers you don't control.",
+    "colors": "B"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{7}{B}{B}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Destroy all creatures you don't control and all planeswalkers you don't control.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Destroy all creatures you don't control and all planeswalkers you don't control."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "B",
+    "manaValue": 9
+  }
+}

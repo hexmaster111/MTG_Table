@@ -1,0 +1,76 @@
+{
+  "card": {
+    "name": "Vela the Night-Clad",
+    "layout": "normal",
+    "manaCost": "{4}{U}{B}",
+    "manaValue": 6,
+    "type": "Legendary Creature — Human Wizard",
+    "text": "Intimidate (This creature can't be blocked except by artifact creatures and/or creatures that share a color with it.)\nOther creatures you control have intimidate.\nWhenever Vela or another creature you control leaves the battlefield, each opponent loses 1 life.",
+    "colors": "UB",
+    "power": "4",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Legendary Creature — Human Wizard",
+    "power": "4",
+    "toughness": "4",
+    "manaCost": "{4}{U}{B}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Other creatures you control have intimidate.",
+        "effects": [
+          {
+            "effect": "grantKeyword",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "other": true,
+            "keywords": [
+              "intimidate"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever Vela or another creature you control leaves the battlefield, each opponent loses 1 life.",
+        "effects": [
+          {
+            "effect": "life",
+            "who": "eachOpponent",
+            "delta": -1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "leavesBattlefield",
+          "self": true,
+          "others": true,
+          "filter": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you"
+        }
+      }
+    ],
+    "keywords": [
+      "intimidate"
+    ],
+    "colors": "UB",
+    "manaValue": 6
+  }
+}

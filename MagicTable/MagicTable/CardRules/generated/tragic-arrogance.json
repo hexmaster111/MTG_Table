@@ -1,0 +1,34 @@
+{
+  "card": {
+    "name": "Tragic Arrogance",
+    "layout": "normal",
+    "manaCost": "{3}{W}{W}",
+    "manaValue": 5,
+    "type": "Sorcery",
+    "text": "For each player, you choose from among the permanents that player controls an artifact, a creature, an enchantment, and a planeswalker. Then each player sacrifices all other nonland permanents they control.",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{3}{W}{W}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "For each player, you choose from among the permanents that player controls an artifact, a creature, an enchantment, and a planeswalker. Then each player sacrifices all other nonland permanents they control.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "For each player, you choose from among the permanents that player controls an artifact, a creature, an enchantment, and a planeswalker."
+          },
+          {
+            "effect": "byHand",
+            "text": "Then each player sacrifices all other nonland permanents they control."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "W",
+    "manaValue": 5
+  }
+}

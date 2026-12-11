@@ -1,0 +1,15 @@
+{
+  "card": {
+    "name": "Swamp",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Basic Land — Swamp",
+    "text": "({T}: Add {B}.)",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Basic Land — Swamp",
+    "produces": "B",
+    "colors": ""
+  }
+}

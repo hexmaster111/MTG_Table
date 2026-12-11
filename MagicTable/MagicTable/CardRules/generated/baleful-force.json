@@ -1,0 +1,43 @@
+{
+  "card": {
+    "name": "Baleful Force",
+    "layout": "normal",
+    "manaCost": "{5}{B}{B}{B}",
+    "manaValue": 8,
+    "type": "Creature — Elemental",
+    "text": "At the beginning of each upkeep, you draw a card and you lose 1 life.",
+    "colors": "B",
+    "power": "7",
+    "toughness": "7"
+  },
+  "rules": {
+    "type": "Creature — Elemental",
+    "power": "7",
+    "toughness": "7",
+    "manaCost": "{5}{B}{B}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of each upkeep, you draw a card and you lose 1 life.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 1
+          },
+          {
+            "effect": "life",
+            "delta": -1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "upkeep",
+          "self": true
+        }
+      }
+    ],
+    "colors": "B",
+    "manaValue": 8
+  }
+}

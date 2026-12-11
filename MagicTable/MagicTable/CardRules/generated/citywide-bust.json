@@ -1,0 +1,40 @@
+{
+  "card": {
+    "name": "Citywide Bust",
+    "layout": "normal",
+    "manaCost": "{1}{W}{W}",
+    "manaValue": 3,
+    "type": "Sorcery",
+    "text": "Destroy all creatures with toughness 4 or greater.",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{1}{W}{W}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Destroy all creatures with toughness 4 or greater.",
+        "effects": [
+          {
+            "effect": "destroyAll",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "stat": "toughness",
+              "statN": 4
+            }
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "W",
+    "manaValue": 3
+  }
+}

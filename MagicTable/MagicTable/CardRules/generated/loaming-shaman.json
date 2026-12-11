@@ -1,0 +1,37 @@
+{
+  "card": {
+    "name": "Loaming Shaman",
+    "layout": "normal",
+    "manaCost": "{2}{G}",
+    "manaValue": 3,
+    "type": "Creature — Centaur Shaman",
+    "text": "When this creature enters, target player shuffles any number of target cards from their graveyard into their library.",
+    "colors": "G",
+    "power": "3",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Centaur Shaman",
+    "power": "3",
+    "toughness": "2",
+    "manaCost": "{2}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, target player shuffles any number of target cards from their graveyard into their library.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "target player shuffles any number of target cards from their graveyard into their library."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "colors": "G",
+    "manaValue": 3
+  }
+}

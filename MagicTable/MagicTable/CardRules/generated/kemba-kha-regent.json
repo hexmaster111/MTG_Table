@@ -1,0 +1,39 @@
+{
+  "card": {
+    "name": "Kemba, Kha Regent",
+    "layout": "normal",
+    "manaCost": "{1}{W}{W}",
+    "manaValue": 3,
+    "type": "Legendary Creature — Cat Cleric",
+    "text": "At the beginning of your upkeep, create a 2/2 white Cat creature token for each Equipment attached to Kemba.",
+    "colors": "W",
+    "power": "2",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Legendary Creature — Cat Cleric",
+    "power": "2",
+    "toughness": "4",
+    "manaCost": "{1}{W}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of your upkeep, create a 2/2 white Cat creature token for each Equipment attached to Kemba.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "create a 2/2 white Cat creature token for each Equipment attached to Kemba."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "upkeep",
+          "self": true,
+          "whose": "you"
+        }
+      }
+    ],
+    "colors": "W",
+    "manaValue": 3
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "card": {
+    "name": "Lashwrithe",
+    "layout": "normal",
+    "manaCost": "{4}",
+    "manaValue": 4,
+    "type": "Artifact — Equipment",
+    "text": "Living weapon (When this Equipment enters, create a 0/0 black Phyrexian Germ creature token, then attach this to it.)\nEquipped creature gets +1/+1 for each Swamp you control.\nEquip {B/P}{B/P} ({B/P} can be paid with either {B} or 2 life.)",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact — Equipment",
+    "manaCost": "{4}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Equipped creature gets +1/+1 for each Swamp you control.",
+        "effects": [
+          {
+            "effect": "statBoost",
+            "who": "attached",
+            "p": 1,
+            "t": 1,
+            "per": {
+              "kind": "control",
+              "filter": {
+                "types": [
+                  "Swamp"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              }
+            }
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "Equip {B/P}{B/P}",
+        "effects": [
+          {
+            "effect": "attach"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature you control",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1,
+            "other": true
+          }
+        ],
+        "cost": {
+          "mana": "{B/P}{B/P}"
+        }
+      }
+    ],
+    "keywords": [
+      "living",
+      "equip"
+    ],
+    "colors": "",
+    "manaValue": 4
+  }
+}

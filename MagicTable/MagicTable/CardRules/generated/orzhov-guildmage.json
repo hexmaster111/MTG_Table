@@ -1,0 +1,70 @@
+{
+  "card": {
+    "name": "Orzhov Guildmage",
+    "layout": "normal",
+    "manaCost": "{W/B}{W/B}",
+    "manaValue": 2,
+    "type": "Creature — Human Wizard",
+    "text": "{2}{W}: Target player gains 1 life.\n{2}{B}: Each player loses 1 life.",
+    "colors": "WB",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Human Wizard",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{W/B}{W/B}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{2}{W}: Target player gains 1 life.",
+        "effects": [
+          {
+            "effect": "life",
+            "who": "target",
+            "delta": 1,
+            "slot": 0
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "player",
+            "prompt": "target player",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "mana": "{2}{W}"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "{2}{B}: Each player loses 1 life.",
+        "effects": [
+          {
+            "effect": "life",
+            "who": "eachPlayer",
+            "delta": -1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{2}{B}"
+        }
+      }
+    ],
+    "colors": "WB",
+    "manaValue": 2
+  }
+}

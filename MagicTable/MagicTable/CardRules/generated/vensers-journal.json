@@ -1,0 +1,57 @@
+{
+  "card": {
+    "name": "Venser's Journal",
+    "layout": "normal",
+    "manaCost": "{5}",
+    "manaValue": 5,
+    "type": "Artifact — Book",
+    "text": "You have no maximum hand size.\nAt the beginning of your upkeep, you gain 1 life for each card in your hand.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact — Book",
+    "manaCost": "{5}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "You have no maximum hand size.",
+        "effects": [
+          {
+            "effect": "nothing"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "At the beginning of your upkeep, you gain 1 life for each card in your hand.",
+        "effects": [
+          {
+            "effect": "recountX",
+            "from": {
+              "hand": true
+            }
+          },
+          {
+            "effect": "life",
+            "delta": 1,
+            "perX": true
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "upkeep",
+          "self": true,
+          "whose": "you"
+        },
+        "xFrom": {
+          "hand": true
+        }
+      }
+    ],
+    "colors": "",
+    "manaValue": 5
+  }
+}

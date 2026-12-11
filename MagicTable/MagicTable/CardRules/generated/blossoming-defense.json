@@ -1,0 +1,56 @@
+{
+  "card": {
+    "name": "Blossoming Defense",
+    "layout": "normal",
+    "manaCost": "{G}",
+    "manaValue": 1,
+    "type": "Instant",
+    "text": "Target creature you control gets +2/+2 and gains hexproof until end of turn. (It can't be the target of spells or abilities your opponents control.)",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{G}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Target creature you control gets +2/+2 and gains hexproof until end of turn.",
+        "effects": [
+          {
+            "effect": "pump",
+            "p": 2,
+            "t": 2,
+            "who": {
+              "slot": 0
+            },
+            "keywords": [
+              "hexproof"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature you control",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        ]
+      }
+    ],
+    "colors": "G",
+    "manaValue": 1
+  }
+}

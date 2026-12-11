@@ -1,0 +1,40 @@
+{
+  "card": {
+    "name": "Collective Blessing",
+    "layout": "normal",
+    "manaCost": "{3}{G}{G}{W}",
+    "manaValue": 6,
+    "type": "Enchantment",
+    "text": "Creatures you control get +3/+3.",
+    "colors": "WG"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{3}{G}{G}{W}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Creatures you control get +3/+3.",
+        "effects": [
+          {
+            "effect": "lord",
+            "filter": {
+              "types": [
+                "Creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "p": 3,
+            "t": 3
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "WG",
+    "manaValue": 6
+  }
+}

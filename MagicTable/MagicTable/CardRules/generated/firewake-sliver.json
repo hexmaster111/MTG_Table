@@ -1,0 +1,106 @@
+{
+  "card": {
+    "name": "Firewake Sliver",
+    "layout": "normal",
+    "manaCost": "{1}{R}{G}",
+    "manaValue": 3,
+    "type": "Creature — Sliver",
+    "text": "All Sliver creatures have haste.\nAll Slivers have \"{1}, Sacrifice this permanent: Target Sliver creature gets +2/+2 until end of turn.\"",
+    "colors": "RG",
+    "power": "1",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Sliver",
+    "power": "1",
+    "toughness": "1",
+    "manaCost": "{1}{R}{G}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "All Sliver creatures have haste.",
+        "effects": [
+          {
+            "effect": "grantKeyword",
+            "filter": {
+              "types": [
+                "Sliver",
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "keywords": [
+              "haste"
+            ],
+            "allPlayers": true
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "static",
+        "text": "All Slivers have \"{1}, Sacrifice this permanent: Target Sliver creature gets +2/+2 until end of turn.\"",
+        "effects": [
+          {
+            "effect": "grantAbility",
+            "filter": {
+              "types": [
+                "Sliver"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "allPlayers": true,
+            "granted": [
+              {
+                "kind": "activated",
+                "text": "{1}, Sacrifice this permanent: Target Sliver creature gets +2/+2 until end of turn.",
+                "effects": [
+                  {
+                    "effect": "pump",
+                    "p": 2,
+                    "t": 2,
+                    "who": {
+                      "slot": 0
+                    }
+                  }
+                ],
+                "supported": true,
+                "choices": [
+                  {
+                    "kind": "card",
+                    "prompt": "target Sliver creature",
+                    "filter": {
+                      "types": [
+                        "Sliver",
+                        "creature"
+                      ],
+                      "noneOf": [],
+                      "colors": "",
+                      "notColors": ""
+                    },
+                    "zone": "battlefield",
+                    "min": 1,
+                    "max": 1
+                  }
+                ],
+                "cost": {
+                  "mana": "{1}",
+                  "sacrificeSelf": true
+                }
+              }
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "RG",
+    "manaValue": 3
+  }
+}

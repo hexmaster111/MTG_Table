@@ -1,0 +1,45 @@
+{
+  "card": {
+    "name": "Kongming, \"Sleeping Dragon\"",
+    "layout": "normal",
+    "manaCost": "{2}{W}{W}",
+    "manaValue": 4,
+    "type": "Legendary Creature — Human Advisor",
+    "text": "Other creatures you control get +1/+1.",
+    "colors": "W",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Legendary Creature — Human Advisor",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{2}{W}{W}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Other creatures you control get +1/+1.",
+        "effects": [
+          {
+            "effect": "lord",
+            "other": true,
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "p": 1,
+            "t": 1
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "W",
+    "manaValue": 4
+  }
+}

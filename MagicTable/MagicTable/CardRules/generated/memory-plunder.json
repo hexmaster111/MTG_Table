@@ -1,0 +1,18 @@
+{
+  "card": {
+    "name": "Memory Plunder",
+    "layout": "normal",
+    "manaCost": "{U/B}{U/B}{U/B}{U/B}",
+    "manaValue": 4,
+    "type": "Instant",
+    "text": "You may cast target instant or sorcery card from an opponent's graveyard without paying its mana cost.",
+    "colors": "UB"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{U/B}{U/B}{U/B}{U/B}",
+    "flash": true,
+    "colors": "UB",
+    "manaValue": 4
+  }
+}

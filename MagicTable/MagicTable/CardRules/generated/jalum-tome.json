@@ -1,0 +1,40 @@
+{
+  "card": {
+    "name": "Jalum Tome",
+    "layout": "normal",
+    "manaCost": "{3}",
+    "manaValue": 3,
+    "type": "Artifact — Book",
+    "text": "{2}, {T}: Draw a card, then discard a card.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact — Book",
+    "manaCost": "{3}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{2}, {T}: Draw a card, then discard a card.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 1
+          },
+          {
+            "effect": "discard",
+            "slot": -1,
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{2}",
+          "tap": true
+        }
+      }
+    ],
+    "colors": "",
+    "manaValue": 3
+  }
+}

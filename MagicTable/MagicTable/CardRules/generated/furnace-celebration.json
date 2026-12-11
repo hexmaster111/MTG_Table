@@ -1,0 +1,70 @@
+{
+  "card": {
+    "name": "Furnace Celebration",
+    "layout": "normal",
+    "manaCost": "{1}{R}{R}",
+    "manaValue": 3,
+    "type": "Enchantment",
+    "text": "Whenever you sacrifice another permanent, you may pay {2}. If you do, this enchantment deals 2 damage to any target.",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{1}{R}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever you sacrifice another permanent, you may pay {2}. If you do, this enchantment deals 2 damage to any target.",
+        "effects": [
+          {
+            "effect": "pay",
+            "cost": "{2}"
+          },
+          {
+            "effect": "damage",
+            "n": 2,
+            "to": {
+              "slot": 0
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "anyTarget",
+            "prompt": "any target",
+            "filter": {
+              "types": [
+                "creature",
+                "planeswalker"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "event": "sacrificed",
+          "others": true,
+          "filter": {
+            "types": [],
+            "noneOf": [
+              "Instant",
+              "Sorcery"
+            ],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you"
+        },
+        "optional": true
+      }
+    ],
+    "colors": "R",
+    "manaValue": 3
+  }
+}

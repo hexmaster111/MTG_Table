@@ -1,0 +1,77 @@
+{
+  "card": {
+    "name": "Selesnya Evangel",
+    "layout": "normal",
+    "manaCost": "{G}{W}",
+    "manaValue": 2,
+    "type": "Creature — Elf Shaman",
+    "text": "{1}, {T}, Tap an untapped creature you control: Create a 1/1 green Saproling creature token.",
+    "colors": "WG",
+    "power": "1",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Elf Shaman",
+    "power": "1",
+    "toughness": "2",
+    "manaCost": "{G}{W}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{1}, {T}, Tap an untapped creature you control: Create a 1/1 green Saproling creature token.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "1/1 Saproling"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "untapped creature to tap",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1,
+            "other": true,
+            "untapped": true
+          }
+        ],
+        "cost": {
+          "mana": "{1}",
+          "tap": true,
+          "tapOthers": {
+            "kind": "card",
+            "prompt": "untapped creature to tap",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1,
+            "other": true,
+            "untapped": true
+          }
+        }
+      }
+    ],
+    "colors": "WG",
+    "manaValue": 2
+  }
+}

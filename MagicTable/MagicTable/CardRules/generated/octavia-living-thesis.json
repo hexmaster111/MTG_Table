@@ -1,0 +1,58 @@
+{
+  "card": {
+    "name": "Octavia, Living Thesis",
+    "layout": "normal",
+    "manaCost": "{8}{U}{U}",
+    "manaValue": 10,
+    "type": "Legendary Creature — Elemental Octopus",
+    "text": "This spell costs {8} less to cast if you have eight or more instant and/or sorcery cards in your graveyard.\nWard {8}\nMagecraft — Whenever you cast or copy an instant or sorcery spell, target creature has base power and toughness 8/8 until end of turn.",
+    "colors": "U",
+    "power": "8",
+    "toughness": "8"
+  },
+  "rules": {
+    "type": "Legendary Creature — Elemental Octopus",
+    "power": "8",
+    "toughness": "8",
+    "manaCost": "{8}{U}{U}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This spell costs {8} less to cast if you have eight or more instant and/or sorcery cards in your graveyard.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever you cast or copy an instant or sorcery spell, target creature has base power and toughness 8/8 until end of turn.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "target creature has base power and toughness 8/8 until end of turn."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "cast",
+          "others": true,
+          "filter": {
+            "types": [
+              "instant",
+              "sorcery"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": "",
+            "anyType": true
+          },
+          "whose": "you"
+        }
+      }
+    ],
+    "keywords": [
+      "ward"
+    ],
+    "colors": "U",
+    "manaValue": 10
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "card": {
+    "name": "Anya, Merciless Angel",
+    "layout": "normal",
+    "manaCost": "{3}{R}{W}",
+    "manaValue": 5,
+    "type": "Legendary Creature — Angel",
+    "text": "Flying\nAnya gets +3/+3 for each opponent whose life total is less than half their starting life total.\nAs long as an opponent's life total is less than half their starting life total, Anya has indestructible.",
+    "colors": "WR",
+    "power": "4",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Legendary Creature — Angel",
+    "power": "4",
+    "toughness": "4",
+    "manaCost": "{3}{R}{W}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Anya gets +3/+3 for each opponent whose life total is less than half their starting life total.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "static",
+        "text": "As long as an opponent's life total is less than half their starting life total, Anya has indestructible.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "WR",
+    "manaValue": 5
+  }
+}

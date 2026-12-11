@@ -1,0 +1,59 @@
+{
+  "card": {
+    "name": "Chain Lightning",
+    "layout": "normal",
+    "manaCost": "{R}",
+    "manaValue": 1,
+    "type": "Sorcery",
+    "text": "Chain Lightning deals 3 damage to any target. Then that player or that permanent's controller may pay {R}{R}. If the player does, they may copy this spell and may choose a new target for that copy.",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{R}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Chain Lightning deals 3 damage to any target. Then that player or that permanent's controller may pay {R}{R}. If the player does, they may copy this spell and may choose a new target for that copy.",
+        "effects": [
+          {
+            "effect": "damage",
+            "n": 3,
+            "to": {
+              "slot": 0
+            }
+          },
+          {
+            "effect": "byHand",
+            "text": "Then that player or that permanent's controller may pay {R}{R}."
+          },
+          {
+            "effect": "byHand",
+            "text": "If the player does, they may copy this spell and may choose a new target for that copy."
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "anyTarget",
+            "prompt": "any target",
+            "filter": {
+              "types": [
+                "creature",
+                "planeswalker"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ]
+      }
+    ],
+    "colors": "R",
+    "manaValue": 1
+  }
+}

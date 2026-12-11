@@ -1,0 +1,71 @@
+{
+  "card": {
+    "name": "Mold Shambler",
+    "layout": "normal",
+    "manaCost": "{3}{G}",
+    "manaValue": 4,
+    "type": "Creature — Fungus Beast",
+    "text": "Kicker {1}{G} (You may pay an additional {1}{G} as you cast this spell.)\nWhen this creature enters, if it was kicked, destroy target noncreature permanent.",
+    "colors": "G",
+    "power": "3",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Fungus Beast",
+    "power": "3",
+    "toughness": "3",
+    "manaCost": "{3}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, if it was kicked, destroy target noncreature permanent.",
+        "effects": [
+          {
+            "effect": "ifKicked",
+            "then": [
+              {
+                "effect": "move",
+                "what": {
+                  "slot": 0
+                },
+                "to": "graveyard",
+                "destroy": true
+              }
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target noncreature permanent",
+            "filter": {
+              "types": [],
+              "noneOf": [
+                "creature",
+                "Instant",
+                "Sorcery"
+              ],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "kicker"
+    ],
+    "colors": "G",
+    "manaValue": 4,
+    "kicker": {
+      "cost": "{1}{G}"
+    }
+  }
+}

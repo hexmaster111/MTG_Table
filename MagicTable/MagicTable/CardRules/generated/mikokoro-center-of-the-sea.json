@@ -1,0 +1,34 @@
+{
+  "card": {
+    "name": "Mikokoro, Center of the Sea",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Legendary Land",
+    "text": "{T}: Add {C}.\n{2}, {T}: Each player draws a card.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Legendary Land",
+    "produces": "C",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{2}, {T}: Each player draws a card.",
+        "effects": [
+          {
+            "effect": "draw",
+            "who": "eachPlayer",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{2}",
+          "tap": true
+        }
+      }
+    ],
+    "colors": ""
+  }
+}

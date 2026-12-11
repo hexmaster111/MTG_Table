@@ -1,0 +1,74 @@
+{
+  "card": {
+    "name": "Noble Templar",
+    "layout": "normal",
+    "manaCost": "{5}{W}",
+    "manaValue": 6,
+    "type": "Creature — Human Cleric Soldier",
+    "text": "Vigilance\nPlainscycling {2} ({2}, Discard this card: Search your library for a Plains card, reveal it, put it into your hand, then shuffle.)",
+    "colors": "W",
+    "power": "3",
+    "toughness": "6"
+  },
+  "rules": {
+    "type": "Creature — Human Cleric Soldier",
+    "power": "3",
+    "toughness": "6",
+    "manaCost": "{5}{W}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "Plainscycling {2}",
+        "effects": [
+          {
+            "effect": "search",
+            "search": {
+              "text": "a Plains",
+              "reveal": true,
+              "types": [
+                "Plains"
+              ],
+              "count": 1,
+              "to": "hand"
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "library",
+            "prompt": "a Plains",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "whose": "you",
+            "max": 1,
+            "search": {
+              "text": "a Plains",
+              "reveal": true,
+              "types": [
+                "Plains"
+              ],
+              "count": 1,
+              "to": "hand"
+            }
+          }
+        ],
+        "cost": {
+          "mana": "{2}",
+          "discardSelf": true
+        },
+        "fromHand": true
+      }
+    ],
+    "keywords": [
+      "vigilance",
+      "plainscycling"
+    ],
+    "colors": "W",
+    "manaValue": 6
+  }
+}

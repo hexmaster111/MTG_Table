@@ -1,0 +1,83 @@
+{
+  "card": {
+    "name": "Mercurial Chemister",
+    "layout": "normal",
+    "manaCost": "{3}{U}{R}",
+    "manaValue": 5,
+    "type": "Creature — Human Wizard",
+    "text": "{U}, {T}: Draw two cards.\n{R}, {T}, Discard a card: This creature deals damage to target creature equal to the discarded card's mana value.",
+    "colors": "UR",
+    "power": "2",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Human Wizard",
+    "power": "2",
+    "toughness": "3",
+    "manaCost": "{3}{U}{R}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{U}, {T}: Draw two cards.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 2
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{U}",
+          "tap": true
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "{R}, {T}, Discard a card: This creature deals damage to target creature equal to the discarded card's mana value.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "This creature deals damage to target creature equal to the discarded card's mana value."
+          }
+        ],
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "a card to discard",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "hand",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "mana": "{R}",
+          "tap": true,
+          "discard": {
+            "kind": "card",
+            "prompt": "a card to discard",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "hand",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        }
+      }
+    ],
+    "colors": "UR",
+    "manaValue": 5
+  }
+}

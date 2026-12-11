@@ -1,0 +1,65 @@
+{
+  "card": {
+    "name": "Stromkirk Captain",
+    "layout": "normal",
+    "manaCost": "{1}{B}{R}",
+    "manaValue": 3,
+    "type": "Creature — Vampire Soldier",
+    "text": "First strike\nOther Vampire creatures you control get +1/+1 and have first strike.",
+    "colors": "BR",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Vampire Soldier",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{1}{B}{R}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Other Vampire creatures you control get +1/+1 and have first strike.",
+        "effects": [
+          {
+            "effect": "lord",
+            "other": true,
+            "filter": {
+              "types": [
+                "Vampire",
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "p": 1,
+            "t": 1
+          },
+          {
+            "effect": "grantKeyword",
+            "filter": {
+              "types": [
+                "Vampire",
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "other": true,
+            "keywords": [
+              "first"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "first"
+    ],
+    "colors": "BR",
+    "manaValue": 3
+  }
+}

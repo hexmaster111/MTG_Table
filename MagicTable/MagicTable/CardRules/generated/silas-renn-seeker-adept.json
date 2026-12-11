@@ -1,0 +1,47 @@
+{
+  "card": {
+    "name": "Silas Renn, Seeker Adept",
+    "layout": "normal",
+    "manaCost": "{1}{U}{B}",
+    "manaValue": 3,
+    "type": "Legendary Artifact Creature — Human",
+    "text": "Deathtouch\nWhenever Silas Renn deals combat damage to a player, choose target artifact card in your graveyard. You may cast that card this turn.\nPartner (You can have two commanders if both have partner.)",
+    "colors": "UB",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Legendary Artifact Creature — Human",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{1}{U}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever Silas Renn deals combat damage to a player, choose target artifact card in your graveyard. You may cast that card this turn.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "choose target artifact card in your graveyard."
+          },
+          {
+            "effect": "byHand",
+            "text": "You may cast that card this turn."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "dealsCombatDamage",
+          "self": true
+        },
+        "optional": true
+      }
+    ],
+    "keywords": [
+      "deathtouch",
+      "partner"
+    ],
+    "colors": "UB",
+    "manaValue": 3
+  }
+}

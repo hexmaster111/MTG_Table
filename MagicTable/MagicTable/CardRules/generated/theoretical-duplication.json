@@ -1,0 +1,26 @@
+{
+  "card": {
+    "name": "Theoretical Duplication",
+    "layout": "normal",
+    "manaCost": "{2}{U}",
+    "manaValue": 3,
+    "type": "Instant",
+    "text": "Whenever a nontoken creature an opponent controls enters this turn, create a token that's a copy of that creature.",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{2}{U}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever a nontoken creature an opponent controls enters this turn, create a token that's a copy of that creature.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "U",
+    "manaValue": 3
+  }
+}

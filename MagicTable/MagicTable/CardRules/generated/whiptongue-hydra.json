@@ -1,0 +1,52 @@
+{
+  "card": {
+    "name": "Whiptongue Hydra",
+    "layout": "normal",
+    "manaCost": "{5}{G}",
+    "manaValue": 6,
+    "type": "Creature — Lizard Hydra",
+    "text": "Reach\nWhen this creature enters, destroy all creatures with flying. Put a +1/+1 counter on this creature for each creature destroyed this way.",
+    "colors": "G",
+    "power": "4",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Lizard Hydra",
+    "power": "4",
+    "toughness": "4",
+    "manaCost": "{5}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, destroy all creatures with flying. Put a +1/+1 counter on this creature for each creature destroyed this way.",
+        "effects": [
+          {
+            "effect": "destroyAll",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "creatureKeyword": "flying"
+            }
+          },
+          {
+            "effect": "byHand",
+            "text": "Put a +1/+1 counter on this creature for each creature destroyed this way."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "reach"
+    ],
+    "colors": "G",
+    "manaValue": 6
+  }
+}

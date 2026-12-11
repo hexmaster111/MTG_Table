@@ -1,0 +1,40 @@
+{
+  "card": {
+    "name": "Faithless Looting",
+    "layout": "normal",
+    "manaCost": "{R}",
+    "manaValue": 1,
+    "type": "Sorcery",
+    "text": "Draw two cards, then discard two cards.\nFlashback {2}{R} (You may cast this card from your graveyard for its flashback cost. Then exile it.)",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{R}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Draw two cards, then discard two cards.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 2
+          },
+          {
+            "effect": "discard",
+            "slot": -1,
+            "n": 2
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "flashback"
+    ],
+    "colors": "R",
+    "manaValue": 1,
+    "flashback": "{2}{R}"
+  }
+}

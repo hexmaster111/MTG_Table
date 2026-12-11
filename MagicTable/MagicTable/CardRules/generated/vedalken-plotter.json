@@ -1,0 +1,37 @@
+{
+  "card": {
+    "name": "Vedalken Plotter",
+    "layout": "normal",
+    "manaCost": "{2}{U}",
+    "manaValue": 3,
+    "type": "Creature — Vedalken Wizard",
+    "text": "When this creature enters, exchange control of target land you control and target land an opponent controls.",
+    "colors": "U",
+    "power": "1",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Vedalken Wizard",
+    "power": "1",
+    "toughness": "1",
+    "manaCost": "{2}{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, exchange control of target land you control and target land an opponent controls.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "exchange control of target land you control and target land an opponent controls."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "colors": "U",
+    "manaValue": 3
+  }
+}

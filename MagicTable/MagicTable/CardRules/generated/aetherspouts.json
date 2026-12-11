@@ -1,0 +1,31 @@
+{
+  "card": {
+    "name": "Aetherspouts",
+    "layout": "normal",
+    "manaCost": "{3}{U}{U}",
+    "manaValue": 5,
+    "type": "Instant",
+    "text": "For each attacking creature, its owner puts it on their choice of the top or bottom of their library.",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{3}{U}{U}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "For each attacking creature, its owner puts it on their choice of the top or bottom of their library.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "For each attacking creature, its owner puts it on their choice of the top or bottom of their library."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "U",
+    "manaValue": 5
+  }
+}

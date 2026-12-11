@@ -1,0 +1,45 @@
+{
+  "card": {
+    "name": "Nils, Discipline Enforcer",
+    "layout": "normal",
+    "manaCost": "{2}{W}",
+    "manaValue": 3,
+    "type": "Legendary Creature — Human Cleric",
+    "text": "At the beginning of your end step, for each player, put a +1/+1 counter on up to one target creature that player controls.\nEach creature with one or more counters on it can't attack you or planeswalkers you control unless its controller pays {X}, where X is the number of counters on that creature.",
+    "colors": "W",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Legendary Creature — Human Cleric",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{2}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of your end step, for each player, put a +1/+1 counter on up to one target creature that player controls.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "for each player, put a +1/+1 counter on up to one target creature that player controls."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "endStep",
+          "self": true,
+          "whose": "you"
+        }
+      },
+      {
+        "kind": "static",
+        "text": "Each creature with one or more counters on it can't attack you or planeswalkers you control unless its controller pays {X}, where X is the number of counters on that creature.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "W",
+    "manaValue": 3
+  }
+}

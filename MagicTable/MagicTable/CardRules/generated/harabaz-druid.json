@@ -1,0 +1,22 @@
+{
+  "card": {
+    "name": "Harabaz Druid",
+    "layout": "normal",
+    "manaCost": "{1}{G}",
+    "manaValue": 2,
+    "type": "Creature — Human Druid Ally",
+    "text": "{T}: Add X mana of any one color, where X is the number of Allies you control.",
+    "colors": "G",
+    "power": "0",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Human Druid Ally",
+    "power": "0",
+    "toughness": "1",
+    "produces": "*",
+    "manaCost": "{1}{G}",
+    "colors": "G",
+    "manaValue": 2
+  }
+}

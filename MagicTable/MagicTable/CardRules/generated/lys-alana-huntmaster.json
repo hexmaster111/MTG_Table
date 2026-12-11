@@ -1,0 +1,50 @@
+{
+  "card": {
+    "name": "Lys Alana Huntmaster",
+    "layout": "normal",
+    "manaCost": "{2}{G}{G}",
+    "manaValue": 4,
+    "type": "Creature — Elf Warrior",
+    "text": "Whenever you cast an Elf spell, you may create a 1/1 green Elf Warrior creature token.",
+    "colors": "G",
+    "power": "3",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Elf Warrior",
+    "power": "3",
+    "toughness": "3",
+    "manaCost": "{2}{G}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever you cast an Elf spell, you may create a 1/1 green Elf Warrior creature token.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "1/1 Elf Warrior"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "cast",
+          "others": true,
+          "filter": {
+            "types": [
+              "Elf"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you"
+        },
+        "optional": true
+      }
+    ],
+    "colors": "G",
+    "manaValue": 4
+  }
+}

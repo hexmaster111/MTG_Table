@@ -1,0 +1,43 @@
+{
+  "card": {
+    "name": "Merfolk Looter",
+    "layout": "normal",
+    "manaCost": "{1}{U}",
+    "manaValue": 2,
+    "type": "Creature — Merfolk Rogue",
+    "text": "{T}: Draw a card, then discard a card.",
+    "colors": "U",
+    "power": "1",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Merfolk Rogue",
+    "power": "1",
+    "toughness": "1",
+    "manaCost": "{1}{U}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{T}: Draw a card, then discard a card.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 1
+          },
+          {
+            "effect": "discard",
+            "slot": -1,
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "tap": true
+        }
+      }
+    ],
+    "colors": "U",
+    "manaValue": 2
+  }
+}

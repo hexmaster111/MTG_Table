@@ -1,0 +1,61 @@
+{
+  "card": {
+    "name": "Viridian Zealot",
+    "layout": "normal",
+    "manaCost": "{G}{G}",
+    "manaValue": 2,
+    "type": "Creature — Elf Warrior",
+    "text": "{1}{G}, Sacrifice this creature: Destroy target artifact or enchantment.",
+    "colors": "G",
+    "power": "2",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Elf Warrior",
+    "power": "2",
+    "toughness": "1",
+    "manaCost": "{G}{G}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{1}{G}, Sacrifice this creature: Destroy target artifact or enchantment.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "graveyard",
+            "destroy": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target artifact or enchantment",
+            "filter": {
+              "types": [
+                "artifact",
+                "enchantment"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "anyType": true
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "mana": "{1}{G}",
+          "sacrificeSelf": true
+        }
+      }
+    ],
+    "colors": "G",
+    "manaValue": 2
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "card": {
+    "name": "Brilliant Plan",
+    "layout": "normal",
+    "manaCost": "{4}{U}",
+    "manaValue": 5,
+    "type": "Sorcery",
+    "text": "Draw three cards.",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{4}{U}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Draw three cards.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 3
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "U",
+    "manaValue": 5
+  }
+}

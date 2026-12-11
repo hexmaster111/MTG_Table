@@ -1,0 +1,87 @@
+{
+  "card": {
+    "name": "Simic Ascendancy",
+    "layout": "normal",
+    "manaCost": "{G}{U}",
+    "manaValue": 2,
+    "type": "Enchantment",
+    "text": "{1}{G}{U}: Put a +1/+1 counter on target creature you control.\nWhenever one or more +1/+1 counters are put on a creature you control, put that many growth counters on this enchantment.\nAt the beginning of your upkeep, if this enchantment has twenty or more growth counters on it, you win the game.",
+    "colors": "UG"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{G}{U}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{1}{G}{U}: Put a +1/+1 counter on target creature you control.",
+        "effects": [
+          {
+            "effect": "counter",
+            "n": 1,
+            "kind": "+1/+1",
+            "who": {
+              "slot": 0
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature you control",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "mana": "{1}{G}{U}"
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever one or more +1/+1 counters are put on a creature you control, put that many growth counters on this enchantment.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "At the beginning of your upkeep, if this enchantment has twenty or more growth counters on it, you win the game.",
+        "effects": [
+          {
+            "effect": "ifState",
+            "cond": {
+              "kind": "selfCounters",
+              "n": 20,
+              "counter": "growth"
+            },
+            "then": [
+              {
+                "effect": "win"
+              }
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "upkeep",
+          "self": true,
+          "whose": "you"
+        }
+      }
+    ],
+    "colors": "UG",
+    "manaValue": 2
+  }
+}

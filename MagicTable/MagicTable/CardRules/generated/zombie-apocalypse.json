@@ -1,0 +1,51 @@
+{
+  "card": {
+    "name": "Zombie Apocalypse",
+    "layout": "normal",
+    "manaCost": "{3}{B}{B}{B}",
+    "manaValue": 6,
+    "type": "Sorcery",
+    "text": "Return all Zombie creature cards from your graveyard to the battlefield tapped, then destroy all Humans.",
+    "colors": "B"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{3}{B}{B}{B}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Return all Zombie creature cards from your graveyard to the battlefield tapped, then destroy all Humans.",
+        "effects": [
+          {
+            "effect": "massReturn",
+            "filter": {
+              "types": [
+                "Zombie",
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "tapped": true
+          },
+          {
+            "effect": "destroyAll",
+            "filter": {
+              "types": [
+                "Human"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            }
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "B",
+    "manaValue": 6
+  }
+}

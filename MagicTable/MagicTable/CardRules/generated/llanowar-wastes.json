@@ -1,0 +1,16 @@
+{
+  "card": {
+    "name": "Llanowar Wastes",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "{T}: Add {C}.\n{T}: Add {B} or {G}. This land deals 1 damage to you.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "BGC",
+    "colors": "",
+    "lifeColors": "BG"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "card": {
+    "name": "Apex of Power",
+    "layout": "normal",
+    "manaCost": "{7}{R}{R}{R}",
+    "manaValue": 10,
+    "type": "Sorcery",
+    "text": "Exile the top seven cards of your library. Until end of turn, you may cast spells from among them.\nIf this spell was cast from your hand, add ten mana of any one color.",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "produces": "*",
+    "manaCost": "{7}{R}{R}{R}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Exile the top seven cards of your library. Until end of turn, you may cast spells from among them. If this spell was cast from your hand, add ten mana of any one color.",
+        "effects": [
+          {
+            "effect": "exileTop",
+            "n": 7
+          },
+          {
+            "effect": "byHand",
+            "text": "Until end of turn, you may cast spells from among them."
+          },
+          {
+            "effect": "byHand",
+            "text": "If this spell was cast from your hand, add ten mana of any one color."
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "R",
+    "manaValue": 10
+  }
+}

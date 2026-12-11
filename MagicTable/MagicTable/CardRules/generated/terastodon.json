@@ -1,0 +1,63 @@
+{
+  "card": {
+    "name": "Terastodon",
+    "layout": "normal",
+    "manaCost": "{6}{G}{G}",
+    "manaValue": 8,
+    "type": "Creature — Elephant",
+    "text": "When this creature enters, you may destroy up to three target noncreature permanents. For each permanent put into a graveyard this way, its controller creates a 3/3 green Elephant creature token.",
+    "colors": "G",
+    "power": "9",
+    "toughness": "9"
+  },
+  "rules": {
+    "type": "Creature — Elephant",
+    "power": "9",
+    "toughness": "9",
+    "manaCost": "{6}{G}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, you may destroy up to three target noncreature permanents. For each permanent put into a graveyard this way, its controller creates a 3/3 green Elephant creature token.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "graveyard",
+            "destroy": true
+          },
+          {
+            "effect": "byHand",
+            "text": "For each permanent put into a graveyard this way, its controller creates a 3/3 green Elephant creature token."
+          }
+        ],
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "up to three target noncreature permanents",
+            "filter": {
+              "types": [],
+              "noneOf": [
+                "creature",
+                "Instant",
+                "Sorcery"
+              ],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "max": 3
+          }
+        ],
+        "trigger": {
+          "self": true
+        },
+        "optional": true
+      }
+    ],
+    "colors": "G",
+    "manaValue": 8
+  }
+}

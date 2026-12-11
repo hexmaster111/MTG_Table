@@ -1,0 +1,40 @@
+{
+  "card": {
+    "name": "Arbiter of Knollridge",
+    "layout": "normal",
+    "manaCost": "{6}{W}",
+    "manaValue": 7,
+    "type": "Creature — Giant Wizard",
+    "text": "Vigilance\nWhen this creature enters, each player's life total becomes the highest life total among all players.",
+    "colors": "W",
+    "power": "5",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Creature — Giant Wizard",
+    "power": "5",
+    "toughness": "5",
+    "manaCost": "{6}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, each player's life total becomes the highest life total among all players.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "each player's life total becomes the highest life total among all players."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "vigilance"
+    ],
+    "colors": "W",
+    "manaValue": 7
+  }
+}

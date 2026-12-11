@@ -1,0 +1,52 @@
+{
+  "card": {
+    "name": "Kraum, Ludevic's Opus",
+    "layout": "normal",
+    "manaCost": "{3}{U}{R}",
+    "manaValue": 5,
+    "type": "Legendary Creature — Zombie Horror",
+    "text": "Flying, haste\nWhenever an opponent casts their second spell each turn, draw a card.\nPartner (You can have two commanders if both have partner.)",
+    "colors": "UR",
+    "power": "4",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Legendary Creature — Zombie Horror",
+    "power": "4",
+    "toughness": "4",
+    "manaCost": "{3}{U}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever an opponent casts their second spell each turn, draw a card.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "cast",
+          "others": true,
+          "filter": {
+            "types": [],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "opponents",
+          "nthSpell": 2
+        }
+      }
+    ],
+    "keywords": [
+      "flying",
+      "haste",
+      "partner"
+    ],
+    "colors": "UR",
+    "manaValue": 5
+  }
+}

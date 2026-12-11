@@ -1,0 +1,44 @@
+{
+  "card": {
+    "name": "Djinn of Infinite Deceits",
+    "layout": "normal",
+    "manaCost": "{4}{U}{U}",
+    "manaValue": 6,
+    "type": "Creature — Djinn",
+    "text": "Flying\n{T}: Exchange control of two target nonlegendary creatures. You can't activate this ability during combat.",
+    "colors": "U",
+    "power": "2",
+    "toughness": "7"
+  },
+  "rules": {
+    "type": "Creature — Djinn",
+    "power": "2",
+    "toughness": "7",
+    "manaCost": "{4}{U}{U}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{T}: Exchange control of two target nonlegendary creatures. You can't activate this ability during combat.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Exchange control of two target nonlegendary creatures."
+          },
+          {
+            "effect": "byHand",
+            "text": "You can't activate this ability during combat."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "tap": true
+        }
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "U",
+    "manaValue": 6
+  }
+}

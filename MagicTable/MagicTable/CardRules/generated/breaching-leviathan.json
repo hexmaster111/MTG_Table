@@ -1,0 +1,60 @@
+{
+  "card": {
+    "name": "Breaching Leviathan",
+    "layout": "normal",
+    "manaCost": "{7}{U}{U}",
+    "manaValue": 9,
+    "type": "Creature — Leviathan",
+    "text": "When this creature enters, if you cast it from your hand, tap all nonblue creatures. Those creatures don't untap during their controllers' next untap steps.",
+    "colors": "U",
+    "power": "9",
+    "toughness": "9"
+  },
+  "rules": {
+    "type": "Creature — Leviathan",
+    "power": "9",
+    "toughness": "9",
+    "manaCost": "{7}{U}{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, if you cast it from your hand, tap all nonblue creatures. Those creatures don't untap during their controllers' next untap steps.",
+        "effects": [
+          {
+            "effect": "ifState",
+            "cond": {
+              "kind": "castFromHand"
+            },
+            "then": [
+              {
+                "effect": "tap",
+                "what": {
+                  "group": {
+                    "types": [
+                      "creature"
+                    ],
+                    "noneOf": [],
+                    "colors": "",
+                    "notColors": "U"
+                  }
+                },
+                "tap": true
+              },
+              {
+                "effect": "byHand",
+                "text": "Those creatures don't untap during their controllers' next untap steps."
+              }
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "colors": "U",
+    "manaValue": 9
+  }
+}

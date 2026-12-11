@@ -1,0 +1,49 @@
+{
+  "card": {
+    "name": "Empyrean Eagle",
+    "layout": "normal",
+    "manaCost": "{1}{W}{U}",
+    "manaValue": 3,
+    "type": "Creature — Bird Spirit",
+    "text": "Flying\nOther creatures you control with flying get +1/+1.",
+    "colors": "WU",
+    "power": "2",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Bird Spirit",
+    "power": "2",
+    "toughness": "3",
+    "manaCost": "{1}{W}{U}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Other creatures you control with flying get +1/+1.",
+        "effects": [
+          {
+            "effect": "lord",
+            "other": true,
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "creatureKeyword": "flying"
+            },
+            "p": 1,
+            "t": 1
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "WU",
+    "manaValue": 3
+  }
+}

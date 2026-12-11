@@ -1,0 +1,71 @@
+{
+  "card": {
+    "name": "Sylvan Offering",
+    "layout": "normal",
+    "manaCost": "{X}{G}",
+    "manaValue": 1,
+    "type": "Sorcery",
+    "text": "Choose an opponent. You and that player each create an X/X green Treefolk creature token.\nChoose an opponent. You and that player each create X 1/1 green Elf Warrior creature tokens.",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{X}{G}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Choose an opponent. You and that player each create an X/X green Treefolk creature token. Choose an opponent. You and that player each create X 1/1 green Elf Warrior creature tokens.",
+        "effects": [
+          {
+            "effect": "chosen"
+          },
+          {
+            "effect": "byHand",
+            "text": "You and that player each create an X/X green Treefolk creature token."
+          },
+          {
+            "effect": "chosen",
+            "slot": 1
+          },
+          {
+            "effect": "byHand",
+            "text": "You and that player each create X 1/1 green Elf Warrior creature tokens."
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "player",
+            "prompt": "an opponent",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "opponents",
+            "min": 1,
+            "max": 1
+          },
+          {
+            "kind": "player",
+            "prompt": "an opponent",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "opponents",
+            "min": 1,
+            "max": 1
+          }
+        ]
+      }
+    ],
+    "colors": "G",
+    "manaValue": 1
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "card": {
+    "name": "Treasury Thrull",
+    "layout": "normal",
+    "manaCost": "{4}{W}{B}",
+    "manaValue": 6,
+    "type": "Creature — Thrull",
+    "text": "Extort (Whenever you cast a spell, you may pay {W/B}. If you do, each opponent loses 1 life and you gain that much life.)\nWhenever this creature attacks, you may return target artifact, creature, or enchantment card from your graveyard to your hand.",
+    "colors": "WB",
+    "power": "4",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Thrull",
+    "power": "4",
+    "toughness": "4",
+    "manaCost": "{4}{W}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever this creature attacks, you may return target artifact, creature, or enchantment card from your graveyard to your hand.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "hand",
+            "toController": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target artifact, creature, or enchantment card",
+            "filter": {
+              "types": [
+                "artifact",
+                "creature",
+                "enchantment"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "anyType": true
+            },
+            "zone": "graveyard",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "event": "attacks",
+          "self": true
+        },
+        "optional": true
+      }
+    ],
+    "keywords": [
+      "extort"
+    ],
+    "colors": "WB",
+    "manaValue": 6
+  }
+}

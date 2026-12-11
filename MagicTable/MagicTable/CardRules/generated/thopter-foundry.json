@@ -1,0 +1,74 @@
+{
+  "card": {
+    "name": "Thopter Foundry",
+    "layout": "normal",
+    "manaCost": "{W/B}{U}",
+    "manaValue": 2,
+    "type": "Artifact",
+    "text": "{1}, Sacrifice a nontoken artifact: Create a 1/1 blue Thopter artifact creature token with flying. You gain 1 life.",
+    "colors": "WUB"
+  },
+  "rules": {
+    "type": "Artifact",
+    "manaCost": "{W/B}{U}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{1}, Sacrifice a nontoken artifact: Create a 1/1 blue Thopter artifact creature token with flying. You gain 1 life.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "1/1 Thopter"
+          },
+          {
+            "effect": "life",
+            "delta": 1
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "nontoken artifact to sacrifice",
+            "filter": {
+              "types": [
+                "artifact"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "nonToken": true
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "mana": "{1}",
+          "sacrifice": {
+            "kind": "card",
+            "prompt": "nontoken artifact to sacrifice",
+            "filter": {
+              "types": [
+                "artifact"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "nonToken": true
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        }
+      }
+    ],
+    "colors": "WUB",
+    "manaValue": 2
+  }
+}

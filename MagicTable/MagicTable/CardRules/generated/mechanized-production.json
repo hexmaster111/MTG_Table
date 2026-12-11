@@ -1,0 +1,75 @@
+{
+  "card": {
+    "name": "Mechanized Production",
+    "layout": "normal",
+    "manaCost": "{2}{U}{U}",
+    "manaValue": 4,
+    "type": "Enchantment — Aura",
+    "text": "Enchant artifact you control\nAt the beginning of your upkeep, create a token that's a copy of enchanted artifact. Then if you control eight or more artifacts with the same name as one another, you win the game.",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Enchantment — Aura",
+    "manaCost": "{2}{U}{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Enchant artifact you control",
+        "effects": [
+          {
+            "effect": "attach"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "artifact to enchant",
+            "filter": {
+              "types": [
+                "artifact"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1,
+            "other": true
+          }
+        ],
+        "trigger": {
+          "self": true
+        },
+        "optional": true
+      },
+      {
+        "kind": "triggered",
+        "text": "At the beginning of your upkeep, create a token that's a copy of enchanted artifact. Then if you control eight or more artifacts with the same name as one another, you win the game.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "create a token that's a copy of enchanted artifact."
+          },
+          {
+            "effect": "byHand",
+            "text": "Then if you control eight or more artifacts with the same name as one another, you win the game."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "upkeep",
+          "self": true,
+          "whose": "you"
+        }
+      }
+    ],
+    "keywords": [
+      "enchant"
+    ],
+    "colors": "U",
+    "manaValue": 4
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "card": {
+    "name": "Sanctum Weaver",
+    "layout": "normal",
+    "manaCost": "{1}{G}",
+    "manaValue": 2,
+    "type": "Enchantment Creature — Dryad",
+    "text": "{T}: Add X mana of any one color, where X is the number of enchantments you control.",
+    "colors": "G",
+    "power": "0",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Enchantment Creature — Dryad",
+    "power": "0",
+    "toughness": "2",
+    "produces": "*",
+    "manaCost": "{1}{G}",
+    "colors": "G",
+    "manaValue": 2
+  }
+}

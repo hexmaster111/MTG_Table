@@ -1,0 +1,38 @@
+{
+  "card": {
+    "name": "Leonin Bladetrap",
+    "layout": "normal",
+    "manaCost": "{3}",
+    "manaValue": 3,
+    "type": "Artifact",
+    "text": "Flash (You may cast this spell any time you could cast an instant.)\n{2}, Sacrifice this artifact: It deals 2 damage to each attacking creature without flying.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact",
+    "manaCost": "{3}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{2}, Sacrifice this artifact: It deals 2 damage to each attacking creature without flying.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "It deals 2 damage to each attacking creature without flying."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "mana": "{2}",
+          "sacrificeSelf": true
+        }
+      }
+    ],
+    "keywords": [
+      "flash"
+    ],
+    "colors": "",
+    "manaValue": 3
+  }
+}

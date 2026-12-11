@@ -1,0 +1,46 @@
+{
+  "card": {
+    "name": "Karn's Bastion",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "{T}: Add {C}.\n{4}, {T}: Proliferate. (Choose any number of permanents and/or players, then give each another counter of each kind already there.)",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "C",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{4}, {T}: Proliferate.",
+        "effects": [
+          {
+            "effect": "proliferate"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "permanents to proliferate",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "max": 99,
+            "withCounters": true
+          }
+        ],
+        "cost": {
+          "mana": "{4}",
+          "tap": true
+        }
+      }
+    ],
+    "colors": ""
+  }
+}

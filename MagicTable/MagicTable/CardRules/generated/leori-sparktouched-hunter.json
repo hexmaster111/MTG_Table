@@ -1,0 +1,51 @@
+{
+  "card": {
+    "name": "Leori, Sparktouched Hunter",
+    "layout": "normal",
+    "manaCost": "{U}{R}{W}",
+    "manaValue": 3,
+    "type": "Legendary Creature — Elemental Cat",
+    "text": "Flying, vigilance\nWhenever Leori deals combat damage to a player, choose a planeswalker type. Until end of turn, whenever you activate an ability of a planeswalker of that type, copy that ability. You may choose new targets for the copies.",
+    "colors": "WUR",
+    "power": "3",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Legendary Creature — Elemental Cat",
+    "power": "3",
+    "toughness": "3",
+    "manaCost": "{U}{R}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever Leori deals combat damage to a player, choose a planeswalker type. Until end of turn, whenever you activate an ability of a planeswalker of that type, copy that ability. You may choose new targets for the copies.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "choose a planeswalker type."
+          },
+          {
+            "effect": "byHand",
+            "text": "Until end of turn, whenever you activate an ability of a planeswalker of that type, copy that ability."
+          },
+          {
+            "effect": "byHand",
+            "text": "You may choose new targets for the copies."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "dealsCombatDamage",
+          "self": true
+        },
+        "optional": true
+      }
+    ],
+    "keywords": [
+      "flying",
+      "vigilance"
+    ],
+    "colors": "WUR",
+    "manaValue": 3
+  }
+}

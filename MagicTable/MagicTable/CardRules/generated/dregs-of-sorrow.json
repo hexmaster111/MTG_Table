@@ -1,0 +1,55 @@
+{
+  "card": {
+    "name": "Dregs of Sorrow",
+    "layout": "normal",
+    "manaCost": "{X}{4}{B}",
+    "manaValue": 5,
+    "type": "Sorcery",
+    "text": "Destroy X target nonblack creatures. Draw X cards.",
+    "colors": "B"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{X}{4}{B}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Destroy X target nonblack creatures. Draw X cards.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "graveyard",
+            "destroy": true
+          },
+          {
+            "effect": "draw",
+            "n": -1
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "x target nonblack creatures",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "B"
+            },
+            "zone": "battlefield",
+            "max": 99,
+            "maxIsX": true
+          }
+        ]
+      }
+    ],
+    "colors": "B",
+    "manaValue": 5
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "card": {
+    "name": "Shared Trauma",
+    "layout": "normal",
+    "manaCost": "{B}",
+    "manaValue": 1,
+    "type": "Sorcery",
+    "text": "Join forces — Starting with you, each player may pay any amount of mana. Each player mills X cards, where X is the total amount of mana paid this way.",
+    "colors": "B"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{B}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Starting with you, each player may pay any amount of mana. Each player mills X cards, where X is the total amount of mana paid this way.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Starting with you, each player may pay any amount of mana."
+          },
+          {
+            "effect": "byHand",
+            "text": "Each player mills X cards, where X is the total amount of mana paid this way."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "B",
+    "manaValue": 1
+  }
+}

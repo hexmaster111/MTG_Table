@@ -1,0 +1,31 @@
+{
+  "card": {
+    "name": "Tidings",
+    "layout": "normal",
+    "manaCost": "{3}{U}{U}",
+    "manaValue": 5,
+    "type": "Sorcery",
+    "text": "Draw four cards.",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{3}{U}{U}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Draw four cards.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 4
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "U",
+    "manaValue": 5
+  }
+}

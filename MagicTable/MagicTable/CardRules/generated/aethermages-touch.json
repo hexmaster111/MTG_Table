@@ -1,0 +1,40 @@
+{
+  "card": {
+    "name": "Aethermage's Touch",
+    "layout": "normal",
+    "manaCost": "{2}{W}{U}",
+    "manaValue": 4,
+    "type": "Instant",
+    "text": "Reveal the top four cards of your library. You may put a creature card from among them onto the battlefield. It gains \"At the beginning of your end step, return this creature to its owner's hand.\" Then put the rest of the cards revealed this way on the bottom of your library in any order.",
+    "colors": "WU"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{2}{W}{U}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Reveal the top four cards of your library. You may put a creature card from among them onto the battlefield. It gains \"At the beginning of your end step, return this creature to its owner's hand.\" Then put the rest of the cards revealed this way on the bottom of your library in any order.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Reveal the top four cards of your library."
+          },
+          {
+            "effect": "byHand",
+            "text": "You may put a creature card from among them onto the battlefield."
+          },
+          {
+            "effect": "byHand",
+            "text": "It gains \"At the beginning of your end step, return this creature to its owner's hand.\" Then put the rest of the cards revealed this way on the bottom of your library in any order."
+          }
+        ],
+        "choices": [],
+        "optional": true
+      }
+    ],
+    "colors": "WU",
+    "manaValue": 4
+  }
+}

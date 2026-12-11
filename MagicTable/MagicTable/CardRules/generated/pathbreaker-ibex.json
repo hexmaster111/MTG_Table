@@ -1,0 +1,41 @@
+{
+  "card": {
+    "name": "Pathbreaker Ibex",
+    "layout": "normal",
+    "manaCost": "{4}{G}{G}",
+    "manaValue": 6,
+    "type": "Creature — Goat",
+    "text": "Whenever this creature attacks, creatures you control gain trample and get +X/+X until end of turn, where X is the greatest power among creatures you control.",
+    "colors": "G",
+    "power": "3",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Goat",
+    "power": "3",
+    "toughness": "3",
+    "manaCost": "{4}{G}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever this creature attacks, creatures you control gain trample and get +X/+X until end of turn, where X is the greatest power among creatures you control.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "creatures you control gain trample and get +X/+X until end of turn, where X is the greatest power among creatures you control."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "attacks",
+          "self": true
+        },
+        "xFrom": {
+          "greatestPower": true
+        }
+      }
+    ],
+    "colors": "G",
+    "manaValue": 6
+  }
+}

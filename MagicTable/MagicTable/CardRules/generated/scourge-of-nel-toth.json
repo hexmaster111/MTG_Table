@@ -1,0 +1,74 @@
+{
+  "card": {
+    "name": "Scourge of Nel Toth",
+    "layout": "normal",
+    "manaCost": "{5}{B}{B}",
+    "manaValue": 7,
+    "type": "Creature — Zombie Dragon",
+    "text": "Flying\nYou may cast this creature from your graveyard by paying {B}{B} and sacrificing two creatures rather than paying its mana cost.",
+    "colors": "B",
+    "power": "6",
+    "toughness": "6"
+  },
+  "rules": {
+    "type": "Creature — Zombie Dragon",
+    "power": "6",
+    "toughness": "6",
+    "manaCost": "{5}{B}{B}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "You may cast this creature from your graveyard by paying {B}{B} and sacrificing two creatures rather than paying its mana cost.",
+        "effects": [
+          {
+            "effect": "castSelfFromGraveyard"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "creatures to sacrifice",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 2,
+            "max": 2
+          }
+        ],
+        "cost": {
+          "mana": "{B}{B}",
+          "sacrifice": {
+            "kind": "card",
+            "prompt": "creatures to sacrifice",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 2,
+            "max": 2
+          }
+        },
+        "fromGraveyard": true
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "B",
+    "manaValue": 7
+  }
+}

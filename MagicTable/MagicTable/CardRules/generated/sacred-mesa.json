@@ -1,0 +1,51 @@
+{
+  "card": {
+    "name": "Sacred Mesa",
+    "layout": "normal",
+    "manaCost": "{2}{W}",
+    "manaValue": 3,
+    "type": "Enchantment",
+    "text": "At the beginning of your upkeep, sacrifice this enchantment unless you sacrifice a Pegasus.\n{1}{W}: Create a 1/1 white Pegasus creature token with flying.",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{2}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of your upkeep, sacrifice this enchantment unless you sacrifice a Pegasus.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "sacrifice this enchantment unless you sacrifice a Pegasus."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "upkeep",
+          "self": true,
+          "whose": "you"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "{1}{W}: Create a 1/1 white Pegasus creature token with flying.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "1/1 Pegasus"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{1}{W}"
+        }
+      }
+    ],
+    "colors": "W",
+    "manaValue": 3
+  }
+}

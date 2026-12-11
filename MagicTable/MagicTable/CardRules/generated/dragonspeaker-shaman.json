@@ -1,0 +1,43 @@
+{
+  "card": {
+    "name": "Dragonspeaker Shaman",
+    "layout": "normal",
+    "manaCost": "{1}{R}{R}",
+    "manaValue": 3,
+    "type": "Creature — Human Barbarian Shaman",
+    "text": "Dragon spells you cast cost {2} less to cast.",
+    "colors": "R",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Human Barbarian Shaman",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{1}{R}{R}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Dragon spells you cast cost {2} less to cast.",
+        "effects": [
+          {
+            "effect": "costReduce",
+            "filter": {
+              "types": [
+                "Dragon"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "n": 2
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "R",
+    "manaValue": 3
+  }
+}

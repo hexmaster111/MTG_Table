@@ -1,0 +1,49 @@
+{
+  "card": {
+    "name": "Lotleth Troll",
+    "layout": "normal",
+    "manaCost": "{B}{G}",
+    "manaValue": 2,
+    "type": "Creature — Zombie Troll",
+    "text": "Trample\nDiscard a creature card: Put a +1/+1 counter on this creature.\n{B}: Regenerate this creature.",
+    "colors": "BG",
+    "power": "2",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Zombie Troll",
+    "power": "2",
+    "toughness": "1",
+    "manaCost": "{B}{G}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "Discard a creature card: Put a +1/+1 counter on this creature.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "{B}: Regenerate this creature.",
+        "effects": [
+          {
+            "effect": "regenerate",
+            "what": {
+              "self": true
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{B}"
+        }
+      }
+    ],
+    "keywords": [
+      "trample"
+    ],
+    "colors": "BG",
+    "manaValue": 2
+  }
+}

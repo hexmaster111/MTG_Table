@@ -1,0 +1,86 @@
+{
+  "card": {
+    "name": "Sulfurous Blast",
+    "layout": "normal",
+    "manaCost": "{2}{R}{R}",
+    "manaValue": 4,
+    "type": "Instant",
+    "text": "Sulfurous Blast deals 2 damage to each creature and each player. If you cast this spell during your main phase, Sulfurous Blast deals 3 damage to each creature and each player instead.",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{2}{R}{R}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Sulfurous Blast deals 2 damage to each creature and each player. If you cast this spell during your main phase, Sulfurous Blast deals 3 damage to each creature and each player instead.",
+        "effects": [
+          {
+            "effect": "ifTurnElse",
+            "condition": "mainPhase",
+            "then": [
+              {
+                "effect": "all",
+                "effects": [
+                  {
+                    "effect": "damage",
+                    "n": 3,
+                    "to": {
+                      "group": {
+                        "types": [
+                          "creature"
+                        ],
+                        "noneOf": [],
+                        "colors": "",
+                        "notColors": ""
+                      }
+                    }
+                  },
+                  {
+                    "effect": "life",
+                    "who": "eachPlayer",
+                    "delta": -3,
+                    "damage": true
+                  }
+                ]
+              }
+            ],
+            "else": [
+              {
+                "effect": "all",
+                "effects": [
+                  {
+                    "effect": "damage",
+                    "n": 2,
+                    "to": {
+                      "group": {
+                        "types": [
+                          "creature"
+                        ],
+                        "noneOf": [],
+                        "colors": "",
+                        "notColors": ""
+                      }
+                    }
+                  },
+                  {
+                    "effect": "life",
+                    "who": "eachPlayer",
+                    "delta": -2,
+                    "damage": true
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "R",
+    "manaValue": 4
+  }
+}

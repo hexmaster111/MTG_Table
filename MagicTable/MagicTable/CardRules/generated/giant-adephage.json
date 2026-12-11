@@ -1,0 +1,41 @@
+{
+  "card": {
+    "name": "Giant Adephage",
+    "layout": "normal",
+    "manaCost": "{5}{G}{G}",
+    "manaValue": 7,
+    "type": "Creature — Insect",
+    "text": "Trample\nWhenever this creature deals combat damage to a player, create a token that's a copy of this creature.",
+    "colors": "G",
+    "power": "7",
+    "toughness": "7"
+  },
+  "rules": {
+    "type": "Creature — Insect",
+    "power": "7",
+    "toughness": "7",
+    "manaCost": "{5}{G}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever this creature deals combat damage to a player, create a token that's a copy of this creature.",
+        "effects": [
+          {
+            "effect": "copySelf"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "dealsCombatDamage",
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "trample"
+    ],
+    "colors": "G",
+    "manaValue": 7
+  }
+}

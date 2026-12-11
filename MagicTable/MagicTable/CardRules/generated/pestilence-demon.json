@@ -1,0 +1,62 @@
+{
+  "card": {
+    "name": "Pestilence Demon",
+    "layout": "normal",
+    "manaCost": "{5}{B}{B}{B}",
+    "manaValue": 8,
+    "type": "Creature — Demon",
+    "text": "Flying\n{B}: This creature deals 1 damage to each creature and each player.",
+    "colors": "B",
+    "power": "7",
+    "toughness": "6"
+  },
+  "rules": {
+    "type": "Creature — Demon",
+    "power": "7",
+    "toughness": "6",
+    "manaCost": "{5}{B}{B}{B}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{B}: This creature deals 1 damage to each creature and each player.",
+        "effects": [
+          {
+            "effect": "all",
+            "effects": [
+              {
+                "effect": "damage",
+                "n": 1,
+                "to": {
+                  "group": {
+                    "types": [
+                      "creature"
+                    ],
+                    "noneOf": [],
+                    "colors": "",
+                    "notColors": ""
+                  }
+                }
+              },
+              {
+                "effect": "life",
+                "who": "eachPlayer",
+                "delta": -1,
+                "damage": true
+              }
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{B}"
+        }
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "B",
+    "manaValue": 8
+  }
+}

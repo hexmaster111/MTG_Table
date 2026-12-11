@@ -1,0 +1,86 @@
+{
+  "card": {
+    "name": "Estrid, the Masked",
+    "layout": "normal",
+    "manaCost": "{1}{G}{W}{U}",
+    "manaValue": 4,
+    "type": "Legendary Planeswalker — Estrid",
+    "text": "[+2]: Untap each enchanted permanent you control.\n[−1]: Create a white Aura enchantment token named Mask attached to another target permanent. The token has enchant permanent and umbra armor.\n[−7]: Mill seven cards. Return all non-Aura enchantment cards from your graveyard to the battlefield, then do the same for Aura cards.\nEstrid, the Masked can be your commander.",
+    "colors": "WUG",
+    "loyalty": "3"
+  },
+  "rules": {
+    "type": "Legendary Planeswalker — Estrid",
+    "manaCost": "{1}{G}{W}{U}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "[+2]: Untap each enchanted permanent you control.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Untap each enchanted permanent you control."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "loyalty": 2,
+          "counterKind": "loyalty"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "[−1]: Create a white Aura enchantment token named Mask attached to another target permanent. The token has enchant permanent and umbra armor.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Create a white Aura enchantment token named Mask attached to another target permanent."
+          },
+          {
+            "effect": "byHand",
+            "text": "The token has enchant permanent and umbra armor."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "loyalty": -1,
+          "counterKind": "loyalty"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "[−7]: Mill seven cards. Return all non-Aura enchantment cards from your graveyard to the battlefield, then do the same for Aura cards.",
+        "effects": [
+          {
+            "effect": "mill",
+            "n": 7
+          },
+          {
+            "effect": "byHand",
+            "text": "Return all non-Aura enchantment cards from your graveyard to the battlefield, then do the same for Aura cards."
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "loyalty": -7,
+          "counterKind": "loyalty"
+        }
+      },
+      {
+        "kind": "static",
+        "text": "Estrid, the Masked can be your commander.",
+        "effects": [
+          {
+            "effect": "nothing"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "WUG",
+    "manaValue": 4,
+    "loyalty": "3"
+  }
+}

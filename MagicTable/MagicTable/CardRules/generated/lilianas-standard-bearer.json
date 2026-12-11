@@ -1,0 +1,51 @@
+{
+  "card": {
+    "name": "Liliana's Standard Bearer",
+    "layout": "normal",
+    "manaCost": "{2}{B}",
+    "manaValue": 3,
+    "type": "Creature — Zombie Knight",
+    "text": "Flash\nWhen this creature enters, draw X cards, where X is the number of creatures that died under your control this turn.",
+    "colors": "B",
+    "power": "3",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Zombie Knight",
+    "power": "3",
+    "toughness": "1",
+    "manaCost": "{2}{B}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, draw X cards, where X is the number of creatures that died under your control this turn.",
+        "effects": [
+          {
+            "effect": "recountX",
+            "from": {
+              "diedYours": true
+            }
+          },
+          {
+            "effect": "draw",
+            "n": -1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true
+        },
+        "xFrom": {
+          "diedYours": true
+        }
+      }
+    ],
+    "keywords": [
+      "flash"
+    ],
+    "colors": "B",
+    "manaValue": 3
+  }
+}

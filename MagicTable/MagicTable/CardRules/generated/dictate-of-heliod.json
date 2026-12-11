@@ -1,0 +1,44 @@
+{
+  "card": {
+    "name": "Dictate of Heliod",
+    "layout": "normal",
+    "manaCost": "{3}{W}{W}",
+    "manaValue": 5,
+    "type": "Enchantment",
+    "text": "Flash\nCreatures you control get +2/+2.",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{3}{W}{W}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Creatures you control get +2/+2.",
+        "effects": [
+          {
+            "effect": "lord",
+            "filter": {
+              "types": [
+                "Creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "p": 2,
+            "t": 2
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "flash"
+    ],
+    "colors": "W",
+    "manaValue": 5
+  }
+}

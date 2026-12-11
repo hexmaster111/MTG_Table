@@ -1,0 +1,37 @@
+{
+  "card": {
+    "name": "Traverse the Outlands",
+    "layout": "normal",
+    "manaCost": "{4}{G}",
+    "manaValue": 5,
+    "type": "Sorcery",
+    "text": "Search your library for up to X basic land cards, where X is the greatest power among creatures you control. Put those cards onto the battlefield tapped, then shuffle.",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{4}{G}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Search your library for up to X basic land cards, where X is the greatest power among creatures you control. Put those cards onto the battlefield tapped, then shuffle.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Search your library for up to X basic land cards, where X is the greatest power among creatures you control."
+          },
+          {
+            "effect": "byHand",
+            "text": "Put those cards onto the battlefield tapped, then shuffle."
+          }
+        ],
+        "choices": [],
+        "xFrom": {
+          "greatestPower": true
+        }
+      }
+    ],
+    "colors": "G",
+    "manaValue": 5
+  }
+}

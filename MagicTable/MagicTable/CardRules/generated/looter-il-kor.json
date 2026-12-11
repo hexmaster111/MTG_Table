@@ -1,0 +1,49 @@
+{
+  "card": {
+    "name": "Looter il-Kor",
+    "layout": "normal",
+    "manaCost": "{1}{U}",
+    "manaValue": 2,
+    "type": "Creature — Kor Rogue",
+    "text": "Shadow (This creature can block or be blocked by only creatures with shadow.)\nWhenever this creature deals damage to an opponent, draw a card, then discard a card.",
+    "colors": "U",
+    "power": "1",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Kor Rogue",
+    "power": "1",
+    "toughness": "1",
+    "manaCost": "{1}{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever this creature deals damage to an opponent, draw a card, then discard a card.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 1
+          },
+          {
+            "effect": "discard",
+            "slot": -1,
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "dealsCombatDamage",
+          "self": true,
+          "anyDamage": true,
+          "toOpponent": true
+        }
+      }
+    ],
+    "keywords": [
+      "shadow"
+    ],
+    "colors": "U",
+    "manaValue": 2
+  }
+}

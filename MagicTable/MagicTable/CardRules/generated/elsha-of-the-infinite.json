@@ -1,0 +1,38 @@
+{
+  "card": {
+    "name": "Elsha of the Infinite",
+    "layout": "normal",
+    "manaCost": "{2}{U}{R}{W}",
+    "manaValue": 5,
+    "type": "Legendary Creature — Djinn Monk",
+    "text": "Prowess (Whenever you cast a noncreature spell, this creature gets +1/+1 until end of turn.)\nYou may look at the top card of your library any time.\nYou may cast noncreature spells from the top of your library. If you cast a spell this way, you may cast it as though it had flash.",
+    "colors": "WUR",
+    "power": "3",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Legendary Creature — Djinn Monk",
+    "power": "3",
+    "toughness": "3",
+    "manaCost": "{2}{U}{R}{W}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "You may look at the top card of your library any time.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "static",
+        "text": "You may cast noncreature spells from the top of your library. If you cast a spell this way, you may cast it as though it had flash.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "prowess"
+    ],
+    "colors": "WUR",
+    "manaValue": 5
+  }
+}

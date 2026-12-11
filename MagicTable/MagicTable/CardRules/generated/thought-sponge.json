@@ -1,0 +1,48 @@
+{
+  "card": {
+    "name": "Thought Sponge",
+    "layout": "normal",
+    "manaCost": "{3}{U}",
+    "manaValue": 4,
+    "type": "Creature — Sponge",
+    "text": "Flash\nThis creature enters with a number of +1/+1 counters on it equal to the greatest number of cards an opponent has drawn this turn.\nWhen this creature dies, draw cards equal to its power.",
+    "colors": "U",
+    "power": "1",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Sponge",
+    "power": "1",
+    "toughness": "1",
+    "manaCost": "{3}{U}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This creature enters with a number of +1/+1 counters on it equal to the greatest number of cards an opponent has drawn this turn.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "When this creature dies, draw cards equal to its power.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "draw cards equal to its power."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "dies",
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "flash"
+    ],
+    "colors": "U",
+    "manaValue": 4
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "card": {
+    "name": "Riku of Two Reflections",
+    "layout": "normal",
+    "manaCost": "{2}{G}{U}{R}",
+    "manaValue": 5,
+    "type": "Legendary Creature — Human Wizard",
+    "text": "Whenever you cast an instant or sorcery spell, you may pay {U}{R}. If you do, copy that spell. You may choose new targets for the copy.\nWhenever another nontoken creature you control enters, you may pay {G}{U}. If you do, create a token that's a copy of that creature.",
+    "colors": "URG",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Legendary Creature — Human Wizard",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{2}{G}{U}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever you cast an instant or sorcery spell, you may pay {U}{R}. If you do, copy that spell. You may choose new targets for the copy.",
+        "effects": [
+          {
+            "effect": "pay",
+            "cost": "{U}{R}"
+          },
+          {
+            "effect": "byHand",
+            "text": "If you do, copy that spell."
+          },
+          {
+            "effect": "byHand",
+            "text": "You may choose new targets for the copy."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "cast",
+          "others": true,
+          "filter": {
+            "types": [
+              "instant",
+              "sorcery"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": "",
+            "anyType": true
+          },
+          "whose": "you"
+        },
+        "optional": true
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever another nontoken creature you control enters, you may pay {G}{U}. If you do, create a token that's a copy of that creature.",
+        "effects": [
+          {
+            "effect": "pay",
+            "cost": "{G}{U}"
+          },
+          {
+            "effect": "copyToken",
+            "what": {
+              "event": true
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "others": true,
+          "filter": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": "",
+            "nonToken": true
+          },
+          "whose": "you"
+        },
+        "optional": true
+      }
+    ],
+    "colors": "URG",
+    "manaValue": 5
+  }
+}

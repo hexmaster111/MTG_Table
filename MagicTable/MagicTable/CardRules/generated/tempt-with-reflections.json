@@ -1,0 +1,44 @@
+{
+  "card": {
+    "name": "Tempt with Reflections",
+    "layout": "normal",
+    "manaCost": "{3}{U}",
+    "manaValue": 4,
+    "type": "Sorcery",
+    "text": "Tempting offer — Choose target creature you control. Create a token that's a copy of that creature. Each opponent may create a token that's a copy of that creature. For each opponent who does, create a token that's a copy of that creature.",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{3}{U}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Choose target creature you control. Create a token that's a copy of that creature. Each opponent may create a token that's a copy of that creature. For each opponent who does, create a token that's a copy of that creature.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Choose target creature you control."
+          },
+          {
+            "effect": "copyToken",
+            "what": {
+              "self": true
+            }
+          },
+          {
+            "effect": "byHand",
+            "text": "Each opponent may create a token that's a copy of that creature."
+          },
+          {
+            "effect": "byHand",
+            "text": "For each opponent who does, create a token that's a copy of that creature."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "U",
+    "manaValue": 4
+  }
+}

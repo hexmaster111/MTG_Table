@@ -1,0 +1,43 @@
+{
+  "card": {
+    "name": "Grave Titan",
+    "layout": "normal",
+    "manaCost": "{4}{B}{B}",
+    "manaValue": 6,
+    "type": "Creature — Giant",
+    "text": "Deathtouch\nWhenever this creature enters or attacks, create two 2/2 black Zombie creature tokens.",
+    "colors": "B",
+    "power": "6",
+    "toughness": "6"
+  },
+  "rules": {
+    "type": "Creature — Giant",
+    "power": "6",
+    "toughness": "6",
+    "manaCost": "{4}{B}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever this creature enters or attacks, create two 2/2 black Zombie creature tokens.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 2,
+            "label": "2/2 Zombie"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true,
+          "alsoAttacks": true
+        }
+      }
+    ],
+    "keywords": [
+      "deathtouch"
+    ],
+    "colors": "B",
+    "manaValue": 6
+  }
+}

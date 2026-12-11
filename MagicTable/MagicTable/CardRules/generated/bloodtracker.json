@@ -1,0 +1,71 @@
+{
+  "card": {
+    "name": "Bloodtracker",
+    "layout": "normal",
+    "manaCost": "{3}{B}",
+    "manaValue": 4,
+    "type": "Creature — Vampire Wizard",
+    "text": "Flying\n{B}, Pay 2 life: Put a +1/+1 counter on this creature.\nWhen this creature leaves the battlefield, draw a card for each +1/+1 counter on it.",
+    "colors": "B",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Vampire Wizard",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{3}{B}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{B}, Pay 2 life: Put a +1/+1 counter on this creature.",
+        "effects": [
+          {
+            "effect": "counter",
+            "n": 1,
+            "kind": "+1/+1",
+            "who": {
+              "self": true
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{B}",
+          "life": 2
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "When this creature leaves the battlefield, draw a card for each +1/+1 counter on it.",
+        "effects": [
+          {
+            "effect": "recountX",
+            "from": {
+              "selfCounters": "+1/+1"
+            }
+          },
+          {
+            "effect": "draw",
+            "n": -1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "leavesBattlefield",
+          "self": true
+        },
+        "xFrom": {
+          "selfCounters": "+1/+1"
+        }
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "B",
+    "manaValue": 4
+  }
+}

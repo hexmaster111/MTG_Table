@@ -1,0 +1,62 @@
+{
+  "card": {
+    "name": "Brutal Hordechief",
+    "layout": "normal",
+    "manaCost": "{3}{B}",
+    "manaValue": 4,
+    "type": "Creature — Orc Warrior",
+    "text": "Whenever a creature you control attacks, defending player loses 1 life and you gain 1 life.\n{3}{R/W}{R/W}: Creatures your opponents control block this turn if able, and you choose how those creatures block.",
+    "colors": "B",
+    "power": "3",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Orc Warrior",
+    "power": "3",
+    "toughness": "3",
+    "manaCost": "{3}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever a creature you control attacks, defending player loses 1 life and you gain 1 life.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "defending player loses 1 life and you gain 1 life."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "attacks",
+          "self": true,
+          "others": true,
+          "filter": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "{3}{R/W}{R/W}: Creatures your opponents control block this turn if able, and you choose how those creatures block.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Creatures your opponents control block this turn if able, and you choose how those creatures block."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "mana": "{3}{R/W}{R/W}"
+        }
+      }
+    ],
+    "colors": "B",
+    "manaValue": 4
+  }
+}

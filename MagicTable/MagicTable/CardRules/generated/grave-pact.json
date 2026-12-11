@@ -1,0 +1,55 @@
+{
+  "card": {
+    "name": "Grave Pact",
+    "layout": "normal",
+    "manaCost": "{1}{B}{B}{B}",
+    "manaValue": 4,
+    "type": "Enchantment",
+    "text": "Whenever a creature you control dies, each other player sacrifices a creature of their choice.",
+    "colors": "B"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{1}{B}{B}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever a creature you control dies, each other player sacrifices a creature of their choice.",
+        "effects": [
+          {
+            "effect": "sacrificeEach",
+            "who": "eachOpponent",
+            "n": 1,
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "what": "creature"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "dies",
+          "self": true,
+          "others": true,
+          "filter": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you"
+        }
+      }
+    ],
+    "colors": "B",
+    "manaValue": 4
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "card": {
+    "name": "Serendib Sorcerer",
+    "layout": "normal",
+    "manaCost": "{1}{U}{U}",
+    "manaValue": 3,
+    "type": "Creature — Human Wizard Sorcerer",
+    "text": "{T}: Target creature other than this creature has base power and toughness 0/2 until end of turn.",
+    "colors": "U",
+    "power": "1",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Human Wizard Sorcerer",
+    "power": "1",
+    "toughness": "1",
+    "manaCost": "{1}{U}{U}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{T}: Target creature other than this creature has base power and toughness 0/2 until end of turn.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Target creature other than this creature has base power and toughness 0/2 until end of turn."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "tap": true
+        }
+      }
+    ],
+    "colors": "U",
+    "manaValue": 3
+  }
+}

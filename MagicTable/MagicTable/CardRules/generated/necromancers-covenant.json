@@ -1,0 +1,55 @@
+{
+  "card": {
+    "name": "Necromancer's Covenant",
+    "layout": "normal",
+    "manaCost": "{3}{W}{B}{B}",
+    "manaValue": 6,
+    "type": "Enchantment",
+    "text": "When this enchantment enters, exile all creature cards from target player's graveyard, then create a 2/2 black Zombie creature token for each card exiled this way.\nZombies you control have lifelink.",
+    "colors": "WB"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{3}{W}{B}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this enchantment enters, exile all creature cards from target player's graveyard, then create a 2/2 black Zombie creature token for each card exiled this way.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "exile all creature cards from target player's graveyard, then create a 2/2 black Zombie creature token for each card exiled this way."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      },
+      {
+        "kind": "static",
+        "text": "Zombies you control have lifelink.",
+        "effects": [
+          {
+            "effect": "grantKeyword",
+            "filter": {
+              "types": [
+                "Zombie"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "keywords": [
+              "lifelink"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "WB",
+    "manaValue": 6
+  }
+}

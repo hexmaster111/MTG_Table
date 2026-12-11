@@ -1,0 +1,48 @@
+{
+  "card": {
+    "name": "Heavenly Blademaster",
+    "layout": "normal",
+    "manaCost": "{5}{W}",
+    "manaValue": 6,
+    "type": "Creature — Angel",
+    "text": "Flying, double strike\nWhen this creature enters, you may attach any number of Auras and Equipment you control to it.\nOther creatures you control get +1/+1 for each Aura and Equipment attached to this creature.",
+    "colors": "W",
+    "power": "3",
+    "toughness": "6"
+  },
+  "rules": {
+    "type": "Creature — Angel",
+    "power": "3",
+    "toughness": "6",
+    "manaCost": "{5}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, you may attach any number of Auras and Equipment you control to it.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "you may attach any number of Auras and Equipment you control to it."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "self": true
+        },
+        "optional": true
+      },
+      {
+        "kind": "static",
+        "text": "Other creatures you control get +1/+1 for each Aura and Equipment attached to this creature.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "flying",
+      "double"
+    ],
+    "colors": "W",
+    "manaValue": 6
+  }
+}

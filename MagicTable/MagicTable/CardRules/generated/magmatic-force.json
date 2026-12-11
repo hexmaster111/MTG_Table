@@ -1,0 +1,59 @@
+{
+  "card": {
+    "name": "Magmatic Force",
+    "layout": "normal",
+    "manaCost": "{5}{R}{R}{R}",
+    "manaValue": 8,
+    "type": "Creature — Elemental",
+    "text": "At the beginning of each upkeep, this creature deals 3 damage to any target.",
+    "colors": "R",
+    "power": "7",
+    "toughness": "7"
+  },
+  "rules": {
+    "type": "Creature — Elemental",
+    "power": "7",
+    "toughness": "7",
+    "manaCost": "{5}{R}{R}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of each upkeep, this creature deals 3 damage to any target.",
+        "effects": [
+          {
+            "effect": "damage",
+            "n": 3,
+            "to": {
+              "slot": 0
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "anyTarget",
+            "prompt": "any target",
+            "filter": {
+              "types": [
+                "creature",
+                "planeswalker"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "event": "upkeep",
+          "self": true
+        }
+      }
+    ],
+    "colors": "R",
+    "manaValue": 8
+  }
+}

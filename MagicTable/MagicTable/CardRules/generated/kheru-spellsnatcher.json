@@ -1,0 +1,63 @@
+{
+  "card": {
+    "name": "Kheru Spellsnatcher",
+    "layout": "normal",
+    "manaCost": "{3}{U}",
+    "manaValue": 4,
+    "type": "Creature — Snake Wizard",
+    "text": "Morph {4}{U}{U} (You may cast this card face down as a 2/2 creature for {3}. Turn it face up any time for its morph cost.)\nWhen this creature is turned face up, counter target spell. If that spell is countered this way, exile it instead of putting it into its owner's graveyard. You may cast that card without paying its mana cost for as long as it remains exiled.",
+    "colors": "U",
+    "power": "3",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Snake Wizard",
+    "power": "3",
+    "toughness": "3",
+    "manaCost": "{3}{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature is turned face up, counter target spell. If that spell is countered this way, exile it instead of putting it into its owner's graveyard. You may cast that card without paying its mana cost for as long as it remains exiled.",
+        "effects": [
+          {
+            "effect": "counterSpell"
+          },
+          {
+            "effect": "byHand",
+            "text": "If that spell is countered this way, exile it instead of putting it into its owner's graveyard."
+          },
+          {
+            "effect": "byHand",
+            "text": "You may cast that card without paying its mana cost for as long as it remains exiled."
+          }
+        ],
+        "choices": [
+          {
+            "kind": "spell",
+            "prompt": "target spell",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "graveyard",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "event": "turnedFaceUp",
+          "self": true
+        },
+        "optional": true
+      }
+    ],
+    "keywords": [
+      "morph"
+    ],
+    "colors": "U",
+    "manaValue": 4
+  }
+}

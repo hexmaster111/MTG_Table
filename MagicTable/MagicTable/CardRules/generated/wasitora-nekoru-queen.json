@@ -1,0 +1,57 @@
+{
+  "card": {
+    "name": "Wasitora, Nekoru Queen",
+    "layout": "normal",
+    "manaCost": "{2}{B}{R}{G}",
+    "manaValue": 5,
+    "type": "Legendary Creature — Cat Dragon",
+    "text": "Flying, trample\nWhenever Wasitora deals combat damage to a player, that player sacrifices a creature of their choice. If the player can't, you create a 3/3 black, red, and green Cat Dragon creature token with flying.",
+    "colors": "BRG",
+    "power": "5",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Legendary Creature — Cat Dragon",
+    "power": "5",
+    "toughness": "4",
+    "manaCost": "{2}{B}{R}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever Wasitora deals combat damage to a player, that player sacrifices a creature of their choice. If the player can't, you create a 3/3 black, red, and green Cat Dragon creature token with flying.",
+        "effects": [
+          {
+            "effect": "sacrificeEach",
+            "who": "eventPlayer",
+            "n": 1,
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "what": "creature"
+          },
+          {
+            "effect": "byHand",
+            "text": "If the player can't, you create a 3/3 black, red, and green Cat Dragon creature token with flying."
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "dealsCombatDamage",
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "flying",
+      "trample"
+    ],
+    "colors": "BRG",
+    "manaValue": 5
+  }
+}

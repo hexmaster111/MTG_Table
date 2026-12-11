@@ -1,0 +1,32 @@
+{
+  "card": {
+    "name": "Moritte of the Frost",
+    "layout": "normal",
+    "manaCost": "{2}{G}{U}{U}",
+    "manaValue": 5,
+    "type": "Legendary Snow Creature — Shapeshifter",
+    "text": "Changeling (This card is every creature type.)\nYou may have Moritte enter as a copy of a permanent you control, except it's legendary and snow in addition to its other types and, if it's a creature, it enters with two additional +1/+1 counters on it and has changeling.",
+    "colors": "UG",
+    "power": "0",
+    "toughness": "0"
+  },
+  "rules": {
+    "type": "Legendary Snow Creature — Shapeshifter",
+    "power": "0",
+    "toughness": "0",
+    "manaCost": "{2}{G}{U}{U}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "You may have Moritte enter as a copy of a permanent you control, except it's legendary and snow in addition to its other types and, if it's a creature, it enters with two additional +1/+1 counters on it and has changeling.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "changeling"
+    ],
+    "colors": "UG",
+    "manaValue": 5
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "card": {
+    "name": "Jaspera Sentinel",
+    "layout": "normal",
+    "manaCost": "{G}",
+    "manaValue": 1,
+    "type": "Creature — Elf Rogue",
+    "text": "Reach\n{T}, Tap an untapped creature you control: Add one mana of any color.",
+    "colors": "G",
+    "power": "1",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Elf Rogue",
+    "power": "1",
+    "toughness": "2",
+    "produces": "*",
+    "manaCost": "{G}",
+    "keywords": [
+      "reach"
+    ],
+    "colors": "G",
+    "manaValue": 1
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "card": {
+    "name": "Diabolic Tutor",
+    "layout": "normal",
+    "manaCost": "{2}{B}{B}",
+    "manaValue": 4,
+    "type": "Sorcery",
+    "text": "Search your library for a card, put that card into your hand, then shuffle.",
+    "colors": "B"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{2}{B}{B}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Search your library for a card, put that card into your hand, then shuffle.",
+        "effects": [
+          {
+            "effect": "search",
+            "search": {
+              "text": "a",
+              "types": [],
+              "count": 1,
+              "to": "hand"
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "library",
+            "prompt": "a",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "whose": "you",
+            "max": 1,
+            "search": {
+              "text": "a",
+              "types": [],
+              "count": 1,
+              "to": "hand"
+            }
+          }
+        ]
+      }
+    ],
+    "colors": "B",
+    "manaValue": 4
+  }
+}

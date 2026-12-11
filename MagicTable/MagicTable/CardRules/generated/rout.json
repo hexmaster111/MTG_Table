@@ -1,0 +1,43 @@
+{
+  "card": {
+    "name": "Rout",
+    "layout": "normal",
+    "manaCost": "{3}{W}{W}",
+    "manaValue": 5,
+    "type": "Sorcery",
+    "text": "You may cast this spell as though it had flash if you pay {2} more to cast it. (You may cast it any time you could cast an instant.)\nDestroy all creatures. They can't be regenerated.",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{3}{W}{W}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "You may cast this spell as though it had flash if you pay {2} more to cast it. Destroy all creatures. They can't be regenerated.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "You may cast this spell as though it had flash if you pay {2} more to cast it."
+          },
+          {
+            "effect": "destroyAll",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "noRegen": true
+          }
+        ],
+        "choices": [],
+        "optional": true
+      }
+    ],
+    "colors": "W",
+    "manaValue": 5
+  }
+}

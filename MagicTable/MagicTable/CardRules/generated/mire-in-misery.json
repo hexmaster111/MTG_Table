@@ -1,0 +1,43 @@
+{
+  "card": {
+    "name": "Mire in Misery",
+    "layout": "normal",
+    "manaCost": "{1}{B}",
+    "manaValue": 2,
+    "type": "Sorcery",
+    "text": "Each opponent sacrifices a creature or enchantment of their choice.",
+    "colors": "B"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{1}{B}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Each opponent sacrifices a creature or enchantment of their choice.",
+        "effects": [
+          {
+            "effect": "sacrificeEach",
+            "who": "eachOpponent",
+            "n": 1,
+            "filter": {
+              "types": [
+                "creature",
+                "enchantment"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "anyType": true
+            },
+            "what": "creature or enchantment"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "B",
+    "manaValue": 2
+  }
+}

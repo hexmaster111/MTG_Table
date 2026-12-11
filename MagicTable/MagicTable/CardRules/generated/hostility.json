@@ -1,0 +1,38 @@
+{
+  "card": {
+    "name": "Hostility",
+    "layout": "normal",
+    "manaCost": "{3}{R}{R}{R}",
+    "manaValue": 6,
+    "type": "Creature — Elemental Incarnation",
+    "text": "Haste\nIf a spell you control would deal damage to an opponent, prevent that damage. Create a 3/1 red Elemental Shaman creature token with haste for each 1 damage prevented this way.\nWhen Hostility is put into a graveyard from anywhere, shuffle it into its owner's library.",
+    "colors": "R",
+    "power": "6",
+    "toughness": "6"
+  },
+  "rules": {
+    "type": "Creature — Elemental Incarnation",
+    "power": "6",
+    "toughness": "6",
+    "manaCost": "{3}{R}{R}{R}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "If a spell you control would deal damage to an opponent, prevent that damage. Create a 3/1 red Elemental Shaman creature token with haste for each 1 damage prevented this way.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "When Hostility is put into a graveyard from anywhere, shuffle it into its owner's library.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "haste"
+    ],
+    "colors": "R",
+    "manaValue": 6
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "card": {
+    "name": "Tempt with Glory",
+    "layout": "normal",
+    "manaCost": "{5}{W}",
+    "manaValue": 6,
+    "type": "Sorcery",
+    "text": "Tempting offer — Put a +1/+1 counter on each creature you control. Each opponent may put a +1/+1 counter on each creature they control. For each opponent who does, put a +1/+1 counter on each creature you control.",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{5}{W}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Put a +1/+1 counter on each creature you control. Each opponent may put a +1/+1 counter on each creature they control. For each opponent who does, put a +1/+1 counter on each creature you control.",
+        "effects": [
+          {
+            "effect": "counter",
+            "n": 1,
+            "kind": "+1/+1",
+            "who": {
+              "group": {
+                "types": [
+                  "creature"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              },
+              "groupWhose": "you"
+            }
+          },
+          {
+            "effect": "byHand",
+            "text": "Each opponent may put a +1/+1 counter on each creature they control."
+          },
+          {
+            "effect": "byHand",
+            "text": "For each opponent who does, put a +1/+1 counter on each creature you control."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "W",
+    "manaValue": 6
+  }
+}

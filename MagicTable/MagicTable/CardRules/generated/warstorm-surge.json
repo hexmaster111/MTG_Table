@@ -1,0 +1,43 @@
+{
+  "card": {
+    "name": "Warstorm Surge",
+    "layout": "normal",
+    "manaCost": "{5}{R}",
+    "manaValue": 6,
+    "type": "Enchantment",
+    "text": "Whenever a creature you control enters, it deals damage equal to its power to any target.",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{5}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever a creature you control enters, it deals damage equal to its power to any target.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "it deals damage equal to its power to any target."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "self": true,
+          "others": true,
+          "filter": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you"
+        }
+      }
+    ],
+    "colors": "R",
+    "manaValue": 6
+  }
+}

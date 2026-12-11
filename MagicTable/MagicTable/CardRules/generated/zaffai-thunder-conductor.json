@@ -1,0 +1,71 @@
+{
+  "card": {
+    "name": "Zaffai, Thunder Conductor",
+    "layout": "normal",
+    "manaCost": "{2}{U}{R}",
+    "manaValue": 4,
+    "type": "Legendary Creature — Human Shaman",
+    "text": "Magecraft — Whenever you cast or copy an instant or sorcery spell, scry 1. If that spell's mana value is 5 or greater, create a 4/4 blue and red Elemental creature token. If that spell's mana value is 10 or greater, Zaffai deals 10 damage to an opponent chosen at random.",
+    "colors": "UR",
+    "power": "1",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Legendary Creature — Human Shaman",
+    "power": "1",
+    "toughness": "4",
+    "manaCost": "{2}{U}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever you cast or copy an instant or sorcery spell, scry 1. If that spell's mana value is 5 or greater, create a 4/4 blue and red Elemental creature token. If that spell's mana value is 10 or greater, Zaffai deals 10 damage to an opponent chosen at random.",
+        "effects": [
+          {
+            "effect": "scry",
+            "n": 1
+          },
+          {
+            "effect": "byHand",
+            "text": "If that spell's mana value is 5 or greater, create a 4/4 blue and red Elemental creature token."
+          },
+          {
+            "effect": "byHand",
+            "text": "If that spell's mana value is 10 or greater, Zaffai deals 10 damage to an opponent chosen at random."
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "top",
+            "prompt": "cards to put on the bottom",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "whose": "you",
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "event": "cast",
+          "others": true,
+          "filter": {
+            "types": [
+              "instant",
+              "sorcery"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": "",
+            "anyType": true
+          },
+          "whose": "you"
+        }
+      }
+    ],
+    "colors": "UR",
+    "manaValue": 4
+  }
+}

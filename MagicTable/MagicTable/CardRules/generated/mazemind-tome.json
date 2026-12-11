@@ -1,0 +1,37 @@
+{
+  "card": {
+    "name": "Mazemind Tome",
+    "layout": "normal",
+    "manaCost": "{2}",
+    "manaValue": 2,
+    "type": "Artifact — Book",
+    "text": "{T}, Put a page counter on this artifact: Scry 1. (Look at the top card of your library. You may put that card on the bottom.)\n{2}, {T}, Put a page counter on this artifact: Draw a card.\nWhen there are four or more page counters on this artifact, exile it. If you do, you gain 4 life.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact — Book",
+    "manaCost": "{2}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{T}, Put a page counter on this artifact: Scry 1.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "{2}, {T}, Put a page counter on this artifact: Draw a card.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "When there are four or more page counters on this artifact, exile it. If you do, you gain 4 life.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "",
+    "manaValue": 2
+  }
+}

@@ -1,0 +1,105 @@
+{
+  "card": {
+    "name": "Esper Charm",
+    "layout": "normal",
+    "manaCost": "{W}{U}{B}",
+    "manaValue": 3,
+    "type": "Instant",
+    "text": "Choose one —\n• Destroy target enchantment.\n• Draw two cards.\n• Target player discards two cards.",
+    "colors": "WUB"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{W}{U}{B}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Choose one — • Destroy target enchantment. • Draw two cards. • Target player discards two cards.",
+        "effects": [
+          {
+            "effect": "modes",
+            "modes": [
+              [
+                {
+                  "effect": "move",
+                  "what": {
+                    "slot": 1
+                  },
+                  "to": "graveyard",
+                  "destroy": true
+                }
+              ],
+              [
+                {
+                  "effect": "draw",
+                  "n": 2
+                }
+              ],
+              [
+                {
+                  "effect": "discard",
+                  "who": "target",
+                  "slot": 2,
+                  "n": 2
+                }
+              ]
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "mode",
+            "prompt": "one mode",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1,
+            "labels": [
+              "Destroy target enchantment",
+              "Draw two cards",
+              "Target player discards two cards"
+            ]
+          },
+          {
+            "kind": "card",
+            "prompt": "target enchantment",
+            "filter": {
+              "types": [
+                "enchantment"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "max": 1,
+            "forMode": 1
+          },
+          {
+            "kind": "player",
+            "prompt": "target player",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "max": 1,
+            "forMode": 3
+          }
+        ]
+      }
+    ],
+    "colors": "WUB",
+    "manaValue": 3
+  }
+}

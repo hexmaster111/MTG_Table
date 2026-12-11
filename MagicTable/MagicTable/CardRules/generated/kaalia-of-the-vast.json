@@ -1,0 +1,32 @@
+{
+  "card": {
+    "name": "Kaalia of the Vast",
+    "layout": "normal",
+    "manaCost": "{1}{R}{W}{B}",
+    "manaValue": 4,
+    "type": "Legendary Creature — Human Cleric",
+    "text": "Flying\nWhenever Kaalia attacks an opponent, you may put an Angel, Demon, or Dragon creature card from your hand onto the battlefield tapped and attacking that opponent.",
+    "colors": "WBR",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Legendary Creature — Human Cleric",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{1}{R}{W}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever Kaalia attacks an opponent, you may put an Angel, Demon, or Dragon creature card from your hand onto the battlefield tapped and attacking that opponent.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "WBR",
+    "manaValue": 4
+  }
+}

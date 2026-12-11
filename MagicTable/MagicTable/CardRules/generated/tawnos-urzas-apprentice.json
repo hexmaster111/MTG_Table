@@ -1,0 +1,46 @@
+{
+  "card": {
+    "name": "Tawnos, Urza's Apprentice",
+    "layout": "normal",
+    "manaCost": "{U}{R}",
+    "manaValue": 2,
+    "type": "Legendary Creature — Human Artificer",
+    "text": "Haste\n{U}{R}, {T}: Copy target activated or triggered ability you control from an artifact source. You may choose new targets for the copy. (Mana abilities can't be targeted.)",
+    "colors": "UR",
+    "power": "1",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Legendary Creature — Human Artificer",
+    "power": "1",
+    "toughness": "3",
+    "manaCost": "{U}{R}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{U}{R}, {T}: Copy target activated or triggered ability you control from an artifact source. You may choose new targets for the copy.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Copy target activated or triggered ability you control from an artifact source."
+          },
+          {
+            "effect": "byHand",
+            "text": "You may choose new targets for the copy."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "mana": "{U}{R}",
+          "tap": true
+        },
+        "optional": true
+      }
+    ],
+    "keywords": [
+      "haste"
+    ],
+    "colors": "UR",
+    "manaValue": 2
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "card": {
+    "name": "Verduran Enchantress",
+    "layout": "normal",
+    "manaCost": "{1}{G}{G}",
+    "manaValue": 3,
+    "type": "Creature — Human Druid",
+    "text": "Whenever you cast an enchantment spell, you may draw a card.",
+    "colors": "G",
+    "power": "0",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Human Druid",
+    "power": "0",
+    "toughness": "2",
+    "manaCost": "{1}{G}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever you cast an enchantment spell, you may draw a card.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "cast",
+          "others": true,
+          "filter": {
+            "types": [
+              "enchantment"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you"
+        },
+        "optional": true
+      }
+    ],
+    "colors": "G",
+    "manaValue": 3
+  }
+}

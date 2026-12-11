@@ -1,0 +1,60 @@
+{
+  "card": {
+    "name": "Doomwake Giant",
+    "layout": "normal",
+    "manaCost": "{4}{B}",
+    "manaValue": 5,
+    "type": "Enchantment Creature — Giant",
+    "text": "Constellation — Whenever this creature or another enchantment you control enters, creatures your opponents control get -1/-1 until end of turn.",
+    "colors": "B",
+    "power": "4",
+    "toughness": "6"
+  },
+  "rules": {
+    "type": "Enchantment Creature — Giant",
+    "power": "4",
+    "toughness": "6",
+    "manaCost": "{4}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever this creature or another enchantment you control enters, creatures your opponents control get -1/-1 until end of turn.",
+        "effects": [
+          {
+            "effect": "pump",
+            "p": -1,
+            "t": -1,
+            "who": {
+              "group": {
+                "types": [
+                  "creature"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              },
+              "groupWhose": "opponents"
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true,
+          "others": true,
+          "filter": {
+            "types": [
+              "enchantment"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you"
+        }
+      }
+    ],
+    "colors": "B",
+    "manaValue": 5
+  }
+}

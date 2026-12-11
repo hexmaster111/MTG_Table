@@ -1,0 +1,50 @@
+{
+  "card": {
+    "name": "Drove of Elves",
+    "layout": "normal",
+    "manaCost": "{3}{G}",
+    "manaValue": 4,
+    "type": "Creature — Elf",
+    "text": "Hexproof\nDrove of Elves's power and toughness are each equal to the number of green permanents you control.",
+    "colors": "G",
+    "power": "*",
+    "toughness": "*"
+  },
+  "rules": {
+    "type": "Creature — Elf",
+    "power": "*",
+    "toughness": "*",
+    "manaCost": "{3}{G}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Drove of Elves's power and toughness are each equal to the number of green permanents you control.",
+        "effects": [
+          {
+            "effect": "baseStat",
+            "count": {
+              "yours": {
+                "types": [],
+                "noneOf": [
+                  "Instant",
+                  "Sorcery"
+                ],
+                "colors": "G",
+                "notColors": ""
+              }
+            },
+            "power": true,
+            "toughness": true
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "hexproof"
+    ],
+    "colors": "G",
+    "manaValue": 4
+  }
+}

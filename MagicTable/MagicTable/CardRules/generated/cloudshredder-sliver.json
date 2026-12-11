@@ -1,0 +1,47 @@
+{
+  "card": {
+    "name": "Cloudshredder Sliver",
+    "layout": "normal",
+    "manaCost": "{R}{W}",
+    "manaValue": 2,
+    "type": "Creature — Sliver",
+    "text": "Sliver creatures you control have flying and haste.",
+    "colors": "WR",
+    "power": "1",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Sliver",
+    "power": "1",
+    "toughness": "1",
+    "manaCost": "{R}{W}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Sliver creatures you control have flying and haste.",
+        "effects": [
+          {
+            "effect": "grantKeyword",
+            "filter": {
+              "types": [
+                "Sliver",
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "keywords": [
+              "flying",
+              "haste"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "WR",
+    "manaValue": 2
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "card": {
+    "name": "Mountain",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Basic Land — Mountain",
+    "text": "({T}: Add {R}.)",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Basic Land — Mountain",
+    "produces": "R",
+    "colors": ""
+  }
+}

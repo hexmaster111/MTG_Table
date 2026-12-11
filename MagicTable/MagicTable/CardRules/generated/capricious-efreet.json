@@ -1,0 +1,43 @@
+{
+  "card": {
+    "name": "Capricious Efreet",
+    "layout": "normal",
+    "manaCost": "{4}{R}{R}",
+    "manaValue": 6,
+    "type": "Creature — Efreet",
+    "text": "At the beginning of your upkeep, choose target nonland permanent you control and up to two target nonland permanents you don't control. Destroy one of them at random.",
+    "colors": "R",
+    "power": "6",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Efreet",
+    "power": "6",
+    "toughness": "4",
+    "manaCost": "{4}{R}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of your upkeep, choose target nonland permanent you control and up to two target nonland permanents you don't control. Destroy one of them at random.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "choose target nonland permanent you control and up to two target nonland permanents you don't control."
+          },
+          {
+            "effect": "byHand",
+            "text": "Destroy one of them at random."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "upkeep",
+          "self": true,
+          "whose": "you"
+        }
+      }
+    ],
+    "colors": "R",
+    "manaValue": 6
+  }
+}

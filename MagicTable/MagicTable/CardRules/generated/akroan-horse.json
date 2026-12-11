@@ -1,0 +1,56 @@
+{
+  "card": {
+    "name": "Akroan Horse",
+    "layout": "normal",
+    "manaCost": "{4}",
+    "manaValue": 4,
+    "type": "Artifact Creature — Horse",
+    "text": "Defender\nWhen this creature enters, an opponent gains control of it.\nAt the beginning of your upkeep, each opponent creates a 1/1 white Soldier creature token.",
+    "colors": "",
+    "power": "0",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Artifact Creature — Horse",
+    "power": "0",
+    "toughness": "4",
+    "manaCost": "{4}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, an opponent gains control of it.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "an opponent gains control of it."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "At the beginning of your upkeep, each opponent creates a 1/1 white Soldier creature token.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "each opponent creates a 1/1 white Soldier creature token."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "upkeep",
+          "self": true,
+          "whose": "you"
+        }
+      }
+    ],
+    "keywords": [
+      "defender"
+    ],
+    "colors": "",
+    "manaValue": 4
+  }
+}

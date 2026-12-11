@@ -1,0 +1,32 @@
+{
+  "card": {
+    "name": "Silverblade Paladin",
+    "layout": "normal",
+    "manaCost": "{1}{W}{W}",
+    "manaValue": 3,
+    "type": "Creature — Human Knight",
+    "text": "Soulbond (You may pair this creature with another unpaired creature when either enters. They remain paired for as long as you control both of them.)\nAs long as this creature is paired with another creature, both creatures have double strike.",
+    "colors": "W",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Human Knight",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{1}{W}{W}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "As long as this creature is paired with another creature, both creatures have double strike.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "soulbond"
+    ],
+    "colors": "W",
+    "manaValue": 3
+  }
+}

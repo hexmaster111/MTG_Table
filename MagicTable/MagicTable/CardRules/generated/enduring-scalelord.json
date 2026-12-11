@@ -1,0 +1,32 @@
+{
+  "card": {
+    "name": "Enduring Scalelord",
+    "layout": "normal",
+    "manaCost": "{4}{G}{W}",
+    "manaValue": 6,
+    "type": "Creature — Dragon",
+    "text": "Flying\nWhenever one or more +1/+1 counters are put on another creature you control, you may put a +1/+1 counter on this creature.",
+    "colors": "WG",
+    "power": "4",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Dragon",
+    "power": "4",
+    "toughness": "4",
+    "manaCost": "{4}{G}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever one or more +1/+1 counters are put on another creature you control, you may put a +1/+1 counter on this creature.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "WG",
+    "manaValue": 6
+  }
+}

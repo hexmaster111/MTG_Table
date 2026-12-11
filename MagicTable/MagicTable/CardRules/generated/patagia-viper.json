@@ -1,0 +1,57 @@
+{
+  "card": {
+    "name": "Patagia Viper",
+    "layout": "normal",
+    "manaCost": "{3}{G}",
+    "manaValue": 4,
+    "type": "Creature — Snake",
+    "text": "Flying\nWhen this creature enters, create two 1/1 green and blue Snake creature tokens.\nWhen this creature enters, sacrifice it unless {U} was spent to cast it.",
+    "colors": "G",
+    "power": "2",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Snake",
+    "power": "2",
+    "toughness": "1",
+    "manaCost": "{3}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, create two 1/1 green and blue Snake creature tokens.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 2,
+            "label": "1/1 Snake"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, sacrifice it unless {U} was spent to cast it.",
+        "effects": [],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true
+        },
+        "onSkip": [
+          {
+            "effect": "sacrificeSelf"
+          }
+        ]
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "G",
+    "manaValue": 4
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "card": {
+    "name": "Pyromancer's Goggles",
+    "layout": "normal",
+    "manaCost": "{5}",
+    "manaValue": 5,
+    "type": "Legendary Artifact",
+    "text": "{T}: Add {R}. When that mana is spent to cast a red instant or sorcery spell, copy that spell and you may choose new targets for the copy.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Legendary Artifact",
+    "produces": "R",
+    "manaCost": "{5}",
+    "colors": "",
+    "manaValue": 5
+  }
+}

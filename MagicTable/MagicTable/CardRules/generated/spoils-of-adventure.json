@@ -1,0 +1,36 @@
+{
+  "card": {
+    "name": "Spoils of Adventure",
+    "layout": "normal",
+    "manaCost": "{4}{W}{U}",
+    "manaValue": 6,
+    "type": "Instant",
+    "text": "This spell costs {1} less to cast for each creature in your party. (Your party consists of up to one each of Cleric, Rogue, Warrior, and Wizard.)\nYou gain 3 life and draw three cards.",
+    "colors": "WU"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{4}{W}{U}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "You gain 3 life and draw three cards.",
+        "effects": [
+          {
+            "effect": "life",
+            "delta": 3
+          },
+          {
+            "effect": "draw",
+            "n": 3
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "WU",
+    "manaValue": 6
+  }
+}

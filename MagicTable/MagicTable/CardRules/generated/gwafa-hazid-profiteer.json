@@ -1,0 +1,72 @@
+{
+  "card": {
+    "name": "Gwafa Hazid, Profiteer",
+    "layout": "normal",
+    "manaCost": "{1}{W}{U}",
+    "manaValue": 3,
+    "type": "Legendary Creature — Human Rogue",
+    "text": "{W}{U}, {T}: Put a bribery counter on target creature you don't control. Its controller draws a card.\nCreatures with bribery counters on them can't attack or block.",
+    "colors": "WU",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Legendary Creature — Human Rogue",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{1}{W}{U}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{W}{U}, {T}: Put a bribery counter on target creature you don't control. Its controller draws a card.",
+        "effects": [
+          {
+            "effect": "counter",
+            "n": 1,
+            "kind": "bribery",
+            "who": {
+              "slot": 0
+            }
+          },
+          {
+            "effect": "draw",
+            "who": "controllerOf",
+            "n": 1,
+            "slot": 0
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature you don't control",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "opponents",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "mana": "{W}{U}",
+          "tap": true
+        }
+      },
+      {
+        "kind": "static",
+        "text": "Creatures with bribery counters on them can't attack or block.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "WU",
+    "manaValue": 3
+  }
+}

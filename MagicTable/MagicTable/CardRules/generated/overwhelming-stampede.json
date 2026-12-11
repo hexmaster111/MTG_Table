@@ -1,0 +1,33 @@
+{
+  "card": {
+    "name": "Overwhelming Stampede",
+    "layout": "normal",
+    "manaCost": "{3}{G}{G}",
+    "manaValue": 5,
+    "type": "Sorcery",
+    "text": "Until end of turn, creatures you control gain trample and get +X/+X, where X is the greatest power among creatures you control.",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{3}{G}{G}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Until end of turn, creatures you control gain trample and get +X/+X, where X is the greatest power among creatures you control.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Until end of turn, creatures you control gain trample and get +X/+X, where X is the greatest power among creatures you control."
+          }
+        ],
+        "choices": [],
+        "xFrom": {
+          "greatestPower": true
+        }
+      }
+    ],
+    "colors": "G",
+    "manaValue": 5
+  }
+}

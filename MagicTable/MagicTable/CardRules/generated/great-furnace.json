@@ -1,0 +1,15 @@
+{
+  "card": {
+    "name": "Great Furnace",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Artifact Land",
+    "text": "{T}: Add {R}.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact Land",
+    "produces": "R",
+    "colors": ""
+  }
+}

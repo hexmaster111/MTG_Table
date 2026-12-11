@@ -1,0 +1,41 @@
+{
+  "card": {
+    "name": "Crafty Cutpurse",
+    "layout": "normal",
+    "manaCost": "{3}{U}",
+    "manaValue": 4,
+    "type": "Creature — Human Pirate",
+    "text": "Flash\nWhen this creature enters, each token that would be created under an opponent's control this turn is created under your control instead.",
+    "colors": "U",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Human Pirate",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{3}{U}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, each token that would be created under an opponent's control this turn is created under your control instead.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "each token that would be created under an opponent's control this turn is created under your control instead."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "flash"
+    ],
+    "colors": "U",
+    "manaValue": 4
+  }
+}

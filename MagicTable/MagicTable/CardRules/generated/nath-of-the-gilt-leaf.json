@@ -1,0 +1,59 @@
+{
+  "card": {
+    "name": "Nath of the Gilt-Leaf",
+    "layout": "normal",
+    "manaCost": "{3}{B}{G}",
+    "manaValue": 5,
+    "type": "Legendary Creature — Elf Warrior",
+    "text": "At the beginning of your upkeep, you may have target opponent discard a card at random.\nWhenever an opponent discards a card, you may create a 1/1 green Elf Warrior creature token.",
+    "colors": "BG",
+    "power": "4",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Legendary Creature — Elf Warrior",
+    "power": "4",
+    "toughness": "4",
+    "manaCost": "{3}{B}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of your upkeep, you may have target opponent discard a card at random.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "you may have target opponent discard a card at random."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "upkeep",
+          "self": true,
+          "whose": "you"
+        },
+        "optional": true
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever an opponent discards a card, you may create a 1/1 green Elf Warrior creature token.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "1/1 Elf Warrior"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "discards",
+          "self": true,
+          "whose": "opponents"
+        },
+        "optional": true
+      }
+    ],
+    "colors": "BG",
+    "manaValue": 5
+  }
+}

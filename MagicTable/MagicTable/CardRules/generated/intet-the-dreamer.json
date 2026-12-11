@@ -1,0 +1,54 @@
+{
+  "card": {
+    "name": "Intet, the Dreamer",
+    "layout": "normal",
+    "manaCost": "{3}{G}{U}{R}",
+    "manaValue": 6,
+    "type": "Legendary Creature — Dragon",
+    "text": "Flying\nWhenever Intet deals combat damage to a player, you may pay {2}{U}. If you do, exile the top card of your library face down. You may look at that card for as long as it remains exiled. You may play that card without paying its mana cost for as long as Intet remains on the battlefield.",
+    "colors": "URG",
+    "power": "6",
+    "toughness": "6"
+  },
+  "rules": {
+    "type": "Legendary Creature — Dragon",
+    "power": "6",
+    "toughness": "6",
+    "manaCost": "{3}{G}{U}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever Intet deals combat damage to a player, you may pay {2}{U}. If you do, exile the top card of your library face down. You may look at that card for as long as it remains exiled. You may play that card without paying its mana cost for as long as Intet remains on the battlefield.",
+        "effects": [
+          {
+            "effect": "pay",
+            "cost": "{2}{U}"
+          },
+          {
+            "effect": "byHand",
+            "text": "If you do, exile the top card of your library face down."
+          },
+          {
+            "effect": "byHand",
+            "text": "You may look at that card for as long as it remains exiled."
+          },
+          {
+            "effect": "byHand",
+            "text": "You may play that card without paying its mana cost for as long as Intet remains on the battlefield."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "dealsCombatDamage",
+          "self": true
+        },
+        "optional": true
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "URG",
+    "manaValue": 6
+  }
+}

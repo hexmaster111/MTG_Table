@@ -1,0 +1,36 @@
+{
+  "card": {
+    "name": "Leadership Vacuum",
+    "layout": "normal",
+    "manaCost": "{2}{U}",
+    "manaValue": 3,
+    "type": "Instant",
+    "text": "Target player returns each commander they control from the battlefield to the command zone.\nDraw a card.",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{2}{U}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Target player returns each commander they control from the battlefield to the command zone. Draw a card.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Target player returns each commander they control from the battlefield to the command zone."
+          },
+          {
+            "effect": "draw",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "U",
+    "manaValue": 3
+  }
+}

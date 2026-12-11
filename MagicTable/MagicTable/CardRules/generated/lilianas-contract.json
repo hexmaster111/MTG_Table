@@ -1,0 +1,49 @@
+{
+  "card": {
+    "name": "Liliana's Contract",
+    "layout": "normal",
+    "manaCost": "{3}{B}{B}",
+    "manaValue": 5,
+    "type": "Enchantment",
+    "text": "When this enchantment enters, you draw four cards and you lose 4 life.\nAt the beginning of your upkeep, if you control four or more Demons with different names, you win the game.",
+    "colors": "B"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{3}{B}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this enchantment enters, you draw four cards and you lose 4 life.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 4
+          },
+          {
+            "effect": "life",
+            "delta": -4
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "At the beginning of your upkeep, if you control four or more Demons with different names, you win the game.",
+        "effects": [],
+        "choices": [],
+        "trigger": {
+          "event": "upkeep",
+          "self": true,
+          "whose": "you"
+        }
+      }
+    ],
+    "colors": "B",
+    "manaValue": 5
+  }
+}

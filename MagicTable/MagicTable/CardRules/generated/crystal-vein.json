@@ -1,0 +1,16 @@
+{
+  "card": {
+    "name": "Crystal Vein",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "{T}: Add {C}.\n{T}, Sacrifice this land: Add {C}{C}.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "C",
+    "colors": "",
+    "sacrificeForMana": true
+  }
+}

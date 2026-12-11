@@ -1,0 +1,30 @@
+{
+  "card": {
+    "name": "Syphon Mind",
+    "layout": "normal",
+    "manaCost": "{3}{B}",
+    "manaValue": 4,
+    "type": "Sorcery",
+    "text": "Each other player discards a card. You draw a card for each card discarded this way.",
+    "colors": "B"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{3}{B}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Each other player discards a card. You draw a card for each card discarded this way.",
+        "effects": [
+          {
+            "effect": "syphonMind"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "B",
+    "manaValue": 4
+  }
+}

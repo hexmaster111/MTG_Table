@@ -1,0 +1,34 @@
+{
+  "card": {
+    "name": "Shields of Velis Vel",
+    "layout": "normal",
+    "manaCost": "{W}",
+    "manaValue": 1,
+    "type": "Kindred Instant — Shapeshifter",
+    "text": "Changeling (This card is every creature type.)\nCreatures target player controls get +0/+1 and gain all creature types until end of turn.",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Kindred Instant — Shapeshifter",
+    "manaCost": "{W}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Creatures target player controls get +0/+1 and gain all creature types until end of turn.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Creatures target player controls get +0/+1 and gain all creature types until end of turn."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "changeling"
+    ],
+    "colors": "W",
+    "manaValue": 1
+  }
+}

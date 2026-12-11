@@ -1,0 +1,66 @@
+{
+  "card": {
+    "name": "Blast Zone",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "This land enters with a charge counter on it.\n{T}: Add {C}.\n{X}{X}, {T}: Put X charge counters on this land.\n{3}, {T}, Sacrifice this land: Destroy each nonland permanent with mana value equal to the number of charge counters on this land.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "C",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This land enters with a charge counter on it.",
+        "effects": [
+          {
+            "effect": "entersWithCounters",
+            "n": 1,
+            "kind": "charge"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "{X}{X}, {T}: Put X charge counters on this land.",
+        "effects": [
+          {
+            "effect": "counter",
+            "n": -1,
+            "kind": "charge",
+            "who": {
+              "self": true
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{X}{X}",
+          "tap": true
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "{3}, {T}, Sacrifice this land: Destroy each nonland permanent with mana value equal to the number of charge counters on this land.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Destroy each nonland permanent with mana value equal to the number of charge counters on this land."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "mana": "{3}",
+          "tap": true,
+          "sacrificeSelf": true
+        }
+      }
+    ],
+    "colors": ""
+  }
+}

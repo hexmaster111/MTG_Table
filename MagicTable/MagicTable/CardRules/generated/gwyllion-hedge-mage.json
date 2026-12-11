@@ -1,0 +1,110 @@
+{
+  "card": {
+    "name": "Gwyllion Hedge-Mage",
+    "layout": "normal",
+    "manaCost": "{2}{W/B}",
+    "manaValue": 3,
+    "type": "Creature — Hag Wizard",
+    "text": "When this creature enters, if you control two or more Plains, you may create a 1/1 white Kithkin Soldier creature token.\nWhen this creature enters, if you control two or more Swamps, you may put a -1/-1 counter on target creature.",
+    "colors": "WB",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Hag Wizard",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{2}{W/B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, if you control two or more Plains, you may create a 1/1 white Kithkin Soldier creature token.",
+        "effects": [
+          {
+            "effect": "ifState",
+            "cond": {
+              "kind": "control",
+              "n": 2,
+              "filter": {
+                "types": [
+                  "Plains"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              }
+            },
+            "then": [
+              {
+                "effect": "token",
+                "n": 1,
+                "label": "1/1 Kithkin Soldier"
+              }
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true
+        },
+        "optional": true
+      },
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, if you control two or more Swamps, you may put a -1/-1 counter on target creature.",
+        "effects": [
+          {
+            "effect": "ifState",
+            "cond": {
+              "kind": "control",
+              "n": 2,
+              "filter": {
+                "types": [
+                  "Swamp"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              }
+            },
+            "then": [
+              {
+                "effect": "counter",
+                "n": 1,
+                "kind": "-1/-1",
+                "who": {
+                  "slot": 0
+                }
+              }
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "self": true
+        },
+        "optional": true
+      }
+    ],
+    "colors": "WB",
+    "manaValue": 3
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "card": {
+    "name": "Mana-Charged Dragon",
+    "layout": "normal",
+    "manaCost": "{4}{R}{R}",
+    "manaValue": 6,
+    "type": "Creature — Dragon",
+    "text": "Flying, trample\nJoin forces — Whenever this creature attacks or blocks, each player starting with you may pay any amount of mana. This creature gets +X/+0 until end of turn, where X is the total amount of mana paid this way.",
+    "colors": "R",
+    "power": "5",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Creature — Dragon",
+    "power": "5",
+    "toughness": "5",
+    "manaCost": "{4}{R}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever this creature attacks or blocks, each player starting with you may pay any amount of mana. This creature gets +X/+0 until end of turn, where X is the total amount of mana paid this way.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "each player starting with you may pay any amount of mana."
+          },
+          {
+            "effect": "byHand",
+            "text": "This creature gets +X/+0 until end of turn, where X is the total amount of mana paid this way."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "attacks",
+          "self": true,
+          "alsoBlocks": true
+        }
+      }
+    ],
+    "keywords": [
+      "flying",
+      "trample"
+    ],
+    "colors": "R",
+    "manaValue": 6
+  }
+}

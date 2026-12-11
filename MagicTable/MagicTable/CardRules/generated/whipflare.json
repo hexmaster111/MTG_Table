@@ -1,0 +1,30 @@
+{
+  "card": {
+    "name": "Whipflare",
+    "layout": "normal",
+    "manaCost": "{1}{R}",
+    "manaValue": 2,
+    "type": "Sorcery",
+    "text": "Whipflare deals 2 damage to each nonartifact creature.",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{1}{R}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Whipflare deals 2 damage to each nonartifact creature.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Whipflare deals 2 damage to each nonartifact creature."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "R",
+    "manaValue": 2
+  }
+}

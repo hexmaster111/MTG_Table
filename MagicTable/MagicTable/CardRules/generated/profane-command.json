@@ -1,0 +1,115 @@
+{
+  "card": {
+    "name": "Profane Command",
+    "layout": "normal",
+    "manaCost": "{X}{B}{B}",
+    "manaValue": 2,
+    "type": "Sorcery",
+    "text": "Choose two —\n• Target player loses X life.\n• Return target creature card with mana value X or less from your graveyard to the battlefield.\n• Target creature gets -X/-X until end of turn.\n• Up to X target creatures gain fear until end of turn. (They can't be blocked except by artifact creatures and/or black creatures.)",
+    "colors": "B"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{X}{B}{B}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Choose two — • Target player loses X life. • Return target creature card with mana value X or less from your graveyard to the battlefield. • Target creature gets -X/-X until end of turn. • Up to X target creatures gain fear until end of turn.",
+        "effects": [
+          {
+            "effect": "life",
+            "who": "target",
+            "delta": -1,
+            "slot": 0,
+            "perX": true
+          },
+          {
+            "effect": "move",
+            "what": {
+              "slot": 1
+            },
+            "to": "battlefield",
+            "toController": true
+          },
+          {
+            "effect": "pump",
+            "who": {
+              "slot": 2
+            },
+            "xp": -1,
+            "xt": -1
+          },
+          {
+            "effect": "note",
+            "text": "Up to X target creatures gain fear until end of turn",
+            "who": {
+              "slot": 3
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "player",
+            "prompt": "target player",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "max": 1
+          },
+          {
+            "kind": "card",
+            "prompt": "target creature card with mana value X or less",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "loose": true
+            },
+            "zone": "graveyard",
+            "whose": "you",
+            "max": 1
+          },
+          {
+            "kind": "card",
+            "prompt": "target creature",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "max": 1
+          },
+          {
+            "kind": "card",
+            "prompt": "up to X target creatures",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "max": 99,
+            "maxIsX": true
+          }
+        ]
+      }
+    ],
+    "colors": "B",
+    "manaValue": 2
+  }
+}

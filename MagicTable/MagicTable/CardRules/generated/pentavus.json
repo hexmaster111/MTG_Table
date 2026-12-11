@@ -1,0 +1,106 @@
+{
+  "card": {
+    "name": "Pentavus",
+    "layout": "normal",
+    "manaCost": "{7}",
+    "manaValue": 7,
+    "type": "Artifact Creature — Construct",
+    "text": "This creature enters with five +1/+1 counters on it.\n{1}, Remove a +1/+1 counter from this creature: Create a 1/1 colorless Pentavite artifact creature token with flying.\n{1}, Sacrifice a Pentavite: Put a +1/+1 counter on this creature.",
+    "colors": "",
+    "power": "0",
+    "toughness": "0"
+  },
+  "rules": {
+    "type": "Artifact Creature — Construct",
+    "power": "0",
+    "toughness": "0",
+    "manaCost": "{7}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This creature enters with five +1/+1 counters on it.",
+        "effects": [
+          {
+            "effect": "entersWithCounters",
+            "n": 5,
+            "kind": "+1/+1"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "{1}, Remove a +1/+1 counter from this creature: Create a 1/1 colorless Pentavite artifact creature token with flying.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "1/1 Pentavite"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{1}",
+          "removeCounters": 1,
+          "counterKind": "+1/+1"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "{1}, Sacrifice a Pentavite: Put a +1/+1 counter on this creature.",
+        "effects": [
+          {
+            "effect": "counter",
+            "n": 1,
+            "kind": "+1/+1",
+            "who": {
+              "self": true
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "Pentavite to sacrifice",
+            "filter": {
+              "types": [
+                "Pentavite"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "mana": "{1}",
+          "sacrifice": {
+            "kind": "card",
+            "prompt": "Pentavite to sacrifice",
+            "filter": {
+              "types": [
+                "Pentavite"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        }
+      }
+    ],
+    "colors": "",
+    "manaValue": 7
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "card": {
+    "name": "Pollen Lullaby",
+    "layout": "normal",
+    "manaCost": "{1}{W}",
+    "manaValue": 2,
+    "type": "Instant",
+    "text": "Prevent all combat damage that would be dealt this turn. Clash with an opponent. If you win, creatures that player controls don't untap during the player's next untap step. (Each clashing player reveals the top card of their library, then puts that card on their choice of the top or bottom. A player wins if their card had a greater mana value.)",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{1}{W}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Prevent all combat damage that would be dealt this turn. Clash with an opponent. If you win, creatures that player controls don't untap during the player's next untap step.",
+        "effects": [
+          {
+            "effect": "fog"
+          },
+          {
+            "effect": "byHand",
+            "text": "Clash with an opponent."
+          },
+          {
+            "effect": "byHand",
+            "text": "If you win, creatures that player controls don't untap during the player's next untap step."
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "W",
+    "manaValue": 2
+  }
+}

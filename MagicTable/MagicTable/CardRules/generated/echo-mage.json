@@ -1,0 +1,79 @@
+{
+  "card": {
+    "name": "Echo Mage",
+    "layout": "leveler",
+    "manaCost": "{1}{U}{U}",
+    "manaValue": 3,
+    "type": "Creature — Human Wizard",
+    "text": "Level up {1}{U} ({1}{U}: Put a level counter on this. Level up only as a sorcery.)\nLEVEL 2-3\n2/4\n{U}{U}, {T}: Copy target instant or sorcery spell. You may choose new targets for the copy.\nLEVEL 4+\n2/5\n{U}{U}, {T}: Copy target instant or sorcery spell twice. You may choose new targets for the copies.",
+    "colors": "U",
+    "power": "2",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Human Wizard",
+    "power": "2",
+    "toughness": "3",
+    "manaCost": "{1}{U}{U}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "2/4",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "{U}{U}, {T}: Copy target instant or sorcery spell. You may choose new targets for the copy.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Copy target instant or sorcery spell."
+          },
+          {
+            "effect": "byHand",
+            "text": "You may choose new targets for the copy."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "mana": "{U}{U}",
+          "tap": true
+        },
+        "optional": true
+      },
+      {
+        "kind": "static",
+        "text": "2/5",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "{U}{U}, {T}: Copy target instant or sorcery spell twice. You may choose new targets for the copies.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Copy target instant or sorcery spell twice."
+          },
+          {
+            "effect": "byHand",
+            "text": "You may choose new targets for the copies."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "mana": "{U}{U}",
+          "tap": true
+        },
+        "optional": true
+      }
+    ],
+    "keywords": [
+      "level",
+      "l"
+    ],
+    "colors": "U",
+    "manaValue": 3
+  }
+}

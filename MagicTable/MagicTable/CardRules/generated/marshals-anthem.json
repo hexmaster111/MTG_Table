@@ -1,0 +1,92 @@
+{
+  "card": {
+    "name": "Marshal's Anthem",
+    "layout": "normal",
+    "manaCost": "{2}{W}{W}",
+    "manaValue": 4,
+    "type": "Enchantment",
+    "text": "Multikicker {1}{W} (You may pay an additional {1}{W} any number of times as you cast this spell.)\nCreatures you control get +1/+1.\nWhen this enchantment enters, return up to X target creature cards from your graveyard to the battlefield, where X is the number of times this enchantment was kicked.",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{2}{W}{W}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Creatures you control get +1/+1.",
+        "effects": [
+          {
+            "effect": "lord",
+            "filter": {
+              "types": [
+                "Creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "p": 1,
+            "t": 1
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "When this enchantment enters, return up to X target creature cards from your graveyard to the battlefield, where X is the number of times this enchantment was kicked.",
+        "effects": [
+          {
+            "effect": "recountX",
+            "from": {
+              "kicks": true
+            }
+          },
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "battlefield",
+            "toController": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "up to X target creature cards",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "graveyard",
+            "whose": "you",
+            "max": 99,
+            "maxIsX": true
+          }
+        ],
+        "trigger": {
+          "self": true
+        },
+        "xFrom": {
+          "kicks": true
+        }
+      }
+    ],
+    "keywords": [
+      "multikicker"
+    ],
+    "colors": "W",
+    "manaValue": 4,
+    "kicker": {
+      "cost": "{1}{W}",
+      "multi": true
+    }
+  }
+}

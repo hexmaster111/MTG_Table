@@ -1,0 +1,40 @@
+{
+  "card": {
+    "name": "Treasure Hunt",
+    "layout": "normal",
+    "manaCost": "{1}{U}",
+    "manaValue": 2,
+    "type": "Sorcery",
+    "text": "Reveal cards from the top of your library until you reveal a nonland card, then put all cards revealed this way into your hand.",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{1}{U}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Reveal cards from the top of your library until you reveal a nonland card, then put all cards revealed this way into your hand.",
+        "effects": [
+          {
+            "effect": "revealUntil",
+            "filter": {
+              "types": [],
+              "noneOf": [
+                "land"
+              ],
+              "colors": "",
+              "notColors": ""
+            },
+            "to": "hand",
+            "restTo": "hand"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "U",
+    "manaValue": 2
+  }
+}

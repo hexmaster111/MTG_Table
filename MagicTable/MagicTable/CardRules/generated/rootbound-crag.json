@@ -1,0 +1,39 @@
+{
+  "card": {
+    "name": "Rootbound Crag",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "This land enters tapped unless you control a Mountain or a Forest.\n{T}: Add {R} or {G}.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "RG",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This land enters tapped unless you control a Mountain or a Forest.",
+        "effects": [
+          {
+            "effect": "entersTapped",
+            "unless": {
+              "types": [
+                "Mountain",
+                "Forest"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "anyType": true
+            },
+            "count": 1
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": ""
+  }
+}

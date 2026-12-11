@@ -1,0 +1,62 @@
+{
+  "card": {
+    "name": "Capricious Sliver",
+    "layout": "normal",
+    "manaCost": "{3}{R}",
+    "manaValue": 4,
+    "type": "Creature — Sliver",
+    "text": "Sliver creatures you control have \"Whenever this creature deals combat damage to a player, exile the top card of your library. You may play that card this turn.\"",
+    "colors": "R",
+    "power": "3",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Sliver",
+    "power": "3",
+    "toughness": "3",
+    "manaCost": "{3}{R}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Sliver creatures you control have \"Whenever this creature deals combat damage to a player, exile the top card of your library. You may play that card this turn.\"",
+        "effects": [
+          {
+            "effect": "grantAbility",
+            "filter": {
+              "types": [
+                "Sliver",
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "granted": [
+              {
+                "kind": "triggered",
+                "text": "Whenever this creature deals combat damage to a player, exile the top card of your library. You may play that card this turn.",
+                "effects": [
+                  {
+                    "effect": "exileTop",
+                    "n": 1,
+                    "playable": true
+                  }
+                ],
+                "supported": true,
+                "choices": [],
+                "trigger": {
+                  "event": "dealsCombatDamage",
+                  "self": true
+                }
+              }
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "R",
+    "manaValue": 4
+  }
+}

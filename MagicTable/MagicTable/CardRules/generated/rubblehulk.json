@@ -1,0 +1,52 @@
+{
+  "card": {
+    "name": "Rubblehulk",
+    "layout": "normal",
+    "manaCost": "{4}{R}{G}",
+    "manaValue": 6,
+    "type": "Creature — Elemental",
+    "text": "Rubblehulk's power and toughness are each equal to the number of lands you control.\nBloodrush — {1}{R}{G}, Discard this card: Target attacking creature gets +X/+X until end of turn, where X is the number of lands you control.",
+    "colors": "RG",
+    "power": "*",
+    "toughness": "*"
+  },
+  "rules": {
+    "type": "Creature — Elemental",
+    "power": "*",
+    "toughness": "*",
+    "manaCost": "{4}{R}{G}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Rubblehulk's power and toughness are each equal to the number of lands you control.",
+        "effects": [
+          {
+            "effect": "baseStat",
+            "count": {
+              "yours": {
+                "types": [
+                  "land"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              }
+            },
+            "power": true,
+            "toughness": true
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "{1}{R}{G}, Discard this card: Target attacking creature gets +X/+X until end of turn, where X is the number of lands you control.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "RG",
+    "manaValue": 6
+  }
+}

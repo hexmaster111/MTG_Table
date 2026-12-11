@@ -1,0 +1,65 @@
+{
+  "card": {
+    "name": "Phyrexian Ingester",
+    "layout": "normal",
+    "manaCost": "{6}{U}",
+    "manaValue": 7,
+    "type": "Creature — Phyrexian Beast",
+    "text": "Imprint — When this creature enters, you may exile target nontoken creature.\nThis creature gets +X/+Y, where X is the exiled creature card's power and Y is its toughness.",
+    "colors": "U",
+    "power": "3",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Phyrexian Beast",
+    "power": "3",
+    "toughness": "3",
+    "manaCost": "{6}{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, you may exile target nontoken creature.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "exile"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target nontoken creature",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "nonToken": true
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "self": true
+        },
+        "optional": true
+      },
+      {
+        "kind": "static",
+        "text": "This creature gets +X/+Y, where X is the exiled creature card's power and Y is its toughness.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "U",
+    "manaValue": 7
+  }
+}

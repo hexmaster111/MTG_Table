@@ -1,0 +1,47 @@
+{
+  "card": {
+    "name": "Gravitational Shift",
+    "layout": "normal",
+    "manaCost": "{3}{U}{U}",
+    "manaValue": 5,
+    "type": "Enchantment",
+    "text": "Creatures with flying get +2/+0.\nCreatures without flying get -2/-0.",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{3}{U}{U}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Creatures with flying get +2/+0.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "static",
+        "text": "Creatures without flying get -2/-0.",
+        "effects": [
+          {
+            "effect": "lord",
+            "filter": {
+              "types": [
+                "Creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "withoutKeyword": "flying"
+            },
+            "p": -2,
+            "allPlayers": true
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "U",
+    "manaValue": 5
+  }
+}

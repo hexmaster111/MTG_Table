@@ -1,0 +1,42 @@
+{
+  "card": {
+    "name": "Tana, the Bloodsower",
+    "layout": "normal",
+    "manaCost": "{2}{R}{G}",
+    "manaValue": 4,
+    "type": "Legendary Creature — Elf Druid",
+    "text": "Trample\nWhenever Tana deals combat damage to a player, create that many 1/1 green Saproling creature tokens.\nPartner (You can have two commanders if both have partner.)",
+    "colors": "RG",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Legendary Creature — Elf Druid",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{2}{R}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever Tana deals combat damage to a player, create that many 1/1 green Saproling creature tokens.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "create that many 1/1 green Saproling creature tokens."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "dealsCombatDamage",
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "trample",
+      "partner"
+    ],
+    "colors": "RG",
+    "manaValue": 4
+  }
+}

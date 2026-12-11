@@ -1,0 +1,55 @@
+{
+  "card": {
+    "name": "Curtains' Call",
+    "layout": "normal",
+    "manaCost": "{5}{B}",
+    "manaValue": 6,
+    "type": "Instant",
+    "text": "Undaunted (This spell costs {1} less to cast for each opponent.)\nDestroy two target creatures.",
+    "colors": "B"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{5}{B}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Destroy two target creatures.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "graveyard",
+            "destroy": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "two target creatures",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 2,
+            "max": 2
+          }
+        ]
+      }
+    ],
+    "keywords": [
+      "undaunted"
+    ],
+    "colors": "B",
+    "manaValue": 6
+  }
+}

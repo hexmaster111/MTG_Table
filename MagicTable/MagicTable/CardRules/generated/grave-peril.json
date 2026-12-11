@@ -1,0 +1,50 @@
+{
+  "card": {
+    "name": "Grave Peril",
+    "layout": "normal",
+    "manaCost": "{1}{B}",
+    "manaValue": 2,
+    "type": "Enchantment",
+    "text": "When a nonblack creature enters, sacrifice this enchantment. If you do, destroy that creature.",
+    "colors": "B"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{1}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When a nonblack creature enters, sacrifice this enchantment. If you do, destroy that creature.",
+        "effects": [
+          {
+            "effect": "sacrificeSelf"
+          },
+          {
+            "effect": "move",
+            "what": {
+              "event": true
+            },
+            "to": "graveyard",
+            "destroy": true
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true,
+          "others": true,
+          "filter": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": "B"
+          }
+        }
+      }
+    ],
+    "colors": "B",
+    "manaValue": 2
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "card": {
+    "name": "Stromkirk Occultist",
+    "layout": "normal",
+    "manaCost": "{2}{R}",
+    "manaValue": 3,
+    "type": "Creature — Vampire Horror",
+    "text": "Trample\nWhenever this creature deals combat damage to a player, exile the top card of your library. Until end of turn, you may play that card.\nMadness {1}{R} (If you discard this card, discard it into exile. When you do, cast it for its madness cost or put it into your graveyard.)",
+    "colors": "R",
+    "power": "3",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Vampire Horror",
+    "power": "3",
+    "toughness": "2",
+    "manaCost": "{2}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever this creature deals combat damage to a player, exile the top card of your library. Until end of turn, you may play that card.",
+        "effects": [
+          {
+            "effect": "exileTop",
+            "n": 1
+          },
+          {
+            "effect": "byHand",
+            "text": "Until end of turn, you may play that card."
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "dealsCombatDamage",
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "trample",
+      "madness"
+    ],
+    "colors": "R",
+    "manaValue": 3
+  }
+}

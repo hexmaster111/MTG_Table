@@ -1,0 +1,70 @@
+{
+  "card": {
+    "name": "Coral Atoll",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "This land enters tapped.\nWhen this land enters, sacrifice it unless you return an untapped Island you control to its owner's hand.\n{T}: Add {C}{U}.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "UC",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This land enters tapped.",
+        "effects": [
+          {
+            "effect": "entersTapped"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "When this land enters, sacrifice it unless you return an untapped Island you control to its owner's hand.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "hand"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "an untapped Island you control",
+            "filter": {
+              "types": [
+                "Island"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "loose": true
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "self": true
+        },
+        "onSkip": [
+          {
+            "effect": "sacrificeSelf"
+          }
+        ]
+      }
+    ],
+    "colors": "",
+    "manaUnits": "CU"
+  }
+}

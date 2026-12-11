@@ -1,0 +1,60 @@
+{
+  "card": {
+    "name": "Defiant Bloodlord",
+    "layout": "normal",
+    "manaCost": "{5}{B}{B}",
+    "manaValue": 7,
+    "type": "Creature — Vampire",
+    "text": "Flying\nWhenever you gain life, target opponent loses that much life.",
+    "colors": "B",
+    "power": "4",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Creature — Vampire",
+    "power": "4",
+    "toughness": "5",
+    "manaCost": "{5}{B}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever you gain life, target opponent loses that much life.",
+        "effects": [
+          {
+            "effect": "life",
+            "who": "target",
+            "delta": -1,
+            "slot": 0,
+            "perX": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "player",
+            "prompt": "target opponent",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "opponents",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "event": "lifeGained",
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "B",
+    "manaValue": 7
+  }
+}

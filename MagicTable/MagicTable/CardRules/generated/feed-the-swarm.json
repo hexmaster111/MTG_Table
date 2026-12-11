@@ -1,0 +1,62 @@
+{
+  "card": {
+    "name": "Feed the Swarm",
+    "layout": "normal",
+    "manaCost": "{1}{B}",
+    "manaValue": 2,
+    "type": "Sorcery",
+    "text": "Destroy target creature or enchantment an opponent controls. You lose life equal to that permanent's mana value.",
+    "colors": "B"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{1}{B}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Destroy target creature or enchantment an opponent controls. You lose life equal to that permanent's mana value.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "graveyard",
+            "destroy": true
+          },
+          {
+            "effect": "setXManaValue"
+          },
+          {
+            "effect": "life",
+            "delta": -1,
+            "perX": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature or enchantment an opponent controls",
+            "filter": {
+              "types": [
+                "creature",
+                "enchantment"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "anyType": true
+            },
+            "zone": "battlefield",
+            "whose": "opponents",
+            "min": 1,
+            "max": 1
+          }
+        ]
+      }
+    ],
+    "colors": "B",
+    "manaValue": 2
+  }
+}

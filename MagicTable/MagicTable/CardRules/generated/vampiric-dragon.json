@@ -1,0 +1,89 @@
+{
+  "card": {
+    "name": "Vampiric Dragon",
+    "layout": "normal",
+    "manaCost": "{6}{B}{R}",
+    "manaValue": 8,
+    "type": "Creature — Vampire Dragon",
+    "text": "Flying\nWhenever a creature dealt damage by this creature this turn dies, put a +1/+1 counter on this creature.\n{1}{R}: This creature deals 1 damage to target creature.",
+    "colors": "BR",
+    "power": "5",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Creature — Vampire Dragon",
+    "power": "5",
+    "toughness": "5",
+    "manaCost": "{6}{B}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever a creature dealt damage by this creature this turn dies, put a +1/+1 counter on this creature.",
+        "effects": [
+          {
+            "effect": "counter",
+            "n": 1,
+            "kind": "+1/+1",
+            "who": {
+              "self": true
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "dies",
+          "others": true,
+          "filter": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "damagedBySelf": true
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "{1}{R}: This creature deals 1 damage to target creature.",
+        "effects": [
+          {
+            "effect": "damage",
+            "n": 1,
+            "to": {
+              "slot": 0
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "mana": "{1}{R}"
+        }
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "BR",
+    "manaValue": 8
+  }
+}

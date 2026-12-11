@@ -1,0 +1,79 @@
+{
+  "card": {
+    "name": "Jace, Architect of Thought",
+    "layout": "normal",
+    "manaCost": "{2}{U}{U}",
+    "manaValue": 4,
+    "type": "Legendary Planeswalker — Jace",
+    "text": "[+1]: Until your next turn, whenever a creature an opponent controls attacks, it gets -1/-0 until end of turn.\n[−2]: Reveal the top three cards of your library. An opponent separates those cards into two piles. Put one pile into your hand and the other on the bottom of your library in any order.\n[−8]: For each player, search that player's library for a nonland card and exile it, then that player shuffles. You may cast those cards without paying their mana costs.",
+    "colors": "U",
+    "loyalty": "4"
+  },
+  "rules": {
+    "type": "Legendary Planeswalker — Jace",
+    "manaCost": "{2}{U}{U}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "[+1]: Until your next turn, whenever a creature an opponent controls attacks, it gets -1/-0 until end of turn.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Until your next turn, whenever a creature an opponent controls attacks, it gets -1/-0 until end of turn."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "loyalty": 1,
+          "counterKind": "loyalty"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "[−2]: Reveal the top three cards of your library. An opponent separates those cards into two piles. Put one pile into your hand and the other on the bottom of your library in any order.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Reveal the top three cards of your library."
+          },
+          {
+            "effect": "byHand",
+            "text": "An opponent separates those cards into two piles."
+          },
+          {
+            "effect": "byHand",
+            "text": "Put one pile into your hand and the other on the bottom of your library in any order."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "loyalty": -2,
+          "counterKind": "loyalty"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "[−8]: For each player, search that player's library for a nonland card and exile it, then that player shuffles. You may cast those cards without paying their mana costs.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "For each player, search that player's library for a nonland card and exile it, then that player shuffles."
+          },
+          {
+            "effect": "byHand",
+            "text": "You may cast those cards without paying their mana costs."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "loyalty": -8,
+          "counterKind": "loyalty"
+        },
+        "optional": true
+      }
+    ],
+    "colors": "U",
+    "manaValue": 4,
+    "loyalty": "4"
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "card": {
+    "name": "Buried Alive",
+    "layout": "normal",
+    "manaCost": "{2}{B}",
+    "manaValue": 3,
+    "type": "Sorcery",
+    "text": "Search your library for up to three creature cards, put them into your graveyard, then shuffle.",
+    "colors": "B"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{2}{B}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Search your library for up to three creature cards, put them into your graveyard, then shuffle.",
+        "effects": [
+          {
+            "effect": "search",
+            "search": {
+              "text": "up to three creature",
+              "types": [
+                "creature"
+              ],
+              "count": 3,
+              "to": "graveyard"
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "library",
+            "prompt": "up to three creature",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "whose": "you",
+            "max": 3,
+            "search": {
+              "text": "up to three creature",
+              "types": [
+                "creature"
+              ],
+              "count": 3,
+              "to": "graveyard"
+            }
+          }
+        ]
+      }
+    ],
+    "colors": "B",
+    "manaValue": 3
+  }
+}

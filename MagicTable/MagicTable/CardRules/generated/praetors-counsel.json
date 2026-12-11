@@ -1,0 +1,37 @@
+{
+  "card": {
+    "name": "Praetor's Counsel",
+    "layout": "normal",
+    "manaCost": "{5}{G}{G}{G}",
+    "manaValue": 8,
+    "type": "Sorcery",
+    "text": "Return all cards from your graveyard to your hand. Exile Praetor's Counsel. You have no maximum hand size for the rest of the game.",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{5}{G}{G}{G}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Return all cards from your graveyard to your hand. Exile Praetor's Counsel. You have no maximum hand size for the rest of the game.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Return all cards from your graveyard to your hand."
+          },
+          {
+            "effect": "exileSelf"
+          },
+          {
+            "effect": "byHand",
+            "text": "You have no maximum hand size for the rest of the game."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "G",
+    "manaValue": 8
+  }
+}

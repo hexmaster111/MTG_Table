@@ -1,0 +1,51 @@
+{
+  "card": {
+    "name": "Soul's Majesty",
+    "layout": "normal",
+    "manaCost": "{4}{G}",
+    "manaValue": 5,
+    "type": "Sorcery",
+    "text": "Draw cards equal to the power of target creature you control.",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{4}{G}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Draw cards equal to the power of target creature you control.",
+        "effects": [
+          {
+            "effect": "setXPower"
+          },
+          {
+            "effect": "draw",
+            "n": -1
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature you control",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        ]
+      }
+    ],
+    "colors": "G",
+    "manaValue": 5
+  }
+}

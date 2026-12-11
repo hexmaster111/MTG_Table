@@ -1,0 +1,56 @@
+{
+  "card": {
+    "name": "Grim Flowering",
+    "layout": "normal",
+    "manaCost": "{5}{G}",
+    "manaValue": 6,
+    "type": "Sorcery",
+    "text": "Draw a card for each creature card in your graveyard.",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{5}{G}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Draw a card for each creature card in your graveyard.",
+        "effects": [
+          {
+            "effect": "recountX",
+            "from": {
+              "yours": {
+                "types": [
+                  "creature"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              },
+              "graveyard": true
+            }
+          },
+          {
+            "effect": "draw",
+            "n": -1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "xFrom": {
+          "yours": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "graveyard": true
+        }
+      }
+    ],
+    "colors": "G",
+    "manaValue": 6
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "card": {
+    "name": "Brudiclad, Telchor Engineer",
+    "layout": "normal",
+    "manaCost": "{4}{U}{R}",
+    "manaValue": 6,
+    "type": "Legendary Artifact Creature — Phyrexian Artificer",
+    "text": "Creature tokens you control have haste.\nAt the beginning of combat on your turn, create a 2/1 blue Phyrexian Myr artifact creature token. Then you may choose a token you control. If you do, each other token you control becomes a copy of that token.",
+    "colors": "UR",
+    "power": "4",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Legendary Artifact Creature — Phyrexian Artificer",
+    "power": "4",
+    "toughness": "4",
+    "manaCost": "{4}{U}{R}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Creature tokens you control have haste.",
+        "effects": [
+          {
+            "effect": "grantKeyword",
+            "filter": {
+              "types": [
+                "Creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "token": true
+            },
+            "keywords": [
+              "haste"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "At the beginning of combat on your turn, create a 2/1 blue Phyrexian Myr artifact creature token. Then you may choose a token you control. If you do, each other token you control becomes a copy of that token.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "2/1 Phyrexian Myr"
+          },
+          {
+            "effect": "byHand",
+            "text": "Then you may choose a token you control."
+          },
+          {
+            "effect": "byHand",
+            "text": "If you do, each other token you control becomes a copy of that token."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "beginCombat",
+          "self": true,
+          "whose": "you"
+        },
+        "optional": true
+      }
+    ],
+    "colors": "UR",
+    "manaValue": 6
+  }
+}

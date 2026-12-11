@@ -1,0 +1,45 @@
+{
+  "card": {
+    "name": "Fiery Encore",
+    "layout": "normal",
+    "manaCost": "{4}{R}",
+    "manaValue": 5,
+    "type": "Sorcery",
+    "text": "Discard a card, then draw a card. When you discard a nonland card this way, Fiery Encore deals damage equal to that card's mana value to target creature or planeswalker.\nStorm (When you cast this spell, copy it for each spell cast before it this turn.)",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{4}{R}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Discard a card, then draw a card. When you discard a nonland card this way, Fiery Encore deals damage equal to that card's mana value to target creature or planeswalker.",
+        "effects": [
+          {
+            "effect": "discard",
+            "slot": -1,
+            "n": 1
+          },
+          {
+            "effect": "draw",
+            "n": 1
+          },
+          {
+            "effect": "byHand",
+            "text": "When you discard a nonland card this way, Fiery Encore deals damage equal to that card's mana value to target creature or planeswalker."
+          }
+        ],
+        "choices": [],
+        "xFrom": {
+          "eventManaValue": true
+        }
+      }
+    ],
+    "keywords": [
+      "storm"
+    ],
+    "colors": "R",
+    "manaValue": 5
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "card": {
+    "name": "Alhammarret's Archive",
+    "layout": "normal",
+    "manaCost": "{5}",
+    "manaValue": 5,
+    "type": "Legendary Artifact",
+    "text": "If you would gain life, you gain twice that much life instead.\nIf you would draw a card except the first one you draw in each of your draw steps, draw two cards instead.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Legendary Artifact",
+    "manaCost": "{5}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "If you would gain life, you gain twice that much life instead.",
+        "effects": [
+          {
+            "effect": "lifeBoost",
+            "times": 2
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "static",
+        "text": "If you would draw a card except the first one you draw in each of your draw steps, draw two cards instead.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "",
+    "manaValue": 5
+  }
+}

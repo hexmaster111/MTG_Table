@@ -1,0 +1,84 @@
+{
+  "card": {
+    "name": "Migratory Route",
+    "layout": "normal",
+    "manaCost": "{3}{W}{U}",
+    "manaValue": 5,
+    "type": "Sorcery",
+    "text": "Create four 1/1 white Bird creature tokens with flying.\nBasic landcycling {2} ({2}, Discard this card: Search your library for a basic land card, reveal it, put it into your hand, then shuffle.)",
+    "colors": "WU"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{3}{W}{U}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Create four 1/1 white Bird creature tokens with flying.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 4,
+            "label": "1/1 Bird"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "Basic landcycling {2}",
+        "effects": [
+          {
+            "effect": "search",
+            "search": {
+              "text": "a basic land",
+              "reveal": true,
+              "basic": true,
+              "types": [
+                "Land"
+              ],
+              "count": 1,
+              "to": "hand"
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "library",
+            "prompt": "a basic land",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "whose": "you",
+            "max": 1,
+            "search": {
+              "text": "a basic land",
+              "reveal": true,
+              "basic": true,
+              "types": [
+                "Land"
+              ],
+              "count": 1,
+              "to": "hand"
+            }
+          }
+        ],
+        "cost": {
+          "mana": "{2}",
+          "discardSelf": true
+        },
+        "fromHand": true
+      }
+    ],
+    "keywords": [
+      "basic"
+    ],
+    "colors": "WU",
+    "manaValue": 5
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "card": {
+    "name": "Mirari",
+    "layout": "normal",
+    "manaCost": "{5}",
+    "manaValue": 5,
+    "type": "Legendary Artifact",
+    "text": "Whenever you cast an instant or sorcery spell, you may pay {3}. If you do, copy that spell. You may choose new targets for the copy.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Legendary Artifact",
+    "manaCost": "{5}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever you cast an instant or sorcery spell, you may pay {3}. If you do, copy that spell. You may choose new targets for the copy.",
+        "effects": [
+          {
+            "effect": "pay",
+            "cost": "{3}"
+          },
+          {
+            "effect": "byHand",
+            "text": "If you do, copy that spell."
+          },
+          {
+            "effect": "byHand",
+            "text": "You may choose new targets for the copy."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "cast",
+          "others": true,
+          "filter": {
+            "types": [
+              "instant",
+              "sorcery"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": "",
+            "anyType": true
+          },
+          "whose": "you"
+        },
+        "optional": true
+      }
+    ],
+    "colors": "",
+    "manaValue": 5
+  }
+}

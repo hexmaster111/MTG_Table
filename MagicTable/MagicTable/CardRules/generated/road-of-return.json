@@ -1,0 +1,28 @@
+{
+  "card": {
+    "name": "Road of Return",
+    "layout": "normal",
+    "manaCost": "{G}{G}",
+    "manaValue": 2,
+    "type": "Sorcery",
+    "text": "Choose one —\n• Return target permanent card from your graveyard to your hand.\n• Put your commander into your hand from the command zone.\nEntwine {2} (Choose both if you pay the entwine cost.)",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{G}{G}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Choose one — • Return target permanent card from your graveyard to your hand. • Put your commander into your hand from the command zone.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "entwine"
+    ],
+    "colors": "G",
+    "manaValue": 2
+  }
+}

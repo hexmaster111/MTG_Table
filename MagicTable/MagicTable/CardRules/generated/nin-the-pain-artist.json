@@ -1,0 +1,42 @@
+{
+  "card": {
+    "name": "Nin, the Pain Artist",
+    "layout": "normal",
+    "manaCost": "{U}{R}",
+    "manaValue": 2,
+    "type": "Legendary Creature — Vedalken Wizard",
+    "text": "{X}{U}{R}, {T}: Nin deals X damage to target creature. That creature's controller draws X cards.",
+    "colors": "UR",
+    "power": "1",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Legendary Creature — Vedalken Wizard",
+    "power": "1",
+    "toughness": "1",
+    "manaCost": "{U}{R}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{X}{U}{R}, {T}: Nin deals X damage to target creature. That creature's controller draws X cards.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Nin deals X damage to target creature."
+          },
+          {
+            "effect": "byHand",
+            "text": "That creature's controller draws X cards."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "mana": "{X}{U}{R}",
+          "tap": true
+        }
+      }
+    ],
+    "colors": "UR",
+    "manaValue": 2
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "card": {
+    "name": "Karlov of the Ghost Council",
+    "layout": "normal",
+    "manaCost": "{W}{B}",
+    "manaValue": 2,
+    "type": "Legendary Creature — Spirit Advisor",
+    "text": "Whenever you gain life, put two +1/+1 counters on Karlov.\n{W}{B}, Remove six +1/+1 counters from Karlov: Exile target creature.",
+    "colors": "WB",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Legendary Creature — Spirit Advisor",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{W}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever you gain life, put two +1/+1 counters on Karlov.",
+        "effects": [
+          {
+            "effect": "counter",
+            "n": 2,
+            "kind": "+1/+1",
+            "who": {
+              "self": true
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "lifeGained",
+          "self": true
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "{W}{B}, Remove six +1/+1 counters from Karlov: Exile target creature.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "WB",
+    "manaValue": 2
+  }
+}

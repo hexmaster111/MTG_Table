@@ -1,0 +1,42 @@
+{
+  "card": {
+    "name": "Urza's Ruinous Blast",
+    "layout": "normal",
+    "manaCost": "{4}{W}",
+    "manaValue": 5,
+    "type": "Legendary Sorcery",
+    "text": "(You may cast a legendary sorcery only if you control a legendary creature or planeswalker.)\nExile all nonland permanents that aren't legendary.",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Legendary Sorcery",
+    "manaCost": "{4}{W}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Exile all nonland permanents that aren't legendary.",
+        "effects": [
+          {
+            "effect": "destroyAll",
+            "filter": {
+              "types": [],
+              "noneOf": [
+                "legendary",
+                "land",
+                "Instant",
+                "Sorcery"
+              ],
+              "colors": "",
+              "notColors": ""
+            },
+            "exile": true
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "W",
+    "manaValue": 5
+  }
+}

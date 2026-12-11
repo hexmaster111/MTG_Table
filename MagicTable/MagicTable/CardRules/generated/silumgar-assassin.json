@@ -1,0 +1,78 @@
+{
+  "card": {
+    "name": "Silumgar Assassin",
+    "layout": "normal",
+    "manaCost": "{1}{B}",
+    "manaValue": 2,
+    "type": "Creature — Human Assassin",
+    "text": "Creatures with power greater than this creature's power can't block it.\nMegamorph {2}{B} (You may cast this card face down as a 2/2 creature for {3}. Turn it face up any time for its megamorph cost and put a +1/+1 counter on it.)\nWhen this creature is turned face up, destroy target creature with power 3 or less an opponent controls.",
+    "colors": "B",
+    "power": "2",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Human Assassin",
+    "power": "2",
+    "toughness": "1",
+    "manaCost": "{1}{B}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Creatures with power greater than this creature's power can't block it.",
+        "effects": [
+          {
+            "effect": "evasion",
+            "thanSelf": true
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "When this creature is turned face up, destroy target creature with power 3 or less an opponent controls.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "graveyard",
+            "destroy": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature with power 3 or less an opponent controls",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "stat": "power",
+              "statN": 3,
+              "statLess": true
+            },
+            "zone": "battlefield",
+            "whose": "opponents",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "event": "turnedFaceUp",
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "megamorph"
+    ],
+    "colors": "B",
+    "manaValue": 2
+  }
+}

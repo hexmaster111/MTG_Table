@@ -1,0 +1,40 @@
+{
+  "card": {
+    "name": "Vampire Hexmage",
+    "layout": "normal",
+    "manaCost": "{B}{B}",
+    "manaValue": 2,
+    "type": "Creature — Vampire Shaman",
+    "text": "First strike\nSacrifice this creature: Remove all counters from target permanent.",
+    "colors": "B",
+    "power": "2",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Vampire Shaman",
+    "power": "2",
+    "toughness": "1",
+    "manaCost": "{B}{B}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "Sacrifice this creature: Remove all counters from target permanent.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Remove all counters from target permanent."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "sacrificeSelf": true
+        }
+      }
+    ],
+    "keywords": [
+      "first"
+    ],
+    "colors": "B",
+    "manaValue": 2
+  }
+}

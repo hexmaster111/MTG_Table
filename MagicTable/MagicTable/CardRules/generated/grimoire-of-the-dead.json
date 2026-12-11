@@ -1,0 +1,96 @@
+{
+  "card": {
+    "name": "Grimoire of the Dead",
+    "layout": "normal",
+    "manaCost": "{4}",
+    "manaValue": 4,
+    "type": "Legendary Artifact — Book",
+    "text": "{1}, {T}, Discard a card: Put a study counter on Grimoire of the Dead.\n{T}, Remove three study counters from Grimoire of the Dead and sacrifice it: Put all creature cards from all graveyards onto the battlefield under your control. They're black Zombies in addition to their other colors and types.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Legendary Artifact — Book",
+    "manaCost": "{4}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{1}, {T}, Discard a card: Put a study counter on Grimoire of the Dead.",
+        "effects": [
+          {
+            "effect": "counter",
+            "n": 1,
+            "kind": "study",
+            "who": {
+              "self": true
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "a card to discard",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "hand",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "mana": "{1}",
+          "tap": true,
+          "discard": {
+            "kind": "card",
+            "prompt": "a card to discard",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "hand",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "{T}, Remove three study counters from Grimoire of the Dead and sacrifice it: Put all creature cards from all graveyards onto the battlefield under your control. They're black Zombies in addition to their other colors and types.",
+        "effects": [
+          {
+            "effect": "massReturn",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "allGraveyards": true,
+            "addTypes": "Zombie",
+            "addColors": "B"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "tap": true,
+          "sacrificeSelf": true,
+          "removeCounters": 3,
+          "counterKind": "study"
+        }
+      }
+    ],
+    "colors": "",
+    "manaValue": 4
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "card": {
+    "name": "Quirion Explorer",
+    "layout": "normal",
+    "manaCost": "{1}{G}",
+    "manaValue": 2,
+    "type": "Creature — Elf Druid Scout",
+    "text": "{T}: Add one mana of any color that a land an opponent controls could produce.",
+    "colors": "G",
+    "power": "1",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Elf Druid Scout",
+    "power": "1",
+    "toughness": "1",
+    "produces": "*",
+    "manaCost": "{1}{G}",
+    "colors": "G",
+    "manaValue": 2
+  }
+}

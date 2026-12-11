@@ -1,0 +1,16 @@
+{
+  "card": {
+    "name": "Adarkar Wastes",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "{T}: Add {C}.\n{T}: Add {W} or {U}. This land deals 1 damage to you.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "WUC",
+    "colors": "",
+    "lifeColors": "WU"
+  }
+}

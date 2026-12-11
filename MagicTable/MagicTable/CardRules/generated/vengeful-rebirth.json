@@ -1,0 +1,59 @@
+{
+  "card": {
+    "name": "Vengeful Rebirth",
+    "layout": "normal",
+    "manaCost": "{4}{R}{G}",
+    "manaValue": 6,
+    "type": "Sorcery",
+    "text": "Return target card from your graveyard to your hand. If you return a nonland card to your hand this way, Vengeful Rebirth deals damage equal to that card's mana value to any target.\nExile Vengeful Rebirth.",
+    "colors": "RG"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{4}{R}{G}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Return target card from your graveyard to your hand. If you return a nonland card to your hand this way, Vengeful Rebirth deals damage equal to that card's mana value to any target. Exile Vengeful Rebirth.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "hand",
+            "toController": true
+          },
+          {
+            "effect": "byHand",
+            "text": "If you return a nonland card to your hand this way, Vengeful Rebirth deals damage equal to that card's mana value to any target."
+          },
+          {
+            "effect": "exileSelf"
+          }
+        ],
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target card",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "graveyard",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "xFrom": {
+          "eventManaValue": true
+        }
+      }
+    ],
+    "colors": "RG",
+    "manaValue": 6
+  }
+}

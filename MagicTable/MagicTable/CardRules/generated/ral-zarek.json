@@ -1,0 +1,135 @@
+{
+  "card": {
+    "name": "Ral Zarek",
+    "layout": "normal",
+    "manaCost": "{2}{U}{R}",
+    "manaValue": 4,
+    "type": "Legendary Planeswalker — Ral",
+    "text": "[+1]: Tap target permanent, then untap another target permanent.\n[−2]: Ral Zarek deals 3 damage to any target.\n[−7]: Flip five coins. Take an extra turn after this one for each coin that comes up heads.",
+    "colors": "UR",
+    "loyalty": "4"
+  },
+  "rules": {
+    "type": "Legendary Planeswalker — Ral",
+    "manaCost": "{2}{U}{R}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "[+1]: Tap target permanent, then untap another target permanent.",
+        "effects": [
+          {
+            "effect": "tap",
+            "what": {
+              "slot": 0
+            },
+            "tap": true
+          },
+          {
+            "effect": "tap",
+            "what": {
+              "slot": 1
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target permanent",
+            "filter": {
+              "types": [],
+              "noneOf": [
+                "Instant",
+                "Sorcery"
+              ],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          },
+          {
+            "kind": "card",
+            "prompt": "another target permanent",
+            "filter": {
+              "types": [],
+              "noneOf": [
+                "Instant",
+                "Sorcery"
+              ],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1,
+            "other": true
+          }
+        ],
+        "cost": {
+          "loyalty": 1,
+          "counterKind": "loyalty"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "[−2]: Ral Zarek deals 3 damage to any target.",
+        "effects": [
+          {
+            "effect": "damage",
+            "n": 3,
+            "to": {
+              "slot": 0
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "anyTarget",
+            "prompt": "any target",
+            "filter": {
+              "types": [
+                "creature",
+                "planeswalker"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "loyalty": -2,
+          "counterKind": "loyalty"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "[−7]: Flip five coins. Take an extra turn after this one for each coin that comes up heads.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Flip five coins."
+          },
+          {
+            "effect": "byHand",
+            "text": "Take an extra turn after this one for each coin that comes up heads."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "loyalty": -7,
+          "counterKind": "loyalty"
+        }
+      }
+    ],
+    "colors": "UR",
+    "manaValue": 4,
+    "loyalty": "4"
+  }
+}

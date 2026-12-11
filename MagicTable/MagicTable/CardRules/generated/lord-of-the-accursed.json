@@ -1,0 +1,73 @@
+{
+  "card": {
+    "name": "Lord of the Accursed",
+    "layout": "normal",
+    "manaCost": "{2}{B}",
+    "manaValue": 3,
+    "type": "Creature — Zombie",
+    "text": "Other Zombies you control get +1/+1.\n{1}{B}, {T}: All Zombies gain menace until end of turn.",
+    "colors": "B",
+    "power": "2",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Zombie",
+    "power": "2",
+    "toughness": "3",
+    "manaCost": "{2}{B}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Other Zombies you control get +1/+1.",
+        "effects": [
+          {
+            "effect": "lord",
+            "other": true,
+            "filter": {
+              "types": [
+                "Zombie"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "p": 1,
+            "t": 1
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "{1}{B}, {T}: All Zombies gain menace until end of turn.",
+        "effects": [
+          {
+            "effect": "gainKeywords",
+            "who": {
+              "group": {
+                "types": [
+                  "Zombie"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              }
+            },
+            "keywords": [
+              "menace"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{1}{B}",
+          "tap": true
+        }
+      }
+    ],
+    "colors": "B",
+    "manaValue": 3
+  }
+}

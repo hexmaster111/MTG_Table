@@ -1,0 +1,25 @@
+{
+  "card": {
+    "name": "Valley Rannet",
+    "layout": "normal",
+    "manaCost": "{4}{R}{G}",
+    "manaValue": 6,
+    "type": "Creature — Beast",
+    "text": "Mountaincycling {2}, forestcycling {2} ({2}, Discard this card: Search your library for a Mountain or Forest card, reveal it, put it into your hand, then shuffle.)",
+    "colors": "RG",
+    "power": "6",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Beast",
+    "power": "6",
+    "toughness": "3",
+    "manaCost": "{4}{R}{G}",
+    "keywords": [
+      "mountaincycling",
+      "forestcycling"
+    ],
+    "colors": "RG",
+    "manaValue": 6
+  }
+}

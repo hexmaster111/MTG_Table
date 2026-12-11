@@ -1,0 +1,46 @@
+{
+  "card": {
+    "name": "Trail of Mystery",
+    "layout": "normal",
+    "manaCost": "{1}{G}",
+    "manaValue": 2,
+    "type": "Enchantment",
+    "text": "Whenever a face-down creature you control enters, you may search your library for a basic land card, reveal it, put it into your hand, then shuffle.\nWhenever a permanent you control is turned face up, if it's a creature, it gets +2/+2 until end of turn.",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{1}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever a face-down creature you control enters, you may search your library for a basic land card, reveal it, put it into your hand, then shuffle.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever a permanent you control is turned face up, if it's a creature, it gets +2/+2 until end of turn.",
+        "effects": [],
+        "choices": [],
+        "trigger": {
+          "event": "turnedFaceUp",
+          "self": true,
+          "others": true,
+          "filter": {
+            "types": [],
+            "noneOf": [
+              "Instant",
+              "Sorcery"
+            ],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you"
+        }
+      }
+    ],
+    "colors": "G",
+    "manaValue": 2
+  }
+}

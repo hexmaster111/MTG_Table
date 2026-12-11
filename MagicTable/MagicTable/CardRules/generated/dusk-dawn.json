@@ -1,0 +1,63 @@
+{
+  "card": {
+    "name": "Dusk // Dawn",
+    "layout": "aftermath",
+    "manaCost": "{2}{W}{W} // {3}{W}{W}",
+    "manaValue": 9,
+    "type": "Sorcery // Sorcery",
+    "text": "Destroy all creatures with power 3 or greater.\n—\nAftermath (Cast this spell only from your graveyard. Then exile it.)\nReturn all creature cards with power 2 or less from your graveyard to your hand.",
+    "colors": "W"
+  },
+  "rules": {
+    "type": "Sorcery // Sorcery",
+    "manaCost": "{2}{W}{W}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Destroy all creatures with power 3 or greater.",
+        "effects": [
+          {
+            "effect": "destroyAll",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "stat": "power",
+              "statN": 3
+            }
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "W",
+    "manaValue": 9,
+    "other": {
+      "type": "Sorcery",
+      "manaCost": "{3}{W}{W}",
+      "abilities": [
+        {
+          "kind": "spell",
+          "text": "Return all creature cards with power 2 or less from your graveyard to your hand.",
+          "effects": [
+            {
+              "effect": "byHand",
+              "text": "Return all creature cards with power 2 or less from your graveyard to your hand."
+            }
+          ],
+          "choices": []
+        }
+      ],
+      "keywords": [
+        "aftermath"
+      ],
+      "colors": "W",
+      "manaValue": 5
+    },
+    "aftermath": true
+  }
+}

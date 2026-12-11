@@ -1,0 +1,49 @@
+{
+  "card": {
+    "name": "Celestial Archon",
+    "layout": "normal",
+    "manaCost": "{3}{W}{W}",
+    "manaValue": 5,
+    "type": "Enchantment Creature — Archon",
+    "text": "Bestow {5}{W}{W} (If you cast this card for its bestow cost, it's an Aura spell with enchant creature. It becomes a creature again if it's not attached.)\nFlying, first strike\nEnchanted creature gets +4/+4 and has flying and first strike.",
+    "colors": "W",
+    "power": "4",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Enchantment Creature — Archon",
+    "power": "4",
+    "toughness": "4",
+    "manaCost": "{3}{W}{W}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Enchanted creature gets +4/+4 and has flying and first strike.",
+        "effects": [
+          {
+            "effect": "attachedBoost",
+            "p": 4,
+            "t": 4
+          },
+          {
+            "effect": "grantKeyword",
+            "attached": true,
+            "keywords": [
+              "flying",
+              "first"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "bestow",
+      "flying",
+      "first"
+    ],
+    "colors": "W",
+    "manaValue": 5
+  }
+}

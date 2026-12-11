@@ -1,0 +1,40 @@
+{
+  "card": {
+    "name": "Creeperhulk",
+    "layout": "normal",
+    "manaCost": "{3}{G}{G}",
+    "manaValue": 5,
+    "type": "Creature — Plant Elemental",
+    "text": "Trample\n{1}{G}: Until end of turn, target creature you control has base power and toughness 5/5 and gains trample.",
+    "colors": "G",
+    "power": "5",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Creature — Plant Elemental",
+    "power": "5",
+    "toughness": "5",
+    "manaCost": "{3}{G}{G}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{1}{G}: Until end of turn, target creature you control has base power and toughness 5/5 and gains trample.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Until end of turn, target creature you control has base power and toughness 5/5 and gains trample."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "mana": "{1}{G}"
+        }
+      }
+    ],
+    "keywords": [
+      "trample"
+    ],
+    "colors": "G",
+    "manaValue": 5
+  }
+}

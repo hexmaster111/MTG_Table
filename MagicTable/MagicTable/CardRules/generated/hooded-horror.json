@@ -1,0 +1,29 @@
+{
+  "card": {
+    "name": "Hooded Horror",
+    "layout": "normal",
+    "manaCost": "{4}{B}",
+    "manaValue": 5,
+    "type": "Creature — Horror",
+    "text": "This creature can't be blocked as long as defending player controls the most creatures or is tied for the most.",
+    "colors": "B",
+    "power": "4",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Horror",
+    "power": "4",
+    "toughness": "4",
+    "manaCost": "{4}{B}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This creature can't be blocked as long as defending player controls the most creatures or is tied for the most.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "B",
+    "manaValue": 5
+  }
+}

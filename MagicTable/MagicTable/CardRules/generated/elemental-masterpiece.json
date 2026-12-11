@@ -1,0 +1,38 @@
+{
+  "card": {
+    "name": "Elemental Masterpiece",
+    "layout": "normal",
+    "manaCost": "{5}{U}{R}",
+    "manaValue": 7,
+    "type": "Sorcery",
+    "text": "Create two 4/4 blue and red Elemental creature tokens.\n{U/R}{U/R}, Discard this card: Create a Treasure token. (It's an artifact with \"{T}, Sacrifice this token: Add one mana of any color.\")",
+    "colors": "UR"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{5}{U}{R}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Create two 4/4 blue and red Elemental creature tokens.",
+        "effects": [
+          {
+            "effect": "token",
+            "n": 2,
+            "label": "4/4 Elemental"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "{U/R}{U/R}, Discard this card: Create a Treasure token.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "UR",
+    "manaValue": 7
+  }
+}

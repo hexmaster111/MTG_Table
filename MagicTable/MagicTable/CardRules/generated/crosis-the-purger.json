@@ -1,0 +1,46 @@
+{
+  "card": {
+    "name": "Crosis, the Purger",
+    "layout": "normal",
+    "manaCost": "{3}{U}{B}{R}",
+    "manaValue": 6,
+    "type": "Legendary Creature — Dragon",
+    "text": "Flying\nWhenever Crosis deals combat damage to a player, you may pay {2}{B}. If you do, choose a color, then that player reveals their hand and discards all cards of that color.",
+    "colors": "UBR",
+    "power": "6",
+    "toughness": "6"
+  },
+  "rules": {
+    "type": "Legendary Creature — Dragon",
+    "power": "6",
+    "toughness": "6",
+    "manaCost": "{3}{U}{B}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever Crosis deals combat damage to a player, you may pay {2}{B}. If you do, choose a color, then that player reveals their hand and discards all cards of that color.",
+        "effects": [
+          {
+            "effect": "pay",
+            "cost": "{2}{B}"
+          },
+          {
+            "effect": "byHand",
+            "text": "If you do, choose a color, then that player reveals their hand and discards all cards of that color."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "dealsCombatDamage",
+          "self": true
+        },
+        "optional": true
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "UBR",
+    "manaValue": 6
+  }
+}

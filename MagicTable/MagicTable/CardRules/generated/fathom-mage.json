@@ -1,0 +1,32 @@
+{
+  "card": {
+    "name": "Fathom Mage",
+    "layout": "normal",
+    "manaCost": "{2}{G}{U}",
+    "manaValue": 4,
+    "type": "Creature — Human Wizard",
+    "text": "Evolve (Whenever a creature you control enters, if that creature has greater power or toughness than this creature, put a +1/+1 counter on this creature.)\nWhenever a +1/+1 counter is put on this creature, you may draw a card.",
+    "colors": "UG",
+    "power": "1",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Human Wizard",
+    "power": "1",
+    "toughness": "1",
+    "manaCost": "{2}{G}{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever a +1/+1 counter is put on this creature, you may draw a card.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "evolve"
+    ],
+    "colors": "UG",
+    "manaValue": 4
+  }
+}

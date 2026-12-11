@@ -1,0 +1,46 @@
+{
+  "card": {
+    "name": "Druidic Satchel",
+    "layout": "normal",
+    "manaCost": "{3}",
+    "manaValue": 3,
+    "type": "Artifact",
+    "text": "{2}, {T}: Reveal the top card of your library. If it's a creature card, create a 1/1 green Saproling creature token. If it's a land card, put that card onto the battlefield under your control. If it's a noncreature, nonland card, you gain 2 life.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact",
+    "manaCost": "{3}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{2}, {T}: Reveal the top card of your library. If it's a creature card, create a 1/1 green Saproling creature token. If it's a land card, put that card onto the battlefield under your control. If it's a noncreature, nonland card, you gain 2 life.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Reveal the top card of your library."
+          },
+          {
+            "effect": "byHand",
+            "text": "If it's a creature card, create a 1/1 green Saproling creature token."
+          },
+          {
+            "effect": "byHand",
+            "text": "If it's a land card, put that card onto the battlefield under your control."
+          },
+          {
+            "effect": "byHand",
+            "text": "If it's a noncreature, nonland card, you gain 2 life."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "mana": "{2}",
+          "tap": true
+        }
+      }
+    ],
+    "colors": "",
+    "manaValue": 3
+  }
+}

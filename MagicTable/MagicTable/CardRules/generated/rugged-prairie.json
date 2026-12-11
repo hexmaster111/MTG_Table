@@ -1,0 +1,15 @@
+{
+  "card": {
+    "name": "Rugged Prairie",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "{T}: Add {C}.\n{R/W}, {T}: Add {R}{R}, {R}{W}, or {W}{W}.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "WRC",
+    "colors": ""
+  }
+}

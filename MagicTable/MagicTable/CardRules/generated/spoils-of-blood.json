@@ -1,0 +1,43 @@
+{
+  "card": {
+    "name": "Spoils of Blood",
+    "layout": "normal",
+    "manaCost": "{B}",
+    "manaValue": 1,
+    "type": "Instant",
+    "text": "Create an X/X black Horror creature token, where X is the number of creatures that died this turn.",
+    "colors": "B"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{B}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Create an X/X black Horror creature token, where X is the number of creatures that died this turn.",
+        "effects": [
+          {
+            "effect": "recountX",
+            "from": {
+              "diedAll": true
+            }
+          },
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "*/* Horror",
+            "xSize": true
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "xFrom": {
+          "diedAll": true
+        }
+      }
+    ],
+    "colors": "B",
+    "manaValue": 1
+  }
+}

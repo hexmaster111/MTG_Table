@@ -1,0 +1,74 @@
+{
+  "card": {
+    "name": "Paradox Zone",
+    "layout": "normal",
+    "manaCost": "{4}{G}",
+    "manaValue": 5,
+    "type": "Enchantment",
+    "text": "This enchantment enters with a growth counter on it.\nAt the beginning of your end step, double the number of growth counters on this enchantment. Then create a 0/0 green and blue Fractal creature token. Put X +1/+1 counters on it, where X is the number of growth counters on this enchantment.",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{4}{G}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This enchantment enters with a growth counter on it.",
+        "effects": [
+          {
+            "effect": "entersWithCounters",
+            "n": 1,
+            "kind": "growth"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "At the beginning of your end step, double the number of growth counters on this enchantment. Then create a 0/0 green and blue Fractal creature token. Put X +1/+1 counters on it, where X is the number of growth counters on this enchantment.",
+        "effects": [
+          {
+            "effect": "doubleCounters",
+            "who": {
+              "self": true
+            },
+            "kind": "growth"
+          },
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "0/0 Fractal"
+          },
+          {
+            "effect": "recountX",
+            "from": {
+              "selfCounters": "growth"
+            }
+          },
+          {
+            "effect": "counter",
+            "n": -1,
+            "kind": "+1/+1",
+            "who": {
+              "self": true
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "endStep",
+          "self": true,
+          "whose": "you"
+        },
+        "xFrom": {
+          "selfCounters": "growth"
+        }
+      }
+    ],
+    "colors": "G",
+    "manaValue": 5
+  }
+}

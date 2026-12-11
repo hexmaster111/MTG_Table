@@ -1,0 +1,74 @@
+{
+  "card": {
+    "name": "Taigam, Sidisi's Hand",
+    "layout": "normal",
+    "manaCost": "{3}{U}{B}",
+    "manaValue": 5,
+    "type": "Legendary Creature — Human Wizard",
+    "text": "Skip your draw step.\nAt the beginning of your upkeep, look at the top three cards of your library. Put one of them into your hand and the rest into your graveyard.\n{B}, {T}, Exile X cards from your graveyard: Target creature gets -X/-X until end of turn.",
+    "colors": "UB",
+    "power": "3",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Legendary Creature — Human Wizard",
+    "power": "3",
+    "toughness": "4",
+    "manaCost": "{3}{U}{B}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Skip your draw step.",
+        "effects": [
+          {
+            "effect": "skipDraw"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "At the beginning of your upkeep, look at the top three cards of your library. Put one of them into your hand and the rest into your graveyard.",
+        "effects": [
+          {
+            "effect": "lookPut",
+            "n": 3,
+            "to": "hand",
+            "restTo": "graveyard"
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "top",
+            "prompt": "a card to put into your hand",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "whose": "you",
+            "min": 1,
+            "max": 1,
+            "look": 3
+          }
+        ],
+        "trigger": {
+          "event": "upkeep",
+          "self": true,
+          "whose": "you"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "{B}, {T}, Exile X cards from your graveyard: Target creature gets -X/-X until end of turn.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "UB",
+    "manaValue": 5
+  }
+}

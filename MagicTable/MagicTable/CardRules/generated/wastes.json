@@ -1,0 +1,15 @@
+{
+  "card": {
+    "name": "Wastes",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Basic Land",
+    "text": "{T}: Add {C}.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Basic Land",
+    "produces": "C",
+    "colors": ""
+  }
+}

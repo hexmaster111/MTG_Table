@@ -1,0 +1,47 @@
+{
+  "card": {
+    "name": "Thundercloud Shaman",
+    "layout": "normal",
+    "manaCost": "{3}{R}{R}",
+    "manaValue": 5,
+    "type": "Creature — Giant Shaman",
+    "text": "When this creature enters, it deals damage equal to the number of Giants you control to each non-Giant creature.",
+    "colors": "R",
+    "power": "4",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Creature — Giant Shaman",
+    "power": "4",
+    "toughness": "4",
+    "manaCost": "{3}{R}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When this creature enters, it deals damage equal to the number of Giants you control to each non-Giant creature.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "it deals damage equal to the number of Giants you control to each non-Giant creature."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "self": true
+        },
+        "xFrom": {
+          "yours": {
+            "types": [
+              "Giant"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          }
+        }
+      }
+    ],
+    "colors": "R",
+    "manaValue": 5
+  }
+}

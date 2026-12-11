@@ -1,0 +1,86 @@
+{
+  "card": {
+    "name": "Chainer, Nightmare Adept",
+    "layout": "normal",
+    "manaCost": "{2}{B}{R}",
+    "manaValue": 4,
+    "type": "Legendary Creature — Human Minion",
+    "text": "Discard a card: You may cast a creature spell from your graveyard this turn. Activate only once each turn.\nWhenever a nontoken creature you control enters, if you didn't cast it from your hand, it gains haste until your next turn.",
+    "colors": "BR",
+    "power": "3",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Legendary Creature — Human Minion",
+    "power": "3",
+    "toughness": "2",
+    "manaCost": "{2}{B}{R}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "Discard a card: You may cast a creature spell from your graveyard this turn. Activate only once each turn.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "You may cast a creature spell from your graveyard this turn."
+          }
+        ],
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "a card to discard",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "hand",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "discard": {
+            "kind": "card",
+            "prompt": "a card to discard",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "hand",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        },
+        "optional": true
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever a nontoken creature you control enters, if you didn't cast it from your hand, it gains haste until your next turn.",
+        "effects": [],
+        "choices": [],
+        "trigger": {
+          "self": true,
+          "others": true,
+          "filter": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": "",
+            "nonToken": true
+          },
+          "whose": "you"
+        }
+      }
+    ],
+    "colors": "BR",
+    "manaValue": 4
+  }
+}

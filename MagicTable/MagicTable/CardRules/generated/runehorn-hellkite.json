@@ -1,0 +1,32 @@
+{
+  "card": {
+    "name": "Runehorn Hellkite",
+    "layout": "normal",
+    "manaCost": "{5}{R}",
+    "manaValue": 6,
+    "type": "Creature — Dragon",
+    "text": "Flying\n{5}{R}, Exile this card from your graveyard: Each player discards their hand, then draws seven cards.",
+    "colors": "R",
+    "power": "5",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Creature — Dragon",
+    "power": "5",
+    "toughness": "5",
+    "manaCost": "{5}{R}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{5}{R}, Exile this card from your graveyard: Each player discards their hand, then draws seven cards.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "R",
+    "manaValue": 6
+  }
+}

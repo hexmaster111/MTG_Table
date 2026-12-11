@@ -1,0 +1,48 @@
+{
+  "card": {
+    "name": "Karador, Ghost Chieftain",
+    "layout": "normal",
+    "manaCost": "{5}{W}{B}{G}",
+    "manaValue": 8,
+    "type": "Legendary Creature — Centaur Spirit",
+    "text": "This spell costs {1} less to cast for each creature card in your graveyard.\nOnce during each of your turns, you may cast a creature spell from your graveyard.",
+    "colors": "WBG",
+    "power": "3",
+    "toughness": "4"
+  },
+  "rules": {
+    "type": "Legendary Creature — Centaur Spirit",
+    "power": "3",
+    "toughness": "4",
+    "manaCost": "{5}{W}{B}{G}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This spell costs {1} less to cast for each creature card in your graveyard.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "static",
+        "text": "Once during each of your turns, you may cast a creature spell from your graveyard.",
+        "effects": [
+          {
+            "effect": "graveyardCastStatic",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            }
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "WBG",
+    "manaValue": 8
+  }
+}

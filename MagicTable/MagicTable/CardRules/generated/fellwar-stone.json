@@ -1,0 +1,18 @@
+{
+  "card": {
+    "name": "Fellwar Stone",
+    "layout": "normal",
+    "manaCost": "{2}",
+    "manaValue": 2,
+    "type": "Artifact",
+    "text": "{T}: Add one mana of any color that a land an opponent controls could produce.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact",
+    "produces": "*",
+    "manaCost": "{2}",
+    "colors": "",
+    "manaValue": 2
+  }
+}

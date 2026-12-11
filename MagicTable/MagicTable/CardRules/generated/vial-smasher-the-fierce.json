@@ -1,0 +1,53 @@
+{
+  "card": {
+    "name": "Vial Smasher the Fierce",
+    "layout": "normal",
+    "manaCost": "{1}{B}{R}",
+    "manaValue": 3,
+    "type": "Legendary Creature — Goblin Berserker",
+    "text": "Whenever you cast your first spell each turn, choose an opponent at random. Vial Smasher deals damage equal to that spell's mana value to that player or a planeswalker that player controls.\nPartner (You can have two commanders if both have partner.)",
+    "colors": "BR",
+    "power": "2",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Legendary Creature — Goblin Berserker",
+    "power": "2",
+    "toughness": "3",
+    "manaCost": "{1}{B}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever you cast your first spell each turn, choose an opponent at random. Vial Smasher deals damage equal to that spell's mana value to that player or a planeswalker that player controls.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "choose an opponent at random."
+          },
+          {
+            "effect": "byHand",
+            "text": "Vial Smasher deals damage equal to that spell's mana value to that player or a planeswalker that player controls."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "cast",
+          "others": true,
+          "filter": {
+            "types": [],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you",
+          "nthSpell": 1
+        }
+      }
+    ],
+    "keywords": [
+      "partner"
+    ],
+    "colors": "BR",
+    "manaValue": 3
+  }
+}

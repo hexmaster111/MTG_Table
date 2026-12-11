@@ -1,0 +1,59 @@
+{
+  "card": {
+    "name": "Three Visits",
+    "layout": "normal",
+    "manaCost": "{1}{G}",
+    "manaValue": 2,
+    "type": "Sorcery",
+    "text": "Search your library for a Forest card, put it onto the battlefield, then shuffle.",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{1}{G}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Search your library for a Forest card, put it onto the battlefield, then shuffle.",
+        "effects": [
+          {
+            "effect": "search",
+            "search": {
+              "text": "a Forest",
+              "types": [
+                "Forest"
+              ],
+              "count": 1,
+              "to": "battlefield"
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "library",
+            "prompt": "a Forest",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "whose": "you",
+            "max": 1,
+            "search": {
+              "text": "a Forest",
+              "types": [
+                "Forest"
+              ],
+              "count": 1,
+              "to": "battlefield"
+            }
+          }
+        ]
+      }
+    ],
+    "colors": "G",
+    "manaValue": 2
+  }
+}

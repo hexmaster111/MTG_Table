@@ -1,0 +1,41 @@
+{
+  "card": {
+    "name": "Adarkar Valkyrie",
+    "layout": "normal",
+    "manaCost": "{4}{W}{W}",
+    "manaValue": 6,
+    "type": "Snow Creature — Angel",
+    "text": "Flying, vigilance\n{T}: When target creature other than this creature dies this turn, return that card to the battlefield under your control.",
+    "colors": "W",
+    "power": "4",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Snow Creature — Angel",
+    "power": "4",
+    "toughness": "5",
+    "manaCost": "{4}{W}{W}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{T}: When target creature other than this creature dies this turn, return that card to the battlefield under your control.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "When target creature other than this creature dies this turn, return that card to the battlefield under your control."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "tap": true
+        }
+      }
+    ],
+    "keywords": [
+      "flying",
+      "vigilance"
+    ],
+    "colors": "W",
+    "manaValue": 6
+  }
+}

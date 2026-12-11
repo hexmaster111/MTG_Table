@@ -1,0 +1,38 @@
+{
+  "card": {
+    "name": "Dreamborn Muse",
+    "layout": "normal",
+    "manaCost": "{2}{U}{U}",
+    "manaValue": 4,
+    "type": "Creature — Spirit",
+    "text": "At the beginning of each player's upkeep, that player mills X cards, where X is the number of cards in their hand.",
+    "colors": "U",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Spirit",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{2}{U}{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of each player's upkeep, that player mills X cards, where X is the number of cards in their hand.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "that player mills X cards, where X is the number of cards in their hand."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "upkeep",
+          "self": true
+        }
+      }
+    ],
+    "colors": "U",
+    "manaValue": 4
+  }
+}

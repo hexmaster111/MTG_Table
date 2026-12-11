@@ -1,0 +1,64 @@
+{
+  "card": {
+    "name": "Wellwisher",
+    "layout": "normal",
+    "manaCost": "{1}{G}",
+    "manaValue": 2,
+    "type": "Creature — Elf",
+    "text": "{T}: You gain 1 life for each Elf on the battlefield.",
+    "colors": "G",
+    "power": "1",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Elf",
+    "power": "1",
+    "toughness": "1",
+    "manaCost": "{1}{G}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{T}: You gain 1 life for each Elf on the battlefield.",
+        "effects": [
+          {
+            "effect": "recountX",
+            "from": {
+              "yours": {
+                "types": [
+                  "Elf"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              },
+              "allPlayers": true
+            }
+          },
+          {
+            "effect": "life",
+            "delta": 1,
+            "perX": true
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "tap": true
+        },
+        "xFrom": {
+          "yours": {
+            "types": [
+              "Elf"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "allPlayers": true
+        }
+      }
+    ],
+    "colors": "G",
+    "manaValue": 2
+  }
+}

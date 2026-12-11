@@ -1,0 +1,38 @@
+{
+  "card": {
+    "name": "Shineshadow Snarl",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "As this land enters, you may reveal a Plains or Swamp card from your hand. If you don't, this land enters tapped.\n{T}: Add {W} or {B}.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "WB",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "As this land enters, you may reveal a Plains or Swamp card from your hand. If you don't, this land enters tapped.",
+        "effects": [
+          {
+            "effect": "entersTapped",
+            "revealFromHand": {
+              "types": [
+                "Plains",
+                "Swamp"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "anyType": true
+            }
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": ""
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "card": {
+    "name": "Crippling Fear",
+    "layout": "normal",
+    "manaCost": "{2}{B}{B}",
+    "manaValue": 4,
+    "type": "Sorcery",
+    "text": "Choose a creature type. Creatures that aren't of the chosen type get -3/-3 until end of turn.",
+    "colors": "B"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{2}{B}{B}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Choose a creature type. Creatures that aren't of the chosen type get -3/-3 until end of turn.",
+        "effects": [
+          {
+            "effect": "chosen"
+          },
+          {
+            "effect": "typePump",
+            "not": true,
+            "p": -3,
+            "t": -3
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "creatureType",
+            "prompt": "a creature type",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ]
+      }
+    ],
+    "colors": "B",
+    "manaValue": 4
+  }
+}

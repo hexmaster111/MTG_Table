@@ -1,0 +1,61 @@
+{
+  "card": {
+    "name": "Rakeclaw Gargantuan",
+    "layout": "normal",
+    "manaCost": "{2}{R}{G}{W}",
+    "manaValue": 5,
+    "type": "Creature — Beast",
+    "text": "{1}: Target creature with power 5 or greater gains first strike until end of turn.",
+    "colors": "WRG",
+    "power": "5",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Beast",
+    "power": "5",
+    "toughness": "3",
+    "manaCost": "{2}{R}{G}{W}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{1}: Target creature with power 5 or greater gains first strike until end of turn.",
+        "effects": [
+          {
+            "effect": "gainKeywords",
+            "who": {
+              "slot": 0
+            },
+            "keywords": [
+              "first"
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature with power 5 or greater",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "stat": "power",
+              "statN": 5
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "mana": "{1}"
+        }
+      }
+    ],
+    "colors": "WRG",
+    "manaValue": 5
+  }
+}

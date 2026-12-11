@@ -1,0 +1,19 @@
+{
+  "card": {
+    "name": "Thran Dynamo",
+    "layout": "normal",
+    "manaCost": "{4}",
+    "manaValue": 4,
+    "type": "Artifact",
+    "text": "{T}: Add {C}{C}{C}.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact",
+    "produces": "C",
+    "manaCost": "{4}",
+    "colors": "",
+    "manaValue": 4,
+    "manaUnits": "CCC"
+  }
+}

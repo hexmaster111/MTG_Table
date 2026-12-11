@@ -1,0 +1,47 @@
+{
+  "card": {
+    "name": "Ezzaroot Channeler",
+    "layout": "normal",
+    "manaCost": "{5}{G}",
+    "manaValue": 6,
+    "type": "Creature — Treefolk Druid",
+    "text": "Reach\nCreature spells you cast cost {X} less to cast, where X is the amount of life you gained this turn.\n{T}: You gain 2 life.",
+    "colors": "G",
+    "power": "4",
+    "toughness": "6"
+  },
+  "rules": {
+    "type": "Creature — Treefolk Druid",
+    "power": "4",
+    "toughness": "6",
+    "manaCost": "{5}{G}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Creature spells you cast cost {X} less to cast, where X is the amount of life you gained this turn.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "{T}: You gain 2 life.",
+        "effects": [
+          {
+            "effect": "life",
+            "delta": 2
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "tap": true
+        }
+      }
+    ],
+    "keywords": [
+      "reach"
+    ],
+    "colors": "G",
+    "manaValue": 6
+  }
+}

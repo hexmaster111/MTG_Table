@@ -1,0 +1,15 @@
+{
+  "card": {
+    "name": "Forest",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Basic Land — Forest",
+    "text": "({T}: Add {G}.)",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Basic Land — Forest",
+    "produces": "G",
+    "colors": ""
+  }
+}

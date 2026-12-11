@@ -1,0 +1,61 @@
+{
+  "card": {
+    "name": "Bident of Thassa",
+    "layout": "normal",
+    "manaCost": "{2}{U}{U}",
+    "manaValue": 4,
+    "type": "Legendary Enchantment Artifact",
+    "text": "Whenever a creature you control deals combat damage to a player, you may draw a card.\n{1}{U}, {T}: Creatures your opponents control attack this turn if able.",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Legendary Enchantment Artifact",
+    "manaCost": "{2}{U}{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever a creature you control deals combat damage to a player, you may draw a card.",
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "dealsCombatDamage",
+          "self": true,
+          "others": true,
+          "filter": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you"
+        },
+        "optional": true
+      },
+      {
+        "kind": "activated",
+        "text": "{1}{U}, {T}: Creatures your opponents control attack this turn if able.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Creatures your opponents control attack this turn if able."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "mana": "{1}{U}",
+          "tap": true
+        }
+      }
+    ],
+    "colors": "U",
+    "manaValue": 4
+  }
+}

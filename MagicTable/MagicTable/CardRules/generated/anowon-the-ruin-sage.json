@@ -1,0 +1,52 @@
+{
+  "card": {
+    "name": "Anowon, the Ruin Sage",
+    "layout": "normal",
+    "manaCost": "{3}{B}{B}",
+    "manaValue": 5,
+    "type": "Legendary Creature — Vampire Shaman",
+    "text": "At the beginning of your upkeep, each player sacrifices a non-Vampire creature of their choice.",
+    "colors": "B",
+    "power": "4",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Legendary Creature — Vampire Shaman",
+    "power": "4",
+    "toughness": "3",
+    "manaCost": "{3}{B}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of your upkeep, each player sacrifices a non-Vampire creature of their choice.",
+        "effects": [
+          {
+            "effect": "sacrificeEach",
+            "who": "eachPlayer",
+            "n": 1,
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [
+                "Vampire"
+              ],
+              "colors": "",
+              "notColors": ""
+            },
+            "what": "non-Vampire creature"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "upkeep",
+          "self": true,
+          "whose": "you"
+        }
+      }
+    ],
+    "colors": "B",
+    "manaValue": 5
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "card": {
+    "name": "Sunpetal Grove",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "This land enters tapped unless you control a Forest or a Plains.\n{T}: Add {G} or {W}.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "WG",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "This land enters tapped unless you control a Forest or a Plains.",
+        "effects": [
+          {
+            "effect": "entersTapped",
+            "unless": {
+              "types": [
+                "Forest",
+                "Plains"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "anyType": true
+            },
+            "count": 1
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": ""
+  }
+}

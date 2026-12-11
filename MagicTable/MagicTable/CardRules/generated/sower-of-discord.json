@@ -1,0 +1,38 @@
+{
+  "card": {
+    "name": "Sower of Discord",
+    "layout": "normal",
+    "manaCost": "{4}{B}{B}",
+    "manaValue": 6,
+    "type": "Creature — Demon",
+    "text": "Flying\nAs this creature enters, choose two players.\nWhenever damage is dealt to one of the chosen players, the other chosen player also loses that much life.",
+    "colors": "B",
+    "power": "6",
+    "toughness": "6"
+  },
+  "rules": {
+    "type": "Creature — Demon",
+    "power": "6",
+    "toughness": "6",
+    "manaCost": "{4}{B}{B}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "As this creature enters, choose two players.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever damage is dealt to one of the chosen players, the other chosen player also loses that much life.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "B",
+    "manaValue": 6
+  }
+}

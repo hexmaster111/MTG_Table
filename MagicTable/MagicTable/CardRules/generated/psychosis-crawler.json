@@ -1,0 +1,57 @@
+{
+  "card": {
+    "name": "Psychosis Crawler",
+    "layout": "normal",
+    "manaCost": "{5}",
+    "manaValue": 5,
+    "type": "Artifact Creature — Phyrexian Horror",
+    "text": "Psychosis Crawler's power and toughness are each equal to the number of cards in your hand.\nWhenever you draw a card, each opponent loses 1 life.",
+    "colors": "",
+    "power": "*",
+    "toughness": "*"
+  },
+  "rules": {
+    "type": "Artifact Creature — Phyrexian Horror",
+    "power": "*",
+    "toughness": "*",
+    "manaCost": "{5}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Psychosis Crawler's power and toughness are each equal to the number of cards in your hand.",
+        "effects": [
+          {
+            "effect": "baseStat",
+            "count": {
+              "hand": true
+            },
+            "power": true,
+            "toughness": true
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever you draw a card, each opponent loses 1 life.",
+        "effects": [
+          {
+            "effect": "life",
+            "who": "eachOpponent",
+            "delta": -1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "draws",
+          "self": true,
+          "whose": "you"
+        }
+      }
+    ],
+    "colors": "",
+    "manaValue": 5
+  }
+}

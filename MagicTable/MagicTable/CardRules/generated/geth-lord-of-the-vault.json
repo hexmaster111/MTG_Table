@@ -1,0 +1,71 @@
+{
+  "card": {
+    "name": "Geth, Lord of the Vault",
+    "layout": "normal",
+    "manaCost": "{4}{B}{B}",
+    "manaValue": 6,
+    "type": "Legendary Creature — Phyrexian Zombie",
+    "text": "Intimidate (This creature can't be blocked except by artifact creatures and/or creatures that share a color with it.)\n{X}{B}: Put target artifact or creature card with mana value X from an opponent's graveyard onto the battlefield tapped under your control. Then that player mills X cards.",
+    "colors": "B",
+    "power": "5",
+    "toughness": "5"
+  },
+  "rules": {
+    "type": "Legendary Creature — Phyrexian Zombie",
+    "power": "5",
+    "toughness": "5",
+    "manaCost": "{4}{B}{B}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{X}{B}: Put target artifact or creature card with mana value X from an opponent's graveyard onto the battlefield tapped under your control. Then that player mills X cards.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "battlefield",
+            "tapped": true,
+            "toController": true
+          },
+          {
+            "effect": "mill",
+            "who": "eventPlayer",
+            "n": -1
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target artifact or creature card with mana value X",
+            "filter": {
+              "types": [
+                "artifact",
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "anyType": true,
+              "loose": true
+            },
+            "zone": "graveyard",
+            "whose": "opponents",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "mana": "{X}{B}"
+        }
+      }
+    ],
+    "keywords": [
+      "intimidate"
+    ],
+    "colors": "B",
+    "manaValue": 6
+  }
+}

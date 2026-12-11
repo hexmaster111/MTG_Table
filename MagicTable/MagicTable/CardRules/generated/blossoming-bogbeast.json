@@ -1,0 +1,43 @@
+{
+  "card": {
+    "name": "Blossoming Bogbeast",
+    "layout": "normal",
+    "manaCost": "{4}{G}",
+    "manaValue": 5,
+    "type": "Creature — Beast",
+    "text": "Whenever this creature attacks, you gain 2 life. Then creatures you control gain trample and get +X/+X until end of turn, where X is the amount of life you gained this turn.",
+    "colors": "G",
+    "power": "3",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Beast",
+    "power": "3",
+    "toughness": "3",
+    "manaCost": "{4}{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever this creature attacks, you gain 2 life. Then creatures you control gain trample and get +X/+X until end of turn, where X is the amount of life you gained this turn.",
+        "effects": [
+          {
+            "effect": "life",
+            "delta": 2
+          },
+          {
+            "effect": "byHand",
+            "text": "Then creatures you control gain trample and get +X/+X until end of turn, where X is the amount of life you gained this turn."
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "attacks",
+          "self": true
+        }
+      }
+    ],
+    "colors": "G",
+    "manaValue": 5
+  }
+}

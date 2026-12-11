@@ -1,0 +1,47 @@
+{
+  "card": {
+    "name": "Keen Duelist",
+    "layout": "normal",
+    "manaCost": "{1}{B}",
+    "manaValue": 2,
+    "type": "Creature — Human Wizard",
+    "text": "At the beginning of your upkeep, you and target opponent each reveal the top card of your library. You each lose life equal to the mana value of the card revealed by the other player. You each put the card you revealed into your hand.",
+    "colors": "B",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Human Wizard",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{1}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of your upkeep, you and target opponent each reveal the top card of your library. You each lose life equal to the mana value of the card revealed by the other player. You each put the card you revealed into your hand.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "you and target opponent each reveal the top card of your library."
+          },
+          {
+            "effect": "byHand",
+            "text": "You each lose life equal to the mana value of the card revealed by the other player."
+          },
+          {
+            "effect": "byHand",
+            "text": "You each put the card you revealed into your hand."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "upkeep",
+          "self": true,
+          "whose": "you"
+        }
+      }
+    ],
+    "colors": "B",
+    "manaValue": 2
+  }
+}

@@ -1,0 +1,109 @@
+{
+  "card": {
+    "name": "Warping Wail",
+    "layout": "normal",
+    "manaCost": "{1}{C}",
+    "manaValue": 2,
+    "type": "Instant",
+    "text": "({C} represents colorless mana.)\nChoose one —\n• Exile target creature with power or toughness 1 or less.\n• Counter target sorcery spell.\n• Create a 1/1 colorless Eldrazi Scion creature token. It has \"Sacrifice this token: Add {C}.\"",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{1}{C}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Choose one — • Exile target creature with power or toughness 1 or less. • Counter target sorcery spell. • Create a 1/1 colorless Eldrazi Scion creature token. It has \"Sacrifice this token: Add {C}.\"",
+        "effects": [
+          {
+            "effect": "modes",
+            "modes": [
+              [
+                {
+                  "effect": "move",
+                  "what": {
+                    "slot": 1
+                  },
+                  "to": "exile"
+                }
+              ],
+              [
+                {
+                  "effect": "counterSpell",
+                  "slot": 2
+                }
+              ],
+              [
+                {
+                  "effect": "token",
+                  "n": 1,
+                  "label": "1/1 Eldrazi Scion"
+                },
+                {
+                  "effect": "nothing"
+                }
+              ]
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "mode",
+            "prompt": "one mode",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1,
+            "labels": [
+              "Exile target creature with power or toughness 1 or less",
+              "Counter target sorcery spell",
+              "Create a 1/1 colorless Eldrazi Scion creature token. It has \"Sacrifice this token: Add {C}.\""
+            ]
+          },
+          {
+            "kind": "card",
+            "prompt": "target creature with power or toughness 1 or less",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "loose": true
+            },
+            "zone": "battlefield",
+            "max": 1,
+            "forMode": 1
+          },
+          {
+            "kind": "spell",
+            "prompt": "target sorcery spell",
+            "filter": {
+              "types": [
+                "sorcery"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "graveyard",
+            "max": 1,
+            "forMode": 2
+          }
+        ]
+      }
+    ],
+    "colors": "",
+    "manaValue": 2
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "card": {
+    "name": "Frostboil Snarl",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "As this land enters, you may reveal an Island or Mountain card from your hand. If you don't, this land enters tapped.\n{T}: Add {U} or {R}.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "UR",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "As this land enters, you may reveal an Island or Mountain card from your hand. If you don't, this land enters tapped.",
+        "effects": [
+          {
+            "effect": "entersTapped",
+            "revealFromHand": {
+              "types": [
+                "Island",
+                "Mountain"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "anyType": true
+            }
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": ""
+  }
+}

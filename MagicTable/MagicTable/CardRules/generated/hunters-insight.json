@@ -1,0 +1,35 @@
+{
+  "card": {
+    "name": "Hunter's Insight",
+    "layout": "normal",
+    "manaCost": "{2}{G}",
+    "manaValue": 3,
+    "type": "Instant",
+    "text": "Choose target creature you control. Whenever that creature deals combat damage to a player or planeswalker this turn, draw that many cards.",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{2}{G}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Choose target creature you control. Whenever that creature deals combat damage to a player or planeswalker this turn, draw that many cards.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Choose target creature you control."
+          },
+          {
+            "effect": "byHand",
+            "text": "Whenever that creature deals combat damage to a player or planeswalker this turn, draw that many cards."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "G",
+    "manaValue": 3
+  }
+}

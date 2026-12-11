@@ -1,0 +1,37 @@
+{
+  "card": {
+    "name": "Sphinx's Revelation",
+    "layout": "normal",
+    "manaCost": "{X}{W}{U}{U}",
+    "manaValue": 3,
+    "type": "Instant",
+    "text": "You gain X life and draw X cards.",
+    "colors": "WU"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{X}{W}{U}{U}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "You gain X life and draw X cards.",
+        "effects": [
+          {
+            "effect": "life",
+            "delta": 1,
+            "perX": true
+          },
+          {
+            "effect": "draw",
+            "n": -1
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "WU",
+    "manaValue": 3
+  }
+}

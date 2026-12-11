@@ -1,0 +1,41 @@
+{
+  "card": {
+    "name": "Savage Twister",
+    "layout": "normal",
+    "manaCost": "{X}{R}{G}",
+    "manaValue": 2,
+    "type": "Sorcery",
+    "text": "Savage Twister deals X damage to each creature.",
+    "colors": "RG"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{X}{R}{G}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Savage Twister deals X damage to each creature.",
+        "effects": [
+          {
+            "effect": "damage",
+            "n": -1,
+            "to": {
+              "group": {
+                "types": [
+                  "creature"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              }
+            }
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": "RG",
+    "manaValue": 2
+  }
+}

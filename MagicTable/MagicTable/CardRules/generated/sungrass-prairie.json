@@ -1,0 +1,15 @@
+{
+  "card": {
+    "name": "Sungrass Prairie",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "{1}, {T}: Add {G}{W}.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "WG",
+    "colors": ""
+  }
+}

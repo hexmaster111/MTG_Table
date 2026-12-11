@@ -1,0 +1,35 @@
+{
+  "card": {
+    "name": "Kadena, Slinking Sorcerer",
+    "layout": "normal",
+    "manaCost": "{1}{B}{G}{U}",
+    "manaValue": 4,
+    "type": "Legendary Creature — Snake Wizard Sorcerer",
+    "text": "The first face-down creature spell you cast each turn costs {3} less to cast.\nWhenever a face-down creature you control enters, draw a card.",
+    "colors": "UBG",
+    "power": "3",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Legendary Creature — Snake Wizard Sorcerer",
+    "power": "3",
+    "toughness": "3",
+    "manaCost": "{1}{B}{G}{U}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "The first face-down creature spell you cast each turn costs {3} less to cast.",
+        "effects": [],
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever a face-down creature you control enters, draw a card.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "UBG",
+    "manaValue": 4
+  }
+}

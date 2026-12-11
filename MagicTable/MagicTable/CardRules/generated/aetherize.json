@@ -1,0 +1,31 @@
+{
+  "card": {
+    "name": "Aetherize",
+    "layout": "normal",
+    "manaCost": "{3}{U}",
+    "manaValue": 4,
+    "type": "Instant",
+    "text": "Return all attacking creatures to their owner's hand.",
+    "colors": "U"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{3}{U}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Return all attacking creatures to their owner's hand.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Return all attacking creatures to their owner's hand."
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "U",
+    "manaValue": 4
+  }
+}

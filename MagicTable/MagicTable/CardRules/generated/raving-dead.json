@@ -1,0 +1,61 @@
+{
+  "card": {
+    "name": "Raving Dead",
+    "layout": "normal",
+    "manaCost": "{4}{B}",
+    "manaValue": 5,
+    "type": "Creature — Zombie",
+    "text": "Deathtouch\nAt the beginning of combat on your turn, choose an opponent at random. This creature attacks that player this combat if able.\nWhenever this creature deals combat damage to a player, that player loses half their life, rounded down.",
+    "colors": "B",
+    "power": "2",
+    "toughness": "6"
+  },
+  "rules": {
+    "type": "Creature — Zombie",
+    "power": "2",
+    "toughness": "6",
+    "manaCost": "{4}{B}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of combat on your turn, choose an opponent at random. This creature attacks that player this combat if able.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "choose an opponent at random."
+          },
+          {
+            "effect": "byHand",
+            "text": "This creature attacks that player this combat if able."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "beginCombat",
+          "self": true,
+          "whose": "you"
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever this creature deals combat damage to a player, that player loses half their life, rounded down.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "that player loses half their life, rounded down."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "dealsCombatDamage",
+          "self": true
+        }
+      }
+    ],
+    "keywords": [
+      "deathtouch"
+    ],
+    "colors": "B",
+    "manaValue": 5
+  }
+}

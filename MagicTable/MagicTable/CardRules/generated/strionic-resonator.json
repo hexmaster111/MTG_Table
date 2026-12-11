@@ -1,0 +1,39 @@
+{
+  "card": {
+    "name": "Strionic Resonator",
+    "layout": "normal",
+    "manaCost": "{2}",
+    "manaValue": 2,
+    "type": "Artifact",
+    "text": "{2}, {T}: Copy target triggered ability you control. You may choose new targets for the copy. (A triggered ability uses the words \"when,\" \"whenever,\" or \"at.\")",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact",
+    "manaCost": "{2}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{2}, {T}: Copy target triggered ability you control. You may choose new targets for the copy.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Copy target triggered ability you control."
+          },
+          {
+            "effect": "byHand",
+            "text": "You may choose new targets for the copy."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "mana": "{2}",
+          "tap": true
+        },
+        "optional": true
+      }
+    ],
+    "colors": "",
+    "manaValue": 2
+  }
+}

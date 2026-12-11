@@ -1,0 +1,66 @@
+{
+  "card": {
+    "name": "Vronos, Masked Inquisitor",
+    "layout": "normal",
+    "manaCost": "{3}{U}{U}",
+    "manaValue": 5,
+    "type": "Legendary Planeswalker — Vronos",
+    "text": "[+1]: Up to two other target planeswalkers you control phase out at the beginning of the next end step. (Treat them and anything attached to them as though they don't exist until your next turn.)\n[−2]: For each opponent, return up to one target nonland permanent that player controls to its owner's hand.\n[−7]: Target artifact you control becomes a 9/9 Construct artifact creature and gains vigilance, indestructible, and \"This creature can't be blocked.\"",
+    "colors": "U",
+    "loyalty": "5"
+  },
+  "rules": {
+    "type": "Legendary Planeswalker — Vronos",
+    "manaCost": "{3}{U}{U}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "[+1]: Up to two other target planeswalkers you control phase out at the beginning of the next end step.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Up to two other target planeswalkers you control phase out at the beginning of the next end step."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "loyalty": 1,
+          "counterKind": "loyalty"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "[−2]: For each opponent, return up to one target nonland permanent that player controls to its owner's hand.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "For each opponent, return up to one target nonland permanent that player controls to its owner's hand."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "loyalty": -2,
+          "counterKind": "loyalty"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "[−7]: Target artifact you control becomes a 9/9 Construct artifact creature and gains vigilance, indestructible, and \"This creature can't be blocked.\"",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Target artifact you control becomes a 9/9 Construct artifact creature and gains vigilance, indestructible, and \"This creature can't be blocked.\"."
+          }
+        ],
+        "choices": [],
+        "cost": {
+          "loyalty": -7,
+          "counterKind": "loyalty"
+        }
+      }
+    ],
+    "colors": "U",
+    "manaValue": 5,
+    "loyalty": "5"
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "card": {
+    "name": "Sythis, Harvest's Hand",
+    "layout": "normal",
+    "manaCost": "{G}{W}",
+    "manaValue": 2,
+    "type": "Legendary Enchantment Creature — Nymph",
+    "text": "Whenever you cast an enchantment spell, you gain 1 life and draw a card.",
+    "colors": "WG",
+    "power": "1",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Legendary Enchantment Creature — Nymph",
+    "power": "1",
+    "toughness": "2",
+    "manaCost": "{G}{W}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever you cast an enchantment spell, you gain 1 life and draw a card.",
+        "effects": [
+          {
+            "effect": "life",
+            "delta": 1
+          },
+          {
+            "effect": "draw",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "cast",
+          "others": true,
+          "filter": {
+            "types": [
+              "enchantment"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you"
+        }
+      }
+    ],
+    "colors": "WG",
+    "manaValue": 2
+  }
+}

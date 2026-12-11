@@ -1,0 +1,43 @@
+{
+  "card": {
+    "name": "Solidarity of Heroes",
+    "layout": "normal",
+    "manaCost": "{1}{G}",
+    "manaValue": 2,
+    "type": "Instant",
+    "text": "Strive — This spell costs {1}{G} more to cast for each target beyond the first.\nChoose any number of target creatures. Double the number of +1/+1 counters on each of them.",
+    "colors": "G"
+  },
+  "rules": {
+    "type": "Instant",
+    "manaCost": "{1}{G}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Choose any number of target creatures. Double the number of +1/+1 counters on each of them.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "Choose any number of target creatures."
+          },
+          {
+            "effect": "doubleCounters",
+            "who": {
+              "group": {
+                "types": [],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              }
+            },
+            "kind": "+1/+1"
+          }
+        ],
+        "choices": []
+      }
+    ],
+    "colors": "G",
+    "manaValue": 2
+  }
+}

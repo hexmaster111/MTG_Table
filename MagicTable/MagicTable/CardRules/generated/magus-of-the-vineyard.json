@@ -1,0 +1,29 @@
+{
+  "card": {
+    "name": "Magus of the Vineyard",
+    "layout": "normal",
+    "manaCost": "{G}",
+    "manaValue": 1,
+    "type": "Creature — Human Wizard",
+    "text": "At the beginning of each player's first main phase, that player adds {G}{G}.",
+    "colors": "G",
+    "power": "1",
+    "toughness": "1"
+  },
+  "rules": {
+    "type": "Creature — Human Wizard",
+    "power": "1",
+    "toughness": "1",
+    "manaCost": "{G}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of each player's first main phase, that player adds {G}{G}.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "colors": "G",
+    "manaValue": 1
+  }
+}

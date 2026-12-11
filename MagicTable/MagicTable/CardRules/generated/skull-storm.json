@@ -1,0 +1,60 @@
+{
+  "card": {
+    "name": "Skull Storm",
+    "layout": "normal",
+    "manaCost": "{7}{B}{B}",
+    "manaValue": 9,
+    "type": "Sorcery",
+    "text": "When you cast this spell, copy it for each time you've cast your commander from the command zone this game.\nEach opponent sacrifices a creature of their choice. Each opponent who can't loses half their life, rounded up.",
+    "colors": "B"
+  },
+  "rules": {
+    "type": "Sorcery",
+    "manaCost": "{7}{B}{B}",
+    "abilities": [
+      {
+        "kind": "spell",
+        "text": "Each opponent sacrifices a creature of their choice. Each opponent who can't loses half their life, rounded up.",
+        "effects": [
+          {
+            "effect": "sacrificeEach",
+            "who": "eachOpponent",
+            "n": 1,
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "what": "creature"
+          },
+          {
+            "effect": "byHand",
+            "text": "Each opponent who can't loses half their life, rounded up."
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "When you cast this spell, copy it for each time you've cast your commander from the command zone this game.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "copy it for each time you've cast your commander from the command zone this game."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "cast",
+          "self": true
+        }
+      }
+    ],
+    "colors": "B",
+    "manaValue": 9
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "card": {
+    "name": "Sunbird's Invocation",
+    "layout": "normal",
+    "manaCost": "{5}{R}",
+    "manaValue": 6,
+    "type": "Enchantment",
+    "text": "Whenever you cast a spell from your hand, reveal the top X cards of your library, where X is that spell's mana value. You may cast a spell with mana value X or less from among cards revealed this way without paying its mana cost. Put the rest on the bottom of your library in a random order.",
+    "colors": "R"
+  },
+  "rules": {
+    "type": "Enchantment",
+    "manaCost": "{5}{R}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever you cast a spell from your hand, reveal the top X cards of your library, where X is that spell's mana value. You may cast a spell with mana value X or less from among cards revealed this way without paying its mana cost. Put the rest on the bottom of your library in a random order.",
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "reveal the top X cards of your library, where X is that spell's mana value."
+          },
+          {
+            "effect": "byHand",
+            "text": "You may cast a spell with mana value X or less from among cards revealed this way without paying its mana cost."
+          },
+          {
+            "effect": "byHand",
+            "text": "Put the rest on the bottom of your library in a random order."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "cast",
+          "others": true,
+          "filter": {
+            "types": [],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you",
+          "castFrom": "hand"
+        },
+        "optional": true,
+        "xFrom": {
+          "eventManaValue": true
+        }
+      }
+    ],
+    "colors": "R",
+    "manaValue": 6
+  }
+}

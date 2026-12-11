@@ -1,0 +1,49 @@
+{
+  "card": {
+    "name": "Loyal Drake",
+    "layout": "normal",
+    "manaCost": "{2}{U}",
+    "manaValue": 3,
+    "type": "Creature — Drake",
+    "text": "Flying\nLieutenant — At the beginning of combat on your turn, if you control your commander, draw a card.",
+    "colors": "U",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Drake",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{2}{U}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "At the beginning of combat on your turn, if you control your commander, draw a card.",
+        "effects": [
+          {
+            "effect": "ifTurn",
+            "condition": "commander",
+            "then": [
+              {
+                "effect": "draw",
+                "n": 1
+              }
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "beginCombat",
+          "self": true,
+          "whose": "you"
+        }
+      }
+    ],
+    "keywords": [
+      "flying"
+    ],
+    "colors": "U",
+    "manaValue": 3
+  }
+}

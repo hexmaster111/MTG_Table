@@ -1,0 +1,39 @@
+{
+  "card": {
+    "name": "Elixir of Immortality",
+    "layout": "normal",
+    "manaCost": "{1}",
+    "manaValue": 1,
+    "type": "Artifact",
+    "text": "{2}, {T}: You gain 5 life. Shuffle this artifact and your graveyard into their owner's library.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Artifact",
+    "manaCost": "{1}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{2}, {T}: You gain 5 life. Shuffle this artifact and your graveyard into their owner's library.",
+        "effects": [
+          {
+            "effect": "life",
+            "delta": 5
+          },
+          {
+            "effect": "byHand",
+            "text": "Shuffle this artifact and your graveyard into their owner's library."
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{2}",
+          "tap": true
+        }
+      }
+    ],
+    "colors": "",
+    "manaValue": 1
+  }
+}

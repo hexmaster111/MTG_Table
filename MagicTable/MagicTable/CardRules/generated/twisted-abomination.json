@@ -1,0 +1,90 @@
+{
+  "card": {
+    "name": "Twisted Abomination",
+    "layout": "normal",
+    "manaCost": "{5}{B}",
+    "manaValue": 6,
+    "type": "Creature — Zombie Mutant",
+    "text": "{B}: Regenerate this creature. (The next time this creature would be destroyed this turn, instead tap it, remove it from combat, and heal all damage on it.)\nSwampcycling {2} ({2}, Discard this card: Search your library for a Swamp card, reveal it, put it into your hand, then shuffle.)",
+    "colors": "B",
+    "power": "5",
+    "toughness": "3"
+  },
+  "rules": {
+    "type": "Creature — Zombie Mutant",
+    "power": "5",
+    "toughness": "3",
+    "manaCost": "{5}{B}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{B}: Regenerate this creature.",
+        "effects": [
+          {
+            "effect": "regenerate",
+            "what": {
+              "self": true
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{B}"
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "Swampcycling {2}",
+        "effects": [
+          {
+            "effect": "search",
+            "search": {
+              "text": "a Swamp",
+              "reveal": true,
+              "types": [
+                "Swamp"
+              ],
+              "count": 1,
+              "to": "hand"
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "library",
+            "prompt": "a Swamp",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "whose": "you",
+            "max": 1,
+            "search": {
+              "text": "a Swamp",
+              "reveal": true,
+              "types": [
+                "Swamp"
+              ],
+              "count": 1,
+              "to": "hand"
+            }
+          }
+        ],
+        "cost": {
+          "mana": "{2}",
+          "discardSelf": true
+        },
+        "fromHand": true
+      }
+    ],
+    "keywords": [
+      "swampcycling"
+    ],
+    "colors": "B",
+    "manaValue": 6
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "card": {
+    "name": "Bold Plagiarist",
+    "layout": "normal",
+    "manaCost": "{3}{B}",
+    "manaValue": 4,
+    "type": "Creature — Vampire Rogue",
+    "text": "Flash\nWhenever an opponent puts one or more counters on a creature they control, they put the same number and kind of counters on this creature.",
+    "colors": "B",
+    "power": "2",
+    "toughness": "2"
+  },
+  "rules": {
+    "type": "Creature — Vampire Rogue",
+    "power": "2",
+    "toughness": "2",
+    "manaCost": "{3}{B}",
+    "flash": true,
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "Whenever an opponent puts one or more counters on a creature they control, they put the same number and kind of counters on this creature.",
+        "effects": [],
+        "choices": []
+      }
+    ],
+    "keywords": [
+      "flash"
+    ],
+    "colors": "B",
+    "manaValue": 4
+  }
+}

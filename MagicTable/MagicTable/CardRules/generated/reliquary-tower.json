@@ -1,0 +1,28 @@
+{
+  "card": {
+    "name": "Reliquary Tower",
+    "layout": "normal",
+    "manaCost": "",
+    "type": "Land",
+    "text": "You have no maximum hand size.\n{T}: Add {C}.",
+    "colors": ""
+  },
+  "rules": {
+    "type": "Land",
+    "produces": "C",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "You have no maximum hand size.",
+        "effects": [
+          {
+            "effect": "nothing"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      }
+    ],
+    "colors": ""
+  }
+}

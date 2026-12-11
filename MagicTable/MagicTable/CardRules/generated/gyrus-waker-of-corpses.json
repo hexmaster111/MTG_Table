@@ -1,0 +1,82 @@
+{
+  "card": {
+    "name": "Gyrus, Waker of Corpses",
+    "layout": "normal",
+    "manaCost": "{X}{B}{R}{G}",
+    "manaValue": 3,
+    "type": "Legendary Creature — Hydra",
+    "text": "Gyrus enters with a number of +1/+1 counters on it equal to the amount of mana spent to cast it.\nWhenever Gyrus attacks, you may exile target creature card with lesser power from your graveyard. If you do, create a token that's a copy of that card and that's tapped and attacking. Exile the token at end of combat.",
+    "colors": "BRG",
+    "power": "0",
+    "toughness": "0"
+  },
+  "rules": {
+    "type": "Legendary Creature — Hydra",
+    "power": "0",
+    "toughness": "0",
+    "manaCost": "{X}{B}{R}{G}",
+    "abilities": [
+      {
+        "kind": "static",
+        "text": "Gyrus enters with a number of +1/+1 counters on it equal to the amount of mana spent to cast it.",
+        "effects": [
+          {
+            "effect": "entersWithCounters",
+            "kind": "+1/+1",
+            "castX": true,
+            "plusManaValue": true
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "Whenever Gyrus attacks, you may exile target creature card with lesser power from your graveyard. If you do, create a token that's a copy of that card and that's tapped and attacking. Exile the token at end of combat.",
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "exile"
+          },
+          {
+            "effect": "byHand",
+            "text": "If you do, create a token that's a copy of that card and that's tapped and attacking."
+          },
+          {
+            "effect": "byHand",
+            "text": "Exile the token at end of combat."
+          }
+        ],
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature card with lesser power from your graveyard",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "loose": true
+            },
+            "zone": "graveyard",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "event": "attacks",
+          "self": true
+        },
+        "optional": true
+      }
+    ],
+    "colors": "BRG",
+    "manaValue": 3
+  }
+}
