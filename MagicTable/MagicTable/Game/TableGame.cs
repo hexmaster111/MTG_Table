@@ -541,7 +541,7 @@ public static class TableGame
             cast?.Blocked, cast?.SplitBlocked, cast?.PayWith,
             c.Tapped && !hidden ? c.TappedFor : null,
             !hidden && KickerShown(g, c, controller) is { Replicate: true },
-            controller != null && !hidden ? Rules.KeywordsOf(g, c) : null);
+            controller != null && !hidden ? [.. Rules.KeywordsOf(g, c), .. Rules.Goaders(g, c).Count > 0 ? ["goaded"] : Array.Empty<string>()] : null);
     }
 
     /// <summary>Its kicker, or (not on the battlefield) the replicate Hatchery Sliver gives it.</summary>

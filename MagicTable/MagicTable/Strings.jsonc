@@ -274,8 +274,12 @@
     "hint.cast": "You have the mana to cast:",
     // Suggestion: nothing left to do this turn
     "hint.pass": "Nothing more you can cast. Pass the turn?",
+    // Suggestion in the end step, when there is still something that could be cast
+    "hint.passEnd": "It's the end step. Pass the turn?",
     // Combat on the front lines, with what it would do
     "hint.combat": "Combat: {what}",
+    // Goaded creatures that haven't been sent to attack yet
+    "hint.goaded": "Goaded, must attack this combat: {cards}",
     "hint.combatDeal": "Deal combat damage",
     // Heading of a waiting trigger or spell
     "hint.trigger": "{card}:",
@@ -302,6 +306,11 @@
     "rules.search": "Search your library for {what}",
     "rules.cardFromHand": "{what} card from {name}'s hand",
     "rules.chooseDiscard": "Choose a {what} card from {name}'s hand for them to discard",
+    // Brainstorm: cards from the hand back on top of the library (the first picked ends up on top)
+    "rules.cardsToTop.one": "a card to put on top of your library",
+    "rules.cardsToTop.other": "{n} cards to put on top of your library (first picked on top)",
+    "rules.toTop.one": "Put a card from your hand on top of your library",
+    "rules.toTop.other": "Put {n} cards from your hand on top of your library",
     "rules.cardsToDiscard.one": "a card to discard",
     "rules.cardsToDiscard.other": "{n} cards to discard",
     "rules.discard.one": "Discard a card",
@@ -767,6 +776,8 @@
     "kw.defender": "Defender",
     "kw.intimidate": "Intimidate",
     "kw.skulk": "Skulk",
+    "kw.protection": "Protection",
+    "kw.goaded": "Goaded (must attack, and not who goaded it)",
     // Tapping a land / rock that makes one of several colors
     "action.tapFor": "Tap for {mana}",
     "mana.whichColor": "Tap {card} for which color?",
@@ -872,6 +883,14 @@
     "bulk.moveTitle": "Move {count} cards to…",
     // Card menu heading after dragging a card off the board
     "overlay.moveTitle": "Move {name} to…",
+    // Asked after dropping a card (or the selection) on another player's battlefield or mana bar. {what}: the card's name, or give.cards
+    "give.title": "Give {name} control of {what}?",
+    "give.cards": "{count} cards",
+    // Confirm button for give.title
+    "give.confirm": "Give to {name}",
+    // Card menu (table): start a selection with this card, then tap more cards to add them
+    "select.add": "Select (tap more to add)",
+    "select.remove": "Unselect",
     // Open every action for the card
     "overlay.allActions": "All actions…",
     // Position in a pile while stepping through it
@@ -1391,6 +1410,7 @@
     "error.combat.menace": "{card} has menace: one blocker ({blocker}) isn't enough. Add another blocker or take {blocker} off.",
     "error.block.flying": "{card} has flying: only a creature with flying or reach can block it",
     "error.block.intimidate": "{card} has intimidate: only an artifact creature or a creature that shares a color with it can block it",
+    "error.block.protection": "{card} has protection from {what}: {blocker} can't block it",
     "error.block.skulk": "{card} has skulk: creatures with greater power can't block it",
     "error.rules.entered2": "Only if two or more creatures entered the battlefield under your control this turn ({n} so far)",
     "error.rules.equalToughness": "The chosen creatures must all have the same toughness",
@@ -1408,12 +1428,22 @@
     "log.rules.returned": "{card} came back",
     "log.rules.fog": "all combat damage this turn is prevented",
     "log.rules.revealedTop": "revealed {card}",
+    // A triggered ability's "if ..." no longer holds as it resolves
+    "log.rules.conditionGone": "{card}: its condition no longer holds",
+    // Revealed cards from the top of the library until one of a kind turned up
+    "log.rules.revealedUntil": "revealed {n} cards, up to {card}",
     "log.rules.toTop": "{card} put on top of the library",
     "log.rules.cantAttack": "{card} can't attack",
+    // Vow of Duty: an aura says the creature can't attack this player
+    "log.rules.cantAttackPlayer": "{card} can't attack {player}",
+    // A goaded creature sent at a player who goaded it, while it could attack someone else
+    "log.rules.goadedTarget": "{card} is goaded by {player}: it must attack {others} instead",
     // A delayed return ("at the beginning of the next end step")
     "rules.returnAtEnd": "Return the exiled card to the battlefield",
     "error.block.champion": "{card} has less power than {champion}, so it can't block.",
     "error.block.cant": "{card} can't block.",
+    // A creature that can't be blocked (by that blocker)
+    "error.block.evasion": "{card} can't be blocked by that creature.",
     "error.rules.cantActivate": "{card}'s activated abilities can't be activated.",
     // Log note: part of an ability the game can't do, for the players to do by hand
     "log.rules.byHandPart": "by hand: {text}",
@@ -1492,6 +1522,9 @@
     "log.rules.drew.other": "drew {n} cards",
     // Unbreathing Horde
     "log.rules.prevented": "damage to {card} was prevented (a +1/+1 counter came off)",
+    "log.rules.protected": "damage to {card} was prevented (protection from {what})",
+    "log.rules.frog": "{card} is a 1/1 blue Frog with no abilities until end of turn",
+    "log.rules.fellOff": "{card} fell off {host} (protection from {what})",
     // Choked Estuary: revealed {card} from the hand so {land} enters untapped
     "log.rules.revealedFor": "revealed {card} for {land}",
     "log.rules.notSo.bothSpells": "not both a creature and a noncreature spell this turn",
@@ -1724,6 +1757,7 @@
     // Rules engine errors
     "error.rules.badChoice": "That can't be chosen for {what}",
     "error.rules.tooMany": "At most {n} for {what}",
+    "error.rules.differentPlayers": "Each mode must target a different player",
     "error.rules.choose": "Choose {what}",
     "error.rules.pendingGone": "That has already been resolved",
     "error.rules.notYours": "{card}'s ability is someone else's to resolve",

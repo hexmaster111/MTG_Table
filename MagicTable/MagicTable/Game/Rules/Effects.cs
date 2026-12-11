@@ -8,7 +8,11 @@ public enum Who { You, EachOpponent, EachPlayer, Target, ControllerOf, EventCont
 
 /// <summary>Which cards an effect acts on: a chosen card (<see cref="Slot"/>), the card itself, the card that set off
 /// the trigger ("it"), or every card matching <see cref="Group"/> ("creatures you control").</summary>
-public sealed record CardRef(int Slot = -1, bool Self = false, bool Event = false, CardFilter? Group = null, Whose GroupWhose = Whose.Any);
+public sealed record CardRef(int Slot = -1, bool Self = false, bool Event = false, CardFilter? Group = null, Whose GroupWhose = Whose.Any)
+{
+    /// <summary>"those tokens": the ones made so far by this ability.</summary>
+    public bool Created { get; init; }
+}
 
 /// <summary>Everything an effect needs while it runs.</summary>
 public sealed class EffectContext
@@ -41,6 +45,7 @@ public sealed class EffectContext
     public IEnumerable<GameCard> Cards(CardRef r)
     {
         if (r.Self) return G.TryFind(Source.CardId) is { Zone: Zone.Battlefield } s ? [s.Card] : [];
+        if (r.Created) return Created.Where(c => G.TryFind(c.CardId) is { Zone: Zone.Battlefield }).ToList();
         if (r.Event) return EventCardId is { } e && G.TryFind(e) is { Zone: Zone.Battlefield } ev ? [ev.Card] : [];
         if (r.Group is { } f)
             return G.Players.Where(p => Rules.IsWhose(r.GroupWhose, p.Seat, Seat))
@@ -67,7 +72,7 @@ public sealed class EffectContext
     public int[] Slot(int slot) => slot >= 0 && slot < Answers.Length ? Answers[slot] : [];
 
     public void Move(GameCard c, Zone to, bool tapped = false, int? toSeat = null) =>
-        new MoveAction(c.CardId, to, toSeat, Tapped: tapped) { Seat = Seat }.Apply(G);
+        new MoveAction(c.CardId, to, toSeat, Tapped: tapped) { Seat = Seat, ByEffect = true }.Apply(G);
 }
 
 /// <summary>One thing an ability does. Static ones (<see cref="LordEffect"/> ...) are looked at by the engine and do
@@ -242,6 +247,43 @@ public sealed class EffectContext
 [JsonDerivedType(typeof(ChooseTypeEffect), "chooseType")]
 [JsonDerivedType(typeof(SacrificeIdsEffect), "sacrificeIds")]
 [JsonDerivedType(typeof(TargetTaxEffect), "targetTax")]
+[JsonDerivedType(typeof(BaseStatEffect), "baseStat")]
+[JsonDerivedType(typeof(EvasionEffect), "evasion")]
+[JsonDerivedType(typeof(TokenDoubleEffect), "tokenDouble")]
+[JsonDerivedType(typeof(CounterBoostEffect), "counterBoost")]
+[JsonDerivedType(typeof(LifeBoostEffect), "lifeBoost")]
+[JsonDerivedType(typeof(ExtraLandEffect), "extraLand")]
+[JsonDerivedType(typeof(ExtraLandTurnEffect), "extraLandTurn")]
+[JsonDerivedType(typeof(AllEffect), "all")]
+[JsonDerivedType(typeof(ShuffleEffect), "shuffle")]
+[JsonDerivedType(typeof(ProliferateEffect), "proliferate")]
+[JsonDerivedType(typeof(BolsterEffect), "bolster")]
+[JsonDerivedType(typeof(MonstrosityEffect), "monstrosity")]
+[JsonDerivedType(typeof(PlayerCounterEffect), "playerCounter")]
+[JsonDerivedType(typeof(AnimateEffect), "animate")]
+[JsonDerivedType(typeof(CopyTokenEffect), "copyToken")]
+[JsonDerivedType(typeof(DiscardHandEffect), "discardHand")]
+[JsonDerivedType(typeof(BounceAllEffect), "bounceAll")]
+[JsonDerivedType(typeof(ReturnSelfToHandEffect), "returnSelfToHand")]
+[JsonDerivedType(typeof(DoubleCountersEffect), "doubleCounters")]
+[JsonDerivedType(typeof(DoublePowerEffect), "doublePower")]
+[JsonDerivedType(typeof(FightEffect), "fight")]
+[JsonDerivedType(typeof(CantBlockTurnEffect), "cantBlockTurn")]
+[JsonDerivedType(typeof(IfStateEffect), "ifState")]
+[JsonDerivedType(typeof(WinEffect), "win")]
+[JsonDerivedType(typeof(RevealUntilEffect), "revealUntil")]
+[JsonDerivedType(typeof(RevealTopToHandEffect), "revealTopToHand")]
+[JsonDerivedType(typeof(GoadEffect), "goad")]
+[JsonDerivedType(typeof(AttackerTooEffect), "attackerToo")]
+[JsonDerivedType(typeof(ToggleTapEffect), "toggleTap")]
+[JsonDerivedType(typeof(PreventCombatDamageSelfEffect), "preventCombatSelf")]
+[JsonDerivedType(typeof(HandToTopEffect), "handToTop")]
+[JsonDerivedType(typeof(HandToTopChosenEffect), "handToTopChosen")]
+[JsonDerivedType(typeof(SyphonMindEffect), "syphonMind")]
+[JsonDerivedType(typeof(WindfallEffect), "windfall")]
+[JsonDerivedType(typeof(ShuffleIntoLibraryEffect), "shuffleInto")]
+[JsonDerivedType(typeof(CantAttackYouEffect), "cantAttackYou")]
+[JsonDerivedType(typeof(GoadedAttachedEffect), "goadedAttached")]
 public abstract record Effect
 {
     public virtual void Apply(EffectContext x) { }
@@ -292,11 +334,14 @@ public record LifeEffect(Who Who, int Delta, int Slot = -1) : Effect
 
 public record MillEffect(Who Who, int N, int Slot = -1) : Effect
 {
+    /// <summary>X times this ("mills twice X cards").</summary>
+    public int Times { get; init; } = 1;
+
     public override void Apply(EffectContext x)
     {
         foreach (var p in x.Players(Who, Slot))
         {
-            var take = Math.Min(N < 0 ? x.X : N, p.Library.Count);
+            var take = Math.Min(N < 0 ? x.X * Times : N, p.Library.Count);
             x.Milled.AddRange(p.Library.Take(take));
             p.Graveyard.AddRange(p.Library.Take(take));
             p.Library.RemoveRange(0, take);
@@ -325,7 +370,7 @@ public record DamageEffect(int N, CardRef To) : Effect
         foreach (var c in x.Cards(To))
         {
             x.Touched.Add(c.CardId);
-            if (Rules.PreventDamage(x.G, c)) continue;
+            if (Rules.PreventDamage(x.G, c, x.Source)) continue;
             x.DamageDealt += n;
             Rules.DamagedBy(x.G, c, x.Source);
             if (c.Type.Contains("Planeswalker"))
@@ -478,7 +523,11 @@ public sealed record StaticCondition(string Kind, int N = 0, CardFilter? Filter 
 /// <summary>What a static bonus is multiplied by ("for each card in your hand").</summary>
 /// <param name="Kind">"hand", "graveyard" (cards in your graveyard), "commanderCasts" (times you've cast your commander
 /// from the command zone), "control" (cards you control matching <see cref="Filter"/>).</param>
-public sealed record StaticCount(string Kind, CardFilter? Filter = null);
+public sealed record StaticCount(string Kind, CardFilter? Filter = null)
+{
+    /// <summary>Kind "x": counted like an ability's X ("for each color among permanents you control").</summary>
+    public XCount? X { get; init; }
+}
 
 /// <summary>A +P/+T worked out live, like the others in Rules.StaticBoosts: on the card itself ("This creature gets +3/+3 as
 /// long as ..."), on the creature it is attached to ("Enchanted creature gets +1/+1 for each card in your hand"), or on
@@ -609,6 +658,7 @@ public record CounterEffect(int N, string Kind, CardRef Who) : Effect
         {
             var n = N < 0 ? x.X : N;
             if (n == 0) continue;
+            if (Kind == "+1/+1" && x.G.TryFind(c.CardId) is { } owner) n = Rules.CountersMade(x.G, owner.Player, n);
             new CounterAction(c.CardId, Kind, n) { Seat = x.Seat }.Apply(x.G);
             if (Kind.StartsWith('-')) x.Touched.Add(c.CardId);
             if (Kind == "+1/+1" && n > 0 && x.G.TryFind(c.CardId) is { Zone: Zone.Battlefield } f) Rules.CountersPut(x.G, c, f.Player);
@@ -649,6 +699,12 @@ public record TokenEffect(int N, string Label, bool Tapped, int PlayerSlot = -1,
     public bool PerEvenRoll { get; init; }
     /// <summary>Vault 11: "For each opponent, you create a 1/1 ... token".</summary>
     public bool PerOpponent { get; init; }
+    /// <summary>Beast Within: "Its controller creates a 3/3 green Beast creature token": the controller of the card
+    /// picked in this slot (as it last was, if it has left the battlefield).</summary>
+    public int ControllerOfSlot { get; init; } = -1;
+    /// <summary>Curse of the Swine: "For each creature exiled this way, its controller creates ...": a token for each
+    /// card in <see cref="ControllerOfSlot"/>, not one for each player.</summary>
+    public bool PerCard { get; init; }
     /// <summary>Clown Car: "For each odd result, create ...".</summary>
     public bool PerOddRoll { get; init; }
 
@@ -656,9 +712,14 @@ public record TokenEffect(int N, string Label, bool Tapped, int PlayerSlot = -1,
     {
         var n = XSize ? 1 : PerEvenRoll ? x.Rolls.Count(r => r % 2 == 0) : PerOddRoll ? x.Rolls.Count(r => r % 2 == 1) : PerOpponent ? x.G.Players.Count(p => p.Seat != x.Seat) : N < 0 ? x.X : N;
         if (n <= 0) return;
-        var seats = PlayerSlot >= 0 ? x.Slot(PlayerSlot).Where(id => id < 0).Select(id => -id).ToArray() : ForOwner ? [x.Source.Owner] : [x.Seat];
+        var seats = PlayerSlot >= 0 ? x.Slot(PlayerSlot).Where(id => id < 0).Select(id => -id).ToArray()
+            : ControllerOfSlot >= 0 ? x.Slot(ControllerOfSlot).Where(id => id > 0).Select(id => x.G.TryFind(id)).OfType<(GamePlayer Player, Zone Zone, GameCard Card)>()
+                .Select(f => f.Zone == Zone.Battlefield ? f.Player.Seat : f.Card.LastController ?? f.Card.Owner).Distinct(PerCard)
+            : ForOwner ? [x.Source.Owner] : [x.Seat];
+        var asked = n;
         foreach (var seat in seats)
         {
+            n = XSize ? Rules.TokensMade(x.G, seat, 1) : Rules.TokensMade(x.G, seat, asked);
             var p = x.G.Player(seat);
             var before = p.Battlefield.Count;
             int? host = null;
@@ -675,6 +736,12 @@ public record TokenEffect(int N, string Label, bool Tapped, int PlayerSlot = -1,
             x.Created.AddRange(made);
         }
     }
+}
+
+file static class SeatList
+{
+    /// <summary>Each seat once, or (<paramref name="perCard"/>) once for each card it came from.</summary>
+    public static int[] Distinct(this IEnumerable<int> seats, bool perCard) => perCard ? seats.ToArray() : Enumerable.Distinct(seats).ToArray();
 }
 
 /// <summary>Deadbridge Chant: a card at random from your graveyard; a creature card onto the battlefield, else into your hand.</summary>
@@ -695,12 +762,20 @@ public record RandomFromGraveyardEffect : Effect
 /// <see cref="To"/>, the rest to the bottom in a random order.</summary>
 public record LookPutEffect(int N, int Slot, Zone To, bool Tapped) : Effect
 {
+    /// <summary>Where the cards not picked go: the bottom of the library (in a random order), the graveyard or the hand.</summary>
+    public Zone RestTo { get; init; } = Zone.Library;
+
     public override void Apply(EffectContext x)
     {
         var top = x.Me.Library.Take(N).ToList();
         var picks = top.Where(c => x.Slot(Slot).Contains(c.CardId)).ToList();
         foreach (var pick in picks) x.Move(pick, To, Tapped, To == Zone.Battlefield ? x.Seat : null);
         var rest = top.Where(c => !picks.Contains(c)).ToList();
+        if (RestTo != Zone.Library)
+        {
+            foreach (var c in rest) x.Move(c, RestTo);
+            return;
+        }
         foreach (var c in rest) x.Me.Library.Remove(c);
         var rng = new Random(x.Seed);
         x.Me.Library.AddRange(rest.OrderBy(_ => rng.Next()));
@@ -748,11 +823,14 @@ public record ExileGraveyardsEffect(Who Who, int Slot = -1) : Effect
 }
 
 /// <summary>Rogue's Passage: "Target creature can't be blocked this turn".</summary>
-public record UnblockableEffect(CardRef Who) : Effect
+/// <see cref="UntilYourNextTurn"/>: Sly Instigator.
+public record UnblockableEffect(CardRef Who, bool UntilYourNextTurn = false) : Effect
 {
     public override void Apply(EffectContext x)
     {
-        foreach (var c in x.Cards(Who)) c.UnblockableTurn = x.G.Turn;
+        foreach (var c in x.Cards(Who))
+            if (UntilYourNextTurn) c.UnblockableUntil = x.Seat;
+            else c.UnblockableTurn = x.G.Turn;
     }
 }
 
@@ -793,6 +871,8 @@ public record GrantKeywordEffect(CardFilter? Filter, bool Other, bool Attached, 
     public bool FromGraveyard { get; init; }
     /// <summary>Concordant Crossroads: "All creatures have haste": everyone's.</summary>
     public bool AllPlayers { get; init; }
+    /// <summary>"... of the chosen type ... have trample": only creatures of the type chosen for the card.</summary>
+    public bool ChosenType { get; init; }
 }
 
 /// <summary>Static: "All Slivers have "{3}, Sacrifice this permanent: Destroy target permanent."", "Sliver creatures
@@ -1027,6 +1107,8 @@ public record IfTurnEffect(string Condition, Effect[] Then) : Effect
         "graveyardUse" => g.Player(seat).GraveyardUseTurn == g.Turn,
         // Rose: "if you attacked this turn".
         "attacked" => g.Player(seat).AttackersThisTurn > 0,
+        // Sulfurous Blast: "If you cast this spell during your main phase".
+        "mainPhase" => g.ActiveSeat == seat && g.Phase is TurnPhase.Main1 or TurnPhase.Main2,
         // White Glove Gourmand: "if another Human died under your control this turn".
         _ when Condition.StartsWith("diedType:") => g.Player(seat).DiedTypesTurn == g.Turn && g.Player(seat).DiedTypes.Contains(Condition[9..]),
         _ => false,
@@ -1251,6 +1333,8 @@ public record LordEffect(bool Other, CardFilter Filter, int P, int T) : Effect
     public string? PerCounter { get; init; }
     /// <summary>Heraldic Banner: "Creatures you control of the chosen color".</summary>
     public bool ChosenColor { get; init; }
+    /// <summary>Patriarch's Bidding-likes: "Creatures you control of the chosen type" (the card's <see cref="GameCard.ChosenMode"/>).</summary>
+    public bool ChosenType { get; init; }
 }
 
 /// <summary>Static: enters tapped, unless its controller has <see cref="Count"/> other cards matching <see cref="Unless"/>.</summary>
@@ -1274,6 +1358,12 @@ public record EntersWithCountersEffect(int N, string Kind, bool XLife = false, b
     public bool AlsoGraveyard { get; init; }
     /// <summary>Golgari Grave-Troll: "for each creature card in your graveyard" (only there).</summary>
     public CardFilter? PerGraveyard { get; init; }
+    /// <summary>Hydras: "enters with X +1/+1 counters on it": the X it was cast for.</summary>
+    public bool CastX { get; init; }
+    /// <summary>Marath: "equal to the amount of mana spent to cast it": its mana value plus X.</summary>
+    public bool PlusManaValue { get; init; }
+    /// <summary>"enters with X +1/+1 counters on it, where X is ...": counted as it enters.</summary>
+    public XCount? PerX { get; init; }
 }
 
 /// <summary>Static: "Each land is a Swamp in addition to its other land types" (Urborg, Tomb of Yawgmoth; Yavimaya,
@@ -1706,15 +1796,24 @@ public record AddTypeEffect(CardRef Who, string Type) : Effect
 /// <summary>"choose two —" and the modes: the ones picked (choice <see cref="Slot"/>, 1-based) are done in order.</summary>
 public record ModesEffect(int Slot, Effect[][] Modes) : Effect
 {
+    /// <summary>The Confluences: <see cref="Modes"/> holds a copy of every mode for each time it can be picked, this
+    /// many modes a copy; the k-th pick of a mode does its k-th copy. 0: each mode once.</summary>
+    public int PerCopy { get; init; }
+
     public override void Apply(EffectContext x)
     {
+        var times = new Dictionary<int, int>();
         foreach (var m in x.Slot(Slot).Order())
-            if (m >= 1 && m <= Modes.Length)
-                foreach (var e in Modes[m - 1])
+        {
+            var k = times[m] = times.GetValueOrDefault(m) + 1;
+            var at = PerCopy > 0 ? (k - 1) * PerCopy + m : m;
+            if (m >= 1 && (PerCopy == 0 || m <= PerCopy) && at <= Modes.Length)
+                foreach (var e in Modes[at - 1])
                 {
                     e.Apply(x);
                     if (x.Stopped) return;
                 }
+        }
     }
 }
 
@@ -1803,7 +1902,7 @@ public record DamageCardEffect(int CardId, int N) : Effect
     {
         if (x.G.TryFind(CardId) is not { Zone: Zone.Battlefield } f) return;
         x.Touched.Add(CardId);
-        if (Rules.PreventDamage(x.G, f.Card)) return;
+        if (Rules.PreventDamage(x.G, f.Card, x.Source)) return;
         f.Card.Boosts.Add(new Boost(0, -N, null, Damage: true));
     }
 }

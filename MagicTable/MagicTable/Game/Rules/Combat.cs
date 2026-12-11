@@ -53,7 +53,7 @@ public static class Combat
         var commander = new List<(int, int, int)>();
         // Moment's Peace: no combat damage at all this turn.
         var fog = g.FogTurn == g.Turn;
-        int Power(GameCard c) => fog ? 0 : Math.Max(0, Rules.Power(g, controllerOf[c.CardId], c) ?? 0);
+        int Power(GameCard c) => fog || Rules.NoCombatDamage(c) ? 0 : Math.Max(0, Rules.Power(g, controllerOf[c.CardId], c) ?? 0);
         int LeftToKill(GameCard c) => Math.Max(0, (Rules.Toughness(g, controllerOf[c.CardId], c, true) ?? 0) - damage.GetValueOrDefault(c.CardId));
         var prevented = new Dictionary<int, int>();
         var hits = new List<(int, int)>();
@@ -62,6 +62,8 @@ public static class Combat
         void Hit(GameCard source, GameCard to, int n)
         {
             if (n <= 0) return;
+            // Protection from it: prevented, as if it never hit.
+            if (Rules.ProtectedFrom(g, to, source) != null || Rules.NoCombatDamage(to)) return;
             hits.Add((source.CardId, to.CardId));
             // Unbreathing Horde: no damage, a +1/+1 counter comes off instead (when it is dealt).
             if (Rules.PreventsDamage(to))

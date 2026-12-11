@@ -118,3 +118,80 @@ Phyrexian Processor
 Thrumming Hivepool
 Mirari's Wake
 Cruel Reality
+Master of Etherium
+Ornithopter
+Hardened Scales
+Primal Vigor
+Vivid Grove
+Lumbering Falls
+Satyr Wayfinder
+Treasure Hunt
+Felidar Sovereign
+Den Protector
+Lhurgoyf
+Inspired Sphinx
+Arbor Colossus
+Crush Contraband
+Dragon Mage
+Flux Channeler
+Brash Taunter
+Alhammarret's Archive
+Beast Within
+Fiery Confluence
+Dread Cacodemon
+Secrets of the Dead
+Mutavault
+Inspiring Call
+Kraum, Ludevic's Opus
+Vindictive Lich
+Lightning Bolt
+Drown in Dreams
+Paladin en-Vec
+Ghoulraiser
+Aether Snap
+All Is Dust
+Brass's Bounty
+Consign to Dust
+Curse of the Swine
+Distorting Wake
+Entreat the Dead
+Fall of the Hammer
+Golden Ratio
+Grapple with the Past
+Insurrection
+Kruphix's Insight
+Mulch
+Mutilate
+Polymorphist's Jest
+Rush of Knowledge
+Soul's Majesty
+Spoils of Blood
+Sulfurous Blast
+Telling Time
+Turn to Frog
+Urza's Ruinous Blast
+Wake the Dead
+Darksteel Ingot
+Disrupt Decorum
+Ghoulish Impetus
+Geode Rager
+Marisi, Breaker of the Coil
+Sly Instigator
+Vow of Duty
+Chaos Warp
+Oblation
+Brainstorm
+Syphon Mind
+Windfall
+Rite of Replication
+Aether Gale
+Fog Bank
+Baloth Woodcrasher
+
+Curse of Predation
+Curse of the Forsaken
+Curse of Shallow Graves
+Curse of Chaos
+Curse of Inertia
+Curse of Bounty
+Curse of Disturbance

@@ -151,7 +151,7 @@ public static class GameApi
             IfTurnEffect it => it.Then, IfKickedEffect ik => ik.Then, IfMilledEffect im => im.Then, IfControlEffect ic => [..ic.Then, ..ic.Else],
             ConditionalEffect c => c.Then, IfMoreEffect mo => mo.Then, DelayedEffect d => d.Then,
             ModesEffect m => m.Modes.SelectMany(x => x).ToArray(), IfAttackersEffect ia => ia.Then, IfEnlistedEffect ie => ie.Then,
-            IfEventPowerEffect ip => ip.Then, IfXAtLeastEffect ix => ix.Then,
+            IfEventPowerEffect ip => ip.Then, IfXAtLeastEffect ix => ix.Then, AllEffect all => all.Effects, IfStateEffect st => st.Then,
             IfControlAtMostEffect ca => ca.Then, UnlessPaysEffect up => up.Else, AsSeatEffect a => a.Inner, PlayerMayEffect pm => pm.Then.Effects,
             _ => [],
         };

@@ -1,7 +1,7 @@
 import { art, esc, getJson, installSteppers, pasteDeck, postJson, seatName, setHtml, t, th, thn, uploadMany, watchLobby } from '/common.js';
 import { loadDraft, openDeckBuilder } from '/deckbuilder.js';
 import { openTokenPicker } from '/tokenpicker.js';
-import { act, actionButtons, boostText, cardActions, cardArt, cardHtml, castAction, changeCounter, chooseOption, closeReveal, commanderDamage, commanderDamageBadges, commanderDamageHtml, commanderTax, commanderTaxBadges, commanderTaxHtml, goToPhase, libraryActions, looksDead, manaColors, manaGroups, manaPipsHtml, pickMana, playerActions, ptOf, quickCountersHtml, redo, setManaSources, splitStyle, phaseStrip, pipText, tappedMana, undo, watchGame } from '/game.js';
+import { act, actionButtons, boostText, cardActions, cardArt, cardHtml, castAction, changeCounter, chooseOption, choiceShown, closeReveal, commanderDamage, commanderDamageBadges, commanderDamageHtml, commanderTax, commanderTaxBadges, commanderTaxHtml, goToPhase, libraryActions, looksDead, manaColors, manaGroups, manaPipsHtml, pickMana, playerActions, ptOf, quickCountersHtml, redo, setManaSources, splitStyle, phaseStrip, pipText, tapPick, tappedMana, undo, watchGame } from '/game.js';
 import { DICE_TRAY_SELECTOR, diceTrayClick, diceTrayHtml, flingFromPhone } from '/dice.js';
 
 const $ = id => document.getElementById(id);
@@ -641,6 +641,7 @@ function onScryClick(el) {
 
 function chooseHtml() {
     const blocks = sheet.choices.map((ch, i) => {
+        if (!choiceShown(ch, sheet.picks)) return '';
         const picks = sheet.picks[i];
         const groups = new Map();
         const artOf = new Map(); // label -> the card's art (cards only: search, scry, targets)
@@ -650,7 +651,7 @@ function chooseHtml() {
             if (o.artUuid && !artOf.has(o.label)) artOf.set(o.label, o.artUuid);
         }
         const buttons = [...groups].map(([label, ids]) => {
-            const n = ids.filter(id => picks.includes(id)).length;
+            const n = picks.filter(id => ids.includes(id)).length;
             const caption = `${esc(label)}${ids.length > 1 ? ` ×${ids.length}` : ''}${n ? ` · ${th('choice.picked', { n })}` : ''}`;
             const artUuid = artOf.get(label);
             return artUuid
@@ -664,7 +665,7 @@ function chooseHtml() {
             <div class="options">${buttons || `<span class="muted">${th('choice.none')}</span>`}</div>
             ${picks.length ? `<div><button class="small" data-choose-clear="${i}">${th('choice.clear')}</button></div>` : ''}`;
     }).join('');
-    const ready = sheet.choices.every((ch, i) => sheet.picks[i].length >= Math.min(ch.min, ch.options.length)
+    const ready = sheet.choices.every((ch, i) => !choiceShown(ch, sheet.picks) || sheet.picks[i].length >= Math.min(ch.min, ch.options.length)
         && (!ch.crewPower || sheet.picks[i].reduce((n, id) => n + (ch.options.find(o => o.id === id)?.power ?? 0), 0) >= ch.crewPower));
     return `<h2>${th('choice.title', { card: esc(sheet.card) })}</h2><div class="muted">${esc(sheet.text)}${moreHtml(sheet.text, sheet.sourceId, 'data-choose-more')}</div>${blocks}
         <div class="sheet-bar">
@@ -677,20 +678,15 @@ function chooseHtml() {
 function onChooseClick(el) {
     if (el.dataset.chooseMore !== undefined) return openCardAt(sheet.sourceId, sheet);
     if (el.dataset.chooseGo !== undefined)
-        return submitWithMana(sheet.submit, sheet.picks, sheet.ab, sheet.card).then(done => done && closeSheet());
+        return submitWithMana(sheet.submit, sheet.picks.map((p, i) => choiceShown(sheet.choices[i], sheet.picks) ? p : []), sheet.ab, sheet.card)
+            .then(done => done && closeSheet());
     if (el.dataset.chooseSkip !== undefined)
         return act(seatIndex, { kind: 'resolve', pendingId: sheet.pendingId, skip: true }).then(closeSheet);
     if (el.dataset.chooseClear !== undefined) sheet.picks[+el.dataset.chooseClear] = [];
     else if (el.dataset.choose !== undefined) {
         const i = +el.dataset.choose, ch = sheet.choices[i], picks = sheet.picks[i];
         const ids = ch.options.filter(o => o.label === el.dataset.label).map(o => o.id);
-        const next = ids.find(id => !picks.includes(id));
-        if (ch.max === 1) sheet.picks[i] = picks.includes(ids[0]) && ids.length === 1 ? [] : [next ?? ids[0]];
-        else if (next == null) sheet.picks[i] = picks.filter(id => !ids.includes(id)); // all copies picked: tap again to drop them
-        else {
-            if (picks.length >= ch.max) picks.shift();
-            picks.push(next);
-        }
+        sheet.picks[i] = tapPick(ch, picks, ids);
     }
     renderSheet();
 }

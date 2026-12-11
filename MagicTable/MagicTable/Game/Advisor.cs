@@ -109,6 +109,11 @@ public static class Advisor
             }
         }
 
+        // Goaded creatures attack each combat if able.
+        if (yourTurn && g.Phase <= TurnPhase.Combat && Rules.GoadedIdle(g) is { Count: > 0 } goaded)
+            hints.Add(new Hint("goad", Strings.Get("hint.goaded", new { cards = string.Join(Strings.Get("list.comma"), goaded.Select(c => c.Id.Name).Distinct()) }),
+                goaded.Select(c => c.CardId).ToArray()));
+
         // Combat on the front lines: deal the damage (the table shows what dies).
         var combat = false;
         if (yourTurn && Combat.Plan(g) is { } fight)
@@ -124,8 +129,11 @@ public static class Advisor
                     fight.Attacks.Select(a => a.Attacker).ToArray()));
         }
 
+        // In the end step, passing the turn is always on (instants may still be castable, but the turn is over).
+        if (yourTurn && g.Phase == TurnPhase.End)
+            hints.Add(new Hint("pass", Strings.Get(castable.Count > 0 || searches > 0 ? "hint.passEnd" : "hint.pass"), []));
         // Waiting triggers don't hold it back: whatever is left is dropped when the turn passes.
-        if (yourTurn && lands.Count == 0 && castable.Count == 0 && searches == 0 && !combat &&
+        else if (yourTurn && lands.Count == 0 && castable.Count == 0 && searches == 0 && !combat &&
             (p.Draws > 0 || g.Turn == 1 || p.Library.Count == 0 || skipsDraw))
             hints.Add(new Hint("pass", Strings.Get("hint.pass"), []));
         return hints.ToArray();

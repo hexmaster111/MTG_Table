@@ -68,12 +68,14 @@ const KEYWORDS = {
     first: ['#f0d060', '⚔️'], double: ['#ff9a3c', '⚔️'], vigilance: ['#f4f1e4', '👁️'], lifelink: ['#f08cb4', '❤️'],
     menace: ['#d8443a', '😈'], hexproof: ['#3fc2b8', '🛡️'], shroud: ['#8aa0b0', '🌫️'], indestructible: ['#c9ced6', '💎'],
     haste: ['#ff6a3c', '⚡'], defender: ['#8a7c6a', '🧱'], intimidate: ['#5a4a7a', '👊'], skulk: ['#4a5a4a', '🐾'],
+    protection: ['#e8d27a', '🔰'], goaded: ['#e0402a', '🎯'],
 };
 const RINGS = 3; // more than this and the art disappears; the rest only get a badge
 
 /** Its keywords this page knows how to show, in KEYWORDS order. */
 export function keywordsOf(card) {
-    const has = new Set([...card.keywords ?? [], ...Object.entries(card.counters ?? {}).filter(([, n]) => n > 0).map(([k]) => k)]);
+    // "protection from black": one protection ring, whatever it's from.
+    const has = new Set([...(card.keywords ?? []).map(k => k.startsWith('protection from ') ? 'protection' : k), ...Object.entries(card.counters ?? {}).filter(([, n]) => n > 0).map(([k]) => k)]);
     return Object.keys(KEYWORDS).filter(k => has.has(k));
 }
 
@@ -81,7 +83,10 @@ function keywordsHtml(card, large) {
     const kws = keywordsOf(card);
     if (!kws.length) return '';
     const rings = kws.slice(0, RINGS).map((k, i) => `inset 0 0 0 calc(var(--kw-w) * ${i + 1}) ${KEYWORDS[k][0]}`);
-    const badges = kws.map(k => `<span class="kw-badge" style="--kw:${KEYWORDS[k][0]}" title="${th(`kw.${k}`)}">${KEYWORDS[k][1]}${large ? ` ${th(`kw.${k}`)}` : ''}</span>`);
+    // Protection: what from, too ("Protection: black, Demons").
+    const from = (card.keywords ?? []).filter(k => k.startsWith('protection from ')).map(k => k.slice(16));
+    const name = k => k === 'protection' && from.length ? `${th('kw.protection')}: ${esc(from.join(', '))}` : th(`kw.${k}`);
+    const badges = kws.map(k => `<span class="kw-badge" style="--kw:${KEYWORDS[k][0]}" title="${name(k)}">${KEYWORDS[k][1]}${large ? ` ${name(k)}` : ''}</span>`);
     return `<div class="kw-frame" style="box-shadow:${rings.join(',')}"></div><div class="kw-badges">${badges.join('')}</div>`;
 }
 
@@ -215,7 +220,7 @@ export function cardActions(card, zone) {
         );
         if (card.attachedTo) list.push({ id: 'detach', label: t('action.detach'), run: seat => act(seat, { kind: 'attach', cardId: id, targetCardId: null }) });
         list.push(card.docked
-            ? { id: 'undock', label: t('action.undock'), run: seat => act(seat, { kind: 'place', cardId: id, x: 0.5, y: 0.66 }) }
+            ? { id: 'undock', label: t('action.undock'), run: seat => act(seat, { kind: 'place', cardId: id, x: 0.5, y: 0.66, auto: true }) }
             : { id: 'dock', label: t('action.dock'), run: seat => act(seat, { kind: 'place', cardId: id, x: card.x, y: card.y, docked: true }) });
         if (card.doubleFaced) list.push({ id: 'transform', label: t('action.transform'), run: seat => act(seat, { kind: 'transform', cardId: id }) });
         list.push(
@@ -300,6 +305,25 @@ function halvesOf(card) {
 }
 
 /** Ask to pick one of `labels` in a small dialog. Resolves to its index, or null if cancelled. */
+// ---- Ability choices (Game/Rules/Engine.cs ChoiceView) ----
+
+/** Whether a choice is asked now: a mode's targets only once that mode is picked (for a Confluence, picked more
+ * than `copy` times). */
+export function choiceShown(ch, allPicks) {
+    const m = ch.forMode;
+    return !m || (allPicks[m.slot] ?? []).filter(id => id === m.mode).length > m.copy;
+}
+
+/** The picks of choice `ch` after tapping the button for options `ids` (the same label: tap again for the next copy;
+ * all picked, tap again to drop them). A mode that can be picked again (a Confluence) is added each tap. */
+export function tapPick(ch, picks, ids) {
+    if (ch.repeat) return picks.length >= ch.max ? [...picks.slice(1), ids[0]] : [...picks, ids[0]];
+    const next = ids.find(id => !picks.includes(id));
+    if (ch.max === 1) return picks.includes(ids[0]) && ids.length === 1 ? [] : [next ?? ids[0]];
+    if (next == null) return picks.filter(id => !ids.includes(id));
+    return picks.length >= ch.max ? [...picks.slice(1), next] : [...picks, next];
+}
+
 export function chooseOption(title, labels) {
     return new Promise(resolve => {
         const dlg = document.createElement('dialog');

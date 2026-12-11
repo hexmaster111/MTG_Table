@@ -3,7 +3,7 @@ import { loadDraft, openDeckBuilder } from '/deckbuilder.js';
 import { openTokenPicker } from '/tokenpicker.js';
 import { attachKeyboard } from '/keyboard.js';
 import { DICE_TRAY_SELECTOR, diceTrayClick, diceTrayHtml, throwDice } from '/dice.js';
-import { act, actionButtons, boostText, bulkActions, cardActions, cardArt, changeCounter, COUNTER_PRESETS, counterName, recentCounters, cardHtml, closeReveal, commanderDamage, commanderDamageBadges, commanderDamageHtml, commanderTax, commanderTaxBadges, commanderTaxHtml, goToPhase, groupByType, libraryActions, looksDead, manaColors, phaseStrip, pipHtml, pipText, manaGroups, manaPipsHtml, playerActions, ptOf, quickCountersHtml, redo, tappedMana, undo, watchGame } from '/game.js';
+import { act, actionButtons, boostText, bulkActions, cardActions, cardArt, changeCounter, COUNTER_PRESETS, counterName, recentCounters, cardHtml, choiceShown, closeReveal, commanderDamage, commanderDamageBadges, commanderDamageHtml, commanderTax, commanderTaxBadges, commanderTaxHtml, goToPhase, groupByType, libraryActions, looksDead, manaColors, phaseStrip, pipHtml, pipText, manaGroups, manaPipsHtml, playerActions, ptOf, quickCountersHtml, redo, tapPick, tappedMana, undo, watchGame } from '/game.js';
 
 const $ = id => document.getElementById(id);
 const config = $('config');
@@ -201,7 +201,7 @@ const FRONT = 0.3; // dropped above this (as the player sees their field) = onto
 const FRONT_Y = 0.16; // where a card on the front line sits
 
 const sleeveOf = seatIndex => snap.seats.find(s => s.seatIndex === seatIndex)?.sleeveUuid;
-const overlays = new Map(); // SeatIndex -> { type: 'card' | 'zone' | 'library' | 'player' | 'bulk' | 'counters' | 'tokens' | 'inspect' | 'attach', ... }
+const overlays = new Map(); // SeatIndex -> { type: 'card' | 'zone' | 'library' | 'player' | 'bulk' | 'counters' | 'tokens' | 'inspect' | 'attach' | 'give', ... }
 const zoneSort = new Map(); // SeatIndex -> 'type' when its graveyard / exile list is grouped by card type
 // Seats that want bigger cards on their front line (player menu; off by default, remembered on this TV).
 const bigFront = new Set(JSON.parse(localStorage.getItem('bigFrontSeats') ?? '[]'));
@@ -313,7 +313,7 @@ function syncField(field, p) {
         ce.classList.toggle('dies', !!game.combat?.dies.includes(c.cardId));
         setHtml(ce, cardHtml(c, { sleeveUuid: sleeveOf(c.owner), stats: true }) + combatTag(c, p));
     }
-    for (const ce of field.querySelectorAll(':scope > .card')) if (!seen.has(ce.dataset.card) && !ce.classList.contains('floating')) ce.remove();
+    for (const ce of field.querySelectorAll(':scope > .card')) if (!seen.has(ce.dataset.card) && !ce.matches('.floating, .dragging')) ce.remove();
 }
 
 // The front line is split into one lane per opponent, in the order they sit as this player sees the table (the
@@ -429,52 +429,91 @@ function onManaPointerDown(e) {
     const group = manaGroups(p.battlefield.filter(c => c.docked)).find(x => x.key === g.dataset.mgroup);
     if (!group) return;
     const card = group.cards[0];
-    g.setPointerCapture(e.pointerId);
     const start = { x: e.clientX, y: e.clientY };
     const field = seatEl.querySelector('.field');
+    const hover = dropHover(seat);
     let floating = null, held = false;
     const hold = setTimeout(() => {
         held = true;
         openOverlay(seat, { type: 'card', cardId: card.cardId, zone: 'Battlefield' });
-    }, 450);
+    }, HOLD_MS);
 
-    const move = ev => {
-        if (!floating && Math.hypot(ev.clientX - start.x, ev.clientY - start.y) < 12) return;
-        if (held) return;
-        clearTimeout(hold);
-        if (!floating) {
-            floating = document.createElement('div');
-            floating.className = 'card dragging floating';
-            floating.innerHTML = cardHtml(card, { sleeveUuid: sleeveOf(card.owner) });
-            field.append(floating);
-            seatEl.classList.add('drag-src');
-        }
-        const raw = rawPoint(field, ev);
-        floating.style.left = `${raw.x * 100}%`;
-        floating.style.top = `${raw.y * 100}%`;
-        hoverDrop(ev, floating);
-    };
-    const up = ev => {
-        clearTimeout(hold);
-        g.removeEventListener('pointermove', move);
-        g.removeEventListener('pointerup', up);
-        g.removeEventListener('pointercancel', up);
-        hoverDrop(null);
-        if (floating) {
-            const done = () => { floating.remove(); seatEl.classList.remove('drag-src'); render(); };
-            if (ev.type === 'pointercancel') return done();
-            dropCard(seat, card, ev, floating).finally(done);
-        } else if (!held && ev.type === 'pointerup') tapCard(seat, card);
-    };
-    g.addEventListener('pointermove', move);
-    g.addEventListener('pointerup', up);
-    g.addEventListener('pointercancel', up);
+    // The capture is on the mana bar, not the stack: the stack is redrawn whenever a land of that seat changes.
+    follow(g.closest('.manabar'), e, {
+        move: ev => {
+            if (!floating && Math.hypot(ev.clientX - start.x, ev.clientY - start.y) < DRAG_PX) return;
+            if (held) return;
+            clearTimeout(hold);
+            if (!floating) {
+                floating = document.createElement('div');
+                floating.className = 'card dragging floating';
+                floating.innerHTML = cardHtml(card, { sleeveUuid: sleeveOf(card.owner) });
+                field.append(floating);
+                dragStarted(seatEl);
+            }
+            const raw = rawPoint(field, ev);
+            floating.style.left = `${raw.x * 100}%`;
+            floating.style.top = `${raw.y * 100}%`;
+            hover.update(ev, floating);
+        },
+        end: (ev, cancelled) => {
+            clearTimeout(hold);
+            hover.clear();
+            if (floating) {
+                const done = () => { floating.remove(); dragEnded(seatEl); render(); };
+                if (cancelled) return done();
+                dropCard(seat, card, ev, floating).finally(done);
+            } else if (!held && !cancelled) tapCard(seat, card);
+        },
+    });
 }
 
 // Tap (or untap) a card; one that makes one of several colors asks which, in the seat's area.
 function tapCard(seat, card) {
     if (!card.tapped && manaColors(card).length) return openOverlay(seat, { type: 'manaColor', cardId: card.cardId });
     return act(seat, { kind: 'tap', cardId: card.cardId, tapped: !card.tapped });
+}
+
+// ---- Gestures ----
+// Several players use the table at once, often with more than one finger down. Each gesture follows only the finger
+// that started it: a second finger on the same card, stack or field starts nothing and can't take the first one's
+// gesture over. It listens on the window, so it still ends cleanly when what it started on was redrawn or removed
+// by someone else's action.
+
+const HOLD_MS = 450; // held this long without moving: the menu
+const DRAG_PX = 12; // moved this far: a drag, not a tap
+const EDGE_SLACK = 28; // px just outside a player's own seat that still count as their own battlefield
+
+const busy = new WeakSet(); // elements with a finger's gesture running on them
+
+function follow(el, e, { move, end }) {
+    const id = e.pointerId;
+    busy.add(el);
+    try { el.setPointerCapture(id); } catch { /* already gone */ }
+    const onMove = ev => { if (ev.pointerId === id) move?.(ev); };
+    const onEnd = ev => {
+        if (ev.pointerId !== id) return;
+        removeEventListener('pointermove', onMove);
+        removeEventListener('pointerup', onEnd);
+        removeEventListener('pointercancel', onEnd);
+        busy.delete(el);
+        end(ev, ev.type !== 'pointerup');
+    };
+    addEventListener('pointermove', onMove);
+    addEventListener('pointerup', onEnd);
+    addEventListener('pointercancel', onEnd);
+}
+
+// A seat with a card being dragged out of it is drawn over the others (app.css .drag-src), until its last drag ends.
+function dragStarted(seatEl) {
+    seatEl.dataset.drags = (+seatEl.dataset.drags || 0) + 1;
+    seatEl.classList.add('drag-src');
+}
+
+function dragEnded(seatEl) {
+    const n = Math.max(0, (+seatEl.dataset.drags || 0) - 1);
+    seatEl.dataset.drags = n;
+    if (!n) seatEl.classList.remove('drag-src');
 }
 
 // Pointer position as 0..1 inside `box`, from the point of view of the player sitting at it (the top row is upside down).
@@ -493,43 +532,75 @@ function rawPoint(box, e) {
 
 // ---- Dropping cards ----
 
-function dropTarget(e, ignore) {
-    return document.elementsFromPoint(e.clientX, e.clientY)
-        .find(t => t.dataset?.drop && !ignore?.contains(t)) ?? null;
+/**
+ * What a card dragged out of `seat` would land on at e: a zone, a mana bar or a battlefield (data-drop), skipping the
+ * dragged cards themselves. Nothing under another player's open menu: it is in the way. Just outside the dragging
+ * player's own seat (the gap to the next one, the screen edge) is still their own battlefield, so a card dropped a
+ * little too far is neither asked about nor handed to the neighbour.
+ */
+function dropTarget(e, ignore, seat) {
+    for (const el of document.elementsFromPoint(e.clientX, e.clientY)) {
+        if (el.classList.contains('overlay')) return null;
+        if (el.dataset?.drop && !ignore?.contains(el) && !el.closest('.card.dragging')) return el;
+    }
+    const own = seat != null ? seatEls.get(seat) : null;
+    if (!own) return null;
+    const r = own.getBoundingClientRect();
+    const near = e.clientX > r.left - EDGE_SLACK && e.clientX < r.right + EDGE_SLACK && e.clientY > r.top - EDGE_SLACK && e.clientY < r.bottom + EDGE_SLACK;
+    const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+    return near && !inside ? own.querySelector('.field') : null;
 }
 
-// While dragging: light up what the card would land on (a zone, a mana bar, a battlefield or its front line).
-let hovered = null;
+// The attacker (on a defender's own front line) a card dropped at e would be stacked on, to block it.
+function attackerAt(e, field, seat) {
+    if (game.activeSeat === seat || +field.closest('.seat').dataset.seat !== seat) return null;
+    return document.elementsFromPoint(e.clientX, e.clientY).find(el => el.dataset?.attacker && field.contains(el)) ?? null;
+}
 
-function hoverDrop(e, ignore) {
-    const t = e ? dropTarget(e, ignore) : null;
-    const pt = t?.dataset.drop === 'Battlefield' ? localPoint(t, e) : null;
-    const front = !!pt && pt.y <= FRONT;
-    // On the dragging player's own field the front line lights up only in the lane (the player) it would attack.
-    const own = front && t.closest('.seat') === document.querySelector('.seat.drag-src');
-    const lane = own ? laneAt(+t.closest('.seat').dataset.seat, pt.x) : null;
-    if (hovered && (hovered !== t || !front)) hovered.classList.remove('front-hover');
-    if (hovered && hovered !== t) hovered.classList.remove('drop-hover');
-    for (const l of document.querySelectorAll('.lane.hover'))
-        if (l.closest('.field') !== t || +l.dataset.lane !== lane) l.classList.remove('hover');
-    hovered = t;
-    t?.classList.add('drop-hover');
-    t?.classList.toggle('front-hover', front && !own);
-    if (lane != null) t.querySelector(`.lane[data-lane="${lane}"]`)?.classList.add('hover');
-    // Over an attacker on a defender's own front line: it would block that one.
-    const att = front && t.closest('.seat') === document.querySelector('.seat.drag-src') && game.activeSeat !== +t.closest('.seat').dataset.seat
-        ? document.elementsFromPoint(e.clientX, e.clientY).find(el => el.dataset?.attacker && t.contains(el)) : null;
-    for (const el of document.querySelectorAll('.ghost.block-hover')) if (el !== att) el.classList.remove('block-hover');
-    att?.classList.add('block-hover');
+// While dragging out of `seat`: light up what the card would land on (a zone, a mana bar, a battlefield or its front
+// line, the lane it would attack, the attacker it would block). One per drag, lighting only its own marks, so
+// several players can drag at once without clearing each other's.
+function dropHover(seat) {
+    let lit = [];
+    const light = (el, cls) => { if (el) { el.classList.add(cls); lit.push([el, cls]); } };
+    const clear = () => {
+        for (const [el, cls] of lit) el.classList.remove(cls);
+        lit = [];
+    };
+    return {
+        clear,
+        update(e, ignore) {
+            clear();
+            const t = dropTarget(e, ignore, seat);
+            if (!t) return;
+            light(t, 'drop-hover');
+            const own = +t.closest('.seat').dataset.seat === seat;
+            if (t.dataset.drop !== 'Battlefield') {
+                if (t.dataset.drop === 'ManaBar' && !own) light(t, 'give-hover');
+                return;
+            }
+            const pt = localPoint(t, e);
+            if (pt.y > FRONT) {
+                if (!own) light(t, 'give-hover');
+                return;
+            }
+            // On the player's own front line only the lane (the player) it would attack lights up.
+            if (!own) return light(t, 'front-hover');
+            const lane = laneAt(seat, pt.x);
+            if (lane != null) light(t.querySelector(`.lane[data-lane="${lane}"]`), 'hover');
+            light(attackerAt(e, t, seat), 'block-hover');
+        },
+    };
 }
 
 /**
  * A card from `seat`'s battlefield dropped at e. Onto a zone: it goes there. Its own field: moved (snapping to the
- * front line near the far edge). Another player's front line: it attacks them. Elsewhere on another player's field:
- * they get control of it. Off the board: ask where it should go.
+ * front line near the far edge, attacking the player of that lane; stacked on an attacker, blocking it). Another
+ * player's front line: it attacks them. Elsewhere on another player's field or mana bar: asks first, then they get
+ * control of it. Off the board: ask where it should go.
  */
 function dropCard(seat, card, e, ignore) {
-    const target = dropTarget(e, ignore);
+    const target = dropTarget(e, ignore, seat);
     const cardId = card.cardId;
     if (!target) {
         openOverlay(seat, { type: 'card', cardId, zone: 'Battlefield', movesOnly: true });
@@ -541,35 +612,41 @@ function dropCard(seat, card, e, ignore) {
         openOverlay(toSeat, { type: 'inspect', cardId });
         return Promise.resolve();
     }
-    if (to === 'ManaBar')
-        return toSeat === seat
-            ? card.docked ? Promise.resolve() : act(seat, { kind: 'place', cardId, x: card.x, y: card.y, docked: true })
-            : act(seat, { kind: 'move', cardId, to: 'Battlefield', toSeat, docked: true });
+    if (to === 'ManaBar') {
+        if (toSeat !== seat) return askGive(seat, [card], toSeat, [{ kind: 'move', cardId, to: 'Battlefield', toSeat, docked: true }]);
+        return card.docked ? Promise.resolve() : act(seat, { kind: 'place', cardId, x: card.x, y: card.y, docked: true });
+    }
     if (to === 'Battlefield') {
         const { x, y } = localPoint(target, e);
-        // Stacked on an attacker in its own front line (not its turn): it blocks that attacker.
-        const attacker = toSeat === seat && game.activeSeat !== seat
-            ? document.elementsFromPoint(e.clientX, e.clientY).find(el => el.dataset?.attacker && target.contains(el)) : null;
+        const attacker = attackerAt(e, target, seat);
         if (attacker) return act(seat, { kind: 'place', cardId, x, y: FRONT_Y, blocks: +attacker.dataset.attacker });
         if (toSeat === seat) return act(seat, y <= FRONT
             ? { kind: 'place', cardId, x, y: Math.min(y, FRONT_Y), attackTarget: attackTargetAt(seat, x) }
             : { kind: 'place', cardId, x, y });
         if (y <= FRONT) return act(seat, { kind: 'place', cardId, x: card.docked ? 0.5 : card.x, y: FRONT_Y, attackTarget: toSeat });
-        return act(seat, { kind: 'move', cardId, to, toSeat, x, y });
+        return askGive(seat, [card], toSeat, [{ kind: 'move', cardId, to, toSeat, x, y }]);
     }
     return act(seat, { kind: 'move', cardId, to });
+}
+
+// Handing cards to another player is asked about first: with several players their seats sit side by side, and a
+// card dragged a bit too far would otherwise change hands.
+function askGive(seat, cards, toSeat, actions) {
+    openOverlay(seat, { type: 'give', cardIds: cards.map(c => c.cardId), toSeat, actions });
+    return Promise.resolve();
 }
 
 // Tap a card to tap/untap it, hold it for its menu, drag it around, onto a zone (graveyard, hand, ...), the mana
 // bar, the front line, or another player's battlefield. Each finger drags its own card, so several players can
 // move cards at once.
 function onCardPointerDown(e) {
+    if (e.button > 0) return; // right / middle mouse button
     if (e.target.closest('.mgroup')) return onManaPointerDown(e);
     if (e.target.classList.contains('field')) return onFieldPointerDown(e);
     const ce = e.target.closest('.field > .card');
     if (!ce || ce.classList.contains('floating')) return;
     e.preventDefault();
-    ce.setPointerCapture(e.pointerId);
+    if (busy.has(ce)) return; // another finger already has it
     const field = ce.parentElement;
     const seatEl = ce.closest('.seat');
     const seat = +seatEl.dataset.seat;
@@ -578,162 +655,162 @@ function onCardPointerDown(e) {
     const sel = selectedIn(seat);
     // Dragging a selected card drags the whole selection.
     if (sel.has(cardId) && sel.size > 1) return dragGroup(e, ce, field, seat, cardId, sel);
+    const hover = dropHover(seat);
     let dragging = false, held = false;
     const hold = setTimeout(() => {
         held = true;
         openOverlay(seat, { type: 'card', cardId, zone: 'Battlefield' });
-    }, 450);
+    }, HOLD_MS);
 
-    const move = ev => {
-        if (!dragging && Math.hypot(ev.clientX - start.x, ev.clientY - start.y) < 12) return;
-        if (held) return;
-        clearTimeout(hold);
-        dragging = true;
-        ce.classList.add('dragging');
-        seatEl.classList.add('drag-src');
-        // The card follows the finger anywhere, even off its own field, so it can be dropped on a zone or another seat.
-        const raw = rawPoint(field, ev);
-        ce.style.left = `${raw.x * 100}%`;
-        ce.style.top = `${raw.y * 100}%`;
-        ce.classList.toggle('off-board', !dropTarget(ev, ce));
-        hoverDrop(ev, ce);
-    };
-    const up = ev => {
-        clearTimeout(hold);
-        ce.removeEventListener('pointermove', move);
-        ce.removeEventListener('pointerup', up);
-        ce.removeEventListener('pointercancel', up);
-        hoverDrop(null);
-        const done = () => { ce.classList.remove('dragging', 'off-board'); seatEl.classList.remove('drag-src'); render(); };
-        if (ev.type === 'pointercancel') dragging = false;
-        const card = findCard(cardId)?.card;
-        if (dragging && card) dropCard(seat, card, ev, ce).finally(done);
-        else if (dragging) done();
-        else if (!held && ev.type === 'pointerup') {
-            // While cards are selected, tapping a card adds it to (or takes it out of) the selection.
-            if (sel.size) {
-                const next = new Set(sel);
-                if (!next.delete(cardId)) next.add(cardId);
-                setSelection(seat, next);
-            } else if (card) tapCard(seat, card);
-        }
-    };
-    ce.addEventListener('pointermove', move);
-    ce.addEventListener('pointerup', up);
-    ce.addEventListener('pointercancel', up);
+    follow(ce, e, {
+        move: ev => {
+            if (!dragging && Math.hypot(ev.clientX - start.x, ev.clientY - start.y) < DRAG_PX) return;
+            if (held) return;
+            clearTimeout(hold);
+            if (!dragging) dragStarted(seatEl);
+            dragging = true;
+            ce.classList.add('dragging');
+            // The card follows the finger anywhere, even off its own field, so it can be dropped on a zone or another seat.
+            const raw = rawPoint(field, ev);
+            ce.style.left = `${raw.x * 100}%`;
+            ce.style.top = `${raw.y * 100}%`;
+            ce.classList.toggle('off-board', !dropTarget(ev, ce, seat));
+            hover.update(ev, ce);
+        },
+        end: (ev, cancelled) => {
+            clearTimeout(hold);
+            hover.clear();
+            const done = () => { ce.classList.remove('dragging', 'off-board'); dragEnded(seatEl); render(); };
+            const card = findCard(cardId)?.card;
+            if (dragging && (cancelled || !card)) done();
+            else if (dragging) dropCard(seat, card, ev, ce).finally(done);
+            else if (!held && !cancelled && card) {
+                // While cards are selected, tapping one of this seat's cards adds it to (or takes it out of) the selection.
+                const now = selectedIn(seat);
+                if (now.size && !card.docked) {
+                    const next = new Set(now);
+                    if (!next.delete(cardId)) next.add(cardId);
+                    setSelection(seat, next);
+                } else tapCard(seat, card);
+            }
+        },
+    });
 }
 
-// Drag on an empty part of a battlefield: draw a rectangle, and the cards it touches are selected. A tap on empty
+// Drag on an empty part of a battlefield: draw a rectangle, and the cards whose middle is inside it are selected
+// (just touching a corner doesn't count: on a crowded field that would pick up the neighbours too). A tap on empty
 // battlefield clears the selection.
 function onFieldPointerDown(e) {
     const field = e.target;
     const seatEl = field.closest('.seat');
     if (!seatEl.classList.contains('playing')) return;
     e.preventDefault();
-    field.setPointerCapture(e.pointerId);
+    if (busy.has(field)) return; // one rectangle per field
     const seat = +seatEl.dataset.seat;
     const start = localPoint(field, e), startPx = { x: e.clientX, y: e.clientY };
     let box = null;
+    const hits = () => [...field.querySelectorAll(':scope > .card:not(.dragging)')];
 
-    const move = ev => {
-        if (!box && Math.hypot(ev.clientX - startPx.x, ev.clientY - startPx.y) < 12) return;
-        if (!box) {
-            box = document.createElement('div');
-            box.className = 'marquee';
-            field.append(box);
-        }
-        const pt = localPoint(field, ev);
-        box.style.left = `${Math.min(start.x, pt.x) * 100}%`;
-        box.style.top = `${Math.min(start.y, pt.y) * 100}%`;
-        box.style.width = `${Math.abs(pt.x - start.x) * 100}%`;
-        box.style.height = `${Math.abs(pt.y - start.y) * 100}%`;
-        const r = box.getBoundingClientRect();
-        for (const ce of field.querySelectorAll(':scope > .card')) {
-            const c = ce.getBoundingClientRect();
-            ce.classList.toggle('marquee-hit', c.left < r.right && c.right > r.left && c.top < r.bottom && c.bottom > r.top);
-        }
-    };
-    const up = ev => {
-        field.removeEventListener('pointermove', move);
-        field.removeEventListener('pointerup', up);
-        field.removeEventListener('pointercancel', up);
-        const hits = [...field.querySelectorAll(':scope > .card.marquee-hit')];
-        hits.forEach(ce => ce.classList.remove('marquee-hit'));
-        box?.remove();
-        if (ev.type === 'pointercancel') return;
-        if (box) setSelection(seat, new Set(hits.map(ce => +ce.dataset.card)));
-        else if (selections.has(seat)) setSelection(seat, new Set());
-    };
-    field.addEventListener('pointermove', move);
-    field.addEventListener('pointerup', up);
-    field.addEventListener('pointercancel', up);
+    follow(field, e, {
+        move: ev => {
+            if (!box && Math.hypot(ev.clientX - startPx.x, ev.clientY - startPx.y) < DRAG_PX) return;
+            if (!box) {
+                box = document.createElement('div');
+                box.className = 'marquee';
+                field.append(box);
+            }
+            const pt = localPoint(field, ev);
+            box.style.left = `${Math.min(start.x, pt.x) * 100}%`;
+            box.style.top = `${Math.min(start.y, pt.y) * 100}%`;
+            box.style.width = `${Math.abs(pt.x - start.x) * 100}%`;
+            box.style.height = `${Math.abs(pt.y - start.y) * 100}%`;
+            const r = box.getBoundingClientRect();
+            for (const ce of hits()) {
+                const c = ce.getBoundingClientRect(), cx = (c.left + c.right) / 2, cy = (c.top + c.bottom) / 2;
+                ce.classList.toggle('marquee-hit', cx >= r.left && cx <= r.right && cy >= r.top && cy <= r.bottom);
+            }
+        },
+        end: (ev, cancelled) => {
+            const picked = hits().filter(ce => ce.classList.contains('marquee-hit'));
+            for (const ce of field.querySelectorAll(':scope > .card.marquee-hit')) ce.classList.remove('marquee-hit');
+            box?.remove();
+            if (cancelled) return;
+            if (box) setSelection(seat, new Set(picked.map(ce => +ce.dataset.card)));
+            else if (selections.has(seat)) setSelection(seat, new Set());
+        },
+    });
 }
 
 // Drag every selected card together, keeping their layout. Dropped on a zone they all go there; on another
-// player's battlefield they all change control (or attack them, on their front line); off the board, the bulk
-// menu asks where they go.
+// player's battlefield they all change control, once that is confirmed (or attack them, on their front line); off
+// the board, the bulk menu asks where they go.
 function dragGroup(e, target, field, seat, grabbedId, sel) {
     const p = game.players.find(p => p.seat === seat);
     const cards = p.battlefield.filter(c => sel.has(c.cardId));
     const grabbed = cards.find(c => c.cardId === grabbedId);
     const els = new Map(cards.map(c => [c.cardId, field.querySelector(`:scope > [data-card="${c.cardId}"]`)]));
+    // Another finger is already moving one of these: leave them to it.
+    if ([...els.values()].some(el => el && busy.has(el))) return;
     const startPt = rawPoint(field, e), startPx = { x: e.clientX, y: e.clientY };
     const seatEl = field.closest('.seat');
+    const hover = dropHover(seat);
     let dragging = false, held = false, delta = { x: 0, y: 0 };
     const hold = setTimeout(() => {
         held = true;
         openOverlay(seat, { type: 'bulk' });
-    }, 450);
+    }, HOLD_MS);
+    for (const el of els.values()) if (el && el !== target) busy.add(el);
 
-    const move = ev => {
-        if (!dragging && Math.hypot(ev.clientX - startPx.x, ev.clientY - startPx.y) < 12) return;
-        if (held) return;
-        clearTimeout(hold);
-        if (!dragging) for (const el of els.values()) el?.classList.add('dragging');
-        dragging = true;
-        seatEl.classList.add('drag-src');
-        const raw = rawPoint(field, ev);
-        delta = { x: raw.x - startPt.x, y: raw.y - startPt.y };
-        const off = !dropTarget(ev, target);
-        for (const c of cards) {
-            const el = els.get(c.cardId);
-            if (!el) continue;
-            el.style.left = `${(c.x + delta.x) * 100}%`;
-            el.style.top = `${(c.y + delta.y) * 100}%`;
-            el.classList.toggle('off-board', off);
-        }
-        hoverDrop(ev, target);
-    };
-    const up = ev => {
-        clearTimeout(hold);
-        target.removeEventListener('pointermove', move);
-        target.removeEventListener('pointerup', up);
-        target.removeEventListener('pointercancel', up);
-        hoverDrop(null);
-        const done = () => {
-            for (const el of els.values()) el?.classList.remove('dragging', 'off-board');
-            seatEl.classList.remove('drag-src');
-            render();
-        };
-        if (ev.type === 'pointercancel' || held) return done();
-        if (!dragging) {
-            // A tap on a selected card takes it out of the selection.
-            const next = new Set(sel);
-            next.delete(grabbedId);
-            setSelection(seat, next);
-            return done();
-        }
-        dropGroup(seat, cards, grabbed, delta, ev, target).finally(done);
-    };
-    target.addEventListener('pointermove', move);
-    target.addEventListener('pointerup', up);
-    target.addEventListener('pointercancel', up);
+    follow(target, e, {
+        move: ev => {
+            if (!dragging && Math.hypot(ev.clientX - startPx.x, ev.clientY - startPx.y) < DRAG_PX) return;
+            if (held) return;
+            clearTimeout(hold);
+            if (!dragging) {
+                for (const el of els.values()) el?.classList.add('dragging');
+                dragStarted(seatEl);
+            }
+            dragging = true;
+            const raw = rawPoint(field, ev);
+            delta = { x: raw.x - startPt.x, y: raw.y - startPt.y };
+            const off = !dropTarget(ev, target, seat);
+            for (const c of cards) {
+                const el = els.get(c.cardId);
+                if (!el) continue;
+                el.style.left = `${(c.x + delta.x) * 100}%`;
+                el.style.top = `${(c.y + delta.y) * 100}%`;
+                el.classList.toggle('off-board', off);
+            }
+            hover.update(ev, target);
+        },
+        end: (ev, cancelled) => {
+            clearTimeout(hold);
+            hover.clear();
+            for (const el of els.values()) if (el !== target) busy.delete(el);
+            const done = () => {
+                for (const el of els.values()) el?.classList.remove('dragging', 'off-board');
+                if (dragging) dragEnded(seatEl);
+                render();
+            };
+            if (cancelled || held) return done();
+            if (!dragging) {
+                // A tap on a selected card takes it out of the selection.
+                const next = new Set(selectedIn(seat));
+                next.delete(grabbedId);
+                setSelection(seat, next);
+                return done();
+            }
+            // Cards that left the battlefield meanwhile (someone else's action) stay out of it.
+            const still = cards.filter(c => findCard(c.cardId)?.zone === 'Battlefield');
+            if (!still.length) return done();
+            dropGroup(seat, still, grabbed, delta, ev, target).finally(done);
+        },
+    });
 }
 
 function dropGroup(seat, cards, grabbed, delta, e, ignore) {
     const clamp = v => Math.min(1, Math.max(0, v));
-    const target = document.elementsFromPoint(e.clientX, e.clientY)
-        .find(t => t.dataset?.drop && !t.closest('.card.dragging') && !ignore.contains(t));
+    const target = dropTarget(e, ignore, seat);
     if (!target || target.dataset.drop === 'Inspect') {
         openOverlay(seat, { type: 'bulk', movesOnly: true });
         return Promise.resolve();
@@ -756,9 +833,8 @@ function dropGroup(seat, cards, grabbed, delta, e, ignore) {
     } else if (to === 'Battlefield' || to === 'ManaBar') {
         // Same layout around the drop point, as the new controller sees their battlefield.
         const at = localPoint(target, e);
-        label = t('batch.gaveControl', { name: seatName(snap, toSeat) });
-        actions = cards.map(c => ({ kind: 'move', cardId: c.cardId, to: 'Battlefield', toSeat, docked: to === 'ManaBar',
-            x: clamp(at.x + c.x - grabbed.x), y: clamp(at.y + c.y - grabbed.y) }));
+        return askGive(seat, cards, toSeat, cards.map(c => ({ kind: 'move', cardId: c.cardId, to: 'Battlefield', toSeat, docked: to === 'ManaBar',
+            x: clamp(at.x + c.x - grabbed.x), y: clamp(at.y + c.y - grabbed.y) })));
     } else {
         label = t('batch.movedTo', { zone: t(`zone.${to}`) });
         actions = cards.map(c => ({ kind: 'move', cardId: c.cardId, to }));
@@ -861,6 +937,7 @@ function renderOverlay(el, p) {
                     ${c.chosen && !o.movesOnly ? `<div class="small">${th('card.chosenLine', { chosen: `<b>${esc(c.chosen)}</b>` })}</div>` : ''}
                     ${onField && !o.movesOnly ? statsHtml(c) + attachmentsHtml(c) + quickCountersHtml(c, `${p.seat}:`) : ''}
                     ${onField && !o.movesOnly ? abilityButtonsHtml(c) : ''}
+                    ${onField && !o.movesOnly && !c.docked && found.player.seat === p.seat ? `<div class="options"><button data-select-card>${th(selectedIn(p.seat).has(c.cardId) ? 'select.remove' : 'select.add')}</button></div>` : ''}
                     <div class="options${o.movesOnly ? ' big-options' : ''}">${actionButtons(actions)}</div>
                     ${o.movesOnly ? `<button data-more>${th('overlay.allActions')}</button>` : ''}
                     <button class="overlay-close" data-close>${th(o.movesOnly ? 'button.cancel' : 'button.close')}</button></div></div>`;
@@ -893,6 +970,16 @@ function renderOverlay(el, p) {
             html = `<h3>${th('mana.whichColor', { card: esc(found.card.name ?? '') })}</h3>
                 <div class="options big-options mana-colors">${colors.map(col => `<button data-tap-for="${col}">${pipHtml(col)}</button>`).join('')}</div>
                 <div class="options"><button data-tap-plain>${th('mana.tapNoColor')}</button></div>`;
+    } else if (o?.type === 'give') {
+        // A card (or the selection) dropped on another player's battlefield or mana bar: hand it over?
+        const cards = o.cardIds.map(id => findCard(id)).filter(f => f?.zone === 'Battlefield' && f.player.seat === p.seat).map(f => f.card);
+        if (cards.length === o.cardIds.length && game.players.some(x => x.seat === o.toSeat && !x.lost)) {
+            const name = esc(playerName(o.toSeat));
+            const what = cards.length === 1 ? `<b>${esc(cards[0].name ?? t('card.faceDownLower'))}</b>` : th('give.cards', { count: cards.length });
+            html = `<h3>${th('give.title', { name, what })}</h3>
+                <div class="overlay-cards bulk-cards">${cards.map(c => `<div class="card">${cardHtml(c, { sleeveUuid: sleeveOf(c.owner) })}</div>`).join('')}</div>
+                <div class="options big-options"><button class="primary" data-give>${th('give.confirm', { name })}</button></div>`;
+        }
     } else if (o?.type === 'attach') {
         const found = findCard(o.cardId);
         if (found?.zone === 'Battlefield') {
@@ -975,6 +1062,7 @@ function abilityChooseHtml(card, ab, o) {
     o.picks ??= ab.choices.map(() => []);
     const powerOf = (ch, picks) => picks.reduce((n, id) => n + (ch.options.find(x => x.id === id)?.power ?? 0), 0);
     const blocks = ab.choices.map((ch, i) => {
+        if (!choiceShown(ch, o.picks)) return '';
         const picks = o.picks[i];
         const groups = new Map();
         const artOf = new Map(); // label -> the card's art (cards only)
@@ -985,15 +1073,15 @@ function abilityChooseHtml(card, ab, o) {
         const help = ch.crewPower ? th('choice.crewPower', { n: ch.crewPower, power: powerOf(ch, picks) })
             : ch.min === ch.max ? th('choice.pickExactly', { n: ch.max }) : th('choice.pickUpTo', { n: ch.max });
         return `<h4>${esc(ch.prompt)} <small class="muted">${help}</small></h4><div class="options">${[...groups].map(([label, ids]) => {
-            const n = ids.filter(id => picks.includes(id)).length;
-            const caption = `${esc(label)}${ids.length > 1 ? ` ×${ids.length}` : ''}${n && ids.length > 1 ? ` · ${n}` : ''}`;
+            const n = picks.filter(id => ids.includes(id)).length;
+            const caption = `${esc(label)}${ids.length > 1 ? ` ×${ids.length}` : ''}${n && (ids.length > 1 || ch.repeat) ? ` · ${n}` : ''}`;
             const artUuid = artOf.get(label);
             return artUuid
                 ? `<button class="choice-card${n ? ' primary' : ''}" data-ab-choose="${i}" data-label="${esc(label)}"><img src="${cardArt.thumb(artUuid)}" alt="" draggable="false" loading="lazy"><span>${caption}</span></button>`
                 : `<button class="${n ? 'primary' : ''}" data-ab-choose="${i}" data-label="${esc(label)}">${caption}</button>`;
-        }).join('') || `<span class="muted">${th('choice.none')}</span>`}</div>`;
+        }).join('') || `<span class="muted">${th('choice.none')}</span>`}${ch.repeat && picks.length ? `<button class="small" data-ab-clear="${i}">${th('choice.clear')}</button>` : ''}</div>`;
     }).join('');
-    const ready = ab.choices.every((ch, i) => o.picks[i].length >= Math.min(ch.min, ch.options.length) && (!ch.crewPower || powerOf(ch, o.picks[i]) >= ch.crewPower));
+    const ready = ab.choices.every((ch, i) => !choiceShown(ch, o.picks) || o.picks[i].length >= Math.min(ch.min, ch.options.length) && (!ch.crewPower || powerOf(ch, o.picks[i]) >= ch.crewPower));
     // Text cut short ("…"): More shows the card itself to read it all.
     const more = ab.text.endsWith('…') ? ` <button class="small${o.showCard ? ' on' : ''}" data-ab-card>${th('ability.more')}</button>` : '';
     const big = o.showCard ? `<div class="card big-card ability-card" data-ab-card>${cardHtml(card, { sleeveUuid: sleeveOf(card.owner), large: true, stats: true })}</div>` : '';
@@ -1011,16 +1099,14 @@ function onAbilityChoose(seat, o, el) {
         return render();
     }
     if (el.dataset.abGo !== undefined)
-        return act(seat, { kind: 'activate', cardId: o.cardId, ability: o.index, choices: o.picks }).then(() => closeOverlay(seat));
-    const i = +el.dataset.abChoose, ch = ab.choices[i], picks = o.picks[i];
-    const ids = ch.options.filter(x => x.label === el.dataset.label).map(x => x.id);
-    const next = ids.find(id => !picks.includes(id));
-    if (ch.max === 1) o.picks[i] = picks.includes(ids[0]) && ids.length === 1 ? [] : [next ?? ids[0]];
-    else if (next == null) o.picks[i] = picks.filter(id => !ids.includes(id));
-    else {
-        if (picks.length >= ch.max) picks.shift();
-        picks.push(next);
+        return act(seat, { kind: 'activate', cardId: o.cardId, ability: o.index, choices: o.picks.map((p, i) => choiceShown(ab.choices[i], o.picks) ? p : []) })
+            .then(() => closeOverlay(seat));
+    if (el.dataset.abClear !== undefined) {
+        o.picks[+el.dataset.abClear] = [];
+        return render();
     }
+    const i = +el.dataset.abChoose, ch = ab.choices[i];
+    o.picks[i] = tapPick(ch, o.picks[i], ch.options.filter(x => x.label === el.dataset.label).map(x => x.id));
     render();
 }
 
@@ -1139,7 +1225,7 @@ function onPlayClick(e) {
     if (!seatEl || !game) return;
     const seat = +seatEl.dataset.seat;
     if (e.target.classList.contains('overlay')) return closeOverlay(seat); // tapped outside the menu
-    const el = e.target.closest('[data-ability],[data-ab-choose],[data-ab-go],[data-ab-back],[data-ab-card],[data-tap-for],[data-tap-plain],[data-dead-out],[data-dead-not],[data-back-in],[data-life],[data-open],[data-action],[data-pick],[data-close],[data-cmd-dmg],[data-cmd-tax],[data-more],[data-more-card],[data-counter],[data-bulk],[data-bulk-more],[data-bulk-clear],[data-inspect],[data-nav],[data-sort],[data-attach-to],[data-boost-step],[data-boost-source],[data-boost-pick],[data-boost-apply],[data-boost-remove],[data-untap-mana],[data-big-front],' + DICE_TRAY_SELECTOR);
+    const el = e.target.closest('[data-ability],[data-ab-choose],[data-ab-clear],[data-ab-go],[data-ab-back],[data-ab-card],[data-tap-for],[data-tap-plain],[data-dead-out],[data-dead-not],[data-back-in],[data-life],[data-open],[data-action],[data-pick],[data-close],[data-cmd-dmg],[data-cmd-tax],[data-more],[data-more-card],[data-counter],[data-bulk],[data-bulk-more],[data-bulk-clear],[data-inspect],[data-nav],[data-sort],[data-attach-to],[data-boost-step],[data-boost-source],[data-boost-pick],[data-boost-apply],[data-boost-remove],[data-untap-mana],[data-big-front],[data-give],[data-select-card],' + DICE_TRAY_SELECTOR);
     if (!el) return;
     const o = overlays.get(seat);
 
@@ -1149,7 +1235,7 @@ function onPlayClick(e) {
         deadDismissed.set(seat, el.dataset.deadNot);
         return render();
     }
-    if (o?.type === 'ability' && (el.dataset.abChoose !== undefined || el.dataset.abGo !== undefined || el.dataset.abBack !== undefined || el.dataset.abCard !== undefined)) return onAbilityChoose(seat, o, el);
+    if (o?.type === 'ability' && (el.dataset.abChoose !== undefined || el.dataset.abClear !== undefined || el.dataset.abGo !== undefined || el.dataset.abBack !== undefined || el.dataset.abCard !== undefined)) return onAbilityChoose(seat, o, el);
     if (el.dataset.ability !== undefined && o?.cardId != null) {
         const c = findCard(o.cardId)?.card;
         const ab = c?.abilities?.find(a => a.index === +el.dataset.ability);
@@ -1160,6 +1246,18 @@ function onPlayClick(e) {
     if (el.dataset.tapFor) return act(seat, { kind: 'tap', cardId: o.cardId, tapped: true, mana: el.dataset.tapFor }).then(() => closeOverlay(seat));
     if (el.dataset.tapPlain !== undefined) return act(seat, { kind: 'tap', cardId: o.cardId, tapped: true }).then(() => closeOverlay(seat));
 
+    if (el.dataset.give !== undefined && o?.type === 'give') {
+        const label = t('batch.gaveControl', { name: seatName(snap, o.toSeat) });
+        closeOverlay(seat);
+        return act(seat, o.actions.length === 1 ? o.actions[0] : { kind: 'batch', label, actions: o.actions });
+    }
+    // Card menu: start a selection with this card (or add it / take it out); then tap more cards to add them.
+    if (el.dataset.selectCard !== undefined && o?.cardId != null) {
+        const next = new Set(selectedIn(seat));
+        if (!next.delete(o.cardId)) next.add(o.cardId);
+        overlays.delete(seat);
+        return setSelection(seat, next);
+    }
     if (el.dataset.bulkClear !== undefined) return setSelection(seat, new Set());
     if (el.dataset.bulkMore !== undefined) return openOverlay(seat, { type: 'bulk' });
     if (el.dataset.bulk) {

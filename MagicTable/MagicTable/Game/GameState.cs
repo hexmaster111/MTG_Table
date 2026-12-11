@@ -27,7 +27,17 @@ public sealed class GameCard
     public required int Owner; // SeatIndex
     public required MtgCardId Id;
     public required CardInfo Info;
-    public string Type => Info.Type + ExtraTypes + (Crewed ? " Creature" : ""); // MTGJson type line, "" for tokens without one
+    public string Type => Info.Type + ExtraTypes + TempTypes; // MTGJson type line, "" for tokens without one
+    /// <summary>Types it has until end of turn: crewed (" Creature"), or a land that became a creature (" Creature Elemental").</summary>
+    public string TempTypes => (Crewed ? " Creature" : "") + (Animated != null ? " Creature " + Animated : "");
+    /// <summary>Until end of turn, a creature with these subtypes ("Elemental") and <see cref="AnimatedP"/> /
+    /// <see cref="AnimatedT"/> as its base power and toughness (Celestial Colonnade: "becomes a 4/4 ... creature").</summary>
+    public string? Animated;
+    public int AnimatedP, AnimatedT;
+    /// <summary>"Target creature can't block this turn": the turn.</summary>
+    public int CantBlockTurn;
+    /// <summary>Monstrosity done ("becomes monstrous").</summary>
+    public bool Monstrous;
     /// <summary>A Vehicle crewed this turn: an artifact creature until end of turn (Crew N).</summary>
     public bool Crewed;
     /// <summary>Types and colors it has "in addition to its other colors and types" (Grave Betrayal: " Zombie", "B").
@@ -42,6 +52,9 @@ public sealed class GameCard
     public bool GraveyardCastLends;
     /// <summary>Havengul Lich: another card's activated abilities it has until the end of <see cref="BorrowedTurn"/>.</summary>
     public CardInfo? Borrowed;
+    /// <summary>Turn to Frog: what it really is, while <see cref="Info"/> is a 1/1 blue Frog with no abilities (until end
+    /// of turn, or until it leaves the battlefield).</summary>
+    public CardInfo? TrueInfo;
     public int BorrowedTurn;
     /// <summary>Battle of Hoover Dam: "As this enchantment enters, choose NCR or Legion".</summary>
     public string? ChosenMode;
@@ -151,10 +164,19 @@ public sealed class GameCard
 
     /// <summary>Times it was kicked when last cast (Everflowing Chalice's charge counters, Vastwood Surge).</summary>
     public int Kicked;
+    /// <summary>Turn it was last cast from a hand ("When this creature enters, if you cast it from your hand").</summary>
+    public int CastFromHandTurn;
+    /// <summary>Turn it was last cast from a graveyard ("Whenever you cast a spell from your graveyard").</summary>
+    public int CastFromGraveyardTurn;
     /// <summary>Turn it "can't be blocked this turn" (Rogue's Passage).</summary>
     public int UnblockableTurn;
+    /// <summary>Sly Instigator: "Until your next turn, ... can't be blocked": that player's seat (0 = no), cleared as their turn begins.</summary>
+    public int UnblockableUntil;
     /// <summary>Keywords gained until end of turn ("Target creature gains flying until end of turn").</summary>
     public HashSet<string> TempKeywords = [];
+    /// <summary>Goad: the players who goaded it, each until their next turn begins (NextTurnAction). It attacks each
+    /// combat if able, and a player other than them if able (Rules.Goaders, which adds auras' "is goaded").</summary>
+    public HashSet<int> GoadedBy = [];
     /// <summary>"Triggers only once each turn": ability index → turn it last triggered.</summary>
     public Dictionary<int, int> OnceTurns = [];
     /// <summary>Abilities other cards give it ("All Slivers have "..."", Sliver Gravemother's encore), after its own;
@@ -169,6 +191,7 @@ public sealed class GameCard
         c.Boosts = [..Boosts];
         c.ModesUsed = [..ModesUsed];
         c.TempKeywords = [..TempKeywords];
+        c.GoadedBy = [..GoadedBy];
         c.OnceTurns = new(OnceTurns);
         c.LastCounters = new(LastCounters);
         c.Imprinted = [.. Imprinted];
@@ -178,7 +201,9 @@ public sealed class GameCard
 
     public void ResetBattlefieldState()
     {
-        Tapped = FaceDown = Transformed = Docked = Crewed = HomeDocked = false;
+        if (TrueInfo is { } real) (Info, TrueInfo) = (real, null);
+        Tapped = FaceDown = Transformed = Docked = Crewed = HomeDocked = Monstrous = false;
+        Animated = null;
         HomeX = HomeY = null;
         TappedFor = null;
         AttachedTo = AttackTarget = Blocking = null;
@@ -186,6 +211,7 @@ public sealed class GameCard
         HideawayCardId = null;
         ModesUsed.Clear();
         TempKeywords.Clear();
+        GoadedBy.Clear();
         ExtraTypes = ExtraColors = "";
         ChosenColor = ChosenMode = null;
         PaidLife = 0;
@@ -193,7 +219,7 @@ public sealed class GameCard
         ControlUntilGone = null;
         ControlUntilTurn = ControlReturnSeat = 0;
         EnchantedSeat = null;
-        UnblockableTurn = 0;
+        UnblockableTurn = UnblockableUntil = 0;
         Counters.Clear();
         Boosts.Clear();
     }
@@ -209,6 +235,10 @@ public sealed class GamePlayer
 
     // This turn so far (reset by NextTurnAction), for the hints on the phone and the one-land-a-turn check.
     public int LandsPlayed, Draws;
+    /// <summary>More lands it may play this turn ("You may play an additional land this turn").</summary>
+    public int ExtraLands;
+    /// <summary>Life gained in turn <see cref="LifeGainedTurn"/> ("if you gained 3 or more life this turn").</summary>
+    public int LifeGainedTurn, LifeGainedThisTurn;
     /// <summary>Turn its draw step happened in (Rules.DrawStep).</summary>
     public int DrawStepTurn;
     /// <summary>Turn number this player's most recent turn started (0: not yet). Summoning sickness.</summary>
@@ -396,12 +426,39 @@ public sealed class GameState
     /// tall, so that is a card touching the far edge.</summary>
     public const double CombatLine = 0.18;
 
-    // Roughly how far apart two card centers must be not to cover each other (card is ~0.3 tall, ~0.09-0.12 wide).
+    // Roughly how far apart two card centers must be not to cover each other (card is ~0.3 tall and at most ~0.09
+    // wide: app.css caps its height by the field's width, so narrow seats get smaller cards instead of overlaps).
     private const double SpreadX = 0.1, SpreadY = 0.22;
 
-    /// <summary>Somewhere sensible for a card arriving on the battlefield without a drop position: lands (and other
-    /// mana sources the player docks) go in the mana bar; everything else to the first free spot in rows in front of
-    /// the player, so new cards never land on top of each other.</summary>
+    /// <summary>The rows cards are auto-placed in, as the player sees their field (y = 1 is their edge). Everything is
+    /// clear of the front line (y &lt;= 0.3), so nothing arrives in combat.</summary>
+    public const double CreatureRow = 0.42, MiddleRow = 0.66, BackRow = 0.88;
+
+    /// <summary>Where a kind of card goes on its controller's field, when nobody dropped it somewhere.</summary>
+    public enum FieldArea
+    {
+        /// <summary>Creatures (and vehicles, which crew into one): the row nearest the front line, then the middle
+        /// row; left to right.</summary>
+        Creatures,
+        /// <summary>Artifacts, enchantments and other noncreature permanents: the back row by the player, left to
+        /// right, then the middle row.</summary>
+        Support,
+        /// <summary>Planeswalkers and battles: the back row from the right, so they stay apart from the rest.</summary>
+        Walkers,
+    }
+
+    public static FieldArea AreaOf(GameCard card)
+    {
+        var type = card.Type;
+        // Face down (morph, manifest): a 2/2 creature whatever is on the other side.
+        if (card.FaceDown || type.Contains("Creature") || type.Contains("Vehicle")) return FieldArea.Creatures;
+        if (type.Contains("Planeswalker") || type.Contains("Battle")) return FieldArea.Walkers;
+        return FieldArea.Support;
+    }
+
+    /// <summary>Somewhere sensible for a card arriving on the battlefield without a drop position: lands go in the
+    /// mana bar; everything else to the first free spot in its area of the field (<see cref="FieldArea"/>), so new
+    /// cards never land on top of each other and the same kinds of cards end up together.</summary>
     public void AutoPlace(GamePlayer controller, GameCard card)
     {
         if (card.IsLand)
@@ -443,15 +500,24 @@ public sealed class GameState
                 if (near.X + dx is >= 0.05 and <= 0.95 && Free(near.X + dx, near.Y))
                     return (near.X + dx, near.Y);
 
-        double[] rows = [0.42, 0.66, 0.88, 0.3];
-        foreach (var y in rows)
+        var area = AreaOf(card);
+        // Rows in the order they are tried, and which way along them.
+        (double[] Rows, bool FromRight) plan = area switch
+        {
+            FieldArea.Creatures => ([CreatureRow, MiddleRow, BackRow], false),
+            FieldArea.Walkers => ([BackRow, MiddleRow, CreatureRow], true),
+            _ => ([BackRow, MiddleRow, CreatureRow], false),
+        };
+        foreach (var y in plan.Rows)
             for (var i = 0; i < 9; i++)
-                if (0.07 + i * SpreadX is var x && Free(x, y))
+                if ((plan.FromRight ? 0.93 - i * SpreadX : 0.07 + i * SpreadX) is var x && Free(x, y))
                     return (x, y);
 
-        // Full: cascade from the top-left so each new card still shows a sliver.
-        var n = others.Count;
-        return (0.07 + n % 20 * 0.04, 0.42 + n / 20 % 5 * 0.08);
+        // Full: cascade over the card's own first row so each new card still shows a sliver.
+        var n = others.Count(c => AreaOf(c) == area);
+        var cx = 0.07 + n % 20 * 0.04;
+        var cy = plan.Rows[0] + (area == FieldArea.Creatures ? 1 : -1) * (n / 20 % 4 * 0.05);
+        return (plan.FromRight ? 1 - cx : cx, cy);
     }
 
     /// <summary>A card left the battlefield: boosts it was giving end, and cards attached to it fall off.</summary>

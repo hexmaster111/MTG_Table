@@ -26,12 +26,16 @@ internal sealed class TestGame
     public readonly GameState G;
     public GamePlayer A => G.Player(1);
     public GamePlayer B => G.Player(2);
+    /// <summary>A third player, when one was given (multiplayer rules: goad).</summary>
+    public GamePlayer C => G.Player(3);
 
     /// <param name="a">Player A's cards (besides the basics), all in the library to start.</param>
     /// <param name="b">Player B's cards.</param>
-    public TestGame(string[] a, string[]? b = null)
+    /// <param name="c">Player C's cards: a third player only when given.</param>
+    public TestGame(string[] a, string[]? b = null, string[]? c = null)
     {
-        G = GameState.Create(new GameSetup(GameFormat.Standard, 20, 1, [Seat(1, "A", a), Seat(2, "B", b ?? [])], 1));
+        G = GameState.Create(new GameSetup(GameFormat.Standard, 20, 1,
+            c == null ? [Seat(1, "A", a), Seat(2, "B", b ?? [])] : [Seat(1, "A", a), Seat(2, "B", b ?? []), Seat(3, "C", c)], 1));
         G.Turn = 3;
         G.ActiveSeat = 1;
         A.LastTurnStart = 3;

@@ -438,7 +438,9 @@ body.phone.building { overflow: hidden; }
 .field { position: relative; container-type: size; overflow: hidden; }
 .field > .card {
     position: absolute;
-    height: 30cqh;
+    /* 30% of the field tall, but never wider than ~9% of it (13cqw * 488/680), the spacing the auto-placement uses
+       (GameState.FreeSpot): on the narrow seats of a 5-8 player tablet the cards get smaller instead of piling up. */
+    height: min(30cqh, 13cqw);
     translate: -50% -50%;
     touch-action: none;
     cursor: grab;
@@ -448,7 +450,7 @@ body.phone.building { overflow: hidden; }
 .field > .card.tapped { rotate: 90deg; }
 /* In combat (on the front line), with "Big front-line cards" on in the player menu: bigger, easier to read.
    Anchored nearer its top so it grows down into the field instead of off the far edge (front-line cards sit at y = 0.16). */
-.big-front .field > .card.combat:not(.dragging) { height: 40cqh; translate: -50% -40%; }
+.big-front .field > .card.combat:not(.dragging) { height: min(40cqh, 17cqw); translate: -50% -40%; }
 .field > .card.dragging { transition: none; z-index: 99999 !important; box-shadow: 0 0 1rem var(--gold); cursor: grabbing; }
 
 .zones {
@@ -831,6 +833,8 @@ body.phone #game h2 { font-size: 1.05rem; }
 .seat.drag-src { z-index: 5; }
 .drop-hover.zone .mini, .drop-hover.manabar { outline: 3px solid var(--gold); outline-offset: 2px; }
 .field.drop-hover:not(.front-hover) { box-shadow: inset 0 0 0 3px rgb(232 193 90 / .5); }
+/* Over another player's battlefield or mana bar: dropping there asks to give them control (table.js askGive). */
+.field.give-hover:not(.front-hover), .manabar.give-hover { box-shadow: inset 0 0 0 3px rgb(91 155 224 / .8); outline: none; }
 .field > .card.floating { pointer-events: none; }
 
 /* ---- Mana bar (table): lands stacked by name; untapped left, tapped right with the mana they made ---- */

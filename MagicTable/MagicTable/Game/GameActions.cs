@@ -113,6 +113,9 @@ public record DrawAction(int Count = 1) : GameAction
 public record MoveAction(int CardId, Zone To, int? ToSeat = null, bool Bottom = false, double? X = null, double? Y = null,
     bool FaceDown = false, bool Tapped = false, bool Docked = false, bool KeepCommander = false) : GameAction
 {
+    /// <summary>Put there by a card's effect ("put a land card from your hand onto the battlefield"): not the turn's land play.</summary>
+    public bool ByEffect { get; init; }
+
     public override string Apply(GameState g)
     {
         var text = Move(g);
@@ -171,6 +174,7 @@ public record MoveAction(int CardId, Zone To, int? ToSeat = null, bool Bottom = 
                 from.Battlefield.Remove(card);
                 if (To == Zone.Graveyard && wasCreature) Rules.Died(g, card, from);
                 else Rules.Left(g, card, from);
+                if (To == Zone.Graveyard) Rules.Graveyarded(g, card, from);
                 card.ResetBattlefieldState();
                 Rules.AfterLeaving(g, Seat, card, fallOff, sacrificeHost);
                 Rules.ControlEnds(g, card.CardId);
@@ -196,7 +200,7 @@ public record MoveAction(int CardId, Zone To, int? ToSeat = null, bool Bottom = 
         if (To == Zone.Battlefield)
         {
             if (fromZone == Zone.Battlefield && to != from) card.EnteredTurn = g.Turn; // new controller: summoning sick
-            if ((fromZone == Zone.Hand || fromZone == Zone.Exile && card.PlayableTurn == g.Turn) && card.Info.FrontType.Contains("Land"))
+            if ((fromZone == Zone.Hand && !ByEffect || fromZone == Zone.Exile && card.PlayableTurn == g.Turn) && card.Info.FrontType.Contains("Land"))
             {
                 to.LandsPlayed++;
                 to.Stats.LandsPlayed++;
@@ -223,6 +227,7 @@ public record MoveAction(int CardId, Zone To, int? ToSeat = null, bool Bottom = 
         {
             if (To == Zone.Graveyard && wasCreature) Rules.Died(g, card, from);
             else Rules.Left(g, card, from);
+            if (To == Zone.Graveyard) Rules.Graveyarded(g, card, from);
             Rules.AfterLeaving(g, Seat, card, fallOff, sacrificeHost);
             Rules.ControlEnds(g, card.CardId);
         }
@@ -263,12 +268,18 @@ public record MoveAction(int CardId, Zone To, int? ToSeat = null, bool Bottom = 
 /// </summary>
 /// <param name="Blocks">An attacking card it was dropped on (stacked on): it blocks that one.</param>
 /// <param name="Home">Off the front line, back where it was before it went there (when known; else X / Y).</param>
-public record PlaceAction(int CardId, double X, double Y, bool Docked = false, int? AttackTarget = null, int? Blocks = null, bool Home = false) : GameAction
+/// <param name="Auto">Out of the mana bar to a free spot in the card's own area of the field (GameState.FieldArea); X / Y unused.</param>
+public record PlaceAction(int CardId, double X, double Y, bool Docked = false, int? AttackTarget = null, int? Blocks = null, bool Home = false, bool Auto = false) : GameAction
 {
     public override string Apply(GameState g)
     {
         var (controller, zone, card) = g.Find(CardId);
         if (zone != Zone.Battlefield) throw new GameRuleException(Strings.Get("error.notOnBattlefield"));
+        if (Auto && !Docked)
+        {
+            var (x, y) = g.FreeSpot(controller, card, null);
+            return (this with { Auto = false, X = x, Y = y }).Apply(g);
+        }
         if (Home && card.InCombat && (card.HomeDocked || card.HomeX != null))
             return (this with { Home = false, Docked = card.HomeDocked, X = card.HomeX ?? X, Y = card.HomeY ?? Y }).Apply(g);
         var what = Shown(card);
@@ -276,6 +287,7 @@ public record PlaceAction(int CardId, double X, double Y, bool Docked = false, i
         var wasInCombat = card.InCombat;
         var wasDocked = card.Docked;
         var wasBlocking = card.Blocking;
+        var wasTarget = card.AttackTarget;
         card.AttachedTo = null;
 
         if (Docked)
@@ -319,10 +331,22 @@ public record PlaceAction(int CardId, double X, double Y, bool Docked = false, i
             Rules.AttackTax(g, card, controller);
             controller.AttackersThisTurn++;
             controller.Stats.Attackers++;
-            if (card.AttackTarget is { } at) controller.AttackedSeats.Add(at);
-            else if (g.Players.Count == 2) controller.AttackedSeats.Add(g.Players.First(q => q != controller).Seat);
+            var firstAt = Rules.AttackedSeat(g, card, controller) is { } at && controller.AttackedSeats.Add(at);
             Rules.Attacked(g, card, controller);
+            if (firstAt) Rules.PlayerAttacked(g, controller, Rules.AttackedSeat(g, card, controller)!.Value);
         }
+        // A player picked for a creature already attacking.
+        else if (card.InCombat && wasInCombat && controller.Seat == g.ActiveSeat && card.Blocking == null && card.AttackTarget is { } nt
+                 && nt != wasTarget && nt != controller.Seat && controller.AttackedSeats.Add(nt))
+            Rules.PlayerAttacked(g, controller, nt);
+        // The Vows: "can't attack you".
+        if (card.InCombat && controller.Seat == g.ActiveSeat && card.Blocking == null && (!wasInCombat || wasTarget != card.AttackTarget)
+            && card.AttackTarget is { } vt && Rules.CantAttackSeats(g, card).Contains(vt))
+            g.Notes.Add(Strings.Get("log.rules.cantAttackPlayer", new { card = card.Id.Name, player = g.Name(vt) }));
+        // Goaded: it attacks someone other than who goaded it, if it can.
+        if (card.InCombat && controller.Seat == g.ActiveSeat && card.Blocking == null && (!wasInCombat || wasTarget != card.AttackTarget)
+            && Rules.GoadedTargetProblem(g, card, controller.Seat, card.AttackTarget) is { } goadNote)
+            g.Notes.Add(goadNote);
 
         if (card.InCombat)
         {
@@ -524,7 +548,7 @@ public record NextTurnAction : GameAction
         if (left > 0) g.Notes.Add(Strings.Plural("log.rules.dropped", left));
         g.Played = null;
         // End of turn: "until end of turn" boosts wear off, and whatever was in combat steps back off the front line.
-        foreach (var p in g.Players) (p.LandsPlayed, p.Draws, p.UntappedAll, p.AttackersThisTurn, p.CreatureSpellsThisTurn, p.OtherSpellsThisTurn) = (0, 0, false, 0, 0, 0);
+        foreach (var p in g.Players) (p.LandsPlayed, p.Draws, p.UntappedAll, p.AttackersThisTurn, p.CreatureSpellsThisTurn, p.OtherSpellsThisTurn, p.ExtraLands) = (0, 0, false, 0, 0, 0, 0);
         foreach (var p in g.Players)
         {
             if (p.Pool != "") g.Notes.Add(Strings.Get("log.rules.poolEmptied", new { player = p.Name, n = p.Pool.Length }));
@@ -538,8 +562,10 @@ public record NextTurnAction : GameAction
         {
             c.Boosts.RemoveAll(b => b.SourceCardId == null);
             c.TempKeywords.Clear();
+            if (c.TrueInfo is { } real) (c.Info, c.TrueInfo) = (real, null);
             c.Borrowed = null;
             c.Crewed = false;
+            c.Animated = null;
             c.AttackTarget = c.Blocking = null;
             var (homeX, homeY, homeDocked) = (c.HomeX, c.HomeY, c.HomeDocked);
             (c.HomeX, c.HomeY, c.HomeDocked) = (null, null, false);
@@ -560,6 +586,12 @@ public record NextTurnAction : GameAction
         g.Phase = TurnPhase.Upkeep;
         g.WaitingBeforeEndStep = [];
         g.Player(g.ActiveSeat).LastTurnStart = g.Turn;
+        // Goad lasts until the goading player's next turn.
+        foreach (var c in g.Players.SelectMany(p => p.Battlefield))
+        {
+            c.GoadedBy.Remove(g.ActiveSeat);
+            if (c.UnblockableUntil == g.ActiveSeat) c.UnblockableUntil = 0;
+        }
         g.Player(g.ActiveSeat).Stats.Turns++;
         Rules.TurnEvent(g, TriggerEvent.Upkeep, g.ActiveSeat);
         foreach (var saga in g.Player(g.ActiveSeat).Battlefield.Where(c => c.Type.Contains("Saga") && !c.FaceDown).ToList())
@@ -592,9 +624,13 @@ public record PhaseAction(TurnPhase? Phase = null) : GameAction
 /// <summary>Make a token copy of a card on the battlefield, next to it.</summary>
 public record CopyAction(int CardId) : GameAction
 {
+    /// <summary>"Create a token that's a copy of target creature": the copy is this player's, not the original's controller's.</summary>
+    public int? ToSeat { get; init; }
+
     public override string Apply(GameState g)
     {
-        var (controller, zone, card) = g.Find(CardId);
+        var (owner, zone, card) = g.Find(CardId);
+        var controller = ToSeat is { } ts ? g.Player(ts) : owner;
         if (zone != Zone.Battlefield) throw new GameRuleException(Strings.Get("error.copyOnlyBattlefield"));
         var copy = card.Clone();
         copy.CardId = g.NextCardId++;
@@ -1107,7 +1143,7 @@ public record CastAction(int CardId, int X = 0, bool Suspend = false, int Kicks 
         {
             if (!yourTurn) throw new GameRuleException(Strings.Get("error.cast.landNotYourTurn"));
             if (g.Phase == TurnPhase.End) throw new GameRuleException(Strings.Get("error.cast.landEndStep"));
-            if (p.LandsPlayed > 0) throw new GameRuleException(Strings.Get("error.cast.landPlayed"));
+            if (p.LandsPlayed > p.ExtraLands + Rules.StaticsOf<ExtraLandEffect>(p).Count()) throw new GameRuleException(Strings.Get("error.cast.landPlayed"));
             return new Plan(new ManaPayment.Payment([], 0), 0, true);
         }
         var flash = Rules.HasFlash(g, card);
@@ -1178,6 +1214,8 @@ public record CastAction(int CardId, int X = 0, bool Suspend = false, int Kicks 
         if (Half == 1) g.Notes.Add(Strings.Get("log.rules.castHalf", new { half = HalfName(card, 1) }));
 
         card.CastX = X;
+        card.CastFromHandTurn = zone == Zone.Hand ? g.Turn : 0;
+        card.CastFromGraveyardTurn = zone == Zone.Graveyard ? g.Turn : 0;
         if (plan.FreeBy is { } fb && g.TryFind(fb) is { } mono)
         {
             mono.Card.FreeCastTurn = g.Turn;

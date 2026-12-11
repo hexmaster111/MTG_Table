@@ -58,7 +58,7 @@ public sealed class AppFixture : IAsyncLifetime
         try
         {
             await Http.PostAsync("api/V1/lobby/new-game", null);
-            foreach (var seat in new[] { 1, 2 }) await Http.PostAsync($"api/V1/seat/{seat}/leave", null);
+            foreach (var seat in new[] { 1, 2, 3 }) await Http.PostAsync($"api/V1/seat/{seat}/leave", null);
             if (_deckUuid != null) await Http.DeleteAsync($"api/V1/decks/{_deckUuid}");
         }
         finally
@@ -100,12 +100,18 @@ public sealed class AppFixture : IAsyncLifetime
         return g;
     }
 
-    /// <summary>A new Standard game: Alice (seat 1) and Bob (seat 2), Alice starting, both with an opening hand.</summary>
-    public async Task NewGame()
+    private static readonly string[] Names = ["Alice", "Bob", "Carol"];
+
+    /// <summary>A new Standard game: Alice (seat 1) and Bob (seat 2), and Carol (seat 3) for three, Alice starting,
+    /// all with an opening hand.</summary>
+    public async Task NewGame(int players = 2)
     {
+        var seats = Enumerable.Range(1, players).ToArray();
         await Post("api/V1/lobby/new-game");
-        await Post("api/V1/lobby/config", new { format = "Standard", startingLife = 20, gameMinutes = 0, seatCount = 2 });
-        foreach (var (seat, name) in new[] { (1, "Alice"), (2, "Bob") })
+        // A seat left over from a bigger game would be waited on.
+        foreach (var seat in new[] { 1, 2, 3 }.Except(seats)) await Http.PostAsync($"api/V1/seat/{seat}/leave", null);
+        await Post("api/V1/lobby/config", new { format = "Standard", startingLife = 20, gameMinutes = 0, seatCount = players });
+        foreach (var (seat, name) in seats.Select(s => (s, Names[s - 1])))
         {
             await Post($"api/V1/seat/{seat}/join", new { name });
             await Post($"api/V1/seat/{seat}/deck", new { deckUuid = _deckUuid });
@@ -116,7 +122,7 @@ public sealed class AppFixture : IAsyncLifetime
         for (var i = 0; i < 100 && (await Get("api/V1/lobby")).GetProperty("phase").GetString() != "WhoStarts"; i++)
             await Task.Delay(100);
         await Post("api/V1/lobby/who-starts", new { seatIndex = 1 });
-        foreach (var seat in new[] { 1, 2 }) await Act(seat, new { kind = "mulligan", count = 7 });
+        foreach (var seat in seats) await Act(seat, new { kind = "mulligan", count = 7 });
     }
 
     // ---- Pages ----

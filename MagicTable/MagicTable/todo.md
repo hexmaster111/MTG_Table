@@ -13,3 +13,4 @@
 - [x] showing the abilities of a card should be an option in the tables menu
 - [x] the you could... menu should show tab abilityes of each card
 - [ ] crule reality seems to be effecting the wrong player 
+- [ ] impliment cards able to remove there abilites
