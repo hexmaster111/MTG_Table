@@ -38,7 +38,8 @@ while (( done_count < max )); do
   line=$(head -n 1 gaps.tsv)
   [[ -z "$line" ]] && { echo "gaps.tsv is empty."; break; }
   IFS=$'\t' read -r count shape examples <<< "$line"
-  n=$(( $(cat "$state"/done.tsv "$state"/skipped.tsv 2>/dev/null | wc -l) + 1 ))
+  touch "$state/done.tsv" "$state/skipped.tsv"
+  n=$(( $(cat "$state/done.tsv" "$state/skipped.tsv" | wc -l) + 1 ))
   echo
   echo "=== [$n] ($count cards) $shape"
 
