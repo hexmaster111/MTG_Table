@@ -23,7 +23,7 @@ done
 state=.gap-loop
 mkdir -p "$state/logs"
 
-dirty() { [[ -n "$(git status --porcelain --untracked-files=no )" ]]; }
+dirty() { [[ -n "$(git status --porcelain --untracked-files=no -- . ':!gaps.tsv')" ]]; }
 untracked() { git ls-files --others --exclude-standard -- . ':!gaps.tsv'; }
 
 if dirty; then
