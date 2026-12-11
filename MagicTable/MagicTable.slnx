@@ -3,4 +3,6 @@
     <File Path="MTGJSONGetKeywords.cs" />
   </Folder>
   <Project Path="MagicTable/MagicTable.csproj" />
+  <Project Path="MagicTable.Tests/MagicTable.Tests.csproj" />
+  <Project Path="MagicTable.E2E/MagicTable.E2E.csproj" />
 </Solution>

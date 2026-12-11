@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title data-t="page.info"></title>
+    <link rel="stylesheet" href="/app.css">
+    <script type="module" src="/info.js"></script>
+</head>
+<!-- A screen of its own (a spare tablet beside the table): what was just played or shown, large, combat, the players
+     and the whole log. Only looks; nothing is done from here. -->
+<body class="info">
+<header class="info-head">
+    <b id="info-turn"></b>
+    <div id="info-phases"></div>
+</header>
+<main class="info-main">
+    <section class="info-cards">
+        <div id="info-played"></div>
+        <div id="info-reveal"></div>
+        <div id="info-combat"></div>
+    </section>
+    <aside class="info-side">
+        <section class="panel"><h2 data-t="info.players"></h2><div id="info-players"></div></section>
+        <section class="panel info-log"><h2 data-t="info.log"></h2><ol id="info-log"></ol></section>
+    </aside>
+</main>
+</body>
+</html>

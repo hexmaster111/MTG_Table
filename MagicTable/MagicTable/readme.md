@@ -75,9 +75,24 @@
 | Battlefield x/y  | Card center, 0..1 across the controller's field as that player sees it (y = 1 is their edge) |
 | Head of table    | Left short edge. Table-wide info and dialogs (config, status, Start, "who starts?", Wi-Fi) go here, rotated -90° so it faces into the table, toward the players |
 | Mana bar         | Strip along a player's edge of their battlefield. Lands played without a drop spot are `Docked` there, stacked by name; tapping a stack taps one card. The tapped side adds up the mana made (`Produces` on each card, from its type line/text) |
+| TurnPhase        | `Upkeep` (untap + upkeep) → `Draw` → `Main1` → `Combat` → `Main2` → `End` (end step + cleanup); `GameState.Phase`, sent as `turnPhase`. Only goes forward: a `phase` action (tap a later phase on the table head or the active player's phone), or by playing: the turn's draw → Draw, a land or sorcery-speed spell → Main1 (Main2 once in combat), an attacker → Combat. `nextTurn` runs the end step if it hasn't begun. Main phase, beginning-of-combat and end-step triggers fire as their phase begins |
 | Front line       | Far edge of each battlefield (card center y ≤ `GameState.CombatLine`): the card is in combat (attacking on its controller's turn, blocking otherwise). Split into one lane per opponent, ordered as the player sees them sit; each lane shows that opponent's cards in combat. Dropping a card in a lane on your turn (or on that player's own front line) attacks them (`AttackTarget`). Next turn pulls cards back |
+| Game stats       | `GamePlayer.Stats` (`Game/GameStats.cs`): counted as actions apply, so undo/redo replay them. `/api/V1/game/stats` gives everyone's numbers and the awards; the table opens it by itself when one player is left, or from the Stats button |
+| Pay preview      | `/api/V1/game/seat/{SeatIndex}/pay?cardId&x&kicks&half`: the sources the game would tap for a cast with that X / kicker / replicate count; the phone's mana picker starts from it |
 | Boost            | Temporary +P/+T on a card; with `SourceCardId` it lasts while that card is on the battlefield, without one until end of turn |
-| AttachedTo       | Card an aura/equipment hangs on; it is tucked under the host and moves with it |
+| AttachedTo       | Card an aura/equipment hangs on; it is tucked under the host and moves with it. On a docked land (Wild Growth) it is docked too and shown on the host's mana bar stack |
+| Split cards      | Find // Finality: `CardInfo.Other` is the second half (its own cost, type, rules); `cast` with `half: 1` casts it. Aftermath: the second half from the graveyard only, exiled after |
+| Partly by hand   | An ability with some sentences the parser can't read still runs the rest; each unread one is a `ByHandEffect` that says it in the log ("by hand: ...") and on the phone. Not when an unread sentence changes the others ("instead", "if you do", "unless") or a read one refers back to it ("it", "that creature") |
+| Trigger grammar  | `Parser.Composed`: after the whole-phrase triggers, a trigger is read as subject (this / equipped / enchanted creature, "a Zombie you control", you / an opponent) × event (enters, dies, attacks, blocks, becomes blocked / tapped, is turned face up, draws, discards, casts) |
+| Static parts     | `Parser.StaticParts`: "+P/+T" on self / attached / "creatures you control", "for each ..." (`StaticCount`), "as long as ..." (`StaticCondition`), "can't attack / block" (`CantEffect`) |
+| Damage triggers  | `Rules.Damaged`, from combat (`CombatPlan.Dealt`) and damage effects: "Whenever this creature is dealt damage" (Hornet Nest), "deals combat damage to a creature" (Stinkweed Imp), "enchanted creature deals damage" (Armadillo Cloak); X is how much |
+| Cycling triggers | "When you cycle this card": queued when a cycling ability (from hand, discard itself) is used (`Rules.Cycled`) |
+| Sacrifice unless | "sacrifice it unless you pay {1}" / "... return a land" / "... {W} was spent": resolving does the "unless", skipping sacrifices (`OnSkip`) |
+| Regeneration     | `RegenerateEffect` gives a shield for this turn; destroy / lethal damage taps it and removes its damage instead (`Rules.Regenerated`). "It can't be regenerated" skips it |
+| Counter creature spells | Permanents go straight onto the battlefield, so a counterspell can also pick the permanent cast last (`GameState.LastPermanentCast`): it goes to the graveyard, its enter triggers dropped |
+| Pay or else      | Rhystic Study, Ghostly Prison: a pending for the other player with a `PayEffect`; skipping does what the card says otherwise |
+| Graveyard abilities | Anger / Brawn keywords (`GrantKeywordEffect.FromGraveyard`), Genesis upkeep triggers (`Ability.FromGraveyard`) work only from the graveyard |
+| Becomes tapped   | `TriggerEvent.BecomesTapped` (Emmara): `TableGame.Run` notes the untapped battlefield cards before each action and fires it for those tapped after, however they got tapped |
 | Cast             | `cast` action (`CastAction`): taps the untapped mana sources that pay the card's `ManaCost` (lands first, creatures last, flexible sources kept; `Game/ManaPayment.cs`), adds commander tax, plays lands as the turn's land. Refused with the reason when it breaks the rules; "Play" is the override that puts any card out by hand |
 | Hints            | `Hints` on a phone's snapshot (`Game/Advisor.cs`): what that player could do next (untap, draw, play a land, the cards they can cast now, waiting triggers, search abilities, pass the turn), shown as buttons above the hand |
 | Rules engine     | `Game/Rules/`: each card's Oracle text is parsed once at game setup (`Parser.cs`) into `Ability`s (spell, activated, triggered, static) made of `Effect`s (`Effects.cs`). A sentence it can't read makes that ability "by hand": shown as a reminder, never run. Choices (targets, sacrifices, library picks, scry) are numbered slots answered from the phone. State-based deaths are only checked for cards an effect touched |
@@ -94,3 +109,20 @@
 | Activate         | `activate` action (`ActivateAction`): an activated ability by index; pays its costs (tap, mana, life, loyalty, counters, sacrifice, discard, tapping others) then runs it. Fetch lands, cycling, equip, Food... |
 | Static boosts    | Lords ("Other Zombies you control get +1/+1"; everyone's with "All Squirrels get"; per counter, Chitterspitter), "+1/+1 for each other Squirrel" (`SelfBoostEffect`) and aura/equipment bonuses are worked out live in the views (`Rules.StaticBoosts`), never stored. Damage is a boost that ends at end of turn |
 
+
+# Tests
+
+`MagicTable.Tests` (xUnit) plays card abilities out in real games, run with `dotnet test` from `MagicTable/`.
+The tests don't need the card database: the cards they use are copied into `MagicTable.Tests/TestCards.cs`.
+To test a new card, add its name to `MagicTable.Tests/TestCards.txt` and run `dotnet run Tools/gen_test_cards.cs`
+from the repo root (that needs `AllPrintings.sqlite`). `TestGame` sets up a two-player game from card names.
+
+`MagicTable.E2E` (xUnit + Playwright) runs the real app on a free port and drives the table and phone pages in
+headless Chromium: tapping buttons, checking what the pages show and that layouts don't wrap, with no script
+errors. It needs the card database, and downloads Chromium the first time (`~/.cache/ms-playwright`). It pastes a
+throwaway "E2E test deck" into `Storage/Decks` and deletes it at the end. Screenshots of each test land in
+`MagicTable.E2E/bin/Debug/net10.0/screenshots/` for a look; nothing compares them.
+
+- `dotnet test` (from `MagicTable/`) runs both;
+- `dotnet test MagicTable.Tests` only the quick ones;
+- `dotnet test MagicTable.E2E` only the browser ones (~40s).

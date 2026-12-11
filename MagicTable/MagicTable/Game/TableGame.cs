@@ -41,7 +41,16 @@ public record CardView(
     string? Kicker = null, // "{4}": its kicker cost (hidden cards: null)
     bool Multikicker = false,
     int? MaxKicks = null, // its owner, in hand / command zone: how many kicks the untapped mana pays for besides the cost
-    string? FreeBy = null); // its owner, in hand: the Darksteel Monolith that would let it be cast for {0} now
+    string? FreeBy = null, // its owner, in hand: the Darksteel Monolith that would let it be cast for {0} now
+    bool Split = false, // split card (Find // Finality): either half can be cast ("half": 1 is the second)
+    string? SplitCost = null, // the second half's mana cost
+    bool Aftermath = false, // the second half is cast from the graveyard only
+    string? Chosen = null, // what was chosen for it: "artifact" (Cloud Key), "green" (Heraldic Banner), a player, imprinted cards
+    string? CastBlocked = null, // its owner, in hand / command zone: why casting it is refused right now (null: it can be cast)
+    string? SplitBlocked = null, // split cards: the same for the second half
+    int[]? PayWith = null, // its owner, castable: the mana sources the game would tap for it (ManaView.CardId), to start from
+    string? TappedFor = null, // tapped by hand for this color (W U B R G C) of several
+    bool Replicate = false); // its kicker is replicate (Hatchery Sliver): a copy for each time it is paid
 
 /// <summary>One mana a player's permanent makes, for the phone's mana bar. <paramref name="Unit"/>: W U B R G C,
 /// "*" any color, "multi" one of several. <paramref name="Sick"/>: a creature that can't tap yet.</summary>
@@ -85,7 +94,8 @@ public record PlayerView(
     int SideboardCount,
     CardView[]? Sideboard,
     IReadOnlyDictionary<int, int> CommanderDamage, // commander CardId -> damage this player has taken from it
-    string? LibraryStamp); // own phone only: changes whenever the library does (order included), so it knows to refetch
+    string? LibraryStamp, // own phone only: changes whenever the library does (order included), so it knows to refetch
+    bool Lost); // out of the game (LoseAction)
 
 /// <summary>A card that has been in a command zone; commanders are public wherever they are.</summary>
 public record CommanderView(int CardId, int Owner, string Name, string? ArtUuid, int Tax);
@@ -96,6 +106,7 @@ public record GameSnapshot(
     int Version,
     int Turn,
     int ActiveSeat,
+    TurnPhase TurnPhase, // where the active player is in their turn
     PlayerView[] Players,
     LogEntry[] Log,
     bool CanUndo,
@@ -353,6 +364,28 @@ public static class TableGame
             return _state is { } g ? g.Players.FirstOrDefault(p => p.Seat == seat)?.Library.Select(c => View(g, c, seat)).ToArray() : null;
     }
 
+    /// <summary>The mana sources the game would tap to cast a card with this X and kicker / replicate count (the
+    /// card's own <c>payWith</c> is for X = 0 and no kicks), or why it can't be paid. Null: no such card for that seat.</summary>
+    public static PayPreview? PayFor(int seat, int cardId, int x, int kicks, int half, bool payCost)
+    {
+        lock (Gate)
+        {
+            if (_state is not { } g || g.TryFind(cardId) is not { } f || f.Player.Seat != seat) return null;
+            try
+            {
+                var plan = CastAction.AsHalf(f.Card, f.Zone, half, () => CastAction.Check(g, seat, f.Player, f.Zone, f.Card, x, false, kicks, payCost));
+                return new PayPreview(plan.Payment.Tapped.Select(t => t.CardId).ToArray(), null);
+            }
+            catch (GameRuleException ex) { return new PayPreview(null, ex.Message); }
+        }
+    }
+
+    /// <summary>Everyone's stats and the awards, for the end-of-game screen (any time; <c>over</c> once one player is left).</summary>
+    public static GameStatsView? Stats()
+    {
+        lock (Gate) return _state is { } g ? GameStats.For(g) : null;
+    }
+
     /// <summary>Cards that could be this seat's commander (legendary creatures, "can be your commander"), from its
     /// sideboard and library: for the table's "Find your commander", which everyone can see, so nothing else.</summary>
     public static CommanderCandidate[]? CommanderCandidates(int seat)
@@ -396,7 +429,7 @@ public static class TableGame
     {
         if (_state is not { } g) return null;
         var log = _log.Skip(Math.Max(0, _log.Count - LogSent)).ToArray();
-        return new GameSnapshot(_version, g.Turn, g.ActiveSeat,
+        return new GameSnapshot(_version, g.Turn, g.ActiveSeat, g.Phase,
             g.Players.Select(p => new PlayerView(p.Seat, p.Name, p.Life, new Dictionary<string, int>(p.Counters),
                 p.Library.Count, p.Hand.Count,
                 p.Battlefield.OrderBy(c => c.Z).Select(c => View(g, c, viewer, p.Seat)).ToArray(),
@@ -407,7 +440,8 @@ public static class TableGame
                 p.Sideboard.Count,
                 viewer == p.Seat ? p.Sideboard.Select(c => View(g, c, viewer)).ToArray() : null,
                 new Dictionary<int, int>(p.CommanderDamage),
-                viewer == p.Seat ? p.LibraryHash() + p.Library.Count : null)).ToArray(),
+                viewer == p.Seat ? p.LibraryHash() + p.Library.Count : null,
+                p.Lost)).ToArray(),
             log,
             _done.Count > 0,
             _undone.Count > 0,
@@ -423,7 +457,11 @@ public static class TableGame
             Combat.Plan(g) is { } cp ? new CombatView(cp.Attacks, cp.Damage, cp.Dies.ToArray(), cp.PlayerDamage, cp.LifeGain, cp.Problems) : null);
     }
 
-    private static PromptView[] Prompts(GameState g) => g.Pending.Where(t => t.Custom != null).Select(t =>
+    // Not when it picks from a hidden zone (Jester's Cap searching a library, discarding from a hand): everyone sees
+    // the table, so those are only asked on the phone.
+    private static PromptView[] Prompts(GameState g) => g.Pending
+        .Where(t => t.Custom != null && !t.Of.Choices.Any(c => c.Zone is Zone.Library or Zone.Hand && c.Kind is ChoiceKind.Card or ChoiceKind.Library))
+        .Select(t =>
     {
         var source = g.TryFind(t.SourceCardId)?.Card
             ?? new GameCard { CardId = t.SourceCardId, Owner = t.Seat, Id = new MtgCardId(t.Name, "", "", null), Info = t.Info };
@@ -454,6 +492,7 @@ public static class TableGame
     private static CardView View(GameState g, GameCard c, int? viewer, int? controller = null)
     {
         var hidden = c.FaceDown && viewer != (controller ?? c.Owner);
+        var cast = CastCheckFor(g, c, viewer, controller);
         var back = c.Transformed && c.Id.IsDoubleFaced;
         string? Name(int id) =>
             g.Players.SelectMany(p => p.Battlefield).FirstOrDefault(x => x.CardId == id) is { } s
@@ -485,19 +524,74 @@ public static class TableGame
             c.Blocking,
             controller == null && viewer == c.Owner ? MaxX(g, c) : null,
             hidden ? null : c.Info.Suspend?.Cost,
-            hidden ? null : c.Info.Kicker?.Cost,
-            c.Info.Kicker?.Multi ?? false,
+            hidden ? null : KickerShown(g, c, controller)?.Cost,
+            KickerShown(g, c, controller)?.Multi ?? false,
             controller == null && viewer == c.Owner ? MaxKicks(g, c) : null,
-            controller == null && viewer == c.Owner && g.TryFind(c.CardId) is { Zone: Zone.Hand } h ? Rules.FreeCastBy(g, h.Player, c, Zone.Hand)?.Id.Name : null);
+            controller == null && viewer == c.Owner && g.TryFind(c.CardId) is { Zone: Zone.Hand } h ? Rules.FreeCastBy(g, h.Player, c, Zone.Hand)?.Id.Name : null,
+            !hidden && c.Info.Other != null,
+            hidden ? null : c.Info.Other?.ManaCost,
+            !hidden && c.Info.Aftermath,
+            hidden ? null : ChosenText(g, c),
+            cast?.Blocked, cast?.SplitBlocked, cast?.PayWith,
+            c.Tapped && !hidden ? c.TappedFor : null,
+            !hidden && KickerShown(g, c, controller) is { Replicate: true });
+    }
+
+    /// <summary>Its kicker, or (not on the battlefield) the replicate Hatchery Sliver gives it.</summary>
+    private static KickerInfo? KickerShown(GameState g, GameCard c, int? controller) =>
+        controller == null ? Rules.KickerOf(g, c.Owner, c) : c.Info.Kicker;
+
+    /// <summary>What was chosen for a card as it entered (or imprinted on it), said in a few words.</summary>
+    private static string? ChosenText(GameState g, GameCard c)
+    {
+        var parts = new List<string>();
+        if (c.ChosenMode is { } mode) parts.Add(mode);
+        if (c.ChosenColor is { Length: > 0 } colors) parts.Add(string.Join("/", colors.Where(ch => "WUBRG".Contains(ch)).Select(ch => Strings.Get($"color.{ch}"))));
+        if (c.EnchantedSeat is { } seat) parts.Add(g.Name(seat));
+        foreach (var id in c.Imprinted)
+            if (g.TryFind(id) is { } f) parts.Add(f.Card.Id.Name);
+        parts.RemoveAll(p => p == "");
+        return parts.Count == 0 ? null : string.Join(" · ", parts);
+    }
+
+    public sealed record PayPreview(int[]? PayWith, string? Error);
+
+    private sealed record CastCheck(string? Blocked, string? SplitBlocked, int[]? PayWith);
+
+    /// <summary>For the owner's phone: can a card in their hand / command zone be cast now, and with what mana.</summary>
+    private static CastCheck? CastCheckFor(GameState g, GameCard c, int? viewer, int? controller)
+    {
+        if (controller != null || viewer != c.Owner || g.TryFind(c.CardId) is not { Zone: Zone.Hand or Zone.Command } f || c.IsToken) return null;
+        var p = f.Player;
+        string? Try(int half, out int[]? payWith)
+        {
+            int[]? ids = null;
+            try
+            {
+                var plan = CastAction.AsHalf(c, f.Zone, half, () => CastAction.Check(g, p.Seat, p, f.Zone, c, 0));
+                ids = plan.Payment.Tapped.Select(t => t.CardId).ToArray();
+                return null;
+            }
+            catch (GameRuleException ex) { return ex.Message; }
+            finally { payWith = ids; }
+        }
+        var blocked = Try(0, out var pay);
+        string? split = null;
+        if (c.Info.Other != null)
+        {
+            split = Try(1, out var pay2);
+            pay ??= pay2;
+        }
+        return new CastCheck(blocked, split, pay);
     }
 
     private static int? MaxKicks(GameState g, GameCard c)
     {
-        if (c.Info.Kicker is not { } k || g.Players.FirstOrDefault(p => p.Seat == c.Owner) is not { } p) return null;
+        if (Rules.KickerOf(g, c.Owner, c) is not { } k || g.Players.FirstOrDefault(p => p.Seat == c.Owner) is not { } p) return null;
         var baseCost = ManaPayment.Parse(c.Info.ManaCost ?? "", 0);
         var kick = ManaPayment.Parse(k.Cost, 0);
         var each = Math.Max(1, kick.Generic + kick.Pips.Length);
-        var left = ManaPayment.Amount(ManaPayment.Sources(g, p, c)) - baseCost.Generic - baseCost.Pips.Length;
+        var left = ManaPayment.Amount(ManaPayment.Sources(g, p, c, c)) - baseCost.Generic - baseCost.Pips.Length;
         var n = Math.Max(0, left / each);
         return k.Multi ? Math.Min(n, 20) : Math.Min(n, 1);
     }
@@ -519,7 +613,7 @@ public static class TableGame
         if (c.Info.ManaCost is not { } mc || !mc.Contains("{X}") || g.Players.FirstOrDefault(p => p.Seat == c.Owner) is not { } p) return null;
         var cost = ManaPayment.Parse(mc, 0);
         var tax = c.IsCommander ? c.TimesCast * CommanderTaxAction.PerCast : 0;
-        var available = ManaPayment.Amount(ManaPayment.Sources(g, p, c));
+        var available = ManaPayment.Amount(ManaPayment.Sources(g, p, c, c));
         return Math.Max(0, (available - cost.Generic - cost.Pips.Length - tax) / Math.Max(1, cost.XCount));
     }
 
@@ -528,7 +622,8 @@ public static class TableGame
     /// <summary>Activated abilities the viewer could use: on their battlefield, or (cycling) in their hand.</summary>
     private static AbilityView[]? AbilitiesOf(GameState g, GameCard c, int? viewer, int? controller)
     {
-        if (viewer is not { } seat) return null;
+        // The table: battlefield cards' abilities, for their controller to use from the card menu there.
+        if ((viewer ?? controller) is not { } seat) return null;
         var onField = controller == seat;
         var me = g.Players.FirstOrDefault(p => p.Seat == seat);
         var inHand = controller == null && me?.Hand.Contains(c) == true;
@@ -541,8 +636,10 @@ public static class TableGame
             var ab = abilities[i];
             if (ab.Kind != AbilityKind.Activated || !(ab.FromGraveyard ? inGraveyard : ab.FromHand ? inHand : onField)) continue;
             var blocked = ab.Supported ? Rules.Blocked(g, seat, c, i) : null;
+            var mana = ab.Cost?.Mana is { Length: > 0 } m ? m : null;
             list.Add(new AbilityView(i, Rules.Short(ab.Text), ab.Supported, ab.FromHand, blocked,
-                ab.Supported && blocked == null ? Rules.Views(g, seat, ab, c) : []));
+                ab.Supported && blocked == null ? Rules.Views(g, seat, ab, c) : [], ab.ByHand,
+                mana, mana != null && blocked == null ? Rules.PayPlan(g, seat, c, i) : null));
         }
         return list.Count == 0 ? null : list.ToArray();
     }
@@ -555,7 +652,9 @@ public static class TableGame
         // The cards just cast stay up until the active player does something else (resolving them, tapping mana and
         // casting another card don't count) or the turn ends. Cards exiled to play this turn stay up all turn.
         if (action.Seat == g.ActiveSeat && g.Played?.Kind is "cast" or "suspended" or "hand" && action is not (ResolveAction or TapAction or CastAction)) g.Played = null;
+        var before = Rules.Snapshot(g);
         var text = action.Apply(g);
+        Rules.AfterAction(g, before);
         if (g.Notes.Count > 0)
         {
             // "Zombie entered tapped ×13", not 13 times.

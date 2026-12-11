@@ -87,9 +87,11 @@ public sealed class EffectContext
 [JsonDerivedType(typeof(TokenEffect), "token")]
 [JsonDerivedType(typeof(SearchEffect), "search")]
 [JsonDerivedType(typeof(AttachEffect), "attach")]
+[JsonDerivedType(typeof(CrewEffect), "crew")]
 [JsonDerivedType(typeof(LordEffect), "lord")]
 [JsonDerivedType(typeof(AttachedBoostEffect), "attachedBoost")]
 [JsonDerivedType(typeof(ExtraManaEffect), "extraMana")]
+[JsonDerivedType(typeof(LandManaDoubleEffect), "landManaDouble")]
 [JsonDerivedType(typeof(SkipDrawEffect), "skipDraw")]
 [JsonDerivedType(typeof(HideawayEffect), "hideaway")]
 [JsonDerivedType(typeof(TokenExtraEffect), "tokenExtra")]
@@ -124,6 +126,7 @@ public sealed class EffectContext
 [JsonDerivedType(typeof(ReturnEventEffect), "returnEvent")]
 [JsonDerivedType(typeof(CounterSpellEffect), "counterSpell")]
 [JsonDerivedType(typeof(ChooseColorEffect), "chooseColor")]
+[JsonDerivedType(typeof(PayLifeAsEntersEffect), "payLifeAsEnters")]
 [JsonDerivedType(typeof(TypePumpEffect), "typePump")]
 [JsonDerivedType(typeof(DrawPerTypeEffect), "drawPerType")]
 [JsonDerivedType(typeof(TokenForEffect), "tokenFor")]
@@ -142,6 +145,20 @@ public sealed class EffectContext
 [JsonDerivedType(typeof(DamagePlayerEffect), "damagePlayer")]
 [JsonDerivedType(typeof(MoveCounterEffect), "moveCounter")]
 [JsonDerivedType(typeof(GainControlEffect), "gainControl")]
+[JsonDerivedType(typeof(RegenerateEffect), "regenerate")]
+[JsonDerivedType(typeof(SetXManaValueEffect), "setXManaValue")]
+[JsonDerivedType(typeof(PlayerGroupPumpEffect), "playerGroupPump")]
+[JsonDerivedType(typeof(OwnersRegainEffect), "ownersRegain")]
+[JsonDerivedType(typeof(AttachToEventEffect), "attachToEvent")]
+[JsonDerivedType(typeof(PopulateEffect), "populate")]
+[JsonDerivedType(typeof(UnlessPaysEffect), "unlessPays")]
+[JsonDerivedType(typeof(AttackTaxEffect), "attackTax")]
+[JsonDerivedType(typeof(LeaveCombatEffect), "leaveCombat")]
+[JsonDerivedType(typeof(SelfCostReduceEffect), "selfCostReduce")]
+[JsonDerivedType(typeof(IfControlAtMostEffect), "ifControlAtMost")]
+[JsonDerivedType(typeof(AsSeatEffect), "asSeat")]
+[JsonDerivedType(typeof(ControlEnchantedEffect), "controlEnchanted")]
+[JsonDerivedType(typeof(SmallCantBlockEffect), "smallCantBlock")]
 [JsonDerivedType(typeof(GiveControlEffect), "giveControl")]
 [JsonDerivedType(typeof(RollDiceEffect), "rollDice")]
 [JsonDerivedType(typeof(WinIfRolledEffect), "winIfRolled")]
@@ -206,9 +223,36 @@ public sealed class EffectContext
 [JsonDerivedType(typeof(ShuffleSelfEffect), "shuffleSelf")]
 [JsonDerivedType(typeof(EntersTappedEffect), "entersTapped")]
 [JsonDerivedType(typeof(EntersWithCountersEffect), "entersWithCounters")]
+[JsonDerivedType(typeof(ByHandEffect), "byHand")]
+[JsonDerivedType(typeof(ReturnExiledEffect), "returnExiled")]
+[JsonDerivedType(typeof(DelayedReturnEffect), "delayedReturn")]
+[JsonDerivedType(typeof(ReturnIdsEffect), "returnIds")]
+[JsonDerivedType(typeof(StatLifeEffect), "statLife")]
+[JsonDerivedType(typeof(PlayerMayEffect), "playerMay")]
+[JsonDerivedType(typeof(FogEffect), "fog")]
+[JsonDerivedType(typeof(RevealTopSortEffect), "revealTopSort")]
+[JsonDerivedType(typeof(StatBoostEffect), "statBoost")]
+[JsonDerivedType(typeof(CantEffect), "cant")]
+[JsonDerivedType(typeof(GrantAbilityEffect), "grantAbility")]
+[JsonDerivedType(typeof(BlockOnlyByEffect), "blockOnlyBy")]
+[JsonDerivedType(typeof(FlashGrantEffect), "flashGrant")]
+[JsonDerivedType(typeof(UncounterableEffect), "uncounterable")]
+[JsonDerivedType(typeof(ReplicateGrantEffect), "replicateGrant")]
+[JsonDerivedType(typeof(EncoreEffect), "encore")]
+[JsonDerivedType(typeof(ChooseTypeEffect), "chooseType")]
+[JsonDerivedType(typeof(SacrificeIdsEffect), "sacrificeIds")]
+[JsonDerivedType(typeof(TargetTaxEffect), "targetTax")]
 public abstract record Effect
 {
     public virtual void Apply(EffectContext x) { }
+}
+
+/// <summary>A sentence of an ability the parser couldn't read, among others it could (Swords to Plowshares' "Its
+/// controller gains life equal to its power"): the rest runs, and this part is said in the log, for the players to do
+/// by hand, where it comes in the ability.</summary>
+public record ByHandEffect(string Text) : Effect
+{
+    public override void Apply(EffectContext x) => x.G.Notes.Add(Strings.Get("log.rules.byHandPart", new { text = Text }));
 }
 
 public record DrawEffect(Who Who, int N, int Slot = -1) : Effect
@@ -221,6 +265,7 @@ public record DrawEffect(Who Who, int N, int Slot = -1) : Effect
             var take = Math.Min(n, p.Library.Count);
             p.Hand.AddRange(p.Library.Take(take));
             p.Library.RemoveRange(0, take);
+            Rules.Drew(x.G, p.Seat, take);
         }
     }
 }
@@ -273,7 +318,9 @@ public record DamageEffect(int N, CardRef To) : Effect
                 p.Life -= n;
                 x.LifeLost += n;
                 x.DamageDealt += n;
+                if (p.Seat != x.Seat) x.G.Player(x.Seat).Stats.Dealt(n);
                 Rules.DealtDamage(x.G, x.Source, p.Seat);
+                Rules.Damaged(x.G, x.Source, null, p.Seat, n, false);
             }
         foreach (var c in x.Cards(To))
         {
@@ -284,6 +331,7 @@ public record DamageEffect(int N, CardRef To) : Effect
             if (c.Type.Contains("Planeswalker"))
                 c.Counters["loyalty"] = Math.Max(0, c.Counters.GetValueOrDefault("loyalty") - n);
             else c.Boosts.Add(new Boost(0, -n, null, Damage: true));
+            Rules.Damaged(x.G, x.Source, c, 0, n, false);
         }
     }
 }
@@ -292,15 +340,159 @@ public record DamageEffect(int N, CardRef To) : Effect
 /// <param name="ToController">Onto the battlefield under the ability's controller.</param>
 public record MoveEffect(CardRef What, Zone To, bool Tapped = false, bool Destroy = false, bool ToController = false) : Effect
 {
+    /// <summary>Library: the bottom (Condemn), else the top (Temporal Spring).</summary>
+    public bool Bottom { get; init; }
+    /// <summary>Terror: "It can't be regenerated".</summary>
+    public bool NoRegen { get; init; }
+    /// <summary>Battlefield: under its owner's control (Momentary Blink), not whose zone it is in.</summary>
+    public bool ToOwner { get; init; }
+    /// <summary>Exile "until this leaves the battlefield" (Conclave Tribunal): nothing if this has already left.</summary>
+    public bool UntilLeaves { get; init; }
+
     public override void Apply(EffectContext x)
     {
+        var sourceOut = x.G.TryFind(x.Source.CardId) is { Zone: Zone.Battlefield } sf ? sf.Card : null;
+        if (UntilLeaves && sourceOut == null) return;
         foreach (var c in x.Cards(What).ToList())
         {
-            if (Destroy && (c.Info.Keywords.Contains("indestructible") || Rules.Shielded(x.G, c))) continue;
-            x.Move(c, To, Tapped, To == Zone.Battlefield && ToController ? x.Seat : null);
+            if (Destroy && (c.Info.Keywords.Contains("indestructible") || Rules.Shielded(x.G, c) || !NoRegen && Rules.Regenerated(x.G, c))) continue;
+            int? toSeat = To == Zone.Battlefield && ToController ? x.Seat : To == Zone.Battlefield && ToOwner ? c.Owner : null;
+            new MoveAction(c.CardId, To, toSeat, Bottom: Bottom, Tapped: Tapped) { Seat = x.Seat }.Apply(x.G);
+            // Oblivion Ring: "the exiled card" is the one it exiled. Tribunal: back when it leaves.
+            if (To == Zone.Exile && sourceOut != null)
+            {
+                sourceOut.Imprinted.Add(c.CardId);
+                if (UntilLeaves) sourceOut.UntilLeaves.Add(c.CardId);
+            }
         }
     }
 }
+
+/// <summary>Oblivion Ring: "return the exiled card to the battlefield under its owner's control": the cards this exiled.</summary>
+public record ReturnExiledEffect : Effect
+{
+    public override void Apply(EffectContext x)
+    {
+        foreach (var id in x.Source.Imprinted.ToList())
+            if (x.G.TryFind(id) is { Zone: Zone.Exile } f)
+            {
+                new MoveAction(id, Zone.Battlefield, f.Card.Owner) { Seat = x.Seat }.Apply(x.G);
+                x.Source.Imprinted.Remove(id);
+            }
+    }
+}
+
+/// <summary>Mistmeadow Witch: "Return that card to the battlefield under its owner's control at the beginning of the
+/// next end step": the cards picked in <see cref="Slot"/> come back then (if they are still exiled).</summary>
+public record DelayedReturnEffect(int Slot) : Effect
+{
+    public override void Apply(EffectContext x)
+    {
+        var ids = x.Slot(Slot).Where(id => id > 0).ToArray();
+        if (ids.Length == 0) return;
+        var ab = new Ability(AbilityKind.Triggered, Strings.Get("rules.returnAtEnd"), [new ReturnIdsEffect(ids)], true, []);
+        x.G.Delayed.Add(new PendingTrigger(x.G.NextPendingId++, x.Seat, x.Source.CardId, x.Source.Id.Name, x.Source.Info, -1, null, Custom: ab));
+        x.G.Notes.Add(Strings.Get("log.rules.delayed", new { card = x.Source.Id.Name }));
+    }
+}
+
+/// <summary>These cards, if still exiled, to the battlefield under their owners' control.</summary>
+public record ReturnIdsEffect(int[] Ids) : Effect
+{
+    public override void Apply(EffectContext x)
+    {
+        foreach (var id in Ids)
+            if (x.G.TryFind(id) is { Zone: Zone.Exile } f) new MoveAction(id, Zone.Battlefield, f.Card.Owner) { Seat = x.Seat }.Apply(x.G);
+    }
+}
+
+/// <summary>Swords to Plowshares, Condemn: "Its controller gains life equal to its power / toughness": the card picked
+/// in <see cref="Slot"/>, as it last was on the battlefield if it has left.</summary>
+public record StatLifeEffect(int Slot, bool Toughness) : Effect
+{
+    public override void Apply(EffectContext x)
+    {
+        foreach (var id in x.Slot(Slot).Where(id => id > 0))
+        {
+            if (x.G.TryFind(id) is not { } f) continue;
+            var (seat, n) = f.Zone == Zone.Battlefield
+                ? (f.Player.Seat, (Toughness ? Rules.Toughness(x.G, f.Player, f.Card, false) : Rules.Power(x.G, f.Player, f.Card)) ?? 0)
+                : (f.Card.LastController ?? f.Card.Owner, Toughness ? f.Card.LastToughness : f.Card.LastPower);
+            Rules.GainLife(x.G, seat, n);
+        }
+    }
+}
+
+/// <summary>Path to Exile: "Its controller may search their library ...", Questing Phelddagrif: "Target opponent may draw
+/// a card": <see cref="Then"/> waits on that player's phone, theirs to do or skip.</summary>
+/// <param name="Slot">The card ("its controller", as it last was) or player choice.</param>
+public record PlayerMayEffect(Who Who, int Slot, Ability Then) : Effect
+{
+    /// <summary>Relic of Progenitus: they have to (it isn't skipped as a "may").</summary>
+    public bool Must { get; init; }
+
+    public override void Apply(EffectContext x)
+    {
+        IEnumerable<int> seats = Who == Who.ControllerOf
+            ? x.Slot(Slot).Where(id => id > 0).Select(id => x.G.TryFind(id)).OfType<(GamePlayer Player, Zone Zone, GameCard Card)>()
+                .Select(f => f.Zone == Zone.Battlefield ? f.Player.Seat : f.Card.LastController ?? f.Card.Owner)
+            : x.Players(Who, Slot).Select(p => p.Seat);
+        foreach (var seat in seats.Distinct())
+        {
+            x.G.Pending.Add(new PendingTrigger(x.G.NextPendingId++, seat, x.Source.CardId, x.Source.Id.Name, x.Source.Info, -1, null,
+                Custom: Then with { Optional = !Must }));
+            x.G.Triggered.Add(x.Source.Id.Name);
+        }
+    }
+}
+
+/// <summary>Moment's Peace: "Prevent all combat damage that would be dealt this turn".</summary>
+public record FogEffect : Effect
+{
+    public override void Apply(EffectContext x)
+    {
+        x.G.FogTurn = x.G.Turn;
+        x.G.Notes.Add(Strings.Get("log.rules.fog"));
+    }
+}
+
+/// <summary>Coiling Oracle: "reveal the top card of your library. If it's a land card, put it onto the battlefield.
+/// Otherwise, put that card into your hand."</summary>
+public record RevealTopSortEffect(CardFilter Filter, Zone IfTo, bool Tapped, Zone ElseTo) : Effect
+{
+    public override void Apply(EffectContext x)
+    {
+        if (x.Me.Library.FirstOrDefault() is not { } top) return;
+        var yes = Filter.Matches(top.Info, false);
+        x.G.Notes.Add(Strings.Get("log.rules.revealedTop", new { card = top.Id.Name }));
+        var to = yes ? IfTo : ElseTo;
+        new MoveAction(top.CardId, to, to == Zone.Battlefield ? x.Seat : null, Bottom: to == Zone.Library, Tapped: yes && Tapped) { Seat = x.Seat }.Apply(x.G);
+    }
+}
+
+/// <summary>A condition a static ability holds under ("as long as you control your commander").</summary>
+/// <param name="Kind">"graveyard" (N or more cards in your graveyard), "commander" (you control your commander),
+/// "control" (you control a card matching <see cref="Filter"/>).</param>
+public sealed record StaticCondition(string Kind, int N = 0, CardFilter? Filter = null);
+
+/// <summary>What a static bonus is multiplied by ("for each card in your hand").</summary>
+/// <param name="Kind">"hand", "graveyard" (cards in your graveyard), "commanderCasts" (times you've cast your commander
+/// from the command zone), "control" (cards you control matching <see cref="Filter"/>).</param>
+public sealed record StaticCount(string Kind, CardFilter? Filter = null);
+
+/// <summary>A +P/+T worked out live, like the others in Rules.StaticBoosts: on the card itself ("This creature gets +3/+3 as
+/// long as ..."), on the creature it is attached to ("Enchanted creature gets +1/+1 for each card in your hand"), or on
+/// creatures its controller controls ("Creatures you control get +1/+1 for each time ..."). <see cref="Keywords"/>:
+/// "and have trample" (the group, under the same condition).</summary>
+/// <param name="Who">"self", "attached" or "group".</param>
+public record StatBoostEffect(string Who, int P, int T, CardFilter? Filter = null, bool Other = false) : Effect
+{
+    public StaticCondition? Condition { get; init; }
+    public StaticCount? Per { get; init; }
+}
+
+/// <summary>"This creature can't block", "Enchanted creature can't attack or block, and its activated abilities can't be activated".</summary>
+public record CantEffect(bool Attached, bool Attack, bool Block, bool Abilities) : Effect;
 
 public record DestroyAllEffect(CardFilter Filter, Whose Whose) : Effect
 {
@@ -310,6 +502,8 @@ public record DestroyAllEffect(CardFilter Filter, Whose Whose) : Effect
     public bool Exile { get; init; }
     /// <summary>The Nipton Lottery: "destroy all other creatures": not this one.</summary>
     public int? Except { get; set; }
+    /// <summary>Wrath of God: "They can't be regenerated".</summary>
+    public bool NoRegen { get; init; }
 
     public override void Apply(EffectContext x)
     {
@@ -319,7 +513,7 @@ public record DestroyAllEffect(CardFilter Filter, Whose Whose) : Effect
         foreach (var c in all)
             if (x.G.TryFind(c.CardId) is { Zone: Zone.Battlefield })
             {
-                if (!Exile && Rules.Shielded(x.G, c)) continue;
+                if (!Exile && (Rules.Shielded(x.G, c) || !NoRegen && Rules.Regenerated(x.G, c))) continue;
                 x.Move(c, Exile ? Zone.Exile : Zone.Graveyard);
                 x.Destroyed.Add(c.CardId);
             }
@@ -504,9 +698,9 @@ public record LookPutEffect(int N, int Slot, Zone To, bool Tapped) : Effect
     public override void Apply(EffectContext x)
     {
         var top = x.Me.Library.Take(N).ToList();
-        var pick = top.FirstOrDefault(c => x.Slot(Slot).Contains(c.CardId));
-        if (pick != null) x.Move(pick, To, Tapped, To == Zone.Battlefield ? x.Seat : null);
-        var rest = top.Where(c => c != pick).ToList();
+        var picks = top.Where(c => x.Slot(Slot).Contains(c.CardId)).ToList();
+        foreach (var pick in picks) x.Move(pick, To, Tapped, To == Zone.Battlefield ? x.Seat : null);
+        var rest = top.Where(c => !picks.Contains(c)).ToList();
         foreach (var c in rest) x.Me.Library.Remove(c);
         var rng = new Random(x.Seed);
         x.Me.Library.AddRange(rest.OrderBy(_ => rng.Next()));
@@ -591,7 +785,105 @@ public record IfKickedEffect(Effect[] Then) : Effect
 
 /// <summary>Static: "Rats you control have deathtouch" (<see cref="Filter"/>), "Equipped creature has trample"
 /// (<see cref="Attached"/>). Looked at by <see cref="Rules.HasKeyword"/>.</summary>
-public record GrantKeywordEffect(CardFilter? Filter, bool Other, bool Attached, string[] Keywords) : Effect;
+public record GrantKeywordEffect(CardFilter? Filter, bool Other, bool Attached, string[] Keywords) : Effect
+{
+    /// <summary>Thunderfoot Baloth: only "as long as you control your commander".</summary>
+    public StaticCondition? Condition { get; init; }
+    /// <summary>Anger: "As long as this card is in your graveyard ...": works from the graveyard (only).</summary>
+    public bool FromGraveyard { get; init; }
+    /// <summary>Concordant Crossroads: "All creatures have haste": everyone's.</summary>
+    public bool AllPlayers { get; init; }
+}
+
+/// <summary>Static: "All Slivers have "{3}, Sacrifice this permanent: Destroy target permanent."", "Sliver creatures
+/// you control have "When this creature enters, ..."": the cards matching <see cref="Filter"/> (everyone's with
+/// <see cref="AllPlayers"/>, else only the controller's) have these abilities too (<see cref="GameCard.Granted"/>,
+/// kept up to date by <see cref="Rules.RefreshGrants"/>). <see cref="Mana"/>: "{T}: Add one mana of any color." ("*").
+/// <see cref="FromGraveyard"/>: Sliver Gravemother's encore, on the controller's graveyard cards instead.</summary>
+public record GrantAbilityEffect(CardFilter Filter, bool AllPlayers, Ability[] Granted, string Mana = "") : Effect
+{
+    public bool FromGraveyard { get; init; }
+    /// <summary>Karametra's Favor: "Enchanted creature has "{T}: Add one mana of any color."": the card it is attached to.</summary>
+    public bool Attached { get; init; }
+    /// <summary>Rishkar: "Each creature you control with a counter on it has ...".</summary>
+    public bool WithCounters { get; init; }
+}
+
+/// <summary>Diffusion Sliver: "Whenever a Sliver creature you control becomes the target of a spell or ability an
+/// opponent controls, counter that spell or ability unless its controller pays {2}." Checked as the spell or ability
+/// resolves with its targets (Rules.TargetTax): paid from its controller's untapped mana if they can, else countered.</summary>
+public record TargetTaxEffect(CardFilter Filter, string Cost) : Effect;
+
+/// <summary>Static, everyone's: "Slivers can't be blocked except by Slivers" (Shifting Sliver).</summary>
+public record BlockOnlyByEffect(CardFilter Attackers, CardFilter Blockers) : Effect;
+
+/// <summary>Static: "Any player may cast Sliver spells as though they had flash" (Quick Sliver).</summary>
+public record FlashGrantEffect(CardFilter Filter) : Effect;
+
+/// <summary>Static: "This spell can't be countered" (<see cref="Filter"/> null: the card itself, wherever it is cast
+/// from), "Sliver spells can't be countered" (Root Sliver, everyone's spells).</summary>
+public record UncounterableEffect(CardFilter? Filter) : Effect;
+
+/// <summary>Hatchery Sliver: "Each Sliver spell you cast has replicate. The replicate cost is equal to its mana cost."</summary>
+public record ReplicateGrantEffect(CardFilter Filter) : Effect;
+
+/// <summary>Cavern of Souls: "As this land enters, choose a creature type" (kept in <see cref="GameCard.ChosenMode"/>).</summary>
+public record ChooseTypeEffect(int Slot) : Effect
+{
+    public override void Apply(EffectContext x)
+    {
+        if (x.Slot(Slot) is not [var id, ..] || Rules.CreatureTypeName(x.G, x.Seat, id) is not { } type) return;
+        if (x.G.TryFind(x.Source.CardId) is { Zone: Zone.Battlefield } f) f.Card.ChosenMode = type;
+        x.G.Notes.Add(Strings.Get("log.rules.chose", new { card = x.Source.Id.Name, what = type }));
+    }
+}
+
+/// <summary>Encore: (the card was exiled from the graveyard to pay for it) for each opponent, a token copy of it that
+/// attacks that opponent this turn, with haste; they are sacrificed at the beginning of the next end step.</summary>
+public record EncoreEffect : Effect
+{
+    public override void Apply(EffectContext x)
+    {
+        var me = x.Me;
+        var made = new List<GameCard>();
+        foreach (var o in x.G.Players.Where(o => o.Seat != x.Seat && !o.Lost))
+        {
+            var copy = x.Source.Clone();
+            copy.ResetBattlefieldState();
+            copy.CardId = x.G.NextCardId++;
+            copy.Owner = x.Seat;
+            copy.IsToken = true;
+            copy.IsCommander = false;
+            copy.TimesCast = 0;
+            copy.Imprinted = [];
+            copy.UntilLeaves = [];
+            copy.TempKeywords.Add("haste");
+            (copy.X, copy.Y) = x.G.FreeSpot(me, copy, null);
+            me.Battlefield.Add(copy);
+            x.G.BringToFront(copy);
+            Rules.Entered(x.G, copy, me);
+            Rules.Created(x.G, copy, me);
+            copy.AttackTarget = o.Seat;
+            made.Add(copy);
+            x.G.Notes.Add(Strings.Get("log.rules.encore", new { card = copy.Id.Name, player = o.Name }));
+        }
+        if (made.Count == 0) return;
+        // "Sacrifice them at the beginning of the next end step."
+        var ids = made.Select(c => c.CardId).ToArray();
+        var ab = new Ability(AbilityKind.Triggered, Strings.Get("rules.encoreSacrifice", new { card = x.Source.Id.Name }), [new SacrificeIdsEffect(ids)], true, []);
+        x.G.Delayed.Add(new PendingTrigger(x.G.NextPendingId++, x.Seat, x.Source.CardId, x.Source.Id.Name, x.Source.Info, -1, null, Custom: ab));
+    }
+}
+
+/// <summary>Sacrifice these cards, if they are still on the battlefield (encore's tokens at the end step).</summary>
+public record SacrificeIdsEffect(int[] Ids) : Effect
+{
+    public override void Apply(EffectContext x)
+    {
+        foreach (var id in Ids)
+            if (x.G.TryFind(id) is { Zone: Zone.Battlefield } f) Rules.Sacrifice(x.G, f.Player.Seat, f.Card);
+    }
+}
 
 /// <summary>"Target creature gains flying until end of turn": until the turn ends (<see cref="GameCard.TempKeywords"/>).</summary>
 public record GainKeywordsEffect(CardRef Who, string[] Keywords) : Effect
@@ -646,8 +938,14 @@ public record HandPickEffect(Who Who, int Slot, CardFilter Filter, string What) 
 /// <summary>The cards picked (choice <see cref="Slot"/>) are discarded by whoever holds them.</summary>
 public record DiscardChosenEffect(int Slot) : Effect
 {
+    /// <summary>Compulsive Research: "discards two cards unless they discard a land card": two cards, or one land.</summary>
+    public int OrOneLand { get; init; }
+
     public override void Apply(EffectContext x)
     {
+        var picked = x.Slot(Slot).Select(id => x.G.TryFind(id)).OfType<(GamePlayer Player, Zone Zone, GameCard Card)>().ToList();
+        if (OrOneLand > 0 && !(picked.Count == 1 && picked[0].Card.IsLand) && picked.Count < Math.Min(OrOneLand, picked.FirstOrDefault().Player?.Hand.Count ?? 0))
+            throw new GameRuleException(Strings.Get("error.rules.discardOrLand", new { n = OrOneLand }));
         foreach (var id in x.Slot(Slot))
             if (x.G.TryFind(id) is { Zone: Zone.Hand } f) new MoveAction(id, Zone.Graveyard) { Seat = f.Player.Seat }.Apply(x.G);
     }
@@ -656,6 +954,9 @@ public record DiscardChosenEffect(int Slot) : Effect
 /// <summary>Mind Rot: "Target player discards two cards" (they pick, on their phone); Hymn to Tourach: "... at random".</summary>
 public record DiscardEffect(Who Who, int Slot, int N, bool Random) : Effect
 {
+    /// <summary>Compulsive Research: "unless they discard a land card": one land will do.</summary>
+    public bool UnlessLand { get; init; }
+
     public override void Apply(EffectContext x)
     {
         foreach (var p in x.Players(Who, Slot).ToList())
@@ -670,8 +971,8 @@ public record DiscardEffect(Who Who, int Slot, int N, bool Random) : Effect
                 x.G.Notes.Add(Strings.Get("log.rules.discardedRandom", new { name = p.Name, cards = string.Join(Strings.Get("list.comma"), gone.Select(c => c.Id.Name)) }));
                 continue;
             }
-            var choice = new ChoiceSpec(ChoiceKind.Card, Strings.Plural("rules.cardsToDiscard", n), CardFilter.Any, Zone.Hand, Whose.You, n, n);
-            var ab = new Ability(AbilityKind.Triggered, Strings.Plural("rules.discard", n), [new DiscardChosenEffect(0)], true, [choice]);
+            var choice = new ChoiceSpec(ChoiceKind.Card, Strings.Plural(UnlessLand ? "rules.cardsToDiscardOrLand" : "rules.cardsToDiscard", n), CardFilter.Any, Zone.Hand, Whose.You, UnlessLand ? 1 : n, n);
+            var ab = new Ability(AbilityKind.Triggered, Strings.Plural(UnlessLand ? "rules.discardOrLand" : "rules.discard", n), [new DiscardChosenEffect(0) { OrOneLand = UnlessLand ? n : 0 }], true, [choice]);
             x.G.Pending.Add(new PendingTrigger(x.G.NextPendingId++, p.Seat, x.Source.CardId, x.Source.Id.Name, x.Source.Info, -1, null, Custom: ab));
             x.G.Triggered.Add(x.Source.Id.Name);
         }
@@ -771,11 +1072,20 @@ public record SearchEffect(SearchAbility Search, int Slot) : Effect
         for (var i = 0; i < picks.Count; i++)
         {
             var to = Search.Split && i > 0 ? Zone.Hand : Search.To;
+            if (to == Zone.Library) continue; // on top after the shuffle, below
             x.Move(picks[i], to, Search.Tapped || Search.Split, to == Zone.Battlefield ? x.Seat : null);
         }
         if (Search.UntapIfFourLands && p.Battlefield.Count(c => c.IsLand) >= 4)
             foreach (var c in picks) c.Tapped = false;
         GameState.Shuffle(p.Library, x.Seed);
+        // Enlightened Tutor: "then shuffle and put that card on top".
+        if (Search.To == Zone.Library)
+            foreach (var c in picks)
+            {
+                p.Library.Remove(c);
+                p.Library.Insert(0, c);
+                x.G.Notes.Add(Strings.Get("log.rules.toTop", new { card = c.Id.Name }));
+            }
         if (Search.GainLife > 0) Rules.GainLife(x.G, p.Seat, Search.GainLife);
     }
 }
@@ -787,6 +1097,17 @@ public record AttachEffect(int Slot) : Effect
     {
         if (x.Answers.ElementAtOrDefault(Slot) is [var target, ..])
             new AttachAction(x.Source.CardId, target) { Seat = x.Seat }.Apply(x.G);
+    }
+}
+
+/// <summary>Crew N: "This Vehicle becomes an artifact creature until end of turn" (the creatures were tapped as the cost).</summary>
+public record CrewEffect : Effect
+{
+    public override void Apply(EffectContext x)
+    {
+        if (x.G.TryFind(x.Source.CardId) is not { Zone: Zone.Battlefield }) return;
+        x.Source.Crewed = true;
+        x.G.Notes.Add(Strings.Get("log.rules.crewed", new { card = x.Source.Id.Name }));
     }
 }
 
@@ -890,6 +1211,10 @@ public record AttachedBoostEffect(int P, int T) : Effect;
 /// "GG" Overgrowth, "*" Fertile Ground). Used by <see cref="ManaPayment.Sources"/>.</summary>
 public record ExtraManaEffect(string Units) : Effect;
 
+/// <summary>Mirari's Wake: "Whenever you tap a land for mana, add one mana of any type that land produced." Counted by
+/// the automatic payment as more mana from each of its controller's lands (<see cref="ManaPayment.Extras"/>).</summary>
+public record LandManaDoubleEffect : Effect;
+
 /// <summary>Animate Dead entering: the creature card picked comes back from its graveyard under your control (tapped
 /// for Dance of the Dead) and this aura is attached to it.</summary>
 public record ReanimateEffect(int Slot) : Effect
@@ -916,6 +1241,8 @@ public record ReanimatedEffect(bool Tapped) : Effect;
 /// <summary>Static: "Other Zombies you control get +1/+1".</summary>
 public record LordEffect(bool Other, CardFilter Filter, int P, int T) : Effect
 {
+    /// <summary>Sliver Legion: "+1/+1 for each other Sliver on the battlefield" (other than the creature getting it).</summary>
+    public CardFilter? PerOther { get; init; }
     /// <summary>Nut Collector: "All Squirrels get ...": everyone's, not just yours.</summary>
     public bool AllPlayers { get; init; }
     /// <summary>"as long as there are seven or more cards in your graveyard".</summary>
@@ -932,6 +1259,11 @@ public record EntersTappedEffect(CardFilter? Unless, int Count) : Effect
     /// <summary>Choked Estuary: "you may reveal an Island or Swamp card from your hand. If you don't, this land enters
     /// tapped": untapped when there is one (it is revealed in the log).</summary>
     public CardFilter? RevealFromHand { get; init; }
+    /// <summary>Morphic Pool: "unless you have two or more opponents".</summary>
+    public int MinOpponents { get; init; }
+    /// <summary>Shock lands: "As this land enters, you may pay 2 life. If you don't, it enters tapped": enters tapped,
+    /// and its controller is asked whether to pay this much life to untap it.</summary>
+    public int PayLife { get; init; }
 }
 
 /// <param name="PerKick">Everflowing Chalice: "a charge counter on it for each time it was kicked".</param>
@@ -940,6 +1272,8 @@ public record EntersWithCountersEffect(int N, string Kind, bool XLife = false, b
     /// <summary>Unbreathing Horde: "for each other Zombie you control and each Zombie card in your graveyard".</summary>
     public CardFilter? PerOther { get; init; }
     public bool AlsoGraveyard { get; init; }
+    /// <summary>Golgari Grave-Troll: "for each creature card in your graveyard" (only there).</summary>
+    public CardFilter? PerGraveyard { get; init; }
 }
 
 /// <summary>Static: "Each land is a Swamp in addition to its other land types" (Urborg, Tomb of Yawgmoth; Yavimaya,
@@ -1012,6 +1346,9 @@ public record HideawayEffect(int N, int Slot) : Effect
 /// before it can be activated).</summary>
 public record PlayHiddenEffect(int MinAttackers = 0) : Effect
 {
+    /// <summary>Mosswort Bridge: "if creatures you control have total power 10 or greater".</summary>
+    public int MinPower { get; init; }
+
     public override void Apply(EffectContext x)
     {
         if (x.Source.HideawayCardId is not { } id || x.G.TryFind(id) is not { Zone: Zone.Exile } f) return;
@@ -1229,12 +1566,44 @@ public record ReturnEventEffect(int Counters) : Effect
 /// <summary>"Counter target spell": the spell picked (one waiting to resolve) doesn't; it stays in the graveyard.</summary>
 public record CounterSpellEffect(int Slot) : Effect
 {
+    /// <summary>Hinder: "put that card on your choice of the top or bottom of its owner's library instead": the mode
+    /// picked in this slot (1 top, 2 bottom).</summary>
+    public int? LibrarySlot { get; init; }
+    /// <summary>Overwhelming Intellect: "Draw cards equal to that spell's mana value": X is it.</summary>
+    public bool XManaValue { get; init; }
+
     public override void Apply(EffectContext x)
     {
         foreach (var id in x.Slot(Slot))
         {
+            // Root Sliver: "Sliver spells can't be countered".
+            if (x.G.TryFind(id) is { } uf && Rules.Uncounterable(x.G, uf.Card))
+            {
+                x.G.Notes.Add(Strings.Get("log.rules.cantBeCountered", new { card = uf.Card.Id.Name }));
+                continue;
+            }
             var gone = x.G.Pending.RemoveAll(t => t.SourceCardId == id && t.Custom == null && t.Of.Kind == AbilityKind.Spell);
-            if (gone > 0 && x.G.TryFind(id) is { } f) x.G.Notes.Add(Strings.Get("log.rules.countered", new { card = f.Card.Id.Name }));
+            // A permanent spell just cast (already on the battlefield): to its owner's graveyard, its enter triggers
+            // gone, and no "dies" from it.
+            if (gone == 0 && id == x.G.LastPermanentCast && x.G.TryFind(id) is { Zone: Zone.Battlefield })
+            {
+                x.G.Pending.RemoveAll(t => t.SourceCardId == id || t.EventCardId == id);
+                var before = x.G.Pending.Count;
+                new MoveAction(id, Zone.Graveyard) { Seat = x.Seat }.Apply(x.G);
+                for (var i = x.G.Pending.Count - 1; i >= before; i--)
+                    if (x.G.Pending[i].EventCardId == id) x.G.Pending.RemoveAt(i);
+                x.G.LastPermanentCast = null;
+                gone = 1;
+            }
+            if (gone == 0 || x.G.TryFind(id) is not { } f) continue;
+            x.G.Notes.Add(Strings.Get("log.rules.countered", new { card = f.Card.Id.Name }));
+            if (XManaValue) x.X = (int)f.Card.Info.ManaValue;
+            if (LibrarySlot is { } ls && f.Zone == Zone.Graveyard)
+            {
+                var bottom = x.Slot(ls) is [2, ..];
+                new MoveAction(id, Zone.Library, Bottom: bottom) { Seat = x.Seat }.Apply(x.G);
+                x.G.Notes.Add(Strings.Get(bottom ? "log.rules.toBottomOf" : "log.rules.toTopOf", new { card = f.Card.Id.Name }));
+            }
         }
     }
 }
@@ -1246,6 +1615,20 @@ public record ChooseColorEffect(int Slot) : Effect
     {
         if (x.Slot(Slot) is [var id, ..] && id is >= 1 and <= 5 && x.G.TryFind(x.Source.CardId) is { Zone: Zone.Battlefield } f)
             f.Card.ChosenColor = "WUBRG"[id - 1].ToString();
+    }
+}
+
+/// <summary>Phyrexian Processor: "As this artifact enters, pay any amount of life." Option id = amount + 1
+/// (<see cref="ChoiceSpec.LifeAmount"/>); never more than leaves the player at 1.</summary>
+public record PayLifeAsEntersEffect(int Slot) : Effect
+{
+    public override void Apply(EffectContext x)
+    {
+        if (x.Slot(Slot) is not [var id, ..] || x.G.TryFind(x.Source.CardId) is not { Zone: Zone.Battlefield } f) return;
+        var p = x.G.Player(x.Seat);
+        var n = Math.Clamp(id - 1, 0, Math.Max(0, p.Life - 1));
+        f.Card.PaidLife = n;
+        p.Life -= n;
     }
 }
 
@@ -1449,13 +1832,160 @@ public record MoveCounterEffect(string Kind, int Slot) : Effect
     }
 }
 
+/// <summary>Aura Mutation: "where X is that enchantment's mana value": X is the mana value of the card in <see cref="Slot"/>.</summary>
+public record SetXManaValueEffect(int Slot) : Effect
+{
+    public override void Apply(EffectContext x)
+    {
+        if (x.Slot(Slot) is [var id, ..] && id > 0 && x.G.TryFind(id) is { } f) x.X = (int)f.Card.Info.ManaValue;
+    }
+}
+
+/// <summary>Great Oak Guardian: "creatures target player controls get +2/+2 until end of turn. Untap them."</summary>
+public record PlayerGroupPumpEffect(int PlayerSlot, int P, int T, bool Untap) : Effect
+{
+    public override void Apply(EffectContext x)
+    {
+        foreach (var p in x.Players(Who.Target, PlayerSlot))
+        foreach (var c in p.Battlefield.Where(Rules.IsCreature).ToList())
+        {
+            if (P != 0 || T != 0) c.Boosts.Add(new Boost(P, T, null));
+            if (T < 0) x.Touched.Add(c.CardId);
+            if (Untap) c.Tapped = false;
+        }
+    }
+}
+
+/// <summary>Trostani Discordant: "each player gains control of all creatures they own".</summary>
+public record OwnersRegainEffect : Effect
+{
+    public override void Apply(EffectContext x)
+    {
+        foreach (var p in x.G.Players)
+        foreach (var c in p.Battlefield.Where(c => Rules.IsCreature(c) && c.Owner != p.Seat).ToList())
+        {
+            new MoveAction(c.CardId, Zone.Battlefield, c.Owner) { Seat = x.Seat }.Apply(x.G);
+            c.ControlReturnSeat = 0;
+            c.ControlUntilGone = null;
+            x.G.Notes.Add(Strings.Get("log.rules.gainedControl", new { player = x.G.Name(c.Owner), card = c.Id.Name }));
+        }
+    }
+}
+
+/// <summary>Prison Term: "you may attach this Aura to that creature": the one that set it off.</summary>
+public record AttachToEventEffect : Effect
+{
+    public override void Apply(EffectContext x)
+    {
+        if (x.EventCardId is { } e && x.G.TryFind(e) is { Zone: Zone.Battlefield } && x.G.TryFind(x.Source.CardId) is { Zone: Zone.Battlefield })
+            new AttachAction(x.Source.CardId, e) { Seat = x.Seat }.Apply(x.G);
+    }
+}
+
+/// <summary>Populate: a token that's a copy of the creature token picked in <see cref="Slot"/>.</summary>
+public record PopulateEffect(int Slot) : Effect
+{
+    public override void Apply(EffectContext x)
+    {
+        foreach (var id in x.Slot(Slot))
+            if (x.G.TryFind(id) is { Zone: Zone.Battlefield } f)
+                new CopyAction(id) { Seat = x.Seat }.Apply(x.G);
+    }
+}
+
+/// <summary>Rhystic Study: "you may draw a card unless that player pays {1}": the player who cast the spell gets to
+/// pay on their phone; if they skip it, <see cref="Else"/> happens for this ability's controller.</summary>
+public record UnlessPaysEffect(string Cost, Effect[] Else) : Effect
+{
+    public override void Apply(EffectContext x)
+    {
+        var seat = x.EventCardId is { } e && x.G.TryFind(e) is { } f ? f.Card.Owner : x.EventSeat ?? -1;
+        if (seat < 0 || seat == x.Seat)
+        {
+            foreach (var el in Else) el.Apply(x);
+            return;
+        }
+        var text = Strings.Get("rules.payOrElse", new { cost = Cost, card = x.Source.Id.Name, player = x.G.Name(x.Seat) });
+        x.G.Pending.Add(new PendingTrigger(x.G.NextPendingId++, seat, x.Source.CardId, x.Source.Id.Name, x.Source.Info, -1, null,
+            Custom: new Ability(AbilityKind.Triggered, text, [new PayEffect(Cost)], true, []) { OnSkip = [new AsSeatEffect(x.Seat, Else)] }));
+        x.G.Triggered.Add(x.Source.Id.Name);
+    }
+}
+
+/// <summary>Effects done for another player (<see cref="Seat"/>) than the one resolving them.</summary>
+public record AsSeatEffect(int Seat, Effect[] Inner) : Effect
+{
+    public override void Apply(EffectContext x)
+    {
+        var y = new EffectContext { G = x.G, Seat = Seat, Source = x.Source, Answers = x.Answers, Seed = x.Seed, X = x.X, EventCardId = x.EventCardId, EventSeat = x.EventSeat, TriggerTurn = x.TriggerTurn };
+        foreach (var e in Inner) e.Apply(y);
+        x.Touched.UnionWith(y.Touched);
+    }
+}
+
+/// <summary>Static, Ghostly Prison: "Creatures can't attack you unless their controller pays {2} for each creature
+/// they control that's attacking you": each attacker's controller is asked to pay as it attacks (see Rules.Attacked).</summary>
+public record AttackTaxEffect(string Cost) : Effect;
+
+/// <summary>An attacker whose tax wasn't paid goes back off the front line.</summary>
+public record LeaveCombatEffect(int CardId) : Effect
+{
+    public override void Apply(EffectContext x)
+    {
+        if (x.G.TryFind(CardId) is not { Zone: Zone.Battlefield } f || !f.Card.InCombat) return;
+        f.Card.Y = 0.6;
+        f.Card.AttackTarget = null;
+        f.Player.AttackersThisTurn = Math.Max(0, f.Player.AttackersThisTurn - 1);
+        x.G.Notes.Add(Strings.Get("log.rules.leftCombat", new { card = f.Card.Id.Name }));
+    }
+}
+
+/// <summary>Static, Avatar of Woe: "If there are ten or more creature cards total in all graveyards, this spell costs
+/// {6} less to cast".</summary>
+public record SelfCostReduceEffect(int N, CardFilter Filter, int Min) : Effect;
+
+/// <summary>Edge of Autumn: "If you control four or fewer lands, ...".</summary>
+public record IfControlAtMostEffect(CardFilter Filter, int N, Effect[] Then) : Effect
+{
+    public override void Apply(EffectContext x)
+    {
+        if (x.Me.Battlefield.Count(Filter.Matches) <= N) foreach (var e in Then) e.Apply(x);
+        else x.G.Notes.Add(Strings.Get("log.rules.notSo.controlAtMost", new { n = N }));
+    }
+}
+
+/// <summary>Static, Confiscate: "You control enchanted permanent" (while it stays attached; see Rules.AfterAction).</summary>
+public record ControlEnchantedEffect : Effect;
+
+/// <summary>Static, Champion of Lambholt: "Creatures with power less than this creature's power can't block creatures
+/// you control".</summary>
+public record SmallCantBlockEffect : Effect;
+
+/// <summary>"Regenerate this creature" / "Regenerate target creature": a shield for this turn (see Rules.Regenerated).</summary>
+public record RegenerateEffect(CardRef What) : Effect
+{
+    public override void Apply(EffectContext x)
+    {
+        foreach (var c in x.Cards(What).ToList())
+        {
+            if (x.G.TryFind(c.CardId) is not { Zone: Zone.Battlefield }) continue;
+            if (c.RegenTurn != x.G.Turn) (c.RegenShields, c.RegenTurn) = (0, x.G.Turn);
+            c.RegenShields++;
+            x.G.Notes.Add(Strings.Get("log.rules.regenShield", new { card = c.Id.Name }));
+        }
+    }
+}
+
 /// <summary>Kellogg: "Gain control of target creature for as long as you control Kellogg" (<see cref="WhileSource"/>);
 /// otherwise until end of turn.</summary>
 public record GainControlEffect(int Slot, bool WhileSource) : Effect
 {
+    /// <summary>Sliver Overlord: "Gain control of target Sliver" (for good).</summary>
+    public bool Forever { get; init; }
+
     public override void Apply(EffectContext x)
     {
-        foreach (var c in x.Cards(new CardRef(Slot)).ToList()) Rules.TakeControl(x.G, x.Seat, c, WhileSource ? x.Source.CardId : null);
+        foreach (var c in x.Cards(new CardRef(Slot)).ToList()) Rules.TakeControl(x.G, x.Seat, c, WhileSource ? x.Source.CardId : null, Forever);
     }
 }
 
@@ -1585,7 +2115,7 @@ public record CastVoteEffect(int VoteId, int Slot, int Voters) : Effect
         }
         var most = counts.Values.Max();
         foreach (var id in counts.Where(kv => kv.Value == most).Select(kv => kv.Key))
-            if (x.G.TryFind(id) is { Zone: Zone.Battlefield } f && !f.Card.Info.Keywords.Contains("indestructible") && !Rules.Shielded(x.G, f.Card))
+            if (x.G.TryFind(id) is { Zone: Zone.Battlefield } f && !f.Card.Info.Keywords.Contains("indestructible") && !Rules.Shielded(x.G, f.Card) && !Rules.Regenerated(x.G, f.Card))
                 new MoveAction(id, Zone.Graveyard) { Seat = x.Seat }.Apply(x.G);
     }
 }

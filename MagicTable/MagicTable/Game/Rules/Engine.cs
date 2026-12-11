@@ -18,17 +18,36 @@ public sealed record PendingTrigger(int Id, int Seat, int SourceCardId, string N
     /// <summary>Imp's Mischief: another player picks its targets (and resolves it); it stays <see cref="Seat"/>'s.</summary>
     public int? Chooser { get; init; }
 
-    public Ability Of => Custom ?? Info.Abilities[Ability];
+    /// <summary>An ability the card had from another card (<see cref="GameCard.Granted"/>) as it triggered.</summary>
+    public Ability? Extra { get; init; }
+
+    public Ability Of => Custom ?? Extra ?? Info.Abilities[Ability];
 }
 
 /// <summary>A choice as shown on a phone: what to pick, and the cards or players it can be.</summary>
-public record ChoiceView(string Kind, string Prompt, int Min, int Max, OptionView[] Options);
+/// <param name="CrewPower">Crew N: the picks' total power must be at least this (see <see cref="OptionView.Power"/>).</param>
+public record ChoiceView(string Kind, string Prompt, int Min, int Max, OptionView[] Options)
+{
+    public int CrewPower { get; init; }
+}
 
 /// <param name="Id">CardId, or -SeatIndex for a player.</param>
-public record OptionView(int Id, string Label);
+public record OptionView(int Id, string Label)
+{
+    /// <summary>Crew: the creature's power.</summary>
+    public int? Power { get; init; }
+    /// <summary>The card's art (search, scry, targets), so the phone can show it; null for players, modes, face-down cards.</summary>
+    public string? ArtUuid { get; init; }
+
+    public static OptionView Of(GameCard c, string label) =>
+        new(c.CardId, label) { ArtUuid = c.FaceDown || c.Id.ArtUuid == "" ? null : c.Id.ArtUuid };
+}
 
 /// <summary>An activated ability as shown on the phone. <see cref="Blocked"/>: why it can't be used right now.</summary>
-public record AbilityView(int Index, string Text, bool Supported, bool FromHand, string? Blocked, ChoiceView[] Choices);
+/// <param name="Mana">Its mana cost ("{4}"), null when it has none.</param>
+/// <param name="PayWith">The mana sources the game would tap for it (ManaView.CardId), when it can be used.</param>
+public record AbilityView(int Index, string Text, bool Supported, bool FromHand, string? Blocked, ChoiceView[] Choices, string[]? ByHand = null,
+    string? Mana = null, int[]? PayWith = null);
 
 /// <summary>
 /// Runs what cards say (see Rules/Parser.cs): queues triggers when cards enter, die, attack, at upkeep and end step;
@@ -37,10 +56,54 @@ public record AbilityView(int Index, string Text, bool Supported, bool FromHand,
 /// </summary>
 public static class Rules
 {
-    /// <summary>A card's abilities; Havengul Lich's include the activated abilities it has borrowed this turn (after its own).</summary>
+    /// <summary>A card's abilities; Havengul Lich's include the activated abilities it has borrowed this turn (after its own);
+    /// then the ones other cards give it ("All Slivers have "..."", see <see cref="RefreshGrants"/>).</summary>
     public static Ability[] Abilities(GameCard c) => c.FaceDown || c.Transformed ? []
-        : c.Borrowed is { } b ? [..c.Info.Abilities, ..b.Abilities.Where(a => a is { Kind: AbilityKind.Activated, FromHand: false, FromGraveyard: false })]
-        : c.Info.Abilities;
+        : c.Borrowed is null && c.Granted.Length == 0 ? c.Info.Abilities
+        : [..c.Info.Abilities, ..c.Borrowed?.Abilities.Where(a => a is { Kind: AbilityKind.Activated, FromHand: false, FromGraveyard: false }) ?? [], ..c.Granted];
+
+    /// <summary>Sliver Gravemother's "encore {X}, where X is its mana value": one ability per mana value.</summary>
+    private static readonly Dictionary<int, Ability> EncoreByMv = [];
+
+    public static Ability Encore(string cost) => new(AbilityKind.Activated, Strings.Get("rules.encore", new { cost }), [new EncoreEffect()], true, [],
+        new AbilityCost(cost, false, 0, false, false, 0) { ExileSelf = true }) { FromGraveyard = true, OnlyIf = "sorcery" };
+
+    /// <summary>Work out what each card has from other cards' "have" statics (<see cref="GrantAbilityEffect"/>):
+    /// <see cref="GameCard.Granted"/> and <see cref="GameCard.GrantedMana"/>. Done before triggers are looked for,
+    /// abilities are used and mana is counted, and after every action.</summary>
+    public static void RefreshGrants(GameState g)
+    {
+        var grants = g.Players.SelectMany(p => p.Battlefield.Where(s => !s.FaceDown && !s.Transformed)
+            .SelectMany(s => s.Info.Abilities.Where(a => a.Kind == AbilityKind.Static).SelectMany(a => a.Effects).OfType<GrantAbilityEffect>()
+                .Select(e => (Player: p, Source: s, Grant: e)))).ToList();
+        foreach (var p in g.Players)
+        foreach (var zone in new[] { Zone.Battlefield, Zone.Graveyard, Zone.Hand, Zone.Exile, Zone.Library, Zone.Command })
+        foreach (var c in p.Cards(zone))
+        {
+            List<Ability>? granted = null;
+            var mana = "";
+            if (grants.Count > 0 && !c.FaceDown && zone is Zone.Battlefield or Zone.Graveyard)
+                foreach (var (gp, source, e) in grants)
+                {
+                    if (e.FromGraveyard != (zone == Zone.Graveyard)) continue;
+                    if (e.Attached ? source.AttachedTo != c.CardId
+                        : zone == Zone.Graveyard ? gp != p || c.Owner != p.Seat : gp != p && !e.AllPlayers) continue;
+                    if (!e.Filter.Matches(c) || e.WithCounters && c.Counters.Values.All(v => v <= 0)) continue;
+                    granted ??= [];
+                    foreach (var a in e.Granted)
+                    {
+                        var ab = a.Effects is [EncoreEffect] && a.Cost?.Mana == "{X}"
+                            ? EncoreByMv.TryGetValue((int)c.Info.ManaValue, out var en) ? en : EncoreByMv[(int)c.Info.ManaValue] = Encore($"{{{(int)c.Info.ManaValue}}}")
+                            : a;
+                        // Two Necrotic Slivers: one "{3}, Sacrifice ..." to pick from. Triggers do happen once for each.
+                        if (ab.Kind == AbilityKind.Triggered || !granted.Any(x => x.Text == ab.Text)) granted.Add(ab);
+                    }
+                    if (e.Mana != "") mana = mana == "*" || e.Mana == "*" ? "*" : string.Concat("WUBRGC".Where((mana + e.Mana).Contains));
+                }
+            c.Granted = granted?.ToArray() ?? [];
+            c.GrantedMana = mana;
+        }
+    }
 
     // ---- Types ----
 
@@ -131,7 +194,7 @@ public static class Rules
     public static bool PreventsDamage(GameCard c) => c.Counters.GetValueOrDefault("shield") > 0 ||
         Abilities(c).Where(a => a.Kind == AbilityKind.Static).SelectMany(a => a.Effects).OfType<PreventDamageEffect>().Any();
 
-    private static IEnumerable<T> StaticsOf<T>(GamePlayer p) where T : Effect =>
+    public static IEnumerable<T> StaticsOf<T>(GamePlayer p) where T : Effect =>
         p.Battlefield.Where(c => !c.FaceDown).SelectMany(c => Abilities(c).Where(a => a.Kind == AbilityKind.Static).SelectMany(a => a.Effects)).OfType<T>();
 
     /// <summary>Life gained by an effect or lifelink: Tainted Remedy turns an opponent's gain into a loss; "Whenever
@@ -147,6 +210,7 @@ public static class Rules
             return -n;
         }
         p.Life += n;
+        p.Stats.LifeGained += n;
         foreach (var c in p.Battlefield.ToList())
         {
             var abilities = Abilities(c);
@@ -173,10 +237,53 @@ public static class Rules
     public static void DealtDamage(GameState g, GameCard source, int toSeat)
     {
         if (source.FaceDown || g.TryFind(source.CardId) is not { Zone: Zone.Battlefield } f) return;
-        var own = source.Info.Abilities;
+        var own = Abilities(source);
         for (var i = 0; i < own.Length; i++)
             if (own[i].Trigger is { Event: TriggerEvent.DealsCombatDamage, Self: true, AnyDamage: true } t && !(t.ToOpponent && toSeat == f.Player.Seat) && ModeOk(source, own[i]))
                 Queue(g, f.Player.Seat, source, i, source.CardId, eventSeat: toSeat);
+    }
+
+    /// <summary>Damage <paramref name="n"/> dealt by <paramref name="source"/> to a creature <paramref name="to"/> (or the
+    /// player in <paramref name="toSeat"/>): "Whenever this creature is dealt damage, create that many ..." (Hornet Nest),
+    /// "Whenever this creature deals combat damage to a creature, destroy that creature" (Stinkweed Imp), "Whenever
+    /// enchanted creature deals damage, you gain that much life" (Armadillo Cloak). X is how much.</summary>
+    public static void Damaged(GameState g, GameCard source, GameCard? to, int toSeat, int n, bool combat)
+    {
+        if (n <= 0) return;
+        GamePlayer Holder(GameCard c) => g.TryFind(c.CardId) is { } f ? (f.Zone == Zone.Battlefield ? f.Player : g.Player(c.Owner)) : g.Player(c.Owner);
+        RefreshGrants(g);
+        if (to is { FaceDown: false })
+        {
+            var own = Abilities(to);
+            for (var i = 0; i < own.Length; i++)
+                if (own[i].Trigger is { Event: TriggerEvent.IsDealtDamage, Self: true } && ModeOk(to, own[i]))
+                    Queue(g, Holder(to).Seat, to, i, to.CardId, n);
+        }
+        bool Counts(TriggerSpec t) => (!t.CombatOnly || combat) && (!t.ToCreature || to != null && IsCreature(to));
+        if (!source.FaceDown)
+        {
+            var own = Abilities(source);
+            for (var i = 0; i < own.Length; i++)
+                if (own[i].Trigger is { Event: TriggerEvent.DealsDamage, Self: true } t && Counts(t) && ModeOk(source, own[i]))
+                    Queue(g, Holder(source).Seat, source, i, to?.CardId ?? source.CardId, n, to == null ? toSeat : null);
+        }
+        // Its aura or equipment: "Whenever enchanted creature deals damage".
+        foreach (var p in g.Players)
+        foreach (var s in p.Battlefield.Where(s => s.AttachedTo == source.CardId).ToList())
+        {
+            var abilities = Abilities(s);
+            for (var i = 0; i < abilities.Length; i++)
+                if (abilities[i].Trigger is { Event: TriggerEvent.DealsDamage, Host: true } t && Counts(t) && ModeOk(s, abilities[i]))
+                    Queue(g, p.Seat, s, i, source.CardId, n, to == null ? toSeat : null);
+        }
+    }
+
+    /// <summary>A card was cycled: "When you cycle this card, ..." (Resounding Thunder, Krosan Tusker).</summary>
+    public static void Cycled(GameState g, int seat, GameCard card)
+    {
+        var own = card.Info.Abilities;
+        for (var i = 0; i < own.Length; i++)
+            if (own[i].Trigger is { Event: TriggerEvent.Cycled }) Queue(g, seat, card, i, card.CardId);
     }
 
     /// <summary>The draw step of <paramref name="seat"/>'s turn (Teferi's Puzzle Box): after the turn's draw, done by
@@ -188,6 +295,42 @@ public static class Rules
         p.DrawStepTurn = g.Turn;
         TurnEvent(g, TriggerEvent.DrawStep, seat);
     }
+
+    /// <summary>Move the active player's turn forward to <paramref name="to"/> (never back), with what happens as each
+    /// phase on the way begins: main phase and beginning-of-combat triggers, the end step's (delayed ones included).
+    /// The draw step's triggers wait for the turn's draw (see <see cref="DrawStep"/>).</summary>
+    public static void ToPhase(GameState g, TurnPhase to)
+    {
+        while (g.Phase < to)
+        {
+            g.Phase++;
+            switch (g.Phase)
+            {
+                case TurnPhase.Main1:
+                    TurnEvent(g, TriggerEvent.MainPhase, g.ActiveSeat);
+                    break;
+                case TurnPhase.Combat:
+                    TurnEvent(g, TriggerEvent.BeginCombat, g.ActiveSeat);
+                    break;
+                case TurnPhase.End:
+                    g.WaitingBeforeEndStep = g.Pending.Select(t => t.Id).ToHashSet();
+                    // "At the beginning of the next end step" (Grave Betrayal).
+                    foreach (var d in g.Delayed)
+                    {
+                        g.Pending.Add(d);
+                        g.Triggered.Add(d.Name);
+                    }
+                    g.Delayed.Clear();
+                    TurnEvent(g, TriggerEvent.EndStep, g.ActiveSeat);
+                    break;
+            }
+        }
+    }
+
+    /// <summary>The active player did something only done in a main phase (played a land, cast a sorcery-speed spell):
+    /// before combat that is the first main phase, during combat the second (combat is over).</summary>
+    public static void MainPhase(GameState g) =>
+        ToPhase(g, g.Phase == TurnPhase.Combat ? TurnPhase.Main2 : TurnPhase.Main1);
 
     /// <summary>"Skip your draw step" (Wild Wasteland).</summary>
     public static bool SkipsDraw(GamePlayer p) =>
@@ -214,7 +357,11 @@ public static class Rules
             var f = e.ChosenType ? s.ChosenMode is { } t ? CardFilter.Parse(t) : null : e.Filter;
             if (f != null && f.Matches(card.Info, false)) n += e.N;
         }
-        if (card.Info.Keywords.Contains("affinity") || StaticsOf<AffinityGrantEffect>(p).Any(e => e.Filter.Matches(card.Info, false)))
+        foreach (var e in card.Info.Abilities.Where(a => a.Kind == AbilityKind.Static).SelectMany(a => a.Effects).OfType<SelfCostReduceEffect>())
+            if (g.Players.Sum(q => q.Graveyard.Count(e.Filter.Matches)) >= e.Min) n += e.N;
+        // Affinity for Slivers counts Slivers; Mycosynth Golem's grant (and an unreadable one) counts artifacts.
+        if (card.Info.AffinityFor is { } aff) n += p.Battlefield.Count(c => !c.FaceDown && aff.Matches(c));
+        else if (card.Info.Keywords.Contains("affinity") || StaticsOf<AffinityGrantEffect>(p).Any(e => e.Filter.Matches(card.Info, false)))
             n += p.Battlefield.Count(c => c.Type.Contains("Artifact"));
         return n;
     }
@@ -244,6 +391,35 @@ public static class Rules
         return true;
     }
 
+    /// <summary>Ghostly Prison: an attacker's controller is asked to pay for it; skipping takes it out of combat.</summary>
+    public static void AttackTax(GameState g, GameCard card, GamePlayer controller)
+    {
+        var defender = card.AttackTarget ?? (g.Players.Count == 2 ? g.Players.First(q => q != controller).Seat : (int?)null);
+        if (defender is not { } d) return;
+        foreach (var s in g.Player(d).Battlefield.Where(s => !s.FaceDown))
+        foreach (var e in Abilities(s).Where(a => a.Kind == AbilityKind.Static).SelectMany(a => a.Effects).OfType<AttackTaxEffect>())
+        {
+            var text = Strings.Get("rules.attackTax", new { cost = e.Cost, card = card.Id.Name, by = s.Id.Name });
+            g.Pending.Add(new PendingTrigger(g.NextPendingId++, controller.Seat, s.CardId, s.Id.Name, s.Info, -1, card.CardId,
+                Custom: new Ability(AbilityKind.Triggered, text, [new PayEffect(e.Cost)], true, []) { OnSkip = [new LeaveCombatEffect(card.CardId)] }) { Turn = g.Turn });
+            g.Triggered.Add(s.Id.Name);
+        }
+    }
+
+    /// <summary>Regeneration: a creature with a shield from "Regenerate this creature" this turn isn't destroyed; it is
+    /// tapped, its damage is removed, and it leaves combat instead. True if so.</summary>
+    public static bool Regenerated(GameState g, GameCard c)
+    {
+        if (c.RegenTurn != g.Turn || c.RegenShields <= 0 || g.TryFind(c.CardId) is not { Zone: Zone.Battlefield }) return false;
+        c.RegenShields--;
+        c.Tapped = true;
+        c.Boosts.RemoveAll(b => b.Damage);
+        c.AttackTarget = null;
+        c.Blocking = null;
+        g.Notes.Add(Strings.Get("log.rules.regenerated", new { card = c.Id.Name }));
+        return true;
+    }
+
     /// <summary>Put onto the front line, attacking whom the controller's other attackers attack (Caesar's Soldiers,
     /// Paladin Elizabeth Taggerdy). Not "declared" as attackers: no attack triggers.</summary>
     public static void PutAttacking(GameState g, GamePlayer p, IEnumerable<GameCard> cards)
@@ -264,13 +440,14 @@ public static class Rules
 
     /// <summary>Gain control of <paramref name="c"/>: while <paramref name="whileSource"/> stays (Kellogg), or until
     /// end of turn (null).</summary>
-    public static void TakeControl(GameState g, int seat, GameCard c, int? whileSource)
+    public static void TakeControl(GameState g, int seat, GameCard c, int? whileSource, bool forever = false)
     {
         if (g.TryFind(c.CardId) is not { Zone: Zone.Battlefield } f) return;
         var from = f.Player.Seat;
         if (from != seat) new MoveAction(c.CardId, Zone.Battlefield, seat) { Seat = seat }.Apply(g);
         c.ControlReturnSeat = c.ControlReturnSeat != 0 ? c.ControlReturnSeat : from;
-        if (whileSource != null) c.ControlUntilGone = whileSource;
+        if (forever) (c.ControlUntilGone, c.ControlUntilTurn, c.ControlReturnSeat) = (null, 0, 0);
+        else if (whileSource != null) c.ControlUntilGone = whileSource;
         else c.ControlUntilTurn = g.Turn;
         g.Notes.Add(Strings.Get("log.rules.gainedControl", new { player = g.Name(seat), card = c.Id.Name }));
     }
@@ -319,12 +496,22 @@ public static class Rules
                     g.Notes.Add(Strings.Get("log.rules.revealedFor", new { card = shown.Id.Name, land = card.Id.Name }));
                 else card.Tapped = true;
             }
+            else if (e is EntersTappedEffect { PayLife: > 0 } pl)
+            {
+                // Shock lands: tapped, and its controller may pay the life to untap it.
+                card.Tapped = true;
+                Custom(g, controller.Seat, card, new Ability(AbilityKind.Triggered, Strings.Get("rules.payToUntap", new { n = pl.PayLife, card = card.Id.Name }),
+                    [new LifeEffect(Who.You, -pl.PayLife), new TapEffect(new CardRef(Self: true), false)], true, [], Optional: true));
+            }
+            else if (e is EntersTappedEffect { MinOpponents: > 0 } mo)
+                card.Tapped |= g.Players.Count(o => o != controller && !o.Lost) < mo.MinOpponents;
             else if (e is EntersTappedEffect t)
                 card.Tapped |= t.Unless == null || controller.Battlefield.Count(c => c != card && t.Unless.Matches(c, landTypes)) < t.Count;
             if (e is EntersWithCountersEffect w)
             {
                 var n = w.XLife ? Math.Max(0, controller.Life) : w.PerKick ? card.Kicked
                     : w.PerOther is { } po ? controller.Battlefield.Count(c => c != card && po.Matches(c)) + (w.AlsoGraveyard ? controller.Graveyard.Count(po.Matches) : 0)
+                    : w.PerGraveyard is { } pg ? controller.Graveyard.Count(pg.Matches)
                     : w.N;
                 if (n > 0) card.Counters[w.Kind] = card.Counters.GetValueOrDefault(w.Kind) + n;
             }
@@ -423,6 +610,7 @@ public static class Rules
         g.DiedTurn = g.Turn;
         if (controller.DiedCountTurn != g.Turn) (controller.DiedCount, controller.DiedCountTurn) = (0, g.Turn);
         controller.DiedCount++;
+        controller.Stats.CreaturesLost++;
         if (controller.DiedTypesTurn != g.Turn) (controller.DiedTypes, controller.DiedTypesTurn) = ([], g.Turn);
         foreach (var t in Subtypes(card)) controller.DiedTypes.Add(t);
         Fire(g, TriggerEvent.Dies, card, controller);
@@ -500,27 +688,65 @@ public static class Rules
     public static bool HasKeyword(GameState g, GameCard c, string keyword) =>
         !c.FaceDown && (c.Info.Keywords.Contains(keyword) || c.TempKeywords.Contains(keyword) || c.Counters.GetValueOrDefault(keyword) > 0 || Granted(g, c, keyword));
 
-    private static bool Granted(GameState g, GameCard c, string keyword)
+    private static bool Granted(GameState g, GameCard c, string keyword) => GrantedKeywords(g, c).Contains(keyword);
+
+    /// <summary>Keywords other cards give it, once for each card giving it ("poisonous 1" twice with two Virulent Slivers).</summary>
+    private static IEnumerable<string> GrantedKeywords(GameState g, GameCard c)
     {
         var controller = g.TryFind(c.CardId)?.Player;
         foreach (var p in g.Players)
-        foreach (var s in p.Battlefield)
+        foreach (var s in p.Battlefield.Concat(p.Graveyard))
         foreach (var e in Abilities(s).Where(a => a.Kind == AbilityKind.Static).SelectMany(a => a.Effects).OfType<GrantKeywordEffect>())
         {
-            if (!e.Keywords.Contains(keyword)) continue;
+            if (e.Condition is { } cond && !Holds(g, p, cond)) continue;
+            // Anger: only from the graveyard; the others only from the battlefield.
+            if (e.FromGraveyard != p.Graveyard.Contains(s)) continue;
             if (e.Attached ? s.AttachedTo == c.CardId
-                    : p == controller && (!e.Other || s != c) && IsCreature(c) && e.Filter?.Matches(c) != false)
-                return true;
+                    : (p == controller || e.AllPlayers) && (!e.Other || s != c) && IsCreature(c) && e.Filter?.Matches(c) != false)
+                foreach (var k in e.Keywords) yield return k;
         }
-        return false;
     }
+
+    /// <summary>The total N of a keyword with a number, printed or given ("poisonous 1", "afflict 2"); 0 if it has none.</summary>
+    public static int KeywordAmount(GameState g, GameCard c, string keyword) => c.FaceDown ? 0
+        : c.Info.Keywords.Concat(c.TempKeywords).Concat(GrantedKeywords(g, c))
+            .Sum(k => k.StartsWith(keyword + " ") && int.TryParse(k[(keyword.Length + 1)..], out var n) ? n : 0);
+
+    /// <summary>Can be cast any time it could cast an instant: it has flash, or Quick Sliver ("Any player may cast
+    /// Sliver spells as though they had flash").</summary>
+    public static bool HasFlash(GameState g, GameCard card) => card.Info.Flash
+        || g.Players.SelectMany(p => p.Battlefield).Where(s => !s.FaceDown)
+            .SelectMany(s => Abilities(s).Where(a => a.Kind == AbilityKind.Static).SelectMany(a => a.Effects)).OfType<FlashGrantEffect>()
+            .Any(e => e.Filter.Matches(card.Info, card.IsToken));
+
+    /// <summary>Root Sliver: "This spell can't be countered", "Sliver spells can't be countered".</summary>
+    public static bool Uncounterable(GameState g, GameCard card) =>
+        card.Info.Abilities.Where(a => a.Kind == AbilityKind.Static).SelectMany(a => a.Effects).OfType<UncounterableEffect>().Any(e => e.Filter == null)
+        || g.Players.SelectMany(p => p.Battlefield).Where(s => !s.FaceDown)
+            .SelectMany(s => Abilities(s).Where(a => a.Kind == AbilityKind.Static).SelectMany(a => a.Effects)).OfType<UncounterableEffect>()
+            .Any(e => e.Filter?.Matches(card.Info, card.IsToken) == true);
+
+    /// <summary>Hatchery Sliver: its kicker, or the replicate a card on the battlefield gives it ("Each Sliver spell you
+    /// cast has replicate. The replicate cost is equal to its mana cost.").</summary>
+    public static KickerInfo? KickerOf(GameState g, int seat, GameCard card) =>
+        card.Info.Kicker ?? (card.Info.ManaCost is { Length: > 0 } cost && !card.Info.FrontType.Contains("Land")
+            && g.Players.FirstOrDefault(p => p.Seat == seat) is { } p
+            && p.Battlefield.Where(s => !s.FaceDown).SelectMany(s => Abilities(s).Where(a => a.Kind == AbilityKind.Static).SelectMany(a => a.Effects))
+                .OfType<ReplicateGrantEffect>().Any(e => e.Filter.Matches(card.Info, card.IsToken))
+            ? new KickerInfo(cost, true) { Replicate = true } : null);
 
     /// <summary>Why <paramref name="blocker"/> can't block <paramref name="attacker"/>, or null: "can't be blocked this
     /// turn", landwalk (the defender controls that land type), flying (needs flying or reach).</summary>
     public static string? CantBlock(GameState g, GameCard attacker, GameCard blocker, GamePlayer defender)
     {
         var name = attacker.FaceDown ? Strings.Get("card.aFaceDown") : attacker.Id.Name;
+        if (Cants(g, blocker).Any(e => e.Block)) return Strings.Get("error.block.cant", new { card = blocker.FaceDown ? Strings.Get("card.aFaceDown") : blocker.Id.Name });
         if (attacker.UnblockableTurn == g.Turn) return Strings.Get("error.block.unblockable", new { card = name });
+        // Champion of Lambholt: not by creatures with less power than it has.
+        if (g.TryFind(attacker.CardId) is { } atf && g.TryFind(blocker.CardId) is { } blf)
+            foreach (var champ in atf.Player.Battlefield.Where(s => !s.FaceDown && Abilities(s).Any(x => x.Kind == AbilityKind.Static && x.Effects.Any(e => e is SmallCantBlockEffect))))
+                if ((Power(g, blf.Player, blocker) ?? 0) < (Power(g, atf.Player, champ) ?? 0))
+                    return Strings.Get("error.block.champion", new { card = blocker.FaceDown ? Strings.Get("card.aFaceDown") : blocker.Id.Name, champion = champ.Id.Name });
         var landTypes = ManaPayment.AllLandTypes(g);
         foreach (var kw in attacker.FaceDown ? [] : attacker.Info.Keywords.Where(k => k.EndsWith("walk") && k.Length > 4))
         {
@@ -528,6 +754,11 @@ public static class Rules
             if (defender.Battlefield.Any(l => l.Type.Contains("Land") && (l.Type.Contains(type) || landTypes.Contains(type))))
                 return Strings.Get("error.block.landwalk", new { card = name, type });
         }
+        // Shifting Sliver: "Slivers can't be blocked except by Slivers".
+        foreach (var e in g.Players.SelectMany(p => p.Battlefield).Where(s => !s.FaceDown)
+                     .SelectMany(s => Abilities(s).Where(a => a.Kind == AbilityKind.Static).SelectMany(a => a.Effects)).OfType<BlockOnlyByEffect>())
+            if (!attacker.FaceDown && e.Attackers.Matches(attacker) && (blocker.FaceDown || !e.Blockers.Matches(blocker)))
+                return Strings.Get("error.block.onlyBy", new { card = name, what = string.Join(" ", e.Blockers.Types) });
         if (HasKeyword(g, attacker, "flying") && !HasKeyword(g, blocker, "flying") && !HasKeyword(g, blocker, "reach"))
             return Strings.Get("error.block.flying", new { card = name });
         // Skulk: not by creatures with greater power.
@@ -550,16 +781,75 @@ public static class Rules
     }
 
     /// <summary>A token was made (Mirkwood Bats: "Whenever you create ... a token").</summary>
-    public static void Created(GameState g, GameCard token, GamePlayer controller) => Fire(g, TriggerEvent.Created, token, controller);
+    public static void Created(GameState g, GameCard token, GamePlayer controller)
+    {
+        controller.Stats.TokensCreated++;
+        Fire(g, TriggerEvent.Created, token, controller);
+    }
 
     /// <summary>A spell was cast (counted for Fae Offering; "Whenever you cast a creature spell", "Whenever an
     /// opponent casts an instant or sorcery spell").</summary>
     public static void Cast(GameState g, GameCard card, GamePlayer caster)
     {
+        caster.Stats.SpellsCast++;
         if (card.Info.FrontType.Contains("Creature")) caster.CreatureSpellsThisTurn++;
         else caster.OtherSpellsThisTurn++;
         Fire(g, TriggerEvent.Cast, card, caster);
     }
+
+    /// <summary>The battlefield before an action: cards untapped, cards face down. See <see cref="AfterAction"/>.</summary>
+    public sealed record Before(HashSet<int> Untapped, HashSet<int> FaceDown);
+
+    public static Before Snapshot(GameState g) => new(
+        g.Players.SelectMany(p => p.Battlefield).Where(c => !c.Tapped).Select(c => c.CardId).ToHashSet(),
+        g.Players.SelectMany(p => p.Battlefield).Where(c => c.FaceDown).Select(c => c.CardId).ToHashSet());
+
+    /// <summary>What changed on the battlefield during an action, however it happened (by hand, paying mana or a
+    /// cost, attacking): "Whenever Emmara becomes tapped" (not cards entering tapped), "When this creature is turned
+    /// face up".</summary>
+    public static void AfterAction(GameState g, Before before)
+    {
+        RefreshGrants(g);
+        foreach (var p in g.Players)
+        foreach (var c in p.Battlefield.ToList())
+        {
+            if (c.Tapped && before.Untapped.Contains(c.CardId)) Fire(g, TriggerEvent.BecomesTapped, c, p);
+            if (!c.FaceDown && before.FaceDown.Contains(c.CardId)) Fire(g, TriggerEvent.TurnedFaceUp, c, p);
+        }
+        // Confiscate: its controller controls what it's attached to, and gives it back when it isn't any more.
+        foreach (var c in g.Players.SelectMany(p => p.Battlefield).Where(c => c.ControlUntilGone is { } a && g.TryFind(a) is { Zone: Zone.Battlefield } af
+                     && Abilities(af.Card).Any(x => x.Kind == AbilityKind.Static && x.Effects.Any(e => e is ControlEnchantedEffect)) && af.Card.AttachedTo != c.CardId).ToList())
+            ReturnControl(g, c);
+        foreach (var p in g.Players)
+        foreach (var aura in p.Battlefield.Where(a => a.AttachedTo != null && Abilities(a).Any(x => x.Kind == AbilityKind.Static && x.Effects.Any(e => e is ControlEnchantedEffect))).ToList())
+            if (g.TryFind(aura.AttachedTo!.Value) is { Zone: Zone.Battlefield } host && host.Player != p)
+                TakeControl(g, p.Seat, host.Card, aura.CardId);
+        RefreshGrants(g);
+    }
+
+    /// <summary><paramref name="blocker"/> started blocking <paramref name="attacker"/>: "Whenever this creature
+    /// blocks", "Whenever this creature becomes blocked".</summary>
+    public static void Blocking(GameState g, GameCard blocker, GamePlayer blockerController, GameCard attacker, GamePlayer attackerController)
+    {
+        // Afflict N: "Whenever this creature becomes blocked, defending player loses N life" (once, with its first blocker).
+        if (g.Players.SelectMany(p => p.Battlefield).Count(c => c.Blocking == attacker.CardId) == 1 && KeywordAmount(g, attacker, "afflict") is > 0 and var af)
+        {
+            blockerController.Life -= af;
+            g.Notes.Add(Strings.Get("log.rules.afflict", new { card = attacker.Id.Name, player = blockerController.Name, n = af }));
+        }
+        Fire(g, TriggerEvent.Blocks, blocker, blockerController);
+        Fire(g, TriggerEvent.BecomesBlocked, attacker, attackerController);
+    }
+
+    /// <summary><paramref name="seat"/> drew <paramref name="n"/> cards: "Whenever you draw a card", once each.</summary>
+    public static void Drew(GameState g, int seat, int n)
+    {
+        g.Player(seat).Stats.CardsDrawn += Math.Max(0, n);
+        for (var i = 0; i < n; i++) TurnEvent(g, TriggerEvent.Draws, seat);
+    }
+
+    /// <summary><paramref name="seat"/> discarded a card: "Whenever an opponent discards a card".</summary>
+    public static void Discarded(GameState g, int seat) => TurnEvent(g, TriggerEvent.Discards, seat);
 
     public static void Left(GameState g, GameCard card, GamePlayer controller) => Fire(g, TriggerEvent.LeavesBattlefield, card, controller);
 
@@ -610,15 +900,18 @@ public static class Rules
     /// more creatures you control deal combat damage to a player"), once per combat.</summary>
     public static void CombatDamagedPlayer(GameState g, int seat) => TurnEvent(g, TriggerEvent.CombatDamagePlayer, seat);
 
-    /// <summary>Upkeep / end step of <paramref name="activeSeat"/>'s turn.</summary>
+    /// <summary>Upkeep / main phase / combat / end step of <paramref name="activeSeat"/>'s turn.</summary>
     public static void TurnEvent(GameState g, TriggerEvent ev, int activeSeat)
     {
+        RefreshGrants(g);
         foreach (var p in g.Players)
-        foreach (var c in p.Battlefield.ToList())
+        foreach (var c in p.Battlefield.Concat(p.Graveyard).ToList())
         {
             var abilities = Abilities(c);
+            // Genesis: "if this creature is in your graveyard": only from there; the others only from the battlefield.
+            var inGraveyard = p.Graveyard.Contains(c);
             for (var i = 0; i < abilities.Length; i++)
-                if (abilities[i].Trigger is { } t && t.Event == ev && (t.EnchantedPlayer ? c.EnchantedSeat == activeSeat : IsWhose(t.Whose, activeSeat, p.Seat)) && ModeOk(c, abilities[i])
+                if (abilities[i].Trigger is { } t && abilities[i].FromGraveyard == inGraveyard && t.Event == ev && (t.EnchantedPlayer ? c.EnchantedSeat == activeSeat : IsWhose(t.Whose, activeSeat, p.Seat)) && ModeOk(c, abilities[i])
                     // "if that player controls more creatures than you": no trigger at all when it isn't so.
                     && !(abilities[i].Effects is [IfMoreEffect im, ..] && !im.Holds(g, p.Seat, activeSeat))
                     && !(abilities[i].Effects is [IfTurnEffect it, ..] && !it.Holds(g, p.Seat)))
@@ -628,10 +921,12 @@ public static class Rules
 
     private static void Fire(GameState g, TriggerEvent ev, GameCard card, GamePlayer controller, int? eventSeat = null)
     {
-        bool Is(TriggerSpec t) => t.Event == ev || ev == TriggerEvent.Attacks && t.AlsoAttacks || ev == TriggerEvent.Sacrificed && t.AlsoSacrificed;
+        bool Is(TriggerSpec t) => t.Event == ev || ev == TriggerEvent.Attacks && t.AlsoAttacks || ev == TriggerEvent.Sacrificed && t.AlsoSacrificed
+            || ev == TriggerEvent.Blocks && t.AlsoBlocks;
 
+        RefreshGrants(g);
         // Its own: "When this creature enters/dies/attacks", "Whenever a creature you control dies" (itself included).
-        var own = card.FaceDown ? [] : card.Info.Abilities;
+        var own = card.FaceDown ? [] : Abilities(card);
         for (var i = 0; i < own.Length; i++)
         {
             // Made attached (Royal Role): no "what to enchant" choice.
@@ -674,7 +969,9 @@ public static class Rules
             if (source.OnceTurns.GetValueOrDefault(ability) == g.Turn) return;
             source.OnceTurns[ability] = g.Turn;
         }
-        g.Pending.Add(new PendingTrigger(g.NextPendingId++, seat, source.CardId, source.Id.Name, source.Info, ability, eventCard, x, EventSeat: eventSeat) { Turn = g.Turn });
+        // Not its own (given by another card): kept as it is now.
+        var extra = ability >= source.Info.Abilities.Length && Abilities(source) is var all && ability < all.Length ? all[ability] : null;
+        g.Pending.Add(new PendingTrigger(g.NextPendingId++, seat, source.CardId, source.Id.Name, source.Info, ability, eventCard, x, EventSeat: eventSeat) { Turn = g.Turn, Extra = extra });
         g.Triggered.Add(source.Id.Name);
     }
 
@@ -695,6 +992,10 @@ public static class Rules
     public static List<OptionView> Options(GameState g, int seat, ChoiceSpec spec, GameCard source)
     {
         var players = g.Players.Where(p => spec.OnlySeat is { } only ? p.Seat == only : IsWhose(spec.Whose, p.Seat, seat)).ToList();
+        // Shroud: no one's spells or abilities target it; hexproof: no opponent's.
+        var targeted = spec.Zone == Zone.Battlefield && Regex.IsMatch(spec.Prompt, @"\btarget\b", RegexOptions.IgnoreCase);
+        bool Targetable(GameCard c, GamePlayer p) => !targeted || c.FaceDown
+            || !HasKeyword(g, c, "shroud") && !(p.Seat != seat && HasKeyword(g, c, "hexproof"));
         string Label(GameCard c, GamePlayer p) =>
             (c.FaceDown && p.Seat != seat ? Strings.Get("card.faceDownTitle") : c.Id.Name) +
             (p.Seat != seat ? Strings.Get("choice.whose", new { name = p.Name }) : "");
@@ -703,42 +1004,61 @@ public static class Rules
             case ChoiceKind.Player:
                 return players.Select(p => new OptionView(-p.Seat, p.Name)).ToList();
             case ChoiceKind.AnyTarget:
-                return g.Players.SelectMany(p => p.Battlefield.Where(c => IsCreature(c) || c.Type.Contains("Planeswalker"))
-                        .Select(c => new OptionView(c.CardId, Label(c, p))))
+                return g.Players.SelectMany(p => p.Battlefield.Where(c => (IsCreature(c) || c.Type.Contains("Planeswalker")) && Targetable(c, p))
+                        .Select(c => OptionView.Of(c, Label(c, p))))
                     .Concat(g.Players.Select(p => new OptionView(-p.Seat, p.Name))).ToList();
             case ChoiceKind.Top:
                 return g.Player(seat).Library.Take(Math.Max(spec.Max, spec.Look)).Where(spec.Filter.Matches)
-                    .Select(c => new OptionView(c.CardId, c.Id.Name)).ToList();
+                    .Select(c => OptionView.Of(c, c.Id.Name)).ToList();
             case ChoiceKind.Library:
                 return g.Player(seat).Library.Where(c => spec.Search!.Finds(c.Info.FrontType))
-                    .Select(c => new OptionView(c.CardId, c.Id.Name)).ToList();
+                    .Select(c => OptionView.Of(c, c.Id.Name)).ToList();
             case ChoiceKind.Spell:
                 // Spells waiting to resolve (not the one doing the countering).
-                return g.Pending.Where(t => t.Custom == null && t.Of.Kind == AbilityKind.Spell && t.SourceCardId != source.CardId)
+                return g.Pending.Where(t => t.Custom == null && t.Of.Kind == AbilityKind.Spell && t.SourceCardId != source.CardId && spec.Filter.Matches(t.Info, false))
                     .DistinctBy(t => t.SourceCardId)
-                    .Select(t => new OptionView(t.SourceCardId, t.Name + (t.Seat != seat ? Strings.Get("choice.whose", new { name = g.Name(t.Seat) }) : ""))).ToList();
+                    .Select(t => new OptionView(t.SourceCardId, t.Name + (t.Seat != seat ? Strings.Get("choice.whose", new { name = g.Name(t.Seat) }) : "")))
+                    // A permanent spell just cast is already on the battlefield: still counterable right after.
+                    .Concat(g.LastPermanentCast is { } lp && lp != source.CardId && g.TryFind(lp) is { Zone: Zone.Battlefield } lf && spec.Filter.Matches(lf.Card.Info, false)
+                        ? [new OptionView(lp, lf.Card.Id.Name + (lf.Player.Seat != seat ? Strings.Get("choice.whose", new { name = lf.Player.Name }) : ""))] : [])
+                    .ToList();
             case ChoiceKind.CreatureType:
                 return CreatureTypes(g, seat).Select(t => new OptionView(CreatureTypeId(t), t)).ToList();
             case ChoiceKind.Color:
                 return "WUBRG".Select((c, i) => new OptionView(i + 1, Strings.Get($"color.{c}"))).ToList();
+            case ChoiceKind.Mode when spec.LifeAmount:
+                return Enumerable.Range(0, Math.Max(1, g.Player(seat).Life)).Select(n => new OptionView(n + 1, Strings.Get("choice.lifeAmount", new { n }))).ToList();
             case ChoiceKind.Mode:
                 return (spec.Labels ?? []).Select((l, i) => new OptionView(i + 1, l)).ToList();
             default:
                 var zone = spec.Zone;
                 return players.SelectMany(p => p.Cards(zone).Concat(spec.AlsoGraveyard ? p.Graveyard : [])
                         .Where(c => !(spec.Other && c.CardId == source.CardId) && !(spec.Untapped && c.Tapped) && spec.Filter.Matches(c)
+                                    && (zone != Zone.Battlefield || Targetable(c, p))
                                     && (spec.OnlyIds == null || spec.OnlyIds.Contains(c.CardId))
                                     && !(spec.WithCounters && c.Counters.Values.All(v => v <= 0))
                                     && !(spec.Enlistable && (c.InCombat || Sick(g, p, c)))
                                     && !(spec.Imprinted && !source.Imprinted.Contains(c.CardId)))
-                        .Select(c => new OptionView(c.CardId, Label(c, p))))
+                        .Select(c => OptionView.Of(c, Label(c, p))))
                     .ToList();
         }
     }
 
     public static ChoiceView[] Views(GameState g, int seat, Ability ab, GameCard source) =>
         ab.Choices.Select(c => new ChoiceView(c.Kind.ToString(), Strings.Get($"choice.{c.Kind}", new { what = c.Prompt }),
-            c.Min, c.Max, Options(g, seat, c, source).ToArray())).ToArray();
+            c.Min, c.Max, Options(g, seat, c, source).Select(o => c.CrewPower > 0 ? CrewOption(g, seat, o) : o).ToArray())
+            { CrewPower = c.CrewPower }).ToArray();
+
+    /// <summary>Total power of the creatures picked to crew a Vehicle.</summary>
+    private static int CrewPowerOf(GameState g, GamePlayer p, IEnumerable<int> ids) =>
+        ids.Sum(id => g.TryFind(id) is { } f ? Math.Max(0, Power(g, f.Player, f.Card) ?? 0) : 0);
+
+    /// <summary>A creature to crew with, its power in the label ("Grizzly Bears (2)") and in <see cref="OptionView.Power"/>.</summary>
+    private static OptionView CrewOption(GameState g, int seat, OptionView o)
+    {
+        var power = CrewPowerOf(g, g.Player(seat), [o.Id]);
+        return new OptionView(o.Id, $"{o.Label} ({power})") { Power = power };
+    }
 
     private static int[][] CheckAnswers(GameState g, int seat, Ability ab, GameCard source, int[][]? answers)
     {
@@ -822,6 +1142,13 @@ public static class Rules
         return Strings.Get("log.rules.resolved", new { player = name, card = p.Name, text = Short(ab.Text), targets });
     }
 
+    /// <summary>The mana sources the game would tap to pay for the ability (null: it can't be used now).</summary>
+    public static int[]? PayPlan(GameState g, int seat, GameCard card, int index)
+    {
+        try { return CheckCost(g, seat, card, index).Payment.Tapped.Select(c => c.CardId).ToArray(); }
+        catch (GameRuleException) { return null; }
+    }
+
     /// <summary>Why <paramref name="card"/>'s ability can't be used now, or null if it can (choices aside).</summary>
     public static string? Blocked(GameState g, int seat, GameCard card, int index)
     {
@@ -836,19 +1163,26 @@ public static class Rules
         }
     }
 
-    private static (Ability Ability, ManaPayment.Payment Payment) CheckCost(GameState g, int seat, GameCard card, int index)
+    private static (Ability Ability, ManaPayment.Payment Payment) CheckCost(GameState g, int seat, GameCard card, int index, int[]? sources = null)
     {
         var p = g.Player(seat);
+        RefreshGrants(g);
         var abilities = Abilities(card);
         if (index < 0 || index >= abilities.Length || abilities[index] is not { Kind: AbilityKind.Activated } ab)
             throw new GameRuleException(Strings.Get("error.rules.noAbility", new { card = card.Id.Name }));
         if (!ab.Supported) throw new GameRuleException(Strings.Get("error.rules.byHand"));
         if (!(ab.FromGraveyard ? p.Graveyard : ab.FromHand ? p.Hand : p.Battlefield).Contains(card))
             throw new GameRuleException(Strings.Get(ab.FromGraveyard ? "error.rules.notInGraveyard" : ab.FromHand ? "error.rules.notInHand" : "error.rules.notOnField", new { card = card.Id.Name }));
+        // Faith's Fetters: "its activated abilities can't be activated".
+        if (!ab.FromHand && !ab.FromGraveyard && Cants(g, card).Any(e => e.Abilities))
+            throw new GameRuleException(Strings.Get("error.rules.cantActivate", new { card = card.Id.Name }));
         // Scourge of Nel Toth: cast from the graveyard, so a creature's timing.
-        if (ab.Effects.Any(e => e is CastSelfFromGraveyardEffect) && g.ActiveSeat != seat && !card.Info.Flash)
+        if (ab.Effects.Any(e => e is CastSelfFromGraveyardEffect) && g.ActiveSeat != seat && !HasFlash(g, card))
             throw new GameRuleException(Strings.Get("error.cast.notYourTurn", new { card = card.Id.Name }));
         var cost = ab.Cost!;
+        // Sliver Hive: "Activate only if you control a Sliver."
+        if (ab.OnlyIf is { } only && only.StartsWith("control:") && !p.Battlefield.Any(CardFilter.Parse(only[8..]).Matches))
+            throw new GameRuleException(Strings.Get("error.rules.onlyIfControl", new { what = only[8..] }));
         switch (ab.OnlyIf)
         {
             case "sorcery" when g.ActiveSeat != seat || g.Pending.Any(t => t.Custom == null && t.Of.Kind == AbilityKind.Spell):
@@ -873,6 +1207,8 @@ public static class Rules
                 throw new GameRuleException(Strings.Get("error.rules.nothingHidden", new { card = card.Id.Name }));
             if (p.AttackersThisTurn < ph.MinAttackers)
                 throw new GameRuleException(Strings.Get("error.rules.attackers", new { n = ph.MinAttackers, done = p.AttackersThisTurn }));
+            var power = p.Battlefield.Where(IsCreature).Sum(c => Math.Max(0, Power(g, p, c) ?? 0));
+            if (power < ph.MinPower) throw new GameRuleException(Strings.Get("error.rules.totalPower", new { n = ph.MinPower, power }));
         }
         if (cost.Tap && Sick(g, p, card)) throw new GameRuleException(Strings.Get("error.rules.sick", new { card = card.Id.Name }));
         if (cost.Life > 0 && p.Life < cost.Life) throw new GameRuleException(Strings.Get("error.rules.life", new { life = cost.Life }));
@@ -883,21 +1219,27 @@ public static class Rules
                 throw new GameRuleException(Strings.Get("error.rules.counters", new { card = card.Id.Name, kind }));
         }
         if (cost.IsLoyalty && g.ActiveSeat != seat) throw new GameRuleException(Strings.Get("error.rules.loyaltyTurn"));
-        var payment = ManaPayment.Pay(AnyColor(g, p, ManaPayment.Parse(cost.Mana)), ManaPayment.Sources(g, p, card), 0)
-            ?? throw new GameRuleException(Strings.Get("error.rules.mana", new { cost = cost.Mana }));
+        var payment = ManaPayment.Pay(AnyColor(g, p, ManaPayment.Parse(cost.Mana)), ManaPayment.Only(ManaPayment.Sources(g, p, card), sources), 0)
+            ?? throw new GameRuleException(Strings.Get(sources != null ? "error.rules.pickedMana" : "error.rules.mana", new { cost = cost.Mana }));
         foreach (var spec in new[] { cost.Sacrifice, cost.Discard, cost.TapOthers, cost.RemoveCounterFrom }.OfType<ChoiceSpec>())
             if (Options(g, seat, spec, card).Count < spec.Min)
                 throw new GameRuleException(Strings.Get("error.rules.nothingTo", new { what = spec.Prompt }));
+        // Crew N: enough power among the creatures that could be tapped.
+        if (cost.TapOthers is { CrewPower: > 0 } crew && CrewPowerOf(g, p, Options(g, seat, crew, card).Select(o => o.Id)) < crew.CrewPower)
+            throw new GameRuleException(Strings.Get("error.rules.crewPower", new { n = crew.CrewPower, card = card.Id.Name }));
         return (ab, payment);
     }
 
-    public static string Activate(GameState g, int seat, int cardId, int index, int[][]? answers, int seed)
+    public static string Activate(GameState g, int seat, int cardId, int index, int[][]? answers, int seed, int[]? sources = null)
     {
         var (_, _, card) = g.Find(cardId);
-        var (ab, payment) = CheckCost(g, seat, card, index);
+        var (ab, payment) = CheckCost(g, seat, card, index, sources);
         var picked = CheckAnswers(g, seat, ab, card, answers);
         var cost = ab.Cost!;
         var p = g.Player(seat);
+        for (var i = 0; i < ab.Choices.Length; i++)
+            if (ab.Choices[i] is { CrewPower: > 0 } crew && CrewPowerOf(g, p, picked[i]) < crew.CrewPower)
+                throw new GameRuleException(Strings.Get("error.rules.crewPower", new { n = crew.CrewPower, card = card.Id.Name }));
 
         // Pay.
         if (cost.Tap) card.Tapped = true;
@@ -943,11 +1285,46 @@ public static class Rules
                         new CounterAction(id, most, -1) { Seat = seat }.Apply(g);
                 }
         }
-        if (cost.SacrificeSelf) Sacrifice(g, seat, card);
+        if (cost.DiscardHand) foreach (var h in p.Hand.Where(h => h != card).ToList()) ToGraveyard(h.CardId);
+        if (cost.ExileSelf) new MoveAction(card.CardId, Zone.Exile) { Seat = seat }.Apply(g);
+        else if (cost.SacrificeSelf) Sacrifice(g, seat, card);
         else if (cost.DiscardSelf) ToGraveyard(card.CardId);
+        if (ab.FromHand && cost.DiscardSelf) Cycled(g, seat, card);
 
         var targets = Run(g, seat, card, ab, picked, seed, x, null);
         return Strings.Get("log.rules.activated", new { player = p.Name, card = card.Id.Name, text = Short(ab.Text), targets });
+    }
+
+    /// <summary>Diffusion Sliver: for each of the targets that's a card an opponent controls, each of their
+    /// <see cref="TargetTaxEffect"/>s matching it: its cost, paid from <paramref name="seat"/>'s untapped mana. Null if
+    /// all are paid (or there are none); else the log text of it being countered (nothing else happens).</summary>
+    private static string? TargetTax(GameState g, int seat, Ability ab, int[][] picked)
+    {
+        var p = g.Player(seat);
+        for (var i = 0; i < ab.Choices.Length && i < picked.Length; i++)
+        {
+            var spec = ab.Choices[i];
+            if (spec.Zone != Zone.Battlefield || spec.Kind is not (ChoiceKind.Card or ChoiceKind.AnyTarget)
+                || !Regex.IsMatch(spec.Prompt, @"\btarget\b", RegexOptions.IgnoreCase)) continue;
+            foreach (var id in picked[i])
+            {
+                if (id <= 0 || g.TryFind(id) is not { Zone: Zone.Battlefield } f || f.Player == p) continue;
+                foreach (var s in f.Player.Battlefield.Where(s => !s.FaceDown).ToList())
+                foreach (var e in Abilities(s).Where(a => a.Kind == AbilityKind.Static).SelectMany(a => a.Effects).OfType<TargetTaxEffect>())
+                {
+                    if (!e.Filter.Matches(f.Card)) continue;
+                    var args = new { player = p.Name, source = s.Id.Name, card = f.Card.Id.Name, cost = e.Cost };
+                    if (ManaPayment.Pay(ManaPayment.Parse(e.Cost), ManaPayment.Sources(g, p), p.Life) is not { } pay)
+                    {
+                        g.Notes.Add(Strings.Get("log.rules.diffusionCountered", args));
+                        return "";
+                    }
+                    ManaPayment.TapFor(g, seat, pay);
+                    g.Notes.Add(Strings.Get("log.rules.diffusionPaid", args));
+                }
+            }
+        }
+        return null;
     }
 
     /// <summary>Run the effects; returns the " → targets" part of the log.</summary>
@@ -972,6 +1349,8 @@ public static class Rules
             // Gone already (sacrificed to pay for it: said separately).
             names.AddRange(picked[i].Select(id => id < 0 ? g.Name(-id) : g.TryFind(id)?.Card is { } c ? Shown(c) : null).OfType<string>());
         }
+        // Diffusion Sliver: targeting an opponent's Sliver costs {2} more, or it is countered.
+        if (TargetTax(g, seat, ab, picked) is { } countered) return countered;
         // Clown Car: "roll X six-sided dice" as it enters: the X it was cast with.
         if (x == 0 && ab.XFrom == null && ab.Trigger is { Event: TriggerEvent.Enters } && source.CastX > 0) x = source.CastX;
         if (ab.XFrom is { EventPower: true }) x = eventCard is { } ec && g.TryFind(ec) is { } ef ? Math.Max(0, ef.Card.LastPower) : 0;
@@ -996,11 +1375,13 @@ public static class Rules
             // ED-E, Yes Man: on it, or as it last was if it's gone.
             : x.SelfCounters is { } k ? (here != null ? here.Value.Card.Counters.GetValueOrDefault(k) : source?.LastCounters.GetValueOrDefault(k) ?? 0)
             : x.Kicks ? source?.Kicked ?? 0
+            : x.PaidLife ? source?.PaidLife ?? 0
             : x.SelfPower ? (here is { } h ? Math.Max(0, Power(g, h.Player, h.Card) ?? 0) : 0)
             : x.OpponentsAttacked ? p.AttackedSeats.Count(s => s != seat)
             : x.ColorsAmong ? "WUBRG".Count(col => p.Battlefield.Any(c => !c.FaceDown && ((c.Info.Colors ?? "") + c.ExtraColors).Contains(col)))
             : x.Other && x.Yours is { } of ? p.Battlefield.Count(c => c.CardId != source?.CardId && of.Matches(c))
             : x.DiedYours ? (p.DiedCountTurn == g.Turn ? p.DiedCount : 0)
+            : x.FewerCreatureOpponents ? g.Players.Count(q => q.Seat != seat && q.Battlefield.Count(IsCreature) < p.Battlefield.Count(IsCreature))
             : x.Devotion != ' ' ? p.Battlefield.Where(c => !c.FaceDown).Sum(c => Regex.Matches(c.Info.ManaCost ?? "", $@"\{{[^}}]*{x.Devotion}[^}}]*\}}").Count)
             : x.Yours is { } f ? (x.Graveyard ? p.Graveyard : x.AllPlayers ? g.Players.SelectMany(q => q.Battlefield) : p.Battlefield).Count(f.Matches)
             : 0;
@@ -1032,7 +1413,9 @@ public static class Rules
             if (p != controller && !e.AllPlayers || e.Other && s == card || !e.Filter.Matches(card)) continue;
             if (e.ChosenColor && (s.ChosenColor is not { } chosen || !((card.Info.Colors ?? "") + card.ExtraColors).Contains(chosen))) continue;
             if (e.MinGraveyard > 0 && p.Graveyard.Count < e.MinGraveyard) continue;
-            var times = e.PerCounter is { } kind ? s.Counters.GetValueOrDefault(kind) : 1;
+            var times = e.PerCounter is { } kind ? s.Counters.GetValueOrDefault(kind)
+                : e.PerOther is { } po ? g.Players.SelectMany(q => q.Battlefield).Count(o => o != card && !o.FaceDown && po.Matches(o))
+                : 1;
             if (times > 0) yield return (e.P * times, e.T * times, s);
         }
         // Squirrel Mob: "+1/+1 for each other Squirrel on the battlefield".
@@ -1045,12 +1428,54 @@ public static class Rules
         // Wild Nacatl: "+1/+1 as long as you control a Mountain".
         foreach (var e in Abilities(card).Where(a => a.Kind == AbilityKind.Static).SelectMany(a => a.Effects).OfType<ControlBoostEffect>())
             if (controller.Battlefield.Any(e.Filter.Matches)) yield return (e.P, e.T, card);
+        // "This creature gets +3/+3 as long as ...", "Enchanted creature gets +1/+1 for each card in your hand",
+        // "Creatures you control get +1/+1 for each time you've cast your commander".
+        foreach (var p in g.Players)
+        foreach (var s in p.Battlefield)
+        foreach (var e in Abilities(s).Where(a => a.Kind == AbilityKind.Static).SelectMany(a => a.Effects).OfType<StatBoostEffect>())
+        {
+            var on = e.Who switch
+            {
+                "self" => s == card,
+                "attached" => s.AttachedTo == card.CardId,
+                _ => p == controller && (!e.Other || s != card) && e.Filter?.Matches(card) != false,
+            };
+            if (!on || e.Condition is { } cond && !Holds(g, p, cond)) continue;
+            var times = e.Per is { } per ? Count(g, p, per) : 1;
+            if (times > 0) yield return (e.P * times, e.T * times, s);
+        }
         // Dark Matter Manipulator: "+2/+0 for every seven cards in your graveyard".
         foreach (var e in Abilities(card).Where(a => a.Kind == AbilityKind.Static).SelectMany(a => a.Effects).OfType<GraveyardBoostEffect>())
             if (controller.Graveyard.Count / e.Per is var times and > 0) yield return (e.P * times, e.T * times, card);
     }
 
     private static readonly Regex CounterPt = new(@"^([+-]\d+)/([+-]\d+)$");
+
+    /// <summary>Whether a static ability's condition holds for its controller <paramref name="p"/>.</summary>
+    public static bool Holds(GameState g, GamePlayer p, StaticCondition c) => c.Kind switch
+    {
+        "graveyard" => p.Graveyard.Count >= c.N,
+        "commander" => p.Battlefield.Any(x => x.IsCommander && x.Owner == p.Seat),
+        "control" => c.Filter is { } f && p.Battlefield.Any(f.Matches),
+        _ => false,
+    };
+
+    /// <summary>What a static bonus is multiplied by, for its controller <paramref name="p"/>.</summary>
+    public static int Count(GameState g, GamePlayer p, StaticCount c) => c.Kind switch
+    {
+        "hand" => p.Hand.Count,
+        "graveyard" => p.Graveyard.Count,
+        "commanderCasts" => g.Commanders().Where(x => x.Owner == p.Seat).Sum(x => x.TimesCast),
+        "control" => c.Filter is { } f ? p.Battlefield.Count(f.Matches) : 0,
+        _ => 0,
+    };
+
+    /// <summary>"This creature can't block / attack", "Enchanted creature can't attack or block, and its activated
+    /// abilities can't be activated": the <see cref="CantEffect"/>s on <paramref name="c"/>.</summary>
+    public static IEnumerable<CantEffect> Cants(GameState g, GameCard c) =>
+        Abilities(c).Where(a => a.Kind == AbilityKind.Static).SelectMany(a => a.Effects).OfType<CantEffect>().Where(e => !e.Attached)
+            .Concat(g.Players.SelectMany(p => p.Battlefield).Where(a => a.AttachedTo == c.CardId)
+                .SelectMany(a => Abilities(a).Where(x => x.Kind == AbilityKind.Static).SelectMany(x => x.Effects)).OfType<CantEffect>().Where(e => e.Attached));
 
     /// <summary>Current power; null when not a number (*).</summary>
     public static int? Power(GameState g, GamePlayer controller, GameCard c)
@@ -1085,7 +1510,7 @@ public static class Rules
             var (controller, _, c) = f;
             var plain = Toughness(g, controller, c, false);
             var hurt = Toughness(g, controller, c, true);
-            if (plain <= 0 || hurt <= 0 && !c.Info.Keywords.Contains("indestructible"))
+            if (plain <= 0 || hurt <= 0 && !c.Info.Keywords.Contains("indestructible") && !Regenerated(g, c))
             {
                 new MoveAction(c.CardId, Zone.Graveyard) { Seat = controller.Seat }.Apply(g);
                 g.Notes.Add(Strings.Get("log.rules.died", new { card = c.Id.Name }));

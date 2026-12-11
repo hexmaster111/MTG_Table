@@ -19,6 +19,9 @@ public sealed record CombatPlan(CombatAttack[] Attacks, Dictionary<int, int> Dam
     public List<(int Source, int Target)> Hits { get; init; } = [];
     /// <summary>Creatures that dealt damage to a player, and whom (Rogue's Gloves, Hypnotic Specter).</summary>
     public List<(int Source, int Seat)> PlayerHits { get; init; } = [];
+    /// <summary>Damage dealt (not prevented): by whom, to which creature (or null) or player, how much (Hornet Nest,
+    /// Stinkweed Imp, Armadillo Cloak).</summary>
+    public List<(int Source, int? Card, int Seat, int N)> Dealt { get; init; } = [];
 }
 
 public static class Combat
@@ -48,11 +51,14 @@ public static class Combat
         var players = new Dictionary<int, int>();
         var gain = new Dictionary<int, int>();
         var commander = new List<(int, int, int)>();
-        int Power(GameCard c) => Math.Max(0, Rules.Power(g, controllerOf[c.CardId], c) ?? 0);
+        // Moment's Peace: no combat damage at all this turn.
+        var fog = g.FogTurn == g.Turn;
+        int Power(GameCard c) => fog ? 0 : Math.Max(0, Rules.Power(g, controllerOf[c.CardId], c) ?? 0);
         int LeftToKill(GameCard c) => Math.Max(0, (Rules.Toughness(g, controllerOf[c.CardId], c, true) ?? 0) - damage.GetValueOrDefault(c.CardId));
         var prevented = new Dictionary<int, int>();
         var hits = new List<(int, int)>();
         var playerHits = new List<(int, int)>();
+        var dealt = new List<(int, int?, int, int)>();
         void Hit(GameCard source, GameCard to, int n)
         {
             if (n <= 0) return;
@@ -64,6 +70,7 @@ public static class Combat
                 return;
             }
             damage[to.CardId] = damage.GetValueOrDefault(to.CardId) + n;
+            dealt.Add((source.CardId, to.CardId, 0, n));
             if (Has(source, "deathtouch")) deathtouched.Add(to.CardId);
             if (Has(source, "lifelink")) gain[controllerOf[source.CardId].Seat] = gain.GetValueOrDefault(controllerOf[source.CardId].Seat) + n;
         }
@@ -72,6 +79,7 @@ public static class Combat
             if (n <= 0) return;
             playerHits.Add((source.CardId, seat));
             players[seat] = players.GetValueOrDefault(seat) + n;
+            dealt.Add((source.CardId, null, seat, n));
             if (Has(source, "lifelink")) gain[active.Seat] = gain.GetValueOrDefault(active.Seat) + n;
             if (source.IsCommander) commander.Add((seat, source.CardId, n));
         }
@@ -125,7 +133,7 @@ public static class Combat
             .ToArray();
         return new CombatPlan(attacks.Select(x => new CombatAttack(x.A.CardId, x.A.AttackTarget, x.B.Select(b => b.CardId).ToArray(),
                 canUnblock.Contains(x.A.CardId), AsUnblocked(x.A))).ToArray(),
-            damage, dies, players, gain, commander, problems) { Prevented = prevented, Hits = hits, PlayerHits = playerHits };
+            damage, dies, players, gain, commander, problems) { Prevented = prevented, Hits = hits, PlayerHits = playerHits, Dealt = dealt };
     }
 }
 
@@ -138,6 +146,7 @@ public record CombatDamageAction : GameAction
         if (Seat != g.ActiveSeat) throw new GameRuleException(Strings.Get("error.combat.notYourTurn"));
         var plan = Combat.Plan(g) ?? throw new GameRuleException(Strings.Get("error.combat.none"));
         if (plan.Problems.Length > 0) throw new GameRuleException(plan.Problems[0]);
+        Rules.ToPhase(g, TurnPhase.Combat);
         g.CombatDoneTurn = g.Turn;
         foreach (var (id, n) in plan.Damage)
             if (g.TryFind(id) is { Zone: Zone.Battlefield } f) f.Card.Boosts.Add(new Boost(0, -n, null, Damage: true));
@@ -149,7 +158,7 @@ public record CombatDamageAction : GameAction
         Rules.CheckDeaths(g, plan.Prevented.Keys);
         var died = new List<string>();
         foreach (var id in plan.Dies)
-            if (g.TryFind(id) is { Zone: Zone.Battlefield } f)
+            if (g.TryFind(id) is { Zone: Zone.Battlefield } f && !Rules.Regenerated(g, f.Card))
             {
                 died.Add(f.Card.Id.Name);
                 new MoveAction(id, Zone.Graveyard) { Seat = f.Player.Seat }.Apply(g);
@@ -162,7 +171,17 @@ public record CombatDamageAction : GameAction
         }
         if (plan.PlayerDamage.Any(d => d.Value > 0 && d.Key != Seat)) Rules.CombatDamagedPlayer(g, Seat);
         foreach (var (src, seat) in plan.PlayerHits.Distinct())
-            if (g.TryFind(src) is { Zone: Zone.Battlefield } s) Rules.DealtCombatDamage(g, s.Card, s.Player, seat);
+            if (g.TryFind(src) is { Zone: Zone.Battlefield } s)
+            {
+                // Poisonous N (Virulent Sliver): "that player gets N poison counters".
+                if (Rules.KeywordAmount(g, s.Card, "poisonous") is > 0 and var poison)
+                {
+                    var hit = g.Player(seat);
+                    hit.Counters["poison"] = hit.Counters.GetValueOrDefault("poison") + poison;
+                    parts.Add(Strings.Get("log.rules.poisonous", new { card = s.Card.Id.Name, player = hit.Name, n = poison }));
+                }
+                Rules.DealtCombatDamage(g, s.Card, s.Player, seat);
+            }
         Rules.TurnEvent(g, TriggerEvent.EndCombat, Seat);
         foreach (var (seat, n) in plan.LifeGain)
         {
@@ -171,6 +190,11 @@ public record CombatDamageAction : GameAction
         }
         foreach (var (seat, cmd, n) in plan.CommanderDamage)
             g.Player(seat).CommanderDamage[cmd] = g.Player(seat).CommanderDamage.GetValueOrDefault(cmd) + n;
+        foreach (var (src, to, seat, n) in plan.Dealt)
+            if (to == null && g.TryFind(src) is { } hitter && hitter.Player.Seat != seat) hitter.Player.Stats.Dealt(n);
+        foreach (var (src, to, seat, n) in plan.Dealt)
+            if (g.TryFind(src) is { } s)
+                Rules.Damaged(g, s.Card, to is { } t && g.TryFind(t) is { } tf ? tf.Card : null, seat, n, true);
         if (died.Count > 0) parts.Add(Strings.Get("log.combat.died", new { cards = string.Join(Strings.Get("list.comma"), died) }));
         return Strings.Get("log.combat.dealt", new { player = g.Name(Seat), what = parts.Count > 0 ? string.Join(Strings.Get("list.comma"), parts) : Strings.Get("log.combat.nothing") });
     }

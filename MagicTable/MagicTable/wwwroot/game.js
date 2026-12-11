@@ -55,6 +55,7 @@ export function cardHtml(card, { sleeveUuid = null, peek = false, large = false,
         + (stats ? ptHtml(card) : '')
         + (card.token && card.artUuid ? `<span class="token-tag">${th('card.token')}</span>` : '')
         + (card.sick ? `<span class="sick-tag" title="${th('card.sickTitle')}">💤</span>` : '')
+        + (card.chosen ? `<span class="chosen-tag" title="${th('card.chosenTitle', { chosen: esc(card.chosen) })}">${esc(card.chosen)}</span>` : '')
         + (card.faceDown && peek ? `<span class="token-tag">${th('card.faceDownTag')}</span>` : '');
 }
 
@@ -94,13 +95,22 @@ export const boostText = b => {
 // Lands (and anything else a player docks there) sit in a bar along the player's edge, identical cards stacked.
 // Tapping a stack taps one card of it; the tapped ones move to the tapped side, which adds up the mana they made.
 
-/** Docked cards grouped by name and tapped state, in a stable order. */
+/** Docked cards grouped by name and tapped state, in a stable order. Cards attached to a docked card (Wild Growth
+ * on a Forest) aren't stacks of their own: they're the group's `attached`, and the enchanted lands stack apart from
+ * the plain ones. */
 export function manaGroups(cards) {
+    const ids = new Set(cards.map(c => c.cardId));
+    const on = new Map();
+    for (const c of cards) if (c.attachedTo != null && ids.has(c.attachedTo)) on.set(c.attachedTo, [...on.get(c.attachedTo) ?? [], c]);
     const groups = new Map();
     for (const c of cards) {
-        const key = `${c.tapped ? 't' : 'u'}|${c.name ?? '?'}|${c.transformed ? 1 : 0}`;
-        if (!groups.has(key)) groups.set(key, { key, tapped: c.tapped, name: c.name ?? t('card.faceDownTitle'), cards: [] });
+        if (c.attachedTo != null && ids.has(c.attachedTo)) continue;
+        const attached = on.get(c.cardId) ?? [];
+        const names = attached.map(a => a.name ?? '?').sort().join('+');
+        const key = `${c.tapped ? 't' : 'u'}|${c.name ?? '?'}|${c.transformed ? 1 : 0}|${names}`;
+        if (!groups.has(key)) groups.set(key, { key, tapped: c.tapped, name: c.name ?? t('card.faceDownTitle'), cards: [], attached: [] });
         groups.get(key).cards.push(c);
+        groups.get(key).attached.push(...attached);
     }
     const order = g => `${COLOR_ORDER(g.cards[0].produces)}|${g.name}`;
     return [...groups.values()].sort((a, b) => order(a).localeCompare(order(b)));
@@ -117,7 +127,10 @@ export function tappedMana(cards) {
         // Exact units when one tap makes more than one mana (Sol Ring "CC", Karoo "RG"); a dual land makes one of
         // its colors: one block with both ("WB").
         // "GC,G": a block that can be G or C, then a G (a two-color land with Wild Growth).
-        for (const k of c.manaUnits ? (c.manaUnits.includes(',') ? c.manaUnits.split(',') : [...c.manaUnits]) : [c.produces]) {
+        let units = c.manaUnits ? (c.manaUnits.includes(',') ? c.manaUnits.split(',') : [...c.manaUnits]) : [c.produces];
+        // Tapped by hand for one of its colors: that color.
+        if (c.tappedFor && units.length && units[0].length > 1 || c.tappedFor && units[0] === '*') units = [c.tappedFor, ...units.slice(1)];
+        for (const k of units) {
             colors[k] = (colors[k] ?? 0) + 1;
             total++;
         }
@@ -167,6 +180,9 @@ export function cardActions(card, zone) {
     if (zone === 'Battlefield') {
         list.push(
             { id: 'tap', label: t(card.tapped ? 'action.untap' : 'action.tap'), run: seat => act(seat, { kind: 'tap', cardId: id }) },
+            // A land or rock that makes one of several colors: tap it for the one wanted, so the mana bar adds it up right.
+            ...(!card.tapped ? manaColors(card).map(c => ({ id: `tapFor${c}`, label: t('action.tapFor', { mana: pipText(c) }), mana: c,
+                run: seat => act(seat, { kind: 'tap', cardId: id, tapped: true, mana: c }) })) : []),
             // Open panels (the page handles `ui` actions itself).
             { id: 'counters', label: t('action.counters'), ui: 'counters', cardId: id },
             { id: 'attach', label: t(card.attachedTo ? 'action.attachAnother' : 'action.attach'), ui: 'attach', cardId: id },
@@ -181,7 +197,11 @@ export function cardActions(card, zone) {
             { id: 'copy', label: t('action.copy'), run: seat => act(seat, { kind: 'copy', cardId: id }) },
         );
     } else {
-        if (zone !== 'Sideboard' && !card.token) list.push(castAction(card));
+        // Split cards (Find // Finality): a cast for each half; aftermath's second half from the graveyard only.
+        if (zone !== 'Sideboard' && !card.token && card.split) {
+            if (!card.aftermath || zone !== 'Graveyard') list.push(castAction(card, { half: 0 }));
+            if (!card.aftermath || zone === 'Graveyard') list.push(castAction(card, { half: 1 }));
+        } else if (zone !== 'Sideboard' && !card.token) list.push(castAction(card));
         // Darksteel Monolith would make it free: paying instead keeps the free cast for another spell this turn.
         if (zone !== 'Sideboard' && !card.token && card.freeBy) list.push(castAction(card, { payCost: true }));
         // A card with a mana cost and suspend: suspending it is the other choice.
@@ -209,11 +229,24 @@ export function cardActions(card, zone) {
 
     for (const to of ['Hand', 'Graveyard', 'Exile', 'Command'])
         if (to !== zone) list.push({ id: `to${to}`, label: t(zone === 'Hand' && to === 'Graveyard' ? 'action.discard' : `action.to${to}`), run: move(to) });
+    // Commander games send a commander going to the graveyard or exile on to the command zone; this keeps it there.
+    if (card.commander)
+        for (const to of ['Graveyard', 'Exile'])
+            if (to !== zone) list.push({ id: `to${to}Keep`, label: t(`action.to${to}Keep`), run: move(to, { keepCommander: true }) });
     list.push(
         { id: 'toLibraryTop', label: t('action.libraryTop'), run: move('Library') },
         { id: 'toLibraryBottom', label: t('action.libraryBottom'), run: move('Library', { bottom: true }) },
     );
     return list;
+}
+
+/** The colors a card on the battlefield can be tapped for, when it is a choice: ['W', 'U'] for a dual land, all five for
+ * "any color"; [] when it makes one kind (or none). */
+export function manaColors(card) {
+    const p = card.produces ?? '';
+    if (card.manaUnits && !card.manaUnits.includes(',') ) return [];
+    const colors = p === '*' ? ['W', 'U', 'B', 'R', 'G'] : [...p];
+    return colors.length > 1 ? colors : [];
 }
 
 const isLand = card => /\bLand\b/.test((card.type ?? '').split(' // ')[0]) && !/\b(Instant|Sorcery)\b/.test(card.type ?? '');
@@ -229,6 +262,32 @@ export function suspendAction(card) {
         label: `${t('action.suspend')} ${card.suspend}`,
         run: seat => act(seat, { kind: 'cast', cardId: card.cardId, suspend: true }),
     };
+}
+
+/** The halves of a split card: [{ half: 0, name: 'Find', cost }, { half: 1, name: 'Finality', cost }]. */
+function halvesOf(card) {
+    const names = (card.name ?? '').split(' // ');
+    return [
+        { half: 0, name: names[0], cost: card.manaCost },
+        { half: 1, name: names[1] ?? names[0], cost: card.splitCost },
+    ];
+}
+
+/** Ask to pick one of `labels` in a small dialog. Resolves to its index, or null if cancelled. */
+export function chooseOption(title, labels) {
+    return new Promise(resolve => {
+        const dlg = document.createElement('dialog');
+        dlg.className = 'number-dialog';
+        dlg.innerHTML = `<form method="dialog"><h3>${esc(title)}</h3>
+            <div class="options">${labels.map((l, i) => `<button value="${i}" class="primary">${esc(l)}</button>`).join('')}
+            <button value="cancel">${th('button.cancel')}</button></div></form>`;
+        document.body.append(dlg);
+        dlg.addEventListener('close', () => {
+            resolve(dlg.returnValue !== '' && dlg.returnValue !== 'cancel' ? +dlg.returnValue : null);
+            dlg.remove();
+        });
+        dlg.showModal();
+    });
 }
 
 /**
@@ -253,15 +312,84 @@ export function chooseNumber(title, max) {
     });
 }
 
-export function castAction(card, { payCost = false } = {}) {
+// ---- Picking the mana to pay with ----
+// The page that can (the phone) hands over its untapped mana sources; casting and abilities then ask which to tap
+// whenever there is a choice, starting from what the game would pick (`payWith`).
+
+let manaSources = null; // () => [ManaView], the player's mana (Game/TableGame.cs ManaView)
+
+export function setManaSources(fn) { manaSources = fn; }
+
+/**
+ * Ask which mana sources pay `cost`. Resolves to the card ids picked, `undefined` to let the game choose (no choice to
+ * make, or the player said so), or null if cancelled.
+ */
+export function pickMana(title, cost, payWith) {
+    if (!manaSources || !payWith) return Promise.resolve(undefined);
+    const ready = manaSources().filter(m => !m.tapped && !m.sick);
+    // One row per card (Sol Ring's two {C} are one button).
+    const byCard = new Map();
+    for (const m of ready) {
+        if (!byCard.has(m.cardId)) byCard.set(m.cardId, { cardId: m.cardId, name: m.name, units: [] });
+        byCard.get(m.cardId).units.push(m.unit === 'multi' ? m.colors : m.unit);
+    }
+    if (byCard.size <= payWith.length) return Promise.resolve(undefined); // nothing left over to choose
+    const picked = new Set(payWith);
+    return new Promise(resolve => {
+        const dlg = document.createElement('dialog');
+        dlg.className = 'number-dialog mana-dialog';
+        const draw = () => {
+            const n = [...byCard.values()].filter(s => picked.has(s.cardId)).reduce((k, s) => k + s.units.length, 0);
+            dlg.innerHTML = `<form method="dialog"><h3>${esc(title)}</h3>
+                <div class="muted small">${th('pay.help', { cost: esc(cost ?? '') })}</div>
+                <div class="mana-pick">${[...byCard.values()].map(s => `<button type="button" class="${picked.has(s.cardId) ? 'on' : ''}" data-src="${s.cardId}">
+                    ${s.units.map(pipHtml).join('')} <span>${esc(s.name)}</span></button>`).join('')}</div>
+                <div class="muted small">${th('pay.count', { n })}</div>
+                <div class="options"><button value="cancel">${th('button.cancel')}</button>
+                    <button value="auto">${th('pay.auto')}</button>
+                    <button value="ok" class="primary"${picked.size ? '' : ' disabled'}>${th('pay.go')}</button></div></form>`;
+        };
+        dlg.addEventListener('click', e => {
+            const b = e.target.closest('[data-src]');
+            if (!b) return;
+            const id = +b.dataset.src;
+            if (!picked.delete(id)) picked.add(id);
+            draw();
+        });
+        dlg.addEventListener('close', () => {
+            resolve(dlg.returnValue === 'ok' ? [...picked] : dlg.returnValue === 'auto' ? undefined : null);
+            dlg.remove();
+        });
+        draw();
+        document.body.append(dlg);
+        dlg.showModal();
+    });
+}
+
+export function castAction(card, { payCost = false, half } = {}) {
+    // A split card with no half picked yet (the hand's "cast" hint): ask which.
+    if (card.split && half == null) return {
+        id: 'cast', label: t('action.cast'),
+        run: async seat => {
+            const halves = halvesOf(card);
+            const i = await chooseOption(t('cast.askHalf', { card: card.name }), halves.map(h => `${h.name}${h.cost ? ` ${h.cost}` : ''}`));
+            if (i === null) return;
+            return castAction(card, { payCost, half: halves[i].half }).run(seat);
+        },
+    };
+    if (card.split) {
+        const h = halvesOf(card)[half];
+        card = { ...card, name: h.name, manaCost: h.cost, maxX: half ? null : card.maxX, kicker: half ? null : card.kicker };
+    }
     const land = isLand(card);
     // No mana cost but suspend (Mox Tantalite): casting it from the hand is suspending it.
     if (!land && !card.manaCost && card.suspend != null) return suspendAction(card);
     // Darksteel Monolith: free unless the player picks paying for it.
     const free = !land && card.freeBy && !payCost;
     return {
-        id: payCost ? 'castPaying' : 'cast',
-        label: land ? t('action.playLand')
+        id: (payCost ? 'castPaying' : 'cast') + (half ? 'Half' : ''),
+        label: card.split ? `${t('action.castHalf', { half: card.name })}${card.manaCost ? ` ${card.manaCost}` : ''}`
+            : land ? t('action.playLand')
             : free ? t('action.castFree', { source: card.freeBy })
             : payCost ? t('action.castPaying', { cost: card.manaCost ?? '' })
             : `${t('action.cast')}${card.manaCost ? ` ${card.manaCost}` : ''}`,
@@ -272,15 +400,29 @@ export function castAction(card, { payCost = false } = {}) {
                 if (answer === null) return;
                 x = answer;
             }
-            // Kicker: yes/no; multikicker: how many times (up to what the untapped mana pays for).
+            // Kicker: yes/no; multikicker / replicate: how many times (up to what the untapped mana pays for).
             let kicks = 0;
             if (card.kicker && !land && (card.maxKicks ?? 1) > 0) {
-                const answer = await chooseNumber(t(card.multikicker ? 'cast.askKicks' : 'cast.askKick', { card: card.name, cost: card.kicker }),
+                const answer = await chooseNumber(t(card.replicate ? 'cast.askReplicate' : card.multikicker ? 'cast.askKicks' : 'cast.askKick', { card: card.name, cost: card.kicker }),
                     card.multikicker ? card.maxKicks ?? 5 : 1);
                 if (answer === null) return;
                 kicks = answer;
             }
-            return act(seat, { kind: 'cast', cardId: card.cardId, x, kicks, ...(payCost ? { payCost: true } : {}) });
+            // Which mana pays for it (not for lands, or a free cast).
+            let sources;
+            if (!land && !free) {
+                const cost = (card.manaCost ?? '').replace('{X}', x ? `{${x}}` : '') + (kicks ? card.kicker.repeat(kicks) : '') + (card.commanderTax ? `{${card.commanderTax}}` : '');
+                // card.payWith is for X = 0 and no kicks: ask the game what it would tap for this many (replicate).
+                let payWith = card.payWith;
+                if (payWith && (x || kicks)) {
+                    const q = new URLSearchParams({ cardId: card.cardId, x, kicks, ...(half ? { half } : {}), ...(payCost ? { payCost: true } : {}) });
+                    const r = await fetch(`/api/V1/game/seat/${seat}/pay?${q}`).then(r => r.ok ? r.json() : null).catch(() => null);
+                    payWith = r?.payWith ?? null; // can't pay: let the cast report why
+                }
+                sources = await pickMana(t('pay.title', { card: card.name }), cost, payWith);
+                if (sources === null) return;
+            }
+            return act(seat, { kind: 'cast', cardId: card.cardId, x, kicks, ...(payCost ? { payCost: true } : {}), ...(half ? { half } : {}), ...(sources ? { sources } : {}) });
         },
     };
 }
@@ -328,13 +470,43 @@ export const tokenPresets = ['1/1 Soldier', '2/2 Zombie', '1/1 Spirit', '3/3 Bea
 
 export const playerActions = [
     { id: 'untapAll', label: t('action.untapAll'), run: seat => act(seat, { kind: 'untapAll' }) },
+    { id: 'discardHand', label: t('action.discardHand'), run: seat => confirm(t('action.discardHandConfirm')) ? act(seat, { kind: 'discardHand' }) : Promise.resolve() },
     { id: 'nextTurn', label: t('game.nextTurn'), run: seat => act(seat, { kind: 'nextTurn' }) },
     { id: 'poisonUp', label: t('action.poisonUp'), run: seat => act(seat, { kind: 'playerCounter', counter: 'poison', delta: 1 }) },
     { id: 'poisonDown', label: t('action.poisonDown'), run: seat => act(seat, { kind: 'playerCounter', counter: 'poison', delta: -1 }) },
     { id: 'rollD6', label: t('action.rollD6'), run: seat => act(seat, { kind: 'roll', sides: 6 }) },
     { id: 'rollD20', label: t('action.rollD20'), run: seat => act(seat, { kind: 'roll', sides: 20 }) },
     { id: 'coin', label: t('action.coin'), run: seat => act(seat, { kind: 'roll', sides: 2 }) },
+    { id: 'lose', label: t('action.lose'), run: seat => confirm(t('action.loseConfirm')) ? act(seat, { kind: 'lose' }) : Promise.resolve() },
 ];
+
+/** Is `p` (a PlayerView) dead by the numbers: no life, 10 poison, or 21 damage from one commander? Not out yet. */
+export function looksDead(p) {
+    if (p.lost) return null;
+    if (p.life <= 0) return t('dead.life', { life: p.life });
+    if ((p.counters?.poison ?? 0) >= 10) return t('dead.poison');
+    if (Object.values(p.commanderDamage ?? {}).some(d => d >= LETHAL_COMMANDER_DAMAGE)) return t('dead.commander');
+    return null;
+}
+
+// ---- Turn phases ----
+
+/** Game/GameState.cs TurnPhase, in turn order. */
+export const PHASES = ['Upkeep', 'Draw', 'Main1', 'Combat', 'Main2', 'End'];
+
+/** The turn's phases in a row, the current one lit. canMove: the later ones are buttons (data-phase) moving the turn on. */
+export function phaseStrip(game, canMove) {
+    const at = PHASES.indexOf(game.turnPhase);
+    return `<div class="phases">${PHASES.map((p, i) => {
+        const name = th(`phase.${p}`);
+        return canMove && i > at
+            ? `<button class="phase" data-phase="${p}" title="${th('game.goToPhase', { phase: name })}">${name}</button>`
+            : `<span class="phase${i < at ? ' past' : i === at ? ' now' : ''}">${name}</span>`;
+    }).join('')}</div>`;
+}
+
+/** Move the active player's turn on to that phase. */
+export const goToPhase = (game, phase) => act(game.activeSeat, { kind: 'phase', phase });
 
 export const actionButtons = (actions, attr = 'data-action') =>
     actions.map(a => `<button ${attr}="${esc(a.id)}">${esc(a.label)}</button>`).join('');

@@ -1,0 +1,92 @@
+namespace MagicTable.Tests;
+
+/// <summary>Activated abilities: their costs (sacrifice, discard your hand, exile this) and what they do.</summary>
+public class ActivatedTests
+{
+    [Fact]
+    public void PhyrexianProcessor_PaysLifeAsItEntersAndMakesThatBigAMinion()
+    {
+        var t = new TestGame(["Phyrexian Processor"]);
+        var life = t.A.Life;
+        var processor = t.Play(t.A, "Phyrexian Processor");
+        t.Resolve(processor, [6]); // option id = amount + 1: pay 5
+        Assert.Equal(life - 5, t.A.Life);
+        Assert.Equal(5, processor.PaidLife);
+        t.AllLands(t.A);
+        t.Activate(processor, "{4}");
+        var minion = t.A.Battlefield.Single(c => c.IsToken);
+        Assert.Equal(5, t.Power(minion));
+        Assert.Equal(5, t.Toughness(minion));
+    }
+
+    [Fact]
+    public void Miren_GainsTheSacrificedCreaturesToughness()
+    {
+        var t = new TestGame(["Miren, the Moaning Well", "Hill Giant"]);
+        t.Lands(t.A, "Swamp", "Swamp", "Swamp");
+        var miren = t.Play(t.A, "Miren, the Moaning Well");
+        var giant = t.Play(t.A, "Hill Giant");
+        t.Activate(miren, "{3}", TestGame.Pick(giant));
+        Assert.Equal(Zone.Graveyard, t.ZoneOf(giant));
+        Assert.Equal(23, t.A.Life);
+    }
+
+    [Fact]
+    public void Relic_TapMakesTheTargetPlayerExileACard()
+    {
+        var t = new TestGame(["Relic of Progenitus"], ["Grizzly Bears"]);
+        var relic = t.Play(t.A, "Relic of Progenitus");
+        var bears = t.ToGraveyard(t.B, "Grizzly Bears");
+        t.Activate(relic, "{T}", TestGame.PlayerChoice(t.B));
+
+        var pick = t.PendingFor(t.B);
+        Assert.False(pick.Of.Optional);
+        t.Resolve(pick, TestGame.Pick(bears));
+        Assert.Equal(Zone.Exile, t.ZoneOf(bears));
+    }
+
+    [Fact]
+    public void Relic_ExileItselfToExileAllGraveyards()
+    {
+        var t = new TestGame(["Relic of Progenitus", "Hill Giant"], ["Grizzly Bears"]);
+        t.Lands(t.A, "Plains");
+        var relic = t.Play(t.A, "Relic of Progenitus");
+        t.ToGraveyard(t.A, "Hill Giant");
+        t.ToGraveyard(t.B, "Grizzly Bears");
+        t.Activate(relic, "{1}");
+
+        Assert.Empty(t.A.Graveyard);
+        Assert.Empty(t.B.Graveyard);
+        Assert.Equal(Zone.Exile, t.ZoneOf(relic));
+        Assert.Single(t.A.Hand);
+    }
+
+    [Fact]
+    public void SlateOfAncestry_DiscardsTheHand_DrawsPerCreature()
+    {
+        var t = new TestGame(["Slate of Ancestry", "Grizzly Bears", "Hill Giant", "Terror", "Shock"]);
+        t.Lands(t.A, "Plains", "Plains", "Island", "Island");
+        var slate = t.Play(t.A, "Slate of Ancestry");
+        t.Play(t.A, "Grizzly Bears");
+        t.Play(t.A, "Hill Giant");
+        var terror = t.ToHand(t.A, "Terror");
+        var shock = t.ToHand(t.A, "Shock");
+
+        t.Activate(slate, "{4}");
+        Assert.Equal(Zone.Graveyard, t.ZoneOf(terror));
+        Assert.Equal(Zone.Graveyard, t.ZoneOf(shock));
+        Assert.Equal(2, t.A.Hand.Count);
+    }
+
+    [Fact]
+    public void WildMongrel_DiscardForPlusOne()
+    {
+        var t = new TestGame(["Wild Mongrel", "Terror"]);
+        var mongrel = t.Play(t.A, "Wild Mongrel");
+        var terror = t.ToHand(t.A, "Terror");
+        t.Activate(mongrel, "Discard", TestGame.Pick(terror));
+        Assert.Equal(Zone.Graveyard, t.ZoneOf(terror));
+        Assert.Equal(3, t.Power(mongrel));
+        Assert.Contains(t.G.Notes, n => n.Contains("color of your choice"));
+    }
+}

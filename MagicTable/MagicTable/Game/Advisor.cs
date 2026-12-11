@@ -10,7 +10,11 @@ namespace MagicTable.Game;
 /// <param name="Card">Name of the card it is about.</param>
 /// <param name="Count">Triggers: how many of the same are waiting (one hint for them all, with "Do all").</param>
 public record Hint(string Kind, string Text, int[] CardIds, int? PendingId = null, int? Ability = null,
-    ChoiceView[]? Choices = null, bool Supported = true, bool Optional = false, string? Card = null, int Count = 1);
+    ChoiceView[]? Choices = null, bool Supported = true, bool Optional = false, string? Card = null, int Count = 1)
+{
+    /// <summary>Parts the game can't do, to do by hand once it has done the rest.</summary>
+    public string[]? ByHand { get; init; }
+}
 
 /// <summary>
 /// Works out what a player could do next from the state of the game: untap and draw at the start of their turn, play
@@ -21,7 +25,7 @@ public static class Advisor
 {
     public static Hint[] For(GameState g, int seat)
     {
-        if (g.Players.FirstOrDefault(p => p.Seat == seat) is not { } p) return [];
+        if (g.Players.FirstOrDefault(p => p.Seat == seat) is not { } p || p.Lost) return [];
         var hints = new List<Hint>();
 
         // Triggers and spells waiting on this player, oldest first.
@@ -35,7 +39,7 @@ public static class Advisor
             var source = g.TryFind(t.SourceCardId)?.Card
                 ?? new GameCard { CardId = t.SourceCardId, Owner = seat, Id = new MtgCardId(t.Name, "", "", null), Info = t.Info };
             hints.Add(new Hint("trigger", Rules.Short(ab.Text), [t.SourceCardId], t.Id, t.Ability,
-                ab.Supported ? Rules.Views(g, t.Seat, ab, source) : [], ab.Supported, ab.Optional, t.Name, same.Count));
+                ab.Supported ? Rules.Views(g, t.Seat, ab, source) : [], ab.Supported, ab.Optional, t.Name, same.Count) { ByHand = ab.ByHand });
         }
 
         var yourTurn = g.ActiveSeat == seat;
@@ -55,18 +59,26 @@ public static class Advisor
             .Concat(g.Players.Where(o => o != p).SelectMany(o => o.Exile).Where(c => c.PlayableTurn == g.Turn && c.PlayableSeat == p.Seat).Select(c => (Zone.Exile, c)))
             // Flashback; Gisa and Geralf, Liliana, Havengul Lich (any graveyard).
             .Concat(g.Players.SelectMany(q => q.Graveyard)
-                .Where(c => !c.Info.FrontType.Contains("Land") && (c.Info.Flashback != null && p.Graveyard.Contains(c) || Rules.GraveyardCastSource(g, seat, c, false) != null))
+                .Where(c => !c.Info.FrontType.Contains("Land") && ((c.Info.Flashback != null || c.Info.Aftermath) && p.Graveyard.Contains(c) || Rules.GraveyardCastSource(g, seat, c, false) != null))
                 .Select(c => (Zone.Graveyard, c)))
-            .DistinctBy(x => x.c.Id.Name);
+            .DistinctBy(x => (x.c.Id.Name, x.Item1 == Zone.Graveyard));
         List<int> lands = [], castable = [];
         foreach (var (zone, card) in candidates)
         {
-            try
+            // Split cards: either half will do (aftermath's second half from the graveyard only).
+            int[] halves = card.Info.Other == null ? [0]
+                : zone == Zone.Graveyard && card.Info.Aftermath && card.Info.Flashback == null && Rules.GraveyardCastSource(g, seat, card, false) == null ? [1]
+                : [0, 1];
+            foreach (var half in halves)
             {
-                var plan = CastAction.Check(g, seat, p, zone, card, 0);
-                (plan.Land ? lands : castable).Add(card.CardId);
+                try
+                {
+                    var plan = CastAction.AsHalf(card, zone, half, () => CastAction.Check(g, seat, p, zone, card, 0));
+                    (plan.Land ? lands : castable).Add(card.CardId);
+                    break;
+                }
+                catch (GameRuleException) { }
             }
-            catch (GameRuleException) { }
         }
         if (lands.Count > 0) hints.Add(new Hint("land", Strings.Get("hint.land"), lands.ToArray()));
         if (castable.Count > 0) hints.Add(new Hint("cast", Strings.Get("hint.cast"), castable.ToArray()));

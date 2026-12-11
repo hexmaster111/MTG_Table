@@ -7,6 +7,11 @@ namespace MagicTable.Game;
 [JsonConverter(typeof(JsonStringEnumConverter<Zone>))]
 public enum Zone { Library, Hand, Battlefield, Graveyard, Exile, Command, Sideboard }
 
+/// <summary>Where the active player is in their turn. Untap is part of <see cref="Upkeep"/> (players untap by hand)
+/// and cleanup part of <see cref="End"/>. Only moves forward in a turn (Rules.ToPhase); a new turn starts at Upkeep.</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<TurnPhase>))]
+public enum TurnPhase { Upkeep, Draw, Main1, Combat, Main2, End }
+
 /// <summary>Thrown by an action that doesn't fit the current state (card not found, empty library...). Nothing is recorded.</summary>
 public class GameRuleException(string message) : Exception(message);
 
@@ -22,7 +27,9 @@ public sealed class GameCard
     public required int Owner; // SeatIndex
     public required MtgCardId Id;
     public required CardInfo Info;
-    public string Type => Info.Type + ExtraTypes; // MTGJson type line, "" for tokens without one
+    public string Type => Info.Type + ExtraTypes + (Crewed ? " Creature" : ""); // MTGJson type line, "" for tokens without one
+    /// <summary>A Vehicle crewed this turn: an artifact creature until end of turn (Crew N).</summary>
+    public bool Crewed;
     /// <summary>Types and colors it has "in addition to its other colors and types" (Grave Betrayal: " Zombie", "B").
     /// Only while on the battlefield.</summary>
     public string ExtraTypes = "", ExtraColors = "";
@@ -59,6 +66,8 @@ public sealed class GameCard
     public List<int> Imprinted = [];
     /// <summary>Its X as it was cast (Clown Car: "roll X six-sided dice" as it enters).</summary>
     public int CastX;
+    /// <summary>Phyrexian Processor: "As this artifact enters, pay any amount of life": how much was paid.</summary>
+    public int PaidLife;
     /// <summary>Cursed player (Cruel Reality: "Enchant player").</summary>
     public int? EnchantedSeat;
     /// <summary>Creatures that dealt damage to it in turn <see cref="DamagedByTurn"/> (Sengir Vampire).</summary>
@@ -90,6 +99,15 @@ public sealed class GameCard
     /// <summary>The player this card is attacking, when it is in combat (on the front line) and one was picked.</summary>
     public int? AttackTarget;
 
+    /// <summary>Where it was before it went onto the front line (null: it didn't come from the field), so it goes back
+    /// there when the turn ends (NextTurnAction).</summary>
+    public double? HomeX, HomeY;
+    public bool HomeDocked;
+
+    /// <summary>The color picked when it was tapped by hand for one of several colors ("W" of a Plains/Island dual);
+    /// shown on the mana bar's tapped side. Cleared when it untaps.</summary>
+    public string? TappedFor;
+
     /// <summary>On the front line: the edge of the battlefield away from its controller. Attacking on its controller's
     /// turn, blocking on anyone else's. Every battlefield shows what is on the other front lines.</summary>
     public bool InCombat => !Docked && AttachedTo == null && Y <= GameState.CombatLine;
@@ -119,6 +137,17 @@ public sealed class GameCard
 
     /// <summary>Power when it last left the battlefield (Nested Shambler: "where X is this creature's power").</summary>
     public int LastPower;
+    /// <summary>Toughness and controller when it last left the battlefield (Condemn, Swords to Plowshares: "its controller
+    /// gains life equal to its toughness").</summary>
+    public int LastToughness;
+    public int? LastController;
+
+    /// <summary>Cards it exiled "until this leaves the battlefield" (Conclave Tribunal): they come back as it leaves.</summary>
+    public List<int> UntilLeaves = [];
+
+    /// <summary>"Regenerate this creature": shields made this turn (<see cref="RegenTurn"/>); the next time it would be
+    /// destroyed it is tapped and its damage removed instead (Rules.Regenerated).</summary>
+    public int RegenShields, RegenTurn;
 
     /// <summary>Times it was kicked when last cast (Everflowing Chalice's charge counters, Vastwood Surge).</summary>
     public int Kicked;
@@ -128,6 +157,10 @@ public sealed class GameCard
     public HashSet<string> TempKeywords = [];
     /// <summary>"Triggers only once each turn": ability index → turn it last triggered.</summary>
     public Dictionary<int, int> OnceTurns = [];
+    /// <summary>Abilities other cards give it ("All Slivers have "..."", Sliver Gravemother's encore), after its own;
+    /// and the mana they let it tap for ("*"). Worked out by Rules.RefreshGrants.</summary>
+    public Ability[] Granted = [];
+    public string GrantedMana = "";
 
     public GameCard Clone()
     {
@@ -139,12 +172,15 @@ public sealed class GameCard
         c.OnceTurns = new(OnceTurns);
         c.LastCounters = new(LastCounters);
         c.Imprinted = [.. Imprinted];
+        c.UntilLeaves = [.. UntilLeaves];
         return c;
     }
 
     public void ResetBattlefieldState()
     {
-        Tapped = FaceDown = Transformed = Docked = false;
+        Tapped = FaceDown = Transformed = Docked = Crewed = HomeDocked = false;
+        HomeX = HomeY = null;
+        TappedFor = null;
         AttachedTo = AttackTarget = Blocking = null;
         SuspendHaste = false;
         HideawayCardId = null;
@@ -152,6 +188,7 @@ public sealed class GameCard
         TempKeywords.Clear();
         ExtraTypes = ExtraColors = "";
         ChosenColor = ChosenMode = null;
+        PaidLife = 0;
         Borrowed = null;
         ControlUntilGone = null;
         ControlUntilTurn = ControlReturnSeat = 0;
@@ -176,6 +213,9 @@ public sealed class GamePlayer
     public int DrawStepTurn;
     /// <summary>Turn number this player's most recent turn started (0: not yet). Summoning sickness.</summary>
     public int LastTurnStart;
+    /// <summary>Out of the game (lost or conceded, <see cref="LoseAction"/>): skipped when the turn passes, not
+    /// attacked, their area on the table folded away. Undone by the same action.</summary>
+    public bool Lost;
     /// <summary>Creatures sent to attack this turn (Windbrisk Heights: "if you attacked with three or more").</summary>
     public int AttackersThisTurn;
     /// <summary>Spells cast this turn (Fae Offering, storm). Reset at each turn start.</summary>
@@ -198,6 +238,8 @@ public sealed class GamePlayer
     /// <summary>Players attacked this turn (Rose: "a Junk token for each opponent you attacked").</summary>
     public HashSet<int> AttackedSeats = [];
     public bool UntappedAll;
+    /// <summary>The whole game so far, for the end screen (<see cref="GameStats"/>).</summary>
+    public PlayerStats Stats = new();
 
     // Library[0] is the top card.
     public List<GameCard> Library = [], Hand = [], Battlefield = [], Graveyard = [], Exile = [], Command = [];
@@ -241,8 +283,15 @@ public sealed class GameState
 {
     public int Turn = 1;
     public int ActiveSeat;
+    /// <summary>See <see cref="TurnPhase"/>.</summary>
+    public TurnPhase Phase;
+    /// <summary>Ids of what was waiting (<see cref="Pending"/>) as this turn's end step began: the active player's are
+    /// dropped when the turn passes, while what the end step brought stays (NextTurnAction).</summary>
+    public HashSet<int> WaitingBeforeEndStep = [];
     public List<GamePlayer> Players = [];
     public int NextCardId = 1, NextZ = 1;
+    /// <summary>The card a <see cref="CastAction"/> is putting onto the battlefield right now (not counted as put out by hand).</summary>
+    public int? Casting;
 
     /// <summary>The card most recently shown to everyone (center of the table), as it looked when shown.</summary>
     public RevealedCard? Revealed;
@@ -250,6 +299,13 @@ public sealed class GameState
 
     /// <summary>Turn combat damage was dealt (CombatDamageAction): once a turn.</summary>
     public int CombatDoneTurn;
+
+    /// <summary>Turn all combat damage is prevented in (Moment's Peace: "Prevent all combat damage that would be dealt this turn").</summary>
+    public int FogTurn;
+
+    /// <summary>The last spell cast, when it was a permanent (it goes straight onto the battlefield): a counterspell
+    /// cast right after it can still counter it (Overwhelming Intellect). Null after any other spell.</summary>
+    public int? LastPermanentCast;
 
     /// <summary>Turn a creature last died (Deathreap Ritual, Fungal Rebirth: "if a creature died this turn").</summary>
     public int DiedTurn;
@@ -285,6 +341,7 @@ public sealed class GameState
             g.Players.Add(p);
         }
         g.Player(g.ActiveSeat).LastTurnStart = g.Turn;
+        g.Player(g.ActiveSeat).Stats.Turns++;
         return g;
     }
 
@@ -392,10 +449,14 @@ public sealed class GameState
     /// <summary>A card left the battlefield: boosts it was giving end, and cards attached to it fall off.</summary>
     public void LeftBattlefield(GameCard gone)
     {
-        foreach (var c in Players.SelectMany(p => p.Battlefield))
+        foreach (var p in Players)
+        foreach (var c in p.Battlefield)
         {
             c.Boosts.RemoveAll(b => b.SourceCardId == gone.CardId);
-            if (c.AttachedTo == gone.CardId) c.AttachedTo = null;
+            if (c.AttachedTo != gone.CardId) continue;
+            c.AttachedTo = null;
+            // It was riding along in the mana bar (equipment on a land): back out where it can be seen.
+            if (c.Docked && !c.IsLand) AutoPlace(p, c);
         }
     }
 
@@ -403,11 +464,12 @@ public sealed class GameState
     public IEnumerable<GameCard> AttachedTo(GamePlayer controller, GameCard host) =>
         controller.Battlefield.Where(c => c.AttachedTo == host.CardId);
 
-    /// <summary>Tuck <paramref name="card"/> just under its host, peeking out above it.</summary>
+    /// <summary>Tuck <paramref name="card"/> just under its host, peeking out above it. A host in the mana bar (Wild
+    /// Growth on a Forest) takes it in there too, shown with the host's stack.</summary>
     public void TuckUnder(GameCard card, GameCard host, int index)
     {
         (card.X, card.Y) = (Math.Clamp(host.X + 0.012 * (index + 1), 0, 1), Math.Clamp(host.Y - 0.07 * (index + 1), 0, 1));
-        card.Docked = false;
+        card.Docked = host.Docked;
     }
 
     public IEnumerable<GameCard> Commanders() => Players

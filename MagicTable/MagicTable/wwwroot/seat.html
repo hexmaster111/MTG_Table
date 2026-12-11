@@ -70,6 +70,8 @@
                 <button id="beep-toggle" class="icon"></button>
             </div>
         </div>
+        <!-- The turn's phases; the later ones are buttons on my turn. -->
+        <div id="my-phases" class="bar-phases"></div>
         <!-- Every mana my permanents make: lit = still untapped. Tap one to make it glow on the table. -->
         <div id="mana-section" class="bar-mana" hidden>
             <div id="mana-bar" class="mana-segs"></div>
@@ -77,8 +79,17 @@
         </div>
     </header>
 
+    <!-- Out of the game, or looking like it (no life left): say so, with the button to go out / come back. -->
+    <section id="dead-section" class="panel dead-banner" hidden></section>
+
+    <!-- A card shown to everyone (the table shows it too): tap for it large, or for what to do with it when it's yours. -->
+    <section id="reveal-section" class="panel played-banner" hidden></section>
+
     <!-- What someone just cast (or exiled to play): tap to see it large. -->
     <section id="played-section" class="panel played-banner" hidden></section>
+
+    <!-- Combat on the front lines: who attacks whom, blocks, what dies; deal the damage (also on the table). -->
+    <section id="combat-section" class="panel combat-panel" hidden></section>
 
     <!-- What the rules engine suggests doing next: untap, draw, a land, the cards there is mana for. -->
     <section id="hints-section" class="panel hints" hidden>
@@ -89,6 +100,7 @@
     <section class="panel">
         <div class="row-between">
             <h2><span data-t="hand.heading"></span> <span id="hand-count" class="muted"></span></h2>
+            <button id="discard-hand" class="small" data-t="action.discardHand"></button>
             <div id="hand-cols"></div>
         </div>
         <div id="hand-start" class="options"></div>
@@ -118,6 +130,7 @@
         <h2 data-t="actions.heading"></h2>
         <div id="player-actions" class="options"></div>
         <div class="options">
+            <button id="attack-open" data-t="attack.open"></button>
             <button id="pick-open" data-t="pick.open"></button>
             <button id="token-open" class="primary" data-t="tokens.create"></button>
         </div>

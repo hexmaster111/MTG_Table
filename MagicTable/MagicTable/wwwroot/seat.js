@@ -1,7 +1,7 @@
 import { art, esc, getJson, installSteppers, pasteDeck, postJson, seatName, setHtml, t, th, thn, uploadMany, watchLobby } from '/common.js';
 import { loadDraft, openDeckBuilder } from '/deckbuilder.js';
 import { openTokenPicker } from '/tokenpicker.js';
-import { act, actionButtons, boostText, cardActions, cardHtml, castAction, changeCounter, commanderDamage, commanderDamageBadges, commanderDamageHtml, commanderTax, commanderTaxBadges, commanderTaxHtml, libraryActions, manaGroups, manaPipsHtml, playerActions, ptOf, quickCountersHtml, redo, splitStyle, pipText, tappedMana, undo, watchGame } from '/game.js';
+import { act, actionButtons, boostText, cardActions, cardArt, cardHtml, castAction, changeCounter, chooseOption, closeReveal, commanderDamage, commanderDamageBadges, commanderDamageHtml, commanderTax, commanderTaxBadges, commanderTaxHtml, goToPhase, libraryActions, looksDead, manaColors, manaGroups, manaPipsHtml, pickMana, playerActions, ptOf, quickCountersHtml, redo, setManaSources, splitStyle, phaseStrip, pipText, tappedMana, undo, watchGame } from '/game.js';
 
 const $ = id => document.getElementById(id);
 const seatIndex = +location.pathname.split('/').pop();
@@ -9,6 +9,7 @@ const seatApi = `/api/V1/seat/${seatIndex}`;
 
 let snap = null;
 let game = null, mine = null; // GameSnapshot (with my hand) and my PlayerView
+setManaSources(() => game?.mana ?? []); // casting and abilities ask which of these pay, when there's a choice
 let me = null;
 let decks = [], playFields = [], sleeves = [];
 
@@ -229,7 +230,7 @@ function hintsHtml(hints) {
             const skip = h.supported ? (h.optional ? `<button data-hint-skip="${h.pendingId}">${th('hint.skip')}</button>` : '')
                 : `<button data-hint-skip="${h.pendingId}"${many ? ' data-all="1"' : ''}>${th(many ? 'hint.doneByHandAll' : 'hint.doneByHand', { n: h.count })}</button>`;
             const skipAll = h.supported && h.optional && many ? `<button data-hint-skip="${h.pendingId}" data-all="1">${th('hint.skipAll', { n: h.count })}</button>` : '';
-            return `<div class="hint"><span><b>${th('hint.trigger', { card: esc(h.card ?? '') })}</b>${many ? ` <span class="badge">×${h.count}</span>` : ''} ${esc(h.text)}${h.supported ? '' : ` <i class="muted">${th('hint.byHand')}</i>`}</span>${doIt}${doAll}${skip}${skipAll}</div>`;
+            return `<div class="hint"><span><b>${th('hint.trigger', { card: esc(h.card ?? '') })}</b>${many ? ` <span class="badge">×${h.count}</span>` : ''} ${esc(h.text)}${h.supported ? h.byHand ? ` <i class="muted">${th('hint.partlyByHand', { parts: esc(h.byHand.join(' ')) })}</i>` : '' : ` <i class="muted">${th('hint.byHand')}</i>`}</span>${doIt}${doAll}${skip}${skipAll}</div>`;
         }
         if (h.kind === 'ability') return `<div class="hint"><span><b>${esc(h.card ?? '')}:</b> ${esc(h.text)}</span><button class="primary" data-hint-go="${i}">${th('hint.do')}</button></div>`;
         const cards = h.cardIds.map(hintCard).filter(Boolean).map(c =>
@@ -242,12 +243,29 @@ function hintsHtml(hints) {
 /** Run a hint's ability: straight away when there's nothing to choose, else open the choose sheet. */
 function runHint(h, all = false) {
     const submit = h.kind === 'trigger' ? { kind: 'resolve', pendingId: h.pendingId, ...(all ? { all: true } : {}) } : { kind: 'activate', cardId: h.cardIds[0], ability: h.ability };
-    return runChoices(h.card ?? '', h.text, h.choices ?? [], submit, h.kind === 'trigger' ? h.pendingId : null);
+    // An ability with a mana cost: the same as from the card (asks which mana pays).
+    const ab = h.kind === 'ability' ? findAbility(h.cardIds[0], h.ability) : null;
+    return runChoices(h.card ?? '', h.text, h.choices ?? [], submit, h.kind === 'trigger' ? h.pendingId : null, null, ab);
 }
 
-function runChoices(card, text, choices, submit, pendingId = null, back = null) {
-    if (!choices.length) return act(seatIndex, { ...submit, choices: [] });
-    return openSheet({ type: 'choose', card, text, choices, submit, pendingId, picks: choices.map(() => []), back });
+/** An activated ability (AbilityView) of one of my battlefield cards. */
+const findAbility = (cardId, index) => mine.battlefield.find(c => c.cardId === cardId)?.abilities?.find(a => a.index === index) ?? null;
+
+/** Send an activation / resolve, first asking which mana pays for it when it costs mana and there's a choice.
+ * `ab`: the AbilityView ({ mana, payWith }), or null. */
+async function submitWithMana(submit, choices, ab, card) {
+    let sources;
+    if (submit.kind === 'activate' && ab?.mana) {
+        sources = await pickMana(t('pay.titleAbility', { card }), ab.mana, ab.payWith);
+        if (sources === null) return false;
+    }
+    await act(seatIndex, { ...submit, choices, ...(sources ? { sources } : {}) });
+    return true;
+}
+
+function runChoices(card, text, choices, submit, pendingId = null, back = null, ab = null) {
+    if (!choices.length) return submitWithMana(submit, [], ab, card);
+    return openSheet({ type: 'choose', card, text, choices, submit, pendingId, picks: choices.map(() => []), back, ab });
 }
 
 function setColumns(n) {
@@ -261,6 +279,7 @@ let bfSeat = seatIndex; // whose battlefield the Battlefield section shows
 let bfZone = 'Battlefield'; // and which zone: Battlefield, Graveyard, Exile, Command, or All of them
 const OPEN_ZONES = ['Battlefield', 'Graveyard', 'Exile', 'Command'];
 let logOpen = false, fullLog = null;
+let shownHints = []; // the hints as drawn (data-hint-go indexes them)
 
 function renderGame() {
     $('my-life').textContent = mine.life;
@@ -268,6 +287,7 @@ function renderGame() {
     setHtml($('my-turn'), th('game.turnLine', { turn: game.turn, name: game.activeSeat === seatIndex ? `<b class="gold">${th('seat.yourTurn')}</b>` : esc(seatName(snap, game.activeSeat)) })
         + (counters ? `<div class="muted small">${esc(counters)}</div>` : '')
         + `<div>${commanderTaxBadges(game, seatIndex)}${commanderDamageBadges(game, mine)}</div>`);
+    setHtml($('my-phases'), phaseStrip(game, game.activeSeat === seatIndex));
     $('cmd-section').hidden = snap.config.format !== 'Commander' && !game.commanders?.length;
     setHtml($('cmd-damage'), commanderDamageHtml(game, mine));
     setHtml($('cmd-tax'), commanderTaxHtml(game, seatIndex));
@@ -275,10 +295,16 @@ function renderGame() {
     $('g-redo').disabled = !game.canRedo;
 
     $('hand-count').textContent = `(${mine.hand.length})`;
+    $('discard-hand').hidden = !mine.hand.length;
     setHtml($('hand-cols'), columnPicker());
+    renderDead();
+    renderRevealBanner();
     renderPlayedBanner();
     renderManaSegments();
-    const hints = game.hints ?? [];
+    renderCombatPanel();
+    // Combat has its own panel (with Deal damage), so not a hint as well.
+    const hints = (game.hints ?? []).filter(h => !(game.combat && (h.kind === 'combat' || h.kind === 'combatProblem')));
+    shownHints = hints;
     $('hints-section').hidden = !hints.length;
     setHtml($('hints'), hintsHtml(hints));
     // Hints name one card of each name; every copy in hand lights up.
@@ -365,7 +391,9 @@ function battlefieldHtml(p, mineShown) {
     const groups = manaGroups(docked);
     const group = g => `<div class="mgroup${g.tapped ? ' tapped' : ''}" data-mgroup="${esc(g.key)}" style="--n:${Math.min(4, g.cards.length)}">
         ${g.cards.slice(0, 4).map((c, i) => `<div class="card" style="--i:${i}">${cardHtml(c)}</div>`).join('')}
-        ${g.cards.length > 1 ? `<span class="mcount">×${g.cards.length}</span>` : ''}</div>`;
+        <button class="mopen" data-mopen="${g.cards[0].cardId}" title="${th('mana.cardMenu')}">⋯</button>
+        ${g.cards.length > 1 ? `<span class="mcount">×${g.cards.length}</span>` : ''}
+        ${g.attached.length ? `<span class="mattached">🔗 ${esc([...new Set(g.attached.map(a => a.name ?? t('card.faceDownTitle')))].join(', '))}</span>` : ''}</div>`;
     const mana = docked.length ? `<div class="phone-mana">
         <div class="mb-side mb-untapped">${groups.filter(g => !g.tapped).map(group).join('') || `<span class="muted small">${th('mana.allTapped')}</span>`}</div>
         <div class="mb-side mb-tapped"><div class="mb-sum"><span class="muted">${th('mana.tapped')}</span> ${manaPipsHtml(tappedMana(docked))}
@@ -411,13 +439,27 @@ async function fetchLibrary() {
 const runAction = (list, id) => list.find(a => a.id === id)?.run(seatIndex);
 
 $('game').onclick = e => {
-    const el = e.target.closest('[data-life],[data-card],[data-action],[data-start],[data-browse],[data-cmd-dmg],[data-cmd-tax],[data-cols],[data-bf-seat],[data-bf-zone],[data-bf-card],[data-bf-pick],[data-mgroup],[data-untap-mana],[data-hint],[data-hint-cast],[data-hint-go],[data-hint-all],[data-hint-skip],[data-mana-seg],[data-played-open]');
+    const el = e.target.closest('[data-reveal-open],[data-reveal-close],[data-back-in],[data-go-out],[data-not-dead],[data-mopen],[data-phase],[data-life],[data-card],[data-action],[data-start],[data-browse],[data-cmd-dmg],[data-cmd-tax],[data-cols],[data-bf-seat],[data-bf-zone],[data-bf-card],[data-bf-pick],[data-mgroup],[data-untap-mana],[data-hint],[data-hint-cast],[data-hint-go],[data-hint-all],[data-hint-skip],[data-mana-seg],[data-played-open]');
     if (!el) return;
+    if (el.dataset.revealClose !== undefined) return closeReveal();
+    if (el.dataset.revealOpen !== undefined) {
+        const r = game.reveal;
+        const zone = r && myZoneOf(r.card.cardId);
+        return r && openSheet(zone ? { type: 'card', cardId: r.card.cardId, zone } : { type: 'reveal' });
+    }
+    if (el.dataset.backIn !== undefined) return act(seatIndex, { kind: 'lose', lost: false });
+    if (el.dataset.goOut !== undefined) return confirm(t('action.loseConfirm')) && act(seatIndex, { kind: 'lose' });
+    if (el.dataset.notDead !== undefined) {
+        deadDismissed = el.dataset.notDead;
+        return render();
+    }
+    if (el.dataset.mopen) return openSheet({ type: 'card', cardId: +el.dataset.mopen, zone: 'Battlefield', seat: bfSeat });
+    if (el.dataset.phase) return goToPhase(game, el.dataset.phase);
     if (el.dataset.cols) return setColumns(+el.dataset.cols);
     if (el.dataset.manaSeg) return postJson(`/api/V1/game/seat/${seatIndex}/highlight`, { cardIds: [+el.dataset.manaSeg] });
     if (el.dataset.playedOpen !== undefined) return openSheet({ type: 'played' });
-    if (el.dataset.hintGo) return runHint((game.hints ?? [])[+el.dataset.hintGo]);
-    if (el.dataset.hintAll) return runHint((game.hints ?? [])[+el.dataset.hintAll], true);
+    if (el.dataset.hintGo) return runHint(shownHints[+el.dataset.hintGo]);
+    if (el.dataset.hintAll) return runHint(shownHints[+el.dataset.hintAll], true);
     if (el.dataset.hintSkip) return act(seatIndex, { kind: 'resolve', pendingId: +el.dataset.hintSkip, skip: true, ...(el.dataset.all ? { all: true } : {}) });
     if (el.dataset.hint) return act(seatIndex, { kind: { untap: 'untapAll', draw: 'draw', pass: 'nextTurn', combat: 'combatDamage' }[el.dataset.hint] });
     if (el.dataset.hintCast) {
@@ -438,7 +480,14 @@ $('game').onclick = e => {
         if (bfSeat !== seatIndex) return;
         const g = manaGroups(mine.battlefield.filter(c => c.docked)).find(g => g.key === el.dataset.mgroup);
         const c = g?.cards[0];
-        if (c) act(seatIndex, { kind: 'tap', cardId: c.cardId, tapped: !c.tapped });
+        if (!c) return;
+        // Makes one of several colors: which one (so the tapped side adds up right).
+        const colors = c.tapped ? [] : manaColors(c);
+        if (colors.length) {
+            return chooseOption(t('mana.whichColor', { card: c.name ?? '' }), colors.map(col => t('action.tapFor', { mana: pipText(col) })))
+                .then(i => i !== null && act(seatIndex, { kind: 'tap', cardId: c.cardId, tapped: true, mana: colors[i] }));
+        }
+        act(seatIndex, { kind: 'tap', cardId: c.cardId, tapped: !c.tapped });
         return;
     }
     if (el.dataset.untapMana !== undefined) {
@@ -468,6 +517,8 @@ $('game').onclick = e => {
 };
 
 $('pick-open').onclick = () => openPick();
+$('attack-open').onclick = () => openAttack();
+$('discard-hand').onclick = () => confirm(t('action.discardHandConfirm')) && act(seatIndex, { kind: 'discardHand' });
 
 $('token-open').onclick = () => {
     document.body.classList.add('building'); // don't reload the page under the picker
@@ -558,20 +609,29 @@ function chooseHtml() {
     const blocks = sheet.choices.map((ch, i) => {
         const picks = sheet.picks[i];
         const groups = new Map();
+        const artOf = new Map(); // label -> the card's art (cards only: search, scry, targets)
         for (const o of ch.options) {
             if (!groups.has(o.label)) groups.set(o.label, []);
             groups.get(o.label).push(o.id);
+            if (o.artUuid && !artOf.has(o.label)) artOf.set(o.label, o.artUuid);
         }
         const buttons = [...groups].map(([label, ids]) => {
             const n = ids.filter(id => picks.includes(id)).length;
-            return `<button class="${n ? 'primary' : ''}" data-choose="${i}" data-label="${esc(label)}">${esc(label)}${ids.length > 1 ? ` ×${ids.length}` : ''}${n ? ` · ${th('choice.picked', { n })}` : ''}</button>`;
+            const caption = `${esc(label)}${ids.length > 1 ? ` ×${ids.length}` : ''}${n ? ` · ${th('choice.picked', { n })}` : ''}`;
+            const artUuid = artOf.get(label);
+            return artUuid
+                ? `<button class="choice-card${n ? ' primary' : ''}" data-choose="${i}" data-label="${esc(label)}"><img src="${cardArt.thumb(artUuid)}" alt="" draggable="false" loading="lazy"><span>${caption}</span></button>`
+                : `<button class="${n ? 'primary' : ''}" data-choose="${i}" data-label="${esc(label)}">${caption}</button>`;
         }).join('');
-        const help = ch.min === ch.max ? th('choice.pickExactly', { n: ch.max }) : th('choice.pickUpTo', { n: ch.max });
+        const power = ch.crewPower ? picks.reduce((n, id) => n + (ch.options.find(o => o.id === id)?.power ?? 0), 0) : 0;
+        const help = ch.crewPower ? th('choice.crewPower', { n: ch.crewPower, power })
+            : ch.min === ch.max ? th('choice.pickExactly', { n: ch.max }) : th('choice.pickUpTo', { n: ch.max });
         return `<h3>${esc(ch.prompt)} <small class="muted">${help}</small></h3>
             <div class="options">${buttons || `<span class="muted">${th('choice.none')}</span>`}</div>
             ${picks.length ? `<div><button class="small" data-choose-clear="${i}">${th('choice.clear')}</button></div>` : ''}`;
     }).join('');
-    const ready = sheet.choices.every((ch, i) => sheet.picks[i].length >= Math.min(ch.min, ch.options.length));
+    const ready = sheet.choices.every((ch, i) => sheet.picks[i].length >= Math.min(ch.min, ch.options.length)
+        && (!ch.crewPower || sheet.picks[i].reduce((n, id) => n + (ch.options.find(o => o.id === id)?.power ?? 0), 0) >= ch.crewPower));
     return `<h2>${th('choice.title', { card: esc(sheet.card) })}</h2><div class="muted">${esc(sheet.text)}</div>${blocks}
         <div class="sheet-bar">
             <button data-close>${th('button.cancel')}</button>
@@ -582,7 +642,7 @@ function chooseHtml() {
 
 function onChooseClick(el) {
     if (el.dataset.chooseGo !== undefined)
-        return act(seatIndex, { ...sheet.submit, choices: sheet.picks }).then(closeSheet);
+        return submitWithMana(sheet.submit, sheet.picks, sheet.ab, sheet.card).then(done => done && closeSheet());
     if (el.dataset.chooseSkip !== undefined)
         return act(seatIndex, { kind: 'resolve', pendingId: sheet.pendingId, skip: true }).then(closeSheet);
     if (el.dataset.chooseClear !== undefined) sheet.picks[+el.dataset.chooseClear] = [];
@@ -604,7 +664,7 @@ function onChooseClick(el) {
 function abilitiesHtml(c) {
     if (!c.abilities?.length) return '';
     return `<h3>${th('ability.heading')}</h3><div class="options">${c.abilities.map(a => a.supported
-        ? `<button class="primary" data-ability="${a.index}" ${a.blocked ? `disabled title="${esc(a.blocked)}"` : ''}>${esc(a.text)}</button>${a.blocked ? `<div class="small muted">${esc(a.blocked)}</div>` : ''}`
+        ? `<button class="primary" data-ability="${a.index}" ${a.blocked ? `disabled title="${esc(a.blocked)}"` : ''}>${esc(a.text)}</button>${a.blocked ? `<div class="small muted">${esc(a.blocked)}</div>` : ''}${a.byHand ? `<div class="small muted">${th('hint.partlyByHand', { parts: esc(a.byHand.join(' ')) })}</div>` : ''}`
         : `<div class="small muted">${esc(a.text)} ${th('ability.byHand')}</div>`).join('')}</div>`;
 }
 
@@ -627,6 +687,7 @@ function closeSheet() {
 
 function findMine(cardId, zone) {
     if (zone === 'Library') return library?.find(c => c.cardId === cardId);
+    if (zone === 'Sideboard') return mine.sideboard?.find(c => c.cardId === cardId);
     if (zone === 'Hand') return mine.hand.find(c => c.cardId === cardId);
     return mine[zone.toLowerCase()]?.find(c => c.cardId === cardId);
 }
@@ -654,14 +715,30 @@ function renderSheet() {
         // Panels that only exist on the table (counters, attach) are left out; counters get quick −/+ rows here.
         sheetActions = own ? cardActions(c, sheet.zone).filter(a => !a.ui) : [];
         const pt = onField ? ptOf(c) : null;
+        // In hand / command zone: why the rules won't let it be cast right now ("Play" still puts it out).
+        const halves = (c.name ?? '').split(' // ');
+        const blocked = own && (sheet.zone === 'Hand' || sheet.zone === 'Command') ? [
+            c.castBlocked && `${c.splitBlocked !== undefined && c.split ? `<b>${esc(halves[0])}:</b> ` : ''}${esc(c.castBlocked)}`,
+            c.split && c.splitBlocked && `<b>${esc(halves[1] ?? '')}:</b> ${esc(c.splitBlocked)}`,
+        ].filter(Boolean) : [];
         html = `<div class="card sheet-card">${cardHtml(c, { peek: own, large: true, stats: onField })}</div>
                 <h2>${esc(c.name ?? t('card.faceDownTitle'))}</h2>${c.type ? `<div class="muted">${esc(c.type)}</div>` : ''}
+                ${c.chosen ? `<div class="small">${th('card.chosenLine', { chosen: `<b>${esc(c.chosen)}</b>` })}</div>` : ''}
+                ${blocked.map(b => `<div class="cast-blocked">⚠ ${b}</div>`).join('')}
+                ${onField && own ? combatButtonsHtml(c) : ''}
                 ${pt ? `<div><b class="pt big ${pt.change}">${esc(pt.power)}/${esc(pt.toughness)}</b>${pt.change ? ` <span class="muted small">${th('card.printed', { power: esc(c.power), toughness: esc(c.toughness) })}</span>` : ''}</div>` : ''}
                 ${onField ? (c.boosts ?? []).map(b => `<div class="small">${esc(boostText(b))}</div>`).join('') : ''}
                 ${onField ? attachedLinesHtml(c) : ''}
                 ${onField && own ? quickCountersHtml(c) : ''}
                 ${own ? abilitiesHtml(c) : ''}
                 <div class="options">${actionButtons(sheetActions)}</div>`;
+    } else if (sheet.type === 'reveal') {
+        const r = game.reveal;
+        if (!r) return closeSheet();
+        html = `<h2>${th('reveal.phone', { name: esc(seatName(snap, r.seat)), card: esc(r.card.name ?? '') })}</h2>
+            <div class="card sheet-card">${cardHtml(r.card, { large: true })}</div>`;
+    } else if (sheet.type === 'attack') {
+        html = attackHtml();
     } else if (sheet.type === 'pick') {
         // Cards picked that are gone now (someone else moved them) drop out.
         if (sheet.step === 'choose')
@@ -705,16 +782,20 @@ function renderSheet() {
 }
 
 $('sheet').onclick = async e => {
-    const el = e.target.closest('[data-close],[data-card],[data-action],[data-cols],[data-scry-move],[data-scry-shift],[data-scry-done],[data-shuffle-close],[data-show-all],[data-to-command],[data-counter],[data-pick-count],[data-pick-target],[data-pick-from],[data-pick-mode],[data-pick-to],[data-pick-go],[data-pick-back],[data-pick-card],[data-pick-done],[data-ability],[data-choose],[data-choose-clear],[data-choose-go],[data-choose-skip],[data-attached-open]');
+    const el = e.target.closest('[data-attack-one],[data-block-one],[data-leave-combat],[data-attack-pick],[data-attack-target],[data-attack-go],[data-attack-back],[data-close],[data-card],[data-action],[data-cols],[data-scry-move],[data-scry-shift],[data-scry-done],[data-shuffle-close],[data-show-all],[data-to-command],[data-counter],[data-pick-count],[data-pick-target],[data-pick-from],[data-pick-mode],[data-pick-to],[data-pick-go],[data-pick-back],[data-pick-card],[data-pick-done],[data-ability],[data-choose],[data-choose-clear],[data-choose-go],[data-choose-skip],[data-attached-open]');
     if (!el) return;
     if (sheet?.type === 'choose' && el.dataset.close === undefined && el.dataset.cols === undefined) return onChooseClick(el);
+    if (sheet?.type === 'attack' && el.dataset.close === undefined) return onAttackClick(el);
+    if (el.dataset.attackOne) return act(seatIndex, attackPlace(cardOnField(+sheet.cardId), +el.dataset.attackOne)).then(closeSheet);
+    if (el.dataset.blockOne) return act(seatIndex, blockPlace(cardOnField(+sheet.cardId), +el.dataset.blockOne)).then(closeSheet);
+    if (el.dataset.leaveCombat !== undefined) return act(seatIndex, leavePlace(cardOnField(+sheet.cardId))).then(closeSheet);
     if (el.dataset.attachedOpen) return openSheet({ type: 'card', cardId: +el.dataset.attachedOpen, zone: 'Battlefield', seat: +el.dataset.attachedSeat });
     if (el.dataset.ability !== undefined) {
         const c = findMine(sheet.cardId, sheet.zone);
         const ab = c?.abilities?.find(a => a.index === +el.dataset.ability);
         if (!ab) return;
-        return runChoices(c.name, ab.text, ab.choices, { kind: 'activate', cardId: c.cardId, ability: ab.index }, null, null)
-            .then(() => { if (!ab.choices.length) closeSheet(); });
+        return runChoices(c.name, ab.text, ab.choices, { kind: 'activate', cardId: c.cardId, ability: ab.index }, null, null, ab)
+            .then(done => { if (!ab.choices.length && done) closeSheet(); });
     }
     if (sheet?.type === 'pick' && el.dataset.close === undefined && el.dataset.cols === undefined) return onPickClick(el);
     if (el.dataset.counter) return changeCounter(seatIndex, sheet.cardId, el.dataset.counter, +el.dataset.delta);
@@ -738,6 +819,149 @@ $('sheet').onclick = async e => {
     if (sheet.back) return openSheet(sheet.back); // moved a card out of the library / sideboard: back to the list
     if (!/^(plus|minus|loyalty|charge|counter)/.test(a.id)) closeSheet();
 };
+
+
+// ---- Combat from the phone: attack from a card's sheet or the Attack sheet (several at once), block an attacker,
+// pull a card back off the front line. The same "place" actions as dragging on the table. ----
+
+const FRONT_Y = 0.16; // where a card on the front line sits (as table.js puts it)
+const cardOnField = id => mine.battlefield.find(c => c.cardId === id);
+const anyOnField = id => game.players.flatMap(p => p.battlefield).find(c => c.cardId === id);
+const opponentsIn = () => game.players.filter(p => p.seat !== seatIndex && !p.lost);
+const isCreature = c => c.faceDown || /\bCreature\b/.test(c.type ?? '');
+const attackPlace = (c, target, x = c.x) => ({ kind: 'place', cardId: c.cardId, x: c.docked ? 0.5 : x, y: FRONT_Y, attackTarget: target });
+const blockPlace = (c, attackerId) => ({ kind: 'place', cardId: c.cardId, x: c.docked ? 0.5 : c.x, y: FRONT_Y, blocks: attackerId });
+const leavePlace = c => ({ kind: 'place', cardId: c.cardId, x: c.x, y: 0.42, home: true });
+
+/** Attackers the active player has on the front line that could be blocked by me (attacking me, or no one picked). */
+const attackersAtMe = () => (game.players.find(p => p.seat === game.activeSeat)?.battlefield ?? [])
+    .filter(a => a.inCombat && (a.attackTarget == null || a.attackTarget === seatIndex));
+
+/** On one of my creatures' sheet: attack each opponent, block each attacker, or leave the front line. */
+function combatButtonsHtml(c) {
+    if (c.inCombat) return `<div class="options"><button data-leave-combat>${th('combat.leave')}</button></div>`;
+    if (!isCreature(c) || c.attachedTo != null) return '';
+    if (game.activeSeat === seatIndex) {
+        if (c.tapped) return '';
+        return `<h3>${th('combat.heading')}</h3><div class="options">${opponentsIn().map(o =>
+            `<button class="primary" data-attack-one="${o.seat}">${th('combat.attackName', { name: esc(o.name) })}</button>`).join('')}</div>`
+            + (c.sick ? `<div class="small muted">${th('card.sickTitle')}</div>` : '');
+    }
+    const attackers = c.tapped ? [] : attackersAtMe();
+    return attackers.length ? `<h3>${th('combat.heading')}</h3><div class="options">${attackers.map(a =>
+        `<button class="primary" data-block-one="${a.cardId}">${th('combat.blockName', { name: esc(a.name ?? t('card.faceDownTitle')) })}</button>`).join('')}</div>` : '';
+}
+
+function openAttack() {
+    return openSheet({ type: 'attack', picked: new Set(), target: null });
+}
+
+function attackHtml() {
+    const s = sheet;
+    const opps = opponentsIn();
+    if (!opps.some(o => o.seat === s.target)) s.target = opps[0]?.seat ?? null;
+    const myTurn = game.activeSeat === seatIndex;
+    const ready = mine.battlefield.filter(c => isCreature(c) && c.attachedTo == null && !c.inCombat);
+    const attacking = mine.battlefield.filter(c => c.inCombat);
+    for (const id of [...s.picked]) if (!ready.some(c => c.cardId === id && !c.tapped)) s.picked.delete(id);
+    const tile = c => `<div class="card${s.picked.has(c.cardId) ? ' picked' : ''}${c.tapped ? ' is-tapped' : ''}" data-attack-pick="${c.cardId}">${
+        cardHtml(c, { large: columns <= 2, stats: true, peek: true })}</div>`;
+    const target = opps.find(o => o.seat === s.target);
+    return `<h2>${th('attack.title')}</h2>
+        ${myTurn ? '' : `<div class="cast-blocked">⚠ ${th('attack.notYourTurn')}</div>`}
+        <h3>${th('attack.who')}</h3>
+        <div class="cols-picker pick-tabs">${opps.map(o => `<button data-attack-target="${o.seat}" class="${o.seat === s.target ? 'on' : ''}">${esc(o.name)}</button>`).join('')}</div>
+        <div class="row-between"><h3>${th('attack.with')}</h3>${columnPicker()}</div>
+        ${ready.length ? `<div class="hand">${ready.map(tile).join('')}</div>` : `<div class="muted small">${th('attack.none')}</div>`}
+        ${attacking.length ? `<h3>${th('attack.already')}</h3><div class="options">${attacking.map(c => `<button data-attack-back="${c.cardId}">${
+            th('attack.pullBack', { name: esc(c.name ?? t('card.faceDownTitle')), target: esc(game.players.find(p => p.seat === c.attackTarget)?.name ?? '?') })}</button>`).join('')}</div>` : ''}
+        <div class="sheet-bar"><button data-close>${th('button.close')}</button>
+            <button class="primary" data-attack-go ${myTurn && s.picked.size && target ? '' : 'disabled'}>${
+                th('attack.go', { name: esc(target?.name ?? '?'), n: s.picked.size })}</button></div>`;
+}
+
+async function onAttackClick(el) {
+    const s = sheet, d = el.dataset;
+    if (d.cols) return setColumns(+d.cols);
+    if (d.attackPick) {
+        const c = cardOnField(+d.attackPick);
+        if (!c || c.tapped) return;
+        if (!s.picked.delete(c.cardId)) s.picked.add(c.cardId);
+    } else if (d.attackTarget) s.target = +d.attackTarget;
+    else if (d.attackBack) {
+        const c = cardOnField(+d.attackBack);
+        if (c) await act(seatIndex, leavePlace(c));
+    } else if (d.attackGo !== undefined) {
+        const cards = [...s.picked].map(cardOnField).filter(Boolean);
+        if (!cards.length || s.target == null) return;
+        // Spread out along the front line, so they don't sit on top of each other.
+        const actions = cards.map((c, i) => attackPlace(c, s.target, (i + 1) / (cards.length + 1)));
+        await act(seatIndex, { kind: 'batch', label: t('batch.attacked', { name: game.players.find(p => p.seat === s.target)?.name ?? '' }), actions });
+        s.picked.clear();
+    }
+    renderSheet();
+}
+
+/** Combat on the phone too (the table's box covers the field): attacks, blocks, results; Deal damage on my turn. */
+function renderCombatPanel() {
+    const cb = game.combat;
+    $('combat-section').hidden = !cb;
+    if (!cb) return;
+    const name = id => esc(anyOnField(id)?.name ?? '?');
+    const who = seat => esc(game.players.find(p => p.seat === seat)?.name ?? '?');
+    const lines = cb.attacks.map(a => a.blockers.length
+        ? th('combat.blockedBy', { name: name(a.attacker), blockers: a.blockers.map(name).join(t('list.comma')) })
+        : th('combat.unblocked', { name: name(a.attacker), target: a.target ? who(a.target) : '?' }));
+    const results = [
+        ...Object.entries(cb.playerDamage).map(([seat, n]) => th('combat.toPlayer', { player: who(+seat), n })),
+        ...Object.entries(cb.lifeGain).map(([seat, n]) => th('combat.gain', { player: who(+seat), n })),
+        ...(cb.dies.length ? [`💀 ${cb.dies.map(name).join(t('list.comma'))}`] : []),
+    ];
+    const canBlock = game.activeSeat !== seatIndex && attackersAtMe().length > 0;
+    setHtml($('combat-section'), `<h2>${th('combat.heading')}</h2>
+        ${lines.map(l => `<div class="small">${l}</div>`).join('')}
+        ${results.length ? `<div class="combat-results">${results.map(r => `<div>${r}</div>`).join('')}</div>` : ''}
+        ${(cb.problems ?? []).map(p => `<div class="combat-problem">⚠ ${esc(p)}</div>`).join('')}
+        ${canBlock ? `<div class="muted small">${th('combat.phoneBlockHelp')}</div>` : ''}
+        ${game.activeSeat === seatIndex ? `<button class="primary" data-hint="combat"${cb.problems?.length ? ' disabled' : ''}>${th('combat.deal')}</button>` : ''}`);
+}
+
+// ---- A card shown to everyone: small here; tap it for what to do with it when it's mine (discard it...), else large.
+
+function renderRevealBanner() {
+    const r = game.reveal;
+    $('reveal-section').hidden = !r;
+    if (!r) return;
+    const mineNow = myZoneOf(r.card.cardId);
+    setHtml($('reveal-section'), `<div class="played-row" data-reveal-open>
+        <div class="card">${cardHtml(r.card)}</div>
+        <span>${th('reveal.phone', { name: esc(seatName(snap, r.seat)), card: `<b>${esc(r.card.name ?? '')}</b>` })}${
+            mineNow ? ` <span class="muted small">${th('reveal.tapForActions')}</span>` : ''}</span>
+        <button class="small" data-reveal-close>${th('reveal.hide')}</button></div>`);
+}
+
+/** Which of my zones a card is in now (null: not mine, or in my library). */
+function myZoneOf(cardId) {
+    for (const z of ['Hand', 'Battlefield', 'Graveyard', 'Exile', 'Command'])
+        if (mine[z.toLowerCase()]?.some(c => c.cardId === cardId)) return z;
+    return null;
+}
+
+// ---- Out of the game: said at the top, with the button to go out (or back in). "Looks dead" (no life, poison,
+// commander damage) asks; "Not yet" hides it until the reason changes. ----
+
+let deadDismissed = null;
+
+function renderDead() {
+    const reason = looksDead(mine);
+    const show = mine.lost || (reason && reason !== deadDismissed);
+    $('dead-section').hidden = !show;
+    if (!show) return;
+    setHtml($('dead-section'), mine.lost
+        ? `<b>${th('dead.youreOut')}</b> <button data-back-in>${th('dead.backIn')}</button>`
+        : `<b>${esc(reason)}</b> <span class="muted small">${th('dead.question')}</span>
+           <div class="options"><button class="danger" data-go-out>${th('dead.goOut')}</button><button data-not-dead="${esc(reason)}">${th('dead.notYet')}</button></div>`);
+}
 
 // ---- Pick cards: a menu, "pick N cards from each of these players' <zone>, by choosing / at random / from the top,
 // then put them <somewhere>". Random and top are done by the server (one "pick" action), so nobody sees the hidden

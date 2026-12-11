@@ -23,6 +23,7 @@ namespace MagicTable.Game;
 [JsonDerivedType(typeof(MillAction), "mill")]
 [JsonDerivedType(typeof(MulliganAction), "mulligan")]
 [JsonDerivedType(typeof(NextTurnAction), "nextTurn")]
+[JsonDerivedType(typeof(PhaseAction), "phase")]
 [JsonDerivedType(typeof(CopyAction), "copy")]
 [JsonDerivedType(typeof(TokenAction), "token")]
 [JsonDerivedType(typeof(RollAction), "roll")]
@@ -41,6 +42,8 @@ namespace MagicTable.Game;
 [JsonDerivedType(typeof(ResolveAction), "resolve")]
 [JsonDerivedType(typeof(CombatDamageAction), "combatDamage")]
 [JsonDerivedType(typeof(UnblockedDamageAction), "unblockedDamage")]
+[JsonDerivedType(typeof(LoseAction), "lose")]
+[JsonDerivedType(typeof(DiscardHandAction), "discardHand")]
 public abstract record GameAction
 {
     public int Seat { get; init; }
@@ -87,9 +90,14 @@ public record DrawAction(int Count = 1) : GameAction
         p.Library.RemoveRange(0, n);
         var first = p.Draws == 0;
         p.Draws += n;
+        Rules.Drew(g, Seat, n);
         var log = Strings.Get("log.drew", new { player = p.Name, cards = Strings.Plural("log.cards", n) });
         // The turn's first draw is the draw step's: "At the beginning of each player's draw step" (Teferi's Puzzle Box).
-        if (first && Seat == g.ActiveSeat) Rules.DrawStep(g, Seat);
+        if (first && Seat == g.ActiveSeat)
+        {
+            Rules.ToPhase(g, TurnPhase.Draw);
+            Rules.DrawStep(g, Seat);
+        }
         return log;
     }
 }
@@ -100,20 +108,37 @@ public record DrawAction(int Count = 1) : GameAction
 /// <param name="X">Battlefield only: drop position; omit to let the game pick a spot (lands go to the mana bar).</param>
 /// <param name="Tapped">Battlefield only: enters tapped.</param>
 /// <param name="Docked">Battlefield only: into the controller's mana bar.</param>
+/// <param name="KeepCommander">Commander games: a commander put into a graveyard or exile goes on to the command zone
+/// (after "dies" / "leaves" triggers see it go); true leaves it there.</param>
 public record MoveAction(int CardId, Zone To, int? ToSeat = null, bool Bottom = false, double? X = null, double? Y = null,
-    bool FaceDown = false, bool Tapped = false, bool Docked = false) : GameAction
+    bool FaceDown = false, bool Tapped = false, bool Docked = false, bool KeepCommander = false) : GameAction
 {
     public override string Apply(GameState g)
+    {
+        var text = Move(g);
+        if (KeepCommander || To is not (Zone.Graveyard or Zone.Exile) || g.Setup.Format != Lobby.GameFormat.Commander) return text;
+        if (g.TryFind(CardId) is not { Zone: Zone.Graveyard or Zone.Exile, Card: { IsCommander: true, IsToken: false } c } here) return text;
+        // Its owner puts it back in the command zone (rule 903.9a), as soon as it got there.
+        here.Player.Cards(here.Zone).Remove(c);
+        g.Player(c.Owner).Command.Add(c);
+        c.Suspended = false;
+        g.Notes.Add(Strings.Get("log.rules.toCommandZone", new { card = c.Id.Name }));
+        return text;
+    }
+
+    private string Move(GameState g)
     {
         var (from, fromZone, card) = g.Find(CardId);
         // A finality counter: "If it would die, exile it instead."
         if (fromZone == Zone.Battlefield && To == Zone.Graveyard && card.Counters.GetValueOrDefault("finality") > 0)
         {
             g.Notes.Add(Strings.Get("log.rules.finality", new { card = card.Id.Name }));
-            return (this with { To = Zone.Exile }).Apply(g);
+            return (this with { To = Zone.Exile }).Move(g);
         }
         var wasHidden = !IsPublic(fromZone) || fromZone == Zone.Battlefield && card.FaceDown;
         var actor = g.Name(Seat);
+        // From a hand to its owner's graveyard: a discard, however it was done.
+        if (fromZone == Zone.Hand && To == Zone.Graveyard) Rules.Discarded(g, from.Seat);
 
         var left = fromZone == Zone.Battlefield && To != Zone.Battlefield;
         var wasCreature = left && Rules.IsCreature(card);
@@ -123,6 +148,8 @@ public record MoveAction(int CardId, Zone To, int? ToSeat = null, bool Bottom = 
         if (left)
         {
             card.LastPower = Rules.Power(g, from, card) ?? 0;
+            card.LastToughness = Rules.Toughness(g, from, card, false) ?? 0;
+            card.LastController = from.Seat;
             card.LastCounters = new(card.Counters);
             card.LastAttachments = g.AttachedTo(from, card).Select(a => a.CardId).ToArray();
         }
@@ -131,6 +158,14 @@ public record MoveAction(int CardId, Zone To, int? ToSeat = null, bool Bottom = 
         if (left)
         {
             g.LeftBattlefield(card);
+            // Conclave Tribunal: what it exiled "until this leaves the battlefield" comes back.
+            foreach (var id in card.UntilLeaves)
+                if (g.TryFind(id) is { Zone: Zone.Exile } back)
+                {
+                    new MoveAction(id, Zone.Battlefield, back.Card.Owner) { Seat = Seat }.Apply(g);
+                    g.Notes.Add(Strings.Get("log.rules.returned", new { card = back.Card.Id.Name }));
+                }
+            card.UntilLeaves.Clear();
             if (card.IsToken)
             {
                 from.Battlefield.Remove(card);
@@ -161,7 +196,13 @@ public record MoveAction(int CardId, Zone To, int? ToSeat = null, bool Bottom = 
         if (To == Zone.Battlefield)
         {
             if (fromZone == Zone.Battlefield && to != from) card.EnteredTurn = g.Turn; // new controller: summoning sick
-            if ((fromZone == Zone.Hand || fromZone == Zone.Exile && card.PlayableTurn == g.Turn) && card.Info.FrontType.Contains("Land")) to.LandsPlayed++;
+            if ((fromZone == Zone.Hand || fromZone == Zone.Exile && card.PlayableTurn == g.Turn) && card.Info.FrontType.Contains("Land"))
+            {
+                to.LandsPlayed++;
+                to.Stats.LandsPlayed++;
+                if (to.Seat == g.ActiveSeat) Rules.MainPhase(g);
+            }
+            else if (fromZone is Zone.Hand or Zone.Command && g.Casting != card.CardId) to.Stats.PutOntoBattlefield++;
             if (fromZone != Zone.Battlefield)
             {
                 card.FaceDown = FaceDown;
@@ -221,28 +262,38 @@ public record MoveAction(int CardId, Zone To, int? ToSeat = null, bool Bottom = 
 /// it is in combat; <paramref name="AttackTarget"/> is the player it attacks, when dropped on their front line.
 /// </summary>
 /// <param name="Blocks">An attacking card it was dropped on (stacked on): it blocks that one.</param>
-public record PlaceAction(int CardId, double X, double Y, bool Docked = false, int? AttackTarget = null, int? Blocks = null) : GameAction
+/// <param name="Home">Off the front line, back where it was before it went there (when known; else X / Y).</param>
+public record PlaceAction(int CardId, double X, double Y, bool Docked = false, int? AttackTarget = null, int? Blocks = null, bool Home = false) : GameAction
 {
     public override string Apply(GameState g)
     {
         var (controller, zone, card) = g.Find(CardId);
         if (zone != Zone.Battlefield) throw new GameRuleException(Strings.Get("error.notOnBattlefield"));
+        if (Home && card.InCombat && (card.HomeDocked || card.HomeX != null))
+            return (this with { Home = false, Docked = card.HomeDocked, X = card.HomeX ?? X, Y = card.HomeY ?? Y }).Apply(g);
         var what = Shown(card);
         var actor = g.Name(Seat);
         var wasInCombat = card.InCombat;
         var wasDocked = card.Docked;
+        var wasBlocking = card.Blocking;
         card.AttachedTo = null;
 
         if (Docked)
         {
             card.Docked = true;
             card.AttackTarget = null;
+            foreach (var a in g.AttachedTo(controller, card)) a.Docked = true; // its auras come along
             g.BringToFront(card);
             return Strings.Get(wasDocked ? "log.moved" : "log.toManaBar", new { player = actor, card = what });
         }
 
+        var (fromX, fromY) = (card.X, card.Y);
         card.Docked = false;
         (card.X, card.Y) = (Math.Clamp(X, 0, 1), Math.Clamp(Y, 0, 1));
+        // Onto the front line: remember where it came from, to go back there when the turn ends. Moved about off
+        // the front line by hand: that is its place now.
+        if (card.InCombat && !wasInCombat) (card.HomeX, card.HomeY, card.HomeDocked) = (fromX, fromY, wasDocked);
+        else if (!card.InCombat) (card.HomeX, card.HomeY, card.HomeDocked) = (null, null, false);
         var i = 0;
         foreach (var a in g.AttachedTo(controller, card).OrderBy(c => c.Z).Reverse().ToList()) g.TuckUnder(a, card, i++);
         if (AttackTarget is { } t && t != controller.Seat) g.Player(t);
@@ -252,7 +303,9 @@ public record PlaceAction(int CardId, double X, double Y, bool Docked = false, i
         else if (Blocks is { } b && g.TryFind(b) is { Zone: Zone.Battlefield } att && att.Player.Seat == g.ActiveSeat && att.Card.InCombat)
         {
             if (Rules.CantBlock(g, att.Card, card, controller) is { } why) throw new GameRuleException(why);
+            var newBlock = wasBlocking != b;
             card.Blocking = b;
+            if (newBlock) Rules.Blocking(g, card, controller, att.Card, att.Player);
             card.AttackTarget = null;
             g.BringToFront(card);
             return Strings.Get("log.blocks", new { card = what, attacker = Shown(att.Card) });
@@ -261,7 +314,11 @@ public record PlaceAction(int CardId, double X, double Y, bool Docked = false, i
         if (card.InCombat && !wasInCombat && controller.Seat == g.ActiveSeat)
         {
             if (Rules.Sick(g, controller, card)) g.Notes.Add(Strings.Get("log.rules.sickAttack", new { card = card.Id.Name }));
+            if (Rules.Cants(g, card).Any(e => e.Attack)) g.Notes.Add(Strings.Get("log.rules.cantAttack", new { card = card.Id.Name }));
+            Rules.ToPhase(g, TurnPhase.Combat);
+            Rules.AttackTax(g, card, controller);
             controller.AttackersThisTurn++;
+            controller.Stats.Attackers++;
             if (card.AttackTarget is { } at) controller.AttackedSeats.Add(at);
             else if (g.Players.Count == 2) controller.AttackedSeats.Add(g.Players.First(q => q != controller).Seat);
             Rules.Attacked(g, card, controller);
@@ -281,13 +338,23 @@ public record PlaceAction(int CardId, double X, double Y, bool Docked = false, i
 }
 
 /// <param name="Tapped">Null toggles.</param>
-public record TapAction(int CardId, bool? Tapped = null) : GameAction
+/// <param name="Mana">Tapped for mana of this color (W U B R G C), picked from the several it makes: shown on the mana bar.</param>
+public record TapAction(int CardId, bool? Tapped = null, string? Mana = null) : GameAction
 {
     public override string Apply(GameState g)
     {
         var card = g.FindOnBattlefield(CardId);
         card.Tapped = Tapped ?? !card.Tapped;
-        return Strings.Get(card.Tapped ? "log.tapped" : "log.untapped", new { player = g.Name(Seat), card = Shown(card) });
+        card.TappedFor = card.Tapped && Mana is { Length: 1 } m && "WUBRGC".Contains(m) ? m : null;
+        // Shivan Reef: "{T}: Add {U} or {R}. This land deals 1 damage to you." (Hashep Oasis: pay 1 life).
+        var pain = card.TappedFor is { } tf && card.Info.LifeColors.Contains(tf) && g.TryFind(CardId) is { } pf ? pf.Player : null;
+        if (pain != null) pain.Life--;
+        return pain != null
+            ? Strings.Get("log.tappedFor", new { player = g.Name(Seat), card = Shown(card), mana = $"{{{card.TappedFor}}}" })
+              + Strings.Get("log.rules.notes", new { notes = Strings.Get("log.rules.painLand", new { card = Shown(card), player = pain.Name }) })
+            : card.TappedFor is { } color
+            ? Strings.Get("log.tappedFor", new { player = g.Name(Seat), card = Shown(card), mana = $"{{{color}}}" })
+            : Strings.Get(card.Tapped ? "log.tapped" : "log.untapped", new { player = g.Name(Seat), card = Shown(card) });
     }
 }
 
@@ -449,18 +516,13 @@ public record NextTurnAction : GameAction
 {
     public override string Apply(GameState g)
     {
-        // What the player whose turn ends left waiting: they had their turn to do it (or did it by hand).
-        var left = g.Pending.RemoveAll(t => t.Seat == g.ActiveSeat);
+        // The rest of the turn (its end step, if it hasn't begun yet).
+        Rules.ToPhase(g, TurnPhase.End);
+        // What the player whose turn ends left waiting: they had their turn to do it (or did it by hand). What their
+        // end step brought stays, to be done after.
+        var left = g.Pending.RemoveAll(t => t.Seat == g.ActiveSeat && g.WaitingBeforeEndStep.Contains(t.Id));
         if (left > 0) g.Notes.Add(Strings.Plural("log.rules.dropped", left));
         g.Played = null;
-        // "At the beginning of the next end step" (Grave Betrayal).
-        foreach (var d in g.Delayed)
-        {
-            g.Pending.Add(d);
-            g.Triggered.Add(d.Name);
-        }
-        g.Delayed.Clear();
-        Rules.TurnEvent(g, TriggerEvent.EndStep, g.ActiveSeat);
         // End of turn: "until end of turn" boosts wear off, and whatever was in combat steps back off the front line.
         foreach (var p in g.Players) (p.LandsPlayed, p.Draws, p.UntappedAll, p.AttackersThisTurn, p.CreatureSpellsThisTurn, p.OtherSpellsThisTurn) = (0, 0, false, 0, 0, 0);
         foreach (var p in g.Players)
@@ -477,17 +539,28 @@ public record NextTurnAction : GameAction
             c.Boosts.RemoveAll(b => b.SourceCardId == null);
             c.TempKeywords.Clear();
             c.Borrowed = null;
+            c.Crewed = false;
             c.AttackTarget = c.Blocking = null;
+            var (homeX, homeY, homeDocked) = (c.HomeX, c.HomeY, c.HomeDocked);
+            (c.HomeX, c.HomeY, c.HomeDocked) = (null, null, false);
             if (!c.InCombat) continue;
-            c.Y = GameState.CombatLine + 0.14;
+            // Back where it was before it went to the front line (its mana bar, for a mana creature from there).
+            if (homeDocked) c.Docked = true;
+            else if (homeX is { } hx && homeY is { } hy && hy > GameState.CombatLine) (c.X, c.Y) = (hx, hy);
+            else c.Y = GameState.CombatLine + 0.14;
             var n = 0;
             foreach (var a in g.AttachedTo(p, c).OrderBy(a => a.Z).Reverse().ToList()) g.TuckUnder(a, c, n++);
         }
+        // The next player still in the game (everyone out: the next one anyway).
         var seats = g.Players.Select(p => p.Seat).ToList();
         var i = seats.IndexOf(g.ActiveSeat);
-        g.ActiveSeat = seats[(i + 1) % seats.Count];
+        var next = Enumerable.Range(1, seats.Count).Select(k => seats[(i + k) % seats.Count]).FirstOrDefault(s => !g.Player(s).Lost);
+        g.ActiveSeat = next != 0 ? next : seats[(i + 1) % seats.Count];
         g.Turn++;
+        g.Phase = TurnPhase.Upkeep;
+        g.WaitingBeforeEndStep = [];
         g.Player(g.ActiveSeat).LastTurnStart = g.Turn;
+        g.Player(g.ActiveSeat).Stats.Turns++;
         Rules.TurnEvent(g, TriggerEvent.Upkeep, g.ActiveSeat);
         foreach (var saga in g.Player(g.ActiveSeat).Battlefield.Where(c => c.Type.Contains("Saga") && !c.FaceDown).ToList())
             Rules.AddLore(g, saga, g.Player(g.ActiveSeat));
@@ -496,6 +569,24 @@ public record NextTurnAction : GameAction
         if (g.Player(g.ActiveSeat).Library.Count == 0) Rules.DrawStep(g, g.ActiveSeat);
         return Strings.Get("log.turn", new { turn = g.Turn, player = g.Name(g.ActiveSeat) });
     }
+}
+
+/// <summary>Move the active player's turn on to <paramref name="Phase"/> (later in the turn only; undo goes back), or
+/// to the next phase when it is null. Past the end step is <see cref="NextTurnAction"/>.</summary>
+public record PhaseAction(TurnPhase? Phase = null) : GameAction
+{
+    public override string Apply(GameState g)
+    {
+        if (Seat != g.ActiveSeat) throw new GameRuleException(Strings.Get("error.phase.notYourTurn"));
+        var to = Phase ?? (g.Phase < TurnPhase.End ? g.Phase + 1 : throw new GameRuleException(Strings.Get("error.phase.last")));
+        if (!Enum.IsDefined(to)) throw new GameRuleException(Strings.Get("error.phase.unknown"));
+        if (to <= g.Phase)
+            throw new GameRuleException(Strings.Get("error.phase.back", new { phase = Name(g.Phase), to = Name(to) }));
+        Rules.ToPhase(g, to);
+        return Strings.Get("log.phase", new { player = g.Name(Seat), phase = Name(to) });
+    }
+
+    public static string Name(TurnPhase p) => Strings.Get($"phase.{p}");
 }
 
 /// <summary>Make a token copy of a card on the battlefield, next to it.</summary>
@@ -951,8 +1042,31 @@ public record RemoveBoostAction(int CardId, int Index) : GameAction
 /// <param name="Suspend">Suspend it instead of casting it (cards with no mana cost, like Mox Tantalite, always are).</param>
 /// <param name="Kicks">Times its kicker cost is paid too (0 or 1; multikicker any).</param>
 /// <param name="PayCost">Pay its mana cost even when Darksteel Monolith could make it free (keeping that for later).</param>
-public record CastAction(int CardId, int X = 0, bool Suspend = false, int Kicks = 0, bool PayCost = false) : GameAction
+/// <param name="Half">Split card (Find // Finality): 1 casts the second half instead of the first.</param>
+/// <param name="Sources">The mana sources (card ids; mana pool entries too) the player picked to pay with; null: the
+/// game picks (<see cref="ManaPayment"/>).</param>
+public record CastAction(int CardId, int X = 0, bool Suspend = false, int Kicks = 0, bool PayCost = false, int Half = 0, int[]? Sources = null) : GameAction
 {
+    /// <summary>Run <paramref name="body"/> with <paramref name="card"/> as the half being cast (its info swapped in
+    /// for the time, so cost, type, flash and the spell's effects are that half's), or throws why that half can't be
+    /// cast from <paramref name="zone"/>.</summary>
+    public static T AsHalf<T>(GameCard card, Zone zone, int half, Func<T> body)
+    {
+        var full = card.Info;
+        if (half != 0)
+        {
+            if (half != 1 || full.Other is not { } other) throw new GameRuleException(Strings.Get("error.cast.noHalf", new { card = card.Id.Name }));
+            if (full.Aftermath && zone != Zone.Graveyard)
+                throw new GameRuleException(Strings.Get("error.cast.aftermath", new { card = card.Id.Name, half = HalfName(card, 1) }));
+            card.Info = other;
+        }
+        try { return body(); }
+        finally { card.Info = full; }
+    }
+
+    /// <summary>"Find" or "Finality" of "Find // Finality".</summary>
+    public static string HalfName(GameCard card, int half) => card.Id.Name.Split(" // ") is var parts && half < parts.Length ? parts[half] : card.Id.Name;
+
     /// <summary>What casting it takes. <see cref="Land"/>: it is a land, played rather than cast. <see cref="Suspended"/>:
     /// it is suspended (exiled with time counters) instead.</summary>
     public sealed record Plan(ManaPayment.Payment Payment, int Tax, bool Land, bool Suspended = false)
@@ -966,7 +1080,7 @@ public record CastAction(int CardId, int X = 0, bool Suspend = false, int Kicks 
         zone == Zone.Hand && card.Info.Suspend != null && (asked || card.Info.ManaCost == null);
 
     /// <summary>How <paramref name="seat"/> can cast <paramref name="card"/>, or throws why they can't.</summary>
-    public static Plan Check(GameState g, int seat, GamePlayer from, Zone zone, GameCard card, int x, bool suspend = false, int kicks = 0, bool payCost = false)
+    public static Plan Check(GameState g, int seat, GamePlayer from, Zone zone, GameCard card, int x, bool suspend = false, int kicks = 0, bool payCost = false, int[]? only = null)
     {
         var p = g.Player(seat);
         var name = card.Id.Name;
@@ -980,14 +1094,17 @@ public record CastAction(int CardId, int X = 0, bool Suspend = false, int Kicks 
         if (card.Info.FrontType.Contains("Land") && !card.Info.IsSpell)
         {
             if (!yourTurn) throw new GameRuleException(Strings.Get("error.cast.landNotYourTurn"));
+            if (g.Phase == TurnPhase.End) throw new GameRuleException(Strings.Get("error.cast.landEndStep"));
             if (p.LandsPlayed > 0) throw new GameRuleException(Strings.Get("error.cast.landPlayed"));
             return new Plan(new ManaPayment.Payment([], 0), 0, true);
         }
-        if (!yourTurn && !card.Info.Flash) throw new GameRuleException(Strings.Get("error.cast.notYourTurn", new { card = name }));
+        var flash = Rules.HasFlash(g, card);
+        if (!yourTurn && !flash) throw new GameRuleException(Strings.Get("error.cast.notYourTurn", new { card = name }));
+        if (g.Phase == TurnPhase.End && !flash) throw new GameRuleException(Strings.Get("error.cast.endStep", new { card = name }));
         if (Suspends(card, zone, suspend))
         {
             var sc = card.Info.Suspend!;
-            var pay = ManaPayment.Pay(ManaPayment.Parse(sc.Cost), ManaPayment.Sources(g, p, card), p.Life)
+            var pay = ManaPayment.Pay(ManaPayment.Parse(sc.Cost), ManaPayment.Only(ManaPayment.Sources(g, p, card), only), p.Life)
                 ?? throw new GameRuleException(Strings.Get("error.cast.cantAfford", new
                     { card = name, cost = sc.Cost, mana = ManaPayment.Amount(ManaPayment.Sources(g, p, card)) }));
             return new Plan(pay, 0, false, true);
@@ -996,9 +1113,10 @@ public record CastAction(int CardId, int X = 0, bool Suspend = false, int Kicks 
         var manaCost = flashback ? card.Info.Flashback : card.Info.ManaCost;
         if (manaCost == null) throw new GameRuleException(Strings.Get("error.cast.noCost", new { card = name }));
 
-        if (kicks < 0 || kicks > 0 && card.Info.Kicker is not { } || kicks > 1 && card.Info.Kicker is { Multi: false } || kicks > 20)
+        var kicker = Rules.KickerOf(g, seat, card);
+        if (kicks < 0 || kicks > 0 && kicker is not { } || kicks > 1 && kicker is { Multi: false } || kicks > 20)
             throw new GameRuleException(Strings.Get("error.cast.kicker", new { card = name }));
-        if (kicks > 0) manaCost += string.Concat(Enumerable.Repeat(card.Info.Kicker!.Cost, kicks));
+        if (kicks > 0) manaCost += string.Concat(Enumerable.Repeat(kicker!.Cost, kicks));
         var tax = zone == Zone.Command && card.IsCommander ? card.TimesCast * CommanderTaxAction.PerCast : 0;
         var cost = ManaPayment.Parse(manaCost, x).Plus(tax);
         // Stolen Strategy: "you may spend mana as though it were mana of any color to cast those spells".
@@ -1009,33 +1127,43 @@ public record CastAction(int CardId, int X = 0, bool Suspend = false, int Kicks 
         // Darksteel Monolith: a colorless spell from the hand for {0}, once each turn.
         if (!payCost && tax == 0 && kicks == 0 && Rules.FreeCastBy(g, p, card, zone) is { } monolith)
             return new Plan(new ManaPayment.Payment([], 0), 0, false) { FreeBy = monolith.CardId };
-        var sources = ManaPayment.Sources(g, p, card);
+        var sources = ManaPayment.Sources(g, p, card, card);
         if (card.Info.Keywords.Contains("convoke")) sources = ManaPayment.WithConvoke(g, p, sources);
-        var payment = ManaPayment.Pay(cost, sources, p.Life)
-            ?? throw new GameRuleException(Strings.Get("error.cast.cantAfford", new
+        var payment = ManaPayment.Pay(cost, ManaPayment.Only(sources, only), p.Life)
+            ?? throw new GameRuleException(only != null ? Strings.Get("error.cast.pickedCantPay", new { card = name }) : Strings.Get("error.cast.cantAfford", new
             {
                 card = name,
                 cost = manaCost + (cost.XCount > 0 ? Strings.Get("cast.withX", new { x }) : "")
                        + (tax > 0 ? Strings.Get("cast.plusTax", new { tax }) : ""),
-                mana = ManaPayment.Amount(ManaPayment.Sources(g, p, card)),
+                mana = ManaPayment.Amount(ManaPayment.Sources(g, p, card, card)),
             }));
         return new Plan(payment, tax, false);
     }
 
     public override string Apply(GameState g)
     {
+        var (_, zone, card) = g.Find(CardId);
+        return AsHalf(card, zone, Half, () => ApplyHalf(g));
+    }
+
+    private string ApplyHalf(GameState g)
+    {
         var (from, zone, card) = g.Find(CardId);
-        var plan = Check(g, Seat, from, zone, card, X, Suspend, Kicks, PayCost);
+        var plan = Check(g, Seat, from, zone, card, X, Suspend, Kicks, PayCost, Sources);
         var p = g.Player(Seat);
+        if (Seat == g.ActiveSeat && !Rules.HasFlash(g, card)) Rules.MainPhase(g);
         var name = card.Id.Name;
-        card.Kicked = Kicks;
+        // Replicate (Hatchery Sliver): a copy for each time it was paid, not kicked.
+        var replicate = Kicks > 0 && Rules.KickerOf(g, Seat, card) is { Replicate: true };
+        card.Kicked = replicate ? 0 : Kicks;
         if (zone == Zone.Graveyard)
         {
             p.GraveyardUseTurn = g.Turn;
             if (card.Info.Flashback == null && Rules.GraveyardCastSource(g, Seat, card, true) is { } allowedBy)
                 g.Notes.Add(Strings.Get("log.rules.castFromGraveyard", new { source = allowedBy }));
         }
-        if (Kicks > 0) g.Notes.Add(Strings.Get(Kicks == 1 ? "log.rules.kicked" : "log.rules.kickedTimes", new { n = Kicks }));
+        if (Kicks > 0) g.Notes.Add(Strings.Get(replicate ? "log.rules.replicated" : Kicks == 1 ? "log.rules.kicked" : "log.rules.kickedTimes", new { n = Kicks }));
+        if (Half == 1) g.Notes.Add(Strings.Get("log.rules.castHalf", new { half = HalfName(card, 1) }));
 
         card.CastX = X;
         if (plan.FreeBy is { } fb && g.TryFind(fb) is { } mono)
@@ -1067,18 +1195,29 @@ public record CastAction(int CardId, int X = 0, bool Suspend = false, int Kicks 
         {
             var shown = card.Clone();
             // Flashback: exiled instead of going back to the graveyard.
-            new MoveAction(CardId, zone == Zone.Graveyard && card.Info.Flashback != null ? Zone.Exile : Zone.Graveyard) { Seat = Seat }.Apply(g);
+            // Aftermath: its second half is exiled too.
+            var exiled = zone == Zone.Graveyard && (card.Info.Flashback != null || Half == 1);
+            new MoveAction(CardId, exiled ? Zone.Exile : Zone.Graveyard) { Seat = Seat }.Apply(g);
             g.Played = new PlayedCards(Seat, [shown], ++g.RevealCount, "cast");
+            g.LastPermanentCast = null;
             Rules.SpellCast(g, Seat, card, X);
+            if (replicate) for (var k = 0; k < Kicks; k++) Rules.SpellCast(g, Seat, card, X);
             Rules.Cast(g, card, p);
         }
         else
         {
-            new MoveAction(CardId, Zone.Battlefield, ToSeat: Seat) { Seat = Seat }.Apply(g);
+            g.Casting = CardId;
+            try { new MoveAction(CardId, Zone.Battlefield, ToSeat: Seat) { Seat = Seat }.Apply(g); }
+            finally { g.Casting = null; }
             if (!plan.Land)
             {
                 g.Played = new PlayedCards(Seat, [card.Clone()], ++g.RevealCount, "cast");
+                g.LastPermanentCast = CardId;
                 Rules.Cast(g, card, p);
+                // Replicate: the copies of a permanent spell are tokens.
+                if (replicate)
+                    for (var k = 0; k < Kicks && g.TryFind(CardId) is { Zone: Zone.Battlefield }; k++)
+                        new CopyAction(CardId) { Seat = Seat }.Apply(g);
             }
         }
 
@@ -1104,11 +1243,49 @@ public record CastAction(int CardId, int X = 0, bool Suspend = false, int Kicks 
 /// -SeatIndex for players). Fetch lands, Food, equip, planeswalkers, cycling (<paramref name="Ability"/> indexes
 /// <see cref="CardInfo.Abilities"/>).
 /// </summary>
-public record ActivateAction(int CardId, int Ability, int[][]? Choices = null, int Seed = 0) : GameAction
+/// <param name="Sources">The mana sources picked to pay its mana cost (Mr. House: Treasures); null: the game picks.</param>
+public record ActivateAction(int CardId, int Ability, int[][]? Choices = null, int Seed = 0, int[]? Sources = null) : GameAction
 {
     public override GameAction Prepare() => this with { Seed = Random.Shared.Next() };
 
-    public override string Apply(GameState g) => Rules.Activate(g, Seat, CardId, Ability, Choices, Seed);
+    public override string Apply(GameState g) => Rules.Activate(g, Seat, CardId, Ability, Choices, Seed, Sources);
+}
+
+/// <summary>Discard the whole hand (each card a discard, for "whenever you discard" cards).</summary>
+public record DiscardHandAction : GameAction
+{
+    public override string Apply(GameState g)
+    {
+        var p = g.Player(Seat);
+        if (p.Hand.Count == 0) throw new GameRuleException(Strings.Get("error.handEmpty"));
+        var cards = p.Hand.ToList();
+        foreach (var c in cards) new MoveAction(c.CardId, Zone.Graveyard) { Seat = Seat }.Apply(g);
+        return Strings.Get("log.discardedHand", new { player = p.Name, cards = string.Join(Strings.Get("list.comma"), cards.Select(c => c.Id.Name)) });
+    }
+}
+
+/// <summary>A player is out of the game (lost or conceded), or back in (<paramref name="Lost"/> false: a mistake).
+/// Out: skipped when the turn passes, not attacked; their turn ends if it was theirs. Their cards stay where they are.</summary>
+public record LoseAction(int? Target = null, bool Lost = true) : GameAction
+{
+    public override string Apply(GameState g)
+    {
+        var p = g.Player(Target ?? Seat);
+        if (p.Lost == Lost) throw new GameRuleException(Strings.Get(Lost ? "error.lose.alreadyOut" : "error.lose.notOut", new { player = p.Name }));
+        p.Lost = Lost;
+        if (Lost)
+        {
+            // Nobody attacks a player who isn't there; what they had waiting goes away.
+            foreach (var c in g.Players.SelectMany(q => q.Battlefield).Where(c => c.AttackTarget == p.Seat)) c.AttackTarget = null;
+            g.Pending.RemoveAll(t => (t.Chooser ?? t.Seat) == p.Seat);
+        }
+        var log = Strings.Get(Lost ? "log.lost" : "log.backIn", new { player = p.Name });
+        var left = g.Players.Where(q => !q.Lost).ToList();
+        if (Lost && left.Count == 1) log += Strings.Get("log.wins", new { player = left[0].Name });
+        // Their turn: on to the next player still in.
+        if (Lost && g.ActiveSeat == p.Seat && left.Count > 0) log += " " + new NextTurnAction { Seat = Seat }.Apply(g);
+        return log;
+    }
 }
 
 /// <summary>Resolve (or <paramref name="Skip"/>) a waiting trigger or cast spell (<see cref="GameState.Pending"/>).</summary>

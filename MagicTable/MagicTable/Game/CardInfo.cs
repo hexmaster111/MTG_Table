@@ -51,6 +51,23 @@ public record CardInfo(string Type, string? Power = null, string? Toughness = nu
     /// <summary>Colors its mana costs 1 life for (Hashep Oasis: "{T}, Pay 1 life: Add {G}." → "G").</summary>
     public string LifeColors { get; init; } = "";
 
+    /// <summary>Sliver Hive: "{T}: Add one mana of any color. Spend this mana only to cast a Sliver spell.": the mana
+    /// (<see cref="SpendOnlyMana"/>, "*") it makes only when paying for a spell matching <see cref="SpendOnly"/> (Cavern of
+    /// Souls: a creature spell of the chosen type, <see cref="SpendOnlyChosenType"/>).</summary>
+    public CardFilter? SpendOnly { get; init; }
+    public string SpendOnlyMana { get; init; } = "";
+    public bool SpendOnlyChosenType { get; init; }
+
+    /// <summary>"Affinity for Slivers": costs {1} less for each permanent matching this its caster controls.</summary>
+    public CardFilter? AffinityFor { get; init; }
+
+    /// <summary>Split card (Find // Finality): the second half, cast instead of the first (<see cref="CastAction.Half"/>).
+    /// Its own type, cost and rules. Null for other cards.</summary>
+    public CardInfo? Other { get; init; }
+
+    /// <summary>Aftermath: <see cref="Other"/> is cast only from the graveyard, and exiled after.</summary>
+    public bool Aftermath { get; init; }
+
     /// <summary>This info plus what the parser reads from <paramref name="text"/>.</summary>
     public CardInfo WithRules(string name, string? text)
     {
@@ -59,6 +76,8 @@ public record CardInfo(string Type, string? Power = null, string? Toughness = nu
         {
             Abilities = p.Abilities, Keywords = p.Keywords, ManaUnits = p.ManaUnits, Flashback = p.Flashback,
             SacrificeForMana = p.SacrificeForMana, Suspend = p.Suspend, Kicker = p.Kicker, ManaPerCounter = p.ManaPerCounter, ManaWithoutTap = p.ManaWithoutTap, LifeColors = p.LifeColors,
+            SpendOnly = p.SpendOnly, SpendOnlyMana = p.SpendOnlyMana, SpendOnlyChosenType = p.SpendOnlyChosenType,
+            AffinityFor = p.AffinityFor,
         };
     }
 
@@ -86,6 +105,10 @@ public record CardInfo(string Type, string? Power = null, string? Toughness = nu
                 colors.Add(color);
         if (text != null)
         {
+            // Not what it gives other cards ("All Slivers have "{T}: Add one mana of any color.""), nor mana it may
+            // only spend on some spells (Sliver Hive; see SpendOnly).
+            text = Regex.Replace(text, "\"[^\"]*\"", "");
+            text = string.Join("\n", text.Split('\n').Where(l => !l.Contains("Spend this mana only")));
             if (Regex.IsMatch(text, @"Add (one mana|.{0,20}mana) of any (one )?colou?r", RegexOptions.IgnoreCase)) return "*";
             // Heraldic Banner: "{T}: Add one mana of the chosen color." (the color is the card's, see ManaPayment.Produces).
             if (Regex.IsMatch(text, @"\{T\}: Add one mana of the chosen colou?r", RegexOptions.IgnoreCase)) return "?";
@@ -119,4 +142,8 @@ public record CardInfo(string Type, string? Power = null, string? Toughness = nu
 public record SuspendInfo(int Time, string Cost);
 
 /// <param name="Multi">Multikicker: any number of times.</param>
-public sealed record KickerInfo(string Cost, bool Multi);
+public sealed record KickerInfo(string Cost, bool Multi)
+{
+    /// <summary>Replicate: a copy of the spell for each time it was paid (a token, for a permanent spell).</summary>
+    public bool Replicate { get; init; }
+}

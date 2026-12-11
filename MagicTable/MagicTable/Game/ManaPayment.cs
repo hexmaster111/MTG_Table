@@ -54,12 +54,26 @@ public static partial class ManaPayment
         return new Cost(generic + xCount * Math.Max(0, x), pips.ToArray(), xCount);
     }
 
-    /// <summary>Extra mana units by the card id of the land an aura enchants (Wild Growth), whoever controls the aura.</summary>
-    public static Dictionary<int, string> Extras(GameState g) => g.Players.SelectMany(q => q.Battlefield)
-        .Where(a => a.AttachedTo != null && !a.FaceDown)
-        .SelectMany(a => a.Info.Abilities.Where(x => x.Kind == AbilityKind.Static).SelectMany(x => x.Effects)
-            .OfType<ExtraManaEffect>().Select(e => (On: a.AttachedTo!.Value, e.Units)))
-        .GroupBy(e => e.On).ToDictionary(e => e.Key, e => string.Concat(e.Select(x => x.Units)));
+    /// <summary>Extra mana units by card id: the land an aura enchants (Wild Growth), whoever controls the aura; and
+    /// every land of a player with Mirari's Wake ("Whenever you tap a land for mana, add one mana of any type that land
+    /// produced"): one more of its color ("*" for a land of several colors, any of them).</summary>
+    public static Dictionary<int, string> Extras(GameState g)
+    {
+        var auras = g.Players.SelectMany(q => q.Battlefield)
+            .Where(a => a.AttachedTo != null && !a.FaceDown)
+            .SelectMany(a => a.Info.Abilities.Where(x => x.Kind == AbilityKind.Static).SelectMany(x => x.Effects)
+                .OfType<ExtraManaEffect>().Select(e => (On: a.AttachedTo!.Value, e.Units)));
+        var landTypes = AllLandTypes(g);
+        var doubled = g.Players.SelectMany(p =>
+        {
+            var n = Rules.StaticsOf<LandManaDoubleEffect>(p).Count();
+            if (n == 0) return [];
+            return p.Battlefield.Where(c => !c.FaceDown && (c.IsLand || c.Docked)).Select(c => (c, Makes: Produces(c, landTypes)))
+                .Where(x => x.Makes != "")
+                .Select(x => (On: x.c.CardId, Units: new string(x.Makes.Length == 1 ? x.Makes[0] : '*', n)));
+        });
+        return auras.Concat(doubled).GroupBy(e => e.On).ToDictionary(e => e.Key, e => string.Concat(e.Select(x => x.Units)));
+    }
 
     private static readonly Dictionary<string, char> BasicColor = new()
         { ["Plains"] = 'W', ["Island"] = 'U', ["Swamp"] = 'B', ["Mountain"] = 'R', ["Forest"] = 'G' };
@@ -71,21 +85,36 @@ public static partial class ManaPayment
 
     /// <summary>What <paramref name="c"/> taps for now: its own mana, plus the color of each basic land type every land
     /// has (Urborg: any land can tap for {B}). <paramref name="landTypes"/>: from <see cref="AllLandTypes"/>.</summary>
-    public static string Produces(GameCard c, string[] landTypes)
+    public static string Produces(GameCard c, string[] landTypes, GameCard? spell = null)
     {
         var own = c.Info.Produces;
-        if (own == "?") return c.ChosenColor ?? ""; // Heraldic Banner: none until a color is chosen
+        if (own == "?") own = c.ChosenColor ?? ""; // Heraldic Banner: none until a color is chosen
+        // Sliver Hive / Cavern of Souls: their colored mana only for the spells it may be spent on.
+        if (c.Info.SpendOnlyMana != "" && spell != null && SpendsOn(c, spell)) own = Merge(own, c.Info.SpendOnlyMana);
+        // Gemhide Sliver: "All Slivers have "{T}: Add one mana of any color."".
+        if (c.GrantedMana != "") own = Merge(own, c.GrantedMana);
         if (landTypes.Length == 0 || !c.Type.Contains("Land") || own == "*" || c.Info.ManaUnits != "") return own;
         var colors = own + string.Concat(landTypes.Select(t => BasicColor[t]));
         return string.Concat("WUBRGC".Where(colors.Contains));
     }
 
+    private static string Merge(string a, string b) =>
+        a == "*" || b == "*" ? "*" : string.Concat("WUBRGC".Where((a + b).Contains));
+
+    /// <summary>Whether <paramref name="source"/>'s restricted mana may pay for <paramref name="spell"/> ("Spend this
+    /// mana only to cast a Sliver spell", "a creature spell of the chosen type").</summary>
+    public static bool SpendsOn(GameCard source, GameCard spell) =>
+        source.Info.SpendOnly is { } f && f.Matches(spell.Info, spell.IsToken)
+        && (!source.Info.SpendOnlyChosenType || source.ChosenMode is { } t && Rules.Subtypes(spell).Contains(t));
+
     /// <summary>A card to tap for mana, what it makes (<see cref="Produces"/>), and what auras on it add (Wild Growth "G").</summary>
     public sealed record Source(GameCard Card, string Extra = "", string? Makes = null);
 
     /// <summary>Untapped cards that can be tapped for mana, best to tap first.</summary>
-    public static List<Source> Sources(GameState g, GamePlayer p, GameCard? except = null)
+    /// <param name="spell">The spell being cast, if it is one (Sliver Hive's mana is only for Sliver spells).</param>
+    public static List<Source> Sources(GameState g, GamePlayer p, GameCard? except = null, GameCard? spell = null)
     {
+        Rules.RefreshGrants(g);
         var extra = Extras(g);
         var landTypes = AllLandTypes(g);
         // Mana in the pool (Black Market, Rose): spent first, one pretend card per mana.
@@ -96,7 +125,7 @@ public static partial class ManaPayment
         }, "", u.ToString()));
         return pool.Concat(p.Battlefield
             .Where(c => c != except && !c.Tapped && !c.FaceDown && (c.Info.ManaWithoutTap || !Rules.Sick(g, p, c)))
-            .Select(c => new Source(c, extra.GetValueOrDefault(c.CardId, ""), Produces(c, landTypes)))
+            .Select(c => new Source(c, extra.GetValueOrDefault(c.CardId, ""), Produces(c, landTypes, spell)))
             .Where(s => s.Makes != "" && FixedUnits(s.Card) != "")
             .OrderBy(s => Tier(s.Card))
             .ThenByDescending(s => s.Extra.Length) // Wild Growth land: most mana per tap
@@ -104,6 +133,10 @@ public static partial class ManaPayment
             .ThenBy(s => s.Card.CardId))
             .ToList();
     }
+
+    /// <summary>Only the sources the player picked (by card id); all of them when <paramref name="only"/> is null.</summary>
+    public static List<Source> Only(List<Source> sources, int[]? only) =>
+        only == null ? sources : sources.Where(s => only.Contains(s.Card.CardId)).ToList();
 
     /// <summary>Card ids at or below this are mana in the pool (<see cref="Sources"/>).</summary>
     public const int PoolId = -1000;
@@ -205,6 +238,7 @@ public static partial class ManaPayment
                 continue;
             }
             c.Tapped = true;
+            c.TappedFor = null;
             // A sacrifice like any other: Mirkwood Bats, Ravenous Squirrel see it.
             if (c.Info.SacrificeForMana && g.TryFind(c.CardId) is { Zone: Zone.Battlefield } f)
                 Rules.Sacrifice(g, f.Player.Seat, c);

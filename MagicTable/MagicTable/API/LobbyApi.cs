@@ -22,6 +22,7 @@ public static class LobbyApi
         app.MapGet("/", () => Results.Redirect("/table"));
         app.MapGet("/table", (IWebHostEnvironment env) => Page(env, "table.html"));
         app.MapGet("/seat/{seatIndex:int}", (int seatIndex, IWebHostEnvironment env) => Page(env, "seat.html"));
+        app.MapGet("/info", (IWebHostEnvironment env) => Page(env, "info.html"));
 
         app.MapGet("/api/V1/table-info", (HttpRequest req, IConfiguration cfg) => new
         {

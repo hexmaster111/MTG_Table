@@ -15,7 +15,9 @@ public enum Whose { Any, You, Opponents }
 
 [JsonConverter(typeof(JsonStringEnumConverter<TriggerEvent>))]
 public enum TriggerEvent { Enters, Dies, Attacks, LeavesBattlefield, Upkeep, EndStep, Sacrificed, Created, Cast, CountersPut, Crime, Chapter,
-    YouAttack, Exploits, Rolled, CombatDamagePlayer, EndCombat, DealsCombatDamage, LifeGained, DrawStep }
+    YouAttack, Exploits, Rolled, CombatDamagePlayer, EndCombat, DealsCombatDamage, LifeGained, DrawStep, BecomesTapped,
+    Blocks, BecomesBlocked, TurnedFaceUp, Draws, Discards, Cycled, IsDealtDamage, DealsDamage,
+    MainPhase, BeginCombat }
 
 [JsonConverter(typeof(JsonStringEnumConverter<ChoiceKind>))]
 public enum ChoiceKind { Card, Player, AnyTarget, Library, Top, Spell, CreatureType, Color, Mode }
@@ -126,7 +128,7 @@ public sealed record CardFilter(string[] Types, string[] NoneOf, string Colors, 
         : w.EndsWith('s') && w.Length > 3 && !w.EndsWith("ss") ? w[..^1]
         : w;
 
-    public bool Matches(GameCard c) => Matches(c.Info, c.IsToken, c.ExtraTypes, c.ExtraColors) && StatOk(c) && KeywordOk(c) && (!Attacking || c.InCombat && c.Blocking == null)
+    public bool Matches(GameCard c) => Matches(c.Info, c.IsToken, c.ExtraTypes + (c.Crewed ? " Creature" : ""), c.ExtraColors) && StatOk(c) && KeywordOk(c) && (!Attacking || c.InCombat && c.Blocking == null)
         && (Name == null || c.Id.Name == Name);
 
     /// <summary>"attacking creature" (Entrapment Maneuver): on the front line, not blocking.</summary>
@@ -140,7 +142,7 @@ public sealed record CardFilter(string[] Types, string[] NoneOf, string Colors, 
 
     /// <summary>With the land types every land has now (Urborg: "Swamp").</summary>
     public bool Matches(GameCard c, string[] landTypes) =>
-        Matches(c.Info, c.IsToken, c.ExtraTypes + (landTypes.Length > 0 && c.Type.Contains("Land") ? " " + string.Join(" ", landTypes) : ""), c.ExtraColors)
+        Matches(c.Info, c.IsToken, c.ExtraTypes + (c.Crewed ? " Creature" : "") + (landTypes.Length > 0 && c.Type.Contains("Land") ? " " + string.Join(" ", landTypes) : ""), c.ExtraColors)
         && StatOk(c) && KeywordOk(c);
 
     public bool Matches(CardInfo info, bool isToken, string extraTypes = "", string extraColors = "")
@@ -192,6 +194,10 @@ public sealed record ChoiceSpec(ChoiceKind Kind, string Prompt, CardFilter Filte
     public bool Imprinted { get; init; }
     /// <summary>Enlist: a creature that isn't attacking and isn't summoning sick.</summary>
     public bool Enlistable { get; init; }
+    /// <summary>Crew N: the picked creatures' total power must be at least this.</summary>
+    public int CrewPower { get; init; }
+    /// <summary>Mode choice of an amount of life, 0 up to the chooser's life minus one (option id = amount + 1).</summary>
+    public bool LifeAmount { get; init; }
 }
 
 /// <summary>What using an activated ability costs. <see cref="Sacrifice"/>/<see cref="Discard"/> are choices.</summary>
@@ -206,6 +212,10 @@ public sealed record AbilityCost(string? Mana, bool Tap, int Life, bool Sacrific
     public ChoiceSpec? RemoveCounterFrom { get; init; }
     /// <summary>Chatterfang: "Sacrifice X Squirrels": X is how many were picked.</summary>
     public bool SacrificeX { get; init; }
+    /// <summary>Slate of Ancestry: "Discard your hand".</summary>
+    public bool DiscardHand { get; init; }
+    /// <summary>Relic of Progenitus: "Exile this artifact".</summary>
+    public bool ExileSelf { get; init; }
 
     public bool IsLoyalty => Loyalty != 0 || CounterKind == "loyalty";
 }
@@ -220,6 +230,12 @@ public sealed record AbilityCost(string? Mana, bool Tap, int Life, bool Sacrific
 public sealed record TriggerSpec(TriggerEvent Event, bool Self, bool Others = false, CardFilter? Filter = null, Whose Whose = Whose.Any,
     bool AlsoAttacks = false, bool AlsoSacrificed = false, bool Host = false)
 {
+    /// <summary>"Whenever this creature attacks or blocks": <see cref="TriggerEvent.Attacks"/>, and blocking too.</summary>
+    public bool AlsoBlocks { get; init; }
+    /// <summary>Stinkweed Imp: "deals combat damage to a creature" (<see cref="TriggerEvent.DealsDamage"/>).</summary>
+    public bool ToCreature { get; init; }
+    /// <summary>Only combat damage counts.</summary>
+    public bool CombatOnly { get; init; }
     /// <summary>MacCready: "Whenever a creature ... attacks you".</summary>
     public bool AttacksYou { get; init; }
     /// <summary>Cruel Reality: "At the beginning of enchanted player's upkeep".</summary>
@@ -261,6 +277,9 @@ public sealed record Ability(AbilityKind Kind, string Text, Effect[] Effects, bo
     /// <summary>A secret vote: what was picked isn't said in the log.</summary>
     public bool Secret { get; init; }
     public bool Searches => Effects.Any(e => e is SearchEffect);
+    /// <summary>Its sentences the game can't do (<see cref="ByHandEffect"/>), while it does the others; null if none.</summary>
+    [JsonIgnore]
+    public string[]? ByHand => Supported && Effects.OfType<ByHandEffect>().Select(e => e.Text).ToArray() is { Length: > 0 } t ? t : null;
     /// <summary>"This ability triggers only once each turn" (Bandit's Haul).</summary>
     public bool OncePerTurn { get; init; }
 }
@@ -289,6 +308,10 @@ public sealed record XCount(CardFilter? Yours = null, bool Life = false, bool Ha
     public bool Other { get; init; }
     /// <summary>Chromatic Orrery: "the number of colors among permanents you control".</summary>
     public bool ColorsAmong { get; init; }
+    /// <summary>Voice of Many: "each opponent who controls fewer creatures than you".</summary>
+    public bool FewerCreatureOpponents { get; init; }
+    /// <summary>Phyrexian Processor: "the life paid as this artifact entered" (<see cref="GameCard.PaidLife"/>).</summary>
+    public bool PaidLife { get; init; }
     /// <summary>Worked out when the cost is paid, not as it resolves.</summary>
     public bool FromCost => SacrificedToughness || TreasuresSpent;
 }

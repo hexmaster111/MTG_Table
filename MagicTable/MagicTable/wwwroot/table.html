@@ -27,6 +27,10 @@
     <button id="start" class="primary" data-t="table.start"></button>
     <button id="library-open" data-t="table.libraryOpen"></button>
     <button id="screen-mode"></button>
+    <!-- Tablet only: turn the far row of seats to face the same way as the near row. -->
+    <button id="upright"></button>
+    <!-- The info screen, for a spare tablet: what was just played, combat, the log. -->
+    <div id="info-url" class="muted small"></div>
 
     <section id="prompt" class="panel" hidden>
         <h2 id="prompt-title"></h2>
@@ -35,10 +39,14 @@
 
     <section id="game-head" class="panel" hidden>
         <div class="game-buttons">
-            <b id="turn"></b>
+            <div class="turn-box">
+                <b id="turn"></b>
+                <div id="phases"></div>
+            </div>
             <button id="next-turn" class="primary" data-t="game.nextTurn"></button>
             <button id="undo" data-t="button.undo"></button>
             <button id="redo" data-t="button.redo"></button>
+            <button id="stats-open" data-t="stats.button"></button>
         </div>
     </section>
 
@@ -89,6 +97,20 @@
         <label class="upload"><span data-t="upload.sleeves"></span><input id="lib-sleeve-file" type="file" accept="image/png,image/jpeg,image/webp" multiple></label>
         <div id="lib-sleeves" class="lib-images"></div>
     </section>
+</div>
+</div>
+
+<!-- Game stats and awards: opens by itself when one player is left (and from the Stats button). Rotated like the
+     library manager, to face the head of the table. -->
+<div id="stats" hidden>
+<div id="stats-inner">
+    <header>
+        <h2 id="stats-title"></h2>
+        <span id="stats-turn" class="muted"></span>
+        <button id="stats-close" class="primary" data-t="button.done"></button>
+    </header>
+    <section class="panel stats-awards"><h3 data-t="stats.awards"></h3><div id="stats-awards"></div></section>
+    <section class="panel"><div id="stats-table"></div></section>
 </div>
 </div>
 

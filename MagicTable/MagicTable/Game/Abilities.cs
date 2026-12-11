@@ -26,16 +26,24 @@ public record SearchAbility(string Text, bool Reveal, bool Tapped, bool Basic, s
         @"|(?<split>put one onto the battlefield tapped and the other into your hand))" +
         @", then shuffle(?<rest>.*)$", RegexOptions.IgnoreCase);
 
+    // Enlightened Tutor: "search your library for an artifact or enchantment card, reveal it, then shuffle and put that card on top".
+    private static readonly Regex OnTop = new(
+        @"^search your library for (?<what>.+?) cards?, (?<reveal>reveal (?:it|that card), )?then shuffle and put that card on top$", RegexOptions.IgnoreCase);
+
     /// <summary>One sentence ("search your library for ..., then shuffle[ and you gain 1 life]"), or null.</summary>
     public static SearchAbility? Parse(string sentence)
     {
+        if (OnTop.Match(sentence.Trim().TrimEnd('.')) is { Success: true } top && !top.Groups["what"].Value.StartsWith("any number"))
+        {
+            var w = top.Groups["what"].Value;
+            return new SearchAbility(w, top.Groups["reveal"].Success, false, Regex.IsMatch(w, @"\bbasic\b"), TypesOf(w), 1, Zone.Library);
+        }
         var m = Sentence.Match(sentence.Trim().TrimEnd('.'));
         if (!m.Success) return null;
         var what = m.Groups["what"].Value;
         if (what.StartsWith("any number")) return null; // The World Tree and the like: by hand
         // Type words: capitalized subtypes ("Forest", "God") and card types in lower case. "a card": any.
-        var types = Regex.Matches(what, @"\b(?:[A-Z][a-z]+|land|artifact|creature|enchantment|instant|sorcery|planeswalker|battle)\b")
-            .Select(t => t.Value).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+        var types = TypesOf(what);
         var count = Regex.Match(what, @"up to (\w+)") is { Success: true } upTo ? Math.Max(1, Parser.Number(upTo.Groups[1].Value) ?? 1)
             : what.Contains(" and ") ? 2 // "a Forest card and a Plains card", "an Aura card and/or an Equipment card"
             : 1;
@@ -52,6 +60,10 @@ public record SearchAbility(string Text, bool Reveal, bool Tapped, bool Basic, s
             Split: m.Groups["split"].Success,
             GainLife: Regex.Match(rest, @"you gain (\d+) life") is { Success: true } gain ? int.Parse(gain.Groups[1].Value) : 0);
     }
+
+    private static string[] TypesOf(string what) =>
+        Regex.Matches(what, @"\b(?:[A-Z][a-z]+|land|artifact|creature|enchantment|instant|sorcery|planeswalker|battle)\b")
+            .Select(t => t.Value).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
 
     /// <summary>Whether a card with this type line can be found.</summary>
     public bool Finds(string type) =>

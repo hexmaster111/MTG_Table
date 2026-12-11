@@ -2,7 +2,7 @@ import { art, deleteJson, esc, getJson, installSteppers, onRequestError, pasteDe
 import { loadDraft, openDeckBuilder } from '/deckbuilder.js';
 import { openTokenPicker } from '/tokenpicker.js';
 import { attachKeyboard } from '/keyboard.js';
-import { act, actionButtons, boostText, bulkActions, cardActions, changeCounter, COUNTER_PRESETS, counterName, recentCounters, cardHtml, closeReveal, commanderDamage, commanderDamageBadges, commanderDamageHtml, commanderTax, commanderTaxBadges, commanderTaxHtml, groupByType, libraryActions, manaGroups, manaPipsHtml, playerActions, ptOf, quickCountersHtml, redo, tappedMana, undo, watchGame } from '/game.js';
+import { act, actionButtons, boostText, bulkActions, cardActions, cardArt, changeCounter, COUNTER_PRESETS, counterName, recentCounters, cardHtml, closeReveal, commanderDamage, commanderDamageBadges, commanderDamageHtml, commanderTax, commanderTaxBadges, commanderTaxHtml, goToPhase, groupByType, libraryActions, looksDead, manaColors, phaseStrip, pipHtml, pipText, manaGroups, manaPipsHtml, playerActions, ptOf, quickCountersHtml, redo, tappedMana, undo, watchGame } from '/game.js';
 
 const $ = id => document.getElementById(id);
 const config = $('config');
@@ -28,6 +28,19 @@ function setScreenMode(tablet, save) {
 const savedScreen = localStorage.getItem('tableScreen');
 setScreenMode(savedScreen ? savedScreen === 'tablet' : Math.max(innerWidth, innerHeight) < 1600, false);
 screenMode.onclick = () => setScreenMode(!document.documentElement.classList.contains('tablet'), true);
+
+// Tablet: the far row of seats normally faces the players on the other side; "upright" turns it to face the same
+// way as the near row (a tablet propped up, or held by one person). Remembered on this device.
+const uprightBtn = $('upright');
+function setUpright(on) {
+    document.documentElement.classList.toggle('upright', on);
+    uprightBtn.textContent = t(on ? 'table.uprightOn' : 'table.uprightOff');
+    localStorage.setItem('tableUpright', on ? '1' : '');
+}
+setUpright(localStorage.getItem('tableUpright') === '1');
+uprightBtn.onclick = () => setUpright(!document.documentElement.classList.contains('upright'));
+// Whether a seat's box is drawn upside down (the far row, unless the table is upright).
+const flipped = el => !!el?.closest('.seat-row.top') && !document.documentElement.matches('.tablet.upright');
 
 // ---- Config ----
 
@@ -90,6 +103,8 @@ function syncRow(row, seats) {
         el.style.backgroundImage = s.playFieldArtUuid ? `url('${art.playField(s.playFieldArtUuid)}')` : '';
         const player = snap.phase === 'Playing' ? game?.players.find(p => p.seat === s.seatIndex) : null;
         el.classList.toggle('playing', !!player);
+        // Out of the game: the seat folds down to a strip, and the others get its room.
+        el.classList.toggle('lost', !!player?.lost);
         el.querySelector('.play').hidden = !player;
         el.querySelector('.seat-body').hidden = !!player;
         if (player) {
@@ -206,6 +221,7 @@ function renderPlay(el, p) {
     renderManaBar(el.querySelector('.manabar'), p);
     renderPrompt(el, p);
     renderStart(el, p);
+    renderDead(el, p);
 
     const top = cards => cards.at(-1);
     const pile = (zone, cards) => {
@@ -287,8 +303,8 @@ function opponentsOf(seat) {
         return r ? r.left + r.width / 2 : s;
     };
     // Players in the top row face the other way, so their left is the screen's right.
-    const flip = seatEls.get(seat)?.closest('.seat-row.top') ? -1 : 1;
-    return game.players.filter(o => o.seat !== seat).sort((a, b) => flip * (centre(a.seat) - centre(b.seat)) || a.seat - b.seat);
+    const flip = flipped(seatEls.get(seat)) ? -1 : 1;
+    return game.players.filter(o => o.seat !== seat && !o.lost).sort((a, b) => flip * (centre(a.seat) - centre(b.seat)) || a.seat - b.seat);
 }
 
 function laneAt(seat, x) {
@@ -327,7 +343,7 @@ function renderManaBar(bar, p) {
         const shown = g.cards.slice(0, 4);
         return `<div class="mgroup${g.tapped ? ' tapped' : ''}" data-mgroup="${esc(g.key)}" data-ids="${g.cards.map(c => c.cardId).join(' ')}" style="--n:${shown.length}">
             ${shown.map((c, i) => `<div class="card" style="--i:${i}">${cardHtml(c, { sleeveUuid: sleeveOf(c.owner) })}</div>`).join('')}
-            ${g.cards.length > 1 ? `<span class="mcount">×${g.cards.length}</span>` : ''}</div>`;
+            ${g.cards.length > 1 ? `<span class="mcount">×${g.cards.length}</span>` : ''}${attachedTagHtml(g)}</div>`;
     };
     const untapped = groups.filter(g => !g.tapped), tapped = groups.filter(g => g.tapped);
     setHtml(bar, docked.length ? `
@@ -337,6 +353,13 @@ function renderManaBar(bar, p) {
                 ${tapped.length ? `<button data-untap-mana title="${th('mana.untapAllTitle')}">↺</button>` : ''}</div>${manaPipsHtml(tappedMana(docked))}</div>
             ${tapped.map(groupHtml).join('')}</div>`
         : `<span class="muted small mb-empty">${th('mana.emptyHint')}</span>`);
+}
+
+// What is attached to the lands of a mana bar stack (Wild Growth): named on a tag across the top.
+function attachedTagHtml(g) {
+    if (!g.attached.length) return '';
+    const names = [...new Set(g.attached.map(a => a.name ?? t('card.faceDownTitle')))];
+    return `<span class="mattached" title="${esc(names.join(', '))}">🔗 ${esc(names.join(', '))}</span>`;
 }
 
 // Tap a stack to tap one card of it (or untap one, on the tapped side). Hold for that card's menu. Drag to take
@@ -386,11 +409,17 @@ function onManaPointerDown(e) {
             const done = () => { floating.remove(); seatEl.classList.remove('drag-src'); render(); };
             if (ev.type === 'pointercancel') return done();
             dropCard(seat, card, ev, floating).finally(done);
-        } else if (!held && ev.type === 'pointerup') act(seat, { kind: 'tap', cardId: card.cardId, tapped: !card.tapped });
+        } else if (!held && ev.type === 'pointerup') tapCard(seat, card);
     };
     g.addEventListener('pointermove', move);
     g.addEventListener('pointerup', up);
     g.addEventListener('pointercancel', up);
+}
+
+// Tap (or untap) a card; one that makes one of several colors asks which, in the seat's area.
+function tapCard(seat, card) {
+    if (!card.tapped && manaColors(card).length) return openOverlay(seat, { type: 'manaColor', cardId: card.cardId });
+    return act(seat, { kind: 'tap', cardId: card.cardId, tapped: !card.tapped });
 }
 
 // Pointer position as 0..1 inside `box`, from the point of view of the player sitting at it (the top row is upside down).
@@ -403,7 +432,7 @@ function localPoint(box, e) {
 function rawPoint(box, e) {
     const r = box.getBoundingClientRect();
     let x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-    if (box.closest('.seat-row.top')) [x, y] = [1 - x, 1 - y];
+    if (flipped(box)) [x, y] = [1 - x, 1 - y];
     return { x, y };
 }
 
@@ -531,7 +560,7 @@ function onCardPointerDown(e) {
                 const next = new Set(sel);
                 if (!next.delete(cardId)) next.add(cardId);
                 setSelection(seat, next);
-            } else act(seat, { kind: 'tap', cardId });
+            } else if (card) tapCard(seat, card);
         }
     };
     ce.addEventListener('pointermove', move);
@@ -774,7 +803,9 @@ function renderOverlay(el, p) {
                     <div class="overlay-side"><h3>${o.movesOnly ? th('overlay.moveTitle', { name: esc(c.name ?? t('card.faceDownLower')) }) : esc(c.name ?? t('card.faceDownLower'))}</h3>
                     ${nav}
                     ${c.type && !o.movesOnly ? `<div class="muted">${esc(c.type)}</div>` : ''}
+                    ${c.chosen && !o.movesOnly ? `<div class="small">${th('card.chosenLine', { chosen: `<b>${esc(c.chosen)}</b>` })}</div>` : ''}
                     ${onField && !o.movesOnly ? statsHtml(c) + attachmentsHtml(c) + quickCountersHtml(c, `${p.seat}:`) : ''}
+                    ${onField && !o.movesOnly ? abilityButtonsHtml(c) : ''}
                     <div class="options${o.movesOnly ? ' big-options' : ''}">${actionButtons(actions)}</div>
                     ${o.movesOnly ? `<button data-more>${th('overlay.allActions')}</button>` : ''}
                     <button class="overlay-close" data-close>${th(o.movesOnly ? 'button.cancel' : 'button.close')}</button></div></div>`;
@@ -796,6 +827,17 @@ function renderOverlay(el, p) {
         } else {
             html = `<h3>${th('inspect.title')}</h3><div class="muted">${th('inspect.help')}</div>`;
         }
+    } else if (o?.type === 'ability') {
+        const found = findCard(o.cardId);
+        const ab = found?.zone === 'Battlefield' ? found.card.abilities?.find(a => a.index === o.index) : null;
+        if (ab && ab.supported && !ab.blocked) html = abilityChooseHtml(found.card, ab, o);
+    } else if (o?.type === 'manaColor') {
+        const found = findCard(o.cardId);
+        const colors = found?.zone === 'Battlefield' && !found.card.tapped ? manaColors(found.card) : [];
+        if (colors.length)
+            html = `<h3>${th('mana.whichColor', { card: esc(found.card.name ?? '') })}</h3>
+                <div class="options big-options mana-colors">${colors.map(col => `<button data-tap-for="${col}">${pipHtml(col)}</button>`).join('')}</div>
+                <div class="options"><button data-tap-plain>${th('mana.tapNoColor')}</button></div>`;
     } else if (o?.type === 'attach') {
         const found = findCard(o.cardId);
         if (found?.zone === 'Battlefield') {
@@ -859,6 +901,64 @@ function renderOverlay(el, p) {
     // The card menu fills the player's field: card as tall as the field, Close with the buttons beside it.
     box.classList.toggle('card-menu', cardMenu);
     setHtml(box, cardMenu ? html : `<div class="overlay-inner">${html}</div><button class="overlay-close" data-close>${th('button.close')}</button>`);
+}
+
+// Activated abilities on a card's menu: tap one to use it (picking targets first, when it has any); greyed out with
+// the reason when it can't be used now. Mana is paid automatically here (the phone lets the player pick).
+function abilityButtonsHtml(c) {
+    const list = (c.abilities ?? []).filter(a => !a.fromHand);
+    if (!list.length) return '';
+    return `<div class="muted small">${th('ability.heading')}</div><div class="options ability-buttons">${list.map(a => a.supported
+        ? `<button class="primary" data-ability="${a.index}"${a.blocked ? ` disabled title="${esc(a.blocked)}"` : ''}>${esc(a.text)}</button>${a.blocked ? `<div class="small muted">${esc(a.blocked)}</div>` : ''}`
+        : `<div class="small muted">${esc(a.text)} ${th('ability.byHand')}</div>`).join('')}</div>`;
+}
+
+// The targets / cards an ability needs, one block per choice; options with the same label are one button (tap again
+// for the next copy). Like the phone's choose sheet.
+function abilityChooseHtml(card, ab, o) {
+    o.picks ??= ab.choices.map(() => []);
+    const powerOf = (ch, picks) => picks.reduce((n, id) => n + (ch.options.find(x => x.id === id)?.power ?? 0), 0);
+    const blocks = ab.choices.map((ch, i) => {
+        const picks = o.picks[i];
+        const groups = new Map();
+        const artOf = new Map(); // label -> the card's art (cards only)
+        for (const opt of ch.options) {
+            groups.set(opt.label, [...groups.get(opt.label) ?? [], opt.id]);
+            if (opt.artUuid && !artOf.has(opt.label)) artOf.set(opt.label, opt.artUuid);
+        }
+        const help = ch.crewPower ? th('choice.crewPower', { n: ch.crewPower, power: powerOf(ch, picks) })
+            : ch.min === ch.max ? th('choice.pickExactly', { n: ch.max }) : th('choice.pickUpTo', { n: ch.max });
+        return `<h4>${esc(ch.prompt)} <small class="muted">${help}</small></h4><div class="options">${[...groups].map(([label, ids]) => {
+            const n = ids.filter(id => picks.includes(id)).length;
+            const caption = `${esc(label)}${ids.length > 1 ? ` ×${ids.length}` : ''}${n && ids.length > 1 ? ` · ${n}` : ''}`;
+            const artUuid = artOf.get(label);
+            return artUuid
+                ? `<button class="choice-card${n ? ' primary' : ''}" data-ab-choose="${i}" data-label="${esc(label)}"><img src="${cardArt.thumb(artUuid)}" alt="" draggable="false" loading="lazy"><span>${caption}</span></button>`
+                : `<button class="${n ? 'primary' : ''}" data-ab-choose="${i}" data-label="${esc(label)}">${caption}</button>`;
+        }).join('') || `<span class="muted">${th('choice.none')}</span>`}</div>`;
+    }).join('');
+    const ready = ab.choices.every((ch, i) => o.picks[i].length >= Math.min(ch.min, ch.options.length) && (!ch.crewPower || powerOf(ch, o.picks[i]) >= ch.crewPower));
+    return `<h3>${th('choice.title', { card: esc(card.name ?? '') })}</h3><div class="muted">${esc(ab.text)}</div>${blocks}
+        <div class="options"><button data-ab-back>${th('button.back')}</button><button class="primary" data-ab-go${ready ? '' : ' disabled'}>${th('choice.go')}</button></div>`;
+}
+
+function onAbilityChoose(seat, o, el) {
+    const found = findCard(o.cardId);
+    const ab = found?.card.abilities?.find(a => a.index === o.index);
+    if (!ab) return closeOverlay(seat);
+    if (el.dataset.abBack !== undefined) return openOverlay(seat, { type: 'card', cardId: o.cardId, zone: 'Battlefield' });
+    if (el.dataset.abGo !== undefined)
+        return act(seat, { kind: 'activate', cardId: o.cardId, ability: o.index, choices: o.picks }).then(() => closeOverlay(seat));
+    const i = +el.dataset.abChoose, ch = ab.choices[i], picks = o.picks[i];
+    const ids = ch.options.filter(x => x.label === el.dataset.label).map(x => x.id);
+    const next = ids.find(id => !picks.includes(id));
+    if (ch.max === 1) o.picks[i] = picks.includes(ids[0]) && ids.length === 1 ? [] : [next ?? ids[0]];
+    else if (next == null) o.picks[i] = picks.filter(id => !ids.includes(id));
+    else {
+        if (picks.length >= ch.max) picks.shift();
+        picks.push(next);
+    }
+    render();
 }
 
 // ---- Counter panel: the counters on one card with − / +, adding any counter (pick a name or type one), and
@@ -976,9 +1076,26 @@ function onPlayClick(e) {
     if (!seatEl || !game) return;
     const seat = +seatEl.dataset.seat;
     if (e.target.classList.contains('overlay')) return closeOverlay(seat); // tapped outside the menu
-    const el = e.target.closest('[data-life],[data-open],[data-action],[data-pick],[data-close],[data-cmd-dmg],[data-cmd-tax],[data-more],[data-more-card],[data-counter],[data-bulk],[data-bulk-more],[data-bulk-clear],[data-inspect],[data-nav],[data-sort],[data-attach-to],[data-boost-step],[data-boost-source],[data-boost-pick],[data-boost-apply],[data-boost-remove],[data-untap-mana],[data-big-front]');
+    const el = e.target.closest('[data-ability],[data-ab-choose],[data-ab-go],[data-ab-back],[data-tap-for],[data-tap-plain],[data-dead-out],[data-dead-not],[data-back-in],[data-life],[data-open],[data-action],[data-pick],[data-close],[data-cmd-dmg],[data-cmd-tax],[data-more],[data-more-card],[data-counter],[data-bulk],[data-bulk-more],[data-bulk-clear],[data-inspect],[data-nav],[data-sort],[data-attach-to],[data-boost-step],[data-boost-source],[data-boost-pick],[data-boost-apply],[data-boost-remove],[data-untap-mana],[data-big-front]');
     if (!el) return;
     const o = overlays.get(seat);
+
+    if (el.dataset.backIn !== undefined) return act(seat, { kind: 'lose', lost: false });
+    if (el.dataset.deadOut !== undefined) return act(seat, { kind: 'lose' });
+    if (el.dataset.deadNot !== undefined) {
+        deadDismissed.set(seat, el.dataset.deadNot);
+        return render();
+    }
+    if (o?.type === 'ability' && (el.dataset.abChoose !== undefined || el.dataset.abGo !== undefined || el.dataset.abBack !== undefined)) return onAbilityChoose(seat, o, el);
+    if (el.dataset.ability !== undefined && o?.cardId != null) {
+        const c = findCard(o.cardId)?.card;
+        const ab = c?.abilities?.find(a => a.index === +el.dataset.ability);
+        if (!ab || ab.blocked) return;
+        if (!ab.choices.length) return act(seat, { kind: 'activate', cardId: c.cardId, ability: ab.index, choices: [] }).then(() => closeOverlay(seat));
+        return openOverlay(seat, { type: 'ability', cardId: c.cardId, index: ab.index });
+    }
+    if (el.dataset.tapFor) return act(seat, { kind: 'tap', cardId: o.cardId, tapped: true, mana: el.dataset.tapFor }).then(() => closeOverlay(seat));
+    if (el.dataset.tapPlain !== undefined) return act(seat, { kind: 'tap', cardId: o.cardId, tapped: true }).then(() => closeOverlay(seat));
 
     if (el.dataset.bulkClear !== undefined) return setSelection(seat, new Set());
     if (el.dataset.bulkMore !== undefined) return openOverlay(seat, { type: 'bulk' });
@@ -1071,6 +1188,8 @@ function renderGameHead() {
     $('game-head').hidden = !playing;
     if (!playing) return;
     $('turn').textContent = t('game.turnLine', { turn: game.turn, name: seatName(snap, game.activeSeat) });
+    // The table moves the phase on for whoever's turn it is.
+    setHtml($('phases'), phaseStrip(game, true));
     $('undo').disabled = !game.canUndo;
     $('redo').disabled = !game.canRedo;
 }
@@ -1089,12 +1208,16 @@ function renderReveal() {
     const key = JSON.stringify(r);
     if (box.dataset.key === key) return; // don't reload the big image on unrelated changes
     box.dataset.key = key;
+    // It goes away on its own, so it never sits over the game for long (the phones keep it until the next one).
+    clearTimeout(revealTimer);
+    revealTimer = setTimeout(() => game?.reveal && JSON.stringify(game.reveal) === key && closeReveal(), 12000);
     const one = cls => `<figure class="${cls}">
         <div class="card">${cardHtml(r.card, { large: true })}</div>
         <figcaption>${th('reveal.caption', { name: esc(seatName(snap, r.seat)), card: `<b>${esc(r.card.name)}</b>` })}</figcaption></figure>`;
     box.innerHTML = one('far') + one('near');
 }
 
+let revealTimer = null;
 $('reveal').onclick = () => closeReveal();
 
 // ---- Start of the game: draw the opening hand, find the commander (Commander), as buttons in the player's area
@@ -1115,6 +1238,28 @@ function renderStart(el, p) {
         el.querySelector('.play').append(box);
     }
     setHtml(box, buttons.join(''));
+}
+
+// Out of the game: a strip with the name and "Back in". Looking dead (no life, poison, commander damage): ask in
+// their area whether they're out; "Not yet" hides it until the reason changes.
+const deadDismissed = new Map(); // SeatIndex -> reason dismissed
+
+function renderDead(el, p) {
+    const reason = looksDead(p);
+    let box = el.querySelector('.seat-dead');
+    const html = p.lost
+        ? `<div class="name">${esc(p.name)}</div><div class="muted">${th('dead.out')}</div><button data-back-in>${th('dead.backIn')}</button>`
+        : reason && deadDismissed.get(p.seat) !== reason
+            ? `<div>${th('dead.ask', { name: esc(p.name), reason: esc(reason) })}</div>
+               <div class="options"><button class="danger" data-dead-out>${th('dead.goOutTable')}</button><button data-dead-not="${esc(reason)}">${th('dead.notYet')}</button></div>`
+            : null;
+    if (!html) { box?.remove(); return; }
+    if (!box) {
+        box = document.createElement('div');
+        el.querySelector('.play').append(box);
+    }
+    box.className = `seat-dead${p.lost ? ' out' : ''}`;
+    setHtml(box, html);
 }
 
 // The commander picker: legendary creatures in that player's sideboard and library, tap one to put it in the
@@ -1216,16 +1361,23 @@ function renderCombat() {
         ...Object.entries(cb.lifeGain).map(([s, n]) => th('combat.gain', { player: esc(playerName(+s)), n })),
         ...(cb.dies.length ? [`💀 ${cb.dies.map(name).join(t('list.comma'))}`] : []),
     ];
-    const one = cls => `<div class="combat-one ${cls}"><b>${th('combat.heading')}</b>
-        ${lines.map(l => `<div class="small">${l}</div>`).join('')}
+    // Small by default (it sits over the battlefields): results and the button; the details on a tap. Also on the phones.
+    const one = cls => `<div class="combat-one ${cls}${combatOpen ? ' open' : ''}"><b data-combat-toggle>⚔ ${th('combat.heading')} <span class="muted small">${th(combatOpen ? 'combat.less' : 'combat.more')}</span></b>
+        ${combatOpen ? lines.map(l => `<div class="small">${l}</div>`).join('') : ''}
         ${results.length ? `<div class="combat-results">${results.map(r => `<div>${r}</div>`).join('')}</div>` : ''}
         ${(cb.problems ?? []).map(p => `<div class="combat-problem">⚠ ${esc(p)}</div>`).join('')}
-        <div class="muted small">${th('combat.stackHelp')}</div>
+        ${combatOpen ? `<div class="muted small">${th('combat.stackHelp')}</div>` : ''}
         <button class="primary" data-combat-deal${cb.problems?.length ? ' disabled' : ''}>${th('combat.deal')}</button></div>`;
     setHtml(box, one('far') + one('near'));
 }
 
+let combatOpen = false;
+
 $('combat').addEventListener('click', e => {
+    if (e.target.closest('[data-combat-toggle]')) {
+        combatOpen = !combatOpen;
+        return renderCombat();
+    }
     if (e.target.closest('[data-combat-deal]')) act(game.activeSeat, { kind: 'combatDamage' });
     const u = e.target.closest('[data-unblock]');
     if (u) act(game.activeSeat, { kind: 'unblockedDamage', cardId: +u.dataset.unblock, asUnblocked: u.dataset.as === 'true' });
@@ -1248,6 +1400,10 @@ function renderHighlight() {
 }
 
 $('next-turn').onclick = () => act(game.activeSeat, { kind: 'nextTurn' });
+$('phases').onclick = e => {
+    const b = e.target.closest('[data-phase]');
+    if (b) goToPhase(game, b.dataset.phase);
+};
 $('undo').onclick = () => undo();
 $('redo').onclick = () => redo();
 
@@ -1343,8 +1499,58 @@ function render() {
     renderHighlight();
     renderCombat();
     $('library-open').hidden = snap.phase !== 'Lobby';
+    $('info-url').hidden = snap.phase !== 'Lobby';
+    $('info-url').textContent = t('info.url', { url: `${info.phoneBaseUrl}/info` });
     if (library.open) renderLibrary(); // "in use by" follows seats picking things
 }
+
+// ---- Game stats: everyone's numbers and the awards (Game/GameStats.cs). Opens by itself once one player is left. ----
+
+const stats = { open: false, data: null, shownOver: false, loading: false };
+const AWARD_ICONS = { winner: '👑', cardsPlayed: '🃏', spellsCast: '✨', landsPlayed: '⛰️', cardsDrawn: '📚', damage: '⚔️',
+    biggestHit: '💥', attackers: '🐗', tokens: '🏭', lifeGained: '💚', creaturesLost: '🪦' };
+
+async function loadStats() {
+    if (stats.loading) return;
+    stats.loading = true;
+    try { stats.data = await fetch('/api/V1/game/stats').then(r => r.ok ? r.json() : null); }
+    catch { stats.data = null; }
+    finally { stats.loading = false; }
+    renderStats();
+}
+
+function renderStats() {
+    const d = stats.data;
+    $('stats').hidden = !stats.open || !d;
+    if ($('stats').hidden) return;
+    const nameOf = seat => d.players.find(p => p.seat === seat)?.name ?? '';
+    $('stats-title').textContent = t(d.over ? 'stats.overTitle' : 'stats.title');
+    $('stats-turn').textContent = t('stats.turnLine', { turn: d.turn });
+    setHtml($('stats-awards'), d.awards.map(a => `<div class="award${a.key === 'winner' ? ' winner' : ''}">
+        <span class="award-icon">${AWARD_ICONS[a.key] ?? '🏅'}</span>
+        <div><div><b>${esc(a.title)}</b> · ${esc(a.seats.map(nameOf).join(', '))}</div><div class="muted small">${esc(a.description)}</div></div></div>`).join('')
+        || `<span class="muted">${th('choice.none')}</span>`);
+    const keys = d.players[0]?.lines.map(l => [l.key, l.label]) ?? [];
+    const best = Object.fromEntries(keys.map(([k]) => [k, Math.max(...d.players.map(p => p.lines.find(l => l.key === k).value))]));
+    setHtml($('stats-table'), `<table class="stats-grid"><thead><tr><th></th>${d.players.map(p =>
+            `<th>${esc(p.name)}<div class="muted small">${p.lost ? th('stats.lost') : th('stats.life', { n: p.life })}</div></th>`).join('')}</tr></thead>
+        <tbody>${keys.map(([k, label]) => `<tr><td>${esc(label)}</td>${d.players.map(p => {
+            const v = p.lines.find(l => l.key === k).value;
+            return `<td class="${v > 0 && v === best[k] && d.players.length > 1 ? 'best' : ''}">${v}</td>`;
+        }).join('')}</tr>`).join('')}</tbody></table>`);
+}
+
+// Follows the game: opens once when it is over, and keeps the numbers current while open.
+function followStats() {
+    if (!game) { stats.open = false; stats.shownOver = false; stats.data = null; renderStats(); return; }
+    const over = game.players.length > 1 && game.players.filter(p => !p.lost).length <= 1;
+    if (over && !stats.shownOver) { stats.shownOver = true; stats.open = true; }
+    if (!over) stats.shownOver = false; // undone: open again when it's over again
+    if (stats.open) loadStats();
+}
+
+$('stats-open').onclick = () => { stats.open = true; loadStats(); };
+$('stats-close').onclick = () => { stats.open = false; renderStats(); };
 
 // ---- Library: saved decks, backgrounds and sleeves ----
 
@@ -1447,6 +1653,7 @@ watchGame(null, g => {
     game = g;
     if (!g) selections.clear(); // card ids start again from 1 in the next game
     if (!animating) render();
+    followStats();
 });
 
 let draftsChecked = false;
