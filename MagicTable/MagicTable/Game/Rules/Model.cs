@@ -364,6 +364,8 @@ public sealed record XCount(CardFilter? Yours = null, bool Life = false, bool Ha
     public bool ColorsAmong { get; init; }
     /// <summary>Voice of Many: "each opponent who controls fewer creatures than you".</summary>
     public bool FewerCreatureOpponents { get; init; }
+    /// <summary>Oreskos Explorer: "the number of players who control more lands than you" (at least this many more; 0 = off).</summary>
+    public int MoreLandsBy { get; init; }
     /// <summary>Phyrexian Processor: "the life paid as this artifact entered" (<see cref="GameCard.PaidLife"/>).</summary>
     public bool PaidLife { get; init; }
     /// <summary>"that creature's toughness", "that card's mana value": of the card that set off the trigger.</summary>

@@ -1612,6 +1612,7 @@ public static class Rules
             : x.DistinctPowers ? p.Battlefield.Where(IsCreature).Select(c => Power(g, p, c) ?? 0).Distinct().Count()
             : x.DiedAll ? g.Players.Where(q => q.DiedCountTurn == g.Turn).Sum(q => q.DiedCount)
             : x.FewerCreatureOpponents ? g.Players.Count(q => q.Seat != seat && q.Battlefield.Count(IsCreature) < p.Battlefield.Count(IsCreature))
+            : x.MoreLandsBy > 0 ? g.Players.Count(q => q.Seat != seat && !q.Lost && q.Battlefield.Count(c => c.IsLand) >= p.Battlefield.Count(c => c.IsLand) + x.MoreLandsBy)
             : x.Devotion != ' ' ? p.Battlefield.Where(c => !c.FaceDown).Sum(c => Regex.Matches(c.Info.ManaCost ?? "", $@"\{{[^}}]*{x.Devotion}[^}}]*\}}").Count)
             : x.Yours is { } f ? (x.Graveyard
                     ? x.AllPlayers ? g.Players.SelectMany(q => q.Graveyard) : x.Opponents ? g.Players.Where(q => q.Seat != seat).SelectMany(q => q.Graveyard) : p.Graveyard

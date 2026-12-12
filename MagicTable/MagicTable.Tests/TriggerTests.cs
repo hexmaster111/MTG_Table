@@ -242,6 +242,27 @@ public class TriggerTests
     }
 
     [Fact]
+    public void OreskosExplorer_SearchesAPlainsForEachPlayerWithMoreLands()
+    {
+        var t = new TestGame(["Oreskos Explorer"]);
+        t.Lands(t.A, "Plains");
+        t.Lands(t.B, "Swamp", "Swamp");
+        var explorer = t.Play(t.A, "Oreskos Explorer");
+        Assert.True(t.PendingFrom(explorer).Of.Supported);
+        var plains = t.A.Library.Where(c => c.Id.Name == "Plains").Take(2).ToArray();
+        Assert.Throws<GameRuleException>(() => t.Resolve(explorer, TestGame.Pick(plains)));
+        t.Resolve(explorer, TestGame.Pick(plains[0]));
+        Assert.Equal(Zone.Hand, t.ZoneOf(plains[0]));
+
+        var t2 = new TestGame(["Oreskos Explorer"]);
+        t2.Lands(t2.A, "Plains", "Plains");
+        t2.Lands(t2.B, "Swamp", "Swamp");
+        var explorer2 = t2.Play(t2.A, "Oreskos Explorer");
+        var plains2 = t2.A.Library.First(c => c.Id.Name == "Plains");
+        Assert.Throws<GameRuleException>(() => t2.Resolve(explorer2, TestGame.Pick(plains2)));
+    }
+
+    [Fact]
     public void GreatOakGuardian_PumpsAndUntapsAPlayersCreatures()
     {
         var t = new TestGame(["Great Oak Guardian", "Grizzly Bears"]);

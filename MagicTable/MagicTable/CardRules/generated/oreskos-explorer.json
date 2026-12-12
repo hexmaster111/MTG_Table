@@ -21,17 +21,54 @@
         "text": "When this creature enters, search your library for up to X Plains cards, where X is the number of players who control more lands than you. Reveal those cards, put them into your hand, then shuffle.",
         "effects": [
           {
-            "effect": "byHand",
-            "text": "search your library for up to X Plains cards, where X is the number of players who control more lands than you."
+            "effect": "recountX",
+            "from": {
+              "moreLandsBy": 1
+            }
           },
           {
-            "effect": "byHand",
-            "text": "Reveal those cards, put them into your hand, then shuffle."
+            "effect": "search",
+            "search": {
+              "text": "up to X Plains",
+              "reveal": true,
+              "types": [
+                "Plains"
+              ],
+              "count": 1,
+              "to": "hand"
+            }
           }
         ],
-        "choices": [],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "library",
+            "prompt": "up to X Plains",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "whose": "you",
+            "max": 99,
+            "search": {
+              "text": "up to X Plains",
+              "reveal": true,
+              "types": [
+                "Plains"
+              ],
+              "count": 1,
+              "to": "hand"
+            },
+            "maxIsX": true
+          }
+        ],
         "trigger": {
           "self": true
+        },
+        "xFrom": {
+          "moreLandsBy": 1
         }
       }
     ],

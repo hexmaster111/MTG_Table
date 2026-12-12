@@ -278,6 +278,8 @@ internal static class TestCards
             "The owner of target nonland permanent shuffles it into their library, then draws two cards."),
         ["Oblivion Ring"] = Card("Oblivion Ring", "normal", "{2}{W}", 3, "Enchantment", "W", null, null, null,
             "When this enchantment enters, exile another target nonland permanent.\nWhen this enchantment leaves the battlefield, return the exiled card to the battlefield under its owner's control."),
+        ["Oreskos Explorer"] = Card("Oreskos Explorer", "normal", "{1}{W}", 2, "Creature — Cat Scout", "W", "2", "2", null,
+            "When this creature enters, search your library for up to X Plains cards, where X is the number of players who control more lands than you. Reveal those cards, put them into your hand, then shuffle."),
         ["Ornithopter"] = Card("Ornithopter", "normal", "{0}", 0, "Artifact Creature — Thopter", "", "0", "2", null,
             "Flying"),
         ["Overwhelming Instinct"] = Card("Overwhelming Instinct", "normal", "{2}{G}", 3, "Enchantment", "G", null, null, null,

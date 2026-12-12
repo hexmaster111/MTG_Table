@@ -17,15 +17,51 @@
         "text": "Search your library for up to X basic land cards, where X is the greatest power among creatures you control. Put those cards onto the battlefield tapped, then shuffle.",
         "effects": [
           {
-            "effect": "byHand",
-            "text": "Search your library for up to X basic land cards, where X is the greatest power among creatures you control."
+            "effect": "recountX",
+            "from": {
+              "greatestPower": true
+            }
           },
           {
-            "effect": "byHand",
-            "text": "Put those cards onto the battlefield tapped, then shuffle."
+            "effect": "search",
+            "search": {
+              "text": "up to X basic land",
+              "tapped": true,
+              "basic": true,
+              "types": [
+                "land"
+              ],
+              "count": 1,
+              "to": "battlefield"
+            }
           }
         ],
-        "choices": [],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "library",
+            "prompt": "up to X basic land",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "whose": "you",
+            "max": 99,
+            "search": {
+              "text": "up to X basic land",
+              "tapped": true,
+              "basic": true,
+              "types": [
+                "land"
+              ],
+              "count": 1,
+              "to": "battlefield"
+            },
+            "maxIsX": true
+          }
+        ],
         "xFrom": {
           "greatestPower": true
         }

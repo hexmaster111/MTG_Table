@@ -1308,6 +1308,14 @@ public static partial class Parser
             }
             var sentence = raw.Trim().TrimEnd('.').Trim();
             if (sentence == "") continue;
+            // Oreskos Explorer, Traverse the Outlands: "Search your library for up to X basic land cards, where X is ....
+            // Put those cards onto the battlefield tapped, then shuffle": one search, the X read below.
+            if (si + 1 < sents.Count && Regex.Match(sentence, @"^(?<s>search your library for up to X .+? cards?)(?<x>, where X is .+)$", I) is { Success: true } sxm
+                && Regex.Match(sents[si + 1].Trim().TrimEnd('.'), @"^(?<r>reveal those cards, )?put (?:them|those cards) (?<d>.+?), then shuffle$", I) is { Success: true } sxn)
+            {
+                sentence = $"{sxm.Groups["s"].Value}, {(sxn.Groups["r"].Success ? "reveal them, " : "")}put them {sxn.Groups["d"].Value}, then shuffle{sxm.Groups["x"].Value}";
+                raw += sents[++si];
+            }
             if (Regex.IsMatch(sentence, @"^(It|They) can't be regenerated$"))
             {
                 if (effects.LastOrDefault() is MoveEffect { Destroy: true } nrm) effects[^1] = nrm with { NoRegen = true };
@@ -1828,6 +1836,9 @@ public static partial class Parser
         if (text == "the number of creatures that died under your control this turn") return new XCount(DiedYours: true);
         if (text == "the sacrificed creature's toughness") return new XCount(SacrificedToughness: true);
         if (Regex.IsMatch(text, @"^the number of opponents? who controls? fewer creatures than you$")) return new XCount { FewerCreatureOpponents = true };
+        // Oreskos Explorer: "the number of players who control (at least two) more lands than you".
+        if (Regex.Match(text, @"^the number of (?:players|opponents) who control (?:at least (?<n>two|three) )?more lands than you$") is { Success: true } ml)
+            return new XCount { MoreLandsBy = ml.Groups["n"].Value switch { "two" => 2, "three" => 3, _ => 1 } };
         if (Regex.Match(text, @"^the number of (?<k>[\w+/-]+) counters? on (?:it|this \w+|[A-Z][\w' .,-]*)$") is { Success: true } sc) return new XCount { SelfCounters = sc.Groups["k"].Value };
         if (Regex.IsMatch(text, @"^the number of times (?:it|this \w+|[A-Z][\w' .,-]*) was kicked$")) return new XCount { Kicks = true };
         if (Regex.IsMatch(text, @"^the (?:amount of )?life paid as (?:it|this \w+|[A-Z][\w' .,-]*) entered(?: the battlefield)?$")) return new XCount { PaidLife = true };
@@ -2331,7 +2342,9 @@ public static partial class Parser
         // ---- Search ----
         if (SearchAbility.Parse(s) is { } search)
         {
-            var slot = st.Add(new ChoiceSpec(ChoiceKind.Library, search.Text, CardFilter.Any, Zone.Library, Whose.You, 0, search.Count, Search: search));
+            // "up to X basic land cards": as many as X is when it resolves.
+            var upToX = Regex.IsMatch(search.Text, @"^up to X\b");
+            var slot = st.Add(new ChoiceSpec(ChoiceKind.Library, search.Text, CardFilter.Any, Zone.Library, Whose.You, 0, upToX ? 99 : search.Count, Search: search) { MaxIsX = upToX });
             return new SearchEffect(search, slot);
         }
         return null;

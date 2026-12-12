@@ -211,3 +211,4 @@ Lignify
 Kenrith's Transformation
 Myr Battlesphere
 Hellrider
+Oreskos Explorer
