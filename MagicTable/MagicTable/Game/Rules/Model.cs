@@ -17,7 +17,7 @@ public enum Whose { Any, You, Opponents }
 public enum TriggerEvent { Enters, Dies, Attacks, LeavesBattlefield, Upkeep, EndStep, Sacrificed, Created, Cast, CountersPut, Crime, Chapter,
     YouAttack, Exploits, Rolled, CombatDamagePlayer, EndCombat, DealsCombatDamage, LifeGained, DrawStep, BecomesTapped,
     Blocks, BecomesBlocked, TurnedFaceUp, Draws, Discards, Cycled, IsDealtDamage, DealsDamage,
-    MainPhase, BeginCombat, Monstrous, Graveyarded, PlayerAttacked }
+    MainPhase, BeginCombat, Monstrous, Graveyarded, PlayerAttacked, LevelUp }
 
 [JsonConverter(typeof(JsonStringEnumConverter<ChoiceKind>))]
 public enum ChoiceKind { Card, Player, AnyTarget, Library, Top, Spell, CreatureType, Color, Mode }
@@ -295,6 +295,8 @@ public sealed record TriggerSpec(TriggerEvent Event, bool Self, bool Others = fa
     public bool AlsoGraveyarded { get; init; }
     /// <summary>A Saga's chapter ability: the lore counts it triggers at ("I, II, III").</summary>
     public int[]? Chapters { get; init; }
+    /// <summary>A Class's "When this Class becomes level N" (<see cref="TriggerEvent.LevelUp"/>): the level.</summary>
+    public int? Level { get; init; }
 }
 
 /// <summary>One ability of a card. <see cref="Choices"/> are numbered: cost choices first, then the effects' targets
@@ -315,6 +317,9 @@ public sealed record Ability(AbilityKind Kind, string Text, Effect[] Effects, bo
     public string? OnlyIf { get; init; }
     /// <summary>Battle of Hoover Dam: works only when this mode was chosen as it entered.</summary>
     public string? RequiresMode { get; init; }
+    /// <summary>A Class's: works only once the Class is this level or higher (the abilities after its "{cost}: Level N").
+    /// Its level-up ability itself ("{cost}: Level N", <see cref="LevelUpEffect"/>) has N - 1: usable only at that level.</summary>
+    public int Level { get; init; }
     /// <summary>Done when it is skipped instead (Craig Boone: the creature takes the damage if its controller doesn't).</summary>
     public Effect[]? OnSkip { get; init; }
     /// <summary>A secret vote: what was picked isn't said in the log.</summary>

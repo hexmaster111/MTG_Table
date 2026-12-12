@@ -1395,6 +1395,8 @@
     "log.rules.nothingToPick": "nothing in {name}'s hand to choose ({what})",
     "log.rules.discardedRandom": "{name} discarded {cards} at random",
     "log.rules.lore": "{card}: lore {n}",
+    "log.rules.level": "{card}: level {n}",
+    "rules.level": "level {n}",
     "log.rules.sagaDone": "{card} is done and sacrificed",
     "log.rules.kicked": "kicked",
     // A Vehicle crewed: an artifact creature until end of turn

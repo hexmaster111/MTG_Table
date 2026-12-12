@@ -90,6 +90,17 @@ public record BolsterEffect(int N) : Effect
     }
 }
 
+/// <summary>A Class's "{cost}: Level N": it becomes level N (if it is level N - 1).</summary>
+public record LevelUpEffect(int N) : Effect
+{
+    public override void Apply(EffectContext x)
+    {
+        if (x.G.TryFind(x.Source.CardId) is not { Zone: Zone.Battlefield } f || f.Card.Level != N - 1) return;
+        f.Card.Level = N;
+        Rules.LeveledUp(x.G, f.Card, f.Player, N);
+    }
+}
+
 /// <summary>Monstrosity N: if it isn't monstrous, N +1/+1 counters on it and it becomes monstrous.</summary>
 public record MonstrosityEffect(int N) : Effect
 {

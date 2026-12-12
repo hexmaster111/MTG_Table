@@ -75,6 +75,7 @@ public static partial class Parser
         CardFilter? affinityFor = null;
         string[]? modeNames = null; // Battle of Hoover Dam: "choose NCR or Legion", then a bullet per mode
         (string Head, int N, List<string> Modes, bool DifferentPlayers)? trigModal = null; // Caesar: "When you do, choose two —" and its bullets
+        List<(int From, int Level)> levels = []; // a Class: where each level's abilities start
 
         void FlushModal()
         {
@@ -142,6 +143,15 @@ public static partial class Parser
                 continue;
             }
             if (line.StartsWith('•')) { abilities.Add(Reminder(AbilityKind.Static, line)); continue; }
+            // Classes: "{2}{U}: Level 2" (as a sorcery, from the level before); the abilities after it work from that level on.
+            if (Regex.Match(line, @"^(?<cost>(?:\{[^}]+\})+): Level (?<n>\d+)$") is { Success: true } lv)
+            {
+                var n = int.Parse(lv.Groups["n"].Value);
+                abilities.Add(new Ability(AbilityKind.Activated, line, [new LevelUpEffect(n)], true, [],
+                    new AbilityCost(lv.Groups["cost"].Value, false, 0, false, false, 0)) { OnlyIf = "sorcery", Level = n - 1 });
+                levels.Add((abilities.Count, n));
+                continue;
+            }
 
             // Auras: "Enchant land", "Enchant creature you control", "Enchant creature or Vehicle". When it enters (cast,
             // put out by hand, returned), its controller picks what it enchants. Graveyards and players: by hand.
@@ -268,6 +278,8 @@ public static partial class Parser
         }
 
         FlushModal();
+        foreach (var (from, level) in levels)
+            for (var i = from; i < abilities.Count; i++) abilities[i] = abilities[i] with { Level = level };
         if (isSpell && spellModes is { Count: > 0 })
             abilities.Insert(0, spellLines.Count == 1 ? ModalSpellAny(spellLines[0], spellModes, self)
                 : Reminder(AbilityKind.Spell, string.Join(" ", spellLines.Append(string.Join(" ", spellModes.Select(m => "• " + m))))));
@@ -398,7 +410,7 @@ public static partial class Parser
         var shortName = front.Split(',')[0]; // "Gisa and Geralf", "Liliana" for "Liliana, Untouched by Death"
         var firstWord = front.Split(' ', ',')[0]; // "Trostani" for "Trostani Discordant"
         var names = new[] { front, shortName, firstWord }.Where(n => n.Length >= 4).Distinct().OrderByDescending(n => n.Length).Select(Regex.Escape);
-        return $@"(?:[Tt]his (?:creature|land|artifact|enchantment|card|permanent|Vehicle|Aura|Equipment|token|planeswalker|spell|Saga)|{string.Join("|", names)})";
+        return $@"(?:[Tt]his (?:creature|land|artifact|enchantment|card|permanent|Vehicle|Aura|Equipment|token|planeswalker|spell|Saga|Class)|{string.Join("|", names)})";
     }
 
     public static string StripReminder(string s) => Regex.Replace(s, @"\s*\([^)]*\)", "").Trim();

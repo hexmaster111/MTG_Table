@@ -67,8 +67,17 @@ public static class Rules
     /// <summary>A card's abilities; Havengul Lich's include the activated abilities it has borrowed this turn (after its own);
     /// then the ones other cards give it ("All Slivers have "..."", see <see cref="RefreshGrants"/>).</summary>
     public static Ability[] Abilities(GameCard c) => c.FaceDown || c.Transformed ? []
-        : c.Borrowed is null && c.Granted.Length == 0 || c.TrueInfo != null ? c.Info.Abilities
-        : [..c.Info.Abilities, ..c.Borrowed?.Abilities.Where(a => a is { Kind: AbilityKind.Activated, FromHand: false, FromGraveyard: false }) ?? [], ..c.Granted];
+        : Leveled(c, c.Borrowed is null && c.Granted.Length == 0 || c.TrueInfo != null ? c.Info.Abilities
+        : [..c.Info.Abilities, ..c.Borrowed?.Abilities.Where(a => a is { Kind: AbilityKind.Activated, FromHand: false, FromGraveyard: false }) ?? [], ..c.Granted]);
+
+    /// <summary>A Class: its abilities of a level it hasn't reached, and its level-up abilities other than the next one,
+    /// do nothing (kept in place, so the abilities keep their numbers).</summary>
+    private static Ability[] Leveled(GameCard c, Ability[] all)
+    {
+        static bool Active(GameCard c, Ability a) => a.Effects is [LevelUpEffect up] ? c.Level == up.N - 1 : a.Level <= c.Level;
+        if (all.All(a => a.Level == 0 || Active(c, a))) return all;
+        return all.Select(a => Active(c, a) ? a : a with { Kind = AbilityKind.Static, Effects = [], Choices = [], Cost = null, Trigger = null }).ToArray();
+    }
 
     /// <summary>Sliver Gravemother's "encore {X}, where X is its mana value": one ability per mana value.</summary>
     private static readonly Dictionary<int, Ability> EncoreByMv = [];
@@ -598,6 +607,18 @@ public static class Rules
 
     /// <summary>Monstrosity done: "When this creature becomes monstrous" triggers.</summary>
     public static void BecameMonstrous(GameState g, GameCard card, GamePlayer controller) => Fire(g, TriggerEvent.Monstrous, card, controller);
+
+    // ---- Classes ----
+
+    /// <summary>A Class became level <paramref name="n"/>: its "When this Class becomes level N" triggers.</summary>
+    public static void LeveledUp(GameState g, GameCard card, GamePlayer controller, int n)
+    {
+        g.Notes.Add(Strings.Get("log.rules.level", new { card = card.Id.Name, n }));
+        var abilities = Abilities(card);
+        for (var i = 0; i < abilities.Length; i++)
+            if (abilities[i].Trigger is { Event: TriggerEvent.LevelUp, Level: { } l } && l == n)
+                Queue(g, controller.Seat, card, i, card.CardId);
+    }
 
     // ---- Sagas ----
 

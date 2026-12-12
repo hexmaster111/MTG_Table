@@ -1,5 +1,19 @@
 <Solution>
   <Folder Name="/Solution Items/">
+    <File Path="../current_gaps.tsv" />
+    <File Path="../gaps.tsv" />
+    <File Path="../Tools/allgaps.cs" />
+    <File Path="../Tools/cardrules.cs" />
+    <File Path="../Tools/dl_image_from_card_id.cs" />
+    <File Path="../Tools/download_allprintings.sh" />
+    <File Path="../Tools/dump_deck.cs" />
+    <File Path="../Tools/gap-loop-prompt.md" />
+    <File Path="../Tools/gap-loop.sh" />
+    <File Path="../Tools/gapsentences.cs" />
+    <File Path="../Tools/gen_test_cards.cs" />
+    <File Path="../Tools/shuffle_demo.cs" />
+    <File Path="../Tools/test_dl_image_scyfall.cs" />
+    <File Path="../Tools/unsupported.cs" />
     <File Path="MTGJSONGetKeywords.cs" />
   </Folder>
   <Project Path="MagicTable/MagicTable.csproj" />

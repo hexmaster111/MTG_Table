@@ -260,6 +260,7 @@ public sealed class EffectContext
 [JsonDerivedType(typeof(ProliferateEffect), "proliferate")]
 [JsonDerivedType(typeof(BolsterEffect), "bolster")]
 [JsonDerivedType(typeof(MonstrosityEffect), "monstrosity")]
+[JsonDerivedType(typeof(LevelUpEffect), "levelUp")]
 [JsonDerivedType(typeof(PlayerCounterEffect), "playerCounter")]
 [JsonDerivedType(typeof(AnimateEffect), "animate")]
 [JsonDerivedType(typeof(CopyTokenEffect), "copyToken")]

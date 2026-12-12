@@ -104,4 +104,51 @@ public class ActivatedTests
         looter.Tapped = true;
         Assert.DoesNotContain(Advisor.For(t.G, 1), h => h.Kind == "ability");
     }
+
+    [Fact]
+    public void WizardClass_LevelsUpInOrderAsASorceryAndGainsEachLevelsAbilities()
+    {
+        var t = new TestGame(["Wizard Class", "Hill Giant", "Grizzly Bears", "Grizzly Bears", "Grizzly Bears", "Grizzly Bears"]);
+        t.TurnOf(1);
+        t.AllLands(t.A);
+        var wizard = t.Play(t.A, "Wizard Class");
+        var giant = t.Play(t.A, "Hill Giant");
+        Assert.All(Rules.Abilities(wizard), a => Assert.True(a.Supported));
+        Assert.Throws<GameRuleException>(() => t.Activate(wizard, "{4}{U}: Level 3")); // not before level 2
+
+        var hand = t.A.Hand.Count;
+        t.Activate(wizard, "{2}{U}: Level 2");
+        Assert.Equal(2, wizard.Level);
+        t.Resolve(wizard); // "When this Class becomes level 2, draw two cards."
+        Assert.Equal(hand + 2, t.A.Hand.Count);
+        Assert.Throws<GameRuleException>(() => t.Activate(wizard, "{2}{U}: Level 2"));
+
+        // Level 3 isn't there yet: drawing puts no counter on anything.
+        t.Do(1, new DrawAction());
+        Assert.Null(t.MaybePendingFrom(wizard));
+
+        t.TurnOf(2);
+        Assert.Throws<GameRuleException>(() => t.Activate(wizard, "{4}{U}: Level 3")); // only as a sorcery
+        t.TurnOf(1);
+        t.Activate(wizard, "{4}{U}: Level 3");
+        Assert.Equal(3, wizard.Level);
+        Assert.Null(t.MaybePendingFrom(wizard));
+        t.Do(1, new DrawAction());
+        t.Resolve(wizard, TestGame.Pick(giant));
+        Assert.Equal(1, giant.Counters.GetValueOrDefault("+1/+1"));
+    }
+
+    [Fact]
+    public void PaladinClass_LevelTwoStaticWorksOnlyFromLevelTwo()
+    {
+        var t = new TestGame(["Paladin Class", "Grizzly Bears"]);
+        t.TurnOf(1);
+        t.AllLands(t.A);
+        var paladin = t.Play(t.A, "Paladin Class");
+        var bears = t.Play(t.A, "Grizzly Bears");
+        Assert.Equal(2, t.Power(bears));
+        t.Activate(paladin, "{2}{W}: Level 2");
+        Assert.Equal(3, t.Power(bears));
+        Assert.Equal(3, t.Toughness(bears));
+    }
 }

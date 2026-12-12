@@ -272,6 +272,8 @@ internal static class TestCards
             "Counter target creature spell. Draw cards equal to that spell's mana value."),
         ["Pacifism"] = Card("Pacifism", "normal", "{1}{W}", 2, "Enchantment — Aura", "W", null, null, null,
             "Enchant creature\nEnchanted creature can't attack or block."),
+        ["Paladin Class"] = Card("Paladin Class", "class", "{W}", 1, "Enchantment — Class", "W", null, null, null,
+            "(Gain the next level as a sorcery to add its ability.)\nSpells your opponents cast during your turn cost {1} more to cast.\n{2}{W}: Level 2\nCreatures you control get +1/+1.\n{4}{W}: Level 3\nWhenever you attack, until end of turn, target attacking creature gets +1/+1 for each other attacking creature and gains double strike."),
         ["Paladin en-Vec"] = Card("Paladin en-Vec", "normal", "{1}{W}{W}", 3, "Creature — Human Knight", "W", "2", "2", null,
             "First strike, protection from black and from red (This creature deals combat damage before creatures without first strike. It can't be blocked, targeted, dealt damage, or enchanted by anything black or red.)"),
         ["Path to Exile"] = Card("Path to Exile", "normal", "{W}", 1, "Instant", "W", null, null, null,
@@ -408,6 +410,8 @@ internal static class TestCards
             "Each player discards their hand, then draws cards equal to the greatest number of cards a player discarded this way."),
         ["Winged Sliver"] = Card("Winged Sliver", "normal", "{1}{U}", 2, "Creature — Sliver", "U", "1", "1", null,
             "All Sliver creatures have flying."),
+        ["Wizard Class"] = Card("Wizard Class", "class", "{U}", 1, "Enchantment — Class", "U", null, null, null,
+            "(Gain the next level as a sorcery to add its ability.)\nYou have no maximum hand size.\n{2}{U}: Level 2\nWhen this Class becomes level 2, draw two cards.\n{4}{U}: Level 3\nWhenever you draw a card, put a +1/+1 counter on target creature you control."),
         ["Wrath of God"] = Card("Wrath of God", "normal", "{2}{W}{W}", 4, "Sorcery", "W", null, null, null,
             "Destroy all creatures. They can't be regenerated."),
     };

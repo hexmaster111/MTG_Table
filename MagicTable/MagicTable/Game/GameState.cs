@@ -58,6 +58,8 @@ public sealed class GameCard
     public int BorrowedTurn;
     /// <summary>Battle of Hoover Dam: "As this enchantment enters, choose NCR or Legion".</summary>
     public string? ChosenMode;
+    /// <summary>A Class's level: 1 as it enters, raised by its "{cost}: Level N" abilities.</summary>
+    public int Level = 1;
     /// <summary>Turn it enlisted a creature (Aradesh: "if it enlisted a creature this combat").</summary>
     public int EnlistedTurn;
     /// <summary>Desdemona: may be cast from the graveyard this turn with escape, exiling this many other cards there.</summary>
@@ -214,6 +216,7 @@ public sealed class GameCard
         GoadedBy.Clear();
         ExtraTypes = ExtraColors = "";
         ChosenColor = ChosenMode = null;
+        Level = 1;
         PaidLife = 0;
         Borrowed = null;
         ControlUntilGone = null;

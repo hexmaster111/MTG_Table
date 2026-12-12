@@ -553,6 +553,7 @@ public static class TableGame
     {
         var parts = new List<string>();
         if (c.ChosenMode is { } mode) parts.Add(mode);
+        if (c.Level > 1) parts.Add(Strings.Get("rules.level", new { n = c.Level }));
         if (c.ChosenColor is { Length: > 0 } colors) parts.Add(string.Join("/", colors.Where(ch => "WUBRG".Contains(ch)).Select(ch => Strings.Get($"color.{ch}"))));
         if (c.EnchantedSeat is { } seat) parts.Add(g.Name(seat));
         foreach (var id in c.Imprinted)

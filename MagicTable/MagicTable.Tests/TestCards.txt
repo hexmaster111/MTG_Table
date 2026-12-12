@@ -200,3 +200,5 @@ Twincast
 Nivix Guildmage
 Narset's Reversal
 Swarm Intelligence
+Wizard Class
+Paladin Class

@@ -432,6 +432,7 @@ public static partial class Parser
         if (Regex.IsMatch(when, $@"^When(?:ever)? {self} is put into (?:a|your) graveyard from the battlefield$")) return new(TriggerEvent.Graveyarded, true);
         if (Regex.IsMatch(when, $@"^When(?:ever)? {self} enters or is put into a graveyard from the battlefield$")) return new(TriggerEvent.Enters, true) { AlsoGraveyarded = true };
         if (Regex.IsMatch(when, $@"^When(?:ever)? {self} becomes monstrous$")) return new(TriggerEvent.Monstrous, true);
+        if ((m = Regex.Match(when, $@"^When {self} becomes level (?<n>\d+)$")).Success) return new(TriggerEvent.LevelUp, true) { Level = int.Parse(m.Groups["n"].Value) };
         if (Regex.IsMatch(when, $@"^Whenever {self} deals combat damage to a player or planeswalker$")) return new(TriggerEvent.DealsCombatDamage, true);
         // "Whenever an enchantment you control is put into a graveyard from the battlefield".
         if ((m = Regex.Match(when, @"^Whenever (?<another>another )?an? (?<f>[\w ]+?)(?: (?<ctl>you control|an opponent controls))? is put into a graveyard from the battlefield$")).Success

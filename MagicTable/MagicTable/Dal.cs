@@ -17,7 +17,21 @@ public class Logger(string @for)
 
 public static class Dal
 {
-    static string dbPath = "/home/hailey/Projects/MagicTable/AllPrintings.sqlite";
+    // MAGICTABLE_DB if set, else the server's copy, else the first AllPrintings.sqlite found walking up from the
+    // working directory or the app's directory (so tools run from a dev checkout on any machine find the repo's copy).
+    static string dbPath = FindDb();
+
+    private static string FindDb()
+    {
+        if (Environment.GetEnvironmentVariable("MAGICTABLE_DB") is { Length: > 0 } env) return env;
+        const string server = "/home/hailey/Projects/MagicTable/AllPrintings.sqlite";
+        if (File.Exists(server)) return server;
+        foreach (var start in new[] { Directory.GetCurrentDirectory(), AppContext.BaseDirectory })
+            for (var dir = new DirectoryInfo(start); dir != null; dir = dir.Parent)
+                if (File.Exists(Path.Combine(dir.FullName, "AllPrintings.sqlite")))
+                    return Path.Combine(dir.FullName, "AllPrintings.sqlite");
+        return server;
+    }
     internal static readonly string ConnectionString = $"Data Source={dbPath};";
     private static Logger Log = new("Dal");
 
