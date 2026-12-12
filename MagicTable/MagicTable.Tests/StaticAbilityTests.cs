@@ -178,4 +178,48 @@ public class StaticAbilityTests
         muscle.FaceDown = true;
         Assert.Empty(Rules.KeywordsOf(t.G, muscle));
     }
+
+    [Fact]
+    public void DarksteelMutation_AnIndestructibleZeroOneInsectArtifact_WhileAttached()
+    {
+        var t = new TestGame(["Darksteel Mutation"], ["Paladin en-Vec"]);
+        var paladin = t.Play(t.B, "Paladin en-Vec");
+        var aura = t.Play(t.A, "Darksteel Mutation");
+        Assert.All(Rules.Abilities(aura), a => Assert.True(a.Supported));
+        aura.AttachedTo = paladin.CardId;
+        Rules.RefreshGrants(t.G);
+        Assert.Equal(0, t.Power(paladin));
+        Assert.Equal(1, t.Toughness(paladin));
+        Assert.Equal("Artifact Creature — Insect", paladin.Type);
+        Assert.True(Rules.HasKeyword(t.G, paladin, "indestructible"));
+        Assert.False(Rules.HasKeyword(t.G, paladin, "first"));
+        Assert.Empty(Rules.Protections(t.G, paladin));
+        Assert.Empty(Rules.Abilities(paladin));
+        t.Do(1, new NextTurnAction());
+        Assert.Equal("Artifact Creature — Insect", paladin.Type);
+        t.MoveTo(t.A, aura, Zone.Graveyard);
+        Assert.Contains("Knight", paladin.Type);
+        Assert.True(Rules.HasKeyword(t.G, paladin, "first"));
+        Assert.Equal(2, t.Power(paladin));
+    }
+
+    [Fact]
+    public void LignifyAndKenrithsTransformation_KeepCardTypes_ReplaceCreatureTypesAndColor()
+    {
+        var t = new TestGame(["Lignify", "Kenrith's Transformation"], ["Paladin en-Vec", "Hill Giant"]);
+        var paladin = t.Play(t.B, "Paladin en-Vec");
+        var giant = t.Play(t.B, "Hill Giant");
+        var lignify = t.Play(t.A, "Lignify");
+        var elk = t.Play(t.A, "Kenrith's Transformation");
+        lignify.AttachedTo = paladin.CardId;
+        elk.AttachedTo = giant.CardId;
+        Rules.RefreshGrants(t.G);
+        Assert.Equal("Creature — Treefolk", paladin.Type);
+        Assert.Equal(0, t.Power(paladin));
+        Assert.Equal(4, t.Toughness(paladin));
+        Assert.False(Rules.HasKeyword(t.G, paladin, "first"));
+        Assert.Equal("Creature — Elk", giant.Type);
+        Assert.Equal("G", giant.Info.Colors);
+        Assert.Equal(3, t.Toughness(giant));
+    }
 }

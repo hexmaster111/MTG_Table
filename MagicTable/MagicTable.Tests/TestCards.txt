@@ -206,3 +206,6 @@ Steel Hellkite
 Pernicious Deed
 Forge of Heroes
 Jace Beleren
+Darksteel Mutation
+Lignify
+Kenrith's Transformation

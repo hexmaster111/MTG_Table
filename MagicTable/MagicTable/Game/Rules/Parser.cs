@@ -1075,6 +1075,22 @@ public static partial class Parser
             if (cond != null || !gyk.Groups["f"].Success)
                 return new Ability(AbilityKind.Static, line, [new GrantKeywordEffect(CardFilter.Parse("creature"), false, false, gykw) { Condition = cond, FromGraveyard = true }], true, []);
         }
+        // Lignify: "Enchanted creature is a Treefolk with base power and toughness 0/4 and loses all abilities"; Darksteel
+        // Mutation: "... is an Insect artifact creature with base power and toughness 0/1 and has indestructible, and it loses
+        // all other abilities, card types, and creature types"; Kenrith's Transformation: "Enchanted creature loses all
+        // abilities and is a green Elk creature with base power and toughness 3/3".
+        if (((zm = Regex.Match(s0, @"^Enchanted creature is an? (?<desc>[\w ]+?) with base power and toughness (?<p>\d+)/(?<t>\d+)(?: and has (?<kws>[\w ]+?))?,? and (?:it )?loses all (?:other )?abilities(?<types>, card types, and creature types)?$")).Success
+             || (zm = Regex.Match(s0, @"^Enchanted creature loses all abilities and is an? (?<desc>[\w ]+?) with base power and toughness (?<p>\d+)/(?<t>\d+)$")).Success)
+            && Regex.Match(zm.Groups["desc"].Value, @"^(?:(?<c>colorless|(?:white|blue|black|red|green)(?: and (?:white|blue|black|red|green))?) )?(?<sub>[A-Z]\w*(?: [A-Z]\w*)*)(?<ct> artifact creature| creature)?$") is { Success: true } bd
+            && (!zm.Groups["kws"].Success || KeywordList(zm.Groups["kws"].Value) is not null))
+        {
+            var ct = bd.Groups["ct"].Value.Trim();
+            var types = zm.Groups["types"].Success ? string.Join(" ", ct.Split(' ').Select(w => char.ToUpperInvariant(w[0]) + w[1..])) : null;
+            if (zm.Groups["types"].Success && ct == "") types = "Creature";
+            return new Ability(AbilityKind.Static, line, [new BecomeAttachedEffect(bd.Groups["sub"].Value, int.Parse(zm.Groups["p"].Value), int.Parse(zm.Groups["t"].Value),
+                bd.Groups["c"].Success ? ColorLetters(bd.Groups["c"].Value) : null, types,
+                zm.Groups["kws"].Success ? KeywordList(zm.Groups["kws"].Value) : null)], true, []);
+        }
         if (s0 == "You control enchanted permanent" || s0 == "You control enchanted creature")
             return new Ability(AbilityKind.Static, line, [new ControlEnchantedEffect()], true, []);
         if (Regex.IsMatch(s0, $@"^Creatures with power less than {self}'s power can't block creatures you control$"))

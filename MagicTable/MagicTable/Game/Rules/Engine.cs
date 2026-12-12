@@ -90,6 +90,7 @@ public static class Rules
     /// abilities are used and mana is counted, and after every action.</summary>
     public static void RefreshGrants(GameState g)
     {
+        RefreshBecomes(g);
         var grants = g.Players.SelectMany(p => p.Battlefield.Where(s => !s.FaceDown && !s.Transformed)
             .SelectMany(s => s.Info.Abilities.Where(a => a.Kind == AbilityKind.Static).SelectMany(a => a.Effects).OfType<GrantAbilityEffect>()
                 .Select(e => (Player: p, Source: s, Grant: e)))).ToList();
@@ -119,6 +120,29 @@ public static class Rules
                 }
             c.Granted = granted?.ToArray() ?? [];
             c.GrantedMana = mana;
+        }
+    }
+
+    /// <summary>Lignify, Darksteel Mutation (<see cref="BecomeAttachedEffect"/>): each creature with such an aura attached
+    /// is what the newest one says; one that no longer has one is itself again.</summary>
+    public static void RefreshBecomes(GameState g)
+    {
+        foreach (var p in g.Players)
+        foreach (var c in p.Battlefield)
+        {
+            var aura = g.Players.SelectMany(q => q.Battlefield).LastOrDefault(a => a.AttachedTo == c.CardId && !a.FaceDown
+                && a.Info.Abilities.Any(x => x.Kind == AbilityKind.Static && x.Effects.Any(e => e is BecomeAttachedEffect)));
+            if (aura == null)
+            {
+                if (c.BecameBy != null) (c.Info, c.TrueInfo, c.BecameBy) = (c.TrueInfo ?? c.Info, null, null);
+                continue;
+            }
+            if (c.BecameBy == aura.CardId) continue;
+            var e = aura.Info.Abilities.Where(x => x.Kind == AbilityKind.Static).SelectMany(x => x.Effects).OfType<BecomeAttachedEffect>().First();
+            var real = c.TrueInfo ?? c.Info;
+            (c.TrueInfo, c.Info, c.BecameBy) = (real, e.Become(real), aura.CardId);
+            c.TempKeywords.Clear();
+            g.Notes.Add(Strings.Get("log.rules.becomes", new { card = c.Id.Name, aura = aura.Id.Name, power = e.Power, toughness = e.Toughness, types = e.Subtypes }));
         }
     }
 

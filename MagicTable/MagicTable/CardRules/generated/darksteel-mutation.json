@@ -47,7 +47,18 @@
       {
         "kind": "static",
         "text": "Enchanted creature is an Insect artifact creature with base power and toughness 0/1 and has indestructible, and it loses all other abilities, card types, and creature types.",
-        "effects": [],
+        "effects": [
+          {
+            "effect": "becomeAttached",
+            "subtypes": "Insect",
+            "toughness": 1,
+            "cardTypes": "Artifact Creature",
+            "keywords": [
+              "indestructible"
+            ]
+          }
+        ],
+        "supported": true,
         "choices": []
       }
     ],

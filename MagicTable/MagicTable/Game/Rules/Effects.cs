@@ -164,6 +164,7 @@ public sealed class EffectContext
 [JsonDerivedType(typeof(IfControlAtMostEffect), "ifControlAtMost")]
 [JsonDerivedType(typeof(AsSeatEffect), "asSeat")]
 [JsonDerivedType(typeof(ControlEnchantedEffect), "controlEnchanted")]
+[JsonDerivedType(typeof(BecomeAttachedEffect), "becomeAttached")]
 [JsonDerivedType(typeof(SmallCantBlockEffect), "smallCantBlock")]
 [JsonDerivedType(typeof(GiveControlEffect), "giveControl")]
 [JsonDerivedType(typeof(RollDiceEffect), "rollDice")]
@@ -2075,6 +2076,23 @@ public record IfControlAtMostEffect(CardFilter Filter, int N, Effect[] Then) : E
 
 /// <summary>Static, Confiscate: "You control enchanted permanent" (while it stays attached; see Rules.AfterAction).</summary>
 public record ControlEnchantedEffect : Effect;
+
+/// <summary>Static, Lignify, Darksteel Mutation, Kenrith's Transformation: "Enchanted creature is a Treefolk with base power
+/// and toughness 0/4 and loses all abilities". While attached, the creature's <see cref="GameCard.Info"/> is replaced
+/// (<see cref="Rules.RefreshBecomes"/>): its creature types become <see cref="Subtypes"/>; its card types stay unless
+/// <see cref="CardTypes"/> replaces them (supertypes stay); its colors stay unless <see cref="Colors"/> is given ("" =
+/// colorless); it has only <see cref="Keywords"/>.</summary>
+public record BecomeAttachedEffect(string Subtypes, int Power, int Toughness, string? Colors = null, string? CardTypes = null, string[]? Keywords = null) : Effect
+{
+    public CardInfo Become(CardInfo real)
+    {
+        var front = real.FrontType.Split(" — ")[0];
+        var supers = string.Join(" ", front.Split(' ').Where(w => w is "Legendary" or "Snow" or "Basic" or "World"));
+        var types = CardTypes is { } ct ? (supers + " " + ct).Trim() : front;
+        return new CardInfo(types + " — " + Subtypes, Power.ToString(), Toughness.ToString())
+            { Colors = Colors ?? real.Colors, ManaValue = real.ManaValue, Keywords = Keywords ?? [] };
+    }
+}
 
 /// <summary>Static, Champion of Lambholt: "Creatures with power less than this creature's power can't block creatures
 /// you control".</summary>

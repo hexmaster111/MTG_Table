@@ -55,6 +55,9 @@ public sealed class GameCard
     /// <summary>Turn to Frog: what it really is, while <see cref="Info"/> is a 1/1 blue Frog with no abilities (until end
     /// of turn, or until it leaves the battlefield).</summary>
     public CardInfo? TrueInfo;
+    /// <summary>Lignify, Darksteel Mutation: the aura that makes <see cref="Info"/> what it is (with <see cref="TrueInfo"/>
+    /// what it really is), while it's attached (Rules.RefreshBecomes).</summary>
+    public int? BecameBy;
     public int BorrowedTurn;
     /// <summary>Battle of Hoover Dam: "As this enchantment enters, choose NCR or Legion".</summary>
     public string? ChosenMode;
@@ -208,6 +211,7 @@ public sealed class GameCard
     public void ResetBattlefieldState()
     {
         if (TrueInfo is { } real) (Info, TrueInfo) = (real, null);
+        BecameBy = null;
         Tapped = FaceDown = Transformed = Docked = Crewed = HomeDocked = Monstrous = false;
         Animated = null;
         HomeX = HomeY = null;

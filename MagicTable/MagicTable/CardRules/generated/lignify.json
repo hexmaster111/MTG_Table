@@ -47,7 +47,14 @@
       {
         "kind": "static",
         "text": "Enchanted creature is a Treefolk with base power and toughness 0/4 and loses all abilities.",
-        "effects": [],
+        "effects": [
+          {
+            "effect": "becomeAttached",
+            "subtypes": "Treefolk",
+            "toughness": 4
+          }
+        ],
+        "supported": true,
         "choices": []
       }
     ],

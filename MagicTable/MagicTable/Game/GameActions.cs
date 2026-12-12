@@ -562,7 +562,7 @@ public record NextTurnAction : GameAction
         {
             c.Boosts.RemoveAll(b => b.SourceCardId == null);
             c.TempKeywords.Clear();
-            if (c.TrueInfo is { } real) (c.Info, c.TrueInfo) = (real, null);
+            if (c.TrueInfo is { } real && c.BecameBy == null) (c.Info, c.TrueInfo) = (real, null);
             c.Borrowed = null;
             c.Crewed = false;
             c.Animated = null;
