@@ -88,6 +88,9 @@ public sealed class GameCard
     /// <summary>Creatures that dealt damage to it in turn <see cref="DamagedByTurn"/> (Sengir Vampire).</summary>
     public HashSet<int> DamagedBy = [];
     public int DamagedByTurn;
+    /// <summary>Players it dealt combat damage to in turn <see cref="HitSeatsTurn"/> (Steel Hellkite).</summary>
+    public HashSet<int> HitSeats = [];
+    public int HitSeatsTurn;
     /// <summary>Times its ability resolved in turn <see cref="ResolvedTurn"/> (Scythecat Cub: "the second time").</summary>
     public int ResolvedCount, ResolvedTurn;
     /// <summary>Ruxa: turn its controller chose to have it assign combat damage to its blockers after all.</summary>
@@ -195,6 +198,7 @@ public sealed class GameCard
         c.TempKeywords = [..TempKeywords];
         c.GoadedBy = [..GoadedBy];
         c.OnceTurns = new(OnceTurns);
+        c.HitSeats = [..HitSeats];
         c.LastCounters = new(LastCounters);
         c.Imprinted = [.. Imprinted];
         c.UntilLeaves = [.. UntilLeaves];

@@ -202,3 +202,5 @@ Narset's Reversal
 Swarm Intelligence
 Wizard Class
 Paladin Class
+Steel Hellkite
+Pernicious Deed

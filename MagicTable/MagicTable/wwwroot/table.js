@@ -3,7 +3,7 @@ import { loadDraft, openDeckBuilder } from '/deckbuilder.js';
 import { openTokenPicker } from '/tokenpicker.js';
 import { attachKeyboard } from '/keyboard.js';
 import { DICE_TRAY_SELECTOR, diceTrayClick, diceTrayHtml, throwDice } from '/dice.js';
-import { act, actionButtons, boostText, bulkActions, cardActions, cardArt, changeCounter, COUNTER_PRESETS, counterName, recentCounters, cardHtml, choiceShown, closeReveal, commanderDamage, commanderDamageBadges, commanderDamageHtml, commanderTax, commanderTaxBadges, commanderTaxHtml, goToPhase, groupByType, libraryActions, looksDead, manaColors, phaseStrip, pipHtml, pipText, manaGroups, manaPipsHtml, playerActions, ptOf, quickCountersHtml, redo, tapPick, tappedMana, undo, watchGame } from '/game.js';
+import { act, actionButtons, askAbilityX, boostText, bulkActions, cardActions, cardArt, changeCounter, COUNTER_PRESETS, counterName, recentCounters, cardHtml, choiceShown, closeReveal, commanderDamage, commanderDamageBadges, commanderDamageHtml, commanderTax, commanderTaxBadges, commanderTaxHtml, goToPhase, groupByType, libraryActions, looksDead, manaColors, phaseStrip, pipHtml, pipText, manaGroups, manaPipsHtml, playerActions, ptOf, quickCountersHtml, redo, tapPick, tappedMana, undo, watchGame } from '/game.js';
 
 const $ = id => document.getElementById(id);
 const config = $('config');
@@ -1099,8 +1099,8 @@ function onAbilityChoose(seat, o, el) {
         return render();
     }
     if (el.dataset.abGo !== undefined)
-        return act(seat, { kind: 'activate', cardId: o.cardId, ability: o.index, choices: o.picks.map((p, i) => choiceShown(ab.choices[i], o.picks) ? p : []) })
-            .then(() => closeOverlay(seat));
+        return askAbilityX(ab, findCard(o.cardId)?.card?.name ?? '').then(xs => xs && act(seat, { kind: 'activate', cardId: o.cardId, ability: o.index, choices: o.picks.map((p, i) => choiceShown(ab.choices[i], o.picks) ? p : []), ...xs })
+            .then(() => closeOverlay(seat)));
     if (el.dataset.abClear !== undefined) {
         o.picks[+el.dataset.abClear] = [];
         return render();
@@ -1240,7 +1240,7 @@ function onPlayClick(e) {
         const c = findCard(o.cardId)?.card;
         const ab = c?.abilities?.find(a => a.index === +el.dataset.ability);
         if (!ab || ab.blocked) return;
-        if (!ab.choices.length) return act(seat, { kind: 'activate', cardId: c.cardId, ability: ab.index, choices: [] }).then(() => closeOverlay(seat));
+        if (!ab.choices.length) return askAbilityX(ab, c.name).then(xs => xs && act(seat, { kind: 'activate', cardId: c.cardId, ability: ab.index, choices: [], ...xs }).then(() => closeOverlay(seat)));
         return openOverlay(seat, { type: 'ability', cardId: c.cardId, index: ab.index });
     }
     if (el.dataset.tapFor) return act(seat, { kind: 'tap', cardId: o.cardId, tapped: true, mana: el.dataset.tapFor }).then(() => closeOverlay(seat));

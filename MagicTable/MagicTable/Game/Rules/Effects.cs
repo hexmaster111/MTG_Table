@@ -563,10 +563,16 @@ public record DestroyAllEffect(CardFilter Filter, Whose Whose) : Effect
     public int? Except { get; set; }
     /// <summary>Wrath of God: "They can't be regenerated".</summary>
     public bool NoRegen { get; init; }
+    /// <summary>"with mana value X" (1) / "with mana value X or less" (2) (Steel Hellkite, Pernicious Deed).</summary>
+    public int ManaValueX { get; init; }
+    /// <summary>Steel Hellkite: "whose controller was dealt combat damage by this creature this turn".</summary>
+    public bool HitBySelf { get; init; }
 
     public override void Apply(EffectContext x)
     {
-        var all = x.G.Players.Where(p => Rules.IsWhose(Whose, p.Seat, x.Seat)).SelectMany(p => p.Battlefield)
+        var all = x.G.Players.Where(p => Rules.IsWhose(Whose, p.Seat, x.Seat))
+            .Where(p => !HitBySelf || x.Source.HitSeatsTurn == x.G.Turn && x.Source.HitSeats.Contains(p.Seat)).SelectMany(p => p.Battlefield)
+            .Where(c => ManaValueX switch { 1 => c.Info.ManaValue == x.X, 2 => c.Info.ManaValue <= x.X, _ => true })
             .Where(c => c != x.Source && Filter.Matches(c) && (Exile || !c.Info.Keywords.Contains("indestructible"))
                         && !(ExceptCreated && x.Created.Contains(c)) && c.CardId != Except).ToList();
         foreach (var c in all)

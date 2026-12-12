@@ -39,14 +39,27 @@
         "text": "{X}: Destroy each nonland permanent with mana value X whose controller was dealt combat damage by this creature this turn. Activate only once each turn.",
         "effects": [
           {
-            "effect": "byHand",
-            "text": "Destroy each nonland permanent with mana value X whose controller was dealt combat damage by this creature this turn."
+            "effect": "destroyAll",
+            "filter": {
+              "types": [],
+              "noneOf": [
+                "land",
+                "Instant",
+                "Sorcery"
+              ],
+              "colors": "",
+              "notColors": ""
+            },
+            "manaValueX": 1,
+            "hitBySelf": true
           }
         ],
+        "supported": true,
         "choices": [],
         "cost": {
           "mana": "{X}"
-        }
+        },
+        "onlyIf": "once"
       }
     ],
     "keywords": [

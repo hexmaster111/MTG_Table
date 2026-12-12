@@ -17,10 +17,21 @@
         "text": "Destroy each nonland permanent with mana value X or less.",
         "effects": [
           {
-            "effect": "byHand",
-            "text": "Destroy each nonland permanent with mana value X or less."
+            "effect": "destroyAll",
+            "filter": {
+              "types": [],
+              "noneOf": [
+                "land",
+                "Instant",
+                "Sorcery"
+              ],
+              "colors": "",
+              "notColors": ""
+            },
+            "manaValueX": 2
           }
         ],
+        "supported": true,
         "choices": []
       }
     ],

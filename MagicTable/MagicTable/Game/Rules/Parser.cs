@@ -521,6 +521,7 @@ public static partial class Parser
                 "as a sorcery" => "sorcery",
                 "during your turn" => "yourTurn",
                 "if two or more creatures entered the battlefield under your control this turn" => "entered2",
+                "once each turn" => "once",
                 // Sliver Hive: "Activate only if you control a Sliver."
                 var w when Regex.Match(w, @"^if you control an? (?<f>[\w -]+)$") is { Success: true } oc && CardFilter.Parse(oc.Groups["f"].Value) is { Loose: false }
                     => "control:" + oc.Groups["f"].Value,
@@ -2237,6 +2238,11 @@ public static partial class Parser
                 "you control" => Whose.You, "" => Whose.Any, _ => Whose.Opponents,
             });
         }
+        // Steel Hellkite: "destroy each nonland permanent with mana value X whose controller was dealt combat damage by
+        // this creature this turn"; Pernicious Deed: "... with mana value X or less".
+        if ((m = Regex.Match(s, $@"^destroy each (?<what>[\w ,]+?) with mana value X(?<less> or less)?(?<hit> whose controller was dealt combat damage by {self} this turn)?$", I)).Success
+            && CardFilter.Parse(m.Groups["what"].Value) is { Loose: false } dex)
+            return new DestroyAllEffect(dex, Whose.Any) { ManaValueX = m.Groups["less"].Success ? 2 : 1, HitBySelf = m.Groups["hit"].Success };
         // Stinkweed Imp: "destroy that creature": the one the trigger is about.
         if ((m = Regex.Match(s, @"^(?<verb>destroy|exile|tap|untap) that creature$", I)).Success && st.LastCard < 0 && st.EventCard)
             return m.Groups["verb"].Value.ToLowerInvariant() switch

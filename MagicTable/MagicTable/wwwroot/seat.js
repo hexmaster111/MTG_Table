@@ -1,7 +1,7 @@
 import { art, esc, getJson, installSteppers, pasteDeck, postJson, seatName, setHtml, t, th, thn, uploadMany, watchLobby } from '/common.js';
 import { loadDraft, openDeckBuilder } from '/deckbuilder.js';
 import { openTokenPicker } from '/tokenpicker.js';
-import { act, actionButtons, boostText, cardActions, cardArt, cardHtml, castAction, changeCounter, chooseOption, choiceShown, closeReveal, commanderDamage, commanderDamageBadges, commanderDamageHtml, commanderTax, commanderTaxBadges, commanderTaxHtml, goToPhase, libraryActions, looksDead, manaColors, manaGroups, manaPipsHtml, pickMana, playerActions, ptOf, quickCountersHtml, redo, setManaSources, splitStyle, phaseStrip, pipText, tapPick, tappedMana, undo, watchGame } from '/game.js';
+import { act, actionButtons, askAbilityX, boostText, cardActions, cardArt, cardHtml, castAction, changeCounter, chooseOption, choiceShown, closeReveal, commanderDamage, commanderDamageBadges, commanderDamageHtml, commanderTax, commanderTaxBadges, commanderTaxHtml, goToPhase, libraryActions, looksDead, manaColors, manaGroups, manaPipsHtml, pickMana, playerActions, ptOf, quickCountersHtml, redo, setManaSources, splitStyle, phaseStrip, pipText, tapPick, tappedMana, undo, watchGame } from '/game.js';
 import { DICE_TRAY_SELECTOR, diceTrayClick, diceTrayHtml, flingFromPhone } from '/dice.js';
 
 const $ = id => document.getElementById(id);
@@ -281,11 +281,14 @@ const findAbility = (cardId, index) => mine.battlefield.find(c => c.cardId === c
  * `ab`: the AbilityView ({ mana, payWith }), or null. */
 async function submitWithMana(submit, choices, ab, card) {
     let sources;
-    if (submit.kind === 'activate' && ab?.mana) {
+    const xs = submit.kind === 'activate' ? await askAbilityX(ab, card) : {};
+    if (xs === null) return false;
+    // With an X the game picks the mana (the planned payment is for X = 0).
+    if (submit.kind === 'activate' && ab?.mana && !xs.x) {
         sources = await pickMana(t('pay.titleAbility', { card }), ab.mana, ab.payWith);
         if (sources === null) return false;
     }
-    await act(seatIndex, { ...submit, choices, ...(sources ? { sources } : {}) });
+    await act(seatIndex, { ...submit, choices, ...xs, ...(sources ? { sources } : {}) });
     return true;
 }
 

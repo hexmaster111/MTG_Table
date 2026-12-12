@@ -340,6 +340,13 @@ export function chooseOption(title, labels) {
     });
 }
 
+/** An activated ability costing {X} (Steel Hellkite): asks for X. Resolves to { x } (empty when there's no X), or null if cancelled. */
+export async function askAbilityX(ab, card) {
+    if (!ab?.mana?.includes('{X}')) return {};
+    const x = await chooseNumber(t('cast.askX', { card }), 20);
+    return x === null ? null : { x };
+}
+
 /**
  * Ask for a number from 0 to `max` in a small dialog with a dropdown (the biggest preselected): X for a spell, the
  * most the untapped mana pays for. Resolves to the number, or null if cancelled.

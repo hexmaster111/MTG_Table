@@ -276,8 +276,13 @@ public static class Rules
     }
 
     /// <summary>A creature dealt combat damage to a player (Rogue's Gloves, Hypnotic Specter).</summary>
-    public static void DealtCombatDamage(GameState g, GameCard card, GamePlayer controller, int toSeat) =>
+    public static void DealtCombatDamage(GameState g, GameCard card, GamePlayer controller, int toSeat)
+    {
+        // Steel Hellkite: "whose controller was dealt combat damage by this creature this turn".
+        if (card.HitSeatsTurn != g.Turn) (card.HitSeats, card.HitSeatsTurn) = ([], g.Turn);
+        card.HitSeats.Add(toSeat);
         Fire(g, TriggerEvent.DealsCombatDamage, card, controller, toSeat);
+    }
 
     /// <summary>Damage an ability of <paramref name="source"/> dealt to a player (not combat damage): "Whenever this
     /// creature deals damage to an opponent" (Hypnotic Specter). Combat damage goes through <see cref="DealtCombatDamage"/>.</summary>
@@ -1348,7 +1353,7 @@ public static class Rules
         }
     }
 
-    private static (Ability Ability, ManaPayment.Payment Payment) CheckCost(GameState g, int seat, GameCard card, int index, int[]? sources = null)
+    private static (Ability Ability, ManaPayment.Payment Payment) CheckCost(GameState g, int seat, GameCard card, int index, int[]? sources = null, int x = 0)
     {
         var p = g.Player(seat);
         RefreshGrants(g);
@@ -1376,6 +1381,9 @@ public static class Rules
                 throw new GameRuleException(Strings.Get("error.rules.yourTurn", new { card = card.Id.Name }));
             case "entered2" when (p.EnteredCountTurn == g.Turn ? p.EnteredCount : 0) < 2:
                 throw new GameRuleException(Strings.Get("error.rules.entered2", new { n = p.EnteredCountTurn == g.Turn ? p.EnteredCount : 0 }));
+            // Steel Hellkite: "Activate only once each turn."
+            case "once" when card.OnceTurns.GetValueOrDefault(index) == g.Turn:
+                throw new GameRuleException(Strings.Get("error.rules.onceEachTurn", new { card = card.Id.Name }));
         }
         if (cost.Tap && card.Tapped) throw new GameRuleException(Strings.Get("error.rules.tapped", new { card = card.Id.Name }));
         if (cost.TapHost)
@@ -1404,7 +1412,7 @@ public static class Rules
                 throw new GameRuleException(Strings.Get("error.rules.counters", new { card = card.Id.Name, kind }));
         }
         if (cost.IsLoyalty && g.ActiveSeat != seat) throw new GameRuleException(Strings.Get("error.rules.loyaltyTurn"));
-        var payment = ManaPayment.Pay(AnyColor(g, p, ManaPayment.Parse(cost.Mana)), ManaPayment.Only(ManaPayment.Sources(g, p, card), sources), 0)
+        var payment = ManaPayment.Pay(AnyColor(g, p, ManaPayment.Parse(cost.Mana, x)), ManaPayment.Only(ManaPayment.Sources(g, p, card), sources), 0)
             ?? throw new GameRuleException(Strings.Get(sources != null ? "error.rules.pickedMana" : "error.rules.mana", new { cost = cost.Mana }));
         foreach (var spec in new[] { cost.Sacrifice, cost.Discard, cost.TapOthers, cost.RemoveCounterFrom }.OfType<ChoiceSpec>())
             if (Options(g, seat, spec, card).Count < spec.Min)
@@ -1415,10 +1423,10 @@ public static class Rules
         return (ab, payment);
     }
 
-    public static string Activate(GameState g, int seat, int cardId, int index, int[][]? answers, int seed, int[]? sources = null)
+    public static string Activate(GameState g, int seat, int cardId, int index, int[][]? answers, int seed, int[]? sources = null, int xValue = 0)
     {
         var (_, _, card) = g.Find(cardId);
-        var (ab, payment) = CheckCost(g, seat, card, index, sources);
+        var (ab, payment) = CheckCost(g, seat, card, index, sources, Math.Max(0, xValue));
         var picked = CheckAnswers(g, seat, ab, card, answers);
         var cost = ab.Cost!;
         var p = g.Player(seat);
@@ -1429,7 +1437,9 @@ public static class Rules
         // Pay.
         if (cost.Tap) card.Tapped = true;
         if (cost.TapHost && card.AttachedTo is { } hostId) g.Find(hostId).Card.Tapped = true;
-        var x = 0;
+        // "{X}: ...": the X paid.
+        var x = cost.Mana?.Contains("{X}") == true ? Math.Max(0, xValue) : 0;
+        if (ab.OnlyIf == "once") card.OnceTurns[index] = g.Turn;
         if (ab.FromGraveyard) p.GraveyardUseTurn = g.Turn;
         // Geralf: "where X is the sacrificed creature's toughness": as it was before it went.
         if (ab.XFrom is { SacrificedToughness: true } && cost.Sacrifice != null)

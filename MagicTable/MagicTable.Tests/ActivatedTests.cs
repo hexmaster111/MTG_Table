@@ -151,4 +151,36 @@ public class ActivatedTests
         Assert.Equal(3, t.Power(bears));
         Assert.Equal(3, t.Toughness(bears));
     }
+
+    [Fact]
+    public void SteelHellkite_DestroysPermanentsWithManaValueX_OfPlayersItHit_OnceEachTurn()
+    {
+        var t = new TestGame(["Steel Hellkite", "Grizzly Bears"], ["Grizzly Bears", "Hill Giant", "Sol Ring"]);
+        t.TurnOf(t.A.Seat);
+        t.AllLands(t.A);
+        var kite = t.Play(t.A, "Steel Hellkite");
+        var mine = t.Play(t.A, "Grizzly Bears");
+        var bears = t.Play(t.B, "Grizzly Bears");
+        var giant = t.Play(t.B, "Hill Giant");
+        var ring = t.Play(t.B, "Sol Ring");
+        var ab = Array.FindIndex(Rules.Abilities(kite), a => a.Text.StartsWith("{X}"));
+        Assert.True(Rules.Abilities(kite)[ab].Supported);
+
+        // Not dealt combat damage yet: nothing happens.
+        t.Do(t.A.Seat, new ActivateAction(kite.CardId, ab, [], X: 2));
+        Assert.Equal(Zone.Battlefield, t.ZoneOf(bears));
+
+        t.TurnOf(t.A.Seat);
+        t.Attack(kite, t.B);
+        t.CombatDamage();
+        var tapped = t.A.Battlefield.Count(c => c.Tapped);
+        t.Do(t.A.Seat, new ActivateAction(kite.CardId, ab, [], X: 2));
+        Assert.Equal(tapped + 2, t.A.Battlefield.Count(c => c.Tapped)); // paid {2}
+        Assert.Equal(Zone.Graveyard, t.ZoneOf(bears));
+        Assert.Equal(Zone.Battlefield, t.ZoneOf(giant));
+        Assert.Equal(Zone.Battlefield, t.ZoneOf(ring));
+        Assert.Equal(Zone.Battlefield, t.ZoneOf(mine)); // its controller wasn't hit
+        Assert.Throws<GameRuleException>(() => t.Do(t.A.Seat, new ActivateAction(kite.CardId, ab, [], X: 1)));
+        Assert.Equal(Zone.Battlefield, t.ZoneOf(ring));
+    }
 }

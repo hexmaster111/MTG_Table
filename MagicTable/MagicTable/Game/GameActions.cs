@@ -1294,11 +1294,12 @@ public record CastAction(int CardId, int X = 0, bool Suspend = false, int Kicks 
 /// <see cref="CardInfo.Abilities"/>).
 /// </summary>
 /// <param name="Sources">The mana sources picked to pay its mana cost (Mr. House: Treasures); null: the game picks.</param>
-public record ActivateAction(int CardId, int Ability, int[][]? Choices = null, int Seed = 0, int[]? Sources = null) : GameAction
+/// <param name="X">The value of {X} in its mana cost (Steel Hellkite).</param>
+public record ActivateAction(int CardId, int Ability, int[][]? Choices = null, int Seed = 0, int[]? Sources = null, int X = 0) : GameAction
 {
     public override GameAction Prepare() => this with { Seed = Random.Shared.Next() };
 
-    public override string Apply(GameState g) => Rules.Activate(g, Seat, CardId, Ability, Choices, Seed, Sources);
+    public override string Apply(GameState g) => Rules.Activate(g, Seat, CardId, Ability, Choices, Seed, Sources, X);
 }
 
 /// <summary>Discard the whole hand (each card a discard, for "whenever you discard" cards).</summary>
