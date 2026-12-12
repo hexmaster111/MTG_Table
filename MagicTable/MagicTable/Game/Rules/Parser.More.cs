@@ -113,6 +113,22 @@ public static partial class Parser
         int N(string w) => w.Equals("X", StringComparison.OrdinalIgnoreCase) ? -1 : Number(w) ?? 1;
 
         if (Regex.IsMatch(s, @"^(?:then )?shuffle(?: your library)?$", I)) return new ShuffleEffect();
+        // Myr Battlesphere: "you may tap X untapped Myr you control": any number of them, and X is how many were tapped.
+        if ((m = Regex.Match(s, @"^tap X untapped (?<what>[\w -]+?) you control$", I)).Success && CardFilter.Parse(m.Groups["what"].Value) is { Loose: false } txf)
+        {
+            var slot = st.LastCard = st.Add(new ChoiceSpec(ChoiceKind.Card, $"untapped {m.Groups["what"].Value} to tap", txf, Zone.Battlefield, Whose.You, 0, 99, Untapped: true));
+            return new AllEffect([new TapEffect(new CardRef(slot), true), new SetXCountEffect(slot)]);
+        }
+        // Myr Battlesphere: "this creature gets +X/+0 until end of turn and deals X damage to the player or planeswalker it's attacking".
+        if ((m = Regex.Match(s, $@"^(?<a>{self} gets [+-]\w+/[+-]\w+ until end of turn) and (?<b>deals .+)$", I)).Success
+            && Clause(m.Groups["a"].Value, st) is { } ga && Clause("it " + m.Groups["b"].Value, st) is { } gb)
+            return new AllEffect([ga, gb]);
+        // Myr Battlesphere, Hellrider: "deals N damage to the player or planeswalker it's attacking" (or "defending player").
+        if ((m = Regex.Match(s, $@"^(?:{self}|it) deals (?<n>\d+|X) damage to (?:the player or planeswalker (?:it's|it is|that creature is) attacking|defending player)$", I)).Success)
+        {
+            var dn = N(m.Groups["n"].Value);
+            return new LifeEffect(Who.Defending, dn < 0 ? -1 : -dn) { PerX = dn < 0, Damage = true };
+        }
         // ---- Goad ----
         // "goad each creature target player controls" (Geode Rager), "... that player controls" (Marisi).
         if ((m = Regex.Match(s, @"^goad each creature (?<p>target player|target opponent|that player|defending player) controls$", I)).Success)

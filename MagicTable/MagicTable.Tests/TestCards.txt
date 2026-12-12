@@ -209,3 +209,5 @@ Jace Beleren
 Darksteel Mutation
 Lignify
 Kenrith's Transformation
+Myr Battlesphere
+Hellrider

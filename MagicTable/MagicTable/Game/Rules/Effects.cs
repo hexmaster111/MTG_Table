@@ -4,7 +4,7 @@ using MagicTable.Cards;
 namespace MagicTable.Game;
 
 [JsonConverter(typeof(JsonStringEnumConverter<Who>))]
-public enum Who { You, EachOpponent, EachPlayer, Target, ControllerOf, EventController, Owner, EventPlayer }
+public enum Who { You, EachOpponent, EachPlayer, Target, ControllerOf, EventController, Owner, EventPlayer, Defending }
 
 /// <summary>Which cards an effect acts on: a chosen card (<see cref="Slot"/>), the card itself, the card that set off
 /// the trigger ("it"), or every card matching <see cref="Group"/> ("creatures you control").</summary>
@@ -66,6 +66,8 @@ public sealed class EffectContext
         Who.Owner => [G.Player(Source.Owner)],
         // Copper Tablet, Teferi's Puzzle Box: "that player" (whose upkeep it is, who was dealt the damage).
         Who.EventPlayer => EventSeat is { } es ? [G.Player(es)] : [],
+        // Myr Battlesphere, Hellrider: "the player or planeswalker it's attacking": whom the attacker (the event card, else the source) attacks.
+        Who.Defending => (EventCardId is { } de && G.TryFind(de) is { } df ? df.Card : Source)?.AttackTarget is { } ds ? [G.Player(ds)] : [],
         _ => [],
     };
 
@@ -85,6 +87,7 @@ public sealed class EffectContext
 [JsonDerivedType(typeof(MoveEffect), "move")]
 [JsonDerivedType(typeof(DestroyAllEffect), "destroyAll")]
 [JsonDerivedType(typeof(TapEffect), "tap")]
+[JsonDerivedType(typeof(SetXCountEffect), "setXCount")]
 [JsonDerivedType(typeof(SacrificeSelfEffect), "sacrificeSelf")]
 [JsonDerivedType(typeof(PumpEffect), "pump")]
 [JsonDerivedType(typeof(CounterEffect), "counter")]
@@ -1959,6 +1962,12 @@ public record SetXManaValueEffect(int Slot) : Effect
     {
         if (x.Slot(Slot) is [var id, ..] && id > 0 && x.G.TryFind(id) is { } f) x.X = (int)f.Card.Info.ManaValue;
     }
+}
+
+/// <summary>Myr Battlesphere: "tap X untapped Myr you control": X is how many cards were picked in <see cref="Slot"/>.</summary>
+public record SetXCountEffect(int Slot) : Effect
+{
+    public override void Apply(EffectContext x) => x.X = x.Slot(Slot).Count(id => id > 0);
 }
 
 /// <summary>Great Oak Guardian: "creatures target player controls get +2/+2 until end of turn. Untap them."</summary>

@@ -196,4 +196,49 @@ public class CombatTests
         t.Resolve(instinct);
         Assert.Empty(t.A.Hand);
     }
+
+    [Fact]
+    public void MyrBattlesphere_TapsMyrForPowerAndDamageToTheDefender()
+    {
+        var t = new TestGame(["Myr Battlesphere"], []);
+        var sphere = t.Play(t.A, "Myr Battlesphere");
+        t.Resolve(sphere);
+        var myr = t.A.Battlefield.Where(c => c.IsToken).ToArray();
+        Assert.Equal(4, myr.Length);
+        t.TurnOf(t.A.Seat);
+        t.Attack(sphere, t.B);
+        var trigger = t.PendingFrom(sphere);
+        Assert.True(trigger.Of.Supported);
+        t.Resolve(trigger, TestGame.Pick(myr[0], myr[1], myr[2]));
+        Assert.Equal(17, t.B.Life);
+        Assert.Equal(7, t.Power(sphere));
+        Assert.Equal(3, myr.Count(c => c.Tapped));
+    }
+
+    [Fact]
+    public void MyrBattlesphere_TappingNoneDoesNothing()
+    {
+        var t = new TestGame(["Myr Battlesphere"], []);
+        var sphere = t.Play(t.A, "Myr Battlesphere");
+        t.Resolve(sphere);
+        t.TurnOf(t.A.Seat);
+        t.Attack(sphere, t.B);
+        t.Resolve(t.PendingFrom(sphere), []);
+        Assert.Equal(20, t.B.Life);
+        Assert.Equal(4, t.Power(sphere));
+    }
+
+    [Fact]
+    public void Hellrider_DamagesThePlayerTheCreatureAttacks()
+    {
+        var t = new TestGame(["Hellrider", "Hill Giant"], []);
+        var rider = t.Play(t.A, "Hellrider");
+        var giant = t.Play(t.A, "Hill Giant");
+        t.TurnOf(t.A.Seat);
+        t.Attack(giant, t.B);
+        var trigger = t.PendingFrom(rider);
+        Assert.True(trigger.Of.Supported);
+        t.Resolve(trigger);
+        Assert.Equal(19, t.B.Life);
+    }
 }

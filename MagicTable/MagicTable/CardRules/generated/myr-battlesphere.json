@@ -37,34 +37,57 @@
         "text": "Whenever this creature attacks, you may tap X untapped Myr you control. If you do, this creature gets +X/+0 until end of turn and deals X damage to the player or planeswalker it's attacking.",
         "effects": [
           {
-            "effect": "tap",
-            "what": {
-              "slot": 0
-            },
-            "tap": true
+            "effect": "all",
+            "effects": [
+              {
+                "effect": "tap",
+                "what": {
+                  "slot": 0
+                },
+                "tap": true
+              },
+              {
+                "effect": "setXCount"
+              }
+            ]
           },
           {
-            "effect": "byHand",
-            "text": "If you do, this creature gets +X/+0 until end of turn and deals X damage to the player or planeswalker it's attacking."
+            "effect": "all",
+            "effects": [
+              {
+                "effect": "pump",
+                "who": {
+                  "self": true
+                },
+                "xp": 1
+              },
+              {
+                "effect": "life",
+                "who": "defending",
+                "delta": -1,
+                "perX": true,
+                "damage": true
+              }
+            ]
           }
         ],
+        "supported": true,
         "choices": [
           {
             "kind": "card",
-            "prompt": "x untapped Myr you control",
+            "prompt": "untapped Myr to tap",
             "filter": {
               "types": [
                 "Myr"
               ],
               "noneOf": [],
               "colors": "",
-              "notColors": "",
-              "loose": true
+              "notColors": ""
             },
             "zone": "battlefield",
             "whose": "you",
             "max": 99,
-            "maxIsX": true
+            "untapped": true
           }
         ],
         "trigger": {
