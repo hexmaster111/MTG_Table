@@ -1,0 +1,2 @@
+# Card rules files are written with LF (CardRulesFile.ToJson); keep them LF on checkout too.
+MagicTable/MagicTable/CardRules/**/*.json text eol=lf
