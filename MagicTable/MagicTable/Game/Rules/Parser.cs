@@ -1878,6 +1878,16 @@ public static partial class Parser
 
     private static List<Effect>? Sentence(string s, State st)
     {
+        // Forge of Heroes: "put a +1/+1 counter on it if it's a creature and a loyalty counter on it if it's a planeswalker".
+        if (Regex.Match(s, @"^put an? (?<k>\S+) counter on it if it's an? (?<t>creature|planeswalker|artifact|enchantment|land)(?: and an? (?<k2>\S+) counter on it if it's an? (?<t2>creature|planeswalker|artifact|enchantment|land))?$", I) is { Success: true } ci
+            && st.LastCard >= 0)
+        {
+            static string Cap(string t) => char.ToUpperInvariant(t[0]) + t[1..].ToLowerInvariant();
+            var who = new CardRef(st.LastCard);
+            List<Effect> ce = [new CounterEffect(1, ci.Groups["k"].Value, who) { IfType = Cap(ci.Groups["t"].Value) }];
+            if (ci.Groups["k2"].Success) ce.Add(new CounterEffect(1, ci.Groups["k2"].Value, who) { IfType = Cap(ci.Groups["t2"].Value) });
+            return ce;
+        }
         if (Clause(s, st) is { } one) return [one];
         // Fae Offering: "create a Clue token, a Food token, and a Treasure token".
         if (Regex.Match(s, @"^create (?<items>an? .+? token(?:,? (?:and )?an? .+? token)+)$", I) is { Success: true } tl)
@@ -2015,7 +2025,7 @@ public static partial class Parser
             return ew is { } e2 ? new EachSearchEffect(e2.Who, e2.Slot, es, m.Groups["may"].Success) : null;
         }
         // Victimize: "Choose two target creature cards in your graveyard. ... return the chosen cards to the battlefield tapped."
-        if ((m = Regex.Match(s, @"^choose (?<what>(?:a|an|one|two|three|up to \w+) target .+)$", I)).Success)
+        if ((m = Regex.Match(s, @"^choose (?<what>(?:a|an|one|two|three|up to \w+) target .+|target (?!.*\b(?:and|spell|ability)\b).+)$", I)).Success)
             return Target(m.Groups["what"].Value, st) is { } cs ? new ChosenEffect(cs) : null;
         if ((m = Regex.Match(s, @"^return the chosen cards? to the battlefield(?<t> tapped)?(?: under your control)?$", I)).Success && st.LastCard >= 0)
             return new MoveEffect(new CardRef(st.LastCard), Zone.Battlefield, m.Groups["t"].Success, ToController: true);
@@ -2422,8 +2432,11 @@ public static partial class Parser
             whose = c.Groups["ctl"].Value == "you control" ? Whose.You : Whose.Opponents;
             rest = rest[..c.Index];
         }
+        // Cathedral Acolyte: "target creature that entered this turn".
+        var entered = zone == Zone.Battlefield && Regex.IsMatch(rest, @" that entered (?:the battlefield )?this turn$", I);
+        if (entered) rest = Regex.Replace(rest, @" that entered (?:the battlefield )?this turn$", "", I);
         var spec = new ChoiceSpec(ChoiceKind.Card, phrase, CardFilter.Parse(rest), zone, whose,
-            m.Groups["up"].Success || upToX || anyNumber ? 0 : n, n, Other: m.Groups["another"].Success) { MaxIsX = upToX };
+            m.Groups["up"].Success || upToX || anyNumber ? 0 : n, n, Other: m.Groups["another"].Success) { MaxIsX = upToX, EnteredThisTurn = entered };
         return st.LastCard = st.Add(spec);
     }
 }

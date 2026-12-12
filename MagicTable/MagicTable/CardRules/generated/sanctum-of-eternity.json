@@ -33,7 +33,8 @@
               "noneOf": [],
               "colors": "",
               "notColors": "",
-              "loose": true
+              "loose": true,
+              "commander": true
             },
             "zone": "battlefield",
             "min": 1,

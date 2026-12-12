@@ -1207,6 +1207,7 @@ public static class Rules
                                     && (zone != Zone.Battlefield || Targetable(c, p))
                                     && (spec.OnlyIds == null || spec.OnlyIds.Contains(c.CardId))
                                     && !(spec.WithCounters && c.Counters.Values.All(v => v <= 0))
+                                    && !(spec.EnteredThisTurn && c.EnteredTurn != g.Turn)
                                     && !(spec.Enlistable && (c.InCombat || Sick(g, p, c)))
                                     && !(spec.Imprinted && !source.Imprinted.Contains(c.CardId)))
                         .Select(c => OptionView.Of(c, Label(c, p))))

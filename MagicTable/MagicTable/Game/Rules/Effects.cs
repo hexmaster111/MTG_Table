@@ -668,10 +668,14 @@ public record PumpEffect(int P, int T, CardRef Who, int XP = 0, int XT = 0, stri
 
 public record CounterEffect(int N, string Kind, CardRef Who) : Effect
 {
+    /// <summary>Forge of Heroes: only "if it's a creature" (a card type).</summary>
+    public string? IfType { get; init; }
+
     public override void Apply(EffectContext x)
     {
         foreach (var c in x.Cards(Who))
         {
+            if (IfType != null && !c.Type.Contains(IfType)) continue;
             var n = N < 0 ? x.X : N;
             if (n == 0) continue;
             if (Kind == "+1/+1" && x.G.TryFind(c.CardId) is { } owner) n = Rules.CountersMade(x.G, owner.Player, n);

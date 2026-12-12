@@ -31,15 +31,32 @@
         "text": "{1}: Choose target creature with a counter on it. When that creature dies this turn, return that card to its owner's hand.",
         "effects": [
           {
-            "effect": "byHand",
-            "text": "Choose target creature with a counter on it."
+            "effect": "chosen"
           },
           {
             "effect": "byHand",
             "text": "When that creature dies this turn, return that card to its owner's hand."
           }
         ],
-        "choices": [],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature with a counter on it",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "withCounter": "*"
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
         "cost": {
           "mana": "{1}"
         }

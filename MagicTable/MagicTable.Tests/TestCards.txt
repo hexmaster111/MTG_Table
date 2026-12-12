@@ -204,3 +204,5 @@ Wizard Class
 Paladin Class
 Steel Hellkite
 Pernicious Deed
+Forge of Heroes
+Jace Beleren

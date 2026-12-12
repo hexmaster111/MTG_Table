@@ -17,13 +17,12 @@
         "text": "Choose target creature you control. Create a token that's a copy of that creature. Each opponent may create a token that's a copy of that creature. For each opponent who does, create a token that's a copy of that creature.",
         "effects": [
           {
-            "effect": "byHand",
-            "text": "Choose target creature you control."
+            "effect": "chosen"
           },
           {
             "effect": "copyToken",
             "what": {
-              "self": true
+              "slot": 0
             }
           },
           {
@@ -35,7 +34,24 @@
             "text": "For each opponent who does, create a token that's a copy of that creature."
           }
         ],
-        "choices": []
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature you control",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        ]
       }
     ],
     "colors": "U",

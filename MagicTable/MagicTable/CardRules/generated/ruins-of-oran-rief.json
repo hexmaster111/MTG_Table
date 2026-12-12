@@ -51,7 +51,8 @@
             },
             "zone": "battlefield",
             "min": 1,
-            "max": 1
+            "max": 1,
+            "enteredThisTurn": true
           }
         ],
         "cost": {

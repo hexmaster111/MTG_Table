@@ -18,15 +18,32 @@
         "text": "Choose target creature you control. Whenever that creature deals combat damage to a player or planeswalker this turn, draw that many cards.",
         "effects": [
           {
-            "effect": "byHand",
-            "text": "Choose target creature you control."
+            "effect": "chosen"
           },
           {
             "effect": "byHand",
             "text": "Whenever that creature deals combat damage to a player or planeswalker this turn, draw that many cards."
           }
         ],
-        "choices": []
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature you control",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        ]
       }
     ],
     "colors": "G",

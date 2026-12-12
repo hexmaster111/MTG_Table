@@ -183,4 +183,34 @@ public class ActivatedTests
         Assert.Throws<GameRuleException>(() => t.Do(t.A.Seat, new ActivateAction(kite.CardId, ab, [], X: 1)));
         Assert.Equal(Zone.Battlefield, t.ZoneOf(ring));
     }
+
+    [Fact]
+    public void ForgeOfHeroes_CountersOnACommanderThatEnteredThisTurn()
+    {
+        var t = new TestGame(["Forge of Heroes", "Grizzly Bears", "Hill Giant", "Jace Beleren"]);
+        var forge = t.Play(t.A, "Forge of Heroes");
+        var ab = Rules.Abilities(forge).Single(a => a.Text.Contains("commander"));
+        Assert.True(ab.Supported);
+        var bears = t.Play(t.A, "Grizzly Bears");
+        bears.IsCommander = true;
+        var giant = t.Play(t.A, "Hill Giant"); // not a commander
+        giant.EnteredTurn = t.G.Turn;
+        var jace = t.Play(t.A, "Jace Beleren");
+        jace.IsCommander = true;
+        jace.EnteredTurn = t.G.Turn;
+        // The bears entered an earlier turn; the giant isn't a commander.
+        var options = Rules.Options(t.G, t.A.Seat, ab.Choices[0], forge).Select(o => o.Id).ToList();
+        Assert.Equal([jace.CardId], options);
+
+        var loyalty = jace.Counters.GetValueOrDefault("loyalty");
+        t.Activate(forge, "{T}: Choose", TestGame.Pick(jace));
+        Assert.Equal(loyalty + 1, jace.Counters.GetValueOrDefault("loyalty"));
+        Assert.Equal(0, jace.Counters.GetValueOrDefault("+1/+1"));
+
+        bears.EnteredTurn = t.G.Turn;
+        forge.Tapped = false;
+        t.Activate(forge, "{T}: Choose", TestGame.Pick(bears));
+        Assert.Equal(1, bears.Counters.GetValueOrDefault("+1/+1"));
+        Assert.Equal(0, bears.Counters.GetValueOrDefault("loyalty"));
+    }
 }

@@ -95,7 +95,7 @@ public sealed record CardFilter(string[] Types, string[] NoneOf, string Colors, 
         var anyType = Regex.IsMatch(phrase, @"\bor\b");
         List<string> any = [], none = [];
         string colors = "", notColors = "";
-        bool basic = false, nonToken = false, token = false, attacking = false;
+        bool basic = false, nonToken = false, token = false, attacking = false, commander = false;
         foreach (var raw in Regex.Split(phrase, @"[\s,]+").Where(w => w != ""))
         {
             var w = raw.Trim('.', ';');
@@ -104,6 +104,7 @@ public sealed record CardFilter(string[] Types, string[] NoneOf, string Colors, 
             if (lower is "permanent" or "permanents") none.AddRange(["Instant", "Sorcery"]);
             if (Skip.Contains(lower) || lower == "") continue;
             if (lower == "attacking") attacking = true;
+            else if (lower is "commander" or "commanders") commander = true;
             else if (lower == "legendary") any.Add("Legendary");
             else if (lower == "nontoken") nonToken = true;
             else if (lower is "token" or "tokens") token = true;
@@ -122,7 +123,7 @@ public sealed record CardFilter(string[] Types, string[] NoneOf, string Colors, 
         }
         return new CardFilter(any.Distinct().ToArray(), none.Distinct().ToArray(), colors, notColors, basic, nonToken, token, maxMv, anyType, loose)
         {
-            CreatureKeyword = creatureKeyword, Attacking = attacking, NoAbilities = noAbilities,
+            CreatureKeyword = creatureKeyword, Attacking = attacking, NoAbilities = noAbilities, Commander = commander,
             Stat = stat.Success ? stat.Groups["stat"].Value : null,
             StatN = stat.Success ? int.Parse(stat.Groups["n"].Value) : 0,
             StatLess = stat.Success && stat.Groups["cmp"].Value == "less",
@@ -149,7 +150,10 @@ public sealed record CardFilter(string[] Types, string[] NoneOf, string Colors, 
         : w;
 
     public bool Matches(GameCard c) => Matches(c.Info, c.IsToken, c.ExtraTypes + c.TempTypes, c.ExtraColors) && StatOk(c) && KeywordOk(c) && (!Attacking || c.InCombat && c.Blocking == null)
-        && (Name == null || c.Id.Name == Name);
+        && (Name == null || c.Id.Name == Name) && (!Commander || c.IsCommander);
+
+    /// <summary>Forge of Heroes: "target commander".</summary>
+    public bool Commander { get; init; }
 
     /// <summary>"attacking creature" (Entrapment Maneuver): on the front line, not blocking.</summary>
     public bool Attacking { get; init; }
@@ -202,6 +206,8 @@ public sealed record ChoiceSpec(ChoiceKind Kind, string Prompt, CardFilter Filte
     public bool WithCounters { get; init; }
     /// <summary>Library choices: graveyard cards too (The Hunger Tide Rises: "your library and/or graveyard").</summary>
     public bool AlsoGraveyard { get; init; }
+    /// <summary>Only cards that entered the battlefield this turn ("target creature that entered this turn").</summary>
+    public bool EnteredThisTurn { get; init; }
     /// <summary>Only this player's cards (Duress: a card from the hand of the opponent it targeted).</summary>
     public int? OnlySeat { get; init; }
     /// <summary>Only these cards (Necromantic Selection: a creature card put into a graveyard this way).</summary>

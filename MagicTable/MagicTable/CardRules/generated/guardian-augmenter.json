@@ -25,12 +25,12 @@
             "effect": "lord",
             "filter": {
               "types": [
-                "Commander",
                 "creature"
               ],
               "noneOf": [],
               "colors": "",
-              "notColors": ""
+              "notColors": "",
+              "commander": true
             },
             "p": 2,
             "t": 2
@@ -46,12 +46,11 @@
           {
             "effect": "grantKeyword",
             "filter": {
-              "types": [
-                "Commander"
-              ],
+              "types": [],
               "noneOf": [],
               "colors": "",
-              "notColors": ""
+              "notColors": "",
+              "commander": true
             },
             "keywords": [
               "hexproof"
