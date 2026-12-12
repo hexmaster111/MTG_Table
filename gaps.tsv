@@ -1,6 +1,3 @@
-83	Activate only as a TYPE.	Mount Doom; Adagia, Windswept Bastion; Susur Secundi, Void Altar; Qarsi Revenant; Chthonian Nightmare
-82	This ability triggers only once each turn.	Welcoming Vampire; Caretaker's Talent; Enduring Innocence; Tocasia's Welcome; Tataru Taru
-74	Put the rest on the bottom of your library in a random order.	Monumental Henge; Planar Genesis; Sunbird's Invocation; The Key to the Vault; Turntimber Symbiosis // Turntimber, Serpentine Wood
 68	Level N.	Caretaker's Talent; Wizard Class; Innkeeper's Talent; Cleric Class; Artist's Talent
 63	If you search your library this way, shuffle.	Finale of Devastation; Invasion of Ikoria // Zilortha, Apex of Ikoria; Claim Jumper; Tower Winder; Sanctum of All
 62	Counter target spell unless its controller pays {M}.	Mana Leak; Mana Tithe; Jwari Disruption // Jwari Ruins; Daze; It'll Quench Ya!
@@ -42,7 +39,6 @@
 25	Choose a color.	Nykthos, Shrine to Nyx; Three Tree City; Skrelv, Defector Mite; Astral Cornucopia; Nyx Lotus
 24	Adapt N.	Incubation Druid; Evolution Witness; Basking Broodscale; Benthic Biomancer; Emperor of Bones
 24	This TYPE can't attack unless defending player controls an BASIC.	Dandân; Pirate Ship; Serpent of the Endless Sea; Sealock Monster; Manta Ray
-24	You may choose new targets for the copies.	Thousand-Year Storm; Thunderclap Drake; Increasing Vengeance; Gogo, Master of Mimicry; Ulalek, Fused Atrocity
 23	Choose target TYPE.	Malakir Rebirth // Malakir Mire; Jeska, Thrice Reborn; Arcbond; Attempted Murder; Rushed Rebirth
 23	Take an extra turn after this N.	Final Fortune; Rise of the Eldrazi; Nexus of Fate; Temporal Mastery; Time Sieve
 23	That player discards that card.	Pelakka Predation // Pelakka Caverns; Collective Brutality; Dai Li Indoctrination; Deceit; Cracked Skull
@@ -107,7 +103,6 @@
 14	you may pay N life.	Meathook Massacre II; Crossway Troublemakers; Erebos, Bleak-Hearted; Savra, Queen of the Golgari; Elenda and Azor
 14	{M}{M}{M}{M} — P/T	Cursed Firebreathing Yogurt; Wild Ogre Bupkis; Deep-Fried Plague Myr; Yawgmoth Merfolk Soul; Happy Dead Squirrel
 14	{M}{M}{M}{M}{M} — P/T	Narrow-Minded Baloney Fireworks; Carnival Elephant Meteor; Squishy Sphinx Ninja; Space Fungus Snickerdoodle; Weird Angel Flame
-13	Activate only once each turn.	Quirion Ranger; Ramos, Dragon Engine; Wirewood Symbiote; Wall of Roots; Scryb Ranger
 13	Draft SELF face up.	Canal Dredger; Deal Broker; Agent of Acquisitions; Whispergear Sneak; Archdemon of Paliano
 13	Empower Jace N.	Fatehold Charm; Theorist's Sanctum; Jace's Machinations; Countersculpt; Vraska's Final Mercy
 13	Learn.	First Day of Class; Divide by Zero; Academic Dispute; Field Trip; Overgrown Arch
@@ -176,8 +171,6 @@
 10	you may attach SELF to it.	Hero's Blade; Thornbite Staff; Cloak and Dagger; Diviner's Wand; Quintessential Katana
 10	• Draw a card.	Monument to Endurance; Silent Hallcreeper; Mystic Confluence; Teval's Judgment; Kastral, the Windcrested
 10	• You gain N life.	Gala Greeters; Glorious Sunrise; Tranquil Frillback; Planewide Celebration; Kaya's Guile
-9	Copy target TYPE or TYPE spell you control.	Twinning Staff; Lithoform Engine; Kitsa, Otterball Elite; Mirrorpool; Increasing Vengeance
-9	Copy target TYPE or TYPE spell.	Flare of Duplication; Reverberate; Reiterate; Twincast; Fury Storm
 9	Exile enchanted TYPE.	Redemption Arc; Utter Insignificance; Path to Redemption; Cooped Up; Candletrap
 9	If you do, return SELF from your graveyard to your hand.	Vivi's Persistence; Centaur Vinecrasher; Endless Ranks of HYDRA; Punishing Fire; Asgardian Inspiration
 9	If you don't, put it into its owner's graveyard.	Mox Diamond; Transmute Artifact; Lake of the Dead; Scorched Ruins; Lotus Vale
@@ -205,7 +198,6 @@
 8	During your turn, SELF has flying.	Freya Crescent; Kain, Traitorous Dragoon; Sun-Spider, Nimble Webber; Spider-Girl, Legacy Hero; Hookblade Veteran
 8	If SELF was kicked, that TYPE gets P/T until end of turn instead.	Vayne's Treachery; Stomped by the Foot; Final Flourish; Gift of Growth; Might of Murasa
 8	If a TYPE an opponent controls would die, exile it instead.	Liesa, Forgotten Archangel; Gisa, Glorious Resurrector; Stone of Erech; Nemata, Primeval Warden; Vren, the Relentless
-8	If you do, copy that spell.	Alania, Divergent Storm; Aziza, Mage Tower Captain; Rowan, Scholar of Sparks // Will, Scholar of Frost; Riku of Two Reflections; Mirari
 8	If you do, put SELF onto the battlefield.	Mox Diamond; Lake of the Dead; Scorched Ruins; Lotus Vale; Kjeldoran Outpost
 8	Prevent the next N damage that would be dealt to you this turn.	Palliation Accord; Festival of the Guildpact; Vengeful Archon; Reinforced Bulwark; Security Blockade
 8	Put the rest into your graveyard.	Shigeki, Jukai Visionary; Kamahl's Druidic Vow; Gutless Plunderer; Earth's Mightiest Heroes; Wakanda Forever!
@@ -284,7 +276,6 @@
 7	You may play it until the end of your next turn.	Waltz of Rage; The Great Goblin; Clockwork Percussionist; Snowslope Hunter; Stick, Fearless Mentor
 7	Your opponents can't gain life.	Archfiend of Despair; The Lord of Pain; Erebos, God of the Dead; Quakebringer; Gríma Wormtongue
 7	add N mana of any color.	Lotus Cobra; Nissa, Resurgent Animist; Outcaster Trailblazer; Crumbling Vestige; Berta, Wise Extrapolator
-7	copy it.	Chandra, Hope's Beacon; Archmage of Echoes; Brass Knuckles; Tomb of Horrors Adventurer; Lucky Clover
 7	draw a card at the beginning of the next turn's upkeep.	Bestial Fury; Vampirism; Carrier Pigeons; Krovikan Fetish; Ritual of Steel
 7	exile cards from the top of your library until you exile a nonland card.	Breaching Dragonstorm; The Infamous Cruelclaw; The Tenth Doctor; Ryan Sinclair; Wanda's Vision
 7	recruit.	Celebrate the Mountain-king; Bard's Company; Great Gilded Boat; Lake-town Lookout; Esgaroth Garrison
@@ -362,6 +353,7 @@
 6	You skip your next turn.	Lethal Vapors; Chronatog Totem; Chronatog; Meditate; Chronosavant
 6	choose an opponent at random.	Vial Smasher the Fierce; The Ruinous Powers; Indoraptor, the Perfect Hybrid; Ruhan of the Fomori; Raving Dead
 6	copy it for each time you've cast your commander from the command zone this game.	Fury Storm; Echo Storm; Genesis Storm; Skull Storm; Hatut Zeraze Strike Force
+6	copy it.	Archmage of Echoes; Brass Knuckles; Tomb of Horrors Adventurer; Lucky Clover; Starfleet Communicator
 6	discover N.	Chimil, the Inner Sun; Trumpeting Carnosaur; Etali's Favor; U.S.S. Discovery, at Black Alert; Zoetic Glyph
 6	flip a coin until you lose a flip.	Mirror March; Okaun, Eye of Chaos; Zndrsplt, Eye of Wisdom; Crazed Firecat; Toothy and Zndrsplt
 6	it gets P/T until end of turn for each TYPE blocking it.	General Marhault Elsdragon; Elvish Berserker; Berserk Murlodont; Gang of Elk; Rabid Elephant
@@ -376,7 +368,6 @@
 6	• Return target TYPE to its owner's hand.	Hullbreaker Horror; Mystic Confluence; Prismari Charm; Wail of the Forgotten; Depth Defiler
 6	• Surveil N.	The Unicomplex; Federation Outpost; Quark's Bar; Ni'Var Science Academy; Q Continuum
 5	Activate no more than twice each turn.	Fire-Belly Changeling; Roterothopter; Vampire Bats; Phyrexian Battleflies; Pit Imp
-5	Activate only during your turn.	Katara, Water Tribe's Hope; Hoofprints of the Stag; Tetzimoc, Primal Death; Foggy Swamp Vinebender; Ruthless Waterbender
 5	As SELF enters, choose a basic TYPE type.	Multiversal Passage; Thran Portal; Realmwright; Phantasmal Terrain; Convincing Mirage
 5	As SELF enters, choose a word.	Bicycle Elemental; Censorship; Clam Session; Magic Word; Keeper of the Sacred Word
 5	As an additional cost to cast COLOR TYPE spells, you may pay N life.	Defiler of Vigor; Defiler of Dreams; Defiler of Instinct; Defiler of Faith; Defiler of Flesh
@@ -418,6 +409,7 @@
 5	If planeswalk gets more votes, planeswalk.	Path of the Pyromancer; Path of the Animist; Path of the Ghosthunter; Path of the Schemer; Path of the Enigma
 5	If you control N or more other TYPE, SELF enters tapped.	Lair of the Hydra; Den of the Bugbear; Hall of Storm Giants; Hive of the Eye Tyrant; Cave of the Frost Dragon
 5	If you do, copy that ability.	Rings of Brighthearth; Battlemage's Bracers; Verrak, Warped Sengir; Chandra's Regulator; Kurkesh, Onakke Ancient
+5	If you do, copy that spell.	Alania, Divergent Storm; Rowan, Scholar of Sparks // Will, Scholar of Frost; Verazol, the Split Current; Cloven Casting; Reflective Golem
 5	If you do, discard a card.	Baral, Chief of Compliance; The Celestus; Windrider Wizard; Projektor Inspector; Lamplighter of Selhoff
 5	If you do, return SELF from your graveyard to the battlefield.	Nether Traitor; Boneyard Scourge; Lightning Phoenix; Bloodfeather Phoenix; Akuta, Born of Ash
 5	If you do, you gain N life.	Bloodchief Ascension; Mazemind Tome; Fasting; Jeweled Torque; An Incident Has Occurred
@@ -540,7 +532,6 @@
 5	• Put a P/T counter on target TYPE.	Dromoka's Command; Go Nuts!; Inspired Inventor; Federation Field Medic; Culber and Stamets, Star-Crossed
 5	• SELF deals N damage to target TYPE.	Izzet Charm; Flame of Anor; Collective Defiance; Savage Alliance; Gnostro, Voice of the Crags
 5	• Tap target TYPE.	Dreamshackle Geist; Sygg's Command; Ojutai Exemplars; Graviton, Fundamental Force; Ivory Charm
-4	Activate only if enchanted TYPE is untapped.	Veteran's Voice; Earthlore; Tourach's Gate; Krovikan Plague
 4	Activated abilities of TYPE can't be activated.	Collector Ouphe; Cursed Totem; Stony Silence; Null Rod
 4	Activated abilities of TYPE you control cost {M} less to activate.	Training Grounds; Forensic Gadgeteer; Biomancer's Familiar; Blossoming Tortoise
 4	Activated abilities of sources with the chosen name can't be activated unless they're mana abilities.	Pithing Needle; Disruptor Flute; Petrified Hamlet; Sorcerous Spyglass
@@ -773,7 +764,6 @@
 3	A deck with this commander can have SUBTYPE cards of any color identity and any basic TYPE cards.	Seluma, Light of Aysen; The Unluckiest Planeswalker; Valko Indorian
 3	A spell cast this way costs {M} more to cast.	Invasion of Gobakhan // Lightshield Array; Elite Spellbinder; Zero, Incorporeal Sensate
 3	Activate no more than N times each turn.	Sewer Rats; Manaforge Cinder; Soul Kiss
-3	Activate only once.	Stalking Leonin; Emissary of Grudges; Guardian Archon
 3	Activated abilities of TYPE your opponents control can't be activated.	Drana and Linvala; Karn, the Great Creator; Linvala, Keeper of Silence
 3	Add N {M}.	Irencrag Feat; The Flux; Chandra, Heart of Fire
 3	All TYPE attack each combat if able.	Thantis, the Warweaver; Warmonger Hellkite; Grand Melee
@@ -1342,7 +1332,6 @@
 2	Choose target spell.	Aether Spike; Swallowed by Leviathan
 2	Choose up to N.	Call Damage Control; Moment of Reckoning
 2	Convert SELF.	Jetfire, Ingenious Scientist // Jetfire, Air Guardian; Arcee, Sharpshooter // Arcee, Acrobatic Coupe
-2	Copy target TYPE spell you control with mana value N or less.	Izzet Guildmage
 2	Copy target triggered ability you control.	Strionic Resonator; Kirol, Attentive First-Year
 2	Copy that card.	Wildfire Devils; Arcane Proxy
 2	Copy that spell.	Exterminator Magmarch; Beamsplitter Mage
@@ -2282,7 +2271,6 @@
 2	choose a player.	Gluntch, the Bestower; Stadium Vendors
 2	choose any number of TYPE with different powers.	Sigarda's Vanguard; Sigardian Zealot
 2	choose up to N other target TYPE you control.	Galion, Elvenking's Butler; Clay Champion
-2	copy target TYPE or TYPE spell.	Dualcaster Mage; Mischievous Quanar
 2	counter it unless that player pays {M}.	Chancellor of the Annex; Nether Void
 2	counter that spell.	Dovescape; Grandmother Goby
 2	create SELF Twin, a legendary P/T COLOR and COLOR Human Warrior TYPE token.	Stangg, Echo Warrior; Stangg
@@ -2418,7 +2406,6 @@
 2	you may cast it from your graveyard as an Adventure until the end of your next turn.	Mosswood Dreadknight // Dread Whispers; Hildibrand Manderville // Gentleman's Rise
 2	you may cast target TYPE or TYPE card from that player's graveyard without paying its mana cost.	Wrexial, the Risen Deep; Deluxe Dragster
 2	you may cast target TYPE or TYPE card from your graveyard without paying its mana cost.	The Dawning Archaic; Efreet Flamepainter
-2	you may copy that spell.	Swarm Intelligence; The Everforger
 2	you may create that many P/T COLOR Insect TYPE tokens.	Broodhatch Nantuko; Saber Ants
 2	you may discard a TYPE card.	Dokuchi Silencer; Pack Guardian
 2	you may discard all the cards in your hand.	Forgotten Creation; Book Devourer
@@ -2578,18 +2565,9 @@
 1	Abilities your opponents activate that target a Merfolk you control cost {M} more to activate.	Kopala, Warden of Waves
 1	Activate anywhere, anytime.	_____
 1	Activate no more times each turn than the number of snow Swamps you control.	Withering Wisps
-1	Activate only as a TYPE and only if there are N or more cards in your graveyard.	Cabal Inquisitor
 1	Activate only as a TYPE.".	Unfortunate Accident
 1	Activate only during your turn and only if SELF is exiled."	Q, Stacking the Deck
-1	Activate only during your upkeep and only once each turn.	Infernal Spawn of Evil
 1	Activate only if SELF has another activated ability."	Tazri, Stalwart Survivor
-1	Activate only if SELF is suspended.	Greater Gargadon
-1	Activate only if enchanted TYPE is COLOR and untapped and only once each turn.	Nature's Chosen
-1	Activate only if you control a Time Lord.	Trenzalore Clocktower
-1	Activate only if you control an TYPE and only as a TYPE.	Heron-Blessed Geist
-1	Activate only if you control your commander.	T'Chaka, Venerable King
-1	Activate only if you have the city's blessing.	Timestream Navigator
-1	Activate only once each turn and only if there are N or more cards in your graveyard.	Battlefield Scrounger
 1	Activate only once." Draw a card at the beginning of the next turn's upkeep.	Touch of Vitae
 1	Activate the 5GU ability of each TYPE named Kinnan, Bonder Prodigy you control.	The Kinnan Hirer
 1	Activate this ability only if SELF is on the battlefield or in the command zone.	M'Odo, the Gnarled Oracle
@@ -4441,11 +4419,8 @@
 1	Copy its chapter II ability.	The Many Deeds of Belzenlok
 1	Copy its chapter III ability.	The Many Deeds of Belzenlok
 1	Copy target TYPE or TYPE spell that targets you.	Mirror Sheen
-1	Copy target TYPE or TYPE spell twice.	Echo Mage
-1	Copy target TYPE or TYPE spell with mana value N or less.	Expansion // Explosion
 1	Copy target TYPE or TYPE spell you control with mana value N.	League Guildmage
 1	Copy target TYPE or TYPE spell, except that the copy is COLOR.	Fork
-1	Copy target TYPE or TYPE spell, then return it to its owner's hand.	Narset's Reversal
 1	Copy target TYPE spell you control N times.	Myojin of Cryptic Dreams
 1	Copy target TYPE spell you control, except it isn't legendary if the spell is legendary.	Double Major
 1	Copy target activated or triggered ability you control N times.	Gogo, Master of Mimicry
@@ -18775,7 +18750,6 @@
 1	copy it, except the copy is a P/T Fish TYPE in addition to its other types.	Salinae, the Ocean Mother
 1	copy it, except the copy isn't legendary.	Storm of Saruman
 1	copy it, then exile the spell you cast with N time counters on it.	Taigam, Master Opportunist
-1	copy target TYPE or TYPE spell you control.	Naru Meha, Master Wizard
 1	copy that spell if it targets a TYPE or player, and you may choose new targets for the copy.	Shiko and Narset, Unified
 1	copy that spell.	Case of the Shifting Visage
 1	copy the enchanted TYPE card.	Spellweaver Volute
@@ -20482,6 +20456,7 @@
 1	you may copy an imprinted card and cast the copy without paying its mana cost.	Niv-Mizzet's Diary
 1	you may copy it, except the copy is an TYPE in addition to its other types.	Tawnos, the Toymaker
 1	you may copy it, except the copy isn't legendary.	Iron Man, Bleeding Edge
+1	you may copy that spell.	The Everforger
 1	you may copy the exiled card.	Spellbinder
 1	you may counter it.	The Countess of Counterspells
 1	you may counter target spell unless its controller pays {M}.	Complicate
