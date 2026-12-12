@@ -15,7 +15,30 @@
       {
         "kind": "static",
         "text": "Equipped creature gets +X/+X, where X is the number of creature cards in all graveyards.",
-        "effects": [],
+        "effects": [
+          {
+            "effect": "statBoost",
+            "who": "attached",
+            "p": 1,
+            "t": 1,
+            "per": {
+              "kind": "x",
+              "x": {
+                "yours": {
+                  "types": [
+                    "creature"
+                  ],
+                  "noneOf": [],
+                  "colors": "",
+                  "notColors": ""
+                },
+                "allPlayers": true,
+                "graveyard": true
+              }
+            }
+          }
+        ],
+        "supported": true,
         "choices": []
       },
       {

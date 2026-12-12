@@ -17,6 +17,52 @@
     "manaCost": "{1}{G}",
     "abilities": [
       {
+        "kind": "static",
+        "text": "Graft 2",
+        "effects": [
+          {
+            "effect": "entersWithCounters",
+            "n": 2,
+            "kind": "+1/+1"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "Graft 2",
+        "effects": [
+          {
+            "effect": "ifState",
+            "cond": {
+              "kind": "selfCounters",
+              "n": 1,
+              "counter": "+1/+1"
+            },
+            "then": [
+              {
+                "effect": "graftMove"
+              }
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "others": true,
+          "filter": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          }
+        },
+        "optional": true
+      },
+      {
         "kind": "activated",
         "text": "{G}: Target creature with a +1/+1 counter on it gains reach until end of turn.",
         "effects": [

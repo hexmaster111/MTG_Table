@@ -21,13 +21,24 @@
         "text": "When this creature enters, create a number of Food tokens equal to the number of opponents you have.",
         "effects": [
           {
-            "effect": "byHand",
-            "text": "create a number of Food tokens equal to the number of opponents you have."
+            "effect": "recountX",
+            "from": {
+              "opponentCount": true
+            }
+          },
+          {
+            "effect": "token",
+            "n": -1,
+            "label": "Food"
           }
         ],
+        "supported": true,
         "choices": [],
         "trigger": {
           "self": true
+        },
+        "xFrom": {
+          "opponentCount": true
         }
       },
       {

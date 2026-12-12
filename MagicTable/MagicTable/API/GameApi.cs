@@ -110,6 +110,7 @@ public static class GameApi
             infos[i] = InfoFrom(c);
             // Tokens its abilities make: looked up now, so playing them doesn't need the catalog.
             foreach (var e in infos[i].Abilities.Concat(infos[i].Other?.Abilities ?? []).SelectMany(a => a.Effects)) await FillTokens(e);
+            if (infos[i].Kicker?.GiftEffect is { } gift) await FillTokens(gift);
         }
         return infos;
     }
@@ -157,6 +158,7 @@ public static class GameApi
             ModesEffect m => m.Modes.SelectMany(x => x).ToArray(), IfAttackersEffect ia => ia.Then, IfEnlistedEffect ie => ie.Then,
             IfEventPowerEffect ip => ip.Then, IfXAtLeastEffect ix => ix.Then, AllEffect all => all.Effects, IfStateEffect st => st.Then,
             IfControlAtMostEffect ca => ca.Then, UnlessPaysEffect up => up.Else, AsSeatEffect a => a.Inner, PlayerMayEffect pm => pm.Then.Effects,
+            EndureEffect en => [en.Spirit],
             _ => [],
         };
         foreach (var x in inner)

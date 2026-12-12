@@ -19,7 +19,12 @@
       {
         "kind": "triggered",
         "text": "Whenever a nontoken creature you control dies, if it had counters on it, create X tapped 2/1 white and black Inkling creature tokens with flying, where X is the number of counters it had on it.",
-        "effects": [],
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "create X tapped 2/1 white and black Inkling creature tokens with flying, where X is the number of counters it had on it."
+          }
+        ],
         "choices": [],
         "trigger": {
           "event": "dies",
@@ -34,7 +39,8 @@
             "notColors": "",
             "nonToken": true
           },
-          "whose": "you"
+          "whose": "you",
+          "hadCounters": true
         }
       }
     ],

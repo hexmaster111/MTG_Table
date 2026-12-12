@@ -49,10 +49,13 @@
         "text": "{1}{B}{G}, Sacrifice another creature: Each opponent loses life equal to the sacrificed creature's power.",
         "effects": [
           {
-            "effect": "byHand",
-            "text": "Each opponent loses life equal to the sacrificed creature's power."
+            "effect": "life",
+            "who": "eachOpponent",
+            "delta": -1,
+            "perX": true
           }
         ],
+        "supported": true,
         "choices": [
           {
             "kind": "card",
@@ -91,6 +94,9 @@
             "max": 1,
             "other": true
           }
+        },
+        "xFrom": {
+          "sacrificedPower": true
         }
       },
       {

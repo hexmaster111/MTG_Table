@@ -283,8 +283,19 @@ function combatTag(c, p) {
         const att = c.blocking != null ? findCard(c.blocking)?.card : null;
         return `<span class="combat-tag blocking">${att ? th('combat.blocks', { name: esc(att.name) }) : th('combat.blocking')}</span>`;
     }
-    return `<span class="combat-tag attacking">⚔ ${c.attackTarget ? esc(playerName(c.attackTarget)) : th('combat.attacking')}</span>`;
+    return `<span class="combat-tag attacking">⚔ ${attackedName(c) ?? th('combat.attacking')}</span>`;
 }
+
+// Whom a card attacks, for its tags: the planeswalker's name when it attacks one, else the player's (escaped; null: no one picked).
+function attackedName(c) {
+    if (c.attackWalker != null) return esc(findCard(c.attackWalker)?.card.name ?? '?');
+    return c.attackTarget ? esc(playerName(c.attackTarget)) : null;
+}
+
+const isWalker = c => !c.faceDown && /\bPlaneswalker\b/.test(c.type ?? '');
+
+// Moved along its own front line, still attacking the same player: it keeps attacking their planeswalker.
+const keptWalker = (c, target) => c.attackWalker != null && target === c.attackTarget ? c.attackWalker : undefined;
 
 // Cards keep their element between renders so a card being dragged (or its image) isn't thrown away.
 function syncField(field, p) {
@@ -338,6 +349,14 @@ function laneAt(seat, x) {
 // Who a card of `seat` placed at x on its own front line attacks: the lane's player, on that seat's turn only.
 const attackTargetAt = (seat, x) => game.activeSeat === seat ? laneAt(seat, x) ?? undefined : undefined;
 
+// The place action for a card of `seat` put at x, y on its own field: on the front line it attacks the lane's player
+// (or still their planeswalker, if it was attacking one).
+function placeOwn(seat, c, x, y) {
+    if (y > FRONT) return { kind: 'place', cardId: c.cardId, x, y };
+    const attackTarget = attackTargetAt(seat, x);
+    return { kind: 'place', cardId: c.cardId, x, y: Math.min(y, FRONT_Y), attackTarget, attackWalker: keptWalker(c, attackTarget) };
+}
+
 // How bright the playmat is where the front line sits (its top strip), so the line can pick colors that show on it.
 // 'light' or 'dark' once measured; no playmat leaves the felt, which is dark.
 const artTones = new Map();
@@ -379,13 +398,18 @@ function renderFrontLine(box, p) {
         const dies = game.combat?.dies.includes(c.cardId);
         return `<div class="card ghost ${attacking ? 'attacking' : 'blocking'}${atMe ? ' at-me' : ''}${c.tapped ? ' tapped' : ''}${dies ? ' dies' : ''}" data-inspect="${c.cardId}"${attacking ? ` data-attacker="${c.cardId}"` : ''}>
             ${cardHtml(c, { sleeveUuid: sleeveOf(c.owner), stats: true })}
-            <span class="ghost-tag" title="${esc(o.name)}${c.attackTarget ? ` → ${esc(playerName(c.attackTarget))}` : ''}">${attacking ? `⚔ ${atMe ? th('combat.you') : c.attackTarget ? esc(playerName(c.attackTarget)) : esc(o.name)}` : '🛡'}</span></div>`;
+            <span class="ghost-tag" title="${esc(o.name)}${c.attackTarget ? ` → ${attackedName(c)}` : ''}">${attacking ? `⚔ ${atMe && c.attackWalker == null ? th('combat.you') : attackedName(c) ?? esc(o.name)}` : '🛡'}</span></div>`;
     };
+    // On my turn each lane also shows that opponent's planeswalkers: drop an attacker on one to attack it.
+    const walkerGhost = c => `<div class="card ghost walker${game.combat?.dies.includes(c.cardId) ? ' dies' : ''}" data-inspect="${c.cardId}" data-walker="${c.cardId}" title="${th('combat.dropOnWalker', { name: esc(c.name ?? '') })}">
+            ${cardHtml(c, { sleeveUuid: sleeveOf(c.owner), stats: true })}
+            <span class="ghost-tag">◆ ${c.counters?.loyalty ?? 0}</span></div>`;
     const myTurn = game.activeSeat === p.seat;
     const attackingLane = o => p.battlefield.some(c => c.inCombat && c.attackTarget === o.seat);
     setHtml(box, opps.length ? opps.map(o => `<div class="lane${myTurn && attackingLane(o) ? ' attacked' : ''}" data-lane="${o.seat}">
         <span class="frontline-label">${myTurn ? th('frontline.attack', { name: esc(o.name) }) : esc(o.name)}</span>
-        <div class="ghosts">${o.battlefield.filter(c => c.inCombat).sort((a, b) => a.x - b.x).map(c => ghost(c, o)).join('')}</div></div>`).join('')
+        <div class="ghosts">${o.battlefield.filter(c => c.inCombat).sort((a, b) => a.x - b.x).map(c => ghost(c, o)).join('')}${
+            myTurn ? o.battlefield.filter(c => isWalker(c) && !c.inCombat).map(walkerGhost).join('') : ''}</div></div>`).join('')
         : `<div class="lane"><span class="frontline-label">${th('frontline.label')}</span></div>`);
 }
 
@@ -552,6 +576,12 @@ function dropTarget(e, ignore, seat) {
 }
 
 // The attacker (on a defender's own front line) a card dropped at e would be stacked on, to block it.
+// On the active player's own front line: the planeswalker ghost (in a lane) under the finger, to attack it.
+function walkerAt(e, field, seat) {
+    if (game.activeSeat !== seat || +field.closest('.seat').dataset.seat !== seat) return null;
+    return document.elementsFromPoint(e.clientX, e.clientY).find(el => el.dataset?.walker && field.contains(el)) ?? null;
+}
+
 function attackerAt(e, field, seat) {
     if (game.activeSeat === seat || +field.closest('.seat').dataset.seat !== seat) return null;
     return document.elementsFromPoint(e.clientX, e.clientY).find(el => el.dataset?.attacker && field.contains(el)) ?? null;
@@ -589,6 +619,7 @@ function dropHover(seat) {
             const lane = laneAt(seat, pt.x);
             if (lane != null) light(t.querySelector(`.lane[data-lane="${lane}"]`), 'hover');
             light(attackerAt(e, t, seat), 'block-hover');
+            light(walkerAt(e, t, seat), 'block-hover');
         },
     };
 }
@@ -620,9 +651,9 @@ function dropCard(seat, card, e, ignore) {
         const { x, y } = localPoint(target, e);
         const attacker = attackerAt(e, target, seat);
         if (attacker) return act(seat, { kind: 'place', cardId, x, y: FRONT_Y, blocks: +attacker.dataset.attacker });
-        if (toSeat === seat) return act(seat, y <= FRONT
-            ? { kind: 'place', cardId, x, y: Math.min(y, FRONT_Y), attackTarget: attackTargetAt(seat, x) }
-            : { kind: 'place', cardId, x, y });
+        const walker = walkerAt(e, target, seat);
+        if (walker) return act(seat, { kind: 'place', cardId, x, y: FRONT_Y, attackWalker: +walker.dataset.walker });
+        if (toSeat === seat) return act(seat, placeOwn(seat, card, x, y));
         if (y <= FRONT) return act(seat, { kind: 'place', cardId, x: card.docked ? 0.5 : card.x, y: FRONT_Y, attackTarget: toSeat });
         return askGive(seat, [card], toSeat, [{ kind: 'move', cardId, to, toSeat, x, y }]);
     }
@@ -821,11 +852,16 @@ function dropGroup(seat, cards, grabbed, delta, e, ignore) {
     if (to === 'ManaBar' && toSeat === seat) {
         label = t('batch.toManaBar');
         actions = cards.map(c => ({ kind: 'place', cardId: c.cardId, x: c.x, y: c.y, docked: true }));
+    } else if (to === 'Battlefield' && toSeat === seat && walkerAt(e, target, seat)) {
+        const walker = +walkerAt(e, target, seat).dataset.walker;
+        label = t('batch.attacked', { name: findCard(walker)?.card.name ?? '' });
+        actions = cards.map(c => ({ kind: 'place', cardId: c.cardId, x: clamp(c.x + delta.x), y: FRONT_Y, attackWalker: walker }));
     } else if (to === 'Battlefield' && toSeat === seat) {
         label = t('batch.moved');
         actions = cards.map(c => {
             const x = clamp(c.x + delta.x);
-            return { kind: 'place', cardId: c.cardId, x, y: clamp(c.y + delta.y), attackTarget: attackTargetAt(seat, x) };
+            const attackTarget = attackTargetAt(seat, x);
+            return { kind: 'place', cardId: c.cardId, x, y: clamp(c.y + delta.y), attackTarget, attackWalker: keptWalker(c, attackTarget) };
         });
     } else if (to === 'Battlefield' && localPoint(target, e).y <= FRONT) {
         label = t('batch.attacked', { name: seatName(snap, toSeat) });
@@ -1517,14 +1553,17 @@ function renderCombat() {
     box.hidden = !cb;
     if (!cb) return;
     const name = id => esc(findCard(id)?.card.name ?? '?');
-    const target = a => a.target ? esc(playerName(a.target)) : '?';
+    const target = a => a.walker ? name(a.walker) : a.target ? esc(playerName(a.target)) : '?';
     const lines = cb.attacks.map(a => a.blockers.length
         ? th('combat.blockedBy', { name: name(a.attacker), blockers: a.blockers.map(name).join(t('list.comma')) })
             // Ruxa: the attacking player picks where its damage goes.
             + (a.canUnblock ? `<button class="small" data-unblock="${a.attacker}" data-as="${!a.asUnblocked}">${th(a.asUnblocked ? 'combat.ruxaToPlayer' : 'combat.ruxaToBlockers', { name: name(a.attacker), target: target(a) })}</button>` : '')
+        : a.walkerGone ? th('combat.walkerGone', { name: name(a.attacker) })
         : th('combat.unblocked', { name: name(a.attacker), target: target(a) }));
+    const loyalty = id => findCard(id)?.card.counters?.loyalty ?? 0;
     const results = [
         ...Object.entries(cb.playerDamage).map(([s, n]) => th('combat.toPlayer', { player: esc(playerName(+s)), n })),
+        ...Object.entries(cb.walkerDamage ?? {}).map(([id, n]) => th('combat.toWalker', { name: name(+id), n, left: Math.max(0, loyalty(+id) - n) })),
         ...Object.entries(cb.lifeGain).map(([s, n]) => th('combat.gain', { player: esc(playerName(+s)), n })),
         ...(cb.dies.length ? [`💀 ${cb.dies.map(name).join(t('list.comma'))}`] : []),
     ];

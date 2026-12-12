@@ -29,10 +29,14 @@
             "noRegen": true
           },
           {
-            "effect": "byHand",
-            "text": "Draw a card for each creature destroyed this way."
+            "effect": "setXDestroyed"
+          },
+          {
+            "effect": "draw",
+            "n": -1
           }
         ],
+        "supported": true,
         "choices": []
       },
       {

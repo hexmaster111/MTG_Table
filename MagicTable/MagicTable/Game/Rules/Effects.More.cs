@@ -23,7 +23,12 @@ public record EvasionEffect : Effect
 public record TokenDoubleEffect(bool AnyPlayer) : Effect;
 
 /// <summary>Static: +1/+1 counters put on creatures: twice as many (Doubling Season) or one more (Hardened Scales).</summary>
-public record CounterBoostEffect(bool Twice, bool AnyPlayer) : Effect;
+public record CounterBoostEffect(bool Twice, bool AnyPlayer) : Effect
+{
+    /// <summary>Innkeeper's Talent: "If you would put one or more counters on a permanent or player, put twice that many
+    /// of each of those kinds of counters ...": every kind, on anything, when its controller is the one putting them.</summary>
+    public bool ByYouAnyKind { get; init; }
+}
 
 /// <summary>Static: "If you would gain life, you gain twice that much life instead" (<see cref="Times"/>) or "... plus 1" (<see cref="Plus"/>).</summary>
 public record LifeBoostEffect(int Times, int Plus) : Effect;
@@ -68,9 +73,9 @@ public record ProliferateEffect(int Slot) : Effect
             if (x.G.TryFind(c.CardId) is not { } f) continue;
             foreach (var kind in c.Counters.Where(kv => kv.Value > 0).Select(kv => kv.Key).ToList())
             {
-                var n = kind == "+1/+1" ? Rules.CountersMade(x.G, f.Player, 1) : 1;
+                var n = Rules.CountersMade(x.G, f.Player, 1, kind, x.Seat);
                 new CounterAction(c.CardId, kind, n) { Seat = x.Seat }.Apply(x.G);
-                if (kind == "+1/+1") Rules.CountersPut(x.G, c, f.Player);
+                if (kind == "+1/+1") Rules.CountersPut(x.G, c, f.Player, n);
             }
         }
     }
@@ -83,7 +88,7 @@ public record BolsterEffect(int N) : Effect
     {
         var least = x.Me.Battlefield.Where(Rules.IsCreature).OrderBy(c => Rules.Toughness(x.G, x.Me, c, true) ?? 0).FirstOrDefault();
         if (least == null) return;
-        var n = Rules.CountersMade(x.G, x.Me, N < 0 ? x.X : N);
+        var n = Rules.CountersMade(x.G, x.Me, N < 0 ? x.X : N, "+1/+1", x.Seat);
         if (n <= 0) return;
         new CounterAction(least.CardId, "+1/+1", n) { Seat = x.Seat }.Apply(x.G);
         Rules.CountersPut(x.G, least, x.Me);
@@ -107,7 +112,7 @@ public record MonstrosityEffect(int N) : Effect
     public override void Apply(EffectContext x)
     {
         if (x.G.TryFind(x.Source.CardId) is not { Zone: Zone.Battlefield } f || f.Card.Monstrous) return;
-        var n = Rules.CountersMade(x.G, f.Player, N < 0 ? x.X : N);
+        var n = Rules.CountersMade(x.G, f.Player, N < 0 ? x.X : N, "+1/+1", x.Seat);
         if (n > 0) new CounterAction(f.Card.CardId, "+1/+1", n) { Seat = x.Seat }.Apply(x.G);
         f.Card.Monstrous = true;
         Rules.CountersPut(x.G, f.Card, f.Player);
@@ -124,12 +129,20 @@ public record PlayerCounterEffect(string Kind, int N) : Effect
 /// <summary>Man-lands: "This land becomes a 3/3 red and green Elemental creature with trample until end of turn. It's still a land."</summary>
 public record AnimateEffect(CardRef Who, int P, int T, string Types, string[] Keywords) : Effect
 {
+    /// <summary>Ride the Shoopuf: "This enchantment becomes a 7/7 Beast creature in addition to its other types": for good.</summary>
+    public bool Forever { get; init; }
+
     public override void Apply(EffectContext x)
     {
         foreach (var c in x.Cards(Who))
         {
             (c.Animated, c.AnimatedP, c.AnimatedT) = (Types, P, T);
-            c.TempKeywords.UnionWith(Keywords);
+            if (Forever)
+            {
+                c.AnimatedForever = true;
+                c.AnimatedKeywords = [.. c.AnimatedKeywords.Union(Keywords)];
+            }
+            else c.TempKeywords.UnionWith(Keywords);
         }
     }
 }
@@ -225,20 +238,28 @@ public record DoubleCountersEffect(CardRef Who, string Kind) : Effect
         foreach (var c in x.Cards(Who).ToList())
             if (c.Counters.GetValueOrDefault(Kind) is var n and > 0 && x.G.TryFind(c.CardId) is { } f)
             {
-                new CounterAction(c.CardId, Kind, Kind == "+1/+1" ? Rules.CountersMade(x.G, f.Player, n) : n) { Seat = x.Seat }.Apply(x.G);
-                if (Kind == "+1/+1") Rules.CountersPut(x.G, c, f.Player);
+                var made = Rules.CountersMade(x.G, f.Player, n, Kind, x.Seat);
+                new CounterAction(c.CardId, Kind, made) { Seat = x.Seat }.Apply(x.G);
+                if (Kind == "+1/+1") Rules.CountersPut(x.G, c, f.Player, made);
             }
     }
 }
 
-/// <summary>"Double the power of target creature until end of turn": +X/+0, X its power.</summary>
+/// <summary>"Double the power of target creature until end of turn": +X/+0, X its power. Unnatural Growth
+/// (<see cref="Toughness"/>): "double the power and toughness of each creature you control": +X/+Y.</summary>
 public record DoublePowerEffect(CardRef Who) : Effect
 {
+    public bool Toughness { get; init; }
+
     public override void Apply(EffectContext x)
     {
         foreach (var c in x.Cards(Who).ToList())
-            if (x.G.TryFind(c.CardId) is { } f && Rules.Power(x.G, f.Player, c) is { } p and > 0)
-                c.Boosts.Add(new Boost(p, 0, null));
+        {
+            if (x.G.TryFind(c.CardId) is not { } f) continue;
+            var p = Math.Max(0, Rules.Power(x.G, f.Player, c) ?? 0);
+            var t = Toughness ? Math.Max(0, Rules.Toughness(x.G, f.Player, c, false) ?? 0) : 0;
+            if (p > 0 || t > 0) c.Boosts.Add(new Boost(p, t, null));
+        }
     }
 }
 
@@ -248,27 +269,36 @@ public record FightEffect(CardRef A, CardRef B) : Effect
     /// <summary>Fall of the Hammer: "Target creature you control deals damage equal to its power to another target
     /// creature": A hits B, B doesn't hit back.</summary>
     public bool OneSided { get; init; }
+    /// <summary>Chocobo Kick: "If this spell was kicked, the creature you control deals twice that much damage instead."</summary>
+    public bool TwiceIfKicked { get; init; }
 
     public override void Apply(EffectContext x)
     {
-        if (x.Cards(A).FirstOrDefault() is not { } a || x.Cards(B).FirstOrDefault() is not { } b || a == b) return;
-        if (x.G.TryFind(a.CardId) is not { } fa || x.G.TryFind(b.CardId) is not { } fb) return;
+        if (x.Cards(A).FirstOrDefault() is not { } a || x.Cards(B).FirstOrDefault() is not { } b) return;
+        Fight(x, a, b, OneSided, TwiceIfKicked && x.Source.Kicked > 0);
+    }
+
+    /// <summary><paramref name="a"/> and <paramref name="b"/> fight (only a hits, if <paramref name="oneSided"/>).</summary>
+    public static void Fight(EffectContext x, GameCard a, GameCard b, bool oneSided = false, bool twice = false)
+    {
+        if (a == b || x.G.TryFind(a.CardId) is not { Zone: Zone.Battlefield } fa || x.G.TryFind(b.CardId) is not { Zone: Zone.Battlefield } fb) return;
         var (pa, pb) = (Math.Max(0, Rules.Power(x.G, fa.Player, a) ?? 0), Math.Max(0, Rules.Power(x.G, fb.Player, b) ?? 0));
+        if (twice) pa *= 2;
         Hurt(b, pa, a);
-        if (!OneSided) Hurt(a, pb, b);
+        if (!oneSided) Hurt(a, pb, b);
 
         void Hurt(GameCard c, int n, GameCard by)
         {
             if (n <= 0) return;
             x.Touched.Add(c.CardId);
-            if (Rules.PreventDamage(x.G, c, by)) return;
+            if (Rules.PreventDamage(x.G, c, by, n)) return;
             Rules.DamagedBy(x.G, c, by);
             if (c.Type.Contains("Planeswalker")) c.Counters["loyalty"] = Math.Max(0, c.Counters.GetValueOrDefault("loyalty") - n);
             else c.Boosts.Add(new Boost(0, -n, null, Damage: true));
             Rules.Damaged(x.G, by, c, 0, n, false);
             // Deathtouch: any damage is enough.
             if (Rules.HasKeyword(x.G, by, "deathtouch") && Rules.IsCreature(c) && !Rules.HasKeyword(x.G, c, "indestructible")
-                && !Rules.Regenerated(x.G, c) && x.G.TryFind(c.CardId) is { Zone: Zone.Battlefield })
+                && !Rules.UmbraArmor(x.G, c) && !Rules.Regenerated(x.G, c) && x.G.TryFind(c.CardId) is { Zone: Zone.Battlefield })
                 x.Move(c, Zone.Graveyard);
         }
     }
@@ -329,7 +359,7 @@ public sealed record StateCond(string Kind, int N = 0, CardFilter? Filter = null
             "controlNone" => Filter != null && !p.Battlefield.Any(Filter.Matches),
             "life" => p.Life >= N,
             "handEmpty" => p.Hand.Count == 0,
-            "selfCounters" => (here?.Counters.GetValueOrDefault(Counter ?? "") ?? 0) >= N,
+            "selfCounters" => (Counter == "*" ? here?.Counters.Values.Where(v => v > 0).Sum() : here?.Counters.GetValueOrDefault(Counter ?? "")) >= N,
             "untapped" => here is { Tapped: false },
             "opponentMore" => Filter != null && g.Players.Any(o => o.Seat != seat && !o.Lost && o.Battlefield.Count(Filter.Matches) > p.Battlefield.Count(Filter.Matches)),
             "castFromHand" => source.CastFromHandTurn == g.Turn,
@@ -377,9 +407,12 @@ public record CantBlockTurnEffect(CardRef Who) : Effect
 /// <summary>Aether Snap: "Remove all counters from all permanents".</summary>
 public record RemoveAllCountersEffect : Effect
 {
+    /// <summary>Vampire Hexmage: "from target permanent": only those; null = all permanents (Aether Snap).</summary>
+    public CardRef? From { get; init; }
+
     public override void Apply(EffectContext x)
     {
-        foreach (var c in x.G.Players.SelectMany(p => p.Battlefield).Where(c => c.Counters.Count > 0))
+        foreach (var c in (From is { } f ? x.Cards(f) : x.G.Players.SelectMany(p => p.Battlefield)).Where(c => c.Counters.Count > 0).ToList())
         {
             c.Counters.Clear();
             x.Touched.Add(c.CardId);
@@ -602,5 +635,317 @@ public record ToggleTapEffect(CardRef What) : Effect
     public override void Apply(EffectContext x)
     {
         foreach (var c in x.Cards(What)) c.Tapped = !c.Tapped;
+    }
+}
+
+/// <summary>Berserk: "At the beginning of the next end step, destroy that creature if it attacked this turn": the
+/// creature picked in <see cref="Slot"/>, then.</summary>
+public record DelayedDestroyEffect(int Slot, string Text, bool IfAttacked) : Effect
+{
+    public override void Apply(EffectContext x)
+    {
+        var ids = x.Slot(Slot).Where(id => id > 0 && x.G.TryFind(id) is { Zone: Zone.Battlefield }).ToArray();
+        if (ids.Length > 0) new DelayedEffect([new DestroyIdsEffect(ids, IfAttacked)], Text).Apply(x);
+    }
+}
+
+/// <summary>Destroys these cards (indestructible, shielded and regenerating ones stay); with <see cref="IfAttacked"/>,
+/// only the ones that attacked this turn.</summary>
+public record DestroyIdsEffect(int[] Ids, bool IfAttacked = false) : Effect
+{
+    public override void Apply(EffectContext x)
+    {
+        foreach (var id in Ids)
+        {
+            if (x.G.TryFind(id) is not { Zone: Zone.Battlefield } f || IfAttacked && f.Card.AttackedTurn != x.G.Turn) continue;
+            var c = f.Card;
+            if (Rules.HasKeyword(x.G, c, "indestructible") || Rules.Shielded(x.G, c) || Rules.Regenerated(x.G, c)) continue;
+            new MoveAction(id, Zone.Graveyard) { Seat = x.Seat }.Apply(x.G);
+            x.G.Notes.Add(Strings.Get("log.rules.died", new { card = c.Id.Name }));
+        }
+    }
+}
+
+/// <summary>Vigor: "When Vigor is put into a graveyard from anywhere, shuffle it into its owner's library": the card
+/// itself, from its owner's graveyard (if it is still there).</summary>
+public record ShuffleSelfIntoLibraryEffect : Effect
+{
+    public override void Apply(EffectContext x)
+    {
+        if (x.G.TryFind(x.Source.CardId) is not { Zone: Zone.Graveyard } f) return;
+        x.Move(f.Card, Zone.Library);
+        GameState.Shuffle(x.G.Player(f.Card.Owner).Library, x.Seed ^ 0x5bd1 ^ f.Card.CardId);
+        x.G.Notes.Add(Strings.Get("log.rules.shuffledIn", new { card = f.Card.Id.Name }));
+    }
+}
+
+/// <summary>Whiptongue Hydra: "for each creature destroyed this way": X is how many this ability has destroyed so far.</summary>
+public record SetXDestroyedEffect : Effect
+{
+    public override void Apply(EffectContext x) => x.X = x.Destroyed.Count;
+}
+
+/// <summary>Nissa, Who Shakes the World: "You get an emblem with "Lands you control have indestructible."".</summary>
+public record EmblemEffect(Ability Emblem) : Effect
+{
+    public override void Apply(EffectContext x)
+    {
+        x.Me.Emblems.Add(Emblem);
+        x.G.Notes.Add(Strings.Get("log.rules.emblem", new { player = x.Me.Name, text = Emblem.Text }));
+    }
+}
+
+/// <summary>Gift, with more than one opponent: the one picked in <see cref="Slot"/> is the one the gift is promised
+/// to (<see cref="GameCard.GiftSeat"/>); a permanent spell gives it now.</summary>
+public record SetGiftEffect(int Slot) : Effect
+{
+    public override void Apply(EffectContext x)
+    {
+        if (x.Slot(Slot).FirstOrDefault(id => id < 0) is not (< 0 and var id)) return;
+        x.Source.GiftSeat = -id;
+        if (!x.Source.Info.FrontType.Contains("Instant") && !x.Source.Info.FrontType.Contains("Sorcery")) Rules.GiveGift(x.G, x.Seat, x.Source);
+    }
+}
+
+/// <summary>Endure N (Warden of the Grove: "it endures X"): N +1/+1 counters on it, or (the second label picked in
+/// <see cref="ModeSlot"/>, or if it's no longer on the battlefield) an N/N white Spirit creature token
+/// (<see cref="Spirit"/>). <see cref="N"/> &lt; 0: X.</summary>
+public record EndureEffect(CardRef Who, int N, int ModeSlot, TokenEffect Spirit) : Effect
+{
+    public override void Apply(EffectContext x)
+    {
+        var n = N < 0 ? x.X : N;
+        if (n <= 0) return;
+        var card = x.Cards(Who).FirstOrDefault(c => x.G.TryFind(c.CardId) is { Zone: Zone.Battlefield });
+        if (card != null && x.Slot(ModeSlot) is not [2, ..])
+        {
+            var made = Rules.CountersMade(x.G, x.G.Find(card.CardId).Player, n, "+1/+1", x.Seat);
+            new CounterAction(card.CardId, "+1/+1", made) { Seat = x.Seat }.Apply(x.G);
+            Rules.CountersPut(x.G, card, x.G.Find(card.CardId).Player, made);
+            return;
+        }
+        var oldX = x.X;
+        x.X = n;
+        Spirit.Apply(x);
+        x.X = oldX;
+    }
+}
+
+/// <summary>The Ozolith: "put those counters on The Ozolith": the counters the card that left had.</summary>
+public record EventCountersToSelfEffect : Effect
+{
+    public override void Apply(EffectContext x)
+    {
+        if (x.EventCardId is not { } id || (x.G.TryFind(id)?.Card ?? x.G.GoneTokens.GetValueOrDefault(id)) is not { } ev
+            || x.G.TryFind(x.Source.CardId) is not { Zone: Zone.Battlefield } me) return;
+        MoveAllCountersEffect.Put(x, ev.LastCounters, me.Card, me.Player);
+    }
+}
+
+/// <summary>The Ozolith: "move all counters from The Ozolith onto target creature".</summary>
+public record MoveAllCountersEffect(CardRef To) : Effect
+{
+    public override void Apply(EffectContext x)
+    {
+        if (x.G.TryFind(x.Source.CardId) is not { Zone: Zone.Battlefield } me) return;
+        if (x.Cards(To).FirstOrDefault() is not { } to || x.G.TryFind(to.CardId) is not { Zone: Zone.Battlefield } f || to == me.Card) return;
+        var counters = new SortedDictionary<string, int>(me.Card.Counters);
+        foreach (var (kind, n) in counters.Where(kv => kv.Value > 0)) new CounterAction(me.Card.CardId, kind, -n) { Seat = x.Seat }.Apply(x.G);
+        Put(x, counters, to, f.Player);
+    }
+
+    /// <summary>Each kind's counters onto <paramref name="to"/> (more +1/+1 ones with Hardened Scales and the like).</summary>
+    public static void Put(EffectContext x, IDictionary<string, int> counters, GameCard to, GamePlayer controller)
+    {
+        foreach (var (kind, n0) in counters.Where(kv => kv.Value > 0).ToList())
+        {
+            var n = Rules.CountersMade(x.G, controller, n0, kind, x.Seat);
+            new CounterAction(to.CardId, kind, n) { Seat = x.Seat }.Apply(x.G);
+            if (kind == "+1/+1") Rules.CountersPut(x.G, to, controller, n);
+        }
+    }
+}
+
+/// <summary>Ezuri's Predation: "For each creature your opponents control, create a 4/4 ... token. Each of those tokens
+/// fights a different one of those creatures." (the tokens just made, each with one of those creatures).</summary>
+public record TokensFightEachEffect(CardRef Those) : Effect
+{
+    public override void Apply(EffectContext x)
+    {
+        var tokens = x.Created.ToList();
+        var them = x.Cards(Those).ToList();
+        for (var i = 0; i < tokens.Count && i < them.Count; i++) FightEffect.Fight(x, tokens[i], them[i]);
+    }
+}
+
+/// <summary>Family's Favor: "Until end of turn, it gains "Whenever this creature deals combat damage to a player, ...""
+/// (<see cref="GameCard.TempAbilities"/>).</summary>
+public record GainAbilityEffect(CardRef Who, Ability Gained) : Effect
+{
+    public override void Apply(EffectContext x)
+    {
+        foreach (var c in x.Cards(Who).Where(c => x.G.TryFind(c.CardId) is { Zone: Zone.Battlefield }).ToList())
+            c.TempAbilities = [.. c.TempAbilities, Gained];
+        Rules.RefreshGrants(x.G);
+    }
+}
+
+/// <summary>"Remove a shield counter from it. If you do, ...": one counter of <see cref="Kind"/> off the card itself;
+/// none there, nothing after it happens.</summary>
+public record RemoveSelfCounterEffect(string Kind) : Effect
+{
+    public override void Apply(EffectContext x)
+    {
+        if (x.G.TryFind(x.Source.CardId) is not { Zone: Zone.Battlefield } f || f.Card.Counters.GetValueOrDefault(Kind) <= 0)
+        {
+            x.Stopped = true;
+            return;
+        }
+        new CounterAction(f.Card.CardId, Kind, -1) { Seat = x.Seat }.Apply(x.G);
+    }
+}
+
+/// <summary>Kodama of the East Tree: "put a permanent card with equal or lesser mana value from your hand onto the
+/// battlefield" (the mana value of the permanent that entered): picked next, from the cards that qualify.</summary>
+public record PutFromHandUpToEventMvEffect(CardFilter Filter) : Effect
+{
+    public override void Apply(EffectContext x)
+    {
+        if (x.EventCardId is not { } id || (x.G.TryFind(id)?.Card ?? x.G.GoneTokens.GetValueOrDefault(id)) is not { } ev) return;
+        var mv = (int)ev.Info.ManaValue;
+        var pick = new ChoiceSpec(ChoiceKind.Card, Strings.Get("rules.cardMvOrLess", new { n = mv }), Filter with { MaxManaValue = mv }, Zone.Hand, Whose.You, 0, 1);
+        Rules.Custom(x.G, x.Seat, x.Source, new Ability(AbilityKind.Triggered, x.Source.Id.Name, [new PutPickedByEffect(0)], true, [pick]));
+    }
+}
+
+/// <summary>The card picked in <see cref="Slot"/> onto the battlefield under its controller's control, marked as put
+/// there by the source (<see cref="GameCard.PutBy"/>).</summary>
+public record PutPickedByEffect(int Slot) : Effect
+{
+    public override void Apply(EffectContext x)
+    {
+        foreach (var id in x.Slot(Slot))
+            if (x.G.TryFind(id) is { Zone: not Zone.Battlefield } f)
+            {
+                f.Card.PutBy = x.Source.CardId;
+                new MoveAction(id, Zone.Battlefield, x.Seat) { Seat = x.Seat, ByEffect = true }.Apply(x.G);
+            }
+    }
+}
+
+/// <summary>Vivien's −2: "When you next cast a creature spell this turn, search your library for a creature card with
+/// lesser mana value, put it onto the battlefield, then shuffle" (<see cref="Rules.Cast"/>).</summary>
+public record NextCastSearchEffect(CardFilter Filter) : Effect
+{
+    public override void Apply(EffectContext x) => x.Me.NextCastSearches.Add((x.G.Turn, Filter, x.Source.CardId));
+}
+
+/// <summary>Vivien's +1: "Put your choice of a vigilance counter, a reach counter, or a trample counter on it" (the
+/// label picked in <see cref="Slot"/>).</summary>
+public record ChosenCounterEffect(CardRef Who, string[] Kinds, int Slot) : Effect
+{
+    public override void Apply(EffectContext x)
+    {
+        if (x.Slot(Slot) is not [var pick, ..] || pick < 1 || pick > Kinds.Length) return;
+        var kind = Kinds[pick - 1];
+        foreach (var c in x.Cards(Who).ToList())
+            if (x.G.TryFind(c.CardId) is { Zone: Zone.Battlefield } f)
+                new CounterAction(c.CardId, kind, Rules.CountersMade(x.G, f.Player, 1, kind, x.Seat)) { Seat = x.Seat }.Apply(x.G);
+    }
+}
+
+/// <summary>Emergent Woodwurm: "look at the top X cards of your library, where X is its power. You may put a permanent
+/// card with mana value X or less from among them onto the battlefield. Put the rest on the bottom of your library in a
+/// random order.": X from the creature now, the pick asked next.</summary>
+public record LookPowerPutEffect(CardFilter Filter, Zone To) : Effect
+{
+    public override void Apply(EffectContext x)
+    {
+        var n = x.G.TryFind(x.Source.CardId) is { Zone: Zone.Battlefield } f ? Math.Max(0, Rules.Power(x.G, f.Player, f.Card) ?? 0) : Math.Max(0, x.Source.LastPower);
+        if (n <= 0) return;
+        var pick = new ChoiceSpec(ChoiceKind.Top, Strings.Get("rules.lookPowerPut", new { n }), Filter with { MaxManaValue = n }, Zone.Library, Whose.You, 0, 1, Look: n);
+        Rules.Custom(x.G, x.Seat, x.Source, new Ability(AbilityKind.Triggered, x.Source.Id.Name, [new LookPutEffect(n, 0, To, false)], true, [pick]));
+    }
+}
+
+/// <summary>Backup N: "When this creature enters, put N +1/+1 counters on target creature. If that's another creature,
+/// it gains the following abilities until end of turn." (<see cref="Keywords"/>, <see cref="Abilities"/>).</summary>
+public record BackupEffect(int Slot, int N, string[] Keywords, Ability[] Abilities) : Effect
+{
+    public override void Apply(EffectContext x)
+    {
+        foreach (var c in x.Cards(new CardRef(Slot)).ToList())
+        {
+            if (x.G.TryFind(c.CardId) is not { Zone: Zone.Battlefield } f) continue;
+            var made = Rules.CountersMade(x.G, f.Player, N, "+1/+1", x.Seat);
+            new CounterAction(c.CardId, "+1/+1", made) { Seat = x.Seat }.Apply(x.G);
+            Rules.CountersPut(x.G, c, f.Player, made);
+            if (c.CardId == x.Source.CardId) continue;
+            c.TempKeywords.UnionWith(Keywords);
+            if (Abilities.Length > 0)
+            {
+                c.TempAbilities = [.. c.TempAbilities, .. Abilities];
+                Rules.RefreshGrants(x.G);
+            }
+            x.G.Notes.Add(Strings.Get("log.rules.backup", new { card = c.Id.Name, source = x.Source.Id.Name }));
+        }
+    }
+}
+
+/// <summary>Graft: "Whenever another creature enters, you may move a +1/+1 counter from this permanent onto it."</summary>
+public record GraftMoveEffect : Effect
+{
+    public override void Apply(EffectContext x)
+    {
+        if (x.G.TryFind(x.Source.CardId) is not { Zone: Zone.Battlefield } me || me.Card.Counters.GetValueOrDefault("+1/+1") <= 0) return;
+        if (x.EventCardId is not { } id || x.G.TryFind(id) is not { Zone: Zone.Battlefield } to || id == me.Card.CardId) return;
+        new CounterAction(me.Card.CardId, "+1/+1", -1) { Seat = x.Seat }.Apply(x.G);
+        var n = Rules.CountersMade(x.G, to.Player, 1, "+1/+1", x.Seat);
+        new CounterAction(id, "+1/+1", n) { Seat = x.Seat }.Apply(x.G);
+        Rules.CountersPut(x.G, to.Card, to.Player, n);
+    }
+}
+
+/// <summary>Paradigm: the copy is cast ("whenever you cast" sees it), then does what the spell does.</summary>
+public record ParadigmCastEffect : Effect
+{
+    public override void Apply(EffectContext x)
+    {
+        x.G.Notes.Add(Strings.Get("log.rules.paradigmCast", new { player = x.Me.Name, card = x.Source.Id.Name }));
+        Rules.Cast(x.G, x.Source, x.Me);
+    }
+}
+
+/// <summary>Eternalize / embalm: "Create a token that's a copy of it, except it's a 4/4 black Zombie with no mana cost"
+/// (<see cref="Eternal"/>) / "except it's a white Zombie ... with no mana cost".</summary>
+public record EternalizeEffect(bool Eternal) : Effect
+{
+    public override void Apply(EffectContext x)
+    {
+        var me = x.Me;
+        var copy = x.Source.Clone();
+        copy.ResetBattlefieldState();
+        copy.CardId = x.G.NextCardId++;
+        copy.Owner = x.Seat;
+        copy.IsToken = true;
+        copy.IsCommander = false;
+        copy.TimesCast = 0;
+        copy.Imprinted = [];
+        copy.UntilLeaves = [];
+        copy.Counters.Clear();
+        var info = x.Source.Info;
+        var type = info.Type.Split(" // ")[0];
+        type = type.Contains(" — ") ? type.Contains("Zombie") ? type : type + " Zombie" : type + " — Zombie";
+        copy.Info = info with
+        {
+            Type = type, ManaCost = null, ManaValue = 0, Colors = Eternal ? "B" : "W",
+            Power = Eternal ? "4" : info.Power, Toughness = Eternal ? "4" : info.Toughness,
+        };
+        (copy.X, copy.Y) = x.G.FreeSpot(me, copy, null);
+        me.Battlefield.Add(copy);
+        x.G.BringToFront(copy);
+        Rules.Entered(x.G, copy, me);
+        Rules.Created(x.G, copy, me);
+        x.G.Notes.Add(Strings.Get(Eternal ? "log.rules.eternalized" : "log.rules.embalmed", new { card = copy.Id.Name }));
     }
 }

@@ -66,7 +66,10 @@
           {
             "effect": "token",
             "n": 1,
-            "label": "2/2 Samurai"
+            "label": "2/2 Samurai",
+            "keywords": [
+              "double"
+            ]
           }
         ],
         "supported": true,

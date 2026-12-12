@@ -23,7 +23,10 @@
           {
             "effect": "token",
             "n": 1,
-            "label": "3/3 Bird"
+            "label": "3/3 Bird",
+            "keywords": [
+              "flying"
+            ]
           }
         ],
         "supported": true,

@@ -21,10 +21,12 @@
         "text": "{B}, {T}, Sacrifice another creature: Create X 2/2 black Zombie creature tokens, where X is the sacrificed creature's power.",
         "effects": [
           {
-            "effect": "byHand",
-            "text": "Create X 2/2 black Zombie creature tokens, where X is the sacrificed creature's power."
+            "effect": "token",
+            "n": -1,
+            "label": "2/2 Zombie"
           }
         ],
+        "supported": true,
         "choices": [
           {
             "kind": "card",
@@ -64,6 +66,9 @@
             "max": 1,
             "other": true
           }
+        },
+        "xFrom": {
+          "sacrificedPower": true
         }
       }
     ],

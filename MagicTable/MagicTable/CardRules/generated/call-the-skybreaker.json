@@ -19,7 +19,10 @@
           {
             "effect": "token",
             "n": 1,
-            "label": "5/5 Elemental"
+            "label": "5/5 Elemental",
+            "keywords": [
+              "flying"
+            ]
           }
         ],
         "supported": true,

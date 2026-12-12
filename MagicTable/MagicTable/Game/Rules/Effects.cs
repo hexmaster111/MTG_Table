@@ -12,6 +12,8 @@ public sealed record CardRef(int Slot = -1, bool Self = false, bool Event = fals
 {
     /// <summary>"those tokens": the ones made so far by this ability.</summary>
     public bool Created { get; init; }
+    /// <summary>Oran-Rief: "each green creature that entered this turn" (with <see cref="Group"/>).</summary>
+    public bool EnteredThisTurn { get; init; }
 }
 
 /// <summary>Everything an effect needs while it runs.</summary>
@@ -37,8 +39,9 @@ public sealed class EffectContext
     public readonly List<int> Destroyed = [];
     /// <summary>Dice rolled so far (Luck Bobblehead: "for each even result").</summary>
     public readonly List<int> Rolls = [];
-    /// <summary>Toughness of what was just sacrificed (Entrapment Maneuver).</summary>
-    public int SacrificedToughness;
+    /// <summary>Toughness of what was just sacrificed (Entrapment Maneuver); its power and mana value (a spell's
+    /// "the sacrificed creature's power": <see cref="SetXSacrificedEffect"/>).</summary>
+    public int SacrificedToughness, SacrificedPower, SacrificedManaValue;
 
     public GamePlayer Me => G.Player(Seat);
 
@@ -49,7 +52,7 @@ public sealed class EffectContext
         if (r.Event) return EventCardId is { } e && G.TryFind(e) is { Zone: Zone.Battlefield } ev ? [ev.Card] : [];
         if (r.Group is { } f)
             return G.Players.Where(p => Rules.IsWhose(r.GroupWhose, p.Seat, Seat))
-                .SelectMany(p => p.Battlefield).Where(f.Matches).ToList();
+                .SelectMany(p => p.Battlefield).Where(c => f.Matches(c) && (!r.EnteredThisTurn || c.EnteredTurn == G.Turn)).ToList();
         return Slot(r.Slot).Where(id => id > 0).Select(id => G.TryFind(id)?.Card).OfType<GameCard>().ToList();
     }
 
@@ -100,6 +103,27 @@ public sealed class EffectContext
 [JsonDerivedType(typeof(AttachedBoostEffect), "attachedBoost")]
 [JsonDerivedType(typeof(ExtraManaEffect), "extraMana")]
 [JsonDerivedType(typeof(LandManaDoubleEffect), "landManaDouble")]
+[JsonDerivedType(typeof(TypeManaExtraEffect), "typeManaExtra")]
+[JsonDerivedType(typeof(EmblemEffect), "emblem")]
+[JsonDerivedType(typeof(SetGiftEffect), "setGift")]
+[JsonDerivedType(typeof(EndureEffect), "endure")]
+[JsonDerivedType(typeof(DevourDeadEffect), "devourDead")]
+[JsonDerivedType(typeof(LookTopEffect), "lookTop")]
+[JsonDerivedType(typeof(NextCastSearchEffect), "nextCastSearch")]
+[JsonDerivedType(typeof(ChosenCounterEffect), "chosenCounter")]
+[JsonDerivedType(typeof(LookPowerPutEffect), "lookPowerPut")]
+[JsonDerivedType(typeof(BackupEffect), "backup")]
+[JsonDerivedType(typeof(GraftMoveEffect), "graftMove")]
+[JsonDerivedType(typeof(CastCopyEffect), "castCopy")]
+[JsonDerivedType(typeof(EternalizeEffect), "eternalize")]
+[JsonDerivedType(typeof(CastFromTopEffect), "castFromTop")]
+[JsonDerivedType(typeof(EventCountersToSelfEffect), "eventCountersToSelf")]
+[JsonDerivedType(typeof(MoveAllCountersEffect), "moveAllCounters")]
+[JsonDerivedType(typeof(TokensFightEachEffect), "tokensFightEach")]
+[JsonDerivedType(typeof(GainAbilityEffect), "gainAbility")]
+[JsonDerivedType(typeof(RemoveSelfCounterEffect), "removeSelfCounter")]
+[JsonDerivedType(typeof(PutFromHandUpToEventMvEffect), "putFromHandUpToEventMv")]
+[JsonDerivedType(typeof(PutPickedByEffect), "putPickedBy")]
 [JsonDerivedType(typeof(SkipDrawEffect), "skipDraw")]
 [JsonDerivedType(typeof(HideawayEffect), "hideaway")]
 [JsonDerivedType(typeof(TokenExtraEffect), "tokenExtra")]
@@ -156,6 +180,7 @@ public sealed class EffectContext
 [JsonDerivedType(typeof(GainControlEffect), "gainControl")]
 [JsonDerivedType(typeof(RegenerateEffect), "regenerate")]
 [JsonDerivedType(typeof(SetXManaValueEffect), "setXManaValue")]
+[JsonDerivedType(typeof(SetXSacrificedEffect), "setXSacrificed")]
 [JsonDerivedType(typeof(PlayerGroupPumpEffect), "playerGroupPump")]
 [JsonDerivedType(typeof(OwnersRegainEffect), "ownersRegain")]
 [JsonDerivedType(typeof(AttachToEventEffect), "attachToEvent")]
@@ -202,7 +227,7 @@ public sealed class EffectContext
 [JsonDerivedType(typeof(ReturnSelfEffect), "returnSelf")]
 [JsonDerivedType(typeof(CountersPerRollEffect), "countersPerRoll")]
 [JsonDerivedType(typeof(ImprintEffect), "imprint")]
-[JsonDerivedType(typeof(CastCopyEffect), "castCopy")]
+[JsonDerivedType(typeof(ParadigmCastEffect), "paradigmCast")]
 [JsonDerivedType(typeof(EnchantPlayerEffect), "enchantPlayer")]
 [JsonDerivedType(typeof(EventToLibraryEffect), "eventToLibrary")]
 [JsonDerivedType(typeof(SearchOtherLibraryEffect), "searchOtherLibrary")]
@@ -298,6 +323,12 @@ public sealed class EffectContext
 [JsonDerivedType(typeof(RevealTopSplitEffect), "revealTopSplit")]
 [JsonDerivedType(typeof(HandTopBottomEffect), "handTopBottom")]
 [JsonDerivedType(typeof(BecomeFrogEffect), "becomeFrog")]
+[JsonDerivedType(typeof(DelayedDestroyEffect), "delayedDestroy")]
+[JsonDerivedType(typeof(UnpreventableCombatEffect), "unpreventableCombat")]
+[JsonDerivedType(typeof(VigorEffect), "vigor")]
+[JsonDerivedType(typeof(ShuffleSelfIntoLibraryEffect), "shuffleSelfIn")]
+[JsonDerivedType(typeof(SetXDestroyedEffect), "setXDestroyed")]
+[JsonDerivedType(typeof(DestroyIdsEffect), "destroyIds")]
 public abstract record Effect
 {
     public virtual void Apply(EffectContext x) { }
@@ -336,6 +367,19 @@ public record LifeEffect(Who Who, int Delta, int Slot = -1) : Effect
     public override void Apply(EffectContext x)
     {
         var d = PerX ? Delta * x.X : Delta;
+        // Myr Battlesphere, Hellrider: "the player or planeswalker it's attacking": the planeswalker, when it attacks one
+        // (none if that planeswalker is gone).
+        if (Who == Who.Defending && Damage && d < 0
+            && (x.EventCardId is { } de && x.G.TryFind(de) is { } df ? df.Card : x.Source) is { AttackWalker: not null } attacker)
+        {
+            if (Rules.AttackedWalker(x.G, attacker) is not { } w) return;
+            x.Touched.Add(w.CardId);
+            if (Rules.PreventDamage(x.G, w, x.Source, -d)) return;
+            Rules.LoseLoyalty(w, -d);
+            Rules.Damaged(x.G, x.Source, w, 0, -d, false);
+            return;
+        }
+        if (d < 0 && Damage && Rules.Fogged(x.G, x.Source, false)) return;
         foreach (var p in x.Players(Who, Slot))
         {
             if (d > 0) Rules.GainLife(x.G, p.Seat, d);
@@ -371,7 +415,7 @@ public record DamageEffect(int N, CardRef To) : Effect
     {
         var n = N < 0 ? x.X : N;
         if (n <= 0) return;
-        if (To.Slot >= 0)
+        if (To.Slot >= 0 && !Rules.Fogged(x.G, x.Source, false))
             foreach (var p in x.Players(Who.Target, To.Slot))
             {
                 p.Life -= n;
@@ -384,7 +428,7 @@ public record DamageEffect(int N, CardRef To) : Effect
         foreach (var c in x.Cards(To))
         {
             x.Touched.Add(c.CardId);
-            if (Rules.PreventDamage(x.G, c, x.Source)) continue;
+            if (Rules.PreventDamage(x.G, c, x.Source, n)) continue;
             x.DamageDealt += n;
             Rules.DamagedBy(x.G, c, x.Source);
             if (c.Type.Contains("Planeswalker"))
@@ -414,7 +458,7 @@ public record MoveEffect(CardRef What, Zone To, bool Tapped = false, bool Destro
         if (UntilLeaves && sourceOut == null) return;
         foreach (var c in x.Cards(What).ToList())
         {
-            if (Destroy && (c.Info.Keywords.Contains("indestructible") || Rules.Shielded(x.G, c) || !NoRegen && Rules.Regenerated(x.G, c))) continue;
+            if (Destroy && (Rules.HasKeyword(x.G, c, "indestructible") || Rules.Shielded(x.G, c) || !NoRegen && Rules.Regenerated(x.G, c))) continue;
             int? toSeat = To == Zone.Battlefield && ToController ? x.Seat : To == Zone.Battlefield && ToOwner ? c.Owner : null;
             new MoveAction(c.CardId, To, toSeat, Bottom: Bottom, Tapped: Tapped) { Seat = x.Seat }.Apply(x.G);
             // Oblivion Ring: "the exiled card" is the one it exiled. Tribunal: back when it leaves.
@@ -508,12 +552,34 @@ public record PlayerMayEffect(Who Who, int Slot, Ability Then) : Effect
 /// <summary>Moment's Peace: "Prevent all combat damage that would be dealt this turn".</summary>
 public record FogEffect : Effect
 {
+    /// <summary>Arachnogenesis: only damage from these creatures ("non-Spider creatures"); null: all.</summary>
+    public CardFilter? By { get; init; }
+    /// <summary>Obscuring Haze: "creatures your opponents control".</summary>
+    public Whose ByWhose { get; init; }
+    /// <summary>"Prevent all damage" (not only combat damage).</summary>
+    public bool AllDamage { get; init; }
+    /// <summary>Whose damage, as written ("non-Spider creatures"), for the log.</summary>
+    public string? What { get; init; }
+
     public override void Apply(EffectContext x)
     {
-        x.G.FogTurn = x.G.Turn;
-        x.G.Notes.Add(Strings.Get("log.rules.fog"));
+        if (By == null && !AllDamage)
+        {
+            x.G.FogTurn = x.G.Turn;
+            x.G.Notes.Add(Strings.Get("log.rules.fog"));
+            return;
+        }
+        x.G.Fogs.Add(new DamageFog(x.G.Turn, x.Seat, By ?? CardFilter.Parse("creature"), ByWhose, !AllDamage));
+        x.G.Notes.Add(Strings.Get(AllDamage ? "log.rules.fogAllBy" : "log.rules.fogBy", new { what = What ?? "" }));
     }
 }
+
+/// <summary>Questing Beast: "Combat damage that would be dealt by creatures you control can't be prevented."</summary>
+public record UnpreventableCombatEffect : Effect;
+
+/// <summary>Vigor: "If damage would be dealt to another creature you control, prevent that damage. Put a +1/+1 counter on
+/// that creature for each 1 damage prevented this way."</summary>
+public record VigorEffect : Effect;
 
 /// <summary>Coiling Oracle: "reveal the top card of your library. If it's a land card, put it onto the battlefield.
 /// Otherwise, put that card into your hand."</summary>
@@ -577,7 +643,7 @@ public record DestroyAllEffect(CardFilter Filter, Whose Whose) : Effect
         var all = x.G.Players.Where(p => Rules.IsWhose(Whose, p.Seat, x.Seat))
             .Where(p => !HitBySelf || x.Source.HitSeatsTurn == x.G.Turn && x.Source.HitSeats.Contains(p.Seat)).SelectMany(p => p.Battlefield)
             .Where(c => ManaValueX switch { 1 => c.Info.ManaValue == x.X, 2 => c.Info.ManaValue <= x.X, _ => true })
-            .Where(c => c != x.Source && Filter.Matches(c) && (Exile || !c.Info.Keywords.Contains("indestructible"))
+            .Where(c => c != x.Source && Filter.Matches(c) && (Exile || !Rules.HasKeyword(x.G, c, "indestructible"))
                         && !(ExceptCreated && x.Created.Contains(c)) && c.CardId != Except).ToList();
         foreach (var c in all)
             if (x.G.TryFind(c.CardId) is { Zone: Zone.Battlefield })
@@ -616,6 +682,8 @@ public record SacrificeEffect(CardRef What, bool StopIfNone = false) : Effect
             if (x.G.TryFind(c.CardId) is { Zone: Zone.Battlefield } f)
             {
                 x.SacrificedToughness += Math.Max(0, Rules.Toughness(x.G, f.Player, c, true) ?? 0);
+                x.SacrificedPower += Math.Max(0, Rules.Power(x.G, f.Player, c) ?? 0);
+                x.SacrificedManaValue += c.FaceDown ? 0 : (int)c.Info.ManaValue;
                 Rules.Sacrifice(x.G, f.Player.Seat, c);
                 done++;
             }
@@ -682,10 +750,10 @@ public record CounterEffect(int N, string Kind, CardRef Who) : Effect
             if (IfType != null && !c.Type.Contains(IfType)) continue;
             var n = N < 0 ? x.X : N;
             if (n == 0) continue;
-            if (Kind == "+1/+1" && x.G.TryFind(c.CardId) is { } owner) n = Rules.CountersMade(x.G, owner.Player, n);
+            if (x.G.TryFind(c.CardId) is { } owner) n = Rules.CountersMade(x.G, owner.Player, n, Kind, x.Seat);
             new CounterAction(c.CardId, Kind, n) { Seat = x.Seat }.Apply(x.G);
             if (Kind.StartsWith('-')) x.Touched.Add(c.CardId);
-            if (Kind == "+1/+1" && n > 0 && x.G.TryFind(c.CardId) is { Zone: Zone.Battlefield } f) Rules.CountersPut(x.G, c, f.Player);
+            if (Kind == "+1/+1" && n > 0 && x.G.TryFind(c.CardId) is { Zone: Zone.Battlefield } f) Rules.CountersPut(x.G, c, f.Player, n);
         }
     }
 }
@@ -731,6 +799,8 @@ public record TokenEffect(int N, string Label, bool Tapped, int PlayerSlot = -1,
     public bool PerCard { get; init; }
     /// <summary>Clown Car: "For each odd result, create ...".</summary>
     public bool PerOddRoll { get; init; }
+    /// <summary>"... token with decayed", "... with haste": given to the tokens for as long as they're on the battlefield.</summary>
+    public string[]? Keywords { get; init; }
 
     public override void Apply(EffectContext x)
     {
@@ -756,6 +826,8 @@ public record TokenEffect(int N, string Label, bool Tapped, int PlayerSlot = -1,
             var made = p.Battlefield.Skip(before).Take(n).ToList(); // not Chatterfang's extra ones
             if (XSize)
                 foreach (var t in made) t.Info = t.Info with { Power = x.X.ToString(), Toughness = x.X.ToString() };
+            if (Keywords is { Length: > 0 } kws)
+                foreach (var t in made) t.AnimatedKeywords = [.. t.AnimatedKeywords.Union(kws)];
             if (Attacking) Rules.PutAttacking(x.G, p, made);
             x.Created.AddRange(made);
         }
@@ -1177,9 +1249,9 @@ public record SearchEffect(SearchAbility Search, int Slot) : Effect
         var picks = (Slot < x.Answers.Length ? x.Answers[Slot] : []).Select(id => p.Library.First(c => c.CardId == id)).ToList();
         for (var i = 0; i < picks.Count; i++)
         {
-            var to = Search.Split && i > 0 ? Zone.Hand : Search.To;
+            var to = Search.Split && i > 0 ? Zone.Hand : Search.LandsToBattlefield && picks[i].Info.FrontType.Contains("Land") ? Zone.Battlefield : Search.To;
             if (to == Zone.Library) continue; // on top after the shuffle, below
-            x.Move(picks[i], to, Search.Tapped || Search.Split, to == Zone.Battlefield ? x.Seat : null);
+            x.Move(picks[i], to, Search.Tapped || Search.Split || Search.LandsToBattlefield, to == Zone.Battlefield ? x.Seat : null);
         }
         if (Search.UntapIfFourLands && p.Battlefield.Count(c => c.IsLand) >= 4)
             foreach (var c in picks) c.Tapped = false;
@@ -1320,6 +1392,22 @@ public record ExtraManaEffect(string Units) : Effect;
 /// <summary>Mirari's Wake: "Whenever you tap a land for mana, add one mana of any type that land produced." Counted by
 /// the automatic payment as more mana from each of its controller's lands (<see cref="ManaPayment.Extras"/>).</summary>
 public record LandManaDoubleEffect : Effect;
+
+/// <summary>Static, Ravenous Slime: "If a creature an opponent controls would die, instead exile it and put a number of
+/// +1/+1 counters equal to that creature's power on this creature" (MoveAction).</summary>
+public record DevourDeadEffect : Effect;
+
+/// <summary>Static, Vivien, Monsters' Advocate: "You may look at the top card of your library any time" (shown on the
+/// player's phone).</summary>
+public record LookTopEffect : Effect;
+
+/// <summary>Static, Vivien: "You may cast creature spells from the top of your library" (<see cref="Filter"/>).</summary>
+public record CastFromTopEffect(CardFilter Filter) : Effect;
+
+/// <summary>Nissa, Who Shakes the World: "Whenever you tap a Forest for mana, add an additional {G}"; Vernal Bloom
+/// (<see cref="AllPlayers"/>): "Whenever a Forest is tapped for mana, its controller adds an additional {G}". Counted by
+/// the automatic payment as more mana from those permanents.</summary>
+public record TypeManaExtraEffect(CardFilter Filter, string Units, bool AllPlayers = false) : Effect;
 
 /// <summary>Animate Dead entering: the creature card picked comes back from its graveyard under your control (tapped
 /// for Dance of the Dead) and this aura is attached to it.</summary>
@@ -1798,9 +1886,12 @@ public record GraveyardBoostEffect(int P, int T, int Per) : Effect;
 /// pool (<see cref="GamePlayer.Pool"/>), spent first by the automatic payment.</summary>
 public record AddManaEffect(string Units, string? PerCounter = null) : Effect
 {
+    /// <summary>X of it (Sacrifice: "an amount of {B} equal to ...").</summary>
+    public bool PerX { get; init; }
+
     public override void Apply(EffectContext x)
     {
-        var times = PerCounter is { } k ? (x.G.TryFind(x.Source.CardId) is { Zone: Zone.Battlefield } f ? f.Card.Counters.GetValueOrDefault(k) : 0) : 1;
+        var times = PerX ? x.X : PerCounter is { } k ? (x.G.TryFind(x.Source.CardId) is { Zone: Zone.Battlefield } f ? f.Card.Counters.GetValueOrDefault(k) : 0) : 1;
         if (times <= 0) return;
         var add = string.Concat(Enumerable.Repeat(Units, times));
         x.Me.Pool += add;
@@ -1926,7 +2017,7 @@ public record DamageCardEffect(int CardId, int N) : Effect
     {
         if (x.G.TryFind(CardId) is not { Zone: Zone.Battlefield } f) return;
         x.Touched.Add(CardId);
-        if (Rules.PreventDamage(x.G, f.Card, x.Source)) return;
+        if (Rules.PreventDamage(x.G, f.Card, x.Source, N)) return;
         f.Card.Boosts.Add(new Boost(0, -N, null, Damage: true));
     }
 }
@@ -1956,6 +2047,14 @@ public record MoveCounterEffect(string Kind, int Slot) : Effect
 }
 
 /// <summary>Aura Mutation: "where X is that enchantment's mana value": X is the mana value of the card in <see cref="Slot"/>.</summary>
+/// <summary>A spell's "the sacrificed creature's power / toughness / mana value": X from its sacrifice step (an
+/// additional cost the game pays as the spell resolves).</summary>
+public record SetXSacrificedEffect(XCount Of) : Effect
+{
+    public override void Apply(EffectContext x) =>
+        x.X = Of.SacrificedPower ? x.SacrificedPower : Of.SacrificedManaValue ? x.SacrificedManaValue : x.SacrificedToughness;
+}
+
 public record SetXManaValueEffect(int Slot) : Effect
 {
     public override void Apply(EffectContext x)
@@ -2093,10 +2192,20 @@ public record ControlEnchantedEffect : Effect;
 /// colorless); it has only <see cref="Keywords"/>.</summary>
 public record BecomeAttachedEffect(string Subtypes, int Power, int Toughness, string? Colors = null, string? CardTypes = null, string[]? Keywords = null) : Effect
 {
+    /// <summary>Song of the Dryads: "Enchanted permanent is a colorless Forest land": only a land of basic type
+    /// <see cref="Subtypes"/>, tapping for its color, with no other abilities (<see cref="Power"/> unused).</summary>
+    public bool Land { get; init; }
+
+    private static readonly Dictionary<string, string> BasicMana = new()
+        { ["Plains"] = "W", ["Island"] = "U", ["Swamp"] = "B", ["Mountain"] = "R", ["Forest"] = "G" };
+
     public CardInfo Become(CardInfo real)
     {
         var front = real.FrontType.Split(" — ")[0];
         var supers = string.Join(" ", front.Split(' ').Where(w => w is "Legendary" or "Snow" or "Basic" or "World"));
+        if (Land)
+            return new CardInfo((supers + " Land").Trim() + " — " + Subtypes, null, null, BasicMana.GetValueOrDefault(Subtypes, ""))
+                { Colors = Colors ?? "", ManaValue = real.ManaValue };
         var types = CardTypes is { } ct ? (supers + " " + ct).Trim() : front;
         return new CardInfo(types + " — " + Subtypes, Power.ToString(), Toughness.ToString())
             { Colors = Colors ?? real.Colors, ManaValue = real.ManaValue, Keywords = Keywords ?? [] };
@@ -2262,7 +2371,7 @@ public record CastVoteEffect(int VoteId, int Slot, int Voters) : Effect
         }
         var most = counts.Values.Max();
         foreach (var id in counts.Where(kv => kv.Value == most).Select(kv => kv.Key))
-            if (x.G.TryFind(id) is { Zone: Zone.Battlefield } f && !f.Card.Info.Keywords.Contains("indestructible") && !Rules.Shielded(x.G, f.Card) && !Rules.Regenerated(x.G, f.Card))
+            if (x.G.TryFind(id) is { Zone: Zone.Battlefield } f && !Rules.HasKeyword(x.G, f.Card, "indestructible") && !Rules.Shielded(x.G, f.Card) && !Rules.Regenerated(x.G, f.Card))
                 new MoveAction(id, Zone.Graveyard) { Seat = x.Seat }.Apply(x.G);
     }
 }
@@ -2505,7 +2614,7 @@ public record ScythecatEffect(int Slot) : Effect
             if (second) x.G.Notes.Add(Strings.Get("log.rules.doubled", new { card = c.Id.Name }));
             if (n <= 0) continue;
             new CounterAction(c.CardId, "+1/+1", n) { Seat = x.Seat }.Apply(x.G);
-            if (x.G.TryFind(c.CardId) is { } f) Rules.CountersPut(x.G, c, f.Player);
+            if (x.G.TryFind(c.CardId) is { } f) Rules.CountersPut(x.G, c, f.Player, n);
         }
     }
 }

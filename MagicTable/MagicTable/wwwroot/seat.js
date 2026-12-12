@@ -352,7 +352,9 @@ function renderGame() {
     $('lib-count').textContent = `(${mine.libraryCount})`;
     setHtml($('library-actions'), actionButtons(libraryActions)
         + `<button data-browse="scry">${th('library.scry')}</button><button data-browse="all">${th('library.search')}</button>`
-        + `<button data-browse="top">${th('library.lookTop')}</button>`);
+        + `<button data-browse="top">${th('library.lookTop')}</button>`
+        // Vivien, Monsters' Advocate: "You may look at the top card of your library any time".
+        + (mine.topCard ? `<button data-top-card="${mine.topCard.cardId}">${th('library.topCard', { name: esc(mine.topCard.name ?? '') })}</button>` : ''));
     $('sideboard-section').hidden = !mine.sideboard?.length;
     $('side-count').textContent = `(${mine.sideboard?.length ?? 0})`;
     setHtml($('player-actions'), actionButtons(playerActions.filter(a => a.id !== 'nextTurn' || game.activeSeat === seatIndex)));
@@ -469,7 +471,7 @@ async function fetchLibrary() {
 const runAction = (list, id) => list.find(a => a.id === id)?.run(seatIndex);
 
 $('game').onclick = e => {
-    const el = e.target.closest('[data-reveal-open],[data-reveal-close],[data-back-in],[data-go-out],[data-not-dead],[data-mopen],[data-phase],[data-life],[data-card],[data-action],[data-start],[data-browse],[data-cmd-dmg],[data-cmd-tax],[data-cols],[data-bf-seat],[data-bf-zone],[data-bf-card],[data-bf-pick],[data-mgroup],[data-untap-mana],[data-hint],[data-hint-cast],[data-hint-go],[data-hint-all],[data-hint-skip],[data-hint-more],[data-mana-seg],[data-played-open],' + DICE_TRAY_SELECTOR);
+    const el = e.target.closest('[data-reveal-open],[data-reveal-close],[data-back-in],[data-go-out],[data-not-dead],[data-mopen],[data-phase],[data-life],[data-card],[data-top-card],[data-action],[data-start],[data-browse],[data-cmd-dmg],[data-cmd-tax],[data-cols],[data-bf-seat],[data-bf-zone],[data-bf-card],[data-bf-pick],[data-mgroup],[data-untap-mana],[data-hint],[data-hint-cast],[data-hint-go],[data-hint-all],[data-hint-skip],[data-hint-more],[data-mana-seg],[data-played-open],' + DICE_TRAY_SELECTOR);
     if (!el) return;
     if (el.dataset.revealClose !== undefined) return closeReveal();
     if (el.dataset.revealOpen !== undefined) {
@@ -531,6 +533,7 @@ $('game').onclick = e => {
     if (el.dataset.cmdTax) return commanderTax(seatIndex, el);
     if (el.dataset.life) return act(seatIndex, { kind: 'life', delta: +el.dataset.life });
     if (el.dataset.card) return openSheet({ type: 'card', cardId: +el.dataset.card, zone: 'Hand' });
+    if (el.dataset.topCard) return openSheet({ type: 'card', cardId: +el.dataset.topCard, zone: 'Library', back: { type: 'library', top: 1 } });
     if (el.dataset.start === 'hand') return act(seatIndex, { kind: 'mulligan', count: 7 });
     if (el.dataset.start === 'commander') return openSheet({ type: 'library', top: null, commander: true });
     if (el.dataset.browse === 'all') return openSheet({ type: 'library', top: null });
@@ -816,11 +819,12 @@ function renderSheet() {
 }
 
 $('sheet').onclick = async e => {
-    const el = e.target.closest('[data-attack-one],[data-block-one],[data-leave-combat],[data-attack-pick],[data-attack-target],[data-attack-go],[data-attack-back],[data-close],[data-card],[data-action],[data-cols],[data-scry-move],[data-scry-shift],[data-scry-done],[data-shuffle-close],[data-show-all],[data-to-command],[data-counter],[data-pick-count],[data-pick-target],[data-pick-from],[data-pick-mode],[data-pick-to],[data-pick-go],[data-pick-back],[data-pick-card],[data-pick-done],[data-ability],[data-choose],[data-choose-clear],[data-choose-go],[data-choose-skip],[data-choose-more],[data-attached-open]');
+    const el = e.target.closest('[data-attack-one],[data-attack-walker-one],[data-block-one],[data-leave-combat],[data-attack-pick],[data-attack-target],[data-attack-walker],[data-attack-go],[data-attack-back],[data-close],[data-card],[data-action],[data-cols],[data-scry-move],[data-scry-shift],[data-scry-done],[data-shuffle-close],[data-show-all],[data-to-command],[data-counter],[data-pick-count],[data-pick-target],[data-pick-from],[data-pick-mode],[data-pick-to],[data-pick-go],[data-pick-back],[data-pick-card],[data-pick-done],[data-ability],[data-choose],[data-choose-clear],[data-choose-go],[data-choose-skip],[data-choose-more],[data-attached-open]');
     if (!el) return;
     if (sheet?.type === 'choose' && el.dataset.close === undefined && el.dataset.cols === undefined) return onChooseClick(el);
     if (sheet?.type === 'attack' && el.dataset.close === undefined) return onAttackClick(el);
     if (el.dataset.attackOne) return act(seatIndex, attackPlace(cardOnField(+sheet.cardId), +el.dataset.attackOne)).then(closeSheet);
+    if (el.dataset.attackWalkerOne) return act(seatIndex, attackPlace(cardOnField(+sheet.cardId), undefined, undefined, +el.dataset.attackWalkerOne)).then(closeSheet);
     if (el.dataset.blockOne) return act(seatIndex, blockPlace(cardOnField(+sheet.cardId), +el.dataset.blockOne)).then(closeSheet);
     if (el.dataset.leaveCombat !== undefined) return act(seatIndex, leavePlace(cardOnField(+sheet.cardId))).then(closeSheet);
     if (el.dataset.attachedOpen) return openSheet({ type: 'card', cardId: +el.dataset.attachedOpen, zone: 'Battlefield', seat: +el.dataset.attachedSeat });
@@ -863,7 +867,16 @@ const cardOnField = id => mine.battlefield.find(c => c.cardId === id);
 const anyOnField = id => game.players.flatMap(p => p.battlefield).find(c => c.cardId === id);
 const opponentsIn = () => game.players.filter(p => p.seat !== seatIndex && !p.lost);
 const isCreature = c => c.faceDown || /\bCreature\b/.test(c.type ?? '');
-const attackPlace = (c, target, x = c.x) => ({ kind: 'place', cardId: c.cardId, x: c.docked ? 0.5 : x, y: FRONT_Y, attackTarget: target });
+const isWalker = c => !c.faceDown && /\bPlaneswalker\b/.test(c.type ?? '');
+/** Attack the player `target`, or (given) their planeswalker `walker` (card id). */
+const attackPlace = (c, target, x = c.x, walker = undefined) =>
+    ({ kind: 'place', cardId: c.cardId, x: c.docked ? 0.5 : x, y: FRONT_Y, attackTarget: target, attackWalker: walker });
+/** Opponents' planeswalkers, which can be attacked instead of the players. */
+const opponentWalkers = () => opponentsIn().flatMap(o => o.battlefield.filter(isWalker).map(w => ({ w, o })));
+/** Whom an attacking card of mine attacks: its planeswalker's name, else the player's (not escaped). */
+const attackedName = c => c.attackWalker != null ? anyOnField(c.attackWalker)?.name ?? '?' : game.players.find(p => p.seat === c.attackTarget)?.name ?? '?';
+const walkerButton = (w, o, attr) => `<button class="primary" ${attr}="${w.cardId}">${
+    th('combat.attackWalker', { name: esc(w.name ?? ''), player: esc(o.name), loyalty: w.counters?.loyalty ?? 0 })}</button>`;
 const blockPlace = (c, attackerId) => ({ kind: 'place', cardId: c.cardId, x: c.docked ? 0.5 : c.x, y: FRONT_Y, blocks: attackerId });
 const leavePlace = c => ({ kind: 'place', cardId: c.cardId, x: c.x, y: 0.42, home: true });
 
@@ -878,7 +891,8 @@ function combatButtonsHtml(c) {
     if (game.activeSeat === seatIndex) {
         if (c.tapped) return '';
         return `<h3>${th('combat.heading')}</h3><div class="options">${opponentsIn().map(o =>
-            `<button class="primary" data-attack-one="${o.seat}">${th('combat.attackName', { name: esc(o.name) })}</button>`).join('')}</div>`
+            `<button class="primary" data-attack-one="${o.seat}">${th('combat.attackName', { name: esc(o.name) })}</button>`).join('')}${
+            opponentWalkers().map(({ w, o }) => walkerButton(w, o, 'data-attack-walker-one')).join('')}</div>`
             + (c.sick ? `<div class="small muted">${th('card.sickTitle')}</div>` : '');
     }
     const attackers = c.tapped ? [] : attackersAtMe();
@@ -894,21 +908,26 @@ function attackHtml() {
     const s = sheet;
     const opps = opponentsIn();
     if (!opps.some(o => o.seat === s.target)) s.target = opps[0]?.seat ?? null;
+    const walkers = opponentWalkers();
+    const walker = walkers.find(x => x.w.cardId === s.walker)?.w;
+    if (!walker) s.walker = null;
     const myTurn = game.activeSeat === seatIndex;
     const ready = mine.battlefield.filter(c => isCreature(c) && c.attachedTo == null && !c.inCombat);
     const attacking = mine.battlefield.filter(c => c.inCombat);
     for (const id of [...s.picked]) if (!ready.some(c => c.cardId === id && !c.tapped)) s.picked.delete(id);
     const tile = c => `<div class="card${s.picked.has(c.cardId) ? ' picked' : ''}${c.tapped ? ' is-tapped' : ''}" data-attack-pick="${c.cardId}">${
         cardHtml(c, { large: columns <= 2, stats: true, peek: true })}</div>`;
-    const target = opps.find(o => o.seat === s.target);
+    const target = walker ? { name: walker.name } : opps.find(o => o.seat === s.target);
     return `<h2>${th('attack.title')}</h2>
         ${myTurn ? '' : `<div class="cast-blocked">⚠ ${th('attack.notYourTurn')}</div>`}
         <h3>${th('attack.who')}</h3>
-        <div class="cols-picker pick-tabs">${opps.map(o => `<button data-attack-target="${o.seat}" class="${o.seat === s.target ? 'on' : ''}">${esc(o.name)}</button>`).join('')}</div>
+        <div class="cols-picker pick-tabs">${opps.map(o => `<button data-attack-target="${o.seat}" class="${o.seat === s.target && !walker ? 'on' : ''}">${esc(o.name)}</button>`).join('')}${
+            walkers.map(({ w, o }) => `<button data-attack-walker="${w.cardId}" class="${w === walker ? 'on' : ''}">${
+                th('combat.attackWalker', { name: esc(w.name ?? ''), player: esc(o.name), loyalty: w.counters?.loyalty ?? 0 })}</button>`).join('')}</div>
         <div class="row-between"><h3>${th('attack.with')}</h3>${columnPicker()}</div>
         ${ready.length ? `<div class="hand">${ready.map(tile).join('')}</div>` : `<div class="muted small">${th('attack.none')}</div>`}
         ${attacking.length ? `<h3>${th('attack.already')}</h3><div class="options">${attacking.map(c => `<button data-attack-back="${c.cardId}">${
-            th('attack.pullBack', { name: esc(c.name ?? t('card.faceDownTitle')), target: esc(game.players.find(p => p.seat === c.attackTarget)?.name ?? '?') })}</button>`).join('')}</div>` : ''}
+            th('attack.pullBack', { name: esc(c.name ?? t('card.faceDownTitle')), target: esc(attackedName(c)) })}</button>`).join('')}</div>` : ''}
         <div class="sheet-bar"><button data-close>${th('button.close')}</button>
             <button class="primary" data-attack-go ${myTurn && s.picked.size && target ? '' : 'disabled'}>${
                 th('attack.go', { name: esc(target?.name ?? '?'), n: s.picked.size })}</button></div>`;
@@ -921,16 +940,20 @@ async function onAttackClick(el) {
         const c = cardOnField(+d.attackPick);
         if (!c || c.tapped) return;
         if (!s.picked.delete(c.cardId)) s.picked.add(c.cardId);
-    } else if (d.attackTarget) s.target = +d.attackTarget;
+    } else if (d.attackTarget) (s.target = +d.attackTarget, s.walker = null);
+    else if (d.attackWalker) s.walker = +d.attackWalker;
     else if (d.attackBack) {
         const c = cardOnField(+d.attackBack);
         if (c) await act(seatIndex, leavePlace(c));
     } else if (d.attackGo !== undefined) {
         const cards = [...s.picked].map(cardOnField).filter(Boolean);
-        if (!cards.length || s.target == null) return;
+        if (!cards.length || s.target == null && s.walker == null) return;
         // Spread out along the front line, so they don't sit on top of each other.
-        const actions = cards.map((c, i) => attackPlace(c, s.target, (i + 1) / (cards.length + 1)));
-        await act(seatIndex, { kind: 'batch', label: t('batch.attacked', { name: game.players.find(p => p.seat === s.target)?.name ?? '' }), actions });
+        const actions = cards.map((c, i) => s.walker != null
+            ? attackPlace(c, undefined, (i + 1) / (cards.length + 1), s.walker)
+            : attackPlace(c, s.target, (i + 1) / (cards.length + 1)));
+        const name = s.walker != null ? anyOnField(s.walker)?.name : game.players.find(p => p.seat === s.target)?.name;
+        await act(seatIndex, { kind: 'batch', label: t('batch.attacked', { name: name ?? '' }), actions });
         s.picked.clear();
     }
     renderSheet();
@@ -945,9 +968,12 @@ function renderCombatPanel() {
     const who = seat => esc(game.players.find(p => p.seat === seat)?.name ?? '?');
     const lines = cb.attacks.map(a => a.blockers.length
         ? th('combat.blockedBy', { name: name(a.attacker), blockers: a.blockers.map(name).join(t('list.comma')) })
-        : th('combat.unblocked', { name: name(a.attacker), target: a.target ? who(a.target) : '?' }));
+        : a.walkerGone ? th('combat.walkerGone', { name: name(a.attacker) })
+        : th('combat.unblocked', { name: name(a.attacker), target: a.walker ? name(a.walker) : a.target ? who(a.target) : '?' }));
     const results = [
         ...Object.entries(cb.playerDamage).map(([seat, n]) => th('combat.toPlayer', { player: who(+seat), n })),
+        ...Object.entries(cb.walkerDamage ?? {}).map(([id, n]) => th('combat.toWalker', { name: name(+id), n,
+            left: Math.max(0, (anyOnField(+id)?.counters?.loyalty ?? 0) - n) })),
         ...Object.entries(cb.lifeGain).map(([seat, n]) => th('combat.gain', { player: who(+seat), n })),
         ...(cb.dies.length ? [`💀 ${cb.dies.map(name).join(t('list.comma'))}`] : []),
     ];

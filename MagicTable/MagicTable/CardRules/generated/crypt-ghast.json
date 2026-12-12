@@ -17,9 +17,23 @@
     "manaCost": "{3}{B}",
     "abilities": [
       {
-        "kind": "triggered",
+        "kind": "static",
         "text": "Whenever you tap a Swamp for mana, add an additional {B}.",
-        "effects": [],
+        "effects": [
+          {
+            "effect": "typeManaExtra",
+            "filter": {
+              "types": [
+                "Swamp"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "units": "B"
+          }
+        ],
+        "supported": true,
         "choices": []
       }
     ],

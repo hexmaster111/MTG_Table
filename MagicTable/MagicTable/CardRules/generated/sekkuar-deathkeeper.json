@@ -23,7 +23,10 @@
           {
             "effect": "token",
             "n": 1,
-            "label": "3/1 Graveborn"
+            "label": "3/1 Graveborn",
+            "keywords": [
+              "haste"
+            ]
           }
         ],
         "supported": true,

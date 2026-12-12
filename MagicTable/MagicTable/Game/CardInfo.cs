@@ -60,6 +60,10 @@ public record CardInfo(string Type, string? Power = null, string? Toughness = nu
 
     /// <summary>"Affinity for Slivers": costs {1} less for each permanent matching this its caster controls.</summary>
     public CardFilter? AffinityFor { get; init; }
+    /// <summary>Obscuring Haze: "If you control a commander, you may cast this spell without paying its mana cost."</summary>
+    public bool FreeIfCommander { get; init; }
+    /// <summary>Berserk: "Cast this spell only before the combat damage step."</summary>
+    public bool BeforeCombatDamage { get; init; }
 
     /// <summary>Split card (Find // Finality): the second half, cast instead of the first (<see cref="CastAction.Half"/>).
     /// Its own type, cost and rules. Null for other cards.</summary>
@@ -77,7 +81,7 @@ public record CardInfo(string Type, string? Power = null, string? Toughness = nu
             Abilities = p.Abilities, Keywords = p.Keywords, ManaUnits = p.ManaUnits, Flashback = p.Flashback,
             SacrificeForMana = p.SacrificeForMana, Suspend = p.Suspend, Kicker = p.Kicker, ManaPerCounter = p.ManaPerCounter, ManaWithoutTap = p.ManaWithoutTap, LifeColors = p.LifeColors,
             SpendOnly = p.SpendOnly, SpendOnlyMana = p.SpendOnlyMana, SpendOnlyChosenType = p.SpendOnlyChosenType,
-            AffinityFor = p.AffinityFor,
+            AffinityFor = p.AffinityFor, FreeIfCommander = p.FreeIfCommander, BeforeCombatDamage = p.BeforeCombatDamage,
         };
     }
 
@@ -144,6 +148,21 @@ public record SuspendInfo(int Time, string Cost);
 /// <param name="Multi">Multikicker: any number of times.</param>
 public sealed record KickerInfo(string Cost, bool Multi)
 {
+    /// <summary>Chocobo Kick: "Kicker—Return a land you control to its owner's hand": the part of the cost that isn't
+    /// mana, as written ("Return a land you control to its owner's hand"); null if it is all mana.</summary>
+    public string? Extra { get; init; }
+    /// <summary>The permanents <see cref="Extra"/> returns or sacrifices, picked as the spell is cast.</summary>
+    public ChoiceSpec? ExtraPick { get; init; }
+    /// <summary><see cref="ExtraPick"/>: returned to their owners' hands (else sacrificed).</summary>
+    public bool ExtraReturn { get; init; }
+    /// <summary>Phyrexian Scuta: "Pay 3 life".</summary>
+    public int ExtraLife { get; init; }
+    /// <summary>Wear Down: "Gift a card": promising the gift is the "kick" (no cost); the opponent promised it gets
+    /// this ("card", "Food", "Treasure", "tapped Fish", "Octopus") as the spell resolves, before its other effects.</summary>
+    public string? Gift { get; init; }
+    /// <summary>What <see cref="Gift"/> does for the opponent (a draw, or a token, filled from the token catalog).</summary>
+    public Effect? GiftEffect { get; init; }
+
     /// <summary>Replicate: a copy of the spell for each time it was paid (a token, for a permanent spell).</summary>
     public bool Replicate { get; init; }
 }

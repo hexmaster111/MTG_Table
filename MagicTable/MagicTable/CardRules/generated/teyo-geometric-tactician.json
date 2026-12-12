@@ -20,7 +20,11 @@
           {
             "effect": "token",
             "n": 1,
-            "label": "0/4 Wall"
+            "label": "0/4 Wall",
+            "keywords": [
+              "defender",
+              "flying"
+            ]
           }
         ],
         "supported": true,

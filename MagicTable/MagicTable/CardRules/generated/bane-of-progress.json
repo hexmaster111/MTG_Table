@@ -33,10 +33,18 @@
             }
           },
           {
-            "effect": "byHand",
-            "text": "Put a +1/+1 counter on this creature for each permanent destroyed this way."
+            "effect": "setXDestroyed"
+          },
+          {
+            "effect": "counter",
+            "n": -1,
+            "kind": "+1/+1",
+            "who": {
+              "self": true
+            }
           }
         ],
+        "supported": true,
         "choices": [],
         "trigger": {
           "self": true

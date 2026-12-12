@@ -50,7 +50,10 @@
           {
             "effect": "token",
             "n": -1,
-            "label": "1/1 Squid"
+            "label": "1/1 Squid",
+            "keywords": [
+              "islandwalk"
+            ]
           }
         ],
         "supported": true,

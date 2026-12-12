@@ -21,6 +21,52 @@
         ],
         "supported": true,
         "choices": []
+      },
+      {
+        "kind": "static",
+        "text": "Graft 1",
+        "effects": [
+          {
+            "effect": "entersWithCounters",
+            "n": 1,
+            "kind": "+1/+1"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "Graft 1",
+        "effects": [
+          {
+            "effect": "ifState",
+            "cond": {
+              "kind": "selfCounters",
+              "n": 1,
+              "counter": "+1/+1"
+            },
+            "then": [
+              {
+                "effect": "graftMove"
+              }
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "others": true,
+          "filter": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          }
+        },
+        "optional": true
       }
     ],
     "keywords": [

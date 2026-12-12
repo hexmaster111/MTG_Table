@@ -29,7 +29,10 @@
           {
             "effect": "token",
             "n": 1,
-            "label": "5/5 Dragon"
+            "label": "5/5 Dragon",
+            "keywords": [
+              "flying"
+            ]
           }
         ],
         "supported": true,

@@ -27,7 +27,10 @@
               {
                 "effect": "token",
                 "n": 1,
-                "label": "3/4 Bird"
+                "label": "3/4 Bird",
+                "keywords": [
+                  "flying"
+                ]
               }
             ]
           }

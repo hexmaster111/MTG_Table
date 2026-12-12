@@ -17,6 +17,52 @@
     "manaCost": "{1}{G}{U}",
     "abilities": [
       {
+        "kind": "static",
+        "text": "Graft 3",
+        "effects": [
+          {
+            "effect": "entersWithCounters",
+            "n": 3,
+            "kind": "+1/+1"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "Graft 3",
+        "effects": [
+          {
+            "effect": "ifState",
+            "cond": {
+              "kind": "selfCounters",
+              "n": 1,
+              "counter": "+1/+1"
+            },
+            "then": [
+              {
+                "effect": "graftMove"
+              }
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "others": true,
+          "filter": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          }
+        },
+        "optional": true
+      },
+      {
         "kind": "activated",
         "text": "{2}: Target creature with a +1/+1 counter on it gains shroud until end of turn.",
         "effects": [

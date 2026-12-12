@@ -23,7 +23,10 @@
           {
             "effect": "token",
             "n": 1,
-            "label": "4/4 Dragon"
+            "label": "4/4 Dragon",
+            "keywords": [
+              "flying"
+            ]
           }
         ],
         "supported": true,

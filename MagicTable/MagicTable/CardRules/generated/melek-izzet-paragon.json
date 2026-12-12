@@ -25,7 +25,21 @@
       {
         "kind": "static",
         "text": "You may cast instant and sorcery spells from the top of your library.",
-        "effects": [],
+        "effects": [
+          {
+            "effect": "castFromTop",
+            "filter": {
+              "types": [
+                "instant",
+                "sorcery"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            }
+          }
+        ],
+        "supported": true,
         "choices": []
       },
       {

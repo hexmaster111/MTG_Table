@@ -49,8 +49,8 @@ public sealed record CardFilter(string[] Types, string[] NoneOf, string Colors, 
     /// <summary>Creatures must have this keyword ("creature with flying"); other types matched don't.</summary>
     public string? CreatureKeyword { get; init; }
 
-    private bool KeywordOk(GameCard c) => (CreatureKeyword == null || !c.Type.Contains("Creature") || c.Info.Keywords.Contains(CreatureKeyword) || c.TempKeywords.Contains(CreatureKeyword))
-        && (WithoutKeyword == null || !c.Info.Keywords.Contains(WithoutKeyword) && !c.TempKeywords.Contains(WithoutKeyword))
+    private bool KeywordOk(GameCard c) => (CreatureKeyword == null || !c.Type.Contains("Creature") || c.Info.Keywords.Contains(CreatureKeyword) || c.TempKeywords.Contains(CreatureKeyword) || c.AnimatedKeywords.Contains(CreatureKeyword))
+        && (WithoutKeyword == null || !c.Info.Keywords.Contains(WithoutKeyword) && !c.TempKeywords.Contains(WithoutKeyword) && !c.AnimatedKeywords.Contains(WithoutKeyword))
         && (WithCounter == null || (WithCounter == "*" ? c.Counters.Any(kv => kv.Value > 0) : c.Counters.GetValueOrDefault(WithCounter) > 0));
     /// <summary>"creature with a +1/+1 counter on it" ("*": any counter).</summary>
     public string? WithCounter { get; init; }
@@ -67,7 +67,7 @@ public sealed record CardFilter(string[] Types, string[] NoneOf, string Colors, 
         if (noAbilities) phrase = phrase[..^" with no abilities".Length];
         // "creature you control with a +1/+1 counter on it", "creatures without flying".
         string? withCounter = null, withoutKw = null;
-        if (Regex.Match(phrase, @" with (?:a|one or more) (?:(?<k>[+-]?\S+) )?counters? on (?:it|them)") is { Success: true } wc)
+        if (Regex.Match(phrase, @" with (?:(?:a|one or more) (?:(?<k>[+-]?\S+) )?counters?|counters) on (?:it|them)") is { Success: true } wc)
         {
             withCounter = wc.Groups["k"].Success ? wc.Groups["k"].Value : "*";
             phrase = phrase.Remove(wc.Index, wc.Length);
@@ -84,7 +84,7 @@ public sealed record CardFilter(string[] Types, string[] NoneOf, string Colors, 
         var loose = Regex.IsMatch(StatPhrase.Replace(Regex.Replace(phrase, @"with mana value \d+ or less", ""), ""), @"\b(with|without|named|that|who|if|except)\b");
         // Spider Food: "artifact, enchantment, or creature with flying": the keyword is for the creatures.
         string? creatureKeyword = null;
-        if (Regex.Match(phrase, @"\bcreatures? with (?<kw>flying|reach|deathtouch|trample|haste|vigilance|lifelink|defender|menace)$") is { Success: true } ckw)
+        if (Regex.Match(phrase, @"\bcreatures? with (?<kw>flying|reach|deathtouch|trample|haste|vigilance|lifelink|defender|menace|decayed)$") is { Success: true } ckw)
         {
             creatureKeyword = ckw.Groups["kw"].Value;
             phrase = phrase[..(ckw.Index + ckw.Value.IndexOf(" with", StringComparison.Ordinal))];
@@ -95,7 +95,8 @@ public sealed record CardFilter(string[] Types, string[] NoneOf, string Colors, 
         var anyType = Regex.IsMatch(phrase, @"\bor\b");
         List<string> any = [], none = [];
         string colors = "", notColors = "";
-        bool basic = false, nonToken = false, token = false, attacking = false, commander = false;
+        bool basic = false, nonToken = false, token = false, attacking = false, commander = false, modified = false;
+        bool? tapped = null;
         foreach (var raw in Regex.Split(phrase, @"[\s,]+").Where(w => w != ""))
         {
             var w = raw.Trim('.', ';');
@@ -104,6 +105,8 @@ public sealed record CardFilter(string[] Types, string[] NoneOf, string Colors, 
             if (lower is "permanent" or "permanents") none.AddRange(["Instant", "Sorcery"]);
             if (Skip.Contains(lower) || lower == "") continue;
             if (lower == "attacking") attacking = true;
+            else if (lower == "modified") modified = true;
+            else if (lower is "tapped" or "untapped") tapped = lower == "tapped";
             else if (lower is "commander" or "commanders") commander = true;
             else if (lower == "legendary") any.Add("Legendary");
             else if (lower == "nontoken") nonToken = true;
@@ -123,7 +126,7 @@ public sealed record CardFilter(string[] Types, string[] NoneOf, string Colors, 
         }
         return new CardFilter(any.Distinct().ToArray(), none.Distinct().ToArray(), colors, notColors, basic, nonToken, token, maxMv, anyType, loose)
         {
-            CreatureKeyword = creatureKeyword, Attacking = attacking, NoAbilities = noAbilities, Commander = commander,
+            CreatureKeyword = creatureKeyword, Attacking = attacking, NoAbilities = noAbilities, Commander = commander, Modified = modified, Tapped = tapped,
             Stat = stat.Success ? stat.Groups["stat"].Value : null,
             StatN = stat.Success ? int.Parse(stat.Groups["n"].Value) : 0,
             StatLess = stat.Success && stat.Groups["cmp"].Value == "less",
@@ -150,10 +153,18 @@ public sealed record CardFilter(string[] Types, string[] NoneOf, string Colors, 
         : w;
 
     public bool Matches(GameCard c) => Matches(c.Info, c.IsToken, c.ExtraTypes + c.TempTypes, c.ExtraColors) && StatOk(c) && KeywordOk(c) && (!Attacking || c.InCombat && c.Blocking == null)
-        && (Name == null || c.Id.Name == Name) && (!Commander || c.IsCommander);
+        && (Name == null || c.Id.Name == Name) && (!Commander || c.IsCommander) && (Tapped is not { } tp || c.Tapped == tp);
+
+    /// <summary>Saryth: "Other tapped creatures you control" (true), "untapped creatures" (false).</summary>
+    public bool? Tapped { get; init; }
+    /// <summary><see cref="Matches(GameCard)"/>, but "modified" only from counters (the game sees attachments too).</summary>
+    public bool MatchesNoState(GameCard c) => Matches(c) && (!Modified || c.Counters.Any(kv => kv.Value > 0));
 
     /// <summary>Forge of Heroes: "target commander".</summary>
     public bool Commander { get; init; }
+    /// <summary>Kodama of the West Tree: "modified creatures": with a counter on it, equipped, or enchanted by an Aura its
+    /// controller controls. Here only the counters are seen; <see cref="Rules.Matches"/> sees the rest.</summary>
+    public bool Modified { get; init; }
 
     /// <summary>"attacking creature" (Entrapment Maneuver): on the front line, not blocking.</summary>
     public bool Attacking { get; init; }
@@ -210,6 +221,9 @@ public sealed record ChoiceSpec(ChoiceKind Kind, string Prompt, CardFilter Filte
     public bool EnteredThisTurn { get; init; }
     /// <summary>Only this player's cards (Duress: a card from the hand of the opponent it targeted).</summary>
     public int? OnlySeat { get; init; }
+    /// <summary>Questing Beast: "target planeswalker that player controls": only the cards of the player who set off the
+    /// trigger (<see cref="PendingTrigger.EventSeat"/>; becomes <see cref="OnlySeat"/> while it waits).</summary>
+    public bool EventPlayer { get; init; }
     /// <summary>Only these cards (Necromantic Selection: a creature card put into a graveyard this way).</summary>
     public int[]? OnlyIds { get; init; }
     /// <summary>Mode choices: the modes' names, picked by number (1, 2, ...).</summary>
@@ -229,6 +243,9 @@ public sealed record ChoiceSpec(ChoiceKind Kind, string Prompt, CardFilter Filte
     public bool Repeat { get; init; }
     /// <summary>Mode choices: one mode, or up to <see cref="Max"/> if the chooser controls a commander (Drown in Dreams).</summary>
     public bool OneUnlessCommander { get; init; }
+    /// <summary>Wear Down: "If the gift was promised, instead destroy two target artifacts and/or enchantments": this
+    /// many (at least and at most) when the spell was kicked / the gift promised.</summary>
+    public int KickedN { get; init; }
     /// <summary>Mode choices: the players the picked modes target must all be different (Vindictive Lich).</summary>
     public bool DifferentPlayers { get; init; }
     /// <summary>A mode's target: the mode (1-based option id) in choice <see cref="ModeSlot"/> it belongs to; 0 if not a
@@ -254,6 +271,8 @@ public sealed record AbilityCost(string? Mana, bool Tap, int Life, bool Sacrific
     public bool DiscardHand { get; init; }
     /// <summary>Relic of Progenitus: "Exile this artifact".</summary>
     public bool ExileSelf { get; init; }
+    /// <summary>Scryb Ranger: "Return a Forest you control to its owner's hand": the permanent(s) returned.</summary>
+    public ChoiceSpec? ReturnToHand { get; init; }
 
     public bool IsLoyalty => Loyalty != 0 || CounterKind == "loyalty";
 }
@@ -268,6 +287,11 @@ public sealed record AbilityCost(string? Mana, bool Tap, int Life, bool Sacrific
 public sealed record TriggerSpec(TriggerEvent Event, bool Self, bool Others = false, CardFilter? Filter = null, Whose Whose = Whose.Any,
     bool AlsoAttacks = false, bool AlsoSacrificed = false, bool Host = false)
 {
+    /// <summary>The Ozolith: "Whenever a creature you control leaves the battlefield, if it had counters on it": only
+    /// one that left with counters.</summary>
+    public bool HadCounters { get; init; }
+    /// <summary>Kodama of the East Tree: "if it wasn't put onto the battlefield with this ability".</summary>
+    public bool NotPutBySelf { get; init; }
     /// <summary>"Whenever this creature attacks or blocks": <see cref="TriggerEvent.Attacks"/>, and blocking too.</summary>
     public bool AlsoBlocks { get; init; }
     /// <summary>Stinkweed Imp: "deals combat damage to a creature" (<see cref="TriggerEvent.DealsDamage"/>).</summary>
@@ -291,12 +315,17 @@ public sealed record TriggerSpec(TriggerEvent Event, bool Self, bool Others = fa
     public bool DamagedBySelf { get; init; }
     /// <summary>Hypnotic Specter: "deals damage" (not just combat damage): also set off by its abilities' damage.</summary>
     public bool AnyDamage { get; init; }
+    /// <summary>"deals combat damage to a player or planeswalker", "attacks you or a planeswalker you control": the
+    /// planeswalker counts too.</summary>
+    public bool OrPlaneswalker { get; init; }
     /// <summary>"deals damage to an opponent": not to its own controller.</summary>
     public bool ToOpponent { get; init; }
     /// <summary>Mortuary: "put into your graveyard": the dying card's owner, not its controller.</summary>
     public bool OwnerGraveyard { get; init; }
     /// <summary>Mr. House: "Whenever you roll a 4 or higher".</summary>
     public int MinRoll { get; init; }
+    /// <summary>Vigor: "When Vigor is put into a graveyard from anywhere" (<see cref="TriggerEvent.Graveyarded"/>).</summary>
+    public bool FromAnywhere { get; init; }
     /// <summary>"When this artifact enters or is put into a graveyard from the battlefield".</summary>
     public bool AlsoGraveyarded { get; init; }
     /// <summary>A Saga's chapter ability: the lore counts it triggers at ("I, II, III").</summary>
@@ -336,6 +365,9 @@ public sealed record Ability(AbilityKind Kind, string Text, Effect[] Effects, bo
     public string[]? ByHand => Supported && Effects.OfType<ByHandEffect>().Select(e => e.Text).ToArray() is { Length: > 0 } t ? t : null;
     /// <summary>"This ability triggers only once each turn" (Bandit's Haul).</summary>
     public bool OncePerTurn { get; init; }
+    /// <summary>Terrasymbiosis: "you may ... Do this only once each turn": no more triggers this turn once it was done
+    /// (declining doesn't count).</summary>
+    public bool OnceIfDone { get; init; }
 }
 
 /// <summary>An X worked out from the game: cards matching <see cref="Yours"/> you control, your life total, cards in hand.</summary>
@@ -371,6 +403,8 @@ public sealed record XCount(CardFilter? Yours = null, bool Life = false, bool Ha
     /// <summary>"that creature's toughness", "that card's mana value": of the card that set off the trigger.</summary>
     public bool EventToughness { get; init; }
     public bool EventManaValue { get; init; }
+    /// <summary>Arachnogenesis: "the number of creatures attacking you".</summary>
+    public bool AttackingYou { get; init; }
     /// <summary>"the number of opponents you have".</summary>
     public bool OpponentCount { get; init; }
     /// <summary>"the greatest power among creatures you control".</summary>
@@ -383,8 +417,13 @@ public sealed record XCount(CardFilter? Yours = null, bool Life = false, bool Ha
     public bool DiedAll { get; init; }
     /// <summary>"in your opponents' graveyards" (with <see cref="Graveyard"/>).</summary>
     public bool Opponents { get; init; }
+    /// <summary>"the sacrificed creature's power" (Altar of Dementia), "... mana value" (Sacrifice): set when the cost is
+    /// paid, or for a spell by its sacrifice step (<see cref="SetXSacrificedEffect"/>).</summary>
+    public bool SacrificedPower { get; init; }
+    public bool SacrificedManaValue { get; init; }
+    public bool Sacrificed => SacrificedToughness || SacrificedPower || SacrificedManaValue;
     /// <summary>Worked out when the cost is paid, not as it resolves.</summary>
-    public bool FromCost => SacrificedToughness || TreasuresSpent;
+    public bool FromCost => Sacrificed || TreasuresSpent;
     /// <summary>Of the card that set off the trigger, worked out as it resolves.</summary>
     public bool FromEvent => EventPower || EventToughness || EventManaValue;
 }

@@ -46,7 +46,10 @@
           {
             "effect": "token",
             "n": 1,
-            "label": "1/1 Spirit"
+            "label": "1/1 Spirit",
+            "keywords": [
+              "flying"
+            ]
           }
         ],
         "supported": true,

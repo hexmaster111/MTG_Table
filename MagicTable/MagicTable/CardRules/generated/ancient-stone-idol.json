@@ -30,7 +30,10 @@
           {
             "effect": "token",
             "n": 1,
-            "label": "6/12 Construct"
+            "label": "6/12 Construct",
+            "keywords": [
+              "trample"
+            ]
           }
         ],
         "supported": true,

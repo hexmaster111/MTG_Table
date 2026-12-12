@@ -247,6 +247,7 @@
     // Which half of a split card to cast (Find // Finality)
     "cast.askHalf": "Cast which half of {card}?",
     "cast.askKick": "Kick {card}? (+{cost})",
+    "cast.askGift": "Promise an opponent a gift for {card}? ({cost})",
     "cast.askKicks": "Kick {card} how many times? (+{cost} each)",
     "cast.askReplicate": "Replicate {card} how many times? (+{cost} each, a copy for each)",
     // Suspending a card from the hand (Mox Tantalite)
@@ -335,6 +336,8 @@
     "rules.enlistWhat": "a creature to enlist",
     "rules.escapeCost": "Escape: exile {n} other cards from your graveyard",
     "rules.escapeWhat": "{n} other cards to exile",
+    // A kicker cost that isn't mana, paid as the spell is cast ("Kicker—Return a land you control to its owner's hand")
+    "rules.kickerCost": "Kicker: {cost}",
     "rules.exploit": "Exploit: you may sacrifice a creature",
     "rules.exploitWhat": "a creature to sacrifice",
     "rules.fromHandMv": "a {what} with mana value {n} or less",
@@ -733,6 +736,10 @@
     "combat.unblocked": "{name} → {target}",
     "combat.blockedBy": "{name} blocked by {blockers}",
     "combat.toPlayer": "{player} takes {n}",
+    // A planeswalker loses loyalty from combat damage ({left}: what it will have; 0 and it goes)
+    "combat.toWalker": "{name} loses {n} loyalty ({left} left)",
+    // An attacker whose planeswalker left the battlefield: it deals no damage unless blocked
+    "combat.walkerGone": "{name}'s planeswalker is gone: no damage",
     "combat.gain": "{player} gains {n}",
     "combat.stackHelp": "Defenders: drop a creature on an attacker to block it.",
     // Ruxa: a blocked creature with no abilities may assign its combat damage as though it weren't blocked (tap to switch)
@@ -743,6 +750,11 @@
     "combat.less": "· less",
     // Phone: on one of my creatures' sheet
     "combat.attackName": "⚔ Attack {name}",
+    // Attack another player's planeswalker
+    "combat.attackWalker": "⚔ Attack {name} ({player}, loyalty {loyalty})",
+    // Table: a card attacking a planeswalker, and that planeswalker shown in the lane to drop attackers on
+    "combat.walkerTag": "⚔ {name}",
+    "combat.dropOnWalker": "Drop an attacker here to attack {name}",
     "combat.blockName": "🛡 Block {name}",
     "combat.leave": "Leave combat (back to its spot)",
     "combat.phoneBlockHelp": "To block, open one of your creatures (Battlefield below) and pick the attacker.",
@@ -970,6 +982,7 @@
     "library.search": "Search library",
     // Look at the top cards of the library
     "library.lookTop": "Look at top…",
+    "library.topCard": "Top: {name}",
     // Ask how many cards to look at
     "library.topHowMany": "How many cards from the top?",
     // Heading when looking at the top cards
@@ -1384,6 +1397,8 @@
     "log.rules.notes": " · {notes}",
     // A creature died from damage or −N/−N
     "log.rules.died": "{card} died",
+    // A planeswalker with no loyalty left goes to the graveyard
+    "log.rules.noLoyalty": "{card} has no loyalty left and goes to the graveyard",
     // Squirrels and other tokens
     "log.rules.sacrificedCost": "sacrificed {cards}",
     "log.rules.randomToBattlefield": "{card} (at random) onto the battlefield",
@@ -1399,6 +1414,8 @@
     "rules.level": "level {n}",
     "log.rules.sagaDone": "{card} is done and sacrificed",
     "log.rules.kicked": "kicked",
+    // A kicker cost paid in life (Phyrexian Scuta: "Kicker—Pay 3 life")
+    "log.rules.paidLife": "{player} paid {n} life",
     // A Vehicle crewed: an artifact creature until end of turn
     "log.rules.crewed": "{card} is crewed until end of turn",
     // Commander games: a commander put into a graveyard or exile goes to the command zone
@@ -1430,6 +1447,30 @@
     // Log notes for the rules engine
     "log.rules.returned": "{card} came back",
     "log.rules.fog": "all combat damage this turn is prevented",
+    "rules.cardMvOrLess": "a card with mana value {n} or less to put onto the battlefield",
+    "log.rules.wardCountered": "countered: {player} couldn't pay ward {cost} for targeting {card}",
+    "log.rules.wardPaid": "{player} paid ward {cost} for targeting {card}",
+    "rules.lesserMv": "a creature card with mana value less than {n}",
+    "rules.nextCastSearch": "You cast {card}: search for a creature card with lesser mana value",
+    "rules.lookPowerPut": "a card with mana value {n} or less among the top {n} cards",
+    "log.rules.backup": "{card} gains {source}'s abilities until end of turn",
+    "log.rules.umbraArmor": "{aura} is destroyed instead of {card} (umbra armor)",
+    "rules.paradigm": "Paradigm: cast a copy without paying its mana cost? ({text})",
+    "log.rules.paradigmCast": "{player} casts a copy of {card} (paradigm)",
+    "log.rules.eternalized": "{card} is eternalized: a 4/4 black Zombie token copy",
+    "log.rules.embalmed": "{card} is embalmed: a white Zombie token copy",
+    "rules.giftTo": "Gift {gift}: the opponent you promise it to",
+    "log.rules.gift": "{player} gets the gift of {card}: {gift}",
+    "log.rules.devoured": "{source} exiles {card} instead of it dying",
+    "log.rules.emblem": "{player} gets an emblem: \"{text}\"",
+    // Vigor: shuffled back into its owner's library from the graveyard
+    "log.rules.shuffledIn": "{card} was shuffled into its owner's library",
+    // Arachnogenesis: "Prevent all combat damage that would be dealt this turn by non-Spider creatures"
+    "log.rules.fogBy": "combat damage dealt this turn by {what} is prevented",
+    // Obscuring Haze: "Prevent all damage that would be dealt this turn by creatures your opponents control"
+    "log.rules.fogAllBy": "damage dealt this turn by {what} is prevented",
+    // Vigor: damage to another creature prevented, that many +1/+1 counters instead
+    "log.rules.vigor": "{source}: damage to {card} prevented, {n} +1/+1 counters instead",
     "log.rules.revealedTop": "revealed {card}",
     // A triggered ability's "if ..." no longer holds as it resolves
     "log.rules.conditionGone": "{card}: its condition no longer holds",
@@ -1529,6 +1570,7 @@
     "log.rules.prevented": "damage to {card} was prevented (a +1/+1 counter came off)",
     "log.rules.protected": "damage to {card} was prevented (protection from {what})",
     "log.rules.becomes": "{card} is a {power}/{toughness} {types} with no other abilities while {aura} is attached",
+    "log.rules.becomesLand": "{card} is a colorless {types} land with no other abilities while {aura} is attached",
     "log.rules.frog": "{card} is a 1/1 blue Frog with no abilities until end of turn",
     "log.rules.fellOff": "{card} fell off {host} (protection from {what})",
     // Choked Estuary: revealed {card} from the hand so {land} enters untapped
@@ -1557,6 +1599,7 @@
     "log.rules.auraFell": "{card} went to the graveyard ({host} left)",
     // Animate Dead left the battlefield, so the creature it brought back is sacrificed
     "log.rules.sacrificedHost": "{card} was sacrificed ({source} left)",
+    "log.rules.decayed": "{card} was sacrificed (decayed)",
     // Discarded a card
     "log.discarded": "{player} discarded {card}",
     // Moved a card between zones
@@ -1573,9 +1616,12 @@
     "log.blocking": "{card} is blocking",
     // A blocker stacked on an attacker
     "log.blocks": "{card} blocks {attacker}",
+    // A card attacks a planeswalker
+    "log.attacksWalker": "{card} attacks {walker} ({player})",
     // Combat damage (CombatDamageAction)
     "log.combat.dealt": "{player} dealt combat damage: {what}",
     "log.combat.took": "{player} takes {n}",
+    "log.combat.walkerTook": "{card} loses {n} loyalty",
     "log.combat.gained": "{player} gains {n}",
     "log.combat.died": "{cards} die",
     "log.combat.nothing": "no damage",
@@ -1740,6 +1786,9 @@
     // Cast: X out of range
     "error.cast.x": "X must be 0 to 99",
     "error.cast.kicker": "{card} can't be kicked that many times",
+    // Cast: kicked, but the kicker's other cost can't be paid ("Return a land you control to its owner's hand")
+    "error.cast.afterCombatDamage": "{card} can only be cast before the combat damage step",
+    "error.cast.kickerExtra": "Can't kick it: {cost}",
     // Cast: a land on someone else's turn
     "error.cast.landNotYourTurn": "Lands can only be played on your own turn. Use Play to put it out anyway.",
     // Cast: second land this turn
@@ -1781,6 +1830,7 @@
     "error.combat.notYourTurn": "Only the attacking player deals combat damage",
     "error.combat.none": "Nobody is attacking (or combat damage was already dealt this turn)",
     "error.combat.cantUnblock": "{card} can't assign its combat damage as though it weren't blocked",
+    "error.combat.notWalker": "That isn't a planeswalker another player controls",
     // A creature that came out this turn (no haste) can't use {T} abilities
     "error.rules.sick": "{card} has summoning sickness",
     "error.rules.life": "You need {life} life for that",

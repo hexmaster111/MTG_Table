@@ -35,6 +35,24 @@
           "self": true
         },
         "optional": true
+      },
+      {
+        "kind": "activated",
+        "text": "Eternalize {5}{U}{U}",
+        "effects": [
+          {
+            "effect": "eternalize",
+            "eternal": true
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{5}{U}{U}",
+          "exileSelf": true
+        },
+        "fromGraveyard": true,
+        "onlyIf": "sorcery"
       }
     ],
     "keywords": [

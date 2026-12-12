@@ -24,7 +24,10 @@
             "effect": "token",
             "n": 3,
             "label": "2/2 Knight",
-            "playerSlot": 0
+            "playerSlot": 0,
+            "keywords": [
+              "first"
+            ]
           }
         ],
         "supported": true,

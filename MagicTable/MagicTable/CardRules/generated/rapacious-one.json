@@ -21,13 +21,15 @@
         "text": "Whenever this creature deals combat damage to a player, create that many 0/1 colorless Eldrazi Spawn creature tokens. They have \"Sacrifice this token: Add {C}.\"",
         "effects": [
           {
-            "effect": "byHand",
-            "text": "create that many 0/1 colorless Eldrazi Spawn creature tokens."
+            "effect": "token",
+            "n": -1,
+            "label": "0/1 Eldrazi Spawn"
           },
           {
             "effect": "nothing"
           }
         ],
+        "supported": true,
         "choices": [],
         "trigger": {
           "event": "dealsCombatDamage",

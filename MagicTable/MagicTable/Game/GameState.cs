@@ -20,6 +20,10 @@ public class GameRuleException(string message) : Exception(message);
 /// <param name="Damage">Damage marked by an effect (shown as −0/−N), wearing off at end of turn.</param>
 public record Boost(int Power, int Toughness, int? SourceCardId, bool Damage = false);
 
+/// <summary>"Prevent all (combat) damage that would be dealt this turn by &lt;creatures&gt;": damage from creatures matching
+/// <see cref="Filter"/> controlled by <see cref="Whose"/> (relative to <see cref="Seat"/>, who cast it), on <see cref="Turn"/>.</summary>
+public record DamageFog(int Turn, int Seat, CardFilter Filter, Whose Whose, bool CombatOnly);
+
 /// <summary>A physical card (or token) in this game. CardId is unique within one game.</summary>
 public sealed class GameCard
 {
@@ -34,6 +38,10 @@ public sealed class GameCard
     /// <see cref="AnimatedT"/> as its base power and toughness (Celestial Colonnade: "becomes a 4/4 ... creature").</summary>
     public string? Animated;
     public int AnimatedP, AnimatedT;
+    /// <summary>Ride the Shoopuf, Nissa: <see cref="Animated"/> for good (not until end of turn), with these keywords.
+    /// Also keywords a token was made with ("token with decayed"), for as long as it stays.</summary>
+    public bool AnimatedForever;
+    public string[] AnimatedKeywords = [];
     /// <summary>"Target creature can't block this turn": the turn.</summary>
     public int CantBlockTurn;
     /// <summary>Monstrosity done ("becomes monstrous").</summary>
@@ -117,8 +125,23 @@ public sealed class GameCard
     /// <summary>The card this one is attached to (aura, equipment), drawn tucked under it and moving with it.</summary>
     public int? AttachedTo;
 
-    /// <summary>The player this card is attacking, when it is in combat (on the front line) and one was picked.</summary>
-    public int? AttackTarget;
+    /// <summary>The player this card is attacking, when it is in combat (on the front line) and one was picked. When it
+    /// attacks a planeswalker, that planeswalker's controller (the defending player). Changing it to another player (or
+    /// none) stops it attacking the planeswalker.</summary>
+    public int? AttackTarget
+    {
+        get => attackTarget;
+        set
+        {
+            if (value != attackTarget) AttackWalker = null;
+            attackTarget = value;
+        }
+    }
+    private int? attackTarget;
+
+    /// <summary>The planeswalker this card is attacking instead of the player (<see cref="AttackTarget"/> is its controller).
+    /// Use <see cref="Rules.AttackedWalker"/>: it may have left the battlefield since.</summary>
+    public int? AttackWalker;
 
     /// <summary>Where it was before it went onto the front line (null: it didn't come from the field), so it goes back
     /// there when the turn ends (NextTurnAction).</summary>
@@ -137,6 +160,9 @@ public sealed class GameCard
 
     /// <summary>Turn it came onto the battlefield (or under a new controller): summoning sickness, see Rules.Sick.</summary>
     public int EnteredTurn;
+
+    /// <summary>Turn it last attacked (Berserk: "destroy that creature if it attacked this turn").</summary>
+    public int AttackedTurn;
 
     /// <summary>Hideaway (Windbrisk Heights): the card it exiled face down, to be played later.</summary>
     public int? HideawayCardId;
@@ -172,6 +198,8 @@ public sealed class GameCard
 
     /// <summary>Times it was kicked when last cast (Everflowing Chalice's charge counters, Vastwood Surge).</summary>
     public int Kicked;
+    /// <summary>Wear Down: the opponent the gift was promised to.</summary>
+    public int GiftSeat;
     /// <summary>Turn it was last cast from a hand ("When this creature enters, if you cast it from your hand").</summary>
     public int CastFromHandTurn;
     /// <summary>Turn it was last cast from a graveyard ("Whenever you cast a spell from your graveyard").</summary>
@@ -190,6 +218,11 @@ public sealed class GameCard
     /// <summary>Abilities other cards give it ("All Slivers have "..."", Sliver Gravemother's encore), after its own;
     /// and the mana they let it tap for ("*"). Worked out by Rules.RefreshGrants.</summary>
     public Ability[] Granted = [];
+    /// <summary>Family's Favor: "Until end of turn, it gains "Whenever this creature deals combat damage ..."": abilities
+    /// it has until end of turn (part of <see cref="Granted"/>).</summary>
+    public List<Ability> TempAbilities = [];
+    /// <summary>Kodama of the East Tree: the card whose ability put it onto the battlefield (until it leaves).</summary>
+    public int? PutBy;
     public string GrantedMana = "";
 
     public GameCard Clone()
@@ -214,13 +247,17 @@ public sealed class GameCard
         BecameBy = null;
         Tapped = FaceDown = Transformed = Docked = Crewed = HomeDocked = Monstrous = false;
         Animated = null;
+        AnimatedForever = false;
+        AnimatedKeywords = [];
         HomeX = HomeY = null;
         TappedFor = null;
-        AttachedTo = AttackTarget = Blocking = null;
+        AttachedTo = AttackTarget = Blocking = AttackWalker = null;
         SuspendHaste = false;
         HideawayCardId = null;
         ModesUsed.Clear();
         TempKeywords.Clear();
+        TempAbilities = [];
+        PutBy = null;
         GoadedBy.Clear();
         ExtraTypes = ExtraColors = "";
         ChosenColor = ChosenMode = null;
@@ -241,6 +278,15 @@ public sealed class GamePlayer
     public required int Seat;
     public required string Name;
     public int Life;
+    /// <summary>Nissa, Who Shakes the World: "You get an emblem with "Lands you control have indestructible."": the
+    /// static abilities of the emblems this player has (in the command zone for good).</summary>
+    public List<Ability> Emblems = [];
+    /// <summary>Vivien's −2: "When you next cast a creature spell this turn, search your library for a creature card with
+    /// lesser mana value, ...": the turn, what spell it waits for, and the card it's from.</summary>
+    public List<(int Turn, CardFilter Filter, int SourceCardId)> NextCastSearches = [];
+    /// <summary>Paradigm: the exiled cards whose copies may be cast at the beginning of each of the player's first main
+    /// phases (one for each name, from the first one resolved).</summary>
+    public List<int> Paradigms = [];
     public SortedDictionary<string, int> Counters = new(); // poison, energy, ...
     public SortedDictionary<int, int> CommanderDamage = new(); // commander CardId -> damage taken from it
 
@@ -351,6 +397,13 @@ public sealed class GameState
 
     /// <summary>Turn all combat damage is prevented in (Moment's Peace: "Prevent all combat damage that would be dealt this turn").</summary>
     public int FogTurn;
+
+    /// <summary>Damage prevented this turn from some creatures only (Arachnogenesis: "by non-Spider creatures"; Obscuring
+    /// Haze: "by creatures your opponents control"). Old turns' are ignored.</summary>
+    public List<DamageFog> Fogs = [];
+    /// <summary>Tokens that left the battlefield this turn (they're nowhere now), for what triggered on them to see
+    /// them as they last were (The Ozolith: "put those counters on The Ozolith").</summary>
+    public Dictionary<int, GameCard> GoneTokens = [];
 
     /// <summary>The last spell cast, when it was a permanent (it goes straight onto the battlefield): a counterspell
     /// cast right after it can still counter it (Overwhelming Intellect). Null after any other spell.</summary>

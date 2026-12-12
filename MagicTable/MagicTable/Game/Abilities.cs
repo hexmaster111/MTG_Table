@@ -19,6 +19,12 @@ namespace MagicTable.Game;
 public record SearchAbility(string Text, bool Reveal, bool Tapped, bool Basic, string[] Types, int Count, Zone To,
     bool Split = false, bool UntapIfFourLands = false, int GainLife = 0)
 {
+    /// <summary>Archdruid's Charm: "Put it onto the battlefield tapped if it's a land card. Otherwise, put it into your
+    /// hand.": a land found goes onto the battlefield tapped, anything else to the hand (<see cref="To"/>).</summary>
+    public bool LandsToBattlefield { get; init; }
+    /// <summary>Vivien, Monsters' Advocate: "a creature card with lesser mana value": at most this mana value.</summary>
+    public int? MaxManaValue { get; init; }
+
     private static readonly Regex Sentence = new(
         @"^search your library for (?<what>.+?) cards?(?: that share a land type| with [^,]+)?, " +
         @"(?<reveal>reveal (?:it|them|that card|those cards), )?" +
@@ -41,10 +47,12 @@ public record SearchAbility(string Text, bool Reveal, bool Tapped, bool Basic, s
         var m = Sentence.Match(sentence.Trim().TrimEnd('.'));
         if (!m.Success) return null;
         var what = m.Groups["what"].Value;
-        if (what.StartsWith("any number")) return null; // The World Tree and the like: by hand
         // Type words: capitalized subtypes ("Forest", "God") and card types in lower case. "a card": any.
         var types = TypesOf(what);
-        var count = Regex.Match(what, @"up to (\w+)") is { Success: true } upTo ? Math.Max(1, Parser.Number(upTo.Groups[1].Value) ?? 1)
+        // Nissa, The World Tree: "any number of Forest cards": as many as there are.
+        if (what.StartsWith("any number") && (types.Length == 0 || m.Groups["split"].Success)) return null;
+        var count = what.StartsWith("any number") ? 250
+            : Regex.Match(what, @"up to (\w+)") is { Success: true } upTo ? Math.Max(1, Parser.Number(upTo.Groups[1].Value) ?? 1)
             : what.Contains(" and ") ? 2 // "a Forest card and a Plains card", "an Aura card and/or an Equipment card"
             : 1;
         var rest = m.Groups["rest"].Value;

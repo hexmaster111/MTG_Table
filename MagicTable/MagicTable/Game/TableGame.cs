@@ -51,7 +51,10 @@ public record CardView(
     int[]? PayWith = null, // its owner, castable: the mana sources the game would tap for it (ManaView.CardId), to start from
     string? TappedFor = null, // tapped by hand for this color (W U B R G C) of several
     bool Replicate = false, // its kicker is replicate (Hatchery Sliver): a copy for each time it is paid
-    string[]? Keywords = null); // battlefield: every keyword it has now ("flying", "first", "deathtouch"), granted ones too
+    string[]? Keywords = null, // battlefield: every keyword it has now ("flying", "first", "deathtouch"), granted ones too
+    int? AttackWalker = null, // in combat: the planeswalker it attacks (of AttackTarget), while that is still on the battlefield
+    string? KickerExtra = null, // its kicker's cost that isn't mana ("Return a land you control to its owner's hand"; hidden cards: null)
+    bool Gift = false); // the kicker is a gift ("Gift a card": KickerExtra), asked as a promise
 
 /// <summary>One mana a player's permanent makes, for the phone's mana bar. <paramref name="Unit"/>: W U B R G C,
 /// "*" any color, "multi" one of several. <paramref name="Sick"/>: a creature that can't tap yet.</summary>
@@ -63,9 +66,10 @@ public record PlayedView(int Seat, CardView[] Cards, int Seq, string Kind);
 public record CommanderCandidate(CardView Card, Zone Zone);
 
 /// <summary>What combat damage would do now (Combat.Plan): who attacks whom, who blocks, the damage each creature
-/// takes, which die, damage to and life gained by each player.</summary>
+/// takes, which die, damage to and life gained by each player, loyalty each planeswalker loses.</summary>
 public record CombatView(CombatAttack[] Attacks, IReadOnlyDictionary<int, int> Damage, int[] Dies,
-    IReadOnlyDictionary<int, int> PlayerDamage, IReadOnlyDictionary<int, int> LifeGain, string[] Problems);
+    IReadOnlyDictionary<int, int> PlayerDamage, IReadOnlyDictionary<int, int> LifeGain, string[] Problems,
+    IReadOnlyDictionary<int, int> WalkerDamage);
 
 /// <summary>A choice a player makes for someone else's card ("each player sacrifices a creature"), asked on the
 /// table too, in that player's area.</summary>
@@ -96,7 +100,8 @@ public record PlayerView(
     CardView[]? Sideboard,
     IReadOnlyDictionary<int, int> CommanderDamage, // commander CardId -> damage this player has taken from it
     string? LibraryStamp, // own phone only: changes whenever the library does (order included), so it knows to refetch
-    bool Lost); // out of the game (LoseAction)
+    bool Lost, // out of the game (LoseAction)
+    CardView? TopCard = null); // own phone only, when a card lets them look at the top of their library any time (Vivien)
 
 /// <summary>A card that has been in a command zone; commanders are public wherever they are.</summary>
 public record CommanderView(int CardId, int Owner, string Name, string? ArtUuid, int Tax);
@@ -446,7 +451,8 @@ public static class TableGame
                 viewer == p.Seat ? p.Sideboard.Select(c => View(g, c, viewer)).ToArray() : null,
                 new Dictionary<int, int>(p.CommanderDamage),
                 viewer == p.Seat ? p.LibraryHash() + p.Library.Count : null,
-                p.Lost)).ToArray(),
+                p.Lost,
+                viewer == p.Seat && p.Library.Count > 0 && Rules.StaticsOf<LookTopEffect>(p).Any() ? View(g, p.Library[0], viewer) : null)).ToArray(),
             log,
             _done.Count > 0,
             _undone.Count > 0,
@@ -459,7 +465,7 @@ public static class TableGame
             viewer is { } ms && g.Players.FirstOrDefault(p => p.Seat == ms) is { } mp ? ManaOf(g, mp) : null,
             _highlight,
             viewer == null ? Prompts(g) : null,
-            Combat.Plan(g) is { } cp ? new CombatView(cp.Attacks, cp.Damage, cp.Dies.ToArray(), cp.PlayerDamage, cp.LifeGain, cp.Problems) : null,
+            Combat.Plan(g) is { } cp ? new CombatView(cp.Attacks, cp.Damage, cp.Dies.ToArray(), cp.PlayerDamage, cp.LifeGain, cp.Problems, cp.WalkerDamage) : null,
             g.LastRoll is { } lr ? new RollView(lr.Seat, lr.Sides, lr.Results, lr.Seq) : null);
     }
 
@@ -541,7 +547,10 @@ public static class TableGame
             cast?.Blocked, cast?.SplitBlocked, cast?.PayWith,
             c.Tapped && !hidden ? c.TappedFor : null,
             !hidden && KickerShown(g, c, controller) is { Replicate: true },
-            controller != null && !hidden ? [.. Rules.KeywordsOf(g, c), .. Rules.Goaders(g, c).Count > 0 ? ["goaded"] : Array.Empty<string>()] : null);
+            controller != null && !hidden ? [.. Rules.KeywordsOf(g, c), .. Rules.Goaders(g, c).Count > 0 ? ["goaded"] : Array.Empty<string>()] : null,
+            controller != null && c.InCombat ? Rules.AttackedWalker(g, c)?.CardId : null,
+            hidden ? null : KickerShown(g, c, controller)?.Extra,
+            !hidden && KickerShown(g, c, controller) is { Gift: not null });
     }
 
     /// <summary>Its kicker, or (not on the battlefield) the replicate Hatchery Sliver gives it.</summary>
@@ -597,8 +606,10 @@ public static class TableGame
     {
         if (Rules.KickerOf(g, c.Owner, c) is not { } k || g.Players.FirstOrDefault(p => p.Seat == c.Owner) is not { } p) return null;
         var baseCost = ManaPayment.Parse(c.Info.ManaCost ?? "", 0);
+        if (k.Extra != null && Rules.KickerExtraProblem(g, p, k) != null) return 0;
         var kick = ManaPayment.Parse(k.Cost, 0);
-        var each = Math.Max(1, kick.Generic + kick.Pips.Length);
+        if (kick.Generic + kick.Pips.Length == 0) return 1; // Chocobo Kick: no mana to pay for it
+        var each = kick.Generic + kick.Pips.Length;
         var left = ManaPayment.Amount(ManaPayment.Sources(g, p, c, c)) - baseCost.Generic - baseCost.Pips.Length;
         var n = Math.Max(0, left / each);
         return k.Multi ? Math.Min(n, 20) : Math.Min(n, 1);

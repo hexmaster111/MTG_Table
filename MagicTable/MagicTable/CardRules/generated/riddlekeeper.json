@@ -38,7 +38,8 @@
             "notColors": ""
           },
           "whose": "opponents",
-          "attacksYou": true
+          "attacksYou": true,
+          "orPlaneswalker": true
         }
       }
     ],

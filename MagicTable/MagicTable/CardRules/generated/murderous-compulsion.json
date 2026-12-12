@@ -37,7 +37,7 @@
               "noneOf": [],
               "colors": "",
               "notColors": "",
-              "loose": true
+              "tapped": true
             },
             "zone": "battlefield",
             "min": 1,

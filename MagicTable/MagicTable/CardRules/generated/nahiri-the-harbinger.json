@@ -62,7 +62,7 @@
               "colors": "",
               "notColors": "",
               "anyType": true,
-              "loose": true
+              "tapped": true
             },
             "zone": "battlefield",
             "min": 1,

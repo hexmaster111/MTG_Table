@@ -817,6 +817,9 @@ body.phone #game h2 { font-size: 1.05rem; }
 .ghost.blocking { box-shadow: 0 0 0 2px #5b9be0, 0 2px 6px rgb(0 0 0 / .6); }
 .ghost.at-me { box-shadow: 0 0 0 3px #ff5a43, 0 0 1rem #ff5a43; opacity: 1; }
 .ghost.tapped { rotate: 15deg; }
+/* An opponent's planeswalker in my attack lane: drop an attacker on it to attack it. */
+.ghost.walker { box-shadow: 0 0 0 2px #b07be0, 0 2px 6px rgb(0 0 0 / .6); opacity: .75; }
+.ghost.walker .ghost-tag { background: #7a4bb0; }
 .ghost-tag, .combat-tag {
     position: absolute; left: 50%; top: 2%; translate: -50% 0; z-index: 2; white-space: nowrap;
     padding: 0 .4em; border-radius: 99px; font-size: .62rem; font-weight: 700; color: #fff;

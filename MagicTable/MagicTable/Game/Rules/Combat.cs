@@ -3,7 +3,10 @@ namespace MagicTable.Game;
 /// <summary>One attacking creature, who it attacks, and what blocks it (in the order they were put in).</summary>
 /// <param name="CanUnblock">Ruxa: it's blocked and may assign its damage as though it weren't (its controller picks).</param>
 /// <param name="AsUnblocked">It does: its damage goes to the player it attacks.</param>
-public sealed record CombatAttack(int Attacker, int? Target, int[] Blockers, bool CanUnblock = false, bool AsUnblocked = false);
+/// <param name="Walker">The planeswalker it attacks (of <paramref name="Target"/>), if one; null when it attacks the player.</param>
+/// <param name="WalkerGone">It attacked a planeswalker that has left the battlefield: unblocked, it deals no damage.</param>
+public sealed record CombatAttack(int Attacker, int? Target, int[] Blockers, bool CanUnblock = false, bool AsUnblocked = false,
+    int? Walker = null, bool WalkerGone = false);
 
 /// <summary>What combat damage would do now: damage to each creature, which die, damage to each player, life gained
 /// (lifelink), commander damage. Worked out from the front lines: attackers are the active player's creatures in
@@ -22,6 +25,12 @@ public sealed record CombatPlan(CombatAttack[] Attacks, Dictionary<int, int> Dam
     /// <summary>Damage dealt (not prevented): by whom, to which creature (or null) or player, how much (Hornet Nest,
     /// Stinkweed Imp, Armadillo Cloak).</summary>
     public List<(int Source, int? Card, int Seat, int N)> Dealt { get; init; } = [];
+    /// <summary>Combat damage to each planeswalker (card → how much): that much loyalty comes off.</summary>
+    public Dictionary<int, int> WalkerDamage { get; init; } = [];
+    /// <summary>Creatures that dealt combat damage to a planeswalker, and its controller ("to a player or planeswalker").</summary>
+    public List<(int Source, int Seat)> WalkerHits { get; init; } = [];
+    /// <summary>Vigor: damage to another creature prevented, that many +1/+1 counters instead (card → how much, and the Vigor).</summary>
+    public Dictionary<int, (int N, int Vigor)> Vigor { get; init; } = [];
 }
 
 public static class Combat
@@ -51,30 +60,56 @@ public static class Combat
         var players = new Dictionary<int, int>();
         var gain = new Dictionary<int, int>();
         var commander = new List<(int, int, int)>();
-        // Moment's Peace: no combat damage at all this turn.
-        var fog = g.FogTurn == g.Turn;
-        int Power(GameCard c) => fog || Rules.NoCombatDamage(c) ? 0 : Math.Max(0, Rules.Power(g, controllerOf[c.CardId], c) ?? 0);
+        // Moment's Peace: no combat damage at all this turn; Arachnogenesis: none from non-Spiders.
+        int Power(GameCard c) => Rules.Fogged(g, c, true) || Rules.NoCombatDamage(c) ? 0 : Math.Max(0, Rules.Power(g, controllerOf[c.CardId], c) ?? 0);
         int LeftToKill(GameCard c) => Math.Max(0, (Rules.Toughness(g, controllerOf[c.CardId], c, true) ?? 0) - damage.GetValueOrDefault(c.CardId));
         var prevented = new Dictionary<int, int>();
         var hits = new List<(int, int)>();
         var playerHits = new List<(int, int)>();
         var dealt = new List<(int, int?, int, int)>();
+        var vigor = new Dictionary<int, (int N, int Vigor)>();
         void Hit(GameCard source, GameCard to, int n)
         {
             if (n <= 0) return;
+            // Questing Beast: its controller's creatures' combat damage can't be prevented (a shield counter still stops it).
+            var sure = Rules.Unpreventable(g, source, true);
             // Protection from it: prevented, as if it never hit.
-            if (Rules.ProtectedFrom(g, to, source) != null || Rules.NoCombatDamage(to)) return;
+            if (!sure && (Rules.ProtectedFrom(g, to, source) != null || Rules.NoCombatDamage(to))) return;
             hits.Add((source.CardId, to.CardId));
             // Unbreathing Horde: no damage, a +1/+1 counter comes off instead (when it is dealt).
-            if (Rules.PreventsDamage(to))
+            if (to.Counters.GetValueOrDefault("shield") > 0 || !sure && Rules.PreventsDamage(to))
             {
                 prevented[to.CardId] = prevented.GetValueOrDefault(to.CardId) + 1;
+                return;
+            }
+            // Vigor: prevented, that many +1/+1 counters instead.
+            if (!sure && Rules.VigorFor(g, to) is { } vg)
+            {
+                vigor[to.CardId] = (vigor.GetValueOrDefault(to.CardId).N + n, vg.CardId);
                 return;
             }
             damage[to.CardId] = damage.GetValueOrDefault(to.CardId) + n;
             dealt.Add((source.CardId, to.CardId, 0, n));
             if (Has(source, "deathtouch")) deathtouched.Add(to.CardId);
             if (Has(source, "lifelink")) gain[controllerOf[source.CardId].Seat] = gain.GetValueOrDefault(controllerOf[source.CardId].Seat) + n;
+        }
+        var walkerDamage = new Dictionary<int, int>();
+        var walkerHits = new List<(int, int)>();
+        void HitWalker(GameCard source, GameCard walker, int seat, int n)
+        {
+            if (n <= 0 || !Rules.Unpreventable(g, source, true) && Rules.ProtectedFrom(g, walker, source) != null) return;
+            walkerHits.Add((source.CardId, seat));
+            walkerDamage[walker.CardId] = walkerDamage.GetValueOrDefault(walker.CardId) + n;
+            dealt.Add((source.CardId, walker.CardId, seat, n));
+            if (Has(source, "lifelink")) gain[active.Seat] = gain.GetValueOrDefault(active.Seat) + n;
+            if (walkerDamage[walker.CardId] >= walker.Counters.GetValueOrDefault("loyalty")) dies.Add(walker.CardId);
+        }
+        // Unblocked (or trampling over): the planeswalker it attacks, or the player. A planeswalker that left takes nothing.
+        void HitDefender(GameCard a, int n)
+        {
+            if (a.AttackTarget is not { } t) return;
+            if (Rules.AttackedWalker(g, a) is { } w) HitWalker(a, w, t, n);
+            else if (a.AttackWalker == null) HitPlayer(a, t, n);
         }
         void HitPlayer(GameCard source, int seat, int n)
         {
@@ -96,13 +131,10 @@ public static class Combat
                     var left = Power(a);
                     var alive = blockers.Where(b => !dies.Contains(b.CardId)).ToList();
                     // Ruxa: creatures with no abilities assign their damage as though they weren't blocked.
-                    if (blockers.Count == 0 || AsUnblocked(a))
-                    {
-                        if (a.AttackTarget is { } t) HitPlayer(a, t, left);
-                    }
+                    if (blockers.Count == 0 || AsUnblocked(a)) HitDefender(a, left);
                     else if (alive.Count == 0)
                     {
-                        if (Has(a, "trample") && a.AttackTarget is { } t) HitPlayer(a, t, left);
+                        if (Has(a, "trample")) HitDefender(a, left);
                     }
                     else
                     {
@@ -116,7 +148,7 @@ public static class Combat
                             Hit(a, b, give);
                             left -= give;
                         }
-                        if (left > 0 && Has(a, "trample") && a.AttackTarget is { } t) HitPlayer(a, t, left);
+                        if (left > 0 && Has(a, "trample")) HitDefender(a, left);
                     }
                 }
                 foreach (var b in blockers.Where(Deals)) Hit(b, a, Power(b));
@@ -134,8 +166,10 @@ public static class Combat
             .Select(x => Strings.Get("error.combat.menace", new { card = x.A.FaceDown ? Strings.Get("card.aFaceDown") : x.A.Id.Name, blocker = x.B[0].Id.Name }))
             .ToArray();
         return new CombatPlan(attacks.Select(x => new CombatAttack(x.A.CardId, x.A.AttackTarget, x.B.Select(b => b.CardId).ToArray(),
-                canUnblock.Contains(x.A.CardId), AsUnblocked(x.A))).ToArray(),
-            damage, dies, players, gain, commander, problems) { Prevented = prevented, Hits = hits, PlayerHits = playerHits, Dealt = dealt };
+                canUnblock.Contains(x.A.CardId), AsUnblocked(x.A), Rules.AttackedWalker(g, x.A)?.CardId,
+                x.A.AttackWalker != null && Rules.AttackedWalker(g, x.A) == null)).ToArray(),
+            damage, dies, players, gain, commander, problems)
+            { Prevented = prevented, Hits = hits, PlayerHits = playerHits, Dealt = dealt, WalkerDamage = walkerDamage, WalkerHits = walkerHits, Vigor = vigor };
     }
 }
 
@@ -157,15 +191,24 @@ public record CombatDamageAction : GameAction
         foreach (var (id, n) in plan.Prevented)
             for (var k = 0; k < n; k++)
                 if (g.TryFind(id) is { Zone: Zone.Battlefield } f) Rules.PreventDamage(g, f.Card);
+        foreach (var (id, (n, vg)) in plan.Vigor)
+            if (g.TryFind(id) is { Zone: Zone.Battlefield } f && g.TryFind(vg) is { } v) Rules.VigorCounters(g, v.Card, f.Card, n);
+        var parts = new List<string>();
+        foreach (var (id, n) in plan.WalkerDamage)
+            if (g.TryFind(id) is { Zone: Zone.Battlefield } f)
+            {
+                Rules.LoseLoyalty(f.Card, n);
+                parts.Add(Strings.Get("log.combat.walkerTook", new { card = f.Card.Id.Name, n }));
+            }
+        // Also puts planeswalkers out of loyalty into the graveyard.
         Rules.CheckDeaths(g, plan.Prevented.Keys);
         var died = new List<string>();
         foreach (var id in plan.Dies)
-            if (g.TryFind(id) is { Zone: Zone.Battlefield } f && !Rules.Regenerated(g, f.Card))
+            if (g.TryFind(id) is { Zone: Zone.Battlefield } f && !Rules.UmbraArmor(g, f.Card) && !Rules.Regenerated(g, f.Card))
             {
                 died.Add(f.Card.Id.Name);
                 new MoveAction(id, Zone.Graveyard) { Seat = f.Player.Seat }.Apply(g);
             }
-        var parts = new List<string>();
         foreach (var (seat, n) in plan.PlayerDamage)
         {
             g.Player(seat).Life -= n;
@@ -182,8 +225,18 @@ public record CombatDamageAction : GameAction
                     hit.Counters["poison"] = hit.Counters.GetValueOrDefault("poison") + poison;
                     parts.Add(Strings.Get("log.rules.poisonous", new { card = s.Card.Id.Name, player = hit.Name, n = poison }));
                 }
-                Rules.DealtCombatDamage(g, s.Card, s.Player, seat);
+                Rules.DealtCombatDamage(g, s.Card, s.Player, seat, plan.Dealt.Where(d => d.Source == src && d.Card == null && d.Seat == seat).Sum(d => d.N));
             }
+        // "Whenever this creature deals combat damage to a player or planeswalker": once, when it hit only planeswalkers.
+        foreach (var (src, seat) in plan.WalkerHits.Where(h => !plan.PlayerHits.Any(p => p.Source == h.Source)).DistinctBy(h => h.Source))
+            if (g.TryFind(src) is { Zone: Zone.Battlefield } s)
+                Rules.DealtCombatDamageToWalker(g, s.Card, s.Player, seat);
+        // Decayed: "When it attacks, sacrifice it at end of combat."
+        foreach (var c in g.Player(Seat).Battlefield.Where(c => c.InCombat && c.Blocking == null && Rules.HasKeyword(g, c, "decayed")).ToList())
+        {
+            Rules.Sacrifice(g, Seat, c);
+            parts.Add(Strings.Get("log.rules.decayed", new { card = c.Id.Name }));
+        }
         Rules.TurnEvent(g, TriggerEvent.EndCombat, Seat);
         foreach (var (seat, n) in plan.LifeGain)
         {

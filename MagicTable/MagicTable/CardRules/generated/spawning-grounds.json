@@ -51,7 +51,10 @@
           {
             "effect": "token",
             "n": 1,
-            "label": "5/5 Beast"
+            "label": "5/5 Beast",
+            "keywords": [
+              "trample"
+            ]
           }
         ],
         "supported": true,

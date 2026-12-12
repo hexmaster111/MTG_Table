@@ -60,10 +60,45 @@
         "text": "[−7]: You get an emblem with \"Creatures you control get +2/+2 and have flying.\"",
         "effects": [
           {
-            "effect": "byHand",
-            "text": "You get an emblem with \"Creatures you control get +2/+2 and have flying.\"."
+            "effect": "emblem",
+            "emblem": {
+              "kind": "static",
+              "text": "Creatures you control get +2/+2 and have flying.",
+              "effects": [
+                {
+                  "effect": "lord",
+                  "filter": {
+                    "types": [
+                      "Creature"
+                    ],
+                    "noneOf": [],
+                    "colors": "",
+                    "notColors": ""
+                  },
+                  "p": 2,
+                  "t": 2
+                },
+                {
+                  "effect": "grantKeyword",
+                  "filter": {
+                    "types": [
+                      "Creature"
+                    ],
+                    "noneOf": [],
+                    "colors": "",
+                    "notColors": ""
+                  },
+                  "keywords": [
+                    "flying"
+                  ]
+                }
+              ],
+              "supported": true,
+              "choices": []
+            }
           }
         ],
+        "supported": true,
         "choices": [],
         "cost": {
           "loyalty": -7,

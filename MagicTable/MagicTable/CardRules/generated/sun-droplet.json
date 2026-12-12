@@ -23,14 +23,15 @@
         "text": "At the beginning of each upkeep, you may remove a charge counter from this artifact. If you do, you gain 1 life.",
         "effects": [
           {
-            "effect": "byHand",
-            "text": "you may remove a charge counter from this artifact."
+            "effect": "removeSelfCounter",
+            "kind": "charge"
           },
           {
             "effect": "life",
             "delta": 1
           }
         ],
+        "supported": true,
         "choices": [],
         "trigger": {
           "event": "upkeep",

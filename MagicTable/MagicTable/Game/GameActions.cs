@@ -138,6 +138,23 @@ public record MoveAction(int CardId, Zone To, int? ToSeat = null, bool Bottom = 
             g.Notes.Add(Strings.Get("log.rules.finality", new { card = card.Id.Name }));
             return (this with { To = Zone.Exile }).Move(g);
         }
+        // Ravenous Slime: "If a creature an opponent controls would die, instead exile it and put a number of +1/+1
+        // counters equal to that creature's power on this creature."
+        if (fromZone == Zone.Battlefield && To == Zone.Graveyard && Rules.IsCreature(card)
+            && g.Players.Where(o => o.Seat != from.Seat).SelectMany(o => o.Battlefield.Select(s => (o, s)))
+                .FirstOrDefault(os => !os.s.FaceDown && Rules.Abilities(os.s).Any(a => a.Kind == AbilityKind.Static && a.Effects.Any(e => e is DevourDeadEffect))) is ({ } slimeOwner, { } slime))
+        {
+            var power = Math.Max(0, Rules.Power(g, from, card) ?? 0);
+            g.Notes.Add(Strings.Get("log.rules.devoured", new { card = card.Id.Name, source = slime.Id.Name }));
+            var exiled = (this with { To = Zone.Exile }).Move(g);
+            if (power > 0 && g.TryFind(slime.CardId) is { Zone: Zone.Battlefield })
+            {
+                var made = Rules.CountersMade(g, slimeOwner, power, "+1/+1", slimeOwner.Seat);
+                new CounterAction(slime.CardId, "+1/+1", made) { Seat = slimeOwner.Seat }.Apply(g);
+                Rules.CountersPut(g, slime, slimeOwner, made);
+            }
+            return exiled;
+        }
         var wasHidden = !IsPublic(fromZone) || fromZone == Zone.Battlefield && card.FaceDown;
         var actor = g.Name(Seat);
         // From a hand to its owner's graveyard: a discard, however it was done.
@@ -172,6 +189,7 @@ public record MoveAction(int CardId, Zone To, int? ToSeat = null, bool Bottom = 
             if (card.IsToken)
             {
                 from.Battlefield.Remove(card);
+                g.GoneTokens[card.CardId] = card;
                 if (To == Zone.Graveyard && wasCreature) Rules.Died(g, card, from);
                 else Rules.Left(g, card, from);
                 if (To == Zone.Graveyard) Rules.Graveyarded(g, card, from);
@@ -231,6 +249,8 @@ public record MoveAction(int CardId, Zone To, int? ToSeat = null, bool Bottom = 
             Rules.AfterLeaving(g, Seat, card, fallOff, sacrificeHost);
             Rules.ControlEnds(g, card.CardId);
         }
+        // Vigor: "When Vigor is put into a graveyard from anywhere" (from the battlefield: Graveyarded above).
+        else if (To == Zone.Graveyard && fromZone != Zone.Graveyard) Rules.GraveyardedFromAnywhere(g, card);
         // Kellogg changing hands: what he took goes back.
         else if (fromZone == Zone.Battlefield && To == Zone.Battlefield && to != from) Rules.ControlEnds(g, card.CardId, to.Seat == from.Seat ? null : from.Seat);
 
@@ -269,7 +289,9 @@ public record MoveAction(int CardId, Zone To, int? ToSeat = null, bool Bottom = 
 /// <param name="Blocks">An attacking card it was dropped on (stacked on): it blocks that one.</param>
 /// <param name="Home">Off the front line, back where it was before it went there (when known; else X / Y).</param>
 /// <param name="Auto">Out of the mana bar to a free spot in the card's own area of the field (GameState.FieldArea); X / Y unused.</param>
-public record PlaceAction(int CardId, double X, double Y, bool Docked = false, int? AttackTarget = null, int? Blocks = null, bool Home = false, bool Auto = false) : GameAction
+/// <param name="AttackWalker">A planeswalker another player controls: it attacks that instead of the player (on the front line).</param>
+public record PlaceAction(int CardId, double X, double Y, bool Docked = false, int? AttackTarget = null, int? Blocks = null, bool Home = false, bool Auto = false,
+    int? AttackWalker = null) : GameAction
 {
     public override string Apply(GameState g)
     {
@@ -309,7 +331,16 @@ public record PlaceAction(int CardId, double X, double Y, bool Docked = false, i
         var i = 0;
         foreach (var a in g.AttachedTo(controller, card).OrderBy(c => c.Z).Reverse().ToList()) g.TuckUnder(a, card, i++);
         if (AttackTarget is { } t && t != controller.Seat) g.Player(t);
-        card.AttackTarget = card.InCombat ? AttackTarget ?? card.AttackTarget : null;
+        if (!card.InCombat) card.AttackTarget = null;
+        else if (AttackWalker is { } wid)
+        {
+            if (g.TryFind(wid) is not { Zone: Zone.Battlefield } wf || !Rules.IsPlaneswalker(wf.Card) || wf.Player.Seat == controller.Seat)
+                throw new GameRuleException(Strings.Get("error.combat.notWalker"));
+            card.AttackTarget = wf.Player.Seat;
+            card.AttackWalker = wid;
+        }
+        // A player picked (a lane, a button): it attacks them, not their planeswalker.
+        else if (AttackTarget is { } at) (card.AttackTarget, card.AttackWalker) = (at, null);
         // Blocking: only a card of someone whose turn it isn't, stacked on one of the active player's attackers.
         if (!card.InCombat || controller.Seat == g.ActiveSeat) card.Blocking = null;
         else if (Blocks is { } b && g.TryFind(b) is { Zone: Zone.Battlefield } att && att.Player.Seat == g.ActiveSeat && att.Card.InCombat)
@@ -331,12 +362,13 @@ public record PlaceAction(int CardId, double X, double Y, bool Docked = false, i
             Rules.AttackTax(g, card, controller);
             controller.AttackersThisTurn++;
             controller.Stats.Attackers++;
-            var firstAt = Rules.AttackedSeat(g, card, controller) is { } at && controller.AttackedSeats.Add(at);
+            // Attacking a planeswalker isn't attacking its controller (the curses: "Whenever enchanted player is attacked").
+            var firstAt = card.AttackWalker == null && Rules.AttackedSeat(g, card, controller) is { } at && controller.AttackedSeats.Add(at);
             Rules.Attacked(g, card, controller);
             if (firstAt) Rules.PlayerAttacked(g, controller, Rules.AttackedSeat(g, card, controller)!.Value);
         }
         // A player picked for a creature already attacking.
-        else if (card.InCombat && wasInCombat && controller.Seat == g.ActiveSeat && card.Blocking == null && card.AttackTarget is { } nt
+        else if (card.InCombat && wasInCombat && controller.Seat == g.ActiveSeat && card.Blocking == null && card.AttackWalker == null && card.AttackTarget is { } nt
                  && nt != wasTarget && nt != controller.Seat && controller.AttackedSeats.Add(nt))
             Rules.PlayerAttacked(g, controller, nt);
         // The Vows: "can't attack you".
@@ -350,6 +382,8 @@ public record PlaceAction(int CardId, double X, double Y, bool Docked = false, i
 
         if (card.InCombat)
         {
+            if (controller.Seat == g.ActiveSeat && Rules.AttackedWalker(g, card) is { } aw)
+                return Strings.Get("log.attacksWalker", new { card = what, walker = aw.Id.Name, player = g.Name(card.AttackTarget!.Value) });
             if (card.AttackTarget is { } target && target != controller.Seat)
                 return Strings.Get("log.attacks", new { card = what, target = g.Name(target) });
             return Strings.Get(controller.Seat == g.ActiveSeat ? "log.attacking" : "log.blocking", new { card = what });
@@ -437,6 +471,8 @@ public record CounterAction(int CardId, string Counter, int Delta) : GameAction
         }
         foreach (var k in card.Counters.Where(kv => kv.Value <= 0 && kv.Key != "loyalty").Select(kv => kv.Key).ToList())
             card.Counters.Remove(k);
+        // A planeswalker with no loyalty left goes to the graveyard.
+        if (name == "loyalty") Rules.WalkersOutOfLoyalty(g);
 
         return Strings.Get(Delta > 0 ? "log.counterAdded" : "log.counterRemoved", new
         {
@@ -557,15 +593,17 @@ public record NextTurnAction : GameAction
         }
         // The Nipton Lottery: control "until end of turn" ends.
         foreach (var c in g.Players.SelectMany(p => p.Battlefield).Where(c => c.ControlUntilTurn != 0).ToList()) Rules.ReturnControl(g, c);
+        g.GoneTokens.Clear();
         foreach (var p in g.Players)
         foreach (var c in p.Battlefield.ToList())
         {
             c.Boosts.RemoveAll(b => b.SourceCardId == null);
             c.TempKeywords.Clear();
+            c.TempAbilities = [];
             if (c.TrueInfo is { } real && c.BecameBy == null) (c.Info, c.TrueInfo) = (real, null);
             c.Borrowed = null;
             c.Crewed = false;
-            c.Animated = null;
+            if (!c.AnimatedForever) c.Animated = null;
             c.AttackTarget = c.Blocking = null;
             var (homeX, homeY, homeDocked) = (c.HomeX, c.HomeY, c.HomeDocked);
             (c.HomeX, c.HomeY, c.HomeDocked) = (null, null, false);
@@ -1149,6 +1187,9 @@ public record CastAction(int CardId, int X = 0, bool Suspend = false, int Kicks 
         var flash = Rules.HasFlash(g, card);
         if (!yourTurn && !flash) throw new GameRuleException(Strings.Get("error.cast.notYourTurn", new { card = name }));
         if (g.Phase == TurnPhase.End && !flash) throw new GameRuleException(Strings.Get("error.cast.endStep", new { card = name }));
+        // Berserk: "Cast this spell only before the combat damage step."
+        if (card.Info.BeforeCombatDamage && (g.CombatDoneTurn == g.Turn || g.Phase > TurnPhase.Combat))
+            throw new GameRuleException(Strings.Get("error.cast.afterCombatDamage", new { card = name }));
         if (Suspends(card, zone, suspend))
         {
             var sc = card.Info.Suspend!;
@@ -1165,6 +1206,8 @@ public record CastAction(int CardId, int X = 0, bool Suspend = false, int Kicks 
         if (kicks < 0 || kicks > 0 && kicker is not { } || kicks > 1 && kicker is { Multi: false } || kicks > 20)
             throw new GameRuleException(Strings.Get("error.cast.kicker", new { card = name }));
         if (kicks > 0) manaCost += string.Concat(Enumerable.Repeat(kicker!.Cost, kicks));
+        // Chocobo Kick: "Kicker—Return a land you control to its owner's hand": there must be one to return.
+        if (kicks > 0 && Rules.KickerExtraProblem(g, p, kicker!) is { } extraProblem) throw new GameRuleException(extraProblem);
         var tax = zone == Zone.Command && card.IsCommander ? card.TimesCast * CommanderTaxAction.PerCast : 0;
         var cost = ManaPayment.Parse(manaCost, x).Plus(tax);
         // Stolen Strategy: "you may spend mana as though it were mana of any color to cast those spells".
@@ -1223,6 +1266,7 @@ public record CastAction(int CardId, int X = 0, bool Suspend = false, int Kicks 
         }
         card.Convoked = card.Info.Keywords.Contains("convoke") ? plan.Payment.Tapped.Where(c => c.CardId > 0 && Rules.IsCreature(c) && !c.Info.Produces.Any()).Select(c => c.CardId).ToArray() : [];
         ManaPayment.TapFor(g, Seat, plan.Payment);
+        if (Kicks > 0 && !replicate && Rules.KickerOf(g, Seat, card) is { Extra: not null } xk) Rules.PayKickerExtra(g, p, card, xk);
         // Escape (Desdemona): exiling other cards from the graveyard is part of the cost.
         if (zone == Zone.Graveyard && card.EscapeExile > 0 && card.GraveyardCastTurn == g.Turn)
         {
@@ -1246,7 +1290,9 @@ public record CastAction(int CardId, int X = 0, bool Suspend = false, int Kicks 
             var shown = card.Clone();
             // Flashback: exiled instead of going back to the graveyard.
             // Aftermath: its second half is exiled too.
-            var exiled = zone == Zone.Graveyard && (card.Info.Flashback != null || Half == 1);
+            var exiled = zone == Zone.Graveyard && (card.Info.Flashback != null || Half == 1)
+                // Paradigm: "Then exile this sorcery."
+                || card.Info.Keywords.Contains("paradigm");
             new MoveAction(CardId, exiled ? Zone.Exile : Zone.Graveyard) { Seat = Seat }.Apply(g);
             g.Played = new PlayedCards(Seat, [shown], ++g.RevealCount, "cast");
             g.LastPermanentCast = null;

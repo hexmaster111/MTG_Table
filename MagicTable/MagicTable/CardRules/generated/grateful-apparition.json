@@ -42,7 +42,8 @@
         ],
         "trigger": {
           "event": "dealsCombatDamage",
-          "self": true
+          "self": true,
+          "orPlaneswalker": true
         }
       }
     ],

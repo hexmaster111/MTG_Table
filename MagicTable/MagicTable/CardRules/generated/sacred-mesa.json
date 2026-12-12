@@ -35,7 +35,10 @@
           {
             "effect": "token",
             "n": 1,
-            "label": "1/1 Pegasus"
+            "label": "1/1 Pegasus",
+            "keywords": [
+              "flying"
+            ]
           }
         ],
         "supported": true,

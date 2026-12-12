@@ -23,7 +23,10 @@
           {
             "effect": "token",
             "n": 1,
-            "label": "0/1 Egg"
+            "label": "0/1 Egg",
+            "keywords": [
+              "defender"
+            ]
           }
         ],
         "supported": true,

@@ -21,10 +21,15 @@
         "text": "Whenever a creature you control deals combat damage to a player, put that many +1/+1 counters on it.",
         "effects": [
           {
-            "effect": "byHand",
-            "text": "put that many +1/+1 counters on it."
+            "effect": "counter",
+            "n": -1,
+            "kind": "+1/+1",
+            "who": {
+              "event": true
+            }
           }
         ],
+        "supported": true,
         "choices": [],
         "trigger": {
           "event": "dealsCombatDamage",

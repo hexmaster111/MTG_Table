@@ -73,8 +73,22 @@
         "text": "[−8]: You get an emblem with \"You have no maximum hand size\" and \"Whenever a card is put into your graveyard from anywhere, you may return it to your hand.\"",
         "effects": [
           {
+            "effect": "emblem",
+            "emblem": {
+              "kind": "static",
+              "text": "You have no maximum hand size",
+              "effects": [
+                {
+                  "effect": "nothing"
+                }
+              ],
+              "supported": true,
+              "choices": []
+            }
+          },
+          {
             "effect": "byHand",
-            "text": "You get an emblem with \"You have no maximum hand size\" and \"Whenever a card is put into your graveyard from anywhere, you may return it to your hand.\"."
+            "text": "and \"Whenever a card is put into your graveyard from anywhere, you may return it to your hand.\"."
           }
         ],
         "choices": [],

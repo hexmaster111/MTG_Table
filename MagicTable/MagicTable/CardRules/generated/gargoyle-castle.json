@@ -18,7 +18,10 @@
           {
             "effect": "token",
             "n": 1,
-            "label": "3/4 Gargoyle"
+            "label": "3/4 Gargoyle",
+            "keywords": [
+              "flying"
+            ]
           }
         ],
         "supported": true,

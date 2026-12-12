@@ -21,10 +21,14 @@
         "text": "{3}{R}, Sacrifice an artifact: Bosh deals damage equal to the sacrificed artifact's mana value to any target.",
         "effects": [
           {
-            "effect": "byHand",
-            "text": "Bosh deals damage equal to the sacrificed artifact's mana value to any target."
+            "effect": "damage",
+            "n": -1,
+            "to": {
+              "slot": 1
+            }
           }
         ],
+        "supported": true,
         "choices": [
           {
             "kind": "card",
@@ -39,6 +43,22 @@
             },
             "zone": "battlefield",
             "whose": "you",
+            "min": 1,
+            "max": 1
+          },
+          {
+            "kind": "anyTarget",
+            "prompt": "any target",
+            "filter": {
+              "types": [
+                "creature",
+                "planeswalker"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
             "min": 1,
             "max": 1
           }
@@ -61,6 +81,9 @@
             "min": 1,
             "max": 1
           }
+        },
+        "xFrom": {
+          "sacrificedManaValue": true
         }
       }
     ],

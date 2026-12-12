@@ -459,8 +459,9 @@ export function castAction(card, { payCost = false, half } = {}) {
             }
             // Kicker: yes/no; multikicker / replicate: how many times (up to what the untapped mana pays for).
             let kicks = 0;
-            if (card.kicker && !land && (card.maxKicks ?? 1) > 0) {
-                const answer = await chooseNumber(t(card.replicate ? 'cast.askReplicate' : card.multikicker ? 'cast.askKicks' : 'cast.askKick', { card: card.name, cost: card.kicker }),
+            if ((card.kicker || card.kickerExtra) && !land && (card.maxKicks ?? 1) > 0) {
+                const kickCost = [card.kicker, card.kickerExtra].filter(Boolean).join(', ');
+                const answer = await chooseNumber(t(card.replicate ? 'cast.askReplicate' : card.multikicker ? 'cast.askKicks' : card.gift ? 'cast.askGift' : 'cast.askKick', { card: card.name, cost: kickCost }),
                     card.multikicker ? card.maxKicks ?? 5 : 1);
                 if (answer === null) return;
                 kicks = answer;

@@ -27,10 +27,23 @@
         "text": "{T}: Put a +1/+1 counter on each green creature that entered this turn.",
         "effects": [
           {
-            "effect": "byHand",
-            "text": "Put a +1/+1 counter on each green creature that entered this turn."
+            "effect": "counter",
+            "n": 1,
+            "kind": "+1/+1",
+            "who": {
+              "group": {
+                "types": [
+                  "creature"
+                ],
+                "noneOf": [],
+                "colors": "G",
+                "notColors": ""
+              },
+              "enteredThisTurn": true
+            }
           }
         ],
+        "supported": true,
         "choices": [],
         "cost": {
           "tap": true

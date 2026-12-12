@@ -72,7 +72,12 @@ public static partial class ManaPayment
                 .Where(x => x.Makes != "")
                 .Select(x => (On: x.c.CardId, Units: new string(x.Makes.Length == 1 ? x.Makes[0] : '*', n)));
         });
-        return auras.Concat(doubled).GroupBy(e => e.On).ToDictionary(e => e.Key, e => string.Concat(e.Select(x => x.Units)));
+        // Nissa: "Whenever you tap a Forest for mana, add an additional {G}" (Vernal Bloom: anyone's Forests).
+        var byType = g.Players.SelectMany(p => Rules.StaticsOf<TypeManaExtraEffect>(p).SelectMany(e =>
+            g.Players.Where(q => e.AllPlayers || q == p).SelectMany(q => q.Battlefield)
+                .Where(c => !c.FaceDown && e.Filter.Matches(c, landTypes) && Produces(c, landTypes) != "")
+                .Select(c => (On: c.CardId, e.Units))));
+        return auras.Concat(doubled).Concat(byType).GroupBy(e => e.On).ToDictionary(e => e.Key, e => string.Concat(e.Select(x => x.Units)));
     }
 
     private static readonly Dictionary<string, char> BasicColor = new()

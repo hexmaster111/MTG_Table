@@ -18,15 +18,39 @@
         "text": "Create X 1/2 green Spider creature tokens with reach, where X is the number of creatures attacking you. Prevent all combat damage that would be dealt this turn by non-Spider creatures.",
         "effects": [
           {
-            "effect": "byHand",
-            "text": "Create X 1/2 green Spider creature tokens with reach, where X is the number of creatures attacking you."
+            "effect": "recountX",
+            "from": {
+              "attackingYou": true
+            }
           },
           {
-            "effect": "byHand",
-            "text": "Prevent all combat damage that would be dealt this turn by non-Spider creatures."
+            "effect": "token",
+            "n": -1,
+            "label": "1/2 Spider",
+            "keywords": [
+              "reach"
+            ]
+          },
+          {
+            "effect": "fog",
+            "by": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [
+                "Spider"
+              ],
+              "colors": "",
+              "notColors": ""
+            },
+            "what": "non-Spider creatures"
           }
         ],
-        "choices": []
+        "supported": true,
+        "choices": [],
+        "xFrom": {
+          "attackingYou": true
+        }
       }
     ],
     "colors": "G",

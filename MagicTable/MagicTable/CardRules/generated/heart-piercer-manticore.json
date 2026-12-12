@@ -78,6 +78,23 @@
         "xFrom": {
           "eventPower": true
         }
+      },
+      {
+        "kind": "activated",
+        "text": "Embalm {5}{R}",
+        "effects": [
+          {
+            "effect": "eternalize"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{5}{R}",
+          "exileSelf": true
+        },
+        "fromGraveyard": true,
+        "onlyIf": "sorcery"
       }
     ],
     "keywords": [

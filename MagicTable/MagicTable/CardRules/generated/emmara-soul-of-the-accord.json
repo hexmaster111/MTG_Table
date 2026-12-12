@@ -23,7 +23,10 @@
           {
             "effect": "token",
             "n": 1,
-            "label": "1/1 Soldier"
+            "label": "1/1 Soldier",
+            "keywords": [
+              "lifelink"
+            ]
           }
         ],
         "supported": true,

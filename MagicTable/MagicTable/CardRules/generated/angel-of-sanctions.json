@@ -54,6 +54,23 @@
           "self": true
         },
         "optional": true
+      },
+      {
+        "kind": "activated",
+        "text": "Embalm {5}{W}",
+        "effects": [
+          {
+            "effect": "eternalize"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{5}{W}",
+          "exileSelf": true
+        },
+        "fromGraveyard": true,
+        "onlyIf": "sorcery"
       }
     ],
     "keywords": [

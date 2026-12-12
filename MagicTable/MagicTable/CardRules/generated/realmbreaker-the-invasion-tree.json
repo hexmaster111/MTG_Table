@@ -57,11 +57,40 @@
         "text": "{10}, {T}, Sacrifice Realmbreaker: Search your library for any number of Praetor cards, put them onto the battlefield, then shuffle.",
         "effects": [
           {
-            "effect": "byHand",
-            "text": "Search your library for any number of Praetor cards, put them onto the battlefield, then shuffle."
+            "effect": "search",
+            "search": {
+              "text": "any number of Praetor",
+              "types": [
+                "Praetor"
+              ],
+              "count": 250,
+              "to": "battlefield"
+            }
           }
         ],
-        "choices": [],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "library",
+            "prompt": "any number of Praetor",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "whose": "you",
+            "max": 250,
+            "search": {
+              "text": "any number of Praetor",
+              "types": [
+                "Praetor"
+              ],
+              "count": 250,
+              "to": "battlefield"
+            }
+          }
+        ],
         "cost": {
           "mana": "{10}",
           "tap": true,

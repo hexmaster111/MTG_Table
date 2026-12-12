@@ -30,7 +30,10 @@
             "effect": "token",
             "n": 1,
             "label": "1/1 Spirit",
-            "controllerOfSlot": 0
+            "controllerOfSlot": 0,
+            "keywords": [
+              "flying"
+            ]
           }
         ],
         "supported": true,

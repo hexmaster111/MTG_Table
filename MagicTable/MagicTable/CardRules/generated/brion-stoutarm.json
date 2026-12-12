@@ -21,10 +21,14 @@
         "text": "{R}, {T}, Sacrifice another creature: Brion Stoutarm deals damage equal to the sacrificed creature's power to target player or planeswalker.",
         "effects": [
           {
-            "effect": "byHand",
-            "text": "Brion Stoutarm deals damage equal to the sacrificed creature's power to target player or planeswalker."
+            "effect": "damage",
+            "n": -1,
+            "to": {
+              "slot": 1
+            }
           }
         ],
+        "supported": true,
         "choices": [
           {
             "kind": "card",
@@ -42,6 +46,19 @@
             "min": 1,
             "max": 1,
             "other": true
+          },
+          {
+            "kind": "player",
+            "prompt": "target player or planeswalker",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
           }
         ],
         "cost": {
@@ -64,6 +81,9 @@
             "max": 1,
             "other": true
           }
+        },
+        "xFrom": {
+          "sacrificedPower": true
         }
       }
     ],

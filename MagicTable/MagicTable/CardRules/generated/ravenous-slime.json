@@ -32,7 +32,12 @@
       {
         "kind": "static",
         "text": "If a creature an opponent controls would die, instead exile it and put a number of +1/+1 counters equal to that creature's power on this creature.",
-        "effects": [],
+        "effects": [
+          {
+            "effect": "devourDead"
+          }
+        ],
+        "supported": true,
         "choices": []
       }
     ],

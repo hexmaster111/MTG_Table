@@ -25,10 +25,6 @@
             "what": {
               "event": true
             }
-          },
-          {
-            "effect": "byHand",
-            "text": "Do this only once each turn."
           }
         ],
         "supported": true,
@@ -46,7 +42,8 @@
           },
           "whose": "you"
         },
-        "optional": true
+        "optional": true,
+        "onceIfDone": true
       }
     ],
     "colors": "W",

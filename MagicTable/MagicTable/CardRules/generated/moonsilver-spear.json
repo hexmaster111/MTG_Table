@@ -34,7 +34,10 @@
           {
             "effect": "token",
             "n": 1,
-            "label": "4/4 Angel"
+            "label": "4/4 Angel",
+            "keywords": [
+              "flying"
+            ]
           }
         ],
         "supported": true,

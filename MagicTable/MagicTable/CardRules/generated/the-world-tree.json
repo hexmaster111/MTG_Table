@@ -27,11 +27,40 @@
         "text": "{W}{W}{U}{U}{B}{B}{R}{R}{G}{G}, {T}, Sacrifice this land: Search your library for any number of God cards, put them onto the battlefield, then shuffle.",
         "effects": [
           {
-            "effect": "byHand",
-            "text": "Search your library for any number of God cards, put them onto the battlefield, then shuffle."
+            "effect": "search",
+            "search": {
+              "text": "any number of God",
+              "types": [
+                "God"
+              ],
+              "count": 250,
+              "to": "battlefield"
+            }
           }
         ],
-        "choices": [],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "library",
+            "prompt": "any number of God",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "whose": "you",
+            "max": 250,
+            "search": {
+              "text": "any number of God",
+              "types": [
+                "God"
+              ],
+              "count": 250,
+              "to": "battlefield"
+            }
+          }
+        ],
         "cost": {
           "mana": "{W}{W}{U}{U}{B}{B}{R}{R}{G}{G}",
           "tap": true,

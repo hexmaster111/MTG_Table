@@ -48,7 +48,15 @@
       {
         "kind": "static",
         "text": "Enchanted permanent is a colorless Forest land.",
-        "effects": [],
+        "effects": [
+          {
+            "effect": "becomeAttached",
+            "subtypes": "Forest",
+            "colors": "",
+            "land": true
+          }
+        ],
+        "supported": true,
         "choices": []
       }
     ],

@@ -29,7 +29,10 @@
           {
             "effect": "token",
             "n": 1,
-            "label": "1/1 Cat Bird"
+            "label": "1/1 Cat Bird",
+            "keywords": [
+              "flying"
+            ]
           }
         ],
         "supported": true,

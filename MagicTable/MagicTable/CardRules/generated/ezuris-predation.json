@@ -36,8 +36,18 @@
             "label": "4/4 Phyrexian Beast"
           },
           {
-            "effect": "byHand",
-            "text": "Each of those tokens fights a different one of those creatures."
+            "effect": "tokensFightEach",
+            "those": {
+              "group": {
+                "types": [
+                  "creature"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              },
+              "groupWhose": "opponents"
+            }
           }
         ],
         "supported": true,

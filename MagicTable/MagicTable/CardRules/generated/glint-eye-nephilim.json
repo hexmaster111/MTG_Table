@@ -21,10 +21,11 @@
         "text": "Whenever this creature deals combat damage to a player, draw that many cards.",
         "effects": [
           {
-            "effect": "byHand",
-            "text": "draw that many cards."
+            "effect": "draw",
+            "n": -1
           }
         ],
+        "supported": true,
         "choices": [],
         "trigger": {
           "event": "dealsCombatDamage",

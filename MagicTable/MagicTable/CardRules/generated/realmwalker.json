@@ -48,7 +48,12 @@
       {
         "kind": "static",
         "text": "You may look at the top card of your library any time.",
-        "effects": [],
+        "effects": [
+          {
+            "effect": "lookTop"
+          }
+        ],
+        "supported": true,
         "choices": []
       },
       {

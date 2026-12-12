@@ -21,10 +21,19 @@
         "text": "When this creature is turned face up, return all other tapped creatures to their owners' hands.",
         "effects": [
           {
-            "effect": "byHand",
-            "text": "return all other tapped creatures to their owners' hands."
+            "effect": "bounceAll",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "tapped": true
+            }
           }
         ],
+        "supported": true,
         "choices": [],
         "trigger": {
           "event": "turnedFaceUp",

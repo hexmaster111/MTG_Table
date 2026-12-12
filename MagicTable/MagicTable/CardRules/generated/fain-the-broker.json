@@ -141,7 +141,10 @@
           {
             "effect": "token",
             "n": 1,
-            "label": "2/1 Inkling"
+            "label": "2/1 Inkling",
+            "keywords": [
+              "flying"
+            ]
           }
         ],
         "supported": true,

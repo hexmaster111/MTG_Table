@@ -40,7 +40,10 @@
           {
             "effect": "token",
             "n": 1,
-            "label": "5/5 Demon"
+            "label": "5/5 Demon",
+            "keywords": [
+              "flying"
+            ]
           },
           {
             "effect": "life",

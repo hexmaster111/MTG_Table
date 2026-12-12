@@ -21,10 +21,19 @@
         "text": "When this creature enters, destroy all tapped creatures.",
         "effects": [
           {
-            "effect": "byHand",
-            "text": "destroy all tapped creatures."
+            "effect": "destroyAll",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "tapped": true
+            }
           }
         ],
+        "supported": true,
         "choices": [],
         "trigger": {
           "self": true
