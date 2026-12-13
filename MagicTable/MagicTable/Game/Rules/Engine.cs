@@ -487,10 +487,16 @@ public static class Rules
         StaticsOf<UnblockedDamageEffect>(controller).Any(e => e.Filter.Matches(c));
 
     /// <summary>Chromatic Orrery: mana spent as though it were any color: colored symbols are paid like generic.</summary>
-    public static ManaPayment.Cost AnyColor(GameState g, GamePlayer p, ManaPayment.Cost cost) =>
-        StaticsOf<AnyColorSpendEffect>(p).Any() && cost.Pips.Length > 0
-            ? cost with { Generic = cost.Generic + cost.Pips.Length, Pips = [] }
-            : cost;
+    public static ManaPayment.Cost AnyColor(GameState g, GamePlayer p, ManaPayment.Cost cost)
+    {
+        if (StaticsOf<AnyColorSpendEffect>(p).Any() && cost.Pips.Length > 0)
+            return cost with { Generic = cost.Generic + cost.Pips.Length, Pips = [] };
+        // K'rrik, Son of Yawgmoth: "For each {B} in a cost, you may pay 2 life rather than pay that mana."
+        var phy = StaticsOf<PhyrexianColorEffect>(p).Select(e => e.Color).ToHashSet();
+        if (phy.Count > 0 && cost.Pips.Any(pp => pp.Colors.Length == 1 && phy.Contains(pp.Colors[0])))
+            return cost with { Pips = cost.Pips.Select(pp => pp.Colors.Length == 1 && phy.Contains(pp.Colors[0]) ? pp with { OrLife = true } : pp).ToArray() };
+        return cost;
+    }
 
     /// <summary>Generic mana a spell costs less: Foundry Inspector, Cloud Key, affinity for artifacts (its own or
     /// Mycosynth Golem's).</summary>
@@ -678,7 +684,7 @@ public static class Rules
                 card.Tapped |= g.Players.Count(o => o != controller && !o.Lost) < mo.MinOpponents;
             else if (e is EntersTappedEffect t)
                 card.Tapped |= t.Unless == null || controller.Battlefield.Count(c => c != card && t.Unless.Matches(c, landTypes)) < t.Count;
-            if (e is EntersWithCountersEffect w)
+            if (e is EntersWithCountersEffect w && (!w.Escaped || card.EscapedTurn == g.Turn))
             {
                 var n = w.XLife ? Math.Max(0, controller.Life) : w.PerKick ? card.Kicked
                     : w.PerOther is { } po ? controller.Battlefield.Count(c => c != card && po.Matches(c)) + (w.AlsoGraveyard ? controller.Graveyard.Count(po.Matches) : 0)
@@ -1118,19 +1124,24 @@ public static class Rules
         }
     }
 
-    /// <summary>The battlefield before an action: cards untapped, cards face down. See <see cref="AfterAction"/>.</summary>
-    public sealed record Before(HashSet<int> Untapped, HashSet<int> FaceDown);
+    /// <summary>The battlefield before an action: cards untapped, cards face down; the cards in each graveyard. See
+    /// <see cref="AfterAction"/>.</summary>
+    public sealed record Before(HashSet<int> Untapped, HashSet<int> FaceDown, Dictionary<int, HashSet<int>>? Graveyards = null);
 
     public static Before Snapshot(GameState g) => new(
         g.Players.SelectMany(p => p.Battlefield).Where(c => !c.Tapped).Select(c => c.CardId).ToHashSet(),
-        g.Players.SelectMany(p => p.Battlefield).Where(c => c.FaceDown).Select(c => c.CardId).ToHashSet());
+        g.Players.SelectMany(p => p.Battlefield).Where(c => c.FaceDown).Select(c => c.CardId).ToHashSet(),
+        g.Players.ToDictionary(p => p.Seat, p => p.Graveyard.Select(c => c.CardId).ToHashSet()));
 
     /// <summary>What changed on the battlefield during an action, however it happened (by hand, paying mana or a
     /// cost, attacking): "Whenever Emmara becomes tapped" (not cards entering tapped), "When this creature is turned
-    /// face up".</summary>
+    /// face up"; "Whenever one or more cards leave your graveyard" (once an action for each graveyard).</summary>
     public static void AfterAction(GameState g, Before before)
     {
         RefreshGrants(g);
+        foreach (var p in g.Players)
+            if (before.Graveyards?.GetValueOrDefault(p.Seat) is { Count: > 0 } was && was.Any(id => !p.Graveyard.Any(c => c.CardId == id)))
+                TurnEvent(g, TriggerEvent.LeavesGraveyard, p.Seat);
         foreach (var p in g.Players)
         foreach (var c in p.Battlefield.ToList())
         {
@@ -1303,6 +1314,7 @@ public static class Rules
             if (ev == TriggerEvent.Enters && card.AttachedTo != null && own[i].Effects is [AttachEffect]) continue;
             // Josu Vess: "if he was kicked": no trigger when he wasn't.
             if (own[i].Effects is [IfKickedEffect] && card.Kicked <= 0) continue;
+            if (own[i].Effects is [IfCastEffect] && !WasCastBy(g, card, controller.Seat)) continue;
             if (own[i].Trigger is { Self: true } t && Is(t) && (!t.Others || t.Filter is not { } sf || Matches(g, sf, card)) && ModeOk(card, own[i]))
                 Queue(g, controller.Seat, card, i, card.CardId, x, eventSeat: eventSeat);
         }
@@ -1329,6 +1341,7 @@ public static class Rules
                 if (t.DamagedBySelf && !(card.DamagedByTurn == g.Turn && card.DamagedBy.Contains(s.CardId))) continue;
                 if (t.HadCounters && !card.LastCounters.Any(kv => kv.Value > 0)) continue;
                 if (t.NotPutBySelf && card.PutBy == s.CardId) continue;
+                if (abilities[i].Effects is [IfCastEffect] && !WasCastBy(g, card, p.Seat)) continue;
                 // An aura's "Enchanted creature has "Whenever this creature attacks"": its creature only. Skullclamp:
                 // "Whenever equipped creature dies" (it fell off as the creature left).
                 if (t.Host ? s.AttachedTo == card.CardId || card.LastAttachments.Contains(s.CardId) && ev is TriggerEvent.Dies or TriggerEvent.LeavesBattlefield
@@ -1337,6 +1350,9 @@ public static class Rules
             }
         }
     }
+
+    /// <summary>"if you cast it": <paramref name="card"/> was cast this turn by <paramref name="seat"/> (and came from that).</summary>
+    public static bool WasCastBy(GameState g, GameCard card, int seat) => card.CastTurn == g.Turn && card.CastSeat == seat && !card.IsToken;
 
     /// <summary>Battle of Hoover Dam: a mode's ability works only when that mode was chosen.</summary>
     private static bool ModeOk(GameCard c, Ability a) => a.RequiresMode == null || c.ChosenMode == a.RequiresMode;
@@ -1413,7 +1429,8 @@ public static class Rules
             case ChoiceKind.Mode when spec.LifeAmount:
                 return Enumerable.Range(0, Math.Max(1, g.Player(seat).Life)).Select(n => new OptionView(n + 1, Strings.Get("choice.lifeAmount", new { n }))).ToList();
             case ChoiceKind.Mode:
-                return (spec.Labels ?? []).Select((l, i) => new OptionView(i + 1, l)).ToList();
+                return (spec.Labels ?? []).Select((l, i) => new OptionView(i + 1, l))
+                    .Where(o => !spec.UnusedThisTurn || source.OnceTurns.GetValueOrDefault(ModesEffect.ModeTurnKey(o.Id)) != g.Turn).ToList();
             default:
                 var zone = spec.Zone;
                 return players.SelectMany(p => p.Cards(zone).Concat(spec.AlsoGraveyard ? p.Graveyard : [])
@@ -1833,6 +1850,8 @@ public static class Rules
                 && AttackedSeat(g, c, q) == seat && AttackedWalker(g, c) == null))
             : x.GreatestPower ? p.Battlefield.Where(IsCreature).Select(c => Power(g, p, c) ?? 0).DefaultIfEmpty(0).Max()
             : x.GreatestManaValue ? p.Battlefield.Where(c => !c.FaceDown).Select(c => (int)c.Info.ManaValue).DefaultIfEmpty(0).Max()
+            : x.CommanderManaValue ? g.Players.SelectMany(q => q.Battlefield).Concat(p.Command).Where(c => c.IsCommander && c.Owner == seat && !c.FaceDown)
+                .Select(c => (int)c.Info.ManaValue).DefaultIfEmpty(0).Max()
             : x.DistinctPowers ? p.Battlefield.Where(IsCreature).Select(c => Power(g, p, c) ?? 0).Distinct().Count()
             : x.DiedAll ? g.Players.Where(q => q.DiedCountTurn == g.Turn).Sum(q => q.DiedCount)
             : x.FewerCreatureOpponents ? g.Players.Count(q => q.Seat != seat && q.Battlefield.Count(IsCreature) < p.Battlefield.Count(IsCreature))

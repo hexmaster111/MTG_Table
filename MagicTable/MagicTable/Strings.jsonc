@@ -304,8 +304,14 @@
     "choice.whose": " ({name})",
     // An ability made for each player by "each player sacrifices a creature of their choice"
     "rules.sacrifice": "Sacrifice {what}",
+    // Liliana, Dreadhorde General / Cataclysm: keep one permanent of each type, sacrifice the rest
+    "rules.keepOneOfEach": "Choose a permanent of each type to keep; sacrifice the rest",
+    "rules.keepOne": "{type} to keep",
     "rules.search": "Search your library for {what}",
     "rules.cardFromHand": "{what} card from {name}'s hand",
+    // Breach the Multiverse: a card from each player's graveyard
+    "rules.cardFromGraveyard": "a card from {name}'s graveyard",
+    "rules.graveyardPerPlayer": "Choose a card from each player's graveyard to put onto the battlefield under your control",
     "rules.chooseDiscard": "Choose a {what} card from {name}'s hand for them to discard",
     // Brainstorm: cards from the hand back on top of the library (the first picked ends up on top)
     "rules.cardsToTop.one": "a card to put on top of your library",
@@ -852,7 +858,10 @@
     "action.discardHandConfirm": "Discard your whole hand?",
     // Out of the game
     "action.lose": "Out of the game",
-    "action.loseConfirm": "Leave the game (lost or conceded)? Undo brings you back.",
+    "action.loseConfirm": "Leave the game (you lost)? Undo brings you back.",
+    // Conceding: out of the game, and nothing (The Golden Throne) can stop it
+    "action.concede": "Concede",
+    "action.concedeConfirm": "Concede the game? Undo brings you back.",
     "dead.life": "{life} life left",
     "dead.poison": "10 or more poison counters",
     "dead.commander": "21 damage from one commander",
@@ -1408,6 +1417,7 @@
     "log.rules.evolved": "{card} evolved",
     "log.rules.revealedHand": "{name} revealed their hand ({n})",
     "log.rules.nothingToPick": "nothing in {name}'s hand to choose ({what})",
+    "log.rules.nothingInGraveyards": "no graveyard has a card to choose",
     "log.rules.discardedRandom": "{name} discarded {cards} at random",
     "log.rules.lore": "{card}: lore {n}",
     "log.rules.level": "{card}: level {n}",
@@ -1509,6 +1519,12 @@
     "log.rules.notSo.diedType": "no other {type} died under your control this turn",
     "log.rules.declined": "{player} didn't take {card}'s choice: {text}",
     "log.rules.enlisted": "{card} enlisted {helper} (+{n}/+0)",
+    "log.rules.exchangedLife": "{a} and {b} exchange life totals",
+    "log.rules.exiledInstead": "{card} is exiled instead",
+    "log.rules.exiledWith": "{card} is exiled with {source} instead of dying",
+    "log.rules.voidExiled": "{card} is exiled with a void counter instead ({source})",
+    "log.rules.playFree": "{player} may play {card} this turn without paying its mana cost",
+    "log.rules.escaped": "{card} is cast with escape, exiling {n} other cards from the graveyard",
     "log.rules.escape": "{card} can be cast from the graveyard this turn (escape: its mana cost and exiling {n} other cards from the graveyard)",
     "log.rules.finality": "{card} had a finality counter: exiled instead",
     "log.rules.gainedControl": "{player} gained control of {card}",
@@ -1640,6 +1656,9 @@
     "log.discardedHand": "{player} discarded their hand: {cards}",
     "log.lost": "{player} is out of the game",
     "log.backIn": "{player} is back in the game",
+    // The Golden Throne: "If you would lose the game, instead exile this and your life total becomes 1"
+    "log.loseInstead": "{player} would lose the game: {card} is exiled instead and their life total becomes {life}",
+    "log.conceded": "{player} conceded",
     // Added to log.lost when only one player is left
     "log.wins": ". {player} wins!",
     // Untapped a card
@@ -1794,6 +1813,7 @@
     // Cast: second land this turn
     "error.cast.landPlayed": "You've already played a land this turn. Use Play to put it out anyway.",
     // Cast: a non-instant in the end step
+    "error.cast.escapeCards": "{card} needs {n} other cards in your graveyard to exile for its escape.",
     "error.cast.endStep": "{card} can't be cast in the end step (it isn't an instant and has no flash). Use Play to put it out anyway.",
     // Cast: a land in the end step
     "error.cast.landEndStep": "Lands can only be played in a main phase, and this is the end step. Use Play to put it out anyway.",

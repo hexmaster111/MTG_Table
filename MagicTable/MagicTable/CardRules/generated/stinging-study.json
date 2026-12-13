@@ -18,11 +18,26 @@
         "text": "You draw X cards and you lose X life, where X is the mana value of a commander you own on the battlefield or in the command zone.",
         "effects": [
           {
-            "effect": "byHand",
-            "text": "You draw X cards and you lose X life, where X is the mana value of a commander you own on the battlefield or in the command zone."
+            "effect": "recountX",
+            "from": {
+              "commanderManaValue": true
+            }
+          },
+          {
+            "effect": "draw",
+            "n": -1
+          },
+          {
+            "effect": "life",
+            "delta": -1,
+            "perX": true
           }
         ],
-        "choices": []
+        "supported": true,
+        "choices": [],
+        "xFrom": {
+          "commanderManaValue": true
+        }
       }
     ],
     "colors": "B",

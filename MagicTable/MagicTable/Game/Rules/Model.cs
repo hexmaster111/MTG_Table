@@ -17,7 +17,7 @@ public enum Whose { Any, You, Opponents }
 public enum TriggerEvent { Enters, Dies, Attacks, LeavesBattlefield, Upkeep, EndStep, Sacrificed, Created, Cast, CountersPut, Crime, Chapter,
     YouAttack, Exploits, Rolled, CombatDamagePlayer, EndCombat, DealsCombatDamage, LifeGained, DrawStep, BecomesTapped,
     Blocks, BecomesBlocked, TurnedFaceUp, Draws, Discards, Cycled, IsDealtDamage, DealsDamage,
-    MainPhase, BeginCombat, Monstrous, Graveyarded, PlayerAttacked, LevelUp }
+    MainPhase, BeginCombat, Monstrous, Graveyarded, PlayerAttacked, LevelUp, LeavesGraveyard }
 
 [JsonConverter(typeof(JsonStringEnumConverter<ChoiceKind>))]
 public enum ChoiceKind { Card, Player, AnyTarget, Library, Top, Spell, CreatureType, Color, Mode }
@@ -248,6 +248,9 @@ public sealed record ChoiceSpec(ChoiceKind Kind, string Prompt, CardFilter Filte
     public int KickedN { get; init; }
     /// <summary>Mode choices: the players the picked modes target must all be different (Vindictive Lich).</summary>
     public bool DifferentPlayers { get; init; }
+    /// <summary>Mode choices: "choose one that hasn't been chosen this turn" (Teval's Judgment): the modes the source
+    /// picked this turn (<see cref="ModesEffect.ModeTurnKey"/> in <see cref="GameCard.OnceTurns"/>) aren't offered.</summary>
+    public bool UnusedThisTurn { get; init; }
     /// <summary>A mode's target: the mode (1-based option id) in choice <see cref="ModeSlot"/> it belongs to; 0 if not a
     /// mode's. Only used when that mode is picked (more than <see cref="ForCopy"/> times).</summary>
     public int ForMode { get; init; }
@@ -411,6 +414,9 @@ public sealed record XCount(CardFilter? Yours = null, bool Life = false, bool Ha
     public bool GreatestPower { get; init; }
     /// <summary>Rush of Knowledge: "the greatest mana value among permanents you control".</summary>
     public bool GreatestManaValue { get; init; }
+    /// <summary>Stinging Study: "the mana value of a commander you own on the battlefield or in the command zone" (the
+    /// greatest, with partners).</summary>
+    public bool CommanderManaValue { get; init; }
     /// <summary>Golden Ratio: "the number of different powers among creatures you control".</summary>
     public bool DistinctPowers { get; init; }
     /// <summary>Spoils of Blood: "the number of creatures that died this turn" (anyone's).</summary>

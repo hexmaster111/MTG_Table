@@ -27,10 +27,16 @@
         "text": "Whenever a creature you control with a +1/+1 counter on it dies, return that card to the battlefield under your control at the beginning of the next end step.",
         "effects": [
           {
-            "effect": "byHand",
-            "text": "return that card to the battlefield under your control at the beginning of the next end step."
+            "effect": "delayed",
+            "then": [
+              {
+                "effect": "returnEvent"
+              }
+            ],
+            "text": "return that card to the battlefield under your control at the beginning of the next end step"
           }
         ],
+        "supported": true,
         "choices": [],
         "trigger": {
           "event": "dies",

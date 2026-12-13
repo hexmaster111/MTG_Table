@@ -19,7 +19,13 @@
       {
         "kind": "static",
         "text": "For each {B} in a cost, you may pay 2 life rather than pay that mana.",
-        "effects": [],
+        "effects": [
+          {
+            "effect": "phyrexianColor",
+            "color": "B"
+          }
+        ],
+        "supported": true,
         "choices": []
       },
       {

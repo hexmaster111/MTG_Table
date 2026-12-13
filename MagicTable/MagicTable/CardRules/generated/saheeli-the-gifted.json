@@ -63,7 +63,9 @@
             ]
           },
           {
-            "effect": "byHand",
+            "effect": "delayedExile",
+            "slot": -1,
+            "tokens": true,
             "text": "Exile those tokens at the beginning of the next end step."
           }
         ],

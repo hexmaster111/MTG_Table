@@ -21,6 +21,10 @@ public static partial class Parser
         // Ravenous Slime.
         if (s0 == "If a creature an opponent controls would die, instead exile it and put a number of +1/+1 counters equal to that creature's power on this creature")
             return S(new DevourDeadEffect());
+        // Gisa, Glorious Resurrector: exiled with it (GameCard.Imprinted), for its upkeep trigger.
+        if (s0 == "If a creature an opponent controls would die, exile it instead") return S(new ExileDyingEffect());
+        // Dauthi Voidwalker.
+        if (s0 == "If a card would be put into an opponent's graveyard from anywhere, instead exile it with a void counter on it") return S(new VoidExileEffect());
         // Questing Beast.
         if (s0 == "Combat damage that would be dealt by creatures you control can't be prevented") return S(new UnpreventableCombatEffect());
         // Vigor.
@@ -164,6 +168,16 @@ public static partial class Parser
         // Vampire Hexmage: "Remove all counters from target permanent".
         if ((m = Regex.Match(s, @"^remove all counters from (?<t>target [\w ]+|it|that creature)$", I)).Success && CardRefOf(m.Groups["t"].Value, st) is { } rac)
             return new RemoveAllCountersEffect { From = rac };
+        // Liliana, Dreadhorde General: "Each opponent chooses a permanent they control of each permanent type and sacrifices
+        // the rest"; Cataclysm: "Each player chooses from among the permanents they control an artifact, a creature, an
+        // enchantment, and a land, then sacrifices the rest"; Mythos of Snapdax: "... from among the nonland permanents ...".
+        if ((m = Regex.Match(s, @"^each (?<who>player|opponent) chooses (?:(?<all>a permanent they control of each permanent type)|(?:from among the permanents they control )?an artifact, a creature, an enchantment, and an? (?<last>land|planeswalker)(?<nonland> from among the nonland permanents they control)?),? (?:and|then) sacrifices the rest$", I)).Success)
+            return new KeepOneOfEachEffect(m.Groups["who"].Value.Equals("player", StringComparison.OrdinalIgnoreCase) ? Who.EachPlayer : Who.EachOpponent,
+                m.Groups["all"].Success ? KeepOneOfEachEffect.PermanentTypes : ["artifact", "creature", "enchantment", m.Groups["last"].Value.ToLowerInvariant()],
+                m.Groups["nonland"].Success);
+        // Breach the Multiverse: "Then each creature you control becomes a Phyrexian in addition to its other types."
+        if ((m = Regex.Match(s, @"^each (?<f>creature|artifact|permanent) you control becomes an? (?<t>[A-Z]\w+) in addition to its other types$", I)).Success)
+            return new AddTypesAllEffect(CardFilter.Parse(m.Groups["f"].Value.ToLowerInvariant()), m.Groups["t"].Value);
         // All Is Dust.
         if (Regex.IsMatch(s, @"^each player sacrifices all permanents they control that are one or more colors$", I)) return new SacrificeColoredEffect();
         // Insurrection: "Untap all creatures and gain control of them until end of turn".
@@ -394,6 +408,11 @@ public static partial class Parser
     {
         Match m;
         Zone RestZone(string r) => r.StartsWith("into your graveyard") ? Zone.Graveyard : r.StartsWith("into your hand") ? Zone.Hand : Zone.Library;
+        // Breach the Multiverse, Ghouls' Night Out: "For each player, choose a creature or planeswalker card in that player's
+        // graveyard. Put those cards onto the battlefield under your control."
+        if ((m = Regex.Match(t, @"^for each player, choose (?<up>up to one )?(?:target )?an? (?<f>[\w ]+?) card in that player's graveyard\. put those cards onto the battlefield under your control$", I)).Success
+            && CardFilter.Parse(m.Groups["f"].Value) is { Loose: false } gpf)
+            return [new GraveyardPerPlayerEffect(gpf, m.Groups["up"].Success)];
         // "Look at the top five cards of your library. You may reveal a creature card from among them and put it into
         // your hand. Put the rest on the bottom of your library in a random order."
         if ((m = Regex.Match(t, @"^(?:look at|reveal) the top (?<n>\w+) cards of your library\. (?:you may )?(?:reveal )?(?:put )?(?<k>an?|one|up to (?:one|two|three|four)|any number of) (?<f>[\w ,/+-]+?) cards?(?<w> with [\w ]+?)? from among (?:them|those cards)(?: and put (?:it|them|that card|those cards|the revealed cards))? (?<to>into your hand|onto the battlefield)(?<t> tapped)?(?:\.? (?:then )?| and )" + Rest + "$", I)).Success

@@ -949,3 +949,83 @@ public record EternalizeEffect(bool Eternal) : Effect
         x.G.Notes.Add(Strings.Get(Eternal ? "log.rules.eternalized" : "log.rules.embalmed", new { card = copy.Id.Name }));
     }
 }
+
+/// <summary>Profane Transfusion: "Two target players exchange life totals" (the two picked in <see cref="Slot"/>). X
+/// becomes the difference between them ("where X is the difference between those players' life totals").</summary>
+public record ExchangeLifeEffect(int Slot) : Effect
+{
+    public override void Apply(EffectContext x)
+    {
+        var ps = x.Players(Who.Target, Slot).Distinct().ToList();
+        if (ps.Count != 2) return;
+        var (a, b) = (ps[0], ps[1]);
+        x.X = Math.Abs(a.Life - b.Life);
+        var (la, lb) = (a.Life, b.Life);
+        // Gaining life this way is life gained (Rules.GainLife); losing it is just life lost.
+        foreach (var (p, to) in new[] { (a, lb), (b, la) })
+        {
+            if (to > p.Life) Rules.GainLife(x.G, p.Seat, to - p.Life);
+            else p.Life = to;
+        }
+        x.G.Notes.Add(Strings.Get("log.rules.exchangedLife", new { a = a.Name, b = b.Name }));
+    }
+}
+
+/// <summary>Living Death: "Each player exiles all creature cards from their graveyard, then sacrifices all creatures they
+/// control, then puts all cards they exiled this way onto the battlefield."</summary>
+public record LivingDeathEffect : Effect
+{
+    public override void Apply(EffectContext x)
+    {
+        var exiled = new List<(GameCard Card, int Seat)>();
+        foreach (var p in x.G.Players.Where(p => !p.Lost))
+            foreach (var c in p.Graveyard.Where(c => c.Info.FrontType.Contains("Creature")).ToList())
+            {
+                x.Move(c, Zone.Exile);
+                exiled.Add((c, p.Seat));
+            }
+        foreach (var p in x.G.Players.Where(p => !p.Lost))
+            foreach (var c in p.Battlefield.Where(Rules.IsCreature).ToList())
+                if (x.G.TryFind(c.CardId) is { Zone: Zone.Battlefield } f) Rules.Sacrifice(x.G, f.Player.Seat, f.Card);
+        foreach (var (c, seat) in exiled)
+            if (x.G.TryFind(c.CardId) is { Zone: Zone.Exile }) x.Move(c, Zone.Battlefield, toSeat: seat);
+    }
+}
+
+/// <summary>"Exile it at the beginning of the next end step" (Whip of Erebos): the card picked in <see cref="Slot"/>, or
+/// the tokens just made (<see cref="Tokens"/>: "Exile those tokens ...", or "it" after creating one).
+/// <see cref="OrLeaves"/>: "... or if it would leave the battlefield".</summary>
+public record DelayedExileEffect(int Slot, bool Tokens, string Text) : Effect
+{
+    public bool OrLeaves { get; init; }
+
+    public override void Apply(EffectContext x)
+    {
+        var cards = Tokens ? x.Created.Where(c => x.G.TryFind(c.CardId) is { Zone: Zone.Battlefield }).ToList()
+            : x.Slot(Slot).Where(id => id > 0).Select(id => x.G.TryFind(id)).Where(f => f is { Zone: Zone.Battlefield }).Select(f => f!.Value.Card).ToList();
+        if (cards.Count == 0) return;
+        if (OrLeaves) foreach (var c in cards) c.ExileIfLeaves = true;
+        new DelayedEffect([new ExileIdsEffect(cards.Select(c => c.CardId).ToArray())], Text).Apply(x);
+    }
+}
+
+/// <summary>The cards with these ids are exiled, if still on the battlefield.</summary>
+public record ExileIdsEffect(int[] Ids) : Effect
+{
+    public override void Apply(EffectContext x)
+    {
+        foreach (var id in Ids)
+            if (x.G.TryFind(id) is { Zone: Zone.Battlefield } f) x.Move(f.Card, Zone.Exile);
+    }
+}
+
+/// <summary>Whip of Erebos: "If it would leave the battlefield, exile it instead of putting it anywhere else": the card
+/// picked in <see cref="Slot"/> (<see cref="GameCard.ExileIfLeaves"/>).</summary>
+public record ExileIfLeavesEffect(int Slot) : Effect
+{
+    public override void Apply(EffectContext x)
+    {
+        foreach (var id in x.Slot(Slot))
+            if (id > 0 && x.G.TryFind(id) is { Zone: Zone.Battlefield } f) f.Card.ExileIfLeaves = true;
+    }
+}

@@ -115,6 +115,8 @@ public record MoveAction(int CardId, Zone To, int? ToSeat = null, bool Bottom = 
 {
     /// <summary>Put there by a card's effect ("put a land card from your hand onto the battlefield"): not the turn's land play.</summary>
     public bool ByEffect { get; init; }
+    /// <summary>A spell being cast, waiting in the graveyard to resolve: not really put into a graveyard yet.</summary>
+    public bool Casting { get; init; }
 
     public override string Apply(GameState g)
     {
@@ -132,6 +134,16 @@ public record MoveAction(int CardId, Zone To, int? ToSeat = null, bool Bottom = 
     private string Move(GameState g)
     {
         var (from, fromZone, card) = g.Find(CardId);
+        // Whip of Erebos, unearth-likes: "If it would leave the battlefield, exile it instead of putting it anywhere else."
+        if (fromZone == Zone.Battlefield && To != Zone.Battlefield && card.ExileIfLeaves)
+        {
+            card.ExileIfLeaves = false;
+            if (To != Zone.Exile)
+            {
+                g.Notes.Add(Strings.Get("log.rules.exiledInstead", new { card = card.Id.Name }));
+                return (this with { To = Zone.Exile }).Move(g);
+            }
+        }
         // A finality counter: "If it would die, exile it instead."
         if (fromZone == Zone.Battlefield && To == Zone.Graveyard && card.Counters.GetValueOrDefault("finality") > 0)
         {
@@ -153,6 +165,27 @@ public record MoveAction(int CardId, Zone To, int? ToSeat = null, bool Bottom = 
                 new CounterAction(slime.CardId, "+1/+1", made) { Seat = slimeOwner.Seat }.Apply(g);
                 Rules.CountersPut(g, slime, slimeOwner, made);
             }
+            return exiled;
+        }
+        // Dauthi Voidwalker: "If a card would be put into an opponent's graveyard from anywhere, instead exile it with a void
+        // counter on it." Not a spell being cast (it waits in the graveyard to resolve).
+        if (To == Zone.Graveyard && fromZone != Zone.Graveyard && !card.IsToken && !Casting
+            && g.Players.Where(o => o.Seat != card.Owner && !o.Lost).SelectMany(o => o.Battlefield)
+                .FirstOrDefault(s => !s.FaceDown && Rules.Abilities(s).Any(a => a.Kind == AbilityKind.Static && a.Effects.Any(e => e is VoidExileEffect))) is { } dauthi)
+        {
+            g.Notes.Add(Strings.Get("log.rules.voidExiled", new { card = card.Id.Name, source = dauthi.Id.Name }));
+            var exiled = (this with { To = Zone.Exile }).Move(g);
+            if (g.TryFind(card.CardId) is { Zone: Zone.Exile }) card.Counters["void"] = card.Counters.GetValueOrDefault("void") + 1;
+            return exiled;
+        }
+        // Gisa, Glorious Resurrector: "If a creature an opponent controls would die, exile it instead" (exiled with Gisa).
+        if (fromZone == Zone.Battlefield && To == Zone.Graveyard && Rules.IsCreature(card)
+            && g.Players.Where(o => o.Seat != from.Seat).SelectMany(o => o.Battlefield)
+                .FirstOrDefault(s => !s.FaceDown && Rules.Abilities(s).Any(a => a.Kind == AbilityKind.Static && a.Effects.Any(e => e is ExileDyingEffect))) is { } gisa)
+        {
+            g.Notes.Add(Strings.Get("log.rules.exiledWith", new { card = card.Id.Name, source = gisa.Id.Name }));
+            var exiled = (this with { To = Zone.Exile }).Move(g);
+            if (!card.IsToken) gisa.Imprinted.Add(card.CardId);
             return exiled;
         }
         var wasHidden = !IsPublic(fromZone) || fromZone == Zone.Battlefield && card.FaceDown;
@@ -1161,6 +1194,12 @@ public record CastAction(int CardId, int X = 0, bool Suspend = false, int Kicks 
         public int? FreeBy { get; init; }
     }
 
+    /// <summary>Is casting <paramref name="card"/> from its owner's graveyard using its own escape (rather than flashback
+    /// or another card's permission)?</summary>
+    public static bool Escapes(GameState g, int seat, GamePlayer from, Zone zone, GameCard card) =>
+        zone == Zone.Graveyard && card.Info.Escape != null && card.Info.Flashback == null && from.Seat == seat
+        && Rules.GraveyardCastSource(g, seat, card, false) == null;
+
     /// <summary>Is casting <paramref name="card"/> from the hand suspending it?</summary>
     public static bool Suspends(GameCard card, Zone zone, bool asked) =>
         zone == Zone.Hand && card.Info.Suspend != null && (asked || card.Info.ManaCost == null);
@@ -1199,7 +1238,10 @@ public record CastAction(int CardId, int X = 0, bool Suspend = false, int Kicks 
             return new Plan(pay, 0, false, true);
         }
         var flashback = zone == Zone.Graveyard && card.Info.Flashback != null;
-        var manaCost = flashback ? card.Info.Flashback : card.Info.ManaCost;
+        var escape = Escapes(g, seat, from, zone, card);
+        if (escape && from.Graveyard.Count(c => c != card) < card.Info.Escape!.Exile)
+            throw new GameRuleException(Strings.Get("error.cast.escapeCards", new { card = name, n = card.Info.Escape.Exile }));
+        var manaCost = flashback ? card.Info.Flashback : escape ? card.Info.Escape!.Cost : card.Info.ManaCost;
         if (manaCost == null) throw new GameRuleException(Strings.Get("error.cast.noCost", new { card = name }));
 
         var kicker = Rules.KickerOf(g, seat, card);
@@ -1212,6 +1254,8 @@ public record CastAction(int CardId, int X = 0, bool Suspend = false, int Kicks 
         var cost = ManaPayment.Parse(manaCost, x).Plus(tax);
         // Stolen Strategy: "you may spend mana as though it were mana of any color to cast those spells".
         if (zone == Zone.Exile && card.PlayableAnyColor && card.PlayableTurn == g.Turn) cost = cost with { Generic = cost.Generic + cost.Pips.Length, Pips = [] };
+        // Dauthi Voidwalker: "You may play it this turn without paying its mana cost".
+        if (zone == Zone.Exile && card.PlayableFree && card.PlayableTurn == g.Turn && card.PlayableSeat == seat && kicks == 0) cost = ManaPayment.Parse("", x);
         cost = Rules.AnyColor(g, p, cost);
         // Foundry Inspector, Cloud Key, affinity: less generic mana.
         if (Rules.CostReduction(g, p, card) is var less and > 0) cost = cost with { Generic = Math.Max(0, cost.Generic - less) };
@@ -1241,6 +1285,7 @@ public record CastAction(int CardId, int X = 0, bool Suspend = false, int Kicks 
     {
         var (from, zone, card) = g.Find(CardId);
         var plan = Check(g, Seat, from, zone, card, X, Suspend, Kicks, PayCost, Sources);
+        var escaped = Escapes(g, Seat, from, zone, card);
         var p = g.Player(Seat);
         if (Seat == g.ActiveSeat && !Rules.HasFlash(g, card)) Rules.MainPhase(g);
         var name = card.Id.Name;
@@ -1258,6 +1303,7 @@ public record CastAction(int CardId, int X = 0, bool Suspend = false, int Kicks 
 
         card.CastX = X;
         card.CastFromHandTurn = zone == Zone.Hand ? g.Turn : 0;
+        (card.CastTurn, card.CastSeat) = (g.Turn, Seat);
         card.CastFromGraveyardTurn = zone == Zone.Graveyard ? g.Turn : 0;
         if (plan.FreeBy is { } fb && g.TryFind(fb) is { } mono)
         {
@@ -1268,7 +1314,17 @@ public record CastAction(int CardId, int X = 0, bool Suspend = false, int Kicks 
         ManaPayment.TapFor(g, Seat, plan.Payment);
         if (Kicks > 0 && !replicate && Rules.KickerOf(g, Seat, card) is { Extra: not null } xk) Rules.PayKickerExtra(g, p, card, xk);
         // Escape (Desdemona): exiling other cards from the graveyard is part of the cost.
-        if (zone == Zone.Graveyard && card.EscapeExile > 0 && card.GraveyardCastTurn == g.Turn)
+        // Escape (Woe Strider): its own escape cost, the same way.
+        if (escaped)
+        {
+            var n = card.Info.Escape!.Exile;
+            card.EscapedTurn = g.Turn;
+            g.Notes.Add(Strings.Get("log.rules.escaped", new { card = name, n }));
+            var pick = new ChoiceSpec(ChoiceKind.Card, Strings.Get("rules.escapeWhat", new { n }), CardFilter.Any, Zone.Graveyard, MagicTable.Game.Whose.You, n, n)
+                { OnlyIds = p.Graveyard.Where(c => c != card).Select(c => c.CardId).ToArray() };
+            Rules.Custom(g, Seat, card, new Ability(AbilityKind.Triggered, Strings.Get("rules.escapeCost", new { n }), [new ExileFromGraveyardEffect(0)], true, [pick]));
+        }
+        else if (zone == Zone.Graveyard && card.EscapeExile > 0 && card.GraveyardCastTurn == g.Turn)
         {
             var n = card.EscapeExile;
             card.EscapeExile = 0;
@@ -1293,7 +1349,7 @@ public record CastAction(int CardId, int X = 0, bool Suspend = false, int Kicks 
             var exiled = zone == Zone.Graveyard && (card.Info.Flashback != null || Half == 1)
                 // Paradigm: "Then exile this sorcery."
                 || card.Info.Keywords.Contains("paradigm");
-            new MoveAction(CardId, exiled ? Zone.Exile : Zone.Graveyard) { Seat = Seat }.Apply(g);
+            new MoveAction(CardId, exiled ? Zone.Exile : Zone.Graveyard) { Seat = Seat, Casting = true }.Apply(g);
             g.Played = new PlayedCards(Seat, [shown], ++g.RevealCount, "cast");
             g.LastPermanentCast = null;
             Rules.SpellCast(g, Seat, card, X);
@@ -1362,13 +1418,22 @@ public record DiscardHandAction : GameAction
 }
 
 /// <summary>A player is out of the game (lost or conceded), or back in (<paramref name="Lost"/> false: a mistake).
-/// Out: skipped when the turn passes, not attacked; their turn ends if it was theirs. Their cards stay where they are.</summary>
-public record LoseAction(int? Target = null, bool Lost = true) : GameAction
+/// Out: skipped when the turn passes, not attacked; their turn ends if it was theirs. Their cards stay where they are.
+/// A loss (not <paramref name="Concede"/>) is replaced by "If you would lose the game, instead ..." (The Golden Throne).</summary>
+public record LoseAction(int? Target = null, bool Lost = true, bool Concede = false) : GameAction
 {
     public override string Apply(GameState g)
     {
         var p = g.Player(Target ?? Seat);
         if (p.Lost == Lost) throw new GameRuleException(Strings.Get(Lost ? "error.lose.alreadyOut" : "error.lose.notOut", new { player = p.Name }));
+        if (Lost && !Concede && p.Battlefield.FirstOrDefault(c => !c.FaceDown && Rules.Abilities(c).Any(a => a.Kind == AbilityKind.Static
+                && a.Effects.Any(e => e is LoseInsteadEffect))) is { } saver)
+        {
+            var life = Rules.Abilities(saver).SelectMany(a => a.Effects).OfType<LoseInsteadEffect>().First().Life;
+            new MoveAction(saver.CardId, Zone.Exile) { Seat = p.Seat }.Apply(g);
+            p.Life = life > 0 ? life : g.Setup.StartingLife;
+            return Strings.Get("log.loseInstead", new { player = p.Name, card = saver.Id.Name, life = p.Life });
+        }
         p.Lost = Lost;
         if (Lost)
         {
@@ -1376,7 +1441,7 @@ public record LoseAction(int? Target = null, bool Lost = true) : GameAction
             foreach (var c in g.Players.SelectMany(q => q.Battlefield).Where(c => c.AttackTarget == p.Seat)) c.AttackTarget = null;
             g.Pending.RemoveAll(t => (t.Chooser ?? t.Seat) == p.Seat);
         }
-        var log = Strings.Get(Lost ? "log.lost" : "log.backIn", new { player = p.Name });
+        var log = Strings.Get(!Lost ? "log.backIn" : Concede ? "log.conceded" : "log.lost", new { player = p.Name });
         var left = g.Players.Where(q => !q.Lost).ToList();
         if (Lost && left.Count == 1) log += Strings.Get("log.wins", new { player = left[0].Name });
         // Their turn: on to the next player still in.

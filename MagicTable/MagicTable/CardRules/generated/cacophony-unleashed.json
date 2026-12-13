@@ -15,7 +15,27 @@
       {
         "kind": "triggered",
         "text": "When this enchantment enters, if you cast it, destroy all nonenchantment creatures.",
-        "effects": [],
+        "effects": [
+          {
+            "effect": "ifCast",
+            "then": [
+              {
+                "effect": "destroyAll",
+                "filter": {
+                  "types": [
+                    "creature"
+                  ],
+                  "noneOf": [
+                    "enchantment"
+                  ],
+                  "colors": "",
+                  "notColors": ""
+                }
+              }
+            ]
+          }
+        ],
+        "supported": true,
         "choices": [],
         "trigger": {
           "self": true

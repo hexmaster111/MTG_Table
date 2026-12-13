@@ -137,6 +137,7 @@ public sealed class EffectContext
 [JsonDerivedType(typeof(UnblockableEffect), "unblockable")]
 [JsonDerivedType(typeof(EachSearchEffect), "eachSearch")]
 [JsonDerivedType(typeof(IfKickedEffect), "ifKicked")]
+[JsonDerivedType(typeof(IfCastEffect), "ifCast")]
 [JsonDerivedType(typeof(GrantKeywordEffect), "grantKeyword")]
 [JsonDerivedType(typeof(GainKeywordsEffect), "gainKeywords")]
 [JsonDerivedType(typeof(NothingEffect), "nothing")]
@@ -156,6 +157,18 @@ public sealed class EffectContext
 [JsonDerivedType(typeof(PickDestroyedEffect), "pickDestroyed")]
 [JsonDerivedType(typeof(ReturnChosenEffect), "returnChosen")]
 [JsonDerivedType(typeof(DelayedEffect), "delayed")]
+[JsonDerivedType(typeof(PhyrexianColorEffect), "phyrexianColor")]
+[JsonDerivedType(typeof(ChosenColorLandExtraEffect), "chosenColorLandExtra")]
+[JsonDerivedType(typeof(TurnManaExtraEffect), "turnManaExtra")]
+[JsonDerivedType(typeof(VoidExileEffect), "voidExile")]
+[JsonDerivedType(typeof(PlayFreeThisTurnEffect), "playFreeThisTurn")]
+[JsonDerivedType(typeof(ExileDyingEffect), "exileDying")]
+[JsonDerivedType(typeof(ReturnImprintedEffect), "returnImprinted")]
+[JsonDerivedType(typeof(DelayedExileEffect), "delayedExile")]
+[JsonDerivedType(typeof(ExileIfLeavesEffect), "exileIfLeaves")]
+[JsonDerivedType(typeof(ExileIdsEffect), "exileIds")]
+[JsonDerivedType(typeof(ExchangeLifeEffect), "exchangeLife")]
+[JsonDerivedType(typeof(LivingDeathEffect), "livingDeath")]
 [JsonDerivedType(typeof(ReturnEventEffect), "returnEvent")]
 [JsonDerivedType(typeof(CounterSpellEffect), "counterSpell")]
 [JsonDerivedType(typeof(ChooseColorEffect), "chooseColor")]
@@ -214,6 +227,11 @@ public sealed class EffectContext
 [JsonDerivedType(typeof(OfferFromHandEffect), "offerFromHand")]
 [JsonDerivedType(typeof(ExileFromGraveyardEffect), "exileFromGraveyard")]
 [JsonDerivedType(typeof(TaintedRemedyEffect), "taintedRemedy")]
+[JsonDerivedType(typeof(LoseInsteadEffect), "loseInstead")]
+[JsonDerivedType(typeof(KeepOneOfEachEffect), "keepOneOfEach")]
+[JsonDerivedType(typeof(SacrificeUnchosenEffect), "sacrificeUnchosen")]
+[JsonDerivedType(typeof(GraveyardPerPlayerEffect), "graveyardPerPlayer")]
+[JsonDerivedType(typeof(AddTypesAllEffect), "addTypesAll")]
 [JsonDerivedType(typeof(AnyColorSpendEffect), "anyColorSpend")]
 [JsonDerivedType(typeof(FreeColorlessEffect), "freeColorless")]
 [JsonDerivedType(typeof(CostReduceEffect), "costReduce")]
@@ -947,6 +965,16 @@ public record EachSearchEffect(Who Who, int Slot, SearchAbility Search, bool Opt
     }
 }
 
+/// <summary>"When this creature enters, if you cast it, ...", The Sibsig Ceremony: "Whenever a creature you control enters,
+/// if you cast it, ...": checked as it would trigger (<see cref="Rules.WasCastBy"/>); no trigger otherwise.</summary>
+public record IfCastEffect(Effect[] Then) : Effect
+{
+    public override void Apply(EffectContext x)
+    {
+        foreach (var e in Then) e.Apply(x);
+    }
+}
+
 /// <summary>Vastwood Surge: "If this spell was kicked, ...".</summary>
 public record IfKickedEffect(Effect[] Then) : Effect
 {
@@ -1300,6 +1328,8 @@ public record SacrificeEachEffect(Who Who, int N, CardFilter Filter, string What
     public bool TokensPerToughness { get; init; }
     /// <summary>Cruel Reality: "If the player can't, they lose 5 life."</summary>
     public int OrLoseLife { get; init; }
+    /// <summary>Plaguecrafter: "Each player who can't discards a card."</summary>
+    public bool OrDiscard { get; init; }
     public TokenCard? TokenCard { get; set; }
 
     public override void Apply(EffectContext x)
@@ -1316,6 +1346,13 @@ public record SacrificeEachEffect(Who Who, int N, CardFilter Filter, string What
                     p.Life -= OrLoseLife;
                     x.G.Notes.Add(Strings.Get("log.rules.couldntSacrifice", new { player = p.Name, n = OrLoseLife }));
                 }
+                if (OrDiscard && N > 0)
+                {
+                    var was = x.EventSeat;
+                    x.EventSeat = p.Seat;
+                    new DiscardEffect(Who.EventPlayer, -1, 1, false).Apply(x);
+                    x.EventSeat = was;
+                }
                 continue;
             }
             var choice = new ChoiceSpec(ChoiceKind.Card, Fraction > 0 ? $"{n} {What}" : What, Filter, Zone.Battlefield, Whose.You, n, n);
@@ -1325,6 +1362,42 @@ public record SacrificeEachEffect(Who Who, int N, CardFilter Filter, string What
                 true, [choice]);
             x.G.Pending.Add(new PendingTrigger(x.G.NextPendingId++, p.Seat, x.Source.CardId, x.Source.Id.Name, x.Source.Info, -1, null, Custom: ab));
         }
+    }
+}
+
+/// <summary>Liliana, Dreadhorde General's −9, Cataclysm: each player picks one permanent of each type (one card can be
+/// picked for several types) and sacrifices the rest: a waiting entry for each of them, one choice per type they have.</summary>
+/// <param name="NonlandOnly">"from among the nonland permanents they control": lands are kept.</param>
+public record KeepOneOfEachEffect(Who Who, string[] Types, bool NonlandOnly = false) : Effect
+{
+    public static readonly string[] PermanentTypes = ["artifact", "battle", "creature", "enchantment", "land", "planeswalker"];
+
+    public override void Apply(EffectContext x)
+    {
+        foreach (var p in x.Players(Who, -1).ToList())
+        {
+            if (p.Lost || !p.Battlefield.Any(c => !(NonlandOnly && c.Type.Contains("Land")))) continue;
+            var choices = Types.Select(t => CardFilter.Parse(t))
+                .Select(f => (f, n: p.Battlefield.Count(f.Matches)))
+                .Where(t => t.n > 0)
+                .Select(t => new ChoiceSpec(ChoiceKind.Card, Strings.Get("rules.keepOne", new { type = t.f.Types[0] }), t.f, Zone.Battlefield, Whose.You, 1, 1))
+                .ToArray();
+            var ab = new Ability(AbilityKind.Triggered, Strings.Get("rules.keepOneOfEach"), [new SacrificeUnchosenEffect(NonlandOnly)], true, choices);
+            x.G.Pending.Add(new PendingTrigger(x.G.NextPendingId++, p.Seat, x.Source.CardId, x.Source.Id.Name, x.Source.Info, -1, null, Custom: ab));
+            x.G.Triggered.Add(x.Source.Id.Name);
+        }
+    }
+}
+
+/// <summary>The rest of <see cref="KeepOneOfEachEffect"/>: every permanent its controller has that wasn't picked in
+/// any of the choices is sacrificed.</summary>
+public record SacrificeUnchosenEffect(bool NonlandOnly) : Effect
+{
+    public override void Apply(EffectContext x)
+    {
+        var keep = x.Answers.SelectMany(a => a ?? []).ToHashSet();
+        foreach (var c in x.Me.Battlefield.Where(c => !keep.Contains(c.CardId) && !(NonlandOnly && c.Type.Contains("Land"))).ToList())
+            Rules.Sacrifice(x.G, x.Me.Seat, c);
     }
 }
 
@@ -1396,6 +1469,58 @@ public record LandManaDoubleEffect : Effect;
 /// <summary>Static, Ravenous Slime: "If a creature an opponent controls would die, instead exile it and put a number of
 /// +1/+1 counters equal to that creature's power on this creature" (MoveAction).</summary>
 public record DevourDeadEffect : Effect;
+
+/// <summary>Static, Gisa, Glorious Resurrector: "If a creature an opponent controls would die, exile it instead": exiled
+/// with this card (<see cref="GameCard.Imprinted"/>; MoveAction).</summary>
+public record ExileDyingEffect : Effect;
+
+/// <summary>Static, K'rrik, Son of Yawgmoth: "For each {B} in a cost, you may pay 2 life rather than pay that mana" (Rules.AnyColor).</summary>
+public record PhyrexianColorEffect(char Color) : Effect;
+
+/// <summary>Static, Caged Sun: "Whenever a land's ability causes you to add one or more mana of the chosen color, add an
+/// additional one mana of that color" (ManaPayment.Extras).</summary>
+public record ChosenColorLandExtraEffect : Effect;
+
+/// <summary>High Tide, Bubbling Muck: "Until end of turn, whenever a player taps a Swamp for mana, that player adds an
+/// additional {B}" (<see cref="GameState.TurnManaExtras"/>).</summary>
+public record TurnManaExtraEffect(CardFilter Filter, string Units) : Effect
+{
+    public override void Apply(EffectContext x) => x.G.TurnManaExtras.Add((Filter, Units, x.G.Turn));
+}
+
+/// <summary>Static, Dauthi Voidwalker: "If a card would be put into an opponent's graveyard from anywhere, instead exile it
+/// with a void counter on it" (MoveAction).</summary>
+public record VoidExileEffect : Effect;
+
+/// <summary>Dauthi Voidwalker: "Choose an exiled card an opponent owns with a void counter on it. You may play it this turn
+/// without paying its mana cost": the card picked in <see cref="Slot"/>.</summary>
+public record PlayFreeThisTurnEffect(int Slot) : Effect
+{
+    public override void Apply(EffectContext x)
+    {
+        foreach (var id in x.Slot(Slot))
+            if (id > 0 && x.G.TryFind(id) is { Zone: Zone.Exile } f)
+            {
+                (f.Card.PlayableTurn, f.Card.PlayableSeat, f.Card.PlayableFree) = (x.G.Turn, x.Seat, true);
+                x.G.Notes.Add(Strings.Get("log.rules.playFree", new { card = f.Card.Id.Name, player = x.Me.Name }));
+            }
+    }
+}
+
+/// <summary>Gisa: "put all creature cards exiled with Gisa onto the battlefield under your control. They gain decayed."</summary>
+public record ReturnImprintedEffect(CardFilter Filter, string[] Keywords) : Effect
+{
+    public override void Apply(EffectContext x)
+    {
+        foreach (var id in x.Source.Imprinted.ToList())
+            if (x.G.TryFind(id) is { Zone: Zone.Exile } f && Filter.Matches(f.Card.Info, false))
+            {
+                x.Source.Imprinted.Remove(id);
+                x.Move(f.Card, Zone.Battlefield, toSeat: x.Seat);
+                if (x.G.TryFind(id) is { Zone: Zone.Battlefield }) f.Card.AnimatedKeywords = [.. f.Card.AnimatedKeywords.Union(Keywords)];
+            }
+    }
+}
 
 /// <summary>Static, Vivien, Monsters' Advocate: "You may look at the top card of your library any time" (shown on the
 /// player's phone).</summary>
@@ -1476,6 +1601,8 @@ public record EntersWithCountersEffect(int N, string Kind, bool XLife = false, b
     public bool PlusManaValue { get; init; }
     /// <summary>"enters with X +1/+1 counters on it, where X is ...": counted as it enters.</summary>
     public XCount? PerX { get; init; }
+    /// <summary>"This creature escapes with two +1/+1 counters on it": only if it was cast with escape.</summary>
+    public bool Escaped { get; init; }
 }
 
 /// <summary>Static: "Each land is a Swamp in addition to its other land types" (Urborg, Tomb of Yawgmoth; Yavimaya,
@@ -1720,6 +1847,44 @@ public record PickDestroyedEffect(CardFilter Filter) : Effect
     }
 }
 
+/// <summary>Breach the Multiverse: "For each player, choose a creature or planeswalker card in that player's graveyard.
+/// Put those cards onto the battlefield under your control." Picked after what came before (the milling): a waiting
+/// entry for the caster with a choice per player whose graveyard has one.</summary>
+/// <param name="UpTo">"up to one target ... card" (Afterlife from the Loam): a player's may be left out.</param>
+public record GraveyardPerPlayerEffect(CardFilter Filter, bool UpTo) : Effect
+{
+    public string AddTypes { get; init; } = "";
+    public string AddColors { get; init; } = "";
+
+    public override void Apply(EffectContext x)
+    {
+        var choices = x.G.Players.Where(p => !p.Lost && p.Graveyard.Any(Filter.Matches))
+            .Select(p => new ChoiceSpec(ChoiceKind.Card, Strings.Get("rules.cardFromGraveyard", new { name = p.Name }), Filter, Zone.Graveyard, Whose.Any, UpTo ? 0 : 1, 1) { OnlySeat = p.Seat })
+            .ToArray();
+        if (choices.Length == 0)
+        {
+            x.G.Notes.Add(Strings.Get("log.rules.nothingInGraveyards"));
+            return;
+        }
+        var ab = new Ability(AbilityKind.Triggered, Strings.Get("rules.graveyardPerPlayer"),
+            choices.Select((_, i) => (Effect)new ReturnChosenEffect(i) { AddTypes = AddTypes, AddColors = AddColors }).Concat(Then).ToArray(), true, choices);
+        x.G.Pending.Add(new PendingTrigger(x.G.NextPendingId++, x.Seat, x.Source.CardId, x.Source.Id.Name, x.Source.Info, -1, null, Custom: ab));
+        x.G.Triggered.Add(x.Source.Id.Name);
+    }
+
+    /// <summary>What the ability does after ("Then each creature you control becomes a Phyrexian ..."): once the cards are back.</summary>
+    public Effect[] Then { get; init; } = [];
+}
+
+/// <summary>Breach the Multiverse: "each creature you control becomes a Phyrexian in addition to its other types".</summary>
+public record AddTypesAllEffect(CardFilter Filter, string Types) : Effect
+{
+    public override void Apply(EffectContext x)
+    {
+        foreach (var c in x.Me.Battlefield.Where(Filter.Matches).ToList()) Rules.AddTypes(x.G, c, Types, "");
+    }
+}
+
 /// <summary>The graveyard cards picked (choice <see cref="Slot"/>) come onto the battlefield under the ability's controller.</summary>
 public record ReturnChosenEffect(int Slot) : Effect
 {
@@ -1914,12 +2079,24 @@ public record ModesEffect(int Slot, Effect[][] Modes) : Effect
     /// <summary>The Confluences: <see cref="Modes"/> holds a copy of every mode for each time it can be picked, this
     /// many modes a copy; the k-th pick of a mode does its k-th copy. 0: each mode once.</summary>
     public int PerCopy { get; init; }
+    /// <summary>"choose one that hasn't been chosen this turn": a mode picked is noted on the source for the turn, and
+    /// isn't done again (a second copy resolved with the same choices).</summary>
+    public bool OncePerTurn { get; init; }
+
+    /// <summary>The <see cref="GameCard.OnceTurns"/> key for mode <paramref name="m"/> (1-based) chosen this turn.</summary>
+    public static int ModeTurnKey(int m) => -100 - m;
 
     public override void Apply(EffectContext x)
     {
         var times = new Dictionary<int, int>();
+        var source = x.G.TryFind(x.Source.CardId)?.Card ?? x.Source;
         foreach (var m in x.Slot(Slot).Order())
         {
+            if (OncePerTurn)
+            {
+                if (source.OnceTurns.GetValueOrDefault(ModeTurnKey(m)) == x.G.Turn) continue;
+                source.OnceTurns[ModeTurnKey(m)] = x.G.Turn;
+            }
             var k = times[m] = times.GetValueOrDefault(m) + 1;
             var at = PerCopy > 0 ? (k - 1) * PerCopy + m : m;
             if (m >= 1 && (PerCopy == 0 || m <= PerCopy) && at <= Modes.Length)
@@ -2534,6 +2711,11 @@ public record ExileFromGraveyardEffect(int Slot) : Effect
 
 /// <summary>Tainted Remedy: "If an opponent would gain life, that player loses that much life instead."</summary>
 public record TaintedRemedyEffect : Effect;
+
+/// <summary>The Golden Throne: "If you would lose the game, instead exile this and your life total becomes
+/// <see cref="Life"/>" (0: the starting life total, Exquisite Archangel). Done by <see cref="LoseAction"/> for a loss,
+/// not a concession.</summary>
+public record LoseInsteadEffect(int Life) : Effect;
 
 /// <summary>Chromatic Orrery: "You may spend mana as though it were mana of any color."</summary>
 public record AnyColorSpendEffect : Effect;

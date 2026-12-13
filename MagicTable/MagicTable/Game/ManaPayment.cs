@@ -77,7 +77,16 @@ public static partial class ManaPayment
             g.Players.Where(q => e.AllPlayers || q == p).SelectMany(q => q.Battlefield)
                 .Where(c => !c.FaceDown && e.Filter.Matches(c, landTypes) && Produces(c, landTypes) != "")
                 .Select(c => (On: c.CardId, e.Units))));
-        return auras.Concat(doubled).Concat(byType).GroupBy(e => e.On).ToDictionary(e => e.Key, e => string.Concat(e.Select(x => x.Units)));
+        // High Tide, Bubbling Muck: this turn, anyone's Islands / Swamps.
+        var thisTurn = g.TurnManaExtras.Where(e => e.Turn == g.Turn).SelectMany(e => g.Players.SelectMany(q => q.Battlefield)
+            .Where(c => !c.FaceDown && e.Filter.Matches(c, landTypes) && Produces(c, landTypes) != "").Select(c => (On: c.CardId, e.Units)));
+        // Caged Sun: "Whenever a land's ability causes you to add one or more mana of the chosen color, add an additional
+        // one mana of that color": each of your lands that can make that color.
+        var chosen = g.Players.SelectMany(p => p.Battlefield
+            .Where(s => !s.FaceDown && s.ChosenColor is { Length: 1 } && Rules.Abilities(s).Any(a => a.Kind == AbilityKind.Static && a.Effects.Any(e => e is ChosenColorLandExtraEffect)))
+            .SelectMany(s => p.Battlefield.Where(c => !c.FaceDown && (c.IsLand || c.Docked) && Produces(c, landTypes).Contains(s.ChosenColor![0]))
+                .Select(c => (On: c.CardId, Units: s.ChosenColor!))));
+        return auras.Concat(doubled).Concat(byType).Concat(thisTurn).Concat(chosen).GroupBy(e => e.On).ToDictionary(e => e.Key, e => string.Concat(e.Select(x => x.Units)));
     }
 
     private static readonly Dictionary<string, char> BasicColor = new()

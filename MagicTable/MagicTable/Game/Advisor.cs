@@ -63,7 +63,7 @@ public static class Advisor
             .Concat(g.Players.Where(o => o != p).SelectMany(o => o.Exile).Where(c => c.PlayableTurn == g.Turn && c.PlayableSeat == p.Seat).Select(c => (Zone.Exile, c)))
             // Flashback; Gisa and Geralf, Liliana, Havengul Lich (any graveyard).
             .Concat(g.Players.SelectMany(q => q.Graveyard)
-                .Where(c => !c.Info.FrontType.Contains("Land") && ((c.Info.Flashback != null || c.Info.Aftermath) && p.Graveyard.Contains(c) || Rules.GraveyardCastSource(g, seat, c, false) != null))
+                .Where(c => !c.Info.FrontType.Contains("Land") && ((c.Info.Flashback != null || c.Info.Aftermath || c.Info.Escape != null) && p.Graveyard.Contains(c) || Rules.GraveyardCastSource(g, seat, c, false) != null))
                 .Select(c => (Zone.Graveyard, c)))
             .DistinctBy(x => (x.c.Id.Name, x.Item1 == Zone.Graveyard));
         List<int> lands = [], castable = [];

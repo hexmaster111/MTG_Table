@@ -75,10 +75,16 @@ public sealed class GameCard
     public int EnlistedTurn;
     /// <summary>Desdemona: may be cast from the graveyard this turn with escape, exiling this many other cards there.</summary>
     public int EscapeExile;
+    /// <summary>Whip of Erebos: "If it would leave the battlefield, exile it instead of putting it anywhere else."</summary>
+    public bool ExileIfLeaves;
+    /// <summary>Turn it was cast with its own escape (<see cref="CardInfo.Escape"/>): "escapes with ..." counters.</summary>
+    public int EscapedTurn;
     /// <summary>Stolen Strategy: in exile, castable this turn (<see cref="PlayableTurn"/>) by this player (0: its owner),
     /// spending mana as though it were any color.</summary>
     public int PlayableSeat;
     public bool PlayableAnyColor;
+    /// <summary>Dauthi Voidwalker: "You may play it this turn without paying its mana cost" (with <see cref="PlayableTurn"/>).</summary>
+    public bool PlayableFree;
     /// <summary>Control taken: back to <see cref="ControlReturnSeat"/> when <see cref="ControlUntilGone"/> leaves or
     /// changes control (Kellogg), or at the end of <see cref="ControlUntilTurn"/> (The Nipton Lottery).</summary>
     public int? ControlUntilGone;
@@ -204,6 +210,8 @@ public sealed class GameCard
     public int CastFromHandTurn;
     /// <summary>Turn it was last cast from a graveyard ("Whenever you cast a spell from your graveyard").</summary>
     public int CastFromGraveyardTurn;
+    /// <summary>Turn it was last cast, and by whom ("When this creature enters, if you cast it").</summary>
+    public int CastTurn, CastSeat;
     /// <summary>Turn it "can't be blocked this turn" (Rogue's Passage).</summary>
     public int UnblockableTurn;
     /// <summary>Sly Instigator: "Until your next turn, ... can't be blocked": that player's seat (0 = no), cleared as their turn begins.</summary>
@@ -428,6 +436,9 @@ public sealed class GameState
     /// <summary>Said by the action being applied, for its log line: cards whose abilities triggered, other notes
     /// ("Grizzly Bears died"). TableGame adds them to the line and clears them.</summary>
     public List<string> Triggered = [], Notes = [];
+    /// <summary>High Tide, Bubbling Muck: "Until end of turn, whenever a player taps a Swamp for mana, that player adds an
+    /// additional {B}": the lands it applies to, the extra mana, and the turn (ManaPayment.Extras).</summary>
+    public List<(CardFilter Filter, string Units, int Turn)> TurnManaExtras = [];
 
     public static GameState Create(GameSetup setup)
     {

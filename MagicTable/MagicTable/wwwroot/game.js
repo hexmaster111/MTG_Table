@@ -533,6 +533,7 @@ export const playerActions = [
     { id: 'poisonUp', label: t('action.poisonUp'), run: seat => act(seat, { kind: 'playerCounter', counter: 'poison', delta: 1 }) },
     { id: 'poisonDown', label: t('action.poisonDown'), run: seat => act(seat, { kind: 'playerCounter', counter: 'poison', delta: -1 }) },
     { id: 'lose', label: t('action.lose'), run: seat => confirm(t('action.loseConfirm')) ? act(seat, { kind: 'lose' }) : Promise.resolve() },
+    { id: 'concede', label: t('action.concede'), run: seat => confirm(t('action.concedeConfirm')) ? act(seat, { kind: 'lose', concede: true }) : Promise.resolve() },
 ];
 
 /** Is `p` (a PlayerView) dead by the numbers: no life, 10 poison, or 21 damage from one commander? Not out yet. */

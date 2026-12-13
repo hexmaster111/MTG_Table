@@ -36,6 +36,9 @@ public record CardInfo(string Type, string? Power = null, string? Toughness = nu
     /// <summary>"Suspend 3—{0}": time counters and the cost to suspend it from the hand.</summary>
     public SuspendInfo? Suspend { get; init; }
 
+    /// <summary>"Escape—{cost}, Exile N other cards from your graveyard": castable from the graveyard that way.</summary>
+    public EscapeInfo? Escape { get; init; }
+
     /// <summary>Sacrificed when tapped for mana (Treasure).</summary>
     public bool SacrificeForMana { get; init; }
 
@@ -79,7 +82,7 @@ public record CardInfo(string Type, string? Power = null, string? Toughness = nu
         return this with
         {
             Abilities = p.Abilities, Keywords = p.Keywords, ManaUnits = p.ManaUnits, Flashback = p.Flashback,
-            SacrificeForMana = p.SacrificeForMana, Suspend = p.Suspend, Kicker = p.Kicker, ManaPerCounter = p.ManaPerCounter, ManaWithoutTap = p.ManaWithoutTap, LifeColors = p.LifeColors,
+            SacrificeForMana = p.SacrificeForMana, Suspend = p.Suspend, Escape = p.Escape, Kicker = p.Kicker, ManaPerCounter = p.ManaPerCounter, ManaWithoutTap = p.ManaWithoutTap, LifeColors = p.LifeColors,
             SpendOnly = p.SpendOnly, SpendOnlyMana = p.SpendOnlyMana, SpendOnlyChosenType = p.SpendOnlyChosenType,
             AffinityFor = p.AffinityFor, FreeIfCommander = p.FreeIfCommander, BeforeCombatDamage = p.BeforeCombatDamage,
         };
@@ -144,6 +147,10 @@ public record CardInfo(string Type, string? Power = null, string? Toughness = nu
 
 /// <summary>Suspend N—{cost}: exiled from the hand with N time counters; one comes off each upkeep; cast free at 0.</summary>
 public record SuspendInfo(int Time, string Cost);
+
+/// <summary>Escape: cast from its owner's graveyard for <see cref="Cost"/>, exiling <see cref="Exile"/> other cards from
+/// that graveyard. <see cref="Counters"/>: "escapes with N +1/+1 counters on it" (also an enters-with-counters static).</summary>
+public record EscapeInfo(string Cost, int Exile, int Counters);
 
 /// <param name="Multi">Multikicker: any number of times.</param>
 public sealed record KickerInfo(string Cost, bool Multi)

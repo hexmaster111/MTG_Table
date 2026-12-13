@@ -64,9 +64,14 @@
         "choices": []
       },
       {
-        "kind": "triggered",
+        "kind": "static",
         "text": "Whenever a land's ability causes you to add one or more mana of the chosen color, add an additional one mana of that color.",
-        "effects": [],
+        "effects": [
+          {
+            "effect": "chosenColorLandExtra"
+          }
+        ],
+        "supported": true,
         "choices": []
       }
     ],
