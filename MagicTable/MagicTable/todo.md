@@ -14,3 +14,25 @@
 - [x] the you could... menu should show tab abilityes of each card
 - [ ] crule reality seems to be effecting the wrong player 
 - [ ] impliment cards able to remove there abilites
+- [ ] Graft ability didnt work right
+- [ ] Land counters for graft abilitys
+- [ ] plaes where trample look into
+- [ ] attach to brambra
+- [ ] phone attack menu should also tap the card (unless it has vigulence)
+- [ ] default to showing attack details
+- [ ] denote that the do it button will show a menu for some cards
+- [ ] ashnods alt is not a tab ability
+- [ ] be able to choose a card goes to the grave or cmd zone when it dies (for commanders, currently foced to command zone)
+- [ ] Coin flip state not shared between diffrent tables
+- [ ] casting narcne revat to a shnot didnt prompt to sack a creature
+- [ ] barnieubra totem armer bear umbrea support
+- [ ] support for pulling mericals
+- [ ] attack many players support from phone 
+- [ ] support (24+) cards attacking on smaller screen
+- [ ] massacure worm support
+- [ ] dead players cards should dissapear
+- [ ] tab abilitys should summining black to not use them
+- [ ] support decayed
+- [ ] button to attack w/ all and then choose what you dont want to attack with (easer for large armies)
+- [ ] make the draw reminder more apparent, same with untap
+- [ ] support for magic stack (perhaps menu like attack menu for do it casting the spells) so we can have spell battles
