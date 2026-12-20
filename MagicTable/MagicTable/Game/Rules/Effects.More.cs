@@ -501,6 +501,13 @@ public record HandTopBottomEffect(int HandSlot, int BottomSlot) : Effect
 /// power and toughness 1/1"; Polymorphist's Jest: each creature the player in <see cref="PlayerSlot"/> controls.</summary>
 public record BecomeFrogEffect(CardRef? Card, int PlayerSlot = -1) : Effect
 {
+    /// <summary>Its colors now ("U"); null: they stay (Sudden Spoiling).</summary>
+    public string? Colors { get; init; } = "U";
+    /// <summary>Its creature type now ("Frog", "Snake"); null: its types stay.</summary>
+    public string? Subtype { get; init; } = "Frog";
+    public int P { get; init; } = 1;
+    public int T { get; init; } = 1;
+
     public override void Apply(EffectContext x)
     {
         var cards = PlayerSlot >= 0 ? x.Players(Who.Target, PlayerSlot).SelectMany(p => p.Battlefield.Where(Rules.IsCreature)).ToList()
@@ -509,12 +516,12 @@ public record BecomeFrogEffect(CardRef? Card, int PlayerSlot = -1) : Effect
         {
             var real = c.TrueInfo ?? c.Info;
             // Its card types and supertypes stay; its creature types become Frog.
-            var types = real.FrontType.Split(" — ")[0];
+            var type = Subtype == null ? real.FrontType : real.FrontType.Split(" — ")[0] + " — " + Subtype;
             c.TrueInfo = real;
-            c.Info = new CardInfo(types + " — Frog", "1", "1") { Colors = "U", ManaValue = real.ManaValue };
+            c.Info = new CardInfo(type, P.ToString(), T.ToString()) { Colors = Colors ?? real.Colors, ManaValue = real.ManaValue };
             c.TempKeywords.Clear();
-            c.ExtraColors = "";
-            x.G.Notes.Add(Strings.Get("log.rules.frog", new { card = c.Id.Name }));
+            if (Colors != null) c.ExtraColors = "";
+            x.G.Notes.Add(Strings.Get("log.rules.loseAbilities", new { card = c.Id.Name, pt = $"{P}/{T}", what = Subtype ?? Strings.Get("log.rules.creatureWord") }));
         }
     }
 }
@@ -559,9 +566,10 @@ public record ShuffleIntoLibraryEffect(CardRef What, bool RevealPermanent = fals
             if (Draw > 0)
             {
                 var take = Math.Min(Draw, owner.Library.Count);
-                owner.Hand.AddRange(owner.Library.Take(take));
+                var drawn = owner.Library.Take(take).ToList();
+                owner.Hand.AddRange(drawn);
                 owner.Library.RemoveRange(0, take);
-                Rules.Drew(x.G, owner.Seat, take);
+                Rules.Drew(x.G, owner.Seat, drawn);
             }
         }
     }
@@ -889,6 +897,30 @@ public record BackupEffect(int Slot, int N, string[] Keywords, Ability[] Abiliti
             }
             x.G.Notes.Add(Strings.Get("log.rules.backup", new { card = c.Id.Name, source = x.Source.Id.Name }));
         }
+    }
+}
+
+/// <summary>A commander that died or was exiled went to the command zone: its owner puts it back in the graveyard / exile
+/// instead (and it stays there).</summary>
+public record CommanderStayEffect(Zone To) : Effect
+{
+    public override void Apply(EffectContext x)
+    {
+        if (x.G.TryFind(x.Source.CardId) is not { Zone: Zone.Command } f) return;
+        new MoveAction(f.Card.CardId, To, KeepCommander: true) { Seat = x.Seat, ByEffect = true }.Apply(x.G);
+        x.G.Notes.Add(Strings.Get("log.rules.commanderStayed", new { card = f.Card.Id.Name, zone = Strings.Get($"zone.{To}") }));
+    }
+}
+
+/// <summary>Miracle: cast the card just drawn (still in its owner's hand) for its miracle cost, whatever the timing.
+/// <see cref="XSlot"/>: the mode choice that picked X (option id = X + 1), or -1.</summary>
+public record MiracleCastEffect(int XSlot) : Effect
+{
+    public override void Apply(EffectContext x)
+    {
+        if (x.G.TryFind(x.Source.CardId) is not { Zone: Zone.Hand } f || f.Player.Seat != x.Seat) return;
+        var cx = XSlot >= 0 && x.Slot(XSlot) is [var id, ..] ? Math.Max(0, id - 1) : 0;
+        x.G.Notes.Add(new CastAction(f.Card.CardId, cx) { Seat = x.Seat, Miracle = true }.Apply(x.G));
     }
 }
 

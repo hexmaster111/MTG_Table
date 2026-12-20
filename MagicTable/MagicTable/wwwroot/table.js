@@ -2,8 +2,8 @@ import { art, deleteJson, esc, getJson, installSteppers, onRequestError, pasteDe
 import { loadDraft, openDeckBuilder } from '/deckbuilder.js';
 import { openTokenPicker } from '/tokenpicker.js';
 import { attachKeyboard } from '/keyboard.js';
-import { DICE_TRAY_SELECTOR, diceTrayClick, diceTrayHtml, throwDice } from '/dice.js';
-import { act, actionButtons, askAbilityX, boostText, bulkActions, cardActions, cardArt, changeCounter, COUNTER_PRESETS, counterName, recentCounters, cardHtml, choiceShown, closeReveal, commanderDamage, commanderDamageBadges, commanderDamageHtml, commanderTax, commanderTaxBadges, commanderTaxHtml, goToPhase, groupByType, libraryActions, looksDead, manaColors, phaseStrip, pipHtml, pipText, manaGroups, manaPipsHtml, playerActions, ptOf, quickCountersHtml, redo, tapPick, tappedMana, undo, watchGame } from '/game.js';
+import { DICE_TRAY_SELECTOR, diceShown, diceTrayClick, diceTrayHtml, putAwayDice, throwDice } from '/dice.js';
+import { act, actionButtons, askAbilityX, boostText, bulkActions, cardActions, cardArt, changeCounter, COUNTER_PRESETS, counterName, recentCounters, cardHtml, choiceShown, closeReveal, commanderDamage, commanderDamageBadges, commanderDamageHtml, commanderTax, commanderTaxBadges, commanderTaxHtml, goToPhase, groupByType, libraryActions, looksDead, manaColors, phaseStrip, pipHtml, pipText, manaGroups, manaCountersHtml, manaPipsHtml, playerActions, ptOf, quickCountersHtml, redo, tapPick, tappedMana, undo, watchGame } from '/game.js';
 
 const $ = id => document.getElementById(id);
 const config = $('config');
@@ -37,9 +37,27 @@ function setScreenMode(tablet, save) {
     screenMode.textContent = t(tablet ? 'table.screenTablet' : 'table.screenTv');
     if (save) localStorage.setItem('tableScreen', tablet ? 'tablet' : 'tv');
 }
+// Tablet mosaic (/mosaic, mosaic.js): this page runs in a frame as big as the whole grid of tablets. It is always
+// sized like one tablet (app.css html.mosaic), and the menu opens the mosaic's setup instead of the screen size.
+const mosaic = window.parent !== window && new URLSearchParams(location.search).has('mosaic');
+document.documentElement.classList.toggle('mosaic', mosaic);
+// Player tablet (/tablet/{SeatIndex}): a tablet in front of one player. Laid out to face that player (the head is a
+// strip along the top, nothing is upside down) and shows one player's area at a time, starting with its own; the tabs
+// under the head switch to another player's area, or to the whole table (app.css html.viewer).
+const tabletSeat = +(location.pathname.match(/^\/tablet\/(\d+)/)?.[1] ?? 0);
+let viewSeat = tabletSeat; // the seat shown; 0 = the whole table
+document.documentElement.classList.toggle('viewer', tabletSeat > 0);
 const savedScreen = localStorage.getItem('tableScreen');
-setScreenMode(savedScreen ? savedScreen === 'tablet' : Math.max(innerWidth, innerHeight) < 1600, false);
+setScreenMode(mosaic || tabletSeat > 0 || (savedScreen ? savedScreen === 'tablet' : Math.max(innerWidth, innerHeight) < 1600), false);
 screenMode.onclick = () => setScreenMode(!document.documentElement.classList.contains('tablet'), true);
+screenMode.hidden = mosaic || tabletSeat > 0;
+const mosaicBtn = $('mosaic');
+mosaicBtn.hidden = tabletSeat > 0;
+mosaicBtn.textContent = t(mosaic ? 'mosaic.setup' : 'mosaic.open');
+mosaicBtn.onclick = () => {
+    if (mosaic) window.parent.postMessage({ mosaic: 'setup' }, location.origin);
+    else location.href = '/mosaic';
+};
 
 // Tablet: the far row of seats normally faces the players on the other side; "upright" turns it to face the same
 // way as the near row (a tablet propped up, or held by one person). Remembered on this device.
@@ -62,7 +80,7 @@ function setKeywords(on) {
 setKeywords(localStorage.getItem('tableKeywords') !== 'off');
 keywordsBtn.onclick = () => setKeywords(document.documentElement.classList.contains('no-keywords'));
 // Whether a seat's box is drawn upside down (the far row, unless the table is upright).
-const flipped = el => !!el?.closest('.seat-row.top') && !document.documentElement.matches('.tablet.upright');
+const flipped = el => !!el?.closest('.seat-row.top') && !document.documentElement.matches('.tablet.upright, .viewer');
 
 // ---- Config ----
 
@@ -100,9 +118,40 @@ function renderSeats() {
         seatEls.delete(seatIndex);
         building.delete(seatIndex);
     }
+    if (viewSeat) {
+        // Player tablet looking at one player: every seat in one row, all but that one hidden (app.css html.focus).
+        syncRow($('bottom'), snap.seats);
+        for (const [seatIndex, el] of seatEls) el.classList.toggle('viewing', seatIndex === viewSeat);
+        return;
+    }
     syncRow($('top'), snap.seats.slice(0, half));
     syncRow($('bottom'), snap.seats.slice(half));
 }
+
+// ---- Player tablet: tabs to switch whose area it shows (/tablet/{SeatIndex}) ----
+
+function renderTabs() {
+    const tabs = $('seat-tabs');
+    tabs.hidden = !tabletSeat;
+    if (!tabletSeat) return;
+    if (viewSeat && !snap.seats.some(s => s.seatIndex === viewSeat)) viewSeat = 0; // the seat went away
+    document.documentElement.classList.toggle('focus', viewSeat > 0);
+    const playing = snap.phase === 'Playing' && game;
+    setHtml(tabs, snap.seats.map(s => {
+        const p = playing ? game.players.find(p => p.seat === s.seatIndex) : null;
+        const cls = [s.seatIndex === viewSeat && 'on', s.seatIndex === tabletSeat && 'mine',
+            playing && game.activeSeat === s.seatIndex && 'turn', p?.lost && 'lost'].filter(Boolean).join(' ');
+        return `<button class="${cls}" data-view="${s.seatIndex}"><span class="tab-name">${esc(seatName(snap, s.seatIndex))}</span>${
+            p ? ` <b class="tab-life">${p.life}</b>` : ''}</button>`;
+    }).join('') + `<button class="${viewSeat ? '' : 'on'}" data-view="0">${th('tablet.wholeTable')}</button>`);
+}
+
+$('seat-tabs').onclick = e => {
+    const view = e.target.closest('[data-view]')?.dataset.view;
+    if (view == null || +view === viewSeat) return;
+    viewSeat = +view;
+    render();
+};
 
 function syncRow(row, seats) {
     seats.forEach((s, i) => {
@@ -199,6 +248,7 @@ function openBuilder(seatIndex, deckUuid) {
 
 const FRONT = 0.3; // dropped above this (as the player sees their field) = onto the front line
 const FRONT_Y = 0.16; // where a card on the front line sits
+const COMBAT_LINE = 0.18; // at or above this a card is in combat (GameState.CombatLine)
 
 const sleeveOf = seatIndex => snap.seats.find(s => s.seatIndex === seatIndex)?.sleeveUuid;
 const overlays = new Map(); // SeatIndex -> { type: 'card' | 'zone' | 'library' | 'player' | 'bulk' | 'counters' | 'tokens' | 'inspect' | 'attach' | 'give', ... }
@@ -244,6 +294,7 @@ function renderPlay(el, p) {
     renderManaBar(el.querySelector('.manabar'), p);
     renderPrompt(el, p);
     renderStart(el, p);
+    renderReminders(el, p);
     renderDead(el, p);
 
     const top = cards => cards.at(-1);
@@ -300,8 +351,10 @@ const keptWalker = (c, target) => c.attackWalker != null && target === c.attackT
 // Cards keep their element between renders so a card being dragged (or its image) isn't thrown away.
 function syncField(field, p) {
     const seen = new Set();
+    let rank = 0; // the battlefield comes sorted by Z, which grows all game: its rank keeps z-index small (under .frontline's labels)
     for (const c of p.battlefield) {
         if (c.docked) continue; // in the mana bar
+        rank++;
         seen.add(String(c.cardId));
         let ce = field.querySelector(`:scope > [data-card="${c.cardId}"]`);
         if (!ce) {
@@ -314,7 +367,7 @@ function syncField(field, p) {
             ce.style.left = `${c.x * 100}%`;
             ce.style.top = `${c.y * 100}%`;
         }
-        ce.style.zIndex = c.z;
+        ce.style.zIndex = rank;
         ce.classList.toggle('tapped', c.tapped);
         ce.classList.toggle('selected', selectedIn(p.seat).has(c.cardId));
         ce.classList.toggle('attached', c.attachedTo != null);
@@ -357,6 +410,23 @@ function placeOwn(seat, c, x, y) {
     return { kind: 'place', cardId: c.cardId, x, y: Math.min(y, FRONT_Y), attackTarget, attackWalker: keptWalker(c, attackTarget) };
 }
 
+// Attacking taps the creature, unless it has vigilance (as the phone's Attack does): a place that sends an untapped
+// creature of the active player onto the front line from elsewhere is followed by a tap. Blocking doesn't tap.
+const hasVigilance = c => (c.keywords ?? []).includes('vigilance');
+const canAttackCard = c => c.faceDown || ptOf(c) != null || /\b(Creature|Vehicle)\b/.test(c.type ?? '');
+const attackTaps = (seat, c, place) => place.kind === 'place' && !place.docked && place.blocks == null && place.y <= COMBAT_LINE
+    && seat === game.activeSeat && !c.inCombat && !c.tapped && !hasVigilance(c) && canAttackCard(c);
+/** The place actions, each followed by its card's tap when it attacks (see attackTaps). */
+const withAttackTaps = (seat, cards, places) => places.flatMap((p, i) =>
+    attackTaps(seat, cards[i], p) ? [p, { kind: 'tap', cardId: cards[i].cardId, tapped: true }] : [p]);
+/** One card placed: the place itself, or a batch "attacked <whom> with" that also taps it. */
+function attackPlace(seat, c, place) {
+    if (!attackTaps(seat, c, place)) return place;
+    const name = place.attackWalker != null ? findCard(place.attackWalker)?.card.name ?? ''
+        : place.attackTarget != null ? seatName(snap, place.attackTarget) : '';
+    return { kind: 'batch', label: name ? t('batch.attacked', { name }) : t('batch.moved'), actions: withAttackTaps(seat, [c], [place]) };
+}
+
 // How bright the playmat is where the front line sits (its top strip), so the line can pick colors that show on it.
 // 'light' or 'dark' once measured; no playmat leaves the felt, which is dark.
 const artTones = new Map();
@@ -389,15 +459,36 @@ function applyArtTone(el, uuid) {
     artTone(uuid).then(tone => { if (el.dataset.artUuid === uuid) el.dataset.artTone = tone; });
 }
 
+// One lane's cards in combat. Identical unblocked attackers (a swarm of tokens) are one stack with a count, so two dozen
+// still fit; the more there are, the smaller they get, wrapping onto a second row.
+function laneGhostsHtml(o, ghost, extra) {
+    const inCombat = o.battlefield.filter(c => c.inCombat).sort((a, b) => a.x - b.x);
+    const blocked = new Set(game.players.flatMap(q => q.battlefield).filter(c => c.blocking != null).map(c => c.blocking));
+    const dies = new Set(game.combat?.dies ?? []);
+    const groups = [];
+    const byKey = new Map();
+    for (const c of inCombat) {
+        const pt = ptOf(c);
+        const key = o.seat === game.activeSeat && !blocked.has(c.cardId) && !c.commander
+            ? [c.name, c.artUuid, c.faceDown, c.attackTarget, c.attackWalker, c.tapped, pt?.power, pt?.toughness, JSON.stringify(c.counters ?? {}), (c.keywords ?? []).join(), dies.has(c.cardId)].join('|')
+            : `#${c.cardId}`;
+        const g = byKey.get(key);
+        if (g) g.n++;
+        else { const ng = { c, n: 1 }; byKey.set(key, ng); groups.push(ng); }
+    }
+    const count = groups.length + extra.length;
+    return `<div class="ghosts${count > 6 ? ' crowded' : ''}" style="--count:${Math.max(1, count)}">${groups.map(g => ghost(g.c, o, g.n)).join('')}${extra.join('')}</div>`;
+}
+
 function renderFrontLine(box, p) {
     const opps = opponentsOf(p.seat);
     box.classList.toggle('has-ghosts', opps.some(o => o.battlefield.some(c => c.inCombat)));
-    const ghost = (c, o) => {
+    const ghost = (c, o, n = 1) => {
         const attacking = o.seat === game.activeSeat;
         const atMe = attacking && c.attackTarget === p.seat;
         const dies = game.combat?.dies.includes(c.cardId);
-        return `<div class="card ghost ${attacking ? 'attacking' : 'blocking'}${atMe ? ' at-me' : ''}${c.tapped ? ' tapped' : ''}${dies ? ' dies' : ''}" data-inspect="${c.cardId}"${attacking ? ` data-attacker="${c.cardId}"` : ''}>
-            ${cardHtml(c, { sleeveUuid: sleeveOf(c.owner), stats: true })}
+        return `<div class="card ghost ${attacking ? 'attacking' : 'blocking'}${atMe ? ' at-me' : ''}${c.tapped ? ' tapped' : ''}${dies ? ' dies' : ''}${n > 1 ? ' stacked' : ''}" data-inspect="${c.cardId}"${attacking ? ` data-attacker="${c.cardId}"` : ''}>
+            ${cardHtml(c, { sleeveUuid: sleeveOf(c.owner), stats: true })}${n > 1 ? `<span class="mcount">×${n}</span>` : ''}
             <span class="ghost-tag" title="${esc(o.name)}${c.attackTarget ? ` → ${attackedName(c)}` : ''}">${attacking ? `⚔ ${atMe && c.attackWalker == null ? th('combat.you') : attackedName(c) ?? esc(o.name)}` : '🛡'}</span></div>`;
     };
     // On my turn each lane also shows that opponent's planeswalkers: drop an attacker on one to attack it.
@@ -408,8 +499,7 @@ function renderFrontLine(box, p) {
     const attackingLane = o => p.battlefield.some(c => c.inCombat && c.attackTarget === o.seat);
     setHtml(box, opps.length ? opps.map(o => `<div class="lane${myTurn && attackingLane(o) ? ' attacked' : ''}" data-lane="${o.seat}">
         <span class="frontline-label">${myTurn ? th('frontline.attack', { name: esc(o.name) }) : esc(o.name)}</span>
-        <div class="ghosts">${o.battlefield.filter(c => c.inCombat).sort((a, b) => a.x - b.x).map(c => ghost(c, o)).join('')}${
-            myTurn ? o.battlefield.filter(c => isWalker(c) && !c.inCombat).map(walkerGhost).join('') : ''}</div></div>`).join('')
+        ${laneGhostsHtml(o, ghost, myTurn ? o.battlefield.filter(c => isWalker(c) && !c.inCombat).map(walkerGhost) : [])}</div>`).join('')
         : `<div class="lane"><span class="frontline-label">${th('frontline.label')}</span></div>`);
 }
 
@@ -422,7 +512,7 @@ function renderManaBar(bar, p) {
         const shown = g.cards.slice(0, 4);
         return `<div class="mgroup${g.tapped ? ' tapped' : ''}" data-mgroup="${esc(g.key)}" data-ids="${g.cards.map(c => c.cardId).join(' ')}" style="--n:${shown.length}">
             ${shown.map((c, i) => `<div class="card" style="--i:${i}">${cardHtml(c, { sleeveUuid: sleeveOf(c.owner) })}</div>`).join('')}
-            ${g.cards.length > 1 ? `<span class="mcount">×${g.cards.length}</span>` : ''}${attachedTagHtml(g)}</div>`;
+            ${g.cards.length > 1 ? `<span class="mcount">×${g.cards.length}</span>` : ''}${attachedTagHtml(g)}${manaCountersHtml(g)}</div>`;
     };
     const untapped = groups.filter(g => !g.tapped), tapped = groups.filter(g => g.tapped);
     setHtml(bar, docked.length ? `
@@ -652,9 +742,9 @@ function dropCard(seat, card, e, ignore) {
         const attacker = attackerAt(e, target, seat);
         if (attacker) return act(seat, { kind: 'place', cardId, x, y: FRONT_Y, blocks: +attacker.dataset.attacker });
         const walker = walkerAt(e, target, seat);
-        if (walker) return act(seat, { kind: 'place', cardId, x, y: FRONT_Y, attackWalker: +walker.dataset.walker });
-        if (toSeat === seat) return act(seat, placeOwn(seat, card, x, y));
-        if (y <= FRONT) return act(seat, { kind: 'place', cardId, x: card.docked ? 0.5 : card.x, y: FRONT_Y, attackTarget: toSeat });
+        if (walker) return act(seat, attackPlace(seat, card, { kind: 'place', cardId, x, y: FRONT_Y, attackWalker: +walker.dataset.walker }));
+        if (toSeat === seat) return act(seat, attackPlace(seat, card, placeOwn(seat, card, x, y)));
+        if (y <= FRONT) return act(seat, attackPlace(seat, card, { kind: 'place', cardId, x: card.docked ? 0.5 : card.x, y: FRONT_Y, attackTarget: toSeat }));
         return askGive(seat, [card], toSeat, [{ kind: 'move', cardId, to, toSeat, x, y }]);
     }
     return act(seat, { kind: 'move', cardId, to });
@@ -855,7 +945,7 @@ function dropGroup(seat, cards, grabbed, delta, e, ignore) {
     } else if (to === 'Battlefield' && toSeat === seat && walkerAt(e, target, seat)) {
         const walker = +walkerAt(e, target, seat).dataset.walker;
         label = t('batch.attacked', { name: findCard(walker)?.card.name ?? '' });
-        actions = cards.map(c => ({ kind: 'place', cardId: c.cardId, x: clamp(c.x + delta.x), y: FRONT_Y, attackWalker: walker }));
+        actions = withAttackTaps(seat, cards, cards.map(c => ({ kind: 'place', cardId: c.cardId, x: clamp(c.x + delta.x), y: FRONT_Y, attackWalker: walker })));
     } else if (to === 'Battlefield' && toSeat === seat) {
         label = t('batch.moved');
         actions = cards.map(c => {
@@ -863,9 +953,10 @@ function dropGroup(seat, cards, grabbed, delta, e, ignore) {
             const attackTarget = attackTargetAt(seat, x);
             return { kind: 'place', cardId: c.cardId, x, y: clamp(c.y + delta.y), attackTarget, attackWalker: keptWalker(c, attackTarget) };
         });
+        actions = withAttackTaps(seat, cards, actions);
     } else if (to === 'Battlefield' && localPoint(target, e).y <= FRONT) {
         label = t('batch.attacked', { name: seatName(snap, toSeat) });
-        actions = cards.map(c => ({ kind: 'place', cardId: c.cardId, x: c.x, y: FRONT_Y, attackTarget: toSeat }));
+        actions = withAttackTaps(seat, cards, cards.map(c => ({ kind: 'place', cardId: c.cardId, x: c.x, y: FRONT_Y, attackTarget: toSeat })));
     } else if (to === 'Battlefield' || to === 'ManaBar') {
         // Same layout around the drop point, as the new controller sees their battlefield.
         const at = localPoint(target, e);
@@ -1443,6 +1534,27 @@ function renderStart(el, p) {
     setHtml(box, buttons.join(''));
 }
 
+// The start of the active player's turn not done yet (untap, draw): big pulsing buttons in their area, so it isn't
+// missed. The same reminders are on their phone.
+function renderReminders(el, p) {
+    const rs = p.reminders ?? [];
+    let box = el.querySelector('.seat-reminder');
+    if (!rs.length) { box?.remove(); return; }
+    if (!box) {
+        box = document.createElement('div');
+        box.className = 'seat-reminder';
+        el.querySelector('.play').append(box);
+    }
+    setHtml(box, rs.map(r => `<button class="primary reminder" data-reminder="${r}" data-reminder-seat="${p.seat}">${th(`reminder.${r}`)}</button>`).join(''));
+}
+
+document.addEventListener('click', e => {
+    const b = e.target.closest('[data-reminder]');
+    if (!b) return;
+    e.stopPropagation();
+    act(+b.dataset.reminderSeat, { kind: b.dataset.reminder === 'untap' ? 'untapAll' : 'draw' });
+}, true);
+
 // Out of the game: a strip with the name and "Back in". Looking dead (no life, poison, commander damage): ask in
 // their area whether they're out; "Not yet" hides it until the reason changes.
 const deadDismissed = new Map(); // SeatIndex -> reason dismissed
@@ -1547,6 +1659,57 @@ $('played-zoom').onclick = () => { playedZoom = null; renderPlayed(); };
 // ---- Combat: who attacks whom, who blocks, what dies and what players take, and the button to deal it. At the
 // left edge, facing both ways like the played cards. ----
 
+// ---- The stack: spells waiting to resolve, top first. Facing both sides like the combat box. Its caster resolves it
+// on their phone, a few seconds after it went on top unless someone wants to respond: everyone plays at this table,
+// so each other player has a button here to say so (✋), and to let it resolve again once they've responded. ----
+
+let stackSeen = null, stackDeadline = 0, stackTimer = 0;
+
+function renderStack() {
+    const st = snap.phase === 'Playing' ? game?.stack ?? [] : [];
+    const box = $('stack');
+    box.hidden = !st.length;
+    clearTimeout(stackTimer);
+    if (!st.length) return;
+    // The grace time left, counted down here from when this snapshot came (the server sends no tick).
+    if (game.stack !== stackSeen) { stackSeen = game.stack; stackDeadline = Date.now() + (st[0].waitMs ?? 0); }
+    const left = Math.max(0, stackDeadline - Date.now()), secs = Math.ceil(left / 1000);
+    if (left > 0) stackTimer = setTimeout(renderStack, Math.min(1000, left % 1000 || 1000));
+    const names = seats => seats.map(x => esc(playerName(x))).join(t('list.comma'));
+    const status = s => s.responding.length ? `<div class="small gold">${th('stack.respondingNames', { names: names(s.responding) })}</div>`
+        : s.waiting.length && left > 0 ? `<div class="small">${th('stack.respondWindow', { s: secs })}</div>`
+        : `<div class="small">${th(s.waiting.length ? 'stack.noResponse' : 'stack.allPassed')}</div>`;
+    // One button per other player: ✋ to respond; once responding, ✓ to let it resolve.
+    const buttons = s => {
+        const seats = [...s.waiting, ...s.passed, ...s.responding].sort((a, b) => a - b);
+        return `<div class="stack-players">${seats.map(x => s.responding.includes(x)
+            ? `<button class="small primary" data-stack-seat="${x}" data-stack-pass="${s.pendingId}">${th('stack.tableAllow', { name: esc(playerName(x)) })}</button>`
+            : `<button class="small" data-stack-seat="${x}" data-stack-respond="${s.pendingId}">${th('stack.tableRespond', { name: esc(playerName(x)) })}</button>`).join('')}</div>
+            <div class="muted small">${th('stack.tableHelp')}</div>`;
+    };
+    const one = cls => `<div class="stack-one ${cls}"><b>📚 ${th('stack.heading', { n: st.length })}</b>
+        ${st.map(s => `<div class="stack-item${s.top ? ' top' : ''}">
+            ${s.card ? `<div class="card">${cardHtml(s.card, { sleeveUuid: sleeveOf(s.card.owner) })}</div>` : ''}
+            <div><b>${esc(s.name)}</b> <span class="muted">${th('stack.by', { name: esc(playerName(s.seat)) })}</span>
+            ${s.top ? status(s) + buttons(s) : ''}</div></div>`).join('')}</div>`;
+    setHtml(box, one('far') + one('near'));
+}
+
+$('stack').onclick = e => {
+    const el = e.target.closest('[data-stack-seat]');
+    if (!el) return;
+    const url = `/api/V1/game/seat/${el.dataset.stackSeat}/pass`;
+    if (el.dataset.stackRespond) postJson(url, { pendingId: +el.dataset.stackRespond, passed: false, respond: true });
+    else if (el.dataset.stackPass) postJson(url, { pendingId: +el.dataset.stackPass, passed: true });
+};
+
+/** The same line several times (twelve Plant tokens → Bob): once, with ×12. */
+function groupedLines(lines) {
+    const counts = new Map();
+    for (const l of lines) counts.set(l, (counts.get(l) ?? 0) + 1);
+    return [...counts].map(([l, n]) => n > 1 ? `${l} <span class="badge">×${n}</span>` : l);
+}
+
 function renderCombat() {
     const cb = snap.phase === 'Playing' ? game?.combat : null;
     const box = $('combat');
@@ -1554,12 +1717,12 @@ function renderCombat() {
     if (!cb) return;
     const name = id => esc(findCard(id)?.card.name ?? '?');
     const target = a => a.walker ? name(a.walker) : a.target ? esc(playerName(a.target)) : '?';
-    const lines = cb.attacks.map(a => a.blockers.length
+    const lines = groupedLines(cb.attacks.map(a => a.blockers.length
         ? th('combat.blockedBy', { name: name(a.attacker), blockers: a.blockers.map(name).join(t('list.comma')) })
             // Ruxa: the attacking player picks where its damage goes.
             + (a.canUnblock ? `<button class="small" data-unblock="${a.attacker}" data-as="${!a.asUnblocked}">${th(a.asUnblocked ? 'combat.ruxaToPlayer' : 'combat.ruxaToBlockers', { name: name(a.attacker), target: target(a) })}</button>` : '')
         : a.walkerGone ? th('combat.walkerGone', { name: name(a.attacker) })
-        : th('combat.unblocked', { name: name(a.attacker), target: target(a) }));
+        : th('combat.unblocked', { name: name(a.attacker), target: target(a) })));
     const loyalty = id => findCard(id)?.card.counters?.loyalty ?? 0;
     const results = [
         ...Object.entries(cb.playerDamage).map(([s, n]) => th('combat.toPlayer', { player: esc(playerName(+s)), n })),
@@ -1567,7 +1730,8 @@ function renderCombat() {
         ...Object.entries(cb.lifeGain).map(([s, n]) => th('combat.gain', { player: esc(playerName(+s)), n })),
         ...(cb.dies.length ? [`💀 ${cb.dies.map(name).join(t('list.comma'))}`] : []),
     ];
-    // Small by default (it sits over the battlefields): results and the button; the details on a tap. Also on the phones.
+    // Who attacks whom and who blocks, the results and the button; "Less" (remembered on this table) shrinks it to the
+    // results and the button, as it sits over the battlefields. Also on the phones.
     const one = cls => `<div class="combat-one ${cls}${combatOpen ? ' open' : ''}"><b data-combat-toggle>⚔ ${th('combat.heading')} <span class="muted small">${th(combatOpen ? 'combat.less' : 'combat.more')}</span></b>
         ${combatOpen ? lines.map(l => `<div class="small">${l}</div>`).join('') : ''}
         ${results.length ? `<div class="combat-results">${results.map(r => `<div>${r}</div>`).join('')}</div>` : ''}
@@ -1577,11 +1741,12 @@ function renderCombat() {
     setHtml(box, one('far') + one('near'));
 }
 
-let combatOpen = false;
+let combatOpen = localStorage.getItem('combatDetails') !== 'off';
 
 $('combat').addEventListener('click', e => {
     if (e.target.closest('[data-combat-toggle]')) {
         combatOpen = !combatOpen;
+        localStorage.setItem('combatDetails', combatOpen ? 'on' : 'off');
         return renderCombat();
     }
     if (e.target.closest('[data-combat-deal]')) act(game.activeSeat, { kind: 'combatDamage' });
@@ -1697,16 +1862,20 @@ setInterval(() => {
 function render() {
     if (!snap) return;
     renderConfig();
+    renderTabs();
     renderSeats();
     renderCenter();
     renderGameHead();
     renderReveal();
     renderPlayed();
     renderHighlight();
+    renderStack();
     renderCombat();
     $('library-open').hidden = snap.phase !== 'Lobby';
     $('info-url').hidden = snap.phase !== 'Lobby';
     $('info-url').textContent = t('info.url', { url: `${info.phoneBaseUrl}/info` });
+    $('tablet-url').hidden = snap.phase !== 'Lobby' || tabletSeat > 0;
+    $('tablet-url').textContent = t('tablet.url', { url: `${info.phoneBaseUrl}/tablet/1` });
     if (library.open) renderLibrary(); // "in use by" follows seats picking things
 }
 
@@ -1864,17 +2033,22 @@ watchGame(null, g => {
 });
 
 // ---- Dice: each new roll is thrown in from the roller's edge of the table (dice.js). ----
-// Undefined until the first snapshot, so a roll made before the page loaded isn't thrown again. Undo can take the
-// count back down; redoing a roll throws it again.
+// The server keeps whether the latest roll is still out (RollView.open): a table opened (or reloaded) while a coin is
+// on the table shows it too, and putting it away on one table puts it away on all of them. Undo can take the count
+// back down; redoing a roll throws it again.
 let lastRollSeq;
 function followRolls() {
     const r = game?.roll, seq = r?.seq ?? 0;
-    const isNew = lastRollSeq !== undefined && seq > lastRollSeq;
+    const isNew = r?.open && (lastRollSeq === undefined || seq > lastRollSeq);
     lastRollSeq = game ? seq : 0; // the next game counts from 0 again
+    if (!r?.open) {
+        if (diceShown()) putAwayDice();
+        return;
+    }
     const seatEl = isNew ? seatEls.get(r.seat) : null;
     if (!seatEl) return;
     const rect = seatEl.getBoundingClientRect();
-    throwDice(r, rect.left + (diceSpots[r.seat] ?? 0.5) * rect.width, rect, flipped(seatEl));
+    throwDice(r, rect.left + (diceSpots[r.seat] ?? 0.5) * rect.width, rect, flipped(seatEl), () => postJson('/api/V1/game/roll/close', {}));
 }
 
 // Where along their edge each player sits, as a fraction across their seat (screen left to right): the table learns

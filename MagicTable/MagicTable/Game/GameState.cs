@@ -112,6 +112,10 @@ public sealed class GameCard
     public int ResolvedCount, ResolvedTurn;
     /// <summary>Ruxa: turn its controller chose to have it assign combat damage to its blockers after all.</summary>
     public int KeepBlockedTurn;
+    /// <summary>Creatures that blocked it in turn <see cref="BlockedTurn"/>. One that has left the battlefield since still
+    /// leaves it blocked (rule 509.1h): no damage to the player, except what tramples over.</summary>
+    public HashSet<int> BlockedBy = [];
+    public int BlockedTurn;
     /// <summary>Darksteel Monolith: turn its free cast was used.</summary>
     public int FreeCastTurn;
     public bool IsToken;
@@ -241,6 +245,7 @@ public sealed class GameCard
         c.ModesUsed = [..ModesUsed];
         c.TempKeywords = [..TempKeywords];
         c.GoadedBy = [..GoadedBy];
+        c.BlockedBy = [..BlockedBy];
         c.OnceTurns = new(OnceTurns);
         c.HitSeats = [..HitSeats];
         c.LastCounters = new(LastCounters);
@@ -300,6 +305,11 @@ public sealed class GamePlayer
 
     // This turn so far (reset by NextTurnAction), for the hints on the phone and the one-land-a-turn check.
     public int LandsPlayed, Draws;
+    /// <summary>Out of the game (<see cref="LoseAction"/>): the permanents this player owned, taken off the battlefields
+    /// they were on (rule 800.4a), with whose battlefield that was, so "back in" can put them back.</summary>
+    public List<(int Seat, GameCard Card)> Departed = [];
+    /// <summary>Turn this player last drew a card in (any way): the first card of a turn can be a miracle.</summary>
+    public int DrewTurn;
     /// <summary>More lands it may play this turn ("You may play an additional land this turn").</summary>
     public int ExtraLands;
     /// <summary>Life gained in turn <see cref="LifeGainedTurn"/> ("if you gained 3 or more life this turn").</summary>

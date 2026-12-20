@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+    <title data-t="page.mosaic"></title>
+    <link rel="stylesheet" href="/app.css">
+    <script type="module" src="/mosaic.js"></script>
+</head>
+<!-- Tablet mosaic: several tablets laid side by side make one table. Every tablet runs the whole table in #mosaic-table,
+     sized to the whole grid of tablets, and shows only its own tile of it. -->
+<body class="mosaic">
+<iframe id="mosaic-table" title="MagicTable"></iframe>
+
+<!-- Opens the setup from any tablet; sits in this tablet's corner on the outside edge of the table. -->
+<button id="mosaic-open" data-t-title="mosaic.setup" data-t-aria-label="mosaic.setup">⊞</button>
+
+<section id="mosaic-setup" class="panel" hidden>
+    <h2 data-t="mosaic.title"></h2>
+    <p id="mosaic-help" class="muted"></p>
+    <div class="mosaic-steps">
+        <label><span data-t="mosaic.columns"></span>
+            <span class="mosaic-step"><button data-grid="cols" data-by="-1">−</button><b id="mosaic-cols"></b><button data-grid="cols" data-by="1">+</button></span></label>
+        <label><span data-t="mosaic.rows"></span>
+            <span class="mosaic-step"><button data-grid="rows" data-by="-1">−</button><b id="mosaic-rows"></b><button data-grid="rows" data-by="1">+</button></span></label>
+        <label><span data-t="mosaic.gap"></span>
+            <span class="mosaic-step"><button data-grid="gap" data-by="-5">−</button><b id="mosaic-gap"></b><button data-grid="gap" data-by="5">+</button></span></label>
+    </div>
+    <h3 data-t="mosaic.thisScreen"></h3>
+    <div id="mosaic-cells"></div>
+    <div class="options">
+        <button id="mosaic-done" class="primary" data-t="button.done"></button>
+        <button id="mosaic-fullscreen" data-t="mosaic.fullscreen"></button>
+        <button id="mosaic-leave" data-t="mosaic.leave"></button>
+    </div>
+</section>
+</body>
+</html>

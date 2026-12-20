@@ -42,6 +42,8 @@ public static partial class Parser
         public KickerInfo? Kicker { get; init; }
         public string? ManaPerCounter { get; init; }
         public bool ManaWithoutTap { get; init; }
+        /// <summary>"Miracle {cost}".</summary>
+        public string? Miracle { get; init; }
         public string LifeColors { get; init; } = "";
         public CardFilter? SpendOnly { get; init; }
         public string SpendOnlyMana { get; init; } = "";
@@ -75,6 +77,7 @@ public static partial class Parser
         List<(int Index, int N, int Keywords)> backups = []; // Backup N: each one's ability, and the keywords before it
         string? manaPerCounter = null;
         var manaNoTap = false;
+        string? miracle = null;
         var lifeColors = "";
         CardFilter? spendOnly = null;
         var spendOnlyChosenType = false;
@@ -227,6 +230,7 @@ public static partial class Parser
                 }
                 foreach (var k in kw) keywords.Add(k);
                 if (Regex.Match(line, @"^Flashback (?<cost>(\{[^}]+\})+)$") is { Success: true } fb) flashback = fb.Groups["cost"].Value;
+                if (Regex.Match(line, @"^Miracle (?<cost>(\{[^}]+\})+)") is { Success: true } mir) miracle = mir.Groups["cost"].Value;
                 if (Regex.Match(line, @"^Hideaway (?<n>\d+)$") is { Success: true } hw)
                 {
                     var n = int.Parse(hw.Groups["n"].Value);
@@ -386,6 +390,19 @@ public static partial class Parser
                 spellLines.Add(line);
                 continue;
             }
+            // Bear Umbra: "Enchanted creature gets +2/+2 and has "Whenever this creature attacks, untap all lands you
+            // control."": the boost, and the ability it grants (both with the whole line as their text).
+            if (Regex.Match(line, @"^(?<who>Enchanted|Equipped) (?<what>creature) gets (?<pt>[+-]\d+/[+-]\d+) and has (?<inner>""[^""]+"")\.?$") is { Success: true } gh)
+            {
+                var boost = Static($"{gh.Groups["who"].Value} {gh.Groups["what"].Value} gets {gh.Groups["pt"].Value}.", self);
+                var granted = Static($"{gh.Groups["who"].Value} {gh.Groups["what"].Value} has {gh.Groups["inner"].Value}.", self);
+                if (boost.Supported && granted.Supported)
+                {
+                    abilities.Add(boost with { Text = line });
+                    abilities.Add(granted with { Text = line });
+                    continue;
+                }
+            }
             abilities.Add(Static(line, self));
         }
 
@@ -423,7 +440,7 @@ public static partial class Parser
         }
         return new Parsed(abilities.ToArray(), keywords.Distinct().ToArray(), manaUnits, flashback, sacForMana)
         {
-            Suspend = suspend, Escape = escape is { Cost: not "" } ? escape : null, Kicker = kicker, ManaPerCounter = manaPerCounter, ManaWithoutTap = manaNoTap, LifeColors = lifeColors,
+            Suspend = suspend, Escape = escape is { Cost: not "" } ? escape : null, Kicker = kicker, ManaPerCounter = manaPerCounter, ManaWithoutTap = manaNoTap, Miracle = miracle, LifeColors = lifeColors,
             SpendOnly = spendOnly, SpendOnlyMana = spendOnly != null ? "*" : "", SpendOnlyChosenType = spendOnlyChosenType,
             AffinityFor = affinityFor, FreeIfCommander = freeIfCommander, BeforeCombatDamage = beforeCombatDamage,
         };
@@ -1451,6 +1468,14 @@ public static partial class Parser
             {
                 var gt = Triggered(inner, "this creature");
                 return gt.Trigger is { } tt ? gt with { Text = line, Trigger = tt with { Self = false, Others = true, Host = true } } : Reminder(AbilityKind.Static, line);
+            }
+            // Verdant Embrace: "Enchanted creature ... has "At the beginning of each upkeep, create a 1/1 green Saproling
+            // creature token."": the aura's, while it's attached, done by the enchanted creature's controller.
+            if (inner.StartsWith("At the beginning of "))
+            {
+                var gt = Triggered(inner, "this creature");
+                return gt.Supported && gt.Trigger is { Event: TriggerEvent.Upkeep or TriggerEvent.EndStep or TriggerEvent.DrawStep or TriggerEvent.MainPhase or TriggerEvent.BeginCombat } tt
+                    ? gt with { Text = line, Trigger = tt with { Host = true } } : Reminder(AbilityKind.Static, line);
             }
             return Reminder(AbilityKind.Static, line);
         }

@@ -50,6 +50,8 @@ public record CardInfo(string Type, string? Power = null, string? Toughness = nu
 
     /// <summary>Its mana ability doesn't tap it (Eldrazi Scion: "Sacrifice this token: Add {C}."): usable while summoning sick.</summary>
     public bool ManaWithoutTap { get; init; }
+    /// <summary>"Miracle {cost}": cast for this as it is drawn, when it is the first card its owner drew this turn.</summary>
+    public string? Miracle { get; init; }
 
     /// <summary>Colors its mana costs 1 life for (Hashep Oasis: "{T}, Pay 1 life: Add {G}." → "G").</summary>
     public string LifeColors { get; init; } = "";
@@ -82,7 +84,7 @@ public record CardInfo(string Type, string? Power = null, string? Toughness = nu
         return this with
         {
             Abilities = p.Abilities, Keywords = p.Keywords, ManaUnits = p.ManaUnits, Flashback = p.Flashback,
-            SacrificeForMana = p.SacrificeForMana, Suspend = p.Suspend, Escape = p.Escape, Kicker = p.Kicker, ManaPerCounter = p.ManaPerCounter, ManaWithoutTap = p.ManaWithoutTap, LifeColors = p.LifeColors,
+            SacrificeForMana = p.SacrificeForMana, Suspend = p.Suspend, Escape = p.Escape, Kicker = p.Kicker, ManaPerCounter = p.ManaPerCounter, ManaWithoutTap = p.ManaWithoutTap, Miracle = p.Miracle, LifeColors = p.LifeColors,
             SpendOnly = p.SpendOnly, SpendOnlyMana = p.SpendOnlyMana, SpendOnlyChosenType = p.SpendOnlyChosenType,
             AffinityFor = p.AffinityFor, FreeIfCommander = p.FreeIfCommander, BeforeCombatDamage = p.BeforeCombatDamage,
         };
@@ -116,6 +118,9 @@ public record CardInfo(string Type, string? Power = null, string? Toughness = nu
             // only spend on some spells (Sliver Hive; see SpendOnly).
             text = Regex.Replace(text, "\"[^\"]*\"", "");
             text = string.Join("\n", text.Split('\n').Where(l => !l.Contains("Spend this mana only")));
+            // Ashnod's Altar: "Sacrifice a creature: Add {C}{C}." isn't tapping it for mana: an activated ability (the
+            // mana goes to the pool), not a source the mana bar or the automatic payment taps.
+            text = string.Join("\n", text.Split('\n').Where(l => !Regex.IsMatch(l, @"^[^:{]*\bSacrifice an? (?!this\b)[^:]*: Add ")));
             if (Regex.IsMatch(text, @"Add (one mana|.{0,20}mana) of any (one )?colou?r", RegexOptions.IgnoreCase)) return "*";
             // Heraldic Banner: "{T}: Add one mana of the chosen color." (the color is the card's, see ManaPayment.Produces).
             if (Regex.IsMatch(text, @"\{T\}: Add one mana of the chosen colou?r", RegexOptions.IgnoreCase)) return "?";

@@ -12,6 +12,8 @@ namespace MagicTable.API;
 /// <param name="Kind">"search", "top", "scry", or null when the phone closed the view.</param>
 public record BrowsingRequest(string? Kind, int Count = 0);
 public record HighlightRequest(int[] CardIds);
+/// <param name="Respond">"Wait, I want to respond": its caster can't resolve it until this player lets it.</param>
+public record PassRequest(int PendingId, bool Passed = true, bool Respond = false);
 
 public static class GameApi
 {
@@ -62,6 +64,8 @@ public static class GameApi
             catch (GameRuleException ex) { return Results.BadRequest(ex.Message); }
         });
         app.MapPost("/api/V1/game/reveal/close", () => Reply(TableGame.CloseReveal()));
+        app.MapPost("/api/V1/game/roll/close", () => Reply(TableGame.CloseRoll()));
+        app.MapPost("/api/V1/game/seat/{seatIndex:int}/pass", (int seatIndex, PassRequest r) => Reply(TableGame.Pass(seatIndex, r.PendingId, r.Passed, r.Respond)));
         app.MapPost("/api/V1/game/seat/{seatIndex:int}/highlight", (int seatIndex, HighlightRequest r) =>
             Reply(TableGame.Highlight(seatIndex, r.CardIds ?? [])));
     }

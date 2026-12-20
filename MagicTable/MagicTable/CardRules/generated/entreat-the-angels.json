@@ -33,6 +33,7 @@
       "miracle"
     ],
     "colors": "W",
-    "manaValue": 3
+    "manaValue": 3,
+    "miracle": "{X}{W}{W}"
   }
 }

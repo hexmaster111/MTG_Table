@@ -86,9 +86,14 @@
 
     <!-- A card shown to everyone (the table shows it too): tap for it large, or for what to do with it when it's yours. -->
     <section id="reveal-section" class="panel played-banner" hidden></section>
+    <section id="roll-section" class="panel played-banner" hidden></section>
 
     <!-- What someone just cast (or exiled to play): tap to see it large. -->
     <section id="played-section" class="panel played-banner" hidden></section>
+
+    <!-- The stack: spells cast and waiting, the last one cast on top. Pass to let the top one resolve, or cast an
+         instant in response; its caster resolves it (also on the table). -->
+    <section id="stack-section" class="panel stack-panel" hidden></section>
 
     <!-- Combat on the front lines: who attacks whom, blocks, what dies; deal the damage (also on the table). -->
     <section id="combat-section" class="panel combat-panel" hidden></section>

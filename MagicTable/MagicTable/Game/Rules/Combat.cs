@@ -53,6 +53,8 @@ public static class Combat
         // Ruxa: "you may have that creature assign its combat damage as though it weren't blocked": yes unless declined.
         var canUnblock = attacks.Where(x => x.B.Count > 0 && Rules.AssignsAsUnblocked(g, active, x.A)).Select(x => x.A.CardId).ToHashSet();
         bool AsUnblocked(GameCard a) => canUnblock.Contains(a.CardId) && a.KeepBlockedTurn != g.Turn;
+        // Its blockers all left the battlefield (killed by a trick, sacrificed): still blocked, so only trample gets through.
+        bool LeftBlocked(GameCard a) => a.BlockedTurn == g.Turn && a.BlockedBy.Any(id => g.TryFind(id) is not { Zone: Zone.Battlefield });
 
         var damage = new Dictionary<int, int>();
         var deathtouched = new HashSet<int>();
@@ -131,7 +133,7 @@ public static class Combat
                     var left = Power(a);
                     var alive = blockers.Where(b => !dies.Contains(b.CardId)).ToList();
                     // Ruxa: creatures with no abilities assign their damage as though they weren't blocked.
-                    if (blockers.Count == 0 || AsUnblocked(a)) HitDefender(a, left);
+                    if (blockers.Count == 0 && !LeftBlocked(a) || AsUnblocked(a)) HitDefender(a, left);
                     else if (alive.Count == 0)
                     {
                         if (Has(a, "trample")) HitDefender(a, left);

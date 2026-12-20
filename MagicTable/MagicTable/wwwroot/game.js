@@ -138,13 +138,22 @@ export function manaGroups(cards) {
         if (c.attachedTo != null && ids.has(c.attachedTo)) continue;
         const attached = on.get(c.cardId) ?? [];
         const names = attached.map(a => a.name ?? '?').sort().join('+');
-        const key = `${c.tapped ? 't' : 'u'}|${c.name ?? '?'}|${c.transformed ? 1 : 0}|${names}`;
-        if (!groups.has(key)) groups.set(key, { key, tapped: c.tapped, name: c.name ?? t('card.faceDownTitle'), cards: [], attached: [] });
+        // Counters on it (Llanowar Reborn's graft counter, charge counters): a stack of its own, so they show.
+        const counters = Object.entries(c.counters ?? {}).filter(([, n]) => n > 0).sort(([a], [b]) => a.localeCompare(b));
+        const key = `${c.tapped ? 't' : 'u'}|${c.name ?? '?'}|${c.transformed ? 1 : 0}|${names}|${counters.map(([k, n]) => `${k}=${n}`).join(',')}`;
+        if (!groups.has(key)) groups.set(key, { key, tapped: c.tapped, name: c.name ?? t('card.faceDownTitle'), cards: [], attached: [], counters });
         groups.get(key).cards.push(c);
         groups.get(key).attached.push(...attached);
     }
     const order = g => `${COLOR_ORDER(g.cards[0].produces)}|${g.name}`;
     return [...groups.values()].sort((a, b) => order(a).localeCompare(order(b)));
+}
+
+/** A mana bar stack's counters (each card of it has them), as a tag across its foot. */
+export function manaCountersHtml(g) {
+    if (!g.counters?.length) return '';
+    const text = g.counters.map(([k, v]) => k === '+1/+1' ? `+${v}/+${v}` : k === '-1/-1' ? `-${v}/-${v}` : `${k} ${v}`).join(' · ');
+    return `<span class="mcounters" title="${esc(text)}">${esc(text)}</span>`;
 }
 
 const COLOR_ORDER = produces => produces === '*' ? '6' : produces ? String('WUBRGC'.indexOf(produces[0])) + produces : '9';

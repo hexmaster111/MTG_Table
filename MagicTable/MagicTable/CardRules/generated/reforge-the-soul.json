@@ -34,6 +34,7 @@
       "miracle"
     ],
     "colors": "R",
-    "manaValue": 5
+    "manaValue": 5,
+    "miracle": "{1}{R}"
   }
 }

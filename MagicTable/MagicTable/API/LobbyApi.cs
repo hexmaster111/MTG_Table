@@ -15,7 +15,7 @@ public record PlayFieldRequest(string? PlayFieldArtUuid);
 public record SleeveRequest(string? SleeveUuid);
 public record WhoStartsRequest(int SeatIndex);
 
-/// <summary>Pages (/table, /seat/{SeatIndex}) and the pre-game lobby endpoints.</summary>
+/// <summary>Pages (/table, /seat/{SeatIndex}, /info, /mosaic, /tablet/{SeatIndex}) and the pre-game lobby endpoints.</summary>
 public static class LobbyApi
 {
     public static void Map(WebApplication app)
@@ -24,6 +24,10 @@ public static class LobbyApi
         app.MapGet("/table", (IWebHostEnvironment env) => Page(env, "table.html"));
         app.MapGet("/seat/{seatIndex:int}", (int seatIndex, IWebHostEnvironment env) => Page(env, "seat.html"));
         app.MapGet("/info", (IWebHostEnvironment env) => Page(env, "info.html"));
+        // Several tablets laid side by side as one table: each shows its own tile of it (wwwroot/mosaic.js).
+        app.MapGet("/mosaic", (IWebHostEnvironment env) => Page(env, "mosaic.html"));
+        // A tablet in front of one player: the table page, showing one player's area at a time (wwwroot/table.js).
+        app.MapGet("/tablet/{seatIndex:int}", (int seatIndex, IWebHostEnvironment env) => Page(env, "table.html"));
 
         app.MapGet("/api/V1/table-info", (HttpRequest req, IConfiguration cfg) => new
         {

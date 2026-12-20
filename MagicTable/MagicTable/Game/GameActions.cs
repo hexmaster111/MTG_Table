@@ -86,11 +86,12 @@ public record DrawAction(int Count = 1) : GameAction
         var n = Number(Count);
         if (p.Library.Count == 0) throw new GameRuleException(Strings.Get("error.libraryEmpty"));
         n = Math.Min(n, p.Library.Count);
-        p.Hand.AddRange(p.Library.Take(n));
+        var drawn = p.Library.Take(n).ToList();
+        p.Hand.AddRange(drawn);
         p.Library.RemoveRange(0, n);
         var first = p.Draws == 0;
         p.Draws += n;
-        Rules.Drew(g, Seat, n);
+        Rules.Drew(g, Seat, drawn);
         var log = Strings.Get("log.drew", new { player = p.Name, cards = Strings.Plural("log.cards", n) });
         // The turn's first draw is the draw step's: "At the beginning of each player's draw step" (Teferi's Puzzle Box).
         if (first && Seat == g.ActiveSeat)
@@ -128,6 +129,11 @@ public record MoveAction(int CardId, Zone To, int? ToSeat = null, bool Bottom = 
         g.Player(c.Owner).Command.Add(c);
         c.Suspended = false;
         g.Notes.Add(Strings.Get("log.rules.toCommandZone", new { card = c.Id.Name }));
+        // The owner may leave it where it went instead (rule 903.9a: "may"): asked on their phone; not answering keeps
+        // it in the command zone.
+        Rules.Custom(g, c.Owner, c, new Ability(AbilityKind.Triggered,
+            Strings.Get(here.Zone == Zone.Graveyard ? "rules.commanderStayGraveyard" : "rules.commanderStayExile", new { card = c.Id.Name }),
+            [new CommanderStayEffect(here.Zone)], true, [], Optional: true));
         return text;
     }
 
@@ -381,6 +387,9 @@ public record PlaceAction(int CardId, double X, double Y, bool Docked = false, i
             if (Rules.CantBlock(g, att.Card, card, controller) is { } why) throw new GameRuleException(why);
             var newBlock = wasBlocking != b;
             card.Blocking = b;
+            if (att.Card.BlockedTurn != g.Turn) att.Card.BlockedBy.Clear();
+            att.Card.BlockedTurn = g.Turn;
+            att.Card.BlockedBy.Add(card.CardId);
             if (newBlock) Rules.Blocking(g, card, controller, att.Card, att.Player);
             card.AttackTarget = null;
             g.BringToFront(card);
@@ -435,7 +444,12 @@ public record TapAction(int CardId, bool? Tapped = null, string? Mana = null) : 
     public override string Apply(GameState g)
     {
         var card = g.FindOnBattlefield(CardId);
-        card.Tapped = Tapped ?? !card.Tapped;
+        var tapping = Tapped ?? !card.Tapped;
+        // Tapping a creature for mana (from the mana bar, or naming the mana) needs it to have been there since the turn
+        // began, like any {T} ability; a plain tap by hand is still allowed.
+        if (tapping && !card.Tapped && (Mana != null || card.Docked) && card.Info.Produces != "" && g.TryFind(CardId) is { } tf0 && Rules.Sick(g, tf0.Player, card))
+            throw new GameRuleException(Strings.Get("error.rules.sick", new { card = card.Id.Name }));
+        card.Tapped = tapping;
         card.TappedFor = card.Tapped && Mana is { Length: 1 } m && "WUBRGC".Contains(m) ? m : null;
         // Shivan Reef: "{T}: Add {U} or {R}. This land deals 1 damage to you." (Hashep Oasis: pay 1 life).
         var pain = card.TappedFor is { } tf && card.Info.LifeColors.Contains(tf) && g.TryFind(CardId) is { } pf ? pf.Player : null;
@@ -1166,6 +1180,9 @@ public record RemoveBoostAction(int CardId, int Index) : GameAction
 /// game picks (<see cref="ManaPayment"/>).</param>
 public record CastAction(int CardId, int X = 0, bool Suspend = false, int Kicks = 0, bool PayCost = false, int Half = 0, int[]? Sources = null) : GameAction
 {
+    /// <summary>Cast for its miracle cost as it was drawn (<see cref="MiracleCastEffect"/>): at any time.</summary>
+    public bool Miracle { get; init; }
+
     /// <summary>Run <paramref name="body"/> with <paramref name="card"/> as the half being cast (its info swapped in
     /// for the time, so cost, type, flash and the spell's effects are that half's), or throws why that half can't be
     /// cast from <paramref name="zone"/>.</summary>
@@ -1205,7 +1222,7 @@ public record CastAction(int CardId, int X = 0, bool Suspend = false, int Kicks 
         zone == Zone.Hand && card.Info.Suspend != null && (asked || card.Info.ManaCost == null);
 
     /// <summary>How <paramref name="seat"/> can cast <paramref name="card"/>, or throws why they can't.</summary>
-    public static Plan Check(GameState g, int seat, GamePlayer from, Zone zone, GameCard card, int x, bool suspend = false, int kicks = 0, bool payCost = false, int[]? only = null)
+    public static Plan Check(GameState g, int seat, GamePlayer from, Zone zone, GameCard card, int x, bool suspend = false, int kicks = 0, bool payCost = false, int[]? only = null, bool miracle = false)
     {
         var p = g.Player(seat);
         var name = card.Id.Name;
@@ -1223,9 +1240,11 @@ public record CastAction(int CardId, int X = 0, bool Suspend = false, int Kicks 
             if (p.LandsPlayed > p.ExtraLands + Rules.StaticsOf<ExtraLandEffect>(p).Count()) throw new GameRuleException(Strings.Get("error.cast.landPlayed"));
             return new Plan(new ManaPayment.Payment([], 0), 0, true);
         }
-        var flash = Rules.HasFlash(g, card);
+        var flash = Rules.HasFlash(g, card) || miracle && zone == Zone.Hand && card.Info.Miracle != null;
         if (!yourTurn && !flash) throw new GameRuleException(Strings.Get("error.cast.notYourTurn", new { card = name }));
         if (g.Phase == TurnPhase.End && !flash) throw new GameRuleException(Strings.Get("error.cast.endStep", new { card = name }));
+        // Sorcery speed: only with nothing on the stack (instants and flash respond to it).
+        if (!flash && Rules.StackTop(g) is { } waiting) throw new GameRuleException(Strings.Get("error.cast.stackNotEmpty", new { card = name, top = waiting.Name }));
         // Berserk: "Cast this spell only before the combat damage step."
         if (card.Info.BeforeCombatDamage && (g.CombatDoneTurn == g.Turn || g.Phase > TurnPhase.Combat))
             throw new GameRuleException(Strings.Get("error.cast.afterCombatDamage", new { card = name }));
@@ -1241,7 +1260,7 @@ public record CastAction(int CardId, int X = 0, bool Suspend = false, int Kicks 
         var escape = Escapes(g, seat, from, zone, card);
         if (escape && from.Graveyard.Count(c => c != card) < card.Info.Escape!.Exile)
             throw new GameRuleException(Strings.Get("error.cast.escapeCards", new { card = name, n = card.Info.Escape.Exile }));
-        var manaCost = flashback ? card.Info.Flashback : escape ? card.Info.Escape!.Cost : card.Info.ManaCost;
+        var manaCost = miracle && zone == Zone.Hand && card.Info.Miracle is { } mc ? mc : flashback ? card.Info.Flashback : escape ? card.Info.Escape!.Cost : card.Info.ManaCost;
         if (manaCost == null) throw new GameRuleException(Strings.Get("error.cast.noCost", new { card = name }));
 
         var kicker = Rules.KickerOf(g, seat, card);
@@ -1284,10 +1303,10 @@ public record CastAction(int CardId, int X = 0, bool Suspend = false, int Kicks 
     private string ApplyHalf(GameState g)
     {
         var (from, zone, card) = g.Find(CardId);
-        var plan = Check(g, Seat, from, zone, card, X, Suspend, Kicks, PayCost, Sources);
+        var plan = Check(g, Seat, from, zone, card, X, Suspend, Kicks, PayCost, Sources, Miracle);
         var escaped = Escapes(g, Seat, from, zone, card);
         var p = g.Player(Seat);
-        if (Seat == g.ActiveSeat && !Rules.HasFlash(g, card)) Rules.MainPhase(g);
+        if (Seat == g.ActiveSeat && !Rules.HasFlash(g, card) && !Miracle) Rules.MainPhase(g);
         var name = card.Id.Name;
         // Replicate (Hatchery Sliver): a copy for each time it was paid, not kicked.
         var replicate = Kicks > 0 && Rules.KickerOf(g, Seat, card) is { Replicate: true };
@@ -1422,6 +1441,44 @@ public record DiscardHandAction : GameAction
 /// A loss (not <paramref name="Concede"/>) is replaced by "If you would lose the game, instead ..." (The Golden Throne).</summary>
 public record LoseAction(int? Target = null, bool Lost = true, bool Concede = false) : GameAction
 {
+    /// <summary>Rule 800.4a: everything the player owns leaves the game (their permanents go from every battlefield),
+    /// and what they controlled of other players' goes back to its owner. Other players' auras and equipment on their
+    /// permanents fall off.</summary>
+    private static void Leave(GameState g, GamePlayer p)
+    {
+        p.Departed.Clear();
+        foreach (var q in g.Players)
+            foreach (var c in q.Battlefield.Where(c => c.Owner == p.Seat).ToList())
+            {
+                q.Battlefield.Remove(c);
+                p.Departed.Add((q.Seat, c));
+            }
+        var gone = p.Departed.Select(d => d.Card.CardId).ToHashSet();
+        foreach (var q in g.Players)
+            foreach (var c in q.Battlefield)
+            {
+                if (c.AttachedTo is { } host && gone.Contains(host)) c.AttachedTo = null;
+                if (c.Blocking is { } b && gone.Contains(b)) c.Blocking = null;
+                if (c.AttackWalker is { } w && gone.Contains(w)) c.AttackWalker = null;
+            }
+        foreach (var c in p.Battlefield.ToList())
+            if (c.Owner != p.Seat && g.Players.FirstOrDefault(o => o.Seat == c.Owner) is { Lost: false } owner)
+            {
+                p.Battlefield.Remove(c);
+                owner.Battlefield.Add(c);
+                c.AttackTarget = null;
+                c.Blocking = null;
+            }
+    }
+
+    /// <summary>Back in the game (it was a mistake): their permanents come back where they were.</summary>
+    private static void Return(GameState g, GamePlayer p)
+    {
+        foreach (var (seat, c) in p.Departed)
+            (g.Players.FirstOrDefault(q => q.Seat == seat && !q.Lost) ?? p).Battlefield.Add(c);
+        p.Departed.Clear();
+    }
+
     public override string Apply(GameState g)
     {
         var p = g.Player(Target ?? Seat);
@@ -1440,7 +1497,9 @@ public record LoseAction(int? Target = null, bool Lost = true, bool Concede = fa
             // Nobody attacks a player who isn't there; what they had waiting goes away.
             foreach (var c in g.Players.SelectMany(q => q.Battlefield).Where(c => c.AttackTarget == p.Seat)) c.AttackTarget = null;
             g.Pending.RemoveAll(t => (t.Chooser ?? t.Seat) == p.Seat);
+            Leave(g, p);
         }
+        else Return(g, p);
         var log = Strings.Get(!Lost ? "log.backIn" : Concede ? "log.conceded" : "log.lost", new { player = p.Name });
         var left = g.Players.Where(q => !q.Lost).ToList();
         if (Lost && left.Count == 1) log += Strings.Get("log.wins", new { player = left[0].Name });

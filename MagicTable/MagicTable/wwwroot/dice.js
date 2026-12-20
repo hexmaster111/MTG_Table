@@ -149,6 +149,17 @@ function dismiss(e) {
     e.stopPropagation();
     const chipEl = e.target.closest('[data-dice-filter]');
     if (chipEl) return filterDice(box, chipEl);
+    putAwayDice();
+    box.onDismissed?.();
+}
+
+/** Is a roll out on this page? */
+export const diceShown = () => !!document.getElementById('dice-layer')?.classList.contains('boxed');
+
+/** Clear the dice box away (tapped here, or put away on another table). */
+export function putAwayDice() {
+    const box = document.getElementById('dice-layer');
+    if (!box?.classList.contains('boxed')) return;
     box.classList.remove('boxed');
     const going = [...box.children];
     for (const el of going) el.animate([{ opacity: 1, scale: '1' }, { opacity: 0, scale: '0.92' }], { duration: 250, fill: 'forwards' });
@@ -161,11 +172,12 @@ function dismiss(e) {
  * @param {DOMRect} seatRect the roller's seat on screen: the dice land inside it, on the side nearest the middle
  * @param {boolean} far the roller sits at the top edge (their seat is drawn upside down)
  */
-export function throwDice(roll, fromX, seatRect, far) {
+export function throwDice(roll, fromX, seatRect, far, onDismissed = null) {
     const box = layer();
     box.replaceChildren(); // a new roll sweeps the last one off the table
     box.classList.add('boxed');
     box.onclick = dismiss;
+    box.onDismissed = onDismissed;
 
     const W = innerWidth, H = innerHeight;
     const results = roll.results;

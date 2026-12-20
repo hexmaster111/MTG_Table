@@ -18,8 +18,12 @@
         "text": "Until end of turn, target creature loses all abilities and becomes a green Snake with base power and toughness 1/1. Draw a card.",
         "effects": [
           {
-            "effect": "byHand",
-            "text": "Until end of turn, target creature loses all abilities and becomes a green Snake with base power and toughness 1/1."
+            "effect": "becomeFrog",
+            "card": {
+              "slot": 0
+            },
+            "colors": "G",
+            "subtype": "Snake"
           },
           {
             "effect": "draw",
@@ -27,7 +31,23 @@
           }
         ],
         "supported": true,
-        "choices": []
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ]
       }
     ],
     "colors": "UG",

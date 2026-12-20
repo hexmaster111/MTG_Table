@@ -1,38 +1,9 @@
 
 # playtesting info
-- [x] Discard hand should be in the actions list
-- [x] tablet mode bar didnt layout in the top correctly
-- [x] thyrexen processor didnt do its entering ability.
-- [x] Search for sliver didnt show art (any search cards should)
-- [x] end of game stats and achevments for who played the most cards other game statistics
-- [x] hatchy silver didnt auto segest the right mana to play (also had a card out for making things cheeper/giving it abilitys)
-- [x] some cards mana tap abilites 
-- [x] cards effects(like fling, reach deathtouch) would be cool to show there effects around the card like a boarder
-- [x] the setting up game text only shows after it starts for a sec, starting game should show before it starts the loading
-- [x] discard hand should be moved to the actions section, and not with the hand at all.
-- [x] showing the abilities of a card should be an option in the tables menu
-- [x] the you could... menu should show tab abilityes of each card
-- [ ] crule reality seems to be effecting the wrong player 
-- [ ] impliment cards able to remove there abilites
-- [ ] Graft ability didnt work right
-- [ ] Land counters for graft abilitys
-- [ ] plaes where trample look into
-- [ ] attach to brambra
-- [ ] phone attack menu should also tap the card (unless it has vigulence)
-- [ ] default to showing attack details
-- [ ] denote that the do it button will show a menu for some cards
-- [ ] ashnods alt is not a tab ability
-- [ ] be able to choose a card goes to the grave or cmd zone when it dies (for commanders, currently foced to command zone)
-- [ ] Coin flip state not shared between diffrent tables
-- [ ] casting narcne revat to a shnot didnt prompt to sack a creature
-- [ ] barnieubra totem armer bear umbrea support
-- [ ] support for pulling mericals
-- [ ] attack many players support from phone 
-- [ ] support (24+) cards attacking on smaller screen
-- [ ] massacure worm support
-- [ ] dead players cards should dissapear
-- [ ] tab abilitys should summining black to not use them
-- [ ] support decayed
-- [ ] button to attack w/ all and then choose what you dont want to attack with (easer for large armies)
-- [ ] make the draw reminder more apparent, same with untap
-- [ ] support for magic stack (perhaps menu like attack menu for do it casting the spells) so we can have spell battles
+- [ ] The words do it and Skip don't make sense for the question asking if I want to move my Commander to the graveyard or the command zone 
+- [ ] Changinls don't do anything. 
+- [ ] Moving a card to your exile pile should exit you from the top card viewer. Same w/move to graveyard. Library look at top options. 
+- [ ] The choose cards action card selector needs amount of cards in view button support like the normal hand 
+- [ ] The battlefield should zoom in and out like cocatrase does it with a camera 
+- [ ] Cards don't show that they're tapped on the attack screen 
+- [ ] Save the table stats, and have records and little animations for breaking them. 

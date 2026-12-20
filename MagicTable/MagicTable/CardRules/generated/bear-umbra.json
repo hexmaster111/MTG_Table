@@ -56,6 +56,33 @@
         ],
         "supported": true,
         "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "Enchanted creature gets +2/+2 and has \"Whenever this creature attacks, untap all lands you control.\"",
+        "effects": [
+          {
+            "effect": "tap",
+            "what": {
+              "group": {
+                "types": [
+                  "land"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              },
+              "groupWhose": "you"
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "attacks",
+          "others": true,
+          "host": true
+        }
       }
     ],
     "keywords": [

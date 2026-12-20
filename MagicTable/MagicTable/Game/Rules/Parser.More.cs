@@ -155,13 +155,21 @@ public static partial class Parser
         // "Goad target creature", "goad all creatures you don't control", "Goad that creature".
         if ((m = Regex.Match(s, @"^goad (?<what>.+)$", I)).Success)
             return CardRefOf(m.Groups["what"].Value, st) is { } gr ? new GoadEffect(gr) : null;
-        // Turn to Frog, Polymorphist's Jest.
-        if ((m = Regex.Match(s, @"^until end of turn, (?<who>.+?) loses? all abilities and becomes? a blue Frog with base power and toughness 1/1$", I)).Success)
+        // Turn to Frog, Polymorphist's Jest, Snakeform ("becomes a green Snake"), Sudden Spoiling ("creatures target player
+        // controls lose all abilities and have base power and toughness 0/2": types and colors stay).
+        if ((m = Regex.Match(s, @"^until end of turn, (?<who>.+?) loses? all abilities and (?:becomes? an? (?<color>white|blue|black|red|green|colorless) (?<sub>[A-Z]\w*) with|ha(?:s|ve)) base power and toughness (?<p>\d+)/(?<t>\d+)$", I)).Success)
         {
             var who = m.Groups["who"].Value;
-            if (Regex.Match(who, @"^each creature (?<p>target (?:player|opponent)) controls$", I) is { Success: true } fp)
-                return Target(fp.Groups["p"].Value, st) is { } fps ? new BecomeFrogEffect(null, fps) : null;
-            return CardRefOf(who, st) is { } fw ? new BecomeFrogEffect(fw) : null;
+            var colorWord = m.Groups["color"].Value.ToLowerInvariant();
+            var look = new BecomeFrogEffect(null)
+            {
+                Colors = colorWord switch { "" => null, "white" => "W", "blue" => "U", "black" => "B", "red" => "R", "green" => "G", _ => "" },
+                Subtype = m.Groups["sub"].Success ? m.Groups["sub"].Value : null,
+                P = int.Parse(m.Groups["p"].Value), T = int.Parse(m.Groups["t"].Value),
+            };
+            if (Regex.Match(who, @"^(?:each creature|creatures) (?<p>target (?:player|opponent)) controls$", I) is { Success: true } fp)
+                return Target(fp.Groups["p"].Value, st) is { } fps ? look with { PlayerSlot = fps } : null;
+            return CardRefOf(who, st) is { } fw ? look with { Card = fw } : null;
         }
         // Aether Snap.
         if (Regex.IsMatch(s, @"^remove all counters from all permanents$", I)) return new RemoveAllCountersEffect();

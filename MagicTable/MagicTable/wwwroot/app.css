@@ -174,6 +174,30 @@ html.tablet :is(#library-inner, #stats-inner) { width: calc(var(--screen-h) - 1r
 html.tablet #reveal { right: .5rem; left: calc(var(--head) + 1rem); }
 html.tablet .qr { width: 11rem; height: 11rem; } /* still big enough for a phone to scan */
 html.tablet .seat .life { font-size: 3rem; }
+/* Tablet mosaic: the table fills a grid of tablets, but is sized like one of them (--tile-vmin is set by mosaic.js). */
+html.tablet.mosaic { font-size: clamp(10px, calc(var(--tile-vmin, 8px) * 1.45), 14px); }
+
+/* ---- Tablet mosaic host page (/mosaic): shows this tablet's tile of the table ---- */
+body.mosaic { position: fixed; inset: 0; margin: 0; overflow: hidden; touch-action: none; }
+#mosaic-table { position: absolute; border: 0; display: block; }
+#mosaic-open {
+    position: fixed; z-index: 2; width: 2.2rem; height: 2.2rem; padding: 0; font-size: 1.2rem; line-height: 1;
+    opacity: .35; background: rgb(0 0 0 / .4); touch-action: manipulation;
+}
+#mosaic-setup {
+    position: fixed; z-index: 3; top: 50%; left: 50%; translate: -50% -50%;
+    width: min(34rem, 94vw); max-height: 94vh; overflow-y: auto;
+    display: flex; flex-direction: column; gap: .7rem; background: #0f2f23; box-shadow: 0 0 3rem rgb(0 0 0 / .8);
+}
+#mosaic-setup p, #mosaic-setup h3 { margin: 0; }
+#mosaic-setup button { touch-action: manipulation; }
+.mosaic-steps { display: flex; flex-direction: column; gap: .5rem; }
+.mosaic-steps label { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.mosaic-step { display: flex; align-items: center; gap: .6rem; }
+.mosaic-step b { min-width: 3.5rem; text-align: center; }
+.mosaic-step button { width: 2.8rem; padding: .4rem 0; }
+#mosaic-cells { display: grid; gap: .4rem; }
+#mosaic-cells button { padding: 1rem .3rem; }
 .options { display: flex; gap: .5rem; flex-wrap: wrap; }
 
 /* Library manager (and the game stats): covers the play area (everything right of the head strip), rotated -90deg like #head-inner. */
@@ -641,6 +665,10 @@ body.phone #game h2 { font-size: 1.05rem; }
 .pick-row .life-box b { min-width: 2ch; text-align: center; font-size: 1.2rem; }
 .pick-summary { margin: .4rem 0; font-size: 1.05rem; }
 .sheet .card.picked { outline: 4px solid var(--gold); outline-offset: 2px; }
+.sheet .card .attack-to {
+    position: absolute; left: 0; right: 0; top: 0; z-index: 3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    background: #c4402f; color: #fff; font-size: .7rem; font-weight: 800; text-align: center; border-radius: 4px 4px 0 0;
+}
 
 /* Table: a player is looking at their library on their phone. */
 .browsing-note {
@@ -790,7 +818,8 @@ body.phone #game h2 { font-size: 1.05rem; }
     --fl-edge: 255 255 255;   /* a thin contrasting edge beside the line */
     --fl-tint: .3;            /* how strong the lane wash is at the line's top */
     --fl-tint-end: .08;
-    position: absolute; left: 0; right: 0; top: 0; height: 30%; z-index: 0; pointer-events: none;
+    /* No z-index: not a layer of its own, so the lane wash stays under the cards and its labels and ghosts go over them. */
+    position: absolute; left: 0; right: 0; top: 0; height: 30%; pointer-events: none;
     display: flex; border-bottom: 3px solid rgb(var(--fl) / .9);
     box-shadow: 0 1px 0 0 rgb(var(--fl-edge) / .7), 0 4px 8px -2px rgb(var(--fl) / .5);
 }
@@ -802,6 +831,8 @@ body.phone #game h2 { font-size: 1.05rem; }
 .lane.attacked, .lane.hover { background: linear-gradient(rgb(var(--fl) / calc(var(--fl-tint) + .2)), rgb(var(--fl) / calc(var(--fl-tint-end) + .07))); }
 .lane.hover .frontline-label { color: #fff; }
 /* The label sits on its own dark pill, so it reads the same on any art. */
+/* Over the cards (their z-index is their rank on the battlefield, table.js syncField), under a dragged card and the marquee. */
+.frontline-label, .ghosts { z-index: 10000; }
 .frontline-label {
     position: absolute; left: .4rem; top: .2rem; font-size: .85rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
     color: #ffd2c9; background: rgb(0 0 0 / .6); border: 1px solid rgb(var(--fl) / .8); border-radius: 99px; padding: 0 .5em;
@@ -814,6 +845,12 @@ body.phone #game h2 { font-size: 1.05rem; }
     opacity: .9; box-shadow: 0 0 0 2px #e0604f, 0 2px 6px rgb(0 0 0 / .6);
 }
 .big-front .ghost { height: 40cqh; }
+/* Many in one lane: smaller, and onto a second row when they still don't fit. */
+.ghosts.crowded { flex-wrap: wrap; align-content: flex-start; gap: .25rem; overflow: hidden; }
+.ghosts.crowded .ghost { height: max(7cqh, calc(26cqh * sqrt(6 / var(--count)) / 1.5)); }
+.big-front .ghosts.crowded .ghost { height: max(10cqh, calc(40cqh * sqrt(6 / var(--count)) / 1.5)); }
+.ghost .mcount { right: -.1rem; bottom: -.1rem; }
+.ghost.stacked { box-shadow: 3px -3px 0 -1px #6b2a22, 0 0 0 2px #e0604f, 0 2px 6px rgb(0 0 0 / .6); }
 .ghost.blocking { box-shadow: 0 0 0 2px #5b9be0, 0 2px 6px rgb(0 0 0 / .6); }
 .ghost.at-me { box-shadow: 0 0 0 3px #ff5a43, 0 0 1rem #ff5a43; opacity: 1; }
 .ghost.tapped { rotate: 15deg; }
@@ -866,6 +903,12 @@ body.phone #game h2 { font-size: 1.05rem; }
     position: absolute; right: -.2rem; bottom: -.1rem; z-index: 2;
     background: var(--gold); color: #222; border-radius: 99px; padding: 0 .4em; font-size: .75rem; font-weight: 800;
 }
+/* Counters on the lands of a stack (graft, charge): the stack's own, along its foot. */
+.mcounters {
+    position: absolute; left: 0; right: 0; bottom: 8%; z-index: 2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    background: rgb(20 70 40 / .9); color: #fff; border-radius: 4px; padding: 0 .25em; font-size: .65rem; font-weight: 800; text-align: center;
+}
+.mgroup .card .counters { display: none; }
 /* Wild Growth and the like on the lands of a stack. */
 .mattached {
     position: absolute; left: 0; right: 0; top: -.1rem; z-index: 2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
@@ -980,6 +1023,22 @@ body.phone #game h2 { font-size: 1.05rem; }
     display: flex; gap: .8rem; flex-wrap: wrap; justify-content: center;
 }
 .seat-start button { font-size: 1.2rem; padding: .7rem 1.2rem; box-shadow: 0 0 1.5rem rgb(0 0 0 / .8); }
+/* Untap / draw not done yet: in the active player's area, pulsing until they do it */
+.seat-reminder {
+    position: absolute; left: 50%; top: 58%; translate: -50% -50%; z-index: 43;
+    display: flex; gap: .8rem; flex-wrap: wrap; justify-content: center; pointer-events: none;
+}
+.seat-reminder button { pointer-events: auto; }
+button.reminder {
+    font-size: 1.15rem; font-weight: 800; padding: .7rem 1.3rem;
+    animation: reminder-pulse 1.6s ease-in-out infinite;
+}
+@keyframes reminder-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgb(232 193 90 / .9), 0 0 1.2rem rgb(0 0 0 / .8); }
+    50% { box-shadow: 0 0 0 .5rem rgb(232 193 90 / 0), 0 0 1.2rem rgb(0 0 0 / .8); }
+}
+@media (prefers-reduced-motion: reduce) { button.reminder { animation: none; outline: 3px solid var(--gold); } }
+.hints .hint.reminder { font-size: 1.1rem; font-weight: 700; padding: .4rem .5rem; border: 2px solid var(--gold); border-radius: .6rem; background: rgb(232 193 90 / .12); }
 .commander-picks { display: flex; flex-wrap: wrap; gap: .8rem; }
 .commander-pick { display: flex; flex-direction: column; align-items: center; gap: .4rem; }
 .commander-pick .card { height: 32vh; }
@@ -1010,6 +1069,27 @@ body.phone #game h2 { font-size: 1.05rem; }
 #combat .combat-results { color: var(--gold); font-weight: 600; }
 #combat [data-unblock] { display: block; margin-top: .2rem; text-align: left; font-size: .75rem; }
 #combat .far { transform: rotate(180deg); }
+
+/* ---- The stack (table): right side, facing both ways; top spell first ---- */
+#stack {
+    position: fixed; right: .5rem; top: 50%; translate: 0 -50%; z-index: var(--z-floating);
+    display: flex; flex-direction: column; gap: 1rem; max-width: 15rem; font-size: .85rem;
+}
+#stack[hidden] { display: none; }
+#stack .stack-one {
+    background: rgb(20 20 20 / .9); border: 2px solid #7a9be0; border-radius: .8rem; padding: .5rem .7rem;
+    display: flex; flex-direction: column; gap: .35rem; max-height: 40vh; overflow-y: auto;
+}
+#stack .far { transform: rotate(180deg); }
+.stack-item { display: flex; gap: .5rem; align-items: flex-start; opacity: .75; }
+.stack-item.top { opacity: 1; }
+.stack-players { display: flex; flex-wrap: wrap; gap: .3rem; margin: .3rem 0 .15rem; }
+.stack-item .card { width: 2.6rem; flex: none; }
+.stack-panel .stack-item .card { cursor: zoom-in; }
+.stack-item.top .card { outline: 2px solid var(--gold); outline-offset: 1px; }
+.stack-panel .stack-item { margin: .4rem 0; }
+.stack-panel .stack-item .card { width: 3.4rem; }
+.stack-panel .stack-body { display: flex; flex-direction: column; gap: .25rem; align-items: flex-start; }
 
 /* ---- Phone: attached cards under their host ---- */
 .bf-tile { display: flex; flex-direction: column; gap: .2rem; min-width: 0; }
@@ -1082,7 +1162,7 @@ body.phone #game h2 { font-size: 1.05rem; }
 /* A player out of the game: their seat folds to a narrow strip; the others share the room. */
 .seat.playing.lost { flex: 0 0 9rem; opacity: .75; }
 .seat.lost .play { display: flex; align-items: center; justify-content: center; }
-.seat.lost .field, .seat.lost .manabar, .seat.lost .zones, .seat.lost .seat-prompt, .seat.lost .seat-start { display: none; }
+.seat.lost .field, .seat.lost .manabar, .seat.lost .zones, .seat.lost .seat-prompt, .seat.lost .seat-start, .seat.lost .seat-reminder { display: none; }
 
 /* ---- Info screen (/info): a spare tablet with what was just played, combat, players and the log ---- */
 body.info { height: 100dvh; display: flex; flex-direction: column; gap: .6rem; padding: .6rem; overflow: hidden; }
@@ -1107,6 +1187,43 @@ body.info { height: 100dvh; display: flex; flex-direction: column; gap: .6rem; p
 html.tablet #upright { display: block; }
 html.tablet.upright .seat-row.top { transform: none; }
 html.tablet.upright .far { transform: none; }
+
+/* ---- Player tablet (/tablet/{SeatIndex}; table.js tabletSeat): a tablet lying in front of one player ----
+   Everything faces that player: the head is an ordinary strip along the top instead of the rotated left edge, the
+   far row is upright, and the boxes drawn twice (one copy facing each side) show only the near copy. Under the head,
+   tabs pick whose area fills the screen (html.focus), or the whole table. */
+html.viewer body.table { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) minmax(0, 1fr); }
+html.viewer #head { grid-row: 1; grid-column: 1; }
+html.viewer.tablet body.table #head-inner { position: static; width: auto; height: auto; transform: none; }
+html.viewer #seat-tabs { grid-row: 2; grid-column: 1; display: flex; gap: .4rem; overflow-x: auto; }
+html.viewer #seat-tabs[hidden] { display: none; }
+/* While playing the head is one short row of buttons, so the tabs sit beside it on the same row (saves a row of the
+   screen); in the lobby the head is full of settings and the tabs stay underneath. */
+html.viewer body.table:has(#game-head:not([hidden])) { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) minmax(0, 1fr); }
+html.viewer body.table:has(#game-head:not([hidden])) #seat-tabs { grid-row: 1; grid-column: 2; align-self: center; }
+html.viewer body.table:has(#game-head:not([hidden])) .seat-row { grid-column: 1 / -1; }
+html.viewer body.table:has(#game-head:not([hidden])) #top { grid-row: 2; }
+html.viewer body.table:has(#game-head:not([hidden])) #bottom { grid-row: 3; }
+html.viewer.focus body.table:has(#game-head:not([hidden])) #bottom { grid-row: 2 / 4; }
+#seat-tabs button { flex: none; display: flex; align-items: baseline; gap: .5rem; padding: .45rem 1rem; touch-action: manipulation; white-space: nowrap; }
+#seat-tabs button.mine .tab-name { text-decoration: underline; text-underline-offset: .2em; }
+#seat-tabs button.turn { border-color: var(--gold); }
+#seat-tabs button.on { background: var(--gold); color: #222; border-color: var(--gold); font-weight: 600; }
+#seat-tabs button.lost { opacity: .55; }
+#seat-tabs .tab-life { font-size: 1.1rem; }
+html.viewer .seat-row { grid-column: 1; }
+html.viewer #top { grid-row: 3; }
+html.viewer #bottom { grid-row: 4; }
+html.viewer.tablet .seat-row.top, html.viewer.tablet .far { transform: none; }
+/* The boxes' own rules name their id (#reveal figure, #stack .stack-one...), so these do too, or they'd lose. */
+html.viewer .far, html.viewer :is(#reveal, #played, #played-zoom, #combat, #stack) .far { display: none; }
+html.viewer.tablet #upright { display: none; }
+html.viewer.focus #top { display: none; }
+html.viewer.focus #bottom { grid-row: 3 / 5; }
+html.viewer.focus .seat:not(.viewing) { display: none; }
+html.viewer.focus .seat.viewing { max-width: none; }
+html.viewer.tablet :is(#library, #stats, #reveal) { left: .5rem; }
+html.viewer.tablet :is(#library-inner, #stats-inner) { inset: 0; width: auto; height: auto; transform: none; }
 
 /* Choices that are cards (search, scry, targets): the card's art over its name. */
 .options .choice-card { display: inline-flex; flex-direction: column; align-items: center; gap: .25rem; width: 7.5rem; padding: .35rem; vertical-align: top; }

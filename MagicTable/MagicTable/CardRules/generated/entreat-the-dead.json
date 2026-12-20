@@ -50,6 +50,7 @@
       "miracle"
     ],
     "colors": "B",
-    "manaValue": 3
+    "manaValue": 3,
+    "miracle": "{X}{B}{B}"
   }
 }

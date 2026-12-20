@@ -32,6 +32,7 @@
       "miracle"
     ],
     "colors": "U",
-    "manaValue": 7
+    "manaValue": 7,
+    "miracle": "{1}{U}"
   }
 }

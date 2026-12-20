@@ -402,6 +402,35 @@ public class KittDeckTests
     }
 
     [Fact]
+    public void SongOfTheDryads_PaysForSpells_CantAttack_AndWearsOffWhenTheSongLeaves()
+    {
+        var t = new TestGame(["Song of the Dryads"], ["Serra Angel", "Giant Growth"]);
+        var angel = t.Play(t.B, "Serra Angel");
+        var song = t.Play(t.A, "Song of the Dryads");
+        t.Resolve(song, TestGame.Pick(angel));
+
+        // A Forest: its controller pays {G} with it (it's their only mana).
+        Assert.True(angel.IsLand);
+        var growth = t.Card(t.B, "Giant Growth");
+        t.Cast(t.B, "Giant Growth");
+        Assert.True(angel.Tapped);
+        Assert.NotEqual(Zone.Hand, t.ZoneOf(growth));
+
+        // Not a creature: it can't attack.
+        t.TurnOf(2);
+        t.Attack(angel, t.A);
+        Assert.Throws<GameRuleException>(() => t.CombatDamage()); // "Nobody is attacking"
+        Assert.Equal(20, t.A.Life);
+
+        // The Song gone: a flying 4/4 Angel again.
+        t.MoveTo(t.A, song, Zone.Graveyard);
+        Assert.True(Rules.IsCreature(angel));
+        Assert.False(angel.IsLand);
+        Assert.True(Rules.HasKeyword(t.G, angel, "flying"));
+        Assert.Equal(4, t.Power(angel));
+    }
+
+    [Fact]
     public void Terrasymbiosis_DrawsThatMany_OnlyOnceEachTurnOnceDone()
     {
         var t = new TestGame(["Terrasymbiosis", "Grizzly Bears", "Germination Practicum", "Germination Practicum", "Germination Practicum"]);

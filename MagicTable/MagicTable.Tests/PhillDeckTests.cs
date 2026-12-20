@@ -355,7 +355,9 @@ public class PhillDeckTests
         var throne = t.Play(t.A, "The Golden Throne");
         t.Do(t.A.Seat, new LoseAction(Concede: true));
         Assert.True(t.A.Lost);
-        Assert.Contains(throne, t.A.Battlefield);
+        // Not exiled to save them: it left the game with everything else they own.
+        Assert.DoesNotContain(throne, t.A.Battlefield);
+        Assert.Contains(t.A.Departed, d => d.Card == throne);
     }
 
     [Fact]

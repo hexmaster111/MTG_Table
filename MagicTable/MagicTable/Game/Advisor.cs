@@ -14,6 +14,8 @@ public record Hint(string Kind, string Text, int[] CardIds, int? PendingId = nul
 {
     /// <summary>Parts the game can't do, to do by hand once it has done the rest.</summary>
     public string[]? ByHand { get; init; }
+    /// <summary>A spell under another on the stack: why it can't resolve yet (its Do it waits).</summary>
+    public string? Blocked { get; init; }
 }
 
 /// <summary>
@@ -23,6 +25,18 @@ public record Hint(string Kind, string Text, int[] CardIds, int? PendingId = nul
 /// </summary>
 public static class Advisor
 {
+    /// <summary>The start of the turn not done yet: "untap" (something is tapped) and "draw" (no card drawn yet), in
+    /// that order; the active player only. Also shown at their seat on the table.</summary>
+    public static string[] Reminders(GameState g, GamePlayer p)
+    {
+        if (p.Lost || g.ActiveSeat != p.Seat) return [];
+        List<string> r = [];
+        if (p.Draws == 0 && p.LandsPlayed == 0 && !p.UntappedAll && p.Battlefield.Any(c => c.Tapped)) r.Add("untap");
+        // The player who goes first skips their first draw; Wild Wasteland skips it every turn.
+        if (p.Draws == 0 && g.Turn > 1 && p.Library.Count > 0 && !Rules.SkipsDraw(p)) r.Add("draw");
+        return r.ToArray();
+    }
+
     public static Hint[] For(GameState g, int seat)
     {
         if (g.Players.FirstOrDefault(p => p.Seat == seat) is not { } p || p.Lost) return [];
@@ -38,8 +52,17 @@ public static class Advisor
             var ab = t.Of;
             var source = g.TryFind(t.SourceCardId)?.Card
                 ?? new GameCard { CardId = t.SourceCardId, Owner = seat, Id = new MtgCardId(t.Name, "", "", null), Info = t.Info };
-            hints.Add(new Hint("trigger", Rules.Short(ab.Text), [t.SourceCardId], t.Id, t.Ability,
-                ab.Supported ? Rules.Views(g, t.Seat, ab, source) : [], ab.Supported, ab.Optional, t.Name, same.Count) { ByHand = ab.ByHand });
+            // Graft: "Graft 1" alone doesn't say what it would do; name the creature that entered.
+            var text = ab.Effects is [IfStateEffect { Then: [GraftMoveEffect] }] && t.EventCardId is { } ge && g.TryFind(ge) is { } gf
+                ? Strings.Get("hint.graft", new { source = t.Name, card = gf.Card.FaceDown ? Strings.Get("card.aFaceDown") : gf.Card.Id.Name, player = gf.Player.Name })
+                : Rules.Short(ab.Text);
+            hints.Add(new Hint("trigger", text, [t.SourceCardId], t.Id, t.Ability,
+                ab.Supported ? Rules.Views(g, t.Seat, ab, source) : [], ab.Supported, ab.Optional, t.Name, same.Count)
+            {
+                ByHand = ab.ByHand,
+                Blocked = Rules.IsOnStack(t) && Rules.StackTop(g) is { } top && top.SourceCardId != t.SourceCardId
+                    ? Strings.Get("error.stack.notTop", new { card = t.Name, top = top.Name }) : null,
+            });
         }
 
         // Opening hand drawn, nothing played yet: a mulligan is still on.
@@ -47,14 +70,9 @@ public static class Advisor
             hints.Add(new Hint("mulligan", Strings.Get("hint.mulligan"), []));
 
         var yourTurn = g.ActiveSeat == seat;
-        var turnStart = yourTurn && p.Draws == 0 && p.LandsPlayed == 0;
-
-        if (turnStart && !p.UntappedAll && p.Battlefield.Any(c => c.Tapped))
-            hints.Add(new Hint("untap", Strings.Get("hint.untap"), []));
-        // The player who goes first skips their first draw; Wild Wasteland skips it every turn.
+        var reminders = Reminders(g, p);
+        foreach (var r in reminders) hints.Add(new Hint(r, Strings.Get($"hint.{r}"), []));
         var skipsDraw = Rules.SkipsDraw(p);
-        if (yourTurn && p.Draws == 0 && g.Turn > 1 && p.Library.Count > 0 && !skipsDraw)
-            hints.Add(new Hint("draw", Strings.Get("hint.draw"), []));
 
         // One of each name: four Forests in hand are one "Play a land" button.
         var candidates = p.Hand.Select(c => (Zone.Hand, c)).Concat(p.Command.Select(c => (Zone.Command, c)))

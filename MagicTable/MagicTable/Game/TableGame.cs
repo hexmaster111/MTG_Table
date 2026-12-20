@@ -101,7 +101,8 @@ public record PlayerView(
     IReadOnlyDictionary<int, int> CommanderDamage, // commander CardId -> damage this player has taken from it
     string? LibraryStamp, // own phone only: changes whenever the library does (order included), so it knows to refetch
     bool Lost, // out of the game (LoseAction)
-    CardView? TopCard = null); // own phone only, when a card lets them look at the top of their library any time (Vivien)
+    CardView? TopCard = null, // own phone only, when a card lets them look at the top of their library any time (Vivien)
+    string[]? Reminders = null); // the active player's start of turn not done yet: "untap", "draw" (Advisor.Reminders) // own phone only, when a card lets them look at the top of their library any time (Vivien)
 
 /// <summary>A card that has been in a command zone; commanders are public wherever they are.</summary>
 public record CommanderView(int CardId, int Owner, string Name, string? ArtUuid, int Tax);
@@ -126,10 +127,21 @@ public record GameSnapshot(
     HighlightView? Highlight,
     PromptView[]? Prompts, // table only: see PromptView
     CombatView? Combat,
-    RollView? Roll); // the latest roll, thrown onto the table when its Seq is new
+    RollView? Roll, // the latest roll, thrown onto the table when its Seq is new
+    StackView[]? Stack = null); // spells cast and waiting to resolve, top (cast last) first; null when none
+
+/// <summary>A spell on the stack. <paramref name="Passed"/>: the other players (not its caster) who said they let it
+/// resolve; <paramref name="Responding"/>: those who said "wait, I want to respond" (it can't resolve until they let it
+/// or their response goes on top); <paramref name="Waiting"/>: those who said neither. Only the top one can resolve.</summary>
+/// <param name="WaitMs">The top one: how long until its caster may resolve it without the waiting players passing
+/// (<see cref="TableGame.StackGrace"/> after it went on top), 0 once that's over.</param>
+/// <param name="CanResolve">The top one, nobody responding, and everyone passed or the grace time is over.</param>
+public record StackView(int PendingId, int Seat, string Name, CardView? Card, string Text, bool Top, int[] Passed, int[] Waiting,
+    int[] Responding, int WaitMs, bool CanResolve);
 
 /// <summary>The latest dice roll or coin flip (Sides 2), for the table's dice animation.</summary>
-public record RollView(int Seat, int Sides, int[] Results, int Seq);
+/// <param name="Open">Still out on the table (nobody has put it away): a table opened now shows it too.</param>
+public record RollView(int Seat, int Sides, int[] Results, int Seq, bool Open = true);
 
 /// <summary>A card shown to everyone; the table shows it until someone closes it or another card is shown.</summary>
 public record RevealView(int Seat, CardView Card);
@@ -154,9 +166,18 @@ public static class TableGame
     private static readonly List<LogEntry> _log = [];
     private static int _version;
     private static int _closedReveal; // RevealedCard.Seq the table has closed
+    private static int _closedRoll; // DiceRoll.Seq put away (tapping the dice box on any table)
     private static HighlightView? _highlight; // see Highlight
     private static int _highlightSeq;
     private static readonly Dictionary<int, string> _browsing = []; // see SetBrowsing
+    private static readonly Dictionary<int, HashSet<int>> _passes = []; // PendingId of a spell on the stack -> seats that passed (see Pass)
+    private static readonly Dictionary<int, HashSet<int>> _responding = []; // PendingId -> seats that want to respond (see Pass)
+    private static int? _stackTop; // the top of the stack when passes were last looked at
+    private static DateTimeOffset _stackTopSince; // when _stackTop went on top
+
+    /// <summary>Everyone plays at one table: a spell on top resolves once nobody has said "I want to respond" for this
+    /// long, without waiting for each player to pass.</summary>
+    public static readonly TimeSpan StackGrace = TimeSpan.FromSeconds(5);
     private static DateTimeOffset _startedAt;
     private static TaskCompletionSource _changed = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
@@ -166,6 +187,10 @@ public static class TableGame
         {
             _setup = setup;
             _closedReveal = 0;
+            _closedRoll = 0;
+            _passes.Clear();
+            _responding.Clear();
+            _stackTop = null;
             _browsing.Clear();
             _highlight = null;
             _startedAt = DateTimeOffset.UtcNow;
@@ -317,6 +342,70 @@ public static class TableGame
         }
     }
 
+    /// <summary>A player lets the spell on top of the stack resolve (<paramref name="passed"/>), says "wait, I want to
+    /// respond" (<paramref name="respond"/>: its caster can't resolve it until they let it), or neither. Sent by their
+    /// phone or by the table (everyone plays at one table). Not an action: it only tells the caster whom they are
+    /// waiting on. A spell cast in response is a new top, which everyone passes on afresh.</summary>
+    public static string? Pass(int seat, int pendingId, bool passed, bool respond = false)
+    {
+        lock (Gate)
+        {
+            if (_state == null) return Strings.Get("error.noGame");
+            if (_state.Players.All(p => p.Seat != seat)) return Strings.Get("error.nobodyInSeat", new { seat });
+            if (Rules.StackTop(_state) is not { } top || top.Id != pendingId) return Strings.Get("error.stack.passNotTop");
+            if (top.Seat == seat) return Strings.Get("error.stack.passOwn");
+            var passes = _passes.TryGetValue(pendingId, out var p1) ? p1 : _passes[pendingId] = [];
+            var responding = _responding.TryGetValue(pendingId, out var p2) ? p2 : _responding[pendingId] = [];
+            var changed = respond ? passes.Remove(seat) | responding.Add(seat)
+                : passed ? responding.Remove(seat) | passes.Add(seat)
+                : passes.Remove(seat) | responding.Remove(seat);
+            return changed ? Changed() : null;
+        }
+    }
+
+    private static StackView[]? StackOf(GameState g, int? viewer)
+    {
+        var stack = Rules.Stack(g).ToList();
+        foreach (var id in _passes.Keys.Where(id => stack.All(t => t.Id != id)).ToList()) _passes.Remove(id);
+        foreach (var id in _responding.Keys.Where(id => stack.All(t => t.Id != id)).ToList()) _responding.Remove(id);
+        // On top again after what was cast in response resolved: everyone passes on it afresh, and its grace time starts over.
+        if (stack.FirstOrDefault()?.Id != _stackTop)
+        {
+            _stackTop = stack.FirstOrDefault()?.Id;
+            _stackTopSince = DateTimeOffset.UtcNow;
+            if (_stackTop is { } nt)
+            {
+                _passes.Remove(nt);
+                _responding.Remove(nt);
+            }
+        }
+        if (stack.Count == 0) return null;
+        var waitMs = (int)Math.Max(0, (StackGrace - (DateTimeOffset.UtcNow - _stackTopSince)).TotalMilliseconds);
+        return stack.Select((t, i) =>
+        {
+            var passed = _passes.GetValueOrDefault(t.Id) ?? [];
+            var responding = _responding.GetValueOrDefault(t.Id) ?? [];
+            var others = g.Players.Where(p => !p.Lost && p.Seat != t.Seat).Select(p => p.Seat).ToArray();
+            var waiting = others.Where(s => !passed.Contains(s) && !responding.Contains(s)).ToArray();
+            var resp = others.Where(responding.Contains).ToArray();
+            var top = i == 0;
+            return new StackView(t.Id, t.Seat, t.Name, g.TryFind(t.SourceCardId) is { } f ? View(g, f.Card, viewer) : null, Rules.Short(t.Of.Text), top,
+                others.Where(passed.Contains).ToArray(), waiting, resp, top && waiting.Length > 0 ? waitMs : 0,
+                top && resp.Length == 0 && (waiting.Length == 0 || waitMs == 0));
+        }).ToArray();
+    }
+
+    /// <summary>Put the dice / coin of the latest roll away, on every table and phone showing it. Not an action.</summary>
+    public static string? CloseRoll()
+    {
+        lock (Gate)
+        {
+            if (_state?.LastRoll is not { } r || r.Seq <= _closedRoll) return null;
+            _closedRoll = r.Seq;
+            return Changed();
+        }
+    }
+
     /// <summary>Stop showing the revealed card. Not an action: the reveal itself stays in the log.</summary>
     public static string? CloseReveal()
     {
@@ -452,7 +541,8 @@ public static class TableGame
                 new Dictionary<int, int>(p.CommanderDamage),
                 viewer == p.Seat ? p.LibraryHash() + p.Library.Count : null,
                 p.Lost,
-                viewer == p.Seat && p.Library.Count > 0 && Rules.StaticsOf<LookTopEffect>(p).Any() ? View(g, p.Library[0], viewer) : null)).ToArray(),
+                viewer == p.Seat && p.Library.Count > 0 && Rules.StaticsOf<LookTopEffect>(p).Any() ? View(g, p.Library[0], viewer) : null,
+                Advisor.Reminders(g, p))).ToArray(),
             log,
             _done.Count > 0,
             _undone.Count > 0,
@@ -466,13 +556,15 @@ public static class TableGame
             _highlight,
             viewer == null ? Prompts(g) : null,
             Combat.Plan(g) is { } cp ? new CombatView(cp.Attacks, cp.Damage, cp.Dies.ToArray(), cp.PlayerDamage, cp.LifeGain, cp.Problems, cp.WalkerDamage) : null,
-            g.LastRoll is { } lr ? new RollView(lr.Seat, lr.Sides, lr.Results, lr.Seq) : null);
+            g.LastRoll is { } lr ? new RollView(lr.Seat, lr.Sides, lr.Results, lr.Seq, lr.Seq > _closedRoll) : null,
+            StackOf(g, viewer));
     }
 
     // Not when it picks from a hidden zone (Jester's Cap searching a library, discarding from a hand): everyone sees
     // the table, so those are only asked on the phone.
     private static PromptView[] Prompts(GameState g) => g.Pending
-        .Where(t => t.Custom != null && !t.Of.Choices.Any(c => c.Zone is Zone.Library or Zone.Hand && c.Kind is ChoiceKind.Card or ChoiceKind.Library))
+        .Where(t => t.Custom != null && !t.Of.Choices.Any(c => c.Zone is Zone.Library or Zone.Hand && c.Kind is ChoiceKind.Card or ChoiceKind.Library)
+            && !t.Of.Effects.Any(e => e is MiracleCastEffect)) // a card in a hand: its owner's phone
         .Select(t =>
     {
         var source = g.TryFind(t.SourceCardId)?.Card

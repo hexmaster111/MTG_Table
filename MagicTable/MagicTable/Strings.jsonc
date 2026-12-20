@@ -269,6 +269,9 @@
     "hint.mulliganDo": "Mulligan",
     // Suggestion: draw for the turn
     "hint.draw": "Draw for the turn",
+    // Table: big buttons in the active player's area until they untap / draw
+    "reminder.untap": "↺ Untap your permanents",
+    "reminder.draw": "🂠 Draw for the turn",
     // Suggestion: play a land (the lands follow as buttons)
     "hint.land": "Play a land:",
     // Suggestion: cards there is mana for (they follow as buttons)
@@ -282,10 +285,41 @@
     // Goaded creatures that haven't been sent to attack yet
     "hint.goaded": "Goaded, must attack this combat: {cards}",
     "hint.combatDeal": "Deal combat damage",
+    // Graft: another creature entered; {player} controls it
+    "hint.graft": "Graft: move a +1/+1 counter from {source} onto {card} ({player})?",
     // Heading of a waiting trigger or spell
     "hint.trigger": "{card}:",
     // Buttons on a waiting trigger
     "hint.do": "Do it",
+    // The stack: a spell can't resolve while one cast after it is waiting
+    // The stack panel (phone and table)
+    "stack.heading": "The stack ({n})",
+    "stack.by": "cast by {name}",
+    "stack.next": "Resolves next",
+    "stack.under": "Waits under the spell above it",
+    "stack.waitingOn": "Waiting for {names} to pass",
+    "stack.allPassed": "Everyone passed: resolve it",
+    "stack.noResponse": "Nobody responded: resolve it",
+    "stack.respondWindow": "Anyone can say they want to respond: {s}s",
+    "stack.respondingNames": "✋ {names} want to respond",
+    "stack.resolve": "Resolve ▸",
+    "stack.resolveIn": "Resolve ({s}s)",
+    "stack.pass": "Let it resolve",
+    "stack.youPassed": "You let it resolve",
+    "stack.respond": "✋ Wait, I want to respond",
+    "stack.youResponding": "You're responding: cast an instant (or a flash card) from your hand, it goes on top. Or let it resolve.",
+    "stack.respondHelp": "It resolves in {s}s unless you want to respond.",
+    "stack.respondHelpLate": "Its caster can resolve it now unless you want to respond.",
+    // The table: a button for each other player
+    "stack.tableRespond": "✋ {name}",
+    "stack.tableAllow": "✓ {name}: let it resolve",
+    "stack.tableHelp": "Tap your name to respond",
+    "error.cast.stackNotEmpty": "{top} is still on the stack: only instants and flash cards can be cast until it resolves ({card} after that)",
+    "error.stack.passNotTop": "That spell isn't on top of the stack any more",
+    "error.stack.passOwn": "It's your own spell: resolve it when nobody wants to respond",
+    "error.stack.notTop": "{top} was cast after {card}, so it resolves first (the stack: last in, first out)",
+    // The same button when it opens a menu first (targets to pick, mana to pay with)
+    "hint.doMenu": "Choose… ▸",
     "hint.skip": "Skip",
     "hint.doAll": "Do all ×{n}",
     "hint.skipAll": "Skip all",
@@ -302,6 +336,13 @@
     "choice.Library": "Search your library for {what}",
     // After a card's name in a choice: whose it is
     "choice.whose": " ({name})",
+    // Miracle: the waiting entry as the card is drawn, and how much X to cast it with
+    "rules.miracle": "Miracle {cost}: reveal it and cast it for its miracle cost",
+    "choice.miracleX": "X",
+    "choice.xIs": "X = {x}",
+    // A commander went to the command zone as it died / was exiled: its owner may leave it there instead
+    "rules.commanderStayGraveyard": "{card} went to the command zone. Put it in your graveyard instead?",
+    "rules.commanderStayExile": "{card} went to the command zone. Leave it in exile instead?",
     // An ability made for each player by "each player sacrifices a creature of their choice"
     "rules.sacrifice": "Sacrifice {what}",
     // Liliana, Dreadhorde General / Cataclysm: keep one permanent of each type, sacrifice the rest
@@ -448,6 +489,11 @@
     "dice.tailsCount": "Tails {count}",
     // What a flipped coin shows on the table: heads
     "dice.heads": "Heads",
+    // Phone: the latest roll, while it is out on the table. {what} the results ("Heads, Tails", "3, 5 (total 8)")
+    "roll.phoneCoin": "{name} flipped: {what}",
+    "roll.phoneDice": "{name} rolled {count}d{sides}: {what}",
+    "roll.phoneTotal": "{results} (total {total})",
+    "roll.putAway": "Put away",
     // What a flipped coin shows on the table: tails
     "dice.tails": "Tails",
     // Lose 5 life
@@ -774,6 +820,11 @@
     "attack.already": "On the front line (tap to pull back)",
     "attack.pullBack": "{name} → {target} ✕",
     "attack.go": "Attack {name} with {n}",
+    // Creatures picked for more than one player: {who} "Bob 3, Cara 2"
+    "attack.goMany": "Attack with {n} ({who})",
+    "attack.manyHelp": "Pick a player, tap creatures for them, then pick the next player: one Attack sends each where it was picked for.",
+    "attack.all": "All {n} → {name}",
+    "attack.clear": "Pick none",
     // Something was chosen for a card as it entered ("Spells of the chosen type cost 1 less")
     "card.chosenTitle": "Chosen: {chosen}",
     "card.chosenLine": "Chosen: {chosen}",
@@ -881,6 +932,29 @@
     "cast.blockedHeading": "Can't cast it now",
     // The info page (/info): a screen of its own for what was just played, combat and the log
     "page.info": "Magic Table – info",
+    // Tablet mosaic (/mosaic): several tablets laid side by side as one table, each showing its own part
+    "page.mosaic": "Magic Table – tablet mosaic",
+    // Table menu button that switches this screen to the mosaic page
+    "mosaic.open": "Tablet mosaic",
+    // Table menu button (in mosaic mode) and the small corner button that open the mosaic setup
+    "mosaic.setup": "Mosaic setup",
+    "mosaic.title": "Tablet mosaic",
+    "mosaic.help": "Lay the tablets side by side, all turned the same way. Open {url} on each one, give them all the same grid, then tap where this tablet sits. To come back here: the table menu, or reload the page and tap ⊞ in the corner.",
+    "mosaic.columns": "Tablets across",
+    "mosaic.rows": "Tablets down",
+    // Space hidden under the tablets' screen edges, so lines run straight from one screen to the next
+    "mosaic.gap": "Gap for the screen edges",
+    "mosaic.gapValue": "{n} px",
+    "mosaic.thisScreen": "This tablet is…",
+    // One cell of the grid in the setup ({col} across, {row} down, from 1)
+    "mosaic.cell": "{col}, {row}",
+    "mosaic.fullscreen": "Full screen",
+    "mosaic.leave": "Back to one screen",
+    // Player tablet (/tablet/{SeatIndex}): a tablet in front of one player, showing one player's area at a time.
+    // In the table menu (lobby): the link for seat 1's tablet; other seats change the number
+    "tablet.url": "A tablet in front of each player: {url} (change 1 to the seat number)",
+    // Last tab on a player tablet: back to the whole table instead of one player's area
+    "tablet.wholeTable": "Whole table",
     "info.waiting": "No game yet.",
     "info.played": "Just played",
     "info.nothingPlayed": "Nothing played yet this turn.",
@@ -1430,6 +1504,7 @@
     "log.rules.crewed": "{card} is crewed until end of turn",
     // Commander games: a commander put into a graveyard or exile goes to the command zone
     "log.rules.toCommandZone": "{card} went to the command zone",
+    "log.rules.commanderStayed": "{card} stays in the {zone} instead",
     // Log note: which half of a split card was cast (Find // Finality)
     "log.rules.castHalf": "cast as {half}",
     "log.rules.kickedTimes": "kicked {n} times",
@@ -1588,6 +1663,9 @@
     "log.rules.becomes": "{card} is a {power}/{toughness} {types} with no other abilities while {aura} is attached",
     "log.rules.becomesLand": "{card} is a colorless {types} land with no other abilities while {aura} is attached",
     "log.rules.frog": "{card} is a 1/1 blue Frog with no abilities until end of turn",
+    // Turn to Frog, Snakeform, Sudden Spoiling: {pt} "1/1", {what} the creature type ("Frog") or the word below
+    "log.rules.loseAbilities": "{card} is a {pt} {what} with no abilities until end of turn",
+    "log.rules.creatureWord": "creature",
     "log.rules.fellOff": "{card} fell off {host} (protection from {what})",
     // Choked Estuary: revealed {card} from the hand so {land} enters untapped
     "log.rules.revealedFor": "revealed {card} for {land}",

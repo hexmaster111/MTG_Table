@@ -114,6 +114,8 @@ public sealed class EffectContext
 [JsonDerivedType(typeof(LookPowerPutEffect), "lookPowerPut")]
 [JsonDerivedType(typeof(BackupEffect), "backup")]
 [JsonDerivedType(typeof(GraftMoveEffect), "graftMove")]
+[JsonDerivedType(typeof(MiracleCastEffect), "miracleCast")]
+[JsonDerivedType(typeof(CommanderStayEffect), "commanderStay")]
 [JsonDerivedType(typeof(CastCopyEffect), "castCopy")]
 [JsonDerivedType(typeof(EternalizeEffect), "eternalize")]
 [JsonDerivedType(typeof(CastFromTopEffect), "castFromTop")]
@@ -368,9 +370,10 @@ public record DrawEffect(Who Who, int N, int Slot = -1) : Effect
         foreach (var p in x.Players(Who, Slot))
         {
             var take = Math.Min(n, p.Library.Count);
-            p.Hand.AddRange(p.Library.Take(take));
+            var drawn = p.Library.Take(take).ToList();
+            p.Hand.AddRange(drawn);
             p.Library.RemoveRange(0, take);
-            Rules.Drew(x.G, p.Seat, take);
+            Rules.Drew(x.G, p.Seat, drawn);
         }
     }
 }

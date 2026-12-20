@@ -1174,10 +1174,28 @@ public static class Rules
     }
 
     /// <summary><paramref name="seat"/> drew <paramref name="n"/> cards: "Whenever you draw a card", once each.</summary>
-    public static void Drew(GameState g, int seat, int n)
+    public static void Drew(GameState g, int seat, IReadOnlyList<GameCard> drawn)
     {
-        g.Player(seat).Stats.CardsDrawn += Math.Max(0, n);
-        for (var i = 0; i < n; i++) TurnEvent(g, TriggerEvent.Draws, seat);
+        var p = g.Player(seat);
+        p.Stats.CardsDrawn += drawn.Count;
+        for (var i = 0; i < drawn.Count; i++) TurnEvent(g, TriggerEvent.Draws, seat);
+        if (drawn.Count == 0) return;
+        // Miracle: "You may cast this card for its miracle cost when you draw it if it's the first card you drew this turn."
+        var first = p.DrewTurn != g.Turn;
+        p.DrewTurn = g.Turn;
+        if (first && drawn[0].Info.Miracle is { } cost) Custom(g, seat, drawn[0], MiracleAbility(cost));
+    }
+
+    /// <summary>The waiting entry a miracle makes as it is drawn (its owner may reveal it and cast it for <paramref name="cost"/>);
+    /// with an X in the cost, how much X is picked here.</summary>
+    public static Ability MiracleAbility(string cost)
+    {
+        var hasX = cost.Contains("{X}");
+        ChoiceSpec[] choices = hasX
+            ? [new ChoiceSpec(ChoiceKind.Mode, Strings.Get("choice.miracleX"), CardFilter.Any, Zone.Battlefield, Whose.You, 1, 1)
+                { Labels = Enumerable.Range(0, 21).Select(n => Strings.Get("choice.xIs", new { x = n })).ToArray() }]
+            : [];
+        return new Ability(AbilityKind.Triggered, Strings.Get("rules.miracle", new { cost }), [new MiracleCastEffect(hasX ? 0 : -1)], true, choices, Optional: true);
     }
 
     /// <summary><paramref name="seat"/> discarded a card: "Whenever an opponent discards a card".</summary>
@@ -1286,16 +1304,26 @@ public static class Rules
             // Genesis: "if this creature is in your graveyard": only from there; the others only from the battlefield.
             var inGraveyard = p.Graveyard.Contains(c);
             for (var i = 0; i < abilities.Length; i++)
-                if (abilities[i].Trigger is { } t && abilities[i].FromGraveyard == inGraveyard && t.Event == ev && (t.EnchantedPlayer ? c.EnchantedSeat == activeSeat : IsWhose(t.Whose, activeSeat, p.Seat)) && ModeOk(c, abilities[i])
-                    // "if that player controls more creatures than you": no trigger at all when it isn't so.
-                    && !(abilities[i].Effects is [IfMoreEffect im, ..] && !im.Holds(g, p.Seat, activeSeat))
-                    && !(abilities[i].Effects is [IfTurnEffect it, ..] && !it.Holds(g, p.Seat)))
+            {
+                // Verdant Embrace: a phase trigger an aura gives its creature: only while attached, and the creature's
+                // controller has it (and gets what it makes).
+                var seat = p.Seat;
+                if (abilities[i].Trigger is { Host: true } ht && ht.Event == ev)
                 {
-                    Queue(g, p.Seat, c, i, null, eventSeat: activeSeat);
+                    if (inGraveyard || c.AttachedTo is not { } hostId || g.TryFind(hostId) is not { Zone: Zone.Battlefield } host) continue;
+                    seat = host.Player.Seat;
+                }
+                if (abilities[i].Trigger is { } t && abilities[i].FromGraveyard == inGraveyard && t.Event == ev && (t.EnchantedPlayer ? c.EnchantedSeat == activeSeat : IsWhose(t.Whose, activeSeat, seat)) && ModeOk(c, abilities[i])
+                    // "if that player controls more creatures than you": no trigger at all when it isn't so.
+                    && !(abilities[i].Effects is [IfMoreEffect im, ..] && !im.Holds(g, seat, activeSeat))
+                    && !(abilities[i].Effects is [IfTurnEffect it, ..] && !it.Holds(g, seat)))
+                {
+                    Queue(g, seat, c, i, null, eventSeat: activeSeat);
                     // Cruel Reality: the cursed player does it (on their phone), not the curse's controller.
                     if (t.EnchantedPlayer && activeSeat != p.Seat && g.Pending is [.., var q] && q.SourceCardId == c.CardId)
                         g.Pending[^1] = q with { Chooser = activeSeat };
                 }
+            }
         }
     }
 
@@ -1306,6 +1334,9 @@ public static class Rules
             || ev == TriggerEvent.Blocks && t.AlsoBlocks || ev == TriggerEvent.Graveyarded && t.AlsoGraveyarded;
 
         RefreshGrants(g);
+        // "that player" (Massacre Wurm: "Whenever a creature an opponent controls dies, that player loses 2 life"): the
+        // controller of the card that set it off, unless the event says otherwise.
+        eventSeat ??= controller.Seat;
         // Its own: "When this creature enters/dies/attacks", "Whenever a creature you control dies" (itself included).
         var own = card.FaceDown ? [] : Abilities(card);
         for (var i = 0; i < own.Length; i++)
@@ -1315,7 +1346,8 @@ public static class Rules
             // Josu Vess: "if he was kicked": no trigger when he wasn't.
             if (own[i].Effects is [IfKickedEffect] && card.Kicked <= 0) continue;
             if (own[i].Effects is [IfCastEffect] && !WasCastBy(g, card, controller.Seat)) continue;
-            if (own[i].Trigger is { Self: true } t && Is(t) && (!t.Others || t.Filter is not { } sf || Matches(g, sf, card)) && ModeOk(card, own[i]))
+            // "a creature an opponent controls": never itself.
+            if (own[i].Trigger is { Self: true } t && Is(t) && (!t.Others || t.Filter is not { } sf || Matches(g, sf, card)) && !(t.Others && t.Whose == Whose.Opponents) && ModeOk(card, own[i]))
                 Queue(g, controller.Seat, card, i, card.CardId, x, eventSeat: eventSeat);
         }
 
@@ -1508,6 +1540,15 @@ public static class Rules
 
     /// <summary>The same trigger waiting more than once (Blood Artist with fifteen Squirrels dying): all of them with
     /// the same choices, as far as they still fit. One log line.</summary>
+    /// <summary>A cast spell waiting to resolve (not a trigger, nor a waiting entry of its own).</summary>
+    public static bool IsOnStack(PendingTrigger t) => t.Custom == null && t.Of.Kind == AbilityKind.Spell;
+
+    /// <summary>The spells waiting to resolve, top (cast last) first.</summary>
+    public static IEnumerable<PendingTrigger> Stack(GameState g) => g.Pending.Where(IsOnStack).Reverse();
+
+    /// <summary>The spell that resolves next, or null.</summary>
+    public static PendingTrigger? StackTop(GameState g) => g.Pending.LastOrDefault(IsOnStack);
+
     public static string ResolveAll(GameState g, int seat, int pendingId, int[][]? answers, bool skip, int seed)
     {
         var first = g.Pending.FirstOrDefault(x => x.Id == pendingId) ?? throw new GameRuleException(Strings.Get("error.rules.pendingGone"));
@@ -1535,6 +1576,10 @@ public static class Rules
     {
         var p = g.Pending.FirstOrDefault(x => x.Id == pendingId) ?? throw new GameRuleException(Strings.Get("error.rules.pendingGone"));
         if ((p.Chooser ?? p.Seat) != seat) throw new GameRuleException(Strings.Get("error.rules.notYours", new { card = p.Name }));
+        // The stack: the spell cast last resolves first (a counterspell before what it counters). Skipping (done by
+        // hand, countered by hand) is still allowed for any of them.
+        if (!skip && StackTop(g) is { } top && IsOnStack(p) && top.SourceCardId != p.SourceCardId)
+            throw new GameRuleException(Strings.Get("error.stack.notTop", new { card = p.Name, top = top.Name }));
         var chooser = g.Name(seat);
         seat = p.Seat; // Imp's Mischief: picked by another player, still its controller's
         var ab = p.Of;

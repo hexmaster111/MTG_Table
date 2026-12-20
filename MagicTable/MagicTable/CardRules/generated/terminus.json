@@ -28,6 +28,7 @@
       "miracle"
     ],
     "colors": "W",
-    "manaValue": 6
+    "manaValue": 6,
+    "miracle": "{W}"
   }
 }
