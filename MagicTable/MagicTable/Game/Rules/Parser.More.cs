@@ -502,8 +502,8 @@ public static partial class Parser
         Match m;
         if ((m = Regex.Match(c, @"^you control (?<n>\w+) or more (?<f>[\w ,+/-]+?)$")).Success && Number(m.Groups["n"].Value) is { } n && CardFilter.Parse(m.Groups["f"].Value) is { Loose: false } f)
             return new StateCond("control", n, f);
-        if ((m = Regex.Match(c, @"^you control an? (?<f>[\w ,+/-]+?)$")).Success && CardFilter.Parse(m.Groups["f"].Value) is var f1 && (!f1.Loose || f1.Stat != null))
-            return new StateCond("control", 1, f1 with { Loose = false });
+        if ((m = Regex.Match(c, @"^you control (?:an?|(?<other>another)) (?<f>[\w ,+/-]+?)$")).Success && CardFilter.Parse(m.Groups["f"].Value) is var f1 && (!f1.Loose || f1.Stat != null))
+            return new StateCond("control", 1, f1 with { Loose = false }, Other: m.Groups["other"].Success);
         if ((m = Regex.Match(c, @"^you control no (?<f>[\w ,+/-]+?)$")).Success && CardFilter.Parse(m.Groups["f"].Value) is { Loose: false } f0)
             return new StateCond("controlNone", 0, f0);
         if ((m = Regex.Match(c, @"^you have (?<n>\d+) or more life$")).Success) return new StateCond("life", int.Parse(m.Groups["n"].Value));

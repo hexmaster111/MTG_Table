@@ -20,12 +20,11 @@
           {
             "effect": "costReduce",
             "filter": {
-              "types": [
-                "Colorless"
-              ],
+              "types": [],
               "noneOf": [],
               "colors": "",
-              "notColors": ""
+              "notColors": "",
+              "colorless": true
             },
             "n": 2
           }

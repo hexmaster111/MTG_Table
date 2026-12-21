@@ -236,6 +236,13 @@ public sealed class GameCard
     /// <summary>Kodama of the East Tree: the card whose ability put it onto the battlefield (until it leaves).</summary>
     public int? PutBy;
     public string GrantedMana = "";
+    /// <summary>Another card gives it devoid (Slivdrazi Monstrosity). Worked out by Rules.RefreshGrants.</summary>
+    public bool GrantedDevoid;
+
+    /// <summary>Devoid it was given, not printed: a card printed with devoid already has no <see cref="CardInfo.Colors"/>.</summary>
+    public bool GainedDevoid => GrantedDevoid || TempKeywords.Contains("devoid") || AnimatedKeywords.Contains("devoid");
+    /// <summary>Its colors now (WUBRG letters): none while face down; devoid takes its own away, not the ones an effect adds.</summary>
+    public string Colors => FaceDown ? "" : (GainedDevoid ? "" : Info.Colors ?? "") + ExtraColors;
 
     public GameCard Clone()
     {
@@ -273,6 +280,7 @@ public sealed class GameCard
         PutBy = null;
         GoadedBy.Clear();
         ExtraTypes = ExtraColors = "";
+        GrantedDevoid = false;
         ChosenColor = ChosenMode = null;
         Level = 1;
         PaidLife = 0;

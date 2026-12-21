@@ -627,7 +627,11 @@ public record RevealTopSortEffect(CardFilter Filter, Zone IfTo, bool Tapped, Zon
 /// <summary>A condition a static ability holds under ("as long as you control your commander").</summary>
 /// <param name="Kind">"graveyard" (N or more cards in your graveyard), "commander" (you control your commander),
 /// "control" (you control a card matching <see cref="Filter"/>).</param>
-public sealed record StaticCondition(string Kind, int N = 0, CardFilter? Filter = null);
+public sealed record StaticCondition(string Kind, int N = 0, CardFilter? Filter = null)
+{
+    /// <summary>"control": not counting the card the ability is on ("another colorless creature").</summary>
+    public bool Other { get; init; }
+}
 
 /// <summary>What a static bonus is multiplied by ("for each card in your hand").</summary>
 /// <param name="Kind">"hand", "graveyard" (cards in your graveyard), "commanderCasts" (times you've cast your commander
@@ -1004,6 +1008,8 @@ public record GrantKeywordEffect(CardFilter? Filter, bool Other, bool Attached, 
     public StaticCondition? Condition { get; init; }
     /// <summary>Anger: "As long as this card is in your graveyard ...": works from the graveyard (only).</summary>
     public bool FromGraveyard { get; init; }
+    /// <summary>"This creature has haste as long as you control another colorless creature": only the card itself.</summary>
+    public bool OnlySelf { get; init; }
     /// <summary>Concordant Crossroads: "All creatures have haste": everyone's.</summary>
     public bool AllPlayers { get; init; }
     /// <summary>"... of the chosen type ... have trample": only creatures of the type chosen for the card.</summary>

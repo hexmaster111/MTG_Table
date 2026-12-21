@@ -16,14 +16,41 @@
         "text": "{2}, {T}: You gain 1 life for each colorless creature you control.",
         "effects": [
           {
-            "effect": "byHand",
-            "text": "You gain 1 life for each colorless creature you control."
+            "effect": "recountX",
+            "from": {
+              "yours": {
+                "types": [
+                  "creature"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": "",
+                "colorless": true
+              }
+            }
+          },
+          {
+            "effect": "life",
+            "delta": 1,
+            "perX": true
           }
         ],
+        "supported": true,
         "choices": [],
         "cost": {
           "mana": "{2}",
           "tap": true
+        },
+        "xFrom": {
+          "yours": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": "",
+            "colorless": true
+          }
         }
       }
     ],

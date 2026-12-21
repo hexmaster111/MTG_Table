@@ -125,6 +125,19 @@ public static class Rules
             c.Granted = zone == Zone.Battlefield && c.TempAbilities.Count > 0 ? [.. granted ?? [], .. c.TempAbilities] : granted?.ToArray() ?? [];
             c.GrantedMana = mana;
         }
+        RefreshDevoid(g);
+    }
+
+    /// <summary>Which permanents another card gives devoid (<see cref="GameCard.GrantedDevoid"/>). Kept on the card because
+    /// its colors are asked for where the rest of the game isn't at hand (<see cref="CardFilter"/>).</summary>
+    private static void RefreshDevoid(GameState g)
+    {
+        foreach (var c in g.Players.SelectMany(p => p.Battlefield)) c.GrantedDevoid = false;
+        if (!g.Players.SelectMany(p => p.Battlefield).Any(s => Abilities(s).Any(a => a.Kind == AbilityKind.Static
+                && a.Effects.Any(e => e is GrantKeywordEffect k && k.Keywords.Contains("devoid"))))) return;
+        // Found first, set after: who gets it doesn't depend on who already has.
+        var given = g.Players.SelectMany(p => p.Battlefield).Where(c => !c.FaceDown && Granted(g, c, "devoid")).ToList();
+        foreach (var c in given) c.GrantedDevoid = true;
     }
 
     /// <summary>Lignify, Darksteel Mutation (<see cref="BecomeAttachedEffect"/>): each creature with such an aura attached
@@ -900,12 +913,12 @@ public static class Rules
         foreach (var s in p.Battlefield.Concat(p.Graveyard))
         foreach (var e in Abilities(s).Where(a => a.Kind == AbilityKind.Static).SelectMany(a => a.Effects).OfType<GrantKeywordEffect>())
         {
-            if (e.Condition is { } cond && !Holds(g, p, cond)) continue;
+            if (e.OnlySelf && s != c || e.Condition is { } cond && !Holds(g, p, cond, s)) continue;
             // Anger: only from the graveyard; the others only from the battlefield.
             if (e.FromGraveyard != p.Graveyard.Contains(s)) continue;
             if (e.ChosenType && (s.ChosenMode is not { } ct || !HasSubtype(c, ct))) continue;
             if (e.Attached ? s.AttachedTo == c.CardId
-                    : (p == controller || e.AllPlayers) && (!e.Other || s != c) && (IsCreature(c) || NonCreatureGrant(e)) && (e.Filter is not { } ef || Matches(g, ef, c)))
+                    : (p == controller || e.AllPlayers) && (!e.Other || s != c) && (IsCreature(c) || e.OnlySelf || NonCreatureGrant(e)) && (e.Filter is not { } ef || Matches(g, ef, c)))
                 foreach (var k in e.Keywords) yield return k;
         }
         // Emblems (Nissa: "Lands you control have indestructible.").
@@ -949,7 +962,7 @@ public static class Rules
     /// "everything", a card type or a subtype ("creatures", "Demons").</summary>
     private static bool HasQuality(GameCard s, string quality)
     {
-        var colors = s.FaceDown ? "" : (s.Info.Colors ?? "") + s.ExtraColors;
+        var colors = s.Colors;
         var distinct = colors.Where("WUBRG".Contains).Distinct().Count();
         var q = quality.ToLowerInvariant();
         if (q == "everything") return true;
@@ -1088,10 +1101,10 @@ public static class Rules
             return Strings.Get("error.block.skulk", new { card = name });
         // Intimidate: only artifact creatures and creatures that share a color with it.
         if (HasKeyword(g, attacker, "intimidate") && !blocker.Type.Contains("Artifact")
-            && !((attacker.Info.Colors ?? "") + attacker.ExtraColors).Any(col => ((blocker.Info.Colors ?? "") + blocker.ExtraColors).Contains(col)))
+            && !attacker.Colors.Any(col => blocker.Colors.Contains(col)))
             return Strings.Get("error.block.intimidate", new { card = name });
         // Fear: only artifact creatures and black creatures.
-        if (HasKeyword(g, attacker, "fear") && !blocker.Type.Contains("Artifact") && (blocker.FaceDown || !((blocker.Info.Colors ?? "") + blocker.ExtraColors).Contains('B')))
+        if (HasKeyword(g, attacker, "fear") && !blocker.Type.Contains("Artifact") && !blocker.Colors.Contains('B'))
             return Strings.Get("error.block.fear", new { card = name });
         return null;
     }
@@ -1688,6 +1701,10 @@ public static class Rules
         // Sliver Hive: "Activate only if you control a Sliver."
         if (ab.OnlyIf is { } only && only.StartsWith("control:") && !p.Battlefield.Any(CardFilter.Parse(only[8..]).Matches))
             throw new GameRuleException(Strings.Get("error.rules.onlyIfControl", new { what = only[8..] }));
+        // "Activate only if you control another colorless creature."
+        if (ab.OnlyIf is { } onlyOther && onlyOther.StartsWith("controlOther:") && onlyOther["controlOther:".Length..] is var otherWhat
+            && CardFilter.Parse(otherWhat) is var otherFilter && !p.Battlefield.Any(c => c != card && otherFilter.Matches(c)))
+            throw new GameRuleException(Strings.Get("error.rules.onlyIfControl", new { what = "another " + otherWhat }));
         switch (ab.OnlyIf)
         {
             case "sorcery" when g.ActiveSeat != seat || g.Pending.Any(t => t.Custom == null && t.Of.Kind == AbilityKind.Spell):
@@ -1915,7 +1932,7 @@ public static class Rules
             : x.PaidLife ? source?.PaidLife ?? 0
             : x.SelfPower ? (here is { } h ? Math.Max(0, Power(g, h.Player, h.Card) ?? 0) : 0)
             : x.OpponentsAttacked ? p.AttackedSeats.Count(s => s != seat)
-            : x.ColorsAmong ? "WUBRG".Count(col => p.Battlefield.Any(c => !c.FaceDown && ((c.Info.Colors ?? "") + c.ExtraColors).Contains(col)))
+            : x.ColorsAmong ? "WUBRG".Count(col => p.Battlefield.Any(c => c.Colors.Contains(col)))
             : x.Other && x.Yours is { } of ? p.Battlefield.Count(c => c.CardId != source?.CardId && of.Matches(c))
             : x.DiedYours ? (p.DiedCountTurn == g.Turn ? p.DiedCount : 0)
             : x.OpponentCount ? g.Players.Count(q => q.Seat != seat && !q.Lost)
@@ -1960,7 +1977,7 @@ public static class Rules
         foreach (var e in Abilities(s).Where(a => a.Kind == AbilityKind.Static).SelectMany(a => a.Effects).OfType<LordEffect>())
         {
             if (p != controller && !e.AllPlayers || e.Other && s == card || !e.Filter.Matches(card)) continue;
-            if (e.ChosenColor && (s.ChosenColor is not { } chosen || !((card.Info.Colors ?? "") + card.ExtraColors).Contains(chosen))) continue;
+            if (e.ChosenColor && (s.ChosenColor is not { } chosen || !card.Colors.Contains(chosen))) continue;
             if (e.ChosenType && (s.ChosenMode is not { } ct || !HasSubtype(card, ct))) continue;
             if (e.MinGraveyard > 0 && p.Graveyard.Count < e.MinGraveyard) continue;
             var times = e.PerCounter is { } kind ? s.Counters.GetValueOrDefault(kind)
@@ -1990,7 +2007,7 @@ public static class Rules
                 "attached" => s.AttachedTo == card.CardId,
                 _ => p == controller && (!e.Other || s != card) && e.Filter?.Matches(card) != false,
             };
-            if (!on || e.Condition is { } cond && !Holds(g, p, cond)) continue;
+            if (!on || e.Condition is { } cond && !Holds(g, p, cond, s)) continue;
             var times = e.Per is { } per ? Count(g, p, per) : 1;
             if (times > 0) yield return (e.P * times, e.T * times, s);
         }
@@ -2002,11 +2019,11 @@ public static class Rules
     private static readonly Regex CounterPt = new(@"^([+-]\d+)/([+-]\d+)$");
 
     /// <summary>Whether a static ability's condition holds for its controller <paramref name="p"/>.</summary>
-    public static bool Holds(GameState g, GamePlayer p, StaticCondition c) => c.Kind switch
+    public static bool Holds(GameState g, GamePlayer p, StaticCondition c, GameCard? source = null) => c.Kind switch
     {
         "graveyard" => p.Graveyard.Count >= c.N,
         "commander" => p.Battlefield.Any(x => x.IsCommander && x.Owner == p.Seat),
-        "control" => c.Filter is { } f && p.Battlefield.Any(f.Matches),
+        "control" => c.Filter is { } f && p.Battlefield.Any(x => (!c.Other || x != source) && f.Matches(x)),
         "blessing" => p.CityBlessing,
         _ => false,
     };

@@ -26,8 +26,28 @@
       {
         "kind": "triggered",
         "text": "Whenever you cast a colorless spell, until end of turn, this creature gains trample and gets +X/+X, where X is that spell's mana value.",
-        "effects": [],
-        "choices": []
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "until end of turn, this creature gains trample and gets +X/+X, where X is that spell's mana value."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "cast",
+          "others": true,
+          "filter": {
+            "types": [],
+            "noneOf": [],
+            "colors": "",
+            "notColors": "",
+            "colorless": true
+          },
+          "whose": "you"
+        },
+        "xFrom": {
+          "eventManaValue": true
+        }
       }
     ],
     "keywords": [

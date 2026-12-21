@@ -281,11 +281,12 @@ public static partial class Parser
 
             // Sliver Hive: "{T}: Add one mana of any color. Spend this mana only to cast a Sliver spell."; Cavern of
             // Souls: "... a creature spell of the chosen type, and that spell can't be countered."
-            if (Regex.Match(line, @"^\{T\}: Add one mana of any colou?r\. Spend this mana only to cast an? (?<what>.+?) spell(?<chosen> of the chosen type)?(?:, and that spell can't be countered)?\.?$") is { Success: true } so
+            if (Regex.Match(line, @"^\{T\}(?<life>, Pay 1 life)?: Add one mana of any colou?r\. Spend this mana only to cast an? (?:(?<what>spell with devoid)|(?<what>.+?) spell(?<chosen> of the chosen type)?)(?:, and that spell can't be countered)?\.?$") is { Success: true } so
                 && CardFilter.Parse(so.Groups["what"].Value) is { Loose: false } sof)
             {
                 spendOnly = sof;
                 spendOnlyChosenType = so.Groups["chosen"].Success;
+                if (so.Groups["life"].Success) lifeColors += "WUBRG"; // Corrupted Crossroads: "a spell with devoid"
                 continue;
             }
             // Pain lands: "{T}: Add {U} or {R}. This land deals 1 damage to you.": those colors cost 1 life.
@@ -456,7 +457,7 @@ public static partial class Parser
     [
         "flying", "reach", "deathtouch", "trample", "haste", "vigilance", "lifelink", "menace", "hexproof", "indestructible",
         "first", "double", "defender", "shroud", "ward", "forestwalk", "swampwalk", "islandwalk", "mountainwalk", "plainswalk",
-        "intimidate", "exploit", "enlist", "training", "skulk", "protection", "decayed",
+        "intimidate", "exploit", "enlist", "training", "skulk", "protection", "decayed", "devoid",
     ];
 
     /// <summary>"flying and first strike", "deathtouch", "ward {1}" -> ["flying", "first"]; null if not all keywords.
@@ -695,8 +696,8 @@ public static partial class Parser
                 "if two or more creatures entered the battlefield under your control this turn" => "entered2",
                 "once each turn" => "once",
                 // Sliver Hive: "Activate only if you control a Sliver."
-                var w when Regex.Match(w, @"^if you control an? (?<f>[\w -]+)$") is { Success: true } oc && CardFilter.Parse(oc.Groups["f"].Value) is { Loose: false }
-                    => "control:" + oc.Groups["f"].Value,
+                var w when Regex.Match(w, @"^if you control (?:an?|(?<other>another)) (?<f>[\w -]+)$") is { Success: true } oc && CardFilter.Parse(oc.Groups["f"].Value) is { Loose: false }
+                    => (oc.Groups["other"].Success ? "controlOther:" : "control:") + oc.Groups["f"].Value,
                 _ => null, // others: up to the player
             };
             effectText = effectText.Remove(ao.Index, ao.Length);
@@ -867,6 +868,13 @@ public static partial class Parser
         {
             var (se2, sc2, sok, sopt, sx) = Effects(isc.Groups["rest"].Value, self, 0, [], eventCard: trigger.Others);
             return new Ability(AbilityKind.Triggered, line, [new IfStateEffect(scond, se2)], sok, sc2, Trigger: trigger, Optional: sopt, XFrom: sx) { OncePerTurn = once };
+        }
+        // Reaver Drone: "you lose 1 life unless you control another colorless creature".
+        if (Regex.Match(effect, @"^(?<rest>you lose \d+ life) unless (?<c>you control .+?)\.?$") is { Success: true } unl
+            && StateCondOf(unl.Groups["c"].Value, self) is { Kind: "control", N: 1 } ucond)
+        {
+            var (ue, uc, uok, uopt, ux) = Effects(unl.Groups["rest"].Value, self, 0, [], eventCard: trigger.Others);
+            return new Ability(AbilityKind.Triggered, line, [new IfStateEffect(ucond with { Kind = "controlNone", N = 0 }, ue)], uok, uc, Trigger: trigger, Optional: uopt, XFrom: ux) { OncePerTurn = once };
         }
         // Other intervening "if" conditions: by hand.
         if (effect.StartsWith("if ") && !effect.StartsWith("if that player controls more ")) return new Ability(AbilityKind.Triggered, line, [], false, [], Trigger: trigger);
@@ -1322,9 +1330,13 @@ public static partial class Parser
             return new Ability(AbilityKind.Static, line, [new GrantKeywordEffect(CardFilter.Parse("creature"), false, false, ackw) { AllPlayers = true }], true, []);
         // "Rats you control have deathtouch".
         // Innkeeper's Talent: "Permanents you control with counters on them have ward {1}".
-        if (Regex.Match(s0, @"^(?<other>Other )?(?<filter>.+?) you control(?<with> with (?:a |one or more )?(?:\S+ )?counters? on them)? have (?<kws>[^""]+)$") is { Success: true } gk
+        if (Regex.Match(s0, @"^(?<other>Other )?(?<filter>.+?) you control(?<with> with (?:a |one or more )?(?:\S+ )?counters? on them)? have (?<kws>[^""]+)$") is var gk && gk.Success
             && GrantedKeywordList(gk.Groups["kws"].Value) is { } gkw && CardFilter.Parse(gk.Groups["filter"].Value + gk.Groups["with"].Value) is { Loose: false } gf)
             return new Ability(AbilityKind.Static, line, [new GrantKeywordEffect(gf, gk.Groups["other"].Success, false, gkw)], true, []);
+        // Slivdrazi Monstrosity: "Slivers you control have devoid and annihilator 1": devoid is done, the rest is up to the player.
+        if (gk.Success && Regex.Match(gk.Groups["kws"].Value, @"^devoid and ") is { Success: true }
+            && CardFilter.Parse(gk.Groups["filter"].Value + gk.Groups["with"].Value) is { Loose: false } dgf)
+            return new Ability(AbilityKind.Static, line, [new GrantKeywordEffect(dgf, gk.Groups["other"].Success, false, ["devoid"])], false, []);
         // "Equipped creature has trample", "Enchanted creature gets +1/+1 and has flying".
         if (Regex.Match(s0, @"^(?:Enchanted|Equipped) creature (?:gets (?<p>[+-]\d+)/(?<t>[+-]\d+),? and )?has (?<kws>[^""]+)$") is { Success: true } ak
             && KeywordList(ak.Groups["kws"].Value) is { } akw)
@@ -1371,6 +1383,9 @@ public static partial class Parser
             if (XOf(m.Groups["x"].Value) is not { } sx) return null;
             (xPer, s) = (new StaticCount("x") { X = sx }, m.Groups["head"].Value + "+1/+1");
         }
+        // "This creature has haste as long as you control another colorless creature".
+        if (cond != null && (m = Regex.Match(s, $@"^{self} has (?<kws>[^""]+)$")).Success)
+            return GrantedKeywordList(m.Groups["kws"].Value) is { } skw ? [new GrantKeywordEffect(null, false, false, skw) { Condition = cond, OnlySelf = true }] : null;
         // Thunderfoot Baloth: "this creature gets +2/+2 and other creatures you control get +2/+2 and have trample".
         var effects = new List<Effect>();
         foreach (var part in Regex.Split(s, @" and (?=(?:other |each )?[\w ]*?(?:creatures?|permanents?)\b[\w ]*? (?:you control )?gets? )"))
@@ -1410,8 +1425,8 @@ public static partial class Parser
                 return new StaticCondition("graveyard", gn);
             if (c == "you control your commander") return new StaticCondition("commander");
             if (c == "you have the city's blessing") return new StaticCondition("blessing");
-            if (Regex.Match(c, @"^you control an? (?<f>[\w ]+)$") is { Success: true } cm && CardFilter.Parse(cm.Groups["f"].Value) is { Loose: false } cf)
-                return new StaticCondition("control", Filter: cf);
+            if (Regex.Match(c, @"^you control (?:an?|(?<other>another)) (?<f>[\w ]+)$") is { Success: true } cm && CardFilter.Parse(cm.Groups["f"].Value) is { Loose: false } cf)
+                return new StaticCondition("control", Filter: cf) { Other = cm.Groups["other"].Success };
             return null;
         }
 

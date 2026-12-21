@@ -347,7 +347,8 @@ public record RevealTopToHandEffect : Effect
 /// <param name="Kind">"control" (at least <see cref="N"/> of <see cref="Filter"/>), "controlNone", "life" (at least N),
 /// "handEmpty", "selfCounters" (at least N of <see cref="Counter"/> on the source), "untapped" (the source),
 /// "opponentMore" (an opponent controls more of Filter than you), "always".</param>
-public sealed record StateCond(string Kind, int N = 0, CardFilter? Filter = null, string? Counter = null)
+/// <param name="Other">"control", "controlNone": not counting the source ("another colorless creature").</param>
+public sealed record StateCond(string Kind, int N = 0, CardFilter? Filter = null, string? Counter = null, bool Other = false)
 {
     public bool Holds(GameState g, int seat, GameCard source)
     {
@@ -355,8 +356,8 @@ public sealed record StateCond(string Kind, int N = 0, CardFilter? Filter = null
         var here = g.TryFind(source.CardId) is { Zone: Zone.Battlefield } f ? f.Card : null;
         return Kind switch
         {
-            "control" => Filter != null && p.Battlefield.Count(Filter.Matches) >= N,
-            "controlNone" => Filter != null && !p.Battlefield.Any(Filter.Matches),
+            "control" => Filter != null && p.Battlefield.Count(c => (!Other || c.CardId != source.CardId) && Filter.Matches(c)) >= N,
+            "controlNone" => Filter != null && !p.Battlefield.Any(c => (!Other || c.CardId != source.CardId) && Filter.Matches(c)),
             "life" => p.Life >= N,
             "handEmpty" => p.Hand.Count == 0,
             "selfCounters" => (Counter == "*" ? here?.Counters.Values.Where(v => v > 0).Sum() : here?.Counters.GetValueOrDefault(Counter ?? "")) >= N,
@@ -426,7 +427,7 @@ public record SacrificeColoredEffect : Effect
     public override void Apply(EffectContext x)
     {
         foreach (var p in x.G.Players)
-        foreach (var c in p.Battlefield.Where(c => !c.FaceDown && ((c.Info.Colors ?? "") + c.ExtraColors).Any("WUBRG".Contains)).ToList())
+        foreach (var c in p.Battlefield.Where(c => c.Colors.Any("WUBRG".Contains)).ToList())
             if (x.G.TryFind(c.CardId) is { Zone: Zone.Battlefield }) Rules.Sacrifice(x.G, p.Seat, c);
     }
 }

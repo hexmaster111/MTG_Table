@@ -64,6 +64,10 @@ public sealed record CardFilter(string[] Types, string[] NoneOf, string Colors, 
 
     /// <summary>"with power 3 or less", "with toughness 4 or greater": printed, plus +1/+1-style counters.</summary>
     public string? Stat { get; init; }
+    /// <summary>"colorless creature": no colors, printed (artifacts, devoid) or left (devoid it was given).</summary>
+    public bool Colorless { get; init; }
+    /// <summary>"spell with devoid".</summary>
+    public bool Devoid { get; init; }
     /// <summary>Creatures must have this keyword ("creature with flying"); other types matched don't.</summary>
     public string? CreatureKeyword { get; init; }
 
@@ -83,6 +87,7 @@ public sealed record CardFilter(string[] Types, string[] NoneOf, string Colors, 
     {
         var noAbilities = phrase.EndsWith(" with no abilities");
         if (noAbilities) phrase = phrase[..^" with no abilities".Length];
+        if (Regex.Match(phrase, @" with devoid$") is { Success: true } dv) return Parse(phrase[..dv.Index]) with { Devoid = true, NoAbilities = noAbilities };
         // "creature you control with a +1/+1 counter on it", "creatures without flying".
         string? withCounter = null, withoutKw = null;
         if (Regex.Match(phrase, @" with (?:(?:a|one or more) (?:(?<k>[+-]?\S+) )?counters?|counters) on (?:it|them)") is { Success: true } wc)
@@ -113,7 +118,7 @@ public sealed record CardFilter(string[] Types, string[] NoneOf, string Colors, 
         var anyType = Regex.IsMatch(phrase, @"\bor\b");
         List<string> any = [], none = [];
         string colors = "", notColors = "";
-        bool basic = false, nonToken = false, token = false, attacking = false, commander = false, modified = false;
+        bool basic = false, nonToken = false, token = false, attacking = false, commander = false, modified = false, colorless = false;
         bool? tapped = null;
         foreach (var raw in Regex.Split(phrase, @"[\s,]+").Where(w => w != ""))
         {
@@ -130,6 +135,12 @@ public sealed record CardFilter(string[] Types, string[] NoneOf, string Colors, 
             else if (lower == "nontoken") nonToken = true;
             else if (lower is "token" or "tokens") token = true;
             else if (lower == "basic") basic = true;
+            else if (lower == "colorless")
+            {
+                colorless = true;
+                // "colorless spells and artifact spells": either one, which isn't checked.
+                if (Regex.IsMatch(phrase, @"\b(?:and|or)\b")) loose = true;
+            }
             else if (ColorWords.TryGetValue(lower, out var c)) colors += c;
             else if (lower.StartsWith("non") && ColorWords.TryGetValue(lower[3..].TrimStart('-'), out var nc)) notColors += nc;
             else if (lower.StartsWith("non")) none.Add(Singular(w[3..].TrimStart('-')));
@@ -144,7 +155,7 @@ public sealed record CardFilter(string[] Types, string[] NoneOf, string Colors, 
         }
         return new CardFilter(any.Distinct().ToArray(), none.Distinct().ToArray(), colors, notColors, basic, nonToken, token, maxMv, anyType, loose)
         {
-            CreatureKeyword = creatureKeyword, Attacking = attacking, NoAbilities = noAbilities, Commander = commander, Modified = modified, Tapped = tapped,
+            CreatureKeyword = creatureKeyword, Attacking = attacking, NoAbilities = noAbilities, Commander = commander, Modified = modified, Tapped = tapped, Colorless = colorless,
             Stat = stat.Success ? stat.Groups["stat"].Value : null,
             StatN = stat.Success ? int.Parse(stat.Groups["n"].Value) : 0,
             StatLess = stat.Success && stat.Groups["cmp"].Value == "less",
@@ -170,7 +181,7 @@ public sealed record CardFilter(string[] Types, string[] NoneOf, string Colors, 
         : w.EndsWith('s') && w.Length > 3 && !w.EndsWith("ss") ? w[..^1]
         : w;
 
-    public bool Matches(GameCard c) => Matches(c.Info, c.IsToken, c.ExtraTypes + c.TempTypes, c.ExtraColors, Rules.IsChangeling(c)) && StatOk(c) && KeywordOk(c) && (!Attacking || c.InCombat && c.Blocking == null)
+    public bool Matches(GameCard c) => Matches(c.Info, c.IsToken, c.ExtraTypes + c.TempTypes, c.ExtraColors, Rules.IsChangeling(c), c.FaceDown || c.GainedDevoid) && StatOk(c) && KeywordOk(c) && (!Attacking || c.InCombat && c.Blocking == null)
         && (Name == null || c.Id.Name == Name) && (!Commander || c.IsCommander) && (Tapped is not { } tp || c.Tapped == tp);
 
     /// <summary>Saryth: "Other tapped creatures you control" (true), "untapped creatures" (false).</summary>
@@ -195,11 +206,12 @@ public sealed record CardFilter(string[] Types, string[] NoneOf, string Colors, 
 
     /// <summary>With the land types every land has now (Urborg: "Swamp").</summary>
     public bool Matches(GameCard c, string[] landTypes) =>
-        Matches(c.Info, c.IsToken, c.ExtraTypes + c.TempTypes + (landTypes.Length > 0 && c.Type.Contains("Land") ? " " + string.Join(" ", landTypes) : ""), c.ExtraColors, Rules.IsChangeling(c))
+        Matches(c.Info, c.IsToken, c.ExtraTypes + c.TempTypes + (landTypes.Length > 0 && c.Type.Contains("Land") ? " " + string.Join(" ", landTypes) : ""), c.ExtraColors, Rules.IsChangeling(c), c.FaceDown || c.GainedDevoid)
         && StatOk(c) && KeywordOk(c);
 
     /// <param name="allCreatureTypes">Changeling: it has every creature type. Null: from <paramref name="info"/>'s keywords.</param>
-    public bool Matches(CardInfo info, bool isToken, string extraTypes = "", string extraColors = "", bool? allCreatureTypes = null)
+    /// <param name="noOwnColors">Face down, or devoid it was given: only <paramref name="extraColors"/> count.</param>
+    public bool Matches(CardInfo info, bool isToken, string extraTypes = "", string extraColors = "", bool? allCreatureTypes = null, bool noOwnColors = false)
     {
         var type = info.FrontType + extraTypes;
         var every = allCreatureTypes ?? info.Keywords.Contains("changeling");
@@ -209,11 +221,13 @@ public sealed record CardFilter(string[] Types, string[] NoneOf, string Colors, 
         if (Types.Length > 0 && !(AnyType ? Types.Any(Has) : Types.All(Has))) return false;
         if (NoneOf.Any(Has)) return false;
         // Colors unknown (tokens typed by name): don't rule it out.
-        if (info.Colors is { } col0)
+        if (Devoid && !noOwnColors && !info.Keywords.Contains("devoid")) return false;
+        if ((noOwnColors ? "" : info.Colors) is { } col0)
         {
             var col = col0 + extraColors;
             if (Colors != "" && !Colors.Any(col.Contains)) return false;
             if (NotColors.Any(col.Contains)) return false;
+            if (Colorless && col != "") return false;
         }
         if (MaxManaValue is { } max && info.ManaValue > max) return false;
         if (ArtifactOrMaxMv is { } am && !Has("Artifact") && info.ManaValue > am) return false;

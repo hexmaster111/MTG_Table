@@ -104,7 +104,8 @@ public static partial class ManaPayment
         var own = c.Info.Produces;
         if (own == "?") own = c.ChosenColor ?? ""; // Heraldic Banner: none until a color is chosen
         // Sliver Hive / Cavern of Souls: their colored mana only for the spells it may be spent on.
-        if (c.Info.SpendOnlyMana != "" && spell != null && SpendsOn(c, spell)) own = Merge(own, c.Info.SpendOnlyMana);
+        if (c.Info.SpendOnlyMana != "" && spell != null && SpendsOn(c, spell)) 
+            own = own.Contains('C') && c.Info.SpendOnlyMana == "*" ? "WUBRGC" : Merge(own, c.Info.SpendOnlyMana); // {C} stays a choice
         // Gemhide Sliver: "All Slivers have "{T}: Add one mana of any color."".
         if (c.GrantedMana != "") own = Merge(own, c.GrantedMana);
         if (landTypes.Length == 0 || !c.Type.Contains("Land") || own == "*" || c.Info.ManaUnits != "") return own;
@@ -158,7 +159,7 @@ public static partial class ManaPayment
     /// <summary>Convoke: untapped creatures can pay too, each for {1} or one mana of its color. After the other sources.</summary>
     public static List<Source> WithConvoke(GameState g, GamePlayer p, List<Source> sources) =>
         sources.Concat(p.Battlefield.Where(c => Rules.IsCreature(c) && !c.Tapped && !c.FaceDown && sources.All(s => s.Card != c))
-            .Select(c => new Source(c, "", (c.Info.Colors ?? "") + c.ExtraColors is { Length: > 0 } col ? col : "C"))).ToList();
+            .Select(c => new Source(c, "", c.Colors is { Length: > 0 } col ? col : "C"))).ToList();
 
     // Lands first; then artifacts and other permanents; creatures, then things sacrificed for mana (Treasure) last.
     // Lands that do something else too (Rogue's Passage, Field of Ruin) after the plain ones.

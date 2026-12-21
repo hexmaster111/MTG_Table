@@ -20,12 +20,12 @@
             "effect": "lord",
             "filter": {
               "types": [
-                "Colorless",
                 "creature"
               ],
               "noneOf": [],
               "colors": "",
-              "notColors": ""
+              "notColors": "",
+              "colorless": true
             },
             "p": 2,
             "t": 2
@@ -43,8 +43,26 @@
       {
         "kind": "triggered",
         "text": "Whenever you cast a colorless spell, you gain 2 life.",
-        "effects": [],
-        "choices": []
+        "effects": [
+          {
+            "effect": "life",
+            "delta": 2
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "cast",
+          "others": true,
+          "filter": {
+            "types": [],
+            "noneOf": [],
+            "colors": "",
+            "notColors": "",
+            "colorless": true
+          },
+          "whose": "you"
+        }
       }
     ],
     "colors": "",

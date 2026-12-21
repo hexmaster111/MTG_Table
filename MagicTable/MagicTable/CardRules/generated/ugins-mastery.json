@@ -15,8 +15,27 @@
       {
         "kind": "triggered",
         "text": "Whenever you cast a colorless creature spell, manifest the top card of your library.",
-        "effects": [],
-        "choices": []
+        "effects": [
+          {
+            "effect": "byHand",
+            "text": "manifest the top card of your library."
+          }
+        ],
+        "choices": [],
+        "trigger": {
+          "event": "cast",
+          "others": true,
+          "filter": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": "",
+            "colorless": true
+          },
+          "whose": "you"
+        }
       },
       {
         "kind": "triggered",
