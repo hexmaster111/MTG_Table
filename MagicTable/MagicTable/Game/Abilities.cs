@@ -27,6 +27,8 @@ public record SearchAbility(string Text, bool Reveal, bool Tapped, bool Basic, s
     /// <summary>Hibernation's End: "with mana value equal to the number of age counters on this enchantment": exactly as
     /// many as the source has of this kind.</summary>
     public string? ManaValueCounters { get; init; }
+    /// <summary>Partner with: "a card named Virtus the Veiled" (its front face's name).</summary>
+    public string? Name { get; init; }
 
     private static readonly Regex Sentence = new(
         @"^search your library for (?<what>.+?) cards?(?: that share a land type| with [^,]+)?, " +
@@ -78,6 +80,9 @@ public record SearchAbility(string Text, bool Reveal, bool Tapped, bool Basic, s
     private static string[] TypesOf(string what) =>
         Regex.Matches(what, @"\b(?:[A-Z][a-z]+|land|artifact|creature|enchantment|instant|sorcery|planeswalker|battle)\b")
             .Select(t => t.Value).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+
+    /// <summary>Whether this card has the type and name searched for.</summary>
+    public bool Finds(GameCard card) => Finds(card.Info.FrontType) && (Name == null || card.Id.Name.Split(" // ")[0] == Name);
 
     /// <summary>Whether a card with this type line can be found.</summary>
     public bool Finds(string type) =>

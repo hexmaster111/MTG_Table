@@ -1571,7 +1571,7 @@ public static partial class Rules
                 return g.Player(seat).Library.Take(Math.Max(spec.Max, spec.Look)).Where(spec.Filter.Matches)
                     .Select(c => OptionView.Of(c, c.Id.Name)).ToList();
             case ChoiceKind.Library:
-                return g.Player(seat).Library.Where(c => spec.Search!.Finds(c.Info.FrontType) && (spec.Search.MaxManaValue is not { } smv || c.Info.ManaValue <= smv)
+                return g.Player(seat).Library.Where(c => spec.Search!.Finds(c) && (spec.Search.MaxManaValue is not { } smv || c.Info.ManaValue <= smv)
                         && (spec.Search.ManaValueCounters is not { } mvk || c.Info.ManaValue == CountX(g, seat, new XCount { SelfCounters = mvk }, source)))
                     .Select(c => OptionView.Of(c, c.Id.Name)).ToList();
             case ChoiceKind.Spell:

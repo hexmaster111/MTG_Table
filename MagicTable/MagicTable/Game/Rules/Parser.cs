@@ -215,6 +215,15 @@ public static partial class Parser
                 continue;
             }
 
+            // Partner with: the partner is fetched when this enters.
+            if (Regex.Match(line, @"^Partner with (?<name>[^.:]+)$") is { Success: true } pw)
+            {
+                keywords.Add("partner with");
+                // The Knight of Land Drops: "Partner with Knight": any of them, and none is searched for.
+                if (!rawLine.Contains("don't search")) abilities.Add(PartnerWith(line, pw.Groups["name"].Value, name));
+                continue;
+            }
+
             // Cumulative upkeep, on a line of its own, or among other keywords (Old Fogey).
             if (CumulativeUpkeep(line, self) is { } cu)
             {
@@ -636,6 +645,18 @@ public static partial class Parser
     public static string StripReminder(string s) => Regex.Replace(s, @"\s*\([^)]*\)", "").Trim();
 
     private static Ability Reminder(AbilityKind kind, string line) => new(kind, line, [], false, []);
+
+    /// <summary>"Partner with Virtus the Veiled": "When this permanent enters, target player may search their library for a
+    /// card named Virtus the Veiled, reveal it, put it into their hand, then shuffle." That player is asked on their own
+    /// phone. "Partner with itself" (Mothers Yamazaki): another card with <paramref name="self"/>'s name.</summary>
+    private static Ability PartnerWith(string line, string partner, string self)
+    {
+        if (partner == "itself") partner = self;
+        var search = new SearchAbility(partner, Reveal: true, Tapped: false, Basic: false, Types: [], Count: 1, To: Zone.Hand) { Name = partner };
+        var target = new ChoiceSpec(ChoiceKind.Player, "target player", CardFilter.Any, Zone.Battlefield, Whose.Any, 1, 1);
+        return new Ability(AbilityKind.Triggered, line, [new EachSearchEffect(Who.Target, 0, search, Optional: true)], true, [target],
+            Trigger: new TriggerSpec(TriggerEvent.Enters, true));
+    }
 
     private static List<string>? KeywordLine(string line)
     {
