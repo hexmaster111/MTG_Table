@@ -581,9 +581,17 @@ public record FogEffect : Effect
     public bool AllDamage { get; init; }
     /// <summary>Whose damage, as written ("non-Spider creatures"), for the log.</summary>
     public string? What { get; init; }
+    /// <summary>Druid's Deliverance: only combat damage that would be dealt to you (the caster).</summary>
+    public bool ToYou { get; init; }
 
     public override void Apply(EffectContext x)
     {
+        if (ToYou)
+        {
+            x.G.PlayerFogTurn[x.Seat] = x.G.Turn;
+            x.G.Notes.Add(Strings.Get("log.rules.fogToYou", new { player = x.G.Player(x.Seat).Name }));
+            return;
+        }
         if (By == null && !AllDamage)
         {
             x.G.FogTurn = x.G.Turn;
@@ -1237,7 +1245,7 @@ public record IfTurnEffect(string Condition, Effect[] Then) : Effect
         // Sulfurous Blast: "If you cast this spell during your main phase".
         "mainPhase" => g.ActiveSeat == seat && g.Phase is TurnPhase.Main1 or TurnPhase.Main2,
         // White Glove Gourmand: "if another Human died under your control this turn".
-        _ when Condition.StartsWith("diedType:") => g.Player(seat).DiedTypesTurn == g.Turn && g.Player(seat).DiedTypes.Contains(Condition[9..]),
+        _ when Condition.StartsWith("diedType:") => g.Player(seat).DiedTypesTurn == g.Turn && (g.Player(seat).DiedTypes.Contains(Condition[9..]) || g.Player(seat).DiedTypes.Contains("*") && CardFilter.IsCreatureType(Condition[9..])),
         _ => false,
     };
 
@@ -2063,6 +2071,7 @@ public record AddManaEffect(string Units, string? PerCounter = null) : Effect
         if (times <= 0) return;
         var add = string.Concat(Enumerable.Repeat(Units, times));
         x.Me.Pool += add;
+        GameStats.ManaMade(x.G, x.Me, add.Length);
         x.G.Notes.Add(Strings.Get("log.rules.pool", new { mana = string.Concat(add.Select(u => $"{{{u}}}")), pool = x.Me.Pool.Length }));
     }
 }

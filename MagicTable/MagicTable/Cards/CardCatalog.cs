@@ -26,7 +26,9 @@ public record CardSummary(
 
 public record Printing(string CardUuid, string ArtUuid, string SetCode, string SetName, string Number, string? ReleaseDate, string? Artist);
 
-public record SearchResult(int Total, CardSummary[] Cards);
+/// <param name="Corrected">The search as it was run when a misspelled word was swapped for a real one ("miricle" ->
+/// "miracle"), else null.</param>
+public record SearchResult(int Total, CardSummary[] Cards, string? Corrected = null);
 
 /// <summary>
 /// Every paper card name in AllPrintings, held in memory so the deck builder can search on every keystroke.
@@ -38,11 +40,17 @@ public static class CardCatalog
     {
         public required CardSummary Card;
         public required string NameLower, TypeLower, TextLower;
+        public required string KeywordsLower; // MTGJSON keywords of every face, ", "-joined ("flying, landfall")
+
+        /// <summary>The card's rules text or one of its keywords contains <paramref name="word"/>.</summary>
+        public bool TextHas(string word) => TextLower.Contains(word) || KeywordsLower.Contains(word);
         public required int Rank; // EDHREC popularity, lower is more played
         public required Printing[] Printings;
     }
 
-    private sealed record Catalog(Entry[] Entries, Dictionary<string, Entry> ByName, HashSet<string> SetCodes);
+    /// <param name="Words">Every word in a card name, rules text or keyword -> how many cards use it (for spelling fixes).</param>
+    private sealed record Catalog(Entry[] Entries, Dictionary<string, Entry> ByName, HashSet<string> SetCodes,
+        Dictionary<string, int> Words);
 
     private static readonly Logger Log = new("CardCatalog");
     private static readonly Lazy<Task<Catalog>> Loaded = new(() => Task.Run(Load));
@@ -58,7 +66,7 @@ public static class CardCatalog
         string Name, string? Side, string CardUuid, string ArtUuid, string Layout, string? ManaCost, double ManaValue,
         string Type, string? Text, string? Colors, string? ColorIdentity, string? Rarity, string? Power, string? Toughness,
         string? Loyalty, string? Supertypes, string SetCode, string SetName, string Number, string? ReleaseDate,
-        bool IsPromo, bool Fancy, int? EdhrecRank, string? Commander, string? Standard, string? Artist);
+        bool IsPromo, bool Fancy, int? EdhrecRank, string? Commander, string? Standard, string? Artist, string? Keywords);
 
     private static Catalog Load()
     {
@@ -70,7 +78,7 @@ public static class CardCatalog
                    c.colorIdentity, c.rarity, c.power, c.toughness, c.loyalty, c.supertypes, c.setCode, s.name, c.number,
                    s.releaseDate, c.isPromo,
                    (c.frameEffects IS NOT NULL OR c.isFullArt = 1 OR c.borderColor <> 'black') AS fancy,
-                   c.edhrecRank, l.commander, l.standard, c.artist
+                   c.edhrecRank, l.commander, l.standard, c.artist, c.keywords
             FROM cards c
             JOIN cardIdentifiers i ON i.uuid = c.uuid
             JOIN sets s ON s.code = c.setCode
@@ -92,7 +100,7 @@ public static class CardCatalog
                 rows.Add(new Row(r.GetString(0), S(1), r.GetString(2), r.GetString(3), S(4) ?? "normal", S(5),
                     r.IsDBNull(6) ? 0 : r.GetDouble(6), S(7) ?? "", S(8), S(9), S(10), S(11), S(12), S(13), S(14), S(15),
                     r.GetString(16), S(17) ?? "", S(18) ?? "", S(19), !r.IsDBNull(20) && r.GetBoolean(20),
-                    !r.IsDBNull(21) && r.GetBoolean(21), r.IsDBNull(22) ? null : r.GetInt32(22), S(23), S(24), S(25)));
+                    !r.IsDBNull(21) && r.GetBoolean(21), r.IsDBNull(22) ? null : r.GetInt32(22), S(23), S(24), S(25), S(26)));
         }
 
         // Reversible printings ("Sol Ring // Sol Ring") are the same card with art on both sides: fold the front in
@@ -146,6 +154,9 @@ public static class CardCatalog
                 NameLower = card.Name.ToLowerInvariant(),
                 TypeLower = card.Type.ToLowerInvariant(),
                 TextLower = text?.ToLowerInvariant() ?? "",
+                KeywordsLower = string.Join(", ", faces.SelectMany(f => (f.Keywords ?? "").Split(',',
+                        StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                    .Distinct(StringComparer.OrdinalIgnoreCase)).ToLowerInvariant(),
                 Rank = group.Select(r => r.EdhrecRank).FirstOrDefault(r => r != null) ?? int.MaxValue,
                 Printings = printings,
             });
@@ -161,8 +172,13 @@ public static class CardCatalog
             byName.TryAdd(e.Card.Name.Replace("\"", ""), e);
 
         var setCodes = entries.SelectMany(e => e.Printings).Select(p => p.SetCode.ToLowerInvariant()).ToHashSet();
+        var words = new Dictionary<string, int>();
+        foreach (var e in entries)
+            foreach (var w in WordPattern.Matches($"{e.NameLower} {e.TextLower} {e.KeywordsLower}").Select(m => m.Value).Distinct())
+                words[w] = words.GetValueOrDefault(w) + 1;
+
         Log.Write(LogLevel.Information, $"Loaded {entries.Count} cards in {(DateTime.UtcNow - started).TotalSeconds:0.0}s");
-        return new Catalog(entries.ToArray(), byName, setCodes);
+        return new Catalog(entries.ToArray(), byName, setCodes, words);
     }
 
     public static async Task<CardSummary?> Find(string? name) =>
@@ -176,9 +192,11 @@ public static class CardCatalog
 
     // ---- Search ----
 
-    // Scryfall-ish syntax: bare words match the name or rules text; t: o: c: id: mv r: f: s: is:commander; "-" negates; "quoted words".
+    // Scryfall-ish syntax: bare words match the name, rules text or keywords; t: o: kw: c: id: mv r: f: s: is:commander; "-" negates; "quoted words".
     // s: / set: / e: takes a set code (s:dmu) or part of a set name (set:"dominaria united"); a: / artist: part of an
     // artist's name (a:mschf). Either one shows the matching printing's art; by set, in collector-number order.
+    private static readonly Regex WordPattern = new("[a-z][a-z']+");
+
     private static readonly Regex Token = new(
         """(?<neg>-)?(?:(?<key>[a-zA-Z]+)(?<op><=|>=|!=|:|=|<|>))?(?:"(?<val>[^"]*)"?|(?<val>\S+))""");
 
@@ -189,7 +207,8 @@ public static class CardCatalog
     {
         var catalog = await Loaded.Value;
         var filters = new List<Func<Entry, bool>>();
-        var words = new List<string>(); // bare words: each must be in the name or the rules text
+        var words = new List<string>(); // bare words: each must be in the name, the rules text or the keywords
+        var corrected = q ?? ""; // the search with misspelled words swapped for the real ones
         Func<Printing, bool>? printingFilter = null; // s: / a: (not negated): show the printing they pick
         var bySet = false;
 
@@ -219,10 +238,15 @@ public static class CardCatalog
             var filter = Filter(key, op, val);
             if (filter == null)
             {
-                // Not a known keyword (or a bare word): match it against the name and rules text.
+                // Not a known search key (or a bare word): match it against the name, rules text and keywords.
                 var word = (m.Groups["key"].Success ? key + op : "") + val;
                 if (word.Length == 0) continue;
-                if (neg) filters.Add(e => !e.NameLower.Contains(word) && !e.TextLower.Contains(word));
+                if (neg) filters.Add(e => !e.NameLower.Contains(word) && !e.TextHas(word));
+                else if (Misspelled(catalog, word) is { } fixedWord)
+                {
+                    words.Add(fixedWord);
+                    corrected = Regex.Replace(corrected, Regex.Escape(word), fixedWord.Replace("$", "$$"), RegexOptions.IgnoreCase);
+                }
                 else words.Add(word);
                 continue;
             }
@@ -242,7 +266,7 @@ public static class CardCatalog
             filters.Add(e => wanted.Any(e.TypeLower.Contains));
         }
 
-        foreach (var w in words) filters.Add(e => e.NameLower.Contains(w) || e.TextLower.Contains(w));
+        foreach (var w in words) filters.Add(e => e.NameLower.Contains(w) || e.TextHas(w));
         var shown = printingFilter;
         if (shown != null) filters.Add(e => e.Printings.Any(shown));
 
@@ -270,7 +294,51 @@ public static class CardCatalog
             if (shown == null) return e.Card;
             var p = e.Printings.First(shown);
             return e.Card with { ArtUuid = p.ArtUuid, CardUuid = p.CardUuid };
-        }).ToArray());
+        }).ToArray(), corrected == (q ?? "") ? null : corrected.Trim());
+    }
+
+    /// <summary>
+    /// The word <paramref name="word"/> was probably meant to be, when no card name, rules text or keyword has it in it
+    /// ("miricle" -> "miracle"): the closest word any card uses, one letter off (two for longer words), most used
+    /// first. Null when it is found somewhere (so a half-typed word is left alone) or nothing is close enough.
+    /// </summary>
+    private static string? Misspelled(Catalog catalog, string word)
+    {
+        if (word.Length < 4 || !word.All(c => char.IsLetter(c) || c == '\'')) return null;
+        if (catalog.Words.ContainsKey(word)
+            || catalog.Entries.Any(e => e.NameLower.Contains(word) || e.TextHas(word))) return null;
+
+        var max = word.Length >= 6 ? 2 : 1;
+        string? best = null;
+        int bestDistance = int.MaxValue, bestCount = 0;
+        foreach (var (candidate, count) in catalog.Words)
+        {
+            if (Math.Abs(candidate.Length - word.Length) > max) continue;
+            var d = EditDistance(word, candidate, max);
+            if (d < bestDistance || d == bestDistance && count > bestCount) (best, bestDistance, bestCount) = (candidate, d, count);
+        }
+        return bestDistance <= max ? best : null;
+    }
+
+    /// <summary>Letters added, removed, changed or swapped with the next one; anything over <paramref name="max"/> is max + 1.</summary>
+    private static int EditDistance(string a, string b, int max)
+    {
+        var d = new int[a.Length + 1, b.Length + 1];
+        for (var i = 0; i <= a.Length; i++) d[i, 0] = i;
+        for (var j = 0; j <= b.Length; j++) d[0, j] = j;
+        for (var i = 1; i <= a.Length; i++)
+        {
+            var rowMin = int.MaxValue;
+            for (var j = 1; j <= b.Length; j++)
+            {
+                var v = Math.Min(Math.Min(d[i - 1, j] + 1, d[i, j - 1] + 1), d[i - 1, j - 1] + (a[i - 1] == b[j - 1] ? 0 : 1));
+                if (i > 1 && j > 1 && a[i - 1] == b[j - 2] && a[i - 2] == b[j - 1]) v = Math.Min(v, d[i - 2, j - 2] + 1);
+                d[i, j] = v;
+                rowMin = Math.Min(rowMin, v);
+            }
+            if (rowMin > max) return max + 1;
+        }
+        return Math.Min(d[a.Length, b.Length], max + 1);
     }
 
     // "12" < "12a" < "13" < "S5": numbers by value, then whatever follows.
@@ -287,7 +355,9 @@ public static class CardCatalog
             case "t" or "type":
                 return e => e.TypeLower.Contains(val);
             case "o" or "oracle" or "text":
-                return e => e.TextLower.Contains(val);
+                return e => e.TextHas(val);
+            case "kw" or "keyword":
+                return e => e.KeywordsLower.Split(", ").Any(k => k.StartsWith(val));
             case "r" or "rarity":
                 return e => e.Card.Rarity?.StartsWith(val) ?? false;
             case "f" or "format" or "legal":

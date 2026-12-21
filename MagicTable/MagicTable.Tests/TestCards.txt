@@ -312,3 +312,7 @@ Hobbling Zombie
 Snakeform
 Sudden Spoiling
 Verdant Embrace
+Elvish Archdruid
+Universal Automaton
+Druid's Deliverance
+Corrupted Conviction

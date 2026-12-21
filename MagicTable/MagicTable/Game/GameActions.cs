@@ -449,6 +449,9 @@ public record TapAction(int CardId, bool? Tapped = null, string? Mana = null) : 
         // began, like any {T} ability; a plain tap by hand is still allowed.
         if (tapping && !card.Tapped && (Mana != null || card.Docked) && card.Info.Produces != "" && g.TryFind(CardId) is { } tf0 && Rules.Sick(g, tf0.Player, card))
             throw new GameRuleException(Strings.Get("error.rules.sick", new { card = card.Id.Name }));
+        // Tapping a mana source by hand (a land, the mana bar, or naming the mana): first-turn mana (GameStats).
+        if (tapping && !card.Tapped && card.Info.Produces != "" && (Mana != null || card.Docked || card.IsLand) && g.TryFind(CardId) is { } mf)
+            GameStats.ManaMade(g, mf.Player, ManaPayment.MadeBy(g, card));
         card.Tapped = tapping;
         card.TappedFor = card.Tapped && Mana is { Length: 1 } m && "WUBRGC".Contains(m) ? m : null;
         // Shivan Reef: "{T}: Add {U} or {R}. This land deals 1 damage to you." (Hashep Oasis: pay 1 life).
@@ -613,6 +616,7 @@ public record MulliganAction(int Count = 7, int Seed = 0) : GameAction
         n = Math.Min(n, p.Library.Count);
         p.Hand.AddRange(p.Library.Take(n));
         p.Library.RemoveRange(0, n);
+        if (hadHand) p.Stats.Mulligans++;
         return hadHand
             ? Strings.Get("log.mulligan", new { player = p.Name, hash, cards = Strings.Plural("log.cards", n) })
             : Strings.Get("log.openingHand", new { player = p.Name, hash, n });
@@ -826,6 +830,7 @@ public record RollAction(int Sides = 6, int Seed = 0, int Count = 1) : GameActio
         var rng = new Random(Seed);
         var results = Enumerable.Range(0, Count).Select(_ => rng.Next(Sides) + 1).ToArray();
         g.LastRoll = new DiceRoll(Seat, Sides, results, ++g.RollCount);
+        if (Sides > 2) g.Player(Seat).Stats.TopRolls += results.Count(r => r == Sides);
         string Coin(int r) => Strings.Get(r == 1 ? "log.heads" : "log.tails");
         var comma = Strings.Get("list.comma");
         if (Count == 1)
@@ -968,6 +973,7 @@ public record CommanderDamageAction(int CommanderCardId, int Delta, int? Target 
         if (total == 0) p.CommanderDamage.Remove(CommanderCardId);
         else p.CommanderDamage[CommanderCardId] = total;
         p.Life -= change;
+        if (commander.Owner != p.Seat) g.Player(commander.Owner).Stats.CommanderDamage += change; // taking some back takes it back
 
         var what = Strings.Get(change > 0 ? "log.cmdDamage.took" : "log.cmdDamage.takenBack",
             new { player = p.Name, amount = Math.Abs(change), card = commander.Id.Name });

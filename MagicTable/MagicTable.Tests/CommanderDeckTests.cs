@@ -298,6 +298,17 @@ public class CommanderDeckTests
     }
 
     [Fact]
+    public void Changeling_IsEveryCreatureType()
+    {
+        var t = new TestGame(["Elvish Archdruid", "Universal Automaton"]);
+        t.Play(t.A, "Elvish Archdruid");
+        var automaton = t.Play(t.A, "Universal Automaton");
+        Assert.Equal(2, t.Power(automaton));
+        Assert.True(Rules.HasSubtype(automaton, "Elf"));
+        Assert.False(Rules.HasSubtype(automaton, "Forest"));
+    }
+
+    [Fact]
     public void InspiringCall_DrawsForEachCreatureWithACounter()
     {
         var t = new TestGame(["Inspiring Call", "Grizzly Bears", "Hill Giant"]);

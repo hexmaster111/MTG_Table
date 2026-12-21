@@ -3,7 +3,7 @@ import { loadDraft, openDeckBuilder } from '/deckbuilder.js';
 import { openTokenPicker } from '/tokenpicker.js';
 import { attachKeyboard } from '/keyboard.js';
 import { DICE_TRAY_SELECTOR, diceShown, diceTrayClick, diceTrayHtml, putAwayDice, throwDice } from '/dice.js';
-import { act, actionButtons, askAbilityX, boostText, bulkActions, cardActions, cardArt, changeCounter, COUNTER_PRESETS, counterName, recentCounters, cardHtml, choiceShown, closeReveal, commanderDamage, commanderDamageBadges, commanderDamageHtml, commanderTax, commanderTaxBadges, commanderTaxHtml, goToPhase, groupByType, libraryActions, looksDead, manaColors, phaseStrip, pipHtml, pipText, manaGroups, manaCountersHtml, manaPipsHtml, playerActions, ptOf, quickCountersHtml, redo, tapPick, tappedMana, undo, watchGame } from '/game.js';
+import { act, actionButtons, AWARD_ICONS, awardsHtml, recordsHtml, statsGridHtml, askAbilityX, boostText, bulkActions, cardActions, cardArt, changeCounter, COUNTER_PRESETS, counterName, recentCounters, cardHtml, choiceShown, closeReveal, commanderDamage, commanderDamageBadges, commanderDamageHtml, commanderTax, commanderTaxBadges, commanderTaxHtml, goToPhase, groupByType, libraryActions, looksDead, manaColors, phaseStrip, pipHtml, pipText, manaGroups, manaCountersHtml, manaPipsHtml, playerActions, ptOf, quickCountersHtml, redo, tapPick, tappedMana, undo, watchGame } from '/game.js';
 
 const $ = id => document.getElementById(id);
 const config = $('config');
@@ -45,30 +45,53 @@ document.documentElement.classList.toggle('mosaic', mosaic);
 // strip along the top, nothing is upside down) and shows one player's area at a time, starting with its own; the tabs
 // under the head switch to another player's area, or to the whole table (app.css html.viewer).
 const tabletSeat = +(location.pathname.match(/^\/tablet\/(\d+)/)?.[1] ?? 0);
+// Couch mode (/couch): a TV everyone watches from the couch while they play on their phones. Laid out like the player
+// tablet (upright, the head along the top), larger to read from across the room, without the buttons only a hand on
+// the screen would use. Always follows the turn: the active player's area, the whole table while they attack.
+const couch = location.pathname === '/couch';
+const viewer = tabletSeat > 0 || couch; // laid out to face one way (app.css html.viewer)
 let viewSeat = tabletSeat; // the seat shown; 0 = the whole table
-document.documentElement.classList.toggle('viewer', tabletSeat > 0);
+document.documentElement.classList.toggle('viewer', viewer);
+document.documentElement.classList.toggle('couch', couch);
 const savedScreen = localStorage.getItem('tableScreen');
-setScreenMode(mosaic || tabletSeat > 0 || (savedScreen ? savedScreen === 'tablet' : Math.max(innerWidth, innerHeight) < 1600), false);
+setScreenMode(mosaic || viewer || (savedScreen ? savedScreen === 'tablet' : Math.max(innerWidth, innerHeight) < 1600), false);
 screenMode.onclick = () => setScreenMode(!document.documentElement.classList.contains('tablet'), true);
-screenMode.hidden = mosaic || tabletSeat > 0;
+screenMode.hidden = mosaic || viewer;
 const mosaicBtn = $('mosaic');
-mosaicBtn.hidden = tabletSeat > 0;
+mosaicBtn.hidden = viewer;
 mosaicBtn.textContent = t(mosaic ? 'mosaic.setup' : 'mosaic.open');
 mosaicBtn.onclick = () => {
     if (mosaic) window.parent.postMessage({ mosaic: 'setup' }, location.origin);
     else location.href = '/mosaic';
 };
+// Switch this screen between the table and couch mode (not on a player tablet or a mosaic tile).
+const couchBtn = $('couch');
+couchBtn.hidden = tabletSeat > 0 || mosaic;
+couchBtn.textContent = t(couch ? 'couch.leave' : 'couch.open');
+couchBtn.onclick = () => location.href = couch ? '/table' : '/couch';
 
 // Tablet: the far row of seats normally faces the players on the other side; "upright" turns it to face the same
-// way as the near row (a tablet propped up, or held by one person). Remembered on this device.
+// way as the near row (a tablet propped up, or held by one person). "Follow the turn" turns every seat to face
+// whoever's turn it is: the near side on a near-row player's turn, the far side on a far-row player's (html.face-top,
+// set by followTurn on each render). Cycles off -> upright -> follow. Remembered on this device.
 const uprightBtn = $('upright');
-function setUpright(on) {
-    document.documentElement.classList.toggle('upright', on);
-    uprightBtn.textContent = t(on ? 'table.uprightOn' : 'table.uprightOff');
-    localStorage.setItem('tableUpright', on ? '1' : '');
+const UPRIGHT_MODES = ['', '1', 'follow'];
+let uprightMode = '';
+function setUpright(mode) {
+    uprightMode = UPRIGHT_MODES.includes(mode) ? mode : '';
+    document.documentElement.classList.toggle('upright', uprightMode !== '');
+    uprightBtn.textContent = t({ '': 'table.uprightOff', '1': 'table.uprightOn', follow: 'table.uprightFollow' }[uprightMode]);
+    localStorage.setItem('tableUpright', uprightMode);
+    followTurn();
 }
-setUpright(localStorage.getItem('tableUpright') === '1');
-uprightBtn.onclick = () => setUpright(!document.documentElement.classList.contains('upright'));
+// Follow mode: the whole table faces the far side while a far-row player has the turn.
+function followTurn() {
+    const top = uprightMode === 'follow' && !viewer && snap?.phase === 'Playing' && game
+        && snap.seats.slice(0, Math.ceil(snap.seats.length / 2)).some(s => s.seatIndex === game.activeSeat);
+    document.documentElement.classList.toggle('face-top', !!top);
+}
+setUpright(localStorage.getItem('tableUpright') ?? '');
+uprightBtn.onclick = () => setUpright(UPRIGHT_MODES[(UPRIGHT_MODES.indexOf(uprightMode) + 1) % UPRIGHT_MODES.length]);
 // Keyword rings and badges around the cards in play: on by default, can be turned off (app.css html.no-keywords).
 // The held card's big view keeps them either way. Remembered on this device.
 const keywordsBtn = $('keywords');
@@ -79,8 +102,14 @@ function setKeywords(on) {
 }
 setKeywords(localStorage.getItem('tableKeywords') !== 'off');
 keywordsBtn.onclick = () => setKeywords(document.documentElement.classList.contains('no-keywords'));
-// Whether a seat's box is drawn upside down (the far row, unless the table is upright).
-const flipped = el => !!el?.closest('.seat-row.top') && !document.documentElement.matches('.tablet.upright, .viewer');
+// Whether a seat's box is drawn upside down: the far row, unless the table is upright; every row while an upright
+// table follows a far-row player's turn.
+function flipped(el) {
+    const html = document.documentElement;
+    if (html.matches('.viewer')) return false;
+    if (!html.matches('.tablet.upright')) return !!el?.closest('.seat-row.top');
+    return !!el?.closest('.seat-row') && html.classList.contains('face-top');
+}
 
 // ---- Config ----
 
@@ -129,24 +158,59 @@ function renderSeats() {
 }
 
 // ---- Player tablet: tabs to switch whose area it shows (/tablet/{SeatIndex}) ----
+// "Follow the turn" (the last tab, remembered on this device): when the turn passes, show the new active player's
+// area. Only on a change of turn, so another tab can still be picked in between. When the active player opens the
+// Attack sheet on their phone, it switches to the whole table (attackers and blockers are on both sides).
+let tabFollow = localStorage.getItem('tabletFollow') === '1';
+let followedSeat = null; // the active seat last switched to
+let followedAttack = false; // the active player's phone had its Attack sheet open at the last render
+
+// Couch mode always follows, and goes a step further: the whole table from the moment the active player opens the
+// Attack sheet (or the turn reaches combat) until combat is over, then back to the active player. A tab tapped in
+// between stays until the next of those changes.
+function couchFollow(playing) {
+    const turnChanged = playing && game.activeSeat !== followedSeat;
+    const fighting = !!(playing && (game.attackSheet?.includes(game.activeSeat) || game.turnPhase === 'Combat'));
+    if (turnChanged || (followedAttack && !fighting)) viewSeat = playing ? game.activeSeat : 0;
+    if (fighting && (!followedAttack || turnChanged)) viewSeat = 0;
+    if (!playing) viewSeat = 0;
+    followedSeat = playing ? game.activeSeat : null;
+    followedAttack = fighting;
+}
 
 function renderTabs() {
     const tabs = $('seat-tabs');
-    tabs.hidden = !tabletSeat;
-    if (!tabletSeat) return;
+    tabs.hidden = !viewer;
+    if (!viewer) return;
+    const playing = snap.phase === 'Playing' && game;
+    if (couch) couchFollow(playing);
+    else {
+        if (tabFollow && playing && game.activeSeat !== followedSeat) viewSeat = game.activeSeat;
+        followedSeat = playing ? game.activeSeat : null;
+        const attacking = !!(playing && game.attackSheet?.includes(game.activeSeat));
+        if (tabFollow && attacking && !followedAttack) viewSeat = 0;
+        followedAttack = attacking;
+    }
     if (viewSeat && !snap.seats.some(s => s.seatIndex === viewSeat)) viewSeat = 0; // the seat went away
     document.documentElement.classList.toggle('focus', viewSeat > 0);
-    const playing = snap.phase === 'Playing' && game;
     setHtml(tabs, snap.seats.map(s => {
         const p = playing ? game.players.find(p => p.seat === s.seatIndex) : null;
         const cls = [s.seatIndex === viewSeat && 'on', s.seatIndex === tabletSeat && 'mine',
             playing && game.activeSeat === s.seatIndex && 'turn', p?.lost && 'lost'].filter(Boolean).join(' ');
         return `<button class="${cls}" data-view="${s.seatIndex}"><span class="tab-name">${esc(seatName(snap, s.seatIndex))}</span>${
             p ? ` <b class="tab-life">${p.life}</b>` : ''}</button>`;
-    }).join('') + `<button class="${viewSeat ? '' : 'on'}" data-view="0">${th('tablet.wholeTable')}</button>`);
+    }).join('') + `<button class="${viewSeat ? '' : 'on'}" data-view="0">${th('tablet.wholeTable')}</button>`
+        + (couch ? '' : `<button class="follow${tabFollow ? ' on' : ''}" data-follow aria-pressed="${tabFollow}">${th('tablet.followTurn')}</button>`));
 }
 
 $('seat-tabs').onclick = e => {
+    if (e.target.closest('[data-follow]')) {
+        tabFollow = !tabFollow;
+        localStorage.setItem('tabletFollow', tabFollow ? '1' : '');
+        followedSeat = null; // turning it on jumps to the active player now
+        render();
+        return;
+    }
     const view = e.target.closest('[data-view]')?.dataset.view;
     if (view == null || +view === viewSeat) return;
     viewSeat = +view;
@@ -350,6 +414,8 @@ const keptWalker = (c, target) => c.attackWalker != null && target === c.attackT
 
 // Cards keep their element between renders so a card being dragged (or its image) isn't thrown away.
 function syncField(field, p) {
+    // The camera over this field (GameState.Frame): cards are drawn this many times the usual size (app.css --zoom).
+    field.style.setProperty('--zoom', p.zoom ?? 1);
     const seen = new Set();
     let rank = 0; // the battlefield comes sorted by Z, which grows all game: its rank keeps z-index small (under .frontline's labels)
     for (const c of p.battlefield) {
@@ -1863,6 +1929,7 @@ function render() {
     if (!snap) return;
     renderConfig();
     renderTabs();
+    followTurn();
     renderSeats();
     renderCenter();
     renderGameHead();
@@ -1874,7 +1941,7 @@ function render() {
     $('library-open').hidden = snap.phase !== 'Lobby';
     $('info-url').hidden = snap.phase !== 'Lobby';
     $('info-url').textContent = t('info.url', { url: `${info.phoneBaseUrl}/info` });
-    $('tablet-url').hidden = snap.phase !== 'Lobby' || tabletSeat > 0;
+    $('tablet-url').hidden = snap.phase !== 'Lobby' || viewer;
     $('tablet-url').textContent = t('tablet.url', { url: `${info.phoneBaseUrl}/tablet/1` });
     if (library.open) renderLibrary(); // "in use by" follows seats picking things
 }
@@ -1882,13 +1949,15 @@ function render() {
 // ---- Game stats: everyone's numbers and the awards (Game/GameStats.cs). Opens by itself once one player is left. ----
 
 const stats = { open: false, data: null, shownOver: false, loading: false };
-const AWARD_ICONS = { winner: '👑', cardsPlayed: '🃏', spellsCast: '✨', landsPlayed: '⛰️', cardsDrawn: '📚', damage: '⚔️',
-    biggestHit: '💥', attackers: '🐗', tokens: '🏭', lifeGained: '💚', creaturesLost: '🪦' };
 
+// With no game going, just the table's records (/api/V1/records).
 async function loadStats() {
     if (stats.loading) return;
     stats.loading = true;
-    try { stats.data = await fetch('/api/V1/game/stats').then(r => r.ok ? r.json() : null); }
+    try {
+        stats.data = game ? await fetch('/api/V1/game/stats').then(r => r.ok ? r.json() : null) : null;
+        if (!stats.data) stats.data = { records: await getJson('/api/V1/records'), players: [], awards: [], recordsOnly: true };
+    }
     catch { stats.data = null; }
     finally { stats.loading = false; }
     renderStats();
@@ -1898,26 +1967,27 @@ function renderStats() {
     const d = stats.data;
     $('stats').hidden = !stats.open || !d;
     if ($('stats').hidden) return;
-    const nameOf = seat => d.players.find(p => p.seat === seat)?.name ?? '';
+    $('stats-inner').classList.toggle('records-only', !!d.recordsOnly);
+    setHtml($('stats-records'), recordsHtml(d.records));
+    if (d.recordsOnly) {
+        $('stats-title').textContent = t('records.title');
+        $('stats-turn').textContent = '';
+        return;
+    }
     $('stats-title').textContent = t(d.over ? 'stats.overTitle' : 'stats.title');
     $('stats-turn').textContent = t('stats.turnLine', { turn: d.turn });
-    setHtml($('stats-awards'), d.awards.map(a => `<div class="award${a.key === 'winner' ? ' winner' : ''}">
-        <span class="award-icon">${AWARD_ICONS[a.key] ?? '🏅'}</span>
-        <div><div><b>${esc(a.title)}</b> · ${esc(a.seats.map(nameOf).join(', '))}</div><div class="muted small">${esc(a.description)}</div></div></div>`).join('')
-        || `<span class="muted">${th('choice.none')}</span>`);
-    const keys = d.players[0]?.lines.map(l => [l.key, l.label]) ?? [];
-    const best = Object.fromEntries(keys.map(([k]) => [k, Math.max(...d.players.map(p => p.lines.find(l => l.key === k).value))]));
-    setHtml($('stats-table'), `<table class="stats-grid"><thead><tr><th></th>${d.players.map(p =>
-            `<th>${esc(p.name)}<div class="muted small">${p.lost ? th('stats.lost') : th('stats.life', { n: p.life })}</div></th>`).join('')}</tr></thead>
-        <tbody>${keys.map(([k, label]) => `<tr><td>${esc(label)}</td>${d.players.map(p => {
-            const v = p.lines.find(l => l.key === k).value;
-            return `<td class="${v > 0 && v === best[k] && d.players.length > 1 ? 'best' : ''}">${v}</td>`;
-        }).join('')}</tr>`).join('')}</tbody></table>`);
+    setHtml($('stats-awards'), awardsHtml(d));
+    setHtml($('stats-table'), statsGridHtml(d));
 }
 
 // Follows the game: opens once when it is over, and keeps the numbers current while open.
 function followStats() {
-    if (!game) { stats.open = false; stats.shownOver = false; stats.data = null; renderStats(); return; }
+    if (!game) {
+        if (!stats.data?.recordsOnly) { stats.open = false; stats.data = null; }
+        stats.shownOver = false;
+        renderStats();
+        return;
+    }
     const over = game.players.length > 1 && game.players.filter(p => !p.lost).length <= 1;
     if (over && !stats.shownOver) { stats.shownOver = true; stats.open = true; }
     if (!over) stats.shownOver = false; // undone: open again when it's over again
@@ -1926,6 +1996,51 @@ function followStats() {
 
 $('stats-open').onclick = () => { stats.open = true; loadStats(); };
 $('stats-close').onclick = () => { stats.open = false; renderStats(); };
+$('records-open').onclick = () => { stats.open = true; stats.data = null; loadStats(); };
+
+// ---- Records broken: a table record (TableRecords.cs) beaten in this game gets a little celebration, facing both
+// sides of the table, each time someone new takes it. Ones already beaten when the table (re)loads aren't shown. ----
+
+const recordsSeen = { keys: null, queue: [], showing: false };
+
+function followRecords() {
+    const breaks = game?.records ?? [];
+    if (!game) { recordsSeen.keys = null; recordsSeen.queue = []; return; }
+    const keyOf = b => `${b.key}:${b.seats.join(',')}`;
+    if (!recordsSeen.keys) { recordsSeen.keys = new Set(breaks.map(keyOf)); return; }
+    for (const b of breaks) {
+        if (recordsSeen.keys.has(keyOf(b))) continue;
+        recordsSeen.keys.add(keyOf(b));
+        recordsSeen.queue.push(b);
+    }
+    showNextRecord();
+}
+
+function showNextRecord() {
+    if (recordsSeen.showing || !recordsSeen.queue.length) return;
+    const b = recordsSeen.queue.shift();
+    recordsSeen.showing = true;
+    const names = esc(b.seats.map(s => seatName(snap, s)).join(t('list.comma')));
+    const one = cls => `<figure class="${cls}"><div class="rb-burst">${AWARD_ICONS[b.key] ?? '🏅'}</div>
+        <div class="rb-title">${th('records.broken')}</div>
+        <div class="rb-text">${th('records.brokenText', { name: names, label: esc(b.label), value: b.value })}</div>
+        <div class="muted small">${th('records.brokenWas', { value: b.previous, name: esc(b.previousName) })}</div></figure>`;
+    const box = $('record-break');
+    box.innerHTML = one('far') + one('near');
+    box.hidden = false;
+    const done = () => {
+        if (box.hidden) return;
+        box.hidden = true;
+        recordsSeen.showing = false;
+        showNextRecord();
+    };
+    box.onclick = done;
+    box.getAnimations({ subtree: true }).forEach(a => a.cancel());
+    box.classList.remove('play');
+    void box.offsetWidth; // restart the CSS animation
+    box.classList.add('play');
+    setTimeout(done, 4200);
+}
 
 // ---- Library: saved decks, backgrounds and sleeves ----
 
@@ -2029,6 +2144,7 @@ watchGame(null, g => {
     if (!g) selections.clear(); // card ids start again from 1 in the next game
     if (!animating) render();
     followStats();
+    followRecords();
     followRolls();
 });
 
@@ -2069,6 +2185,10 @@ let draftsChecked = false;
 watchLobby(s => {
     const libraryChanged = snap && s.libraryVersion !== snap.libraryVersion;
     snap = s;
+    // A game starting on a tablet table: seats face whose turn it is (setUpright's follow mode), whatever it was set to
+    // before. The menu can still change it during the game. Not on a reload mid-game (lastPhase is null then).
+    if (s.phase === 'Playing' && lastPhase && lastPhase !== 'Playing' && !viewer
+        && document.documentElement.classList.contains('tablet')) setUpright('follow');
     if (library.open && libraryChanged) loadLibrary(); // a phone uploaded or a deck was saved
     if (!animating) render();
     // The page was reloaded with deck builders open: open them again, with any unsaved changes.

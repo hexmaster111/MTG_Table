@@ -1,7 +1,7 @@
 import { art, esc, getJson, installSteppers, pasteDeck, postJson, seatName, setHtml, t, th, thn, uploadMany, watchLobby } from '/common.js';
 import { loadDraft, openDeckBuilder } from '/deckbuilder.js';
 import { openTokenPicker } from '/tokenpicker.js';
-import { act, actionButtons, askAbilityX, boostText, cardActions, cardArt, cardHtml, castAction, changeCounter, chooseOption, choiceShown, closeReveal, commanderDamage, commanderDamageBadges, commanderDamageHtml, commanderTax, commanderTaxBadges, commanderTaxHtml, goToPhase, libraryActions, looksDead, manaColors, manaGroups, manaCountersHtml, manaPipsHtml, pickMana, playerActions, ptOf, quickCountersHtml, redo, setManaSources, splitStyle, phaseStrip, pipText, tapPick, tappedMana, undo, watchGame } from '/game.js';
+import { act, actionButtons, askAbilityX, awardsHtml, recordsHtml, statsGridHtml, boostText, cardActions, cardArt, cardHtml, castAction, changeCounter, chooseOption, choiceShown, closeReveal, commanderDamage, commanderDamageBadges, commanderDamageHtml, commanderTax, commanderTaxBadges, commanderTaxHtml, goToPhase, libraryActions, looksDead, manaColors, manaGroups, manaCountersHtml, manaPipsHtml, pickMana, playerActions, ptOf, quickCountersHtml, redo, setManaSources, splitStyle, phaseStrip, pipText, tapPick, tappedMana, undo, watchGame } from '/game.js';
 import { DICE_TRAY_SELECTOR, diceTrayClick, diceTrayHtml, flingFromPhone } from '/dice.js';
 
 const $ = id => document.getElementById(id);
@@ -151,6 +151,9 @@ function render() {
     $('deck').disabled = $('deck-file').disabled = $('deck-paste').disabled = $('leave').disabled = !lobby;
     $('deck-edit').disabled = !me.deckUuid;
     $('ready').hidden = !lobby;
+    const joined = snap.seats.filter(s => s.joined);
+    $('start-game').hidden = !lobby || !me.ready || joined.some(s => !s.ready);
+    $('last-stats').hidden = !lobby;
     $('ready').disabled = !me.deckUuid;
     $('ready').textContent = t(me.ready ? 'seat.notReady' : 'seat.ready');
     $('ready').classList.toggle('primary', !me.ready);
@@ -246,7 +249,7 @@ function openCardAt(cardId, back = null) {
 }
 
 /** "Do it" straight away, or "Choose…" when it opens a menu first (targets to pick, mana to pay with, an X). */
-const doLabel = (h, ab = null) => th(h.choices?.some(ch => choiceShown(ch, h.choices.map(() => [])) && ch.options?.length) || ab?.mana || ab?.hasX ? 'hint.doMenu' : 'hint.do');
+const doLabel = (h, ab = null) => h.doText ? esc(h.doText) : th(h.choices?.some(ch => choiceShown(ch, h.choices.map(() => [])) && ch.options?.length) || ab?.mana || ab?.hasX ? 'hint.doMenu' : 'hint.do');
 
 function hintsHtml(hints) {
     return hints.map((h, i) => {
@@ -256,7 +259,7 @@ function hintsHtml(hints) {
             const many = (h.count ?? 1) > 1;
             const doIt = h.supported ? `<button class="primary" data-hint-go="${i}"${h.blocked ? ` disabled title="${esc(h.blocked)}"` : ''}>${doLabel(h)}</button>` : '';
             const doAll = h.supported && many ? `<button class="primary" data-hint-all="${i}">${th('hint.doAll', { n: h.count })}</button>` : '';
-            const skip = h.supported ? (h.optional ? `<button data-hint-skip="${h.pendingId}">${th('hint.skip')}</button>` : '')
+            const skip = h.supported ? (h.optional ? `<button data-hint-skip="${h.pendingId}">${h.skipText ? esc(h.skipText) : th('hint.skip')}</button>` : '')
                 : `<button data-hint-skip="${h.pendingId}"${many ? ' data-all="1"' : ''}>${th(many ? 'hint.doneByHandAll' : 'hint.doneByHand', { n: h.count })}</button>`;
             const skipAll = h.supported && h.optional && many ? `<button data-hint-skip="${h.pendingId}" data-all="1">${th('hint.skipAll', { n: h.count })}</button>` : '';
             return `<div class="hint"><span><b>${th('hint.trigger', { card: esc(h.card ?? '') })}</b>${many ? ` <span class="badge">×${h.count}</span>` : ''} ${esc(h.text)}${moreHtml(h.text, h.cardIds?.[0], `data-hint-more="${i}"`)}${h.supported ? h.byHand ? ` <i class="muted">${th('hint.partlyByHand', { parts: esc(h.byHand.join(' ')) })}</i>` : '' : ` <i class="muted">${th('hint.byHand')}</i>`}${h.blocked ? ` <i class="muted">⏳ ${esc(h.blocked)}</i>` : ''}</span>${doIt}${doAll}${skip}${skipAll}</div>`;
@@ -311,6 +314,9 @@ function setColumns(n) {
 }
 
 let bfSeat = seatIndex; // whose battlefield the Battlefield section shows
+let bfTurn = null; // the turn bfSeat last followed: when the turn passes, the tabs move to the player whose turn it is
+// "Follow turn" (after the player tabs, like a player tablet's): on unless turned off, remembered on this phone.
+let bfFollow = localStorage.getItem('bfFollow') !== 'off';
 let bfZone = 'Battlefield'; // and which zone: Battlefield, Graveyard, Exile, Command, or All of them
 const OPEN_ZONES = ['Battlefield', 'Graveyard', 'Exile', 'Command'];
 let logOpen = false, fullLog = null;
@@ -392,11 +398,18 @@ $('log-more').onclick = () => {
 // before casting from the hand) and my other cards (tap for what to do). Anyone else's: to look at them closely.
 
 function renderBattlefield() {
+    // Follow the turn: a new turn shows the active player's battlefield (a tab tapped meanwhile stays until then).
+    const turnKey = `${game.turn}:${game.activeSeat}`;
+    if (turnKey !== bfTurn) {
+        bfTurn = turnKey;
+        if (bfFollow && game.players.some(p => p.seat === game.activeSeat)) bfSeat = game.activeSeat;
+    }
     if (!game.players.some(p => p.seat === bfSeat)) bfSeat = seatIndex;
     const p = game.players.find(p => p.seat === bfSeat);
     const mineShown = bfSeat === seatIndex;
     setHtml($('bf-tabs'), game.players.map(pl => `<button data-bf-seat="${pl.seat}" class="${pl.seat === bfSeat ? 'on' : ''}">${
-        pl.seat === seatIndex ? th('bf.you') : esc(pl.name)}</button>`).join(''));
+        pl.seat === seatIndex ? th('bf.you') : esc(pl.name)}</button>`).join('')
+        + `<button class="follow${bfFollow ? ' on' : ''}" data-bf-follow aria-pressed="${bfFollow}">${th('tablet.followTurn')}</button>`);
     const withCount = (z, name) => z === 'Battlefield' || z === 'All' ? name : th('zone.withCount', { zone: name, count: p[z.toLowerCase()].length });
     setHtml($('bf-zones'), [...OPEN_ZONES, 'All'].map(z => `<button data-bf-zone="${z}" class="${z === bfZone ? 'on' : ''}">${
         withCount(z, th(`zoneTab.${z}`))}</button>`).join(''));
@@ -478,7 +491,7 @@ async function fetchLibrary() {
 const runAction = (list, id) => list.find(a => a.id === id)?.run(seatIndex);
 
 $('game').onclick = e => {
-    const el = e.target.closest('[data-stack-resolve],[data-stack-pass],[data-stack-respond],[data-stack-card],[data-roll-close],[data-reveal-open],[data-reveal-close],[data-back-in],[data-go-out],[data-not-dead],[data-mopen],[data-phase],[data-life],[data-card],[data-top-card],[data-action],[data-start],[data-browse],[data-cmd-dmg],[data-cmd-tax],[data-cols],[data-bf-seat],[data-bf-zone],[data-bf-card],[data-bf-pick],[data-mgroup],[data-untap-mana],[data-hint],[data-hint-cast],[data-hint-go],[data-hint-all],[data-hint-skip],[data-hint-more],[data-mana-seg],[data-played-open],' + DICE_TRAY_SELECTOR);
+    const el = e.target.closest('[data-stack-resolve],[data-stack-pass],[data-stack-respond],[data-stack-card],[data-roll-close],[data-reveal-open],[data-reveal-close],[data-back-in],[data-go-out],[data-not-dead],[data-mopen],[data-phase],[data-life],[data-card],[data-top-card],[data-action],[data-start],[data-browse],[data-cmd-dmg],[data-cmd-tax],[data-cols],[data-bf-seat],[data-bf-follow],[data-bf-zone],[data-bf-card],[data-bf-pick],[data-mgroup],[data-untap-mana],[data-hint],[data-hint-cast],[data-hint-go],[data-hint-all],[data-hint-skip],[data-hint-more],[data-mana-seg],[data-played-open],' + DICE_TRAY_SELECTOR);
     if (!el) return;
     if (el.dataset.revealClose !== undefined) return closeReveal();
     if (el.dataset.rollClose !== undefined) return postJson('/api/V1/game/roll/close', {});
@@ -517,6 +530,12 @@ $('game').onclick = e => {
     }
     if (el.dataset.bfSeat) {
         bfSeat = +el.dataset.bfSeat;
+        return render();
+    }
+    if (el.dataset.bfFollow !== undefined) {
+        bfFollow = !bfFollow;
+        localStorage.setItem('bfFollow', bfFollow ? '' : 'off');
+        if (bfFollow) bfTurn = null; // turning it on jumps to the active player now
         return render();
     }
     if (el.dataset.bfCard) return openSheet({ type: 'card', cardId: +el.dataset.bfCard, zone: el.dataset.bfZone ?? 'Battlefield', seat: bfSeat });
@@ -580,7 +599,7 @@ $('token-open').onclick = () => {
     openTokenPicker($('token-sheet'), { seat: seatIndex, onClose: () => document.body.classList.remove('building') });
 };
 installSteppers();
-$('g-undo').onclick = () => undo();
+$('g-undo').onclick = () => undo(seatIndex);
 $('g-redo').onclick = () => redo();
 
 // ---- Sheet: one card's actions, or the library (search / top N) ----
@@ -592,7 +611,8 @@ let sheet = null; // { type: 'card', cardId, zone, seat?, back? } | { type: 'lib
 let library = null; // my library, top first, fetched when the sheet opens and after each change while it's open
 let sheetActions = [];
 
-// Tell the table this player is looking at their library (search / top N / scry), or stopped. Best effort, no alerts.
+// Tell the table this player is looking at their library (search / top N / scry), has the Attack sheet open, or
+// stopped. Best effort, no alerts.
 let browsing = null;
 function setBrowsing(kind, count = 0) {
     const key = kind && `${kind}:${count}`;
@@ -607,6 +627,7 @@ async function openSheet(s) {
     sheet = s;
     if (s.type === 'library') setBrowsing(s.top ? 'top' : 'search', s.top ?? 0);
     else if (s.type === 'scry') setBrowsing('scry', s.n);
+    else if (s.type === 'attack') setBrowsing('attack'); // a tablet following the turn switches to the whole table
     else if (!s.back) setBrowsing(null);
     $('sheet').hidden = false;
     document.body.classList.add('building');
@@ -676,14 +697,16 @@ function chooseHtml() {
             const caption = `${esc(label)}${ids.length > 1 ? ` ×${ids.length}` : ''}${n ? ` · ${th('choice.picked', { n })}` : ''}`;
             const artUuid = artOf.get(label);
             return artUuid
-                ? `<button class="choice-card${n ? ' primary' : ''}" data-choose="${i}" data-label="${esc(label)}"><img src="${cardArt.thumb(artUuid)}" alt="" draggable="false" loading="lazy"><span>${caption}</span></button>`
+                ? `<button class="choice-card${n ? ' primary' : ''}" data-choose="${i}" data-label="${esc(label)}"><img src="${(columns <= 2 ? cardArt.full : cardArt.thumb)(artUuid)}" alt="" draggable="false" loading="lazy"><span>${caption}</span></button>`
                 : `<button class="${n ? 'primary' : ''}" data-choose="${i}" data-label="${esc(label)}">${caption}</button>`;
         }).join('');
         const power = ch.crewPower ? picks.reduce((n, id) => n + (ch.options.find(o => o.id === id)?.power ?? 0), 0) : 0;
         const help = ch.crewPower ? th('choice.crewPower', { n: ch.crewPower, power })
             : ch.min === ch.max ? th('choice.pickExactly', { n: ch.max }) : th('choice.pickUpTo', { n: ch.max });
-        return `<h3>${esc(ch.prompt)} <small class="muted">${help}</small></h3>
-            <div class="options">${buttons || `<span class="muted">${th('choice.none')}</span>`}</div>
+        // Card options (art) get the same cards-per-row picker as the hand; text options stay a row of buttons.
+        const cards = artOf.size > 0;
+        return `<div class="row-between"><h3>${esc(ch.prompt)} <small class="muted">${help}</small></h3>${cards ? columnPicker() : ''}</div>
+            <div class="options${cards ? ' choice-grid' : ''}">${buttons || `<span class="muted">${th('choice.none')}</span>`}</div>
             ${picks.length ? `<div><button class="small" data-choose-clear="${i}">${th('choice.clear')}</button></div>` : ''}`;
     }).join('');
     const ready = sheet.choices.every((ch, i) => !choiceShown(ch, sheet.picks) || sheet.picks[i].length >= Math.min(ch.min, ch.options.length)
@@ -834,7 +857,7 @@ function renderSheet() {
 }
 
 $('sheet').onclick = async e => {
-    const el = e.target.closest('[data-attack-one],[data-attack-walker-one],[data-block-one],[data-leave-combat],[data-attack-pick],[data-attack-target],[data-attack-walker],[data-attack-go],[data-attack-back],[data-attack-all],[data-attack-none],[data-close],[data-card],[data-action],[data-cols],[data-scry-move],[data-scry-shift],[data-scry-done],[data-shuffle-close],[data-show-all],[data-to-command],[data-counter],[data-pick-count],[data-pick-target],[data-pick-from],[data-pick-mode],[data-pick-to],[data-pick-go],[data-pick-back],[data-pick-card],[data-pick-done],[data-ability],[data-choose],[data-choose-clear],[data-choose-go],[data-choose-skip],[data-choose-more],[data-attached-open]');
+    const el = e.target.closest('[data-attack-one],[data-attack-walker-one],[data-block-one],[data-leave-combat],[data-attack-pick],[data-attack-target],[data-attack-walker],[data-attack-go],[data-attack-back],[data-attack-all],[data-attack-none],[data-attack-peek],[data-bf-card],[data-mopen],[data-close],[data-card],[data-action],[data-cols],[data-scry-move],[data-scry-shift],[data-scry-done],[data-shuffle-close],[data-show-all],[data-to-command],[data-counter],[data-pick-count],[data-pick-target],[data-pick-from],[data-pick-mode],[data-pick-to],[data-pick-go],[data-pick-back],[data-pick-card],[data-pick-done],[data-ability],[data-choose],[data-choose-clear],[data-choose-go],[data-choose-skip],[data-choose-more],[data-attached-open]');
     if (!el) return;
     if (sheet?.type === 'choose' && el.dataset.close === undefined && el.dataset.cols === undefined) return onChooseClick(el);
     if (sheet?.type === 'attack' && el.dataset.close === undefined) return onAttackClick(el);
@@ -875,6 +898,8 @@ $('sheet').onclick = async e => {
     if (!a) return;
     await a.run(seatIndex);
     if (sheet.type === 'library') return openSheet(sheet); // reshuffled: refetch
+    // Looking at the top of the library (top card / top N) and sent one to the graveyard or exile: done looking.
+    if (sheet.back?.type === 'library' && sheet.back.top && /^to(Graveyard|Exile)/.test(a.id)) return closeSheet();
     if (sheet.back) return openSheet(sheet.back); // moved a card out of the library / sideboard: back to the list
     if (!/^(plus|minus|loyalty|charge|counter)/.test(a.id)) closeSheet();
 };
@@ -941,6 +966,13 @@ const pickOf = s => s.walker != null ? { walker: s.walker } : { target: s.target
 const pickName = p => p.walker != null ? anyOnField(p.walker)?.name ?? '?' : game.players.find(o => o.seat === p.target)?.name ?? '?';
 /** Can attack now (for "All"): untapped, not summoning sick, no defender. */
 const canAttackNow = c => !c.tapped && !c.sick && !(c.keywords ?? []).includes('defender');
+/** The opponent picked on the Attack sheet (a planeswalker's controller when one is picked). */
+const attackFoe = (s, walkers = opponentWalkers()) => {
+    const w = walkers.find(x => x.w.cardId === s.walker);
+    return w ? w.o : opponentsIn().find(o => o.seat === s.target);
+};
+/** The Attack sheet shows the picked opponent's cards (kept on or off per phone). */
+let attackPeek = localStorage.attackPeek === '1';
 
 function attackHtml() {
     const s = sheet;
@@ -970,6 +1002,11 @@ function attackHtml() {
         ? th('attack.go', { name: esc([...byName.keys()][0] ?? (walker?.name ?? opps.find(o => o.seat === s.target)?.name ?? '?')), n: s.picked.size })
         : th('attack.goMany', { n: s.picked.size, who: esc([...byName].map(([n, k]) => `${n} ${k}`).join(t('list.comma'))) });
     const allable = ready.filter(canAttackNow);
+    // Whose cards to look at before attacking: the picked player's, or the picked planeswalker's controller's.
+    const foe = attackFoe(s, walkers);
+    const peek = foe ? `<div class="options"><button data-attack-peek>${th(attackPeek ? 'attack.peekHide' : 'attack.peekShow', { name: esc(foe.name) })}</button></div>
+        ${attackPeek ? `<div class="attack-peek"><div class="muted small">${th('bf.counts', { hand: foe.handCount, library: foe.libraryCount })}</div>
+            ${battlefieldHtml(foe, false)}</div>` : ''}` : '';
     return `<h2>${th('attack.title')}</h2>
         ${myTurn ? '' : `<div class="cast-blocked">⚠ ${th('attack.notYourTurn')}</div>`}
         <h3>${th('attack.who')}</h3>
@@ -977,6 +1014,7 @@ function attackHtml() {
             walkers.map(({ w, o }) => `<button data-attack-walker="${w.cardId}" class="${w === walker ? 'on' : ''}">${
                 th('combat.attackWalker', { name: esc(w.name ?? ''), player: esc(o.name), loyalty: w.counters?.loyalty ?? 0 })}</button>`).join('')}</div>
         ${opps.length > 1 || walkers.length ? `<div class="muted small">${th('attack.manyHelp')}</div>` : ''}
+        ${peek}
         <div class="row-between"><h3>${th('attack.with')}</h3>${columnPicker()}</div>
         ${allable.length ? `<div class="options"><button data-attack-all>${th('attack.all', { n: allable.length, name: esc(walker?.name ?? opps.find(o => o.seat === s.target)?.name ?? '?') })}</button>${
             s.picked.size ? `<button data-attack-none>${th('attack.clear')}</button>` : ''}</div>` : ''}
@@ -990,7 +1028,15 @@ function attackHtml() {
 async function onAttackClick(el) {
     const s = sheet, d = el.dataset;
     if (d.cols) return setColumns(+d.cols);
-    if (d.attackPick) {
+    // One of the opponent's cards (or a land stack's ⋯): its sheet, then Back to the Attack sheet as it was.
+    if (d.bfCard || d.mopen) {
+        const foe = attackFoe(s);
+        return foe && openSheet({ type: 'card', cardId: +(d.bfCard || d.mopen), zone: 'Battlefield', seat: foe.seat, back: s });
+    }
+    if (d.attackPeek !== undefined) {
+        attackPeek = !attackPeek;
+        localStorage.attackPeek = attackPeek ? '1' : '';
+    } else if (d.attackPick) {
         const c = cardOnField(+d.attackPick);
         if (!c || c.tapped) return;
         if (!s.picked.delete(c.cardId) && (s.target != null || s.walker != null)) s.picked.set(c.cardId, pickOf(s));
@@ -1394,6 +1440,7 @@ watchGame(seatIndex, g => {
     game = g;
     mine = g?.players.find(p => p.seat === seatIndex) ?? null;
     render();
+    followStats();
 });
 
 watchLobby(s => {
@@ -1411,16 +1458,80 @@ watchLobby(s => {
 });
 let draftChecked = false;
 
+// ---- Game stats (Game/GameStats.cs): awards, everyone's numbers and the table's records, on the phone. Opens by
+// itself once one player is left; after New Game, the Stats button in the lobby shows the game that just ended. Once
+// the game is over it also has New Game, so a couch game never needs a hand on the TV. ----
+
+const stats = { open: false, data: null, shownOver: false, loading: false };
+
+async function loadStats() {
+    if (stats.loading) return;
+    stats.loading = true;
+    try {
+        stats.data = await fetch(`/api/V1/game/stats${game ? '' : '?last=true'}`).then(r => r.ok ? r.json() : null);
+        if (!stats.data) stats.data = { records: await getJson('/api/V1/records'), players: [], awards: [], recordsOnly: true };
+    }
+    catch { stats.data = null; }
+    finally { stats.loading = false; }
+    renderStats();
+}
+
+function renderStats() {
+    const box = $('stats-sheet'), d = stats.data;
+    box.hidden = !stats.open || !d;
+    if (box.hidden) return;
+    const records = `<section><h3>${th('records.title')}</h3>${recordsHtml(d.records)}</section>`;
+    const close = `<button data-close>${th('button.close')}</button>`;
+    if (d.recordsOnly) {
+        setHtml(box, `<button class="sheet-close" data-close>${th('button.close')}</button><h2>${th('records.title')}</h2>
+            ${records}<div class="sheet-bar">${close}</div>`);
+        return;
+    }
+    const title = !game ? 'stats.lastTitle' : d.over ? 'stats.overTitle' : 'stats.title';
+    setHtml(box, `<button class="sheet-close" data-close>${th('button.close')}</button>
+        <h2>${th(title)} <small class="muted">${th('stats.turnLine', { turn: d.turn })}</small></h2>
+        <section><h3>${th('stats.awards')}</h3>${awardsHtml(d)}</section>
+        <section><div class="stats-scroll">${statsGridHtml(d, seatIndex)}</div></section>
+        ${records}
+        <div class="sheet-bar">${close}${game && d.over ? `<button class="primary danger" data-new-game>${th('stats.newGame')}</button>` : ''}</div>`);
+}
+
+function openStats() {
+    stats.open = true;
+    loadStats();
+}
+
+// Follows the game: opens once when it is over (again if an undo takes that back and it ends again), and keeps the
+// numbers current while open.
+function followStats() {
+    const over = !!game && game.players.length > 1 && game.players.filter(p => !p.lost).length <= 1;
+    if (over && !stats.shownOver) { stats.shownOver = true; stats.open = true; }
+    if (!over) stats.shownOver = false;
+    if (stats.open) loadStats();
+}
+
+$('stats-open').onclick = openStats;
+$('last-stats').onclick = openStats;
+$('start-game').onclick = () => postJson('/api/V1/lobby/start').catch(() => {});
+$('stats-sheet').onclick = e => {
+    if (e.target.closest('[data-close]')) {
+        stats.open = false;
+        renderStats();
+    } else if (e.target.closest('[data-new-game]') && confirm(t('table.endConfirm')))
+        postJson('/api/V1/lobby/new-game').then(() => { stats.open = false; renderStats(); }, () => {});
+};
+
 // ---- Browser back button: backs out of the open dialog instead of leaving the page ----
 // While any dialog is open there is one extra history entry. Back pops it, and that presses the topmost dialog's own
 // back / close button (a card opened from the library list goes back to the list). In the deck builder back closes
 // a card preview, otherwise cancels the builder outright (unsaved changes are dropped without asking).
 // If something is still open afterwards the entry is pushed again; closing the last dialog by hand removes it.
-const dialogs = ['builder', 'token-sheet', 'sheet'].map(id => $(id)); // topmost first
+const dialogs = ['builder', 'stats-sheet', 'token-sheet', 'sheet'].map(id => $(id)); // topmost first
 const visible = el => el && el.offsetParent !== null;
 const backButtons = {
     builder: '[data-act="close-preview"]',
     'token-sheet': '[data-arts-back], [data-close]',
+    'stats-sheet': '[data-close]',
     sheet: '[data-close]',
 };
 let backGuard = false, ownBacks = 0;

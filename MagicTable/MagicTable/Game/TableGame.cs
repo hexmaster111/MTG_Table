@@ -102,7 +102,8 @@ public record PlayerView(
     string? LibraryStamp, // own phone only: changes whenever the library does (order included), so it knows to refetch
     bool Lost, // out of the game (LoseAction)
     CardView? TopCard = null, // own phone only, when a card lets them look at the top of their library any time (Vivien)
-    string[]? Reminders = null); // the active player's start of turn not done yet: "untap", "draw" (Advisor.Reminders) // own phone only, when a card lets them look at the top of their library any time (Vivien)
+    string[]? Reminders = null, // the active player's start of turn not done yet: "untap", "draw" (Advisor.Reminders)
+    double Zoom = 1); // the camera over their battlefield (GamePlayer.Zoom): the table draws its cards this much bigger or smaller
 
 /// <summary>A card that has been in a command zone; commanders are public wherever they are.</summary>
 public record CommanderView(int CardId, int Owner, string Name, string? ArtUuid, int Tax);
@@ -128,7 +129,9 @@ public record GameSnapshot(
     PromptView[]? Prompts, // table only: see PromptView
     CombatView? Combat,
     RollView? Roll, // the latest roll, thrown onto the table when its Seq is new
-    StackView[]? Stack = null); // spells cast and waiting to resolve, top (cast last) first; null when none
+    StackView[]? Stack = null, // spells cast and waiting to resolve, top (cast last) first; null when none
+    RecordBreak[]? Records = null, // table only: the table records this game has beaten so far (TableRecords.Breaks)
+    int[]? AttackSheet = null); // seats whose phone has the Attack sheet open (TableGame.SetBrowsing "attack")
 
 /// <summary>A spell on the stack. <paramref name="Passed"/>: the other players (not its caster) who said they let it
 /// resolve; <paramref name="Responding"/>: those who said "wait, I want to respond" (it can't resolve until they let it
@@ -163,6 +166,7 @@ public static class TableGame
     private static GameState? _state;
     private static readonly List<Done> _done = [];
     private static readonly Stack<Done> _undone = new();
+    private static readonly Dictionary<int, int> _undos = []; // seat -> times it pressed undo (PlayerStats.Undos)
     private static readonly List<LogEntry> _log = [];
     private static int _version;
     private static int _closedReveal; // RevealedCard.Seq the table has closed
@@ -170,6 +174,7 @@ public static class TableGame
     private static HighlightView? _highlight; // see Highlight
     private static int _highlightSeq;
     private static readonly Dictionary<int, string> _browsing = []; // see SetBrowsing
+    private static readonly SortedSet<int> _attackSheet = []; // seats with the phone's Attack sheet open (see SetBrowsing)
     private static readonly Dictionary<int, HashSet<int>> _passes = []; // PendingId of a spell on the stack -> seats that passed (see Pass)
     private static readonly Dictionary<int, HashSet<int>> _responding = []; // PendingId -> seats that want to respond (see Pass)
     private static int? _stackTop; // the top of the stack when passes were last looked at
@@ -179,6 +184,8 @@ public static class TableGame
     /// long, without waiting for each player to pass.</summary>
     public static readonly TimeSpan StackGrace = TimeSpan.FromSeconds(5);
     private static DateTimeOffset _startedAt;
+    private static string _gameId = ""; // what TableRecords saves this game as
+    private static (GameStatsView Stats, string GameId)? _last; // the last game ended (End), for phones looking back at it
     private static TaskCompletionSource _changed = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
     public static void Begin(GameSetup setup)
@@ -192,10 +199,13 @@ public static class TableGame
             _responding.Clear();
             _stackTop = null;
             _browsing.Clear();
+            _attackSheet.Clear();
             _highlight = null;
             _startedAt = DateTimeOffset.UtcNow;
+            _gameId = Guid.NewGuid().ToString();
             _done.Clear();
             _undone.Clear();
+            _undos.Clear();
             Rebuild();
             Changed();
         }
@@ -205,12 +215,18 @@ public static class TableGame
     {
         lock (Gate)
         {
+            if (_state != null && _done.Count > 0)
+            {
+                Record(true);
+                _last = (GameStats.For(_state), _gameId);
+            }
             _setup = null;
             _state = null;
             _done.Clear();
             _undone.Clear();
             _log.Clear();
             _browsing.Clear();
+            _attackSheet.Clear();
             _highlight = null;
             Changed();
         }
@@ -237,7 +253,7 @@ public static class TableGame
             action = action.Prepare();
             try
             {
-                var text = Run(action, _state);
+                var text = Run(action, _state, now);
                 _done.Add(new Done(action, now));
                 _undone.Clear();
                 _log.Add(new LogEntry(_log.Count, action.Seat, text, now));
@@ -269,12 +285,16 @@ public static class TableGame
         }
     }
 
-    public static string? Undo()
+    /// <param name="seat">The phone that pressed it; null from the table, where it counts for whoever did the action
+    /// being undone.</param>
+    public static string? Undo(int? seat = null)
     {
         lock (Gate)
         {
             if (_state == null) return Strings.Get("error.noGame");
             if (_done.Count == 0) return Strings.Get("error.nothingToUndo");
+            var who = seat ?? _done[^1].Action.Seat;
+            _undos[who] = _undos.GetValueOrDefault(who) + 1; // redo doesn't take it back: they still thought twice
             _undone.Push(_done[^1]);
             _done.RemoveAt(_done.Count - 1);
             Rebuild();
@@ -308,22 +328,26 @@ public static class TableGame
     /// A phone opened (or closed, kind = null) a private view of its library, so the table can show it.
     /// Not an action: not logged, not undone. Cleared when that phone disconnects.
     /// </summary>
-    /// <param name="kind">"search", "top" (look at the top <paramref name="count"/>) or "scry".</param>
+    /// <param name="kind">"search", "top" (look at the top <paramref name="count"/>) or "scry"; or "attack": the phone
+    /// opened its Attack sheet (a player tablet following the turn then shows the whole table).</param>
     public static string? SetBrowsing(int seat, string? kind, int count)
     {
         lock (Gate)
         {
             if (_state == null) return Strings.Get("error.noGame");
             if (_state.Players.All(p => p.Seat != seat)) return Strings.Get("error.nobodyInSeat", new { seat });
+            var attack = kind == "attack";
             string? text = kind switch
             {
-                null => null,
+                null or "attack" => null,
                 "search" => Strings.Get("browsing.search"),
                 "top" => Strings.Get("browsing.top", new { n = Math.Clamp(count, 1, 100) }),
                 "scry" => Strings.Get("browsing.scry", new { n = Math.Clamp(count, 1, 100) }),
                 _ => throw new GameRuleException(Strings.Get("error.unknownKind")),
             };
-            if (_browsing.GetValueOrDefault(seat) == text) return null;
+            if (_browsing.GetValueOrDefault(seat) == text && _attackSheet.Contains(seat) == attack) return null;
+            if (attack) _attackSheet.Add(seat);
+            else _attackSheet.Remove(seat);
             if (text == null) _browsing.Remove(seat);
             else _browsing[seat] = text;
             return Changed();
@@ -429,13 +453,33 @@ public static class TableGame
                 libraries = string.Join(Strings.Get("list.comma"),
                     _state.Players.Select(p => Strings.Get("log.gameStarted.library", new { player = p.Name, hash = p.LibraryHash() }))),
             }), _startedAt));
+        _state.TurnStartedAt = _startedAt;
         foreach (var d in _done)
-            _log.Add(new LogEntry(_log.Count, d.Action.Seat, Run(d.Action, _state), d.At));
+            _log.Add(new LogEntry(_log.Count, d.Action.Seat, Run(d.Action, _state, d.At), d.At));
+        foreach (var p in _state.Players) p.Stats.Undos = _undos.GetValueOrDefault(p.Seat);
+    }
+
+    /// <summary>Save the game to the table's records once it is over (and as it changes after that); take it back out
+    /// if the end was undone. <paramref name="ending"/>: ended from the menu, saved over or not. Holding Gate.</summary>
+    private static void Record(bool ending = false)
+    {
+        if (_state is not { } g || _setup == null) return;
+        var over = g.Players.Count > 1 && g.Players.Count(p => !p.Lost) <= 1;
+        try
+        {
+            if (over || ending) TableRecords.Save(TableRecords.From(_gameId, _startedAt, _setup, g));
+            else if (TableRecords.Has(_gameId)) TableRecords.Forget(_gameId);
+        }
+        catch (IOException ex)
+        {
+            Console.WriteLine($"TableGame: could not save the records: {ex.Message}");
+        }
     }
 
     // Must be called while holding Gate.
     private static string? Changed()
     {
+        Record();
         _version++;
         var old = _changed;
         _changed = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -479,10 +523,15 @@ public static class TableGame
         }
     }
 
-    /// <summary>Everyone's stats and the awards, for the end-of-game screen (any time; <c>over</c> once one player is left).</summary>
-    public static GameStatsView? Stats()
+    /// <summary>Everyone's stats and the awards, for the end-of-game screen (any time; <c>over</c> once one player is left).
+    /// With no game going, the last one ended (<paramref name="last"/>: the phones look back at it after New Game).</summary>
+    public static GameStatsView? Stats(bool last = false)
     {
-        lock (Gate) return _state is { } g ? GameStats.For(g) : null;
+        lock (Gate)
+        {
+            if (_state is { } g) return GameStats.For(g) with { Records = TableRecords.View(_gameId) };
+            return last && _last is { } l ? l.Stats with { Records = TableRecords.View(l.GameId) } : null;
+        }
     }
 
     /// <summary>Cards that could be this seat's commander (legendary creatures, "can be your commander"), from its
@@ -542,7 +591,7 @@ public static class TableGame
                 viewer == p.Seat ? p.LibraryHash() + p.Library.Count : null,
                 p.Lost,
                 viewer == p.Seat && p.Library.Count > 0 && Rules.StaticsOf<LookTopEffect>(p).Any() ? View(g, p.Library[0], viewer) : null,
-                Advisor.Reminders(g, p))).ToArray(),
+                Advisor.Reminders(g, p), p.Zoom)).ToArray(),
             log,
             _done.Count > 0,
             _undone.Count > 0,
@@ -557,7 +606,9 @@ public static class TableGame
             viewer == null ? Prompts(g) : null,
             Combat.Plan(g) is { } cp ? new CombatView(cp.Attacks, cp.Damage, cp.Dies.ToArray(), cp.PlayerDamage, cp.LifeGain, cp.Problems, cp.WalkerDamage) : null,
             g.LastRoll is { } lr ? new RollView(lr.Seat, lr.Sides, lr.Results, lr.Seq, lr.Seq > _closedRoll) : null,
-            StackOf(g, viewer));
+            StackOf(g, viewer),
+            viewer == null ? TableRecords.Breaks(_gameId, g) : null,
+            _attackSheet.Count > 0 ? _attackSheet.ToArray() : null);
     }
 
     // Not when it picks from a hidden zone (Jester's Cap searching a library, discarding from a hand): everyone sees
@@ -756,7 +807,8 @@ public static class TableGame
     }
 
     /// <summary>Apply an action and return its log line, with what it set off (triggers, creatures dying).</summary>
-    private static string Run(GameAction action, GameState g)
+    /// <param name="at">When it was done: a turn ending is timed (<see cref="PlayerStats.LongestTurn"/>).</param>
+    private static string Run(GameAction action, GameState g, DateTimeOffset at)
     {
         g.Triggered.Clear();
         g.Notes.Clear();
@@ -764,7 +816,16 @@ public static class TableGame
         // casting another card don't count) or the turn ends. Cards exiled to play this turn stay up all turn.
         if (action.Seat == g.ActiveSeat && g.Played?.Kind is "cast" or "suspended" or "hand" && action is not (ResolveAction or TapAction or CastAction)) g.Played = null;
         var before = Rules.Snapshot(g);
+        var (turn, active) = (g.Turn, g.ActiveSeat);
         var text = action.Apply(g);
+        if (g.Turn != turn)
+        {
+            // The turn ended: time it.
+            if (g.TurnStartedAt is { } began && g.Player(active).Stats is var stats)
+                stats.LongestTurn = Math.Max(stats.LongestTurn, (int)(at - began).TotalMinutes);
+            g.TurnStartedAt = at;
+        }
+        GameStats.Acted(g, action, turn, active);
         Rules.AfterAction(g, before);
         if (g.Notes.Count > 0)
         {
@@ -788,7 +849,7 @@ public static class TableGame
             // The phone went away (closed, locked, reloaded): it isn't looking at its library any more.
             if (viewerSeat is { } seat)
                 lock (Gate)
-                    if (_browsing.Remove(seat)) Changed();
+                    if (_browsing.Remove(seat) | _attackSheet.Remove(seat)) Changed();
         }
     }
 

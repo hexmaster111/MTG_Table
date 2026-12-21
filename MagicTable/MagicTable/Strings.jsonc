@@ -343,6 +343,10 @@
     // A commander went to the command zone as it died / was exiled: its owner may leave it there instead
     "rules.commanderStayGraveyard": "{card} went to the command zone. Put it in your graveyard instead?",
     "rules.commanderStayExile": "{card} went to the command zone. Leave it in exile instead?",
+    // Its buttons: leave it in the graveyard / exile, or keep it in the command zone
+    "rules.commanderStayDo.Graveyard": "Graveyard",
+    "rules.commanderStayDo.Exile": "Exile",
+    "rules.commanderStaySkip": "Command zone",
     // An ability made for each player by "each player sacrifices a creature of their choice"
     "rules.sacrifice": "Sacrifice {what}",
     // Liliana, Dreadhorde General / Cataclysm: keep one permanent of each type, sacrifice the rest
@@ -687,6 +691,8 @@
     // Tablet mode: the button that turns the far row of seats to face the same way as the near row
     "table.uprightOff": "Rotate far seats",
     "table.uprightOn": "Far seats: upright",
+    // Third setting: every seat turns to face the player whose turn it is
+    "table.uprightFollow": "Seats: face whose turn",
     // Menu button that shows/hides the keyword rings and badges (flying, deathtouch, ...) on cards in play
     "table.keywordsOn": "Card keywords: shown",
     "table.keywordsOff": "Card keywords: hidden",
@@ -825,6 +831,9 @@
     "attack.manyHelp": "Pick a player, tap creatures for them, then pick the next player: one Attack sends each where it was picked for.",
     "attack.all": "All {n} → {name}",
     "attack.clear": "Pick none",
+    // Shows / hides the picked opponent's battlefield on the Attack sheet
+    "attack.peekShow": "👁 See {name}'s cards",
+    "attack.peekHide": "Hide {name}'s cards",
     // Something was chosen for a card as it entered ("Spells of the chosen type cost 1 less")
     "card.chosenTitle": "Chosen: {chosen}",
     "card.chosenLine": "Chosen: {chosen}",
@@ -869,6 +878,12 @@
     "stats.button": "Stats",
     "stats.title": "Game stats",
     "stats.overTitle": "Game over",
+    // The phone's Stats sheet after New Game: the game that just ended
+    "stats.lastTitle": "Last game",
+    // Phone: start the game once everyone is ready (the table's Start, for couch mode where nobody touches the TV)
+    "seat.startGame": "Start the game",
+    // Phone's Stats sheet once the game is over: back to the lobby for the next one (the table menu's New Game)
+    "stats.newGame": "New game",
     "stats.turnLine": "Turn {turn}",
     "stats.awards": "Awards",
     "stats.lost": "out",
@@ -883,6 +898,14 @@
     "stats.tokens": "Tokens made",
     "stats.lifeGained": "Life gained",
     "stats.creaturesLost": "Creatures lost",
+    "stats.lifeLost": "Life lost",
+    "stats.commanderDamage": "Commander damage",
+    "stats.mulligans": "Mulligans",
+    "stats.topRolls": "Top rolls",
+    "stats.longestTurn": "Longest turn (min)",
+    "stats.firstTurnMana": "First-turn mana",
+    "stats.mostActions": "Most actions in a turn",
+    "stats.undos": "Undos",
     "award.winner.title": "Last one standing",
     "award.winner.text": "Won the game",
     "award.cardsPlayed.title": "Card slinger",
@@ -905,6 +928,33 @@
     "award.lifeGained.text": "Gained the most life ({n})",
     "award.creaturesLost.title": "Martyr",
     "award.creaturesLost.text": "Lost the most creatures ({n})",
+    "award.lifeLost.title": "Punching bag",
+    "award.lifeLost.text": "Lost the most life ({n})",
+    "award.commanderDamage.title": "General's fury",
+    "award.commanderDamage.text": "Dealt the most commander damage ({n})",
+    "award.mulligans.title": "Never satisfied",
+    "award.mulligans.text": "Took the most mulligans ({n})",
+    "award.topRolls.title": "Loaded dice",
+    "award.topRolls.text": "Rolled the top number the most ({n} times)",
+    "award.longestTurn.title": "Slowpoke",
+    "award.longestTurn.text": "Took the longest turn ({n} min)",
+    "award.firstTurnMana.title": "Fast starter",
+    "award.firstTurnMana.text": "Made the most mana on their first turn ({n})",
+    "award.mostActions.title": "Busy bee",
+    "award.mostActions.text": "Took the most actions in one turn ({n})",
+    "award.undos.title": "The ponderer",
+    "award.undos.text": "Thought twice the most ({n} undos)",
+    // Table records (Game/TableRecords.cs, table.js): the most anyone has done at each stat in one game, kept between games
+    "records.button": "Table records",
+    "records.title": "Table records",
+    "records.none": "No games saved yet: records start with the first game played to the end.",
+    "records.games": "{n} games played at this table",
+    "records.newTag": "New",
+    "records.tally": "{wins} won of {games}",
+    // The celebration when a record is beaten during a game
+    "records.broken": "New table record!",
+    "records.brokenText": "{name}: {label} {value}",
+    "records.brokenWas": "Old record {value}, {name}",
     "action.discardHand": "Discard hand",
     "action.discardHandConfirm": "Discard your whole hand?",
     // Out of the game
@@ -955,6 +1005,13 @@
     "tablet.url": "A tablet in front of each player: {url} (change 1 to the seat number)",
     // Last tab on a player tablet: back to the whole table instead of one player's area
     "tablet.wholeTable": "Whole table",
+    // Toggle after the tabs on a player tablet (and the phone's battlefield tabs): when the turn passes, switch to the
+    // active player's area
+    "tablet.followTurn": "Follow turn",
+    // Couch mode (/couch): a TV everyone watches from the couch, playing on their phones. In the table menu: switch to it,
+    // and on the couch screen, back
+    "couch.open": "Couch mode",
+    "couch.leave": "Back to the table",
     "info.waiting": "No game yet.",
     "info.played": "Just played",
     "info.nothingPlayed": "Nothing played yet this turn.",
@@ -1320,9 +1377,11 @@
     // Deck tab
     "db.tabDeck": "Deck",
     // Card search box
-    "db.searchPlaceholder": "Search name or text, t:creature mv<=3 id:wu s:dmu a:mschf",
+    "db.searchPlaceholder": "Search name, text or keywords, t:creature mv<=3 id:wu s:dmu a:mschf",
     // Tooltip on the color filter buttons
     "db.colorIdentity": "Color identity",
+    // A misspelled search word was swapped for a real one; {q} is the search that was run instead
+    "db.showingFor": "Showing results for “{q}” · ",
     // No cards found
     "db.noMatch": "No cards match.",
     // Number of cards found
@@ -1554,6 +1613,8 @@
     "log.rules.fogBy": "combat damage dealt this turn by {what} is prevented",
     // Obscuring Haze: "Prevent all damage that would be dealt this turn by creatures your opponents control"
     "log.rules.fogAllBy": "damage dealt this turn by {what} is prevented",
+    // Druid's Deliverance: "Prevent all combat damage that would be dealt to you this turn"
+    "log.rules.fogToYou": "all combat damage that would be dealt to {player} this turn is prevented",
     // Vigor: damage to another creature prevented, that many +1/+1 counters instead
     "log.rules.vigor": "{source}: damage to {card} prevented, {n} +1/+1 counters instead",
     "log.rules.revealedTop": "revealed {card}",

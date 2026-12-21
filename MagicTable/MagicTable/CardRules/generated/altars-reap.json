@@ -15,15 +15,39 @@
     "abilities": [
       {
         "kind": "spell",
-        "text": "Draw two cards.",
+        "text": "Sacrifice a creature. Draw two cards.",
         "effects": [
+          {
+            "effect": "sacrifice",
+            "what": {
+              "slot": 0
+            },
+            "stopIfNone": true
+          },
           {
             "effect": "draw",
             "n": 2
           }
         ],
         "supported": true,
-        "choices": []
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "creature to sacrifice",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        ]
       }
     ],
     "colors": "B",

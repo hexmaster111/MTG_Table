@@ -26,7 +26,11 @@
 </section>
 
 <div id="setup" hidden>
+    <!-- Once everyone is ready: start from here too (couch mode, where nobody touches the TV). -->
+    <button id="start-game" class="primary start-game" hidden data-t="seat.startGame"></button>
     <button id="ready" class="primary ready-button"></button>
+    <!-- The game that just ended (after New Game), and the table's records. -->
+    <div class="options"><button id="last-stats" data-t="stats.button"></button></div>
 
     <section class="panel">
         <h2 data-t="setup.deck"></h2>
@@ -140,6 +144,7 @@
             <button id="attack-open" data-t="attack.open"></button>
             <button id="pick-open" data-t="pick.open"></button>
             <button id="token-open" class="primary" data-t="tokens.create"></button>
+            <button id="stats-open" data-t="stats.button"></button>
         </div>
     </section>
 
@@ -166,6 +171,9 @@
 
 <!-- Token picker (tokenpicker.js). -->
 <div id="token-sheet" class="sheet" hidden></div>
+
+<!-- Game stats: awards, everyone's numbers, the table's records. Opens by itself when the game is over. -->
+<div id="stats-sheet" class="sheet phone-stats" hidden></div>
 
 <div id="builder" class="builder-host" hidden></div>
 </body>

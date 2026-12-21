@@ -321,6 +321,11 @@ public sealed class GamePlayer
     /// <summary>Out of the game (lost or conceded, <see cref="LoseAction"/>): skipped when the turn passes, not
     /// attacked, their area on the table folded away. Undone by the same action.</summary>
     public bool Lost;
+    /// <summary>The camera over this player's battlefield (<see cref="GameState.Frame"/>): how many times the usual
+    /// size its cards are drawn. It starts close (one card fills the field) and pulls back as cards arrive.</summary>
+    public double Zoom = GameState.ZoomMax;
+    /// <summary>The field's cards when the camera last framed them (<see cref="GameState.Frame"/>).</summary>
+    public string FrameKey = "";
     /// <summary>Creatures sent to attack this turn (Windbrisk Heights: "if you attacked with three or more").</summary>
     public int AttackersThisTurn;
     /// <summary>Spells cast this turn (Fae Offering, storm). Reset at each turn start.</summary>
@@ -372,7 +377,7 @@ public sealed class GamePlayer
     }
 }
 
-public record SeatSetup(int Seat, string Name, MtgCardId[] Cards, CardInfo[] Infos, MtgCardId[] Sideboard, CardInfo[] SideboardInfos);
+public record SeatSetup(int Seat, string Name, MtgCardId[] Cards, CardInfo[] Infos, MtgCardId[] Sideboard, CardInfo[] SideboardInfos, string? DeckName = null);
 
 /// <summary>Everything needed to rebuild the starting position. Replaying the action log on top of it gives the current state.</summary>
 public record GameSetup(GameFormat Format, int StartingLife, int StartingSeat, SeatSetup[] Seats, int Seed);
@@ -408,7 +413,12 @@ public sealed class GameState
 
     /// <summary>The latest roll (<see cref="DiceRoll"/>).</summary>
     public DiceRoll? LastRoll;
+    /// <summary>When the turn being played began (set by <see cref="TableGame"/>, for <see cref="PlayerStats.LongestTurn"/>).</summary>
+    public DateTimeOffset? TurnStartedAt;
     public int RollCount;
+
+    /// <summary>Actions the active player has taken in turn <see cref="ActionsTurn"/> (<see cref="GameStats.Acted"/>).</summary>
+    public int ActionsThisTurn, ActionsTurn;
 
     /// <summary>Turn combat damage was dealt (CombatDamageAction): once a turn.</summary>
     public int CombatDoneTurn;
@@ -419,6 +429,9 @@ public sealed class GameState
     /// <summary>Damage prevented this turn from some creatures only (Arachnogenesis: "by non-Spider creatures"; Obscuring
     /// Haze: "by creatures your opponents control"). Old turns' are ignored.</summary>
     public List<DamageFog> Fogs = [];
+    /// <summary>Players combat damage can't be dealt to this turn (Druid's Deliverance: "Prevent all combat damage that
+    /// would be dealt to you this turn"): seat → the turn. Old turns' are ignored.</summary>
+    public Dictionary<int, int> PlayerFogTurn = [];
     /// <summary>Tokens that left the battlefield this turn (they're nowhere now), for what triggered on them to see
     /// them as they last were (The Ozolith: "put those counters on The Ozolith").</summary>
     public Dictionary<int, GameCard> GoneTokens = [];
@@ -511,24 +524,19 @@ public sealed class GameState
     /// tall, so that is a card touching the far edge.</summary>
     public const double CombatLine = 0.18;
 
-    // Roughly how far apart two card centers must be not to cover each other (card is ~0.3 tall and at most ~0.09
-    // wide: app.css caps its height by the field's width, so narrow seats get smaller cards instead of overlaps).
+    // Roughly how far apart two card centers must be not to cover each other at zoom 1 (card is ~0.3 tall and at most
+    // ~0.09 wide: app.css caps its height by the field's width, so narrow seats get smaller cards instead of overlaps);
+    // times the camera's zoom (GamePlayer.Zoom).
     private const double SpreadX = 0.1, SpreadY = 0.22;
 
-    /// <summary>The rows cards are auto-placed in, as the player sees their field (y = 1 is their edge). Everything is
-    /// clear of the front line (y &lt;= 0.3), so nothing arrives in combat.</summary>
-    public const double CreatureRow = 0.42, MiddleRow = 0.66, BackRow = 0.88;
-
-    /// <summary>Where a kind of card goes on its controller's field, when nobody dropped it somewhere.</summary>
+    /// <summary>Where a kind of card goes on its controller's field, when nobody dropped it somewhere (<see cref="FreeSpot"/>).</summary>
     public enum FieldArea
     {
-        /// <summary>Creatures (and vehicles, which crew into one): the row nearest the front line, then the middle
-        /// row; left to right.</summary>
+        /// <summary>Creatures (and vehicles, which crew into one): toward the front line, left to right.</summary>
         Creatures,
-        /// <summary>Artifacts, enchantments and other noncreature permanents: the back row by the player, left to
-        /// right, then the middle row.</summary>
+        /// <summary>Artifacts, enchantments and other noncreature permanents: toward the player, left to right.</summary>
         Support,
-        /// <summary>Planeswalkers and battles: the back row from the right, so they stay apart from the rest.</summary>
+        /// <summary>Planeswalkers and battles: toward the player, from the right, so they stay apart from the rest.</summary>
         Walkers,
     }
 
@@ -574,35 +582,109 @@ public sealed class GameState
         AutoPlace(controller, token);
     }
 
-    /// <summary>A free spot, trying beside <paramref name="near"/> first (token copies), else the usual rows.</summary>
+    /// <summary>Where a card arriving on <paramref name="controller"/>'s field without a drop position goes: the free
+    /// spot beside the cards already there that lets the camera stay closest (see <see cref="Frame"/>), so one card
+    /// fills the field, the next goes beside it, and a new row only starts once that shows the cards bigger than a
+    /// longer row would. Among equally good spots: beside <paramref name="near"/> (token copies), in a row that is
+    /// already there, creatures toward the front line and the rest toward the player, near the middle, then to the
+    /// right (to the left for planeswalkers). The camera moves to take the new card in right away, so the returned
+    /// spot is on the field as it is drawn now.</summary>
     public (double X, double Y) FreeSpot(GamePlayer controller, GameCard card, GameCard? near)
     {
-        var others = controller.Battlefield.Where(c => c != card && !c.Docked && c.AttachedTo == null).ToList();
-        bool Free(double x, double y) => others.All(c => Math.Abs(c.X - x) >= SpreadX - 1e-6 || Math.Abs(c.Y - y) >= SpreadY - 1e-6);
-
-        if (near != null)
-            foreach (var dx in new[] { SpreadX, -SpreadX, 2 * SpreadX, -2 * SpreadX })
-                if (near.X + dx is >= 0.05 and <= 0.95 && Free(near.X + dx, near.Y))
-                    return (near.X + dx, near.Y);
-
+        var points = Taken(controller, card);
         var area = AreaOf(card);
-        // Rows in the order they are tried, and which way along them.
-        (double[] Rows, bool FromRight) plan = area switch
-        {
-            FieldArea.Creatures => ([CreatureRow, MiddleRow, BackRow], false),
-            FieldArea.Walkers => ([BackRow, MiddleRow, CreatureRow], true),
-            _ => ([BackRow, MiddleRow, CreatureRow], false),
-        };
-        foreach (var y in plan.Rows)
-            for (var i = 0; i < 9; i++)
-                if ((plan.FromRight ? 0.93 - i * SpreadX : 0.07 + i * SpreadX) is var x && Free(x, y))
-                    return (x, y);
+        var z = controller.Zoom;
+        var (dx, dy) = (SpreadX * z, SpreadY * z);
+        bool Free((double X, double Y) s) => points.All(c => Math.Abs(c.X - s.X) >= dx - 1e-6 || Math.Abs(c.Y - s.Y) >= dy - 1e-6);
 
-        // Full: cascade over the card's own first row so each new card still shows a sliver.
-        var n = others.Count(c => AreaOf(c) == area);
-        var cx = 0.07 + n % 20 * 0.04;
-        var cy = plan.Rows[0] + (area == FieldArea.Creatures ? 1 : -1) * (n / 20 % 4 * 0.05);
-        return (plan.FromRight ? 1 - cx : cx, cy);
+        List<(double X, double Y)> spots = points.Count == 0
+            ? [(0.5, (AreaTop + AreaBottom) / 2)]
+            : points.SelectMany(c => new[] { (c.X + dx, c.Y), (c.X - dx, c.Y), (c.X, c.Y - dy), (c.X, c.Y + dy) }).Where(Free).ToList();
+        var middle = points.Count == 0 ? 0.5 : (points.Min(c => c.X) + points.Max(c => c.X)) / 2;
+        var best = spots
+            .OrderByDescending(s => Math.Round(Fit([.. points, s], z).Z, 4))
+            .ThenBy(s => near == null ? 0 : Math.Abs(near.X - s.X) + Math.Abs(near.Y - s.Y))
+            .ThenBy(s => points.Any(c => Math.Abs(c.Y - s.Y) < 1e-6) ? 0 : 1)
+            .ThenBy(s => area == FieldArea.Creatures ? s.Y : -s.Y)
+            .ThenBy(s => Math.Round(Math.Abs(s.X - middle), 6))
+            .ThenBy(s => area == FieldArea.Walkers ? s.X : -s.X)
+            .First();
+
+        var (zoom, move) = Fit([.. points, best], z);
+        Apply(controller, zoom, move, card);
+        return Clamped(move(best));
+    }
+
+    // ---- The camera over each battlefield (GamePlayer.Zoom) ----
+    // Like the camera over Cockatrice's table: it frames the cards on the field (not the mana bar, not the front line)
+    // as closely as it can, zooming and panning smoothly as cards arrive and leave (app.css draws the cards at
+    // --zoom times the usual size, and glides them). A card's X / Y are where it is drawn now, so when the camera
+    // moves, the cards are moved with it, keeping their places relative to each other. Moving cards about by hand
+    // doesn't move the camera: only cards arriving or leaving do (see Frame).
+
+    /// <summary>How close the camera gets: one card as tall as the whole field below the front line.</summary>
+    public const double ZoomMax = (AreaBottom - AreaTop) / CardHeight, ZoomMin = 0.3;
+
+    /// <summary>A card's height at zoom 1 (app.css: 30% of the field).</summary>
+    private const double CardHeight = 0.3;
+
+    /// <summary>The part of the field the camera frames the cards in: below the front line, side to side.</summary>
+    private const double AreaLeft = 0.02, AreaRight = 0.98, AreaTop = 0.29, AreaBottom = 0.99;
+
+    /// <summary>In the camera's frame: on the field, not in the mana bar, attached to something or on the front line.</summary>
+    private static bool InFrame(GameCard c) => !c.Docked && c.AttachedTo == null && c.Y > CombatLine;
+
+    /// <summary>The spots on <paramref name="p"/>'s field the camera frames, and new cards keep clear of: its cards'
+    /// (but <paramref name="skip"/>), and where those on the front line will go back to.</summary>
+    private static List<(double X, double Y)> Taken(GamePlayer p, GameCard? skip = null) =>
+        [.. p.Battlefield.Where(c => c != skip && InFrame(c)).Select(c => (c.X, c.Y)),
+            .. p.Battlefield.Where(c => c != skip && !c.Docked && c.AttachedTo == null && !InFrame(c) && c.HomeX != null && c.HomeY != null && !c.HomeDocked)
+                .Select(c => (c.HomeX!.Value, c.HomeY!.Value))];
+
+    /// <summary>The cards whose coming and going moves the camera: the field's, front line included (attacking and
+    /// coming back doesn't move it).</summary>
+    private static string FrameKey(GamePlayer p) =>
+        string.Join(',', p.Battlefield.Where(c => !c.Docked && c.AttachedTo == null).Select(c => c.CardId).Order());
+
+    /// <summary>The camera that frames card centers <paramref name="points"/> (now drawn at zoom <paramref name="z"/>):
+    /// its zoom, and where it moves a point.</summary>
+    private static (double Z, Func<(double X, double Y), (double X, double Y)> Move) Fit(IReadOnlyList<(double X, double Y)> points, double z)
+    {
+        var (x0, x1, y0, y1) = (points.Min(p => p.X), points.Max(p => p.X), points.Min(p => p.Y), points.Max(p => p.Y));
+        var r = Math.Min((AreaRight - AreaLeft) / (x1 - x0 + SpreadX * z), (AreaBottom - AreaTop) / (y1 - y0 + CardHeight * z));
+        var zoom = Math.Clamp(z * r, ZoomMin, ZoomMax);
+        r = zoom / z;
+        var (cx, cy) = ((x0 + x1) / 2, (y0 + y1) / 2);
+        var (ax, ay) = ((AreaLeft + AreaRight) / 2, (AreaTop + AreaBottom) / 2);
+        return (zoom, p => (ax + (p.X - cx) * r, ay + (p.Y - cy) * r));
+    }
+
+    private static (double X, double Y) Clamped((double X, double Y) p) => (Math.Clamp(p.X, 0.01, 0.99), Math.Clamp(p.Y, CombatLine + 0.01, 0.99));
+
+    /// <summary>Move <paramref name="p"/>'s camera: the field's cards (but <paramref name="skip"/>) move with it, and
+    /// so do the places the cards on the front line will go back to.</summary>
+    private static void Apply(GamePlayer p, double zoom, Func<(double X, double Y), (double X, double Y)> move, GameCard? skip = null)
+    {
+        foreach (var c in p.Battlefield)
+        {
+            if (c == skip || c.Docked) continue;
+            if (c.Y > CombatLine) (c.X, c.Y) = Clamped(move((c.X, c.Y)));
+            else if (c.HomeX is { } hx && c.HomeY is { } hy) (c.HomeX, c.HomeY) = Clamped(move((hx, hy)));
+        }
+        p.Zoom = zoom;
+    }
+
+    /// <summary>After each action: when cards arrived on <paramref name="p"/>'s field or left it, the camera frames
+    /// what is there now (zooming back in as it clears).</summary>
+    public void Frame(GamePlayer p)
+    {
+        var key = FrameKey(p);
+        if (key == p.FrameKey) return;
+        p.FrameKey = key;
+        var points = Taken(p);
+        if (points.Count == 0) return;
+        var (zoom, move) = Fit(points, p.Zoom);
+        Apply(p, zoom, move);
     }
 
     /// <summary>A card left the battlefield: boosts it was giving end, and cards attached to it fall off.</summary>
@@ -627,7 +709,9 @@ public sealed class GameState
     /// Growth on a Forest) takes it in there too, shown with the host's stack.</summary>
     public void TuckUnder(GameCard card, GameCard host, int index)
     {
-        (card.X, card.Y) = (Math.Clamp(host.X + 0.012 * (index + 1), 0, 1), Math.Clamp(host.Y - 0.07 * (index + 1), 0, 1));
+        // Peeking out as far as the host's cards are drawn big (the camera, GamePlayer.Zoom).
+        var z = Players.FirstOrDefault(p => p.Battlefield.Contains(host))?.Zoom ?? 1;
+        (card.X, card.Y) = (Math.Clamp(host.X + 0.012 * z * (index + 1), 0, 1), Math.Clamp(host.Y - 0.07 * z * (index + 1), 0, 1));
         card.Docked = host.Docked;
     }
 

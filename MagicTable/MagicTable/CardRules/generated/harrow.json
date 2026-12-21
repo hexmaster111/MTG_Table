@@ -15,8 +15,15 @@
     "abilities": [
       {
         "kind": "spell",
-        "text": "Search your library for up to two basic land cards, put them onto the battlefield, then shuffle.",
+        "text": "Sacrifice a land. Search your library for up to two basic land cards, put them onto the battlefield, then shuffle.",
         "effects": [
+          {
+            "effect": "sacrifice",
+            "what": {
+              "slot": 0
+            },
+            "stopIfNone": true
+          },
           {
             "effect": "search",
             "search": {
@@ -27,11 +34,28 @@
               ],
               "count": 2,
               "to": "battlefield"
-            }
+            },
+            "slot": 1
           }
         ],
         "supported": true,
         "choices": [
+          {
+            "kind": "card",
+            "prompt": "land to sacrifice",
+            "filter": {
+              "types": [
+                "land"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          },
           {
             "kind": "library",
             "prompt": "up to two basic land",

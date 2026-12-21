@@ -185,6 +185,7 @@ export function openDeckBuilder(host, { deckUuid = null, format = 'Commander', k
                 if (seq !== st.seq) return;
                 st.results = more ? st.results.concat(res.cards) : res.cards;
                 st.total = res.total;
+                st.corrected = res.corrected;
                 if (!more) q('.db-results').scrollTop = 0;
                 ok = true;
             } finally {
@@ -210,8 +211,9 @@ export function openDeckBuilder(host, { deckUuid = null, format = 'Commander', k
     }
 
     function renderResults() {
-        q('.db-found').textContent = st.total === 0 ? t('db.noMatch')
-            : tn('db.found', st.total, { count: st.total.toLocaleString() }) + (st.q || st.colors.size || st.types.size ? '' : t('db.mostPlayed'));
+        q('.db-found').textContent = (st.corrected ? t('db.showingFor', { q: st.corrected }) : '')
+            + (st.total === 0 ? t('db.noMatch')
+                : tn('db.found', st.total, { count: st.total.toLocaleString() }) + (st.q || st.colors.size || st.types.size ? '' : t('db.mostPlayed')));
         q('.db-results').innerHTML = st.results.map((c, i) => `
             <div class="db-card" data-result="${i}" data-name="${esc(c.name)}">
                 <span class="db-card-name">${esc(c.name)}</span>

@@ -16,6 +16,9 @@ public record Hint(string Kind, string Text, int[] CardIds, int? PendingId = nul
     public string[]? ByHand { get; init; }
     /// <summary>A spell under another on the stack: why it can't resolve yet (its Do it waits).</summary>
     public string? Blocked { get; init; }
+    /// <summary>Triggers whose question "Do it" / "Skip" don't answer: the words for the two buttons (null: those).</summary>
+    public string? DoText { get; init; }
+    public string? SkipText { get; init; }
 }
 
 /// <summary>
@@ -62,6 +65,9 @@ public static class Advisor
                 ByHand = ab.ByHand,
                 Blocked = Rules.IsOnStack(t) && Rules.StackTop(g) is { } top && top.SourceCardId != t.SourceCardId
                     ? Strings.Get("error.stack.notTop", new { card = t.Name, top = top.Name }) : null,
+                // A commander that went to the command zone: "Graveyard" / "Exile" or "Command zone", not "Do it" / "Skip".
+                DoText = ab.Effects is [CommanderStayEffect cs] ? Strings.Get($"rules.commanderStayDo.{cs.To}") : null,
+                SkipText = ab.Effects is [CommanderStayEffect] ? Strings.Get("rules.commanderStaySkip") : null,
             });
         }
 

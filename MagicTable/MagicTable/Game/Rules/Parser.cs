@@ -427,7 +427,9 @@ public static partial class Parser
         else if (isSpell && spellLines.Count > 0)
         {
             var text2 = string.Join(" ", spellLines);
-            var paysSacrifice = sacrificeCost != null && Regex.IsMatch(text2, @"\bthe sacrificed (?:creature|permanent|artifact)\b", RegexOptions.IgnoreCase);
+            // The game does the sacrifice as the spell resolves, whether or not the rest uses it (Corrupted
+            // Conviction: "Draw two cards.").
+            var paysSacrifice = sacrificeCost != null;
             if (paysSacrifice) text2 = sacrificeCost + " " + text2;
             var (effects, choices, ok, optional, x) = Effects(text2, self, 0, []);
             // X from the sacrifice step, not the cost (the game hasn't paid it).
@@ -2414,6 +2416,8 @@ public static partial class Parser
             return new DiscardEffect(Who.You, -1, Number(m.Groups["n"].Value) ?? 1, false);
         // Moment's Peace.
         if (Regex.IsMatch(s, @"^prevent all combat damage that would be dealt this turn$", I)) return new FogEffect();
+        // Druid's Deliverance, Inkshield.
+        if (Regex.IsMatch(s, @"^prevent all combat damage that would be dealt to you this turn$", I)) return new FogEffect { ToYou = true };
         // Arachnogenesis: "Prevent all combat damage that would be dealt this turn by non-Spider creatures"; Obscuring
         // Haze: "Prevent all damage that would be dealt this turn by creatures your opponents control".
         if ((m = Regex.Match(s, @"^prevent all (?<combat>combat )?damage that would be dealt (?:this turn by (?<f>.+?)|by (?<f>.+?) this turn)$", I)).Success

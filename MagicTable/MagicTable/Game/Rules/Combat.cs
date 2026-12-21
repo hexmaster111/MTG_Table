@@ -116,6 +116,8 @@ public static class Combat
         void HitPlayer(GameCard source, int seat, int n)
         {
             if (n <= 0) return;
+            // Druid's Deliverance: "Prevent all combat damage that would be dealt to you this turn".
+            if (g.PlayerFogTurn.GetValueOrDefault(seat) == g.Turn && !Rules.Unpreventable(g, source, true)) return;
             playerHits.Add((source.CardId, seat));
             players[seat] = players.GetValueOrDefault(seat) + n;
             dealt.Add((source.CardId, null, seat, n));
@@ -246,7 +248,10 @@ public record CombatDamageAction : GameAction
             parts.Add(Strings.Get("log.combat.gained", new { player = g.Name(seat), n }));
         }
         foreach (var (seat, cmd, n) in plan.CommanderDamage)
+        {
             g.Player(seat).CommanderDamage[cmd] = g.Player(seat).CommanderDamage.GetValueOrDefault(cmd) + n;
+            if (g.TryFind(cmd) is { Card.Owner: var owner } && owner != seat) g.Player(owner).Stats.CommanderDamage += n;
+        }
         foreach (var (src, to, seat, n) in plan.Dealt)
             if (to == null && g.TryFind(src) is { } hitter && hitter.Player.Seat != seat) hitter.Player.Stats.Dealt(n);
         foreach (var (src, to, seat, n) in plan.Dealt)

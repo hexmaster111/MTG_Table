@@ -1,3 +1,4 @@
+using MagicTable.Game;
 using MagicTable.API;
 
 namespace MagicTable;
@@ -39,6 +40,7 @@ public partial class Program
 
         var app = builder.Build();
         Strings.Load(app.Environment.ContentRootPath);
+        TableRecords.Use(Path.Combine(app.Environment.ContentRootPath, "Storage", "records.json"));
 
         // Configure the HTTP request pipeline.
         if (app.Environment.IsDevelopment())

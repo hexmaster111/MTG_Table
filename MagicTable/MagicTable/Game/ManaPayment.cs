@@ -119,7 +119,7 @@ public static partial class ManaPayment
     /// mana only to cast a Sliver spell", "a creature spell of the chosen type").</summary>
     public static bool SpendsOn(GameCard source, GameCard spell) =>
         source.Info.SpendOnly is { } f && f.Matches(spell.Info, spell.IsToken)
-        && (!source.Info.SpendOnlyChosenType || source.ChosenMode is { } t && Rules.Subtypes(spell).Contains(t));
+        && (!source.Info.SpendOnlyChosenType || source.ChosenMode is { } t && Rules.HasSubtype(spell, t));
 
     /// <summary>A card to tap for mana, what it makes (<see cref="Produces"/>), and what auras on it add (Wild Growth "G").</summary>
     public sealed record Source(GameCard Card, string Extra = "", string? Makes = null);
@@ -171,6 +171,10 @@ public static partial class ManaPayment
     public static string? FixedUnits(GameCard c) =>
         c.Info.ManaPerCounter is { } kind ? new string(c.Info.Produces is [var m, ..] && m != '*' ? m : 'C', Math.Max(0, c.Counters.GetValueOrDefault(kind)))
         : c.Info.ManaUnits != "" ? c.Info.ManaUnits : null;
+
+    /// <summary>How much mana one tap of <paramref name="c"/> makes, with what auras and the like add (<see cref="Extras"/>).</summary>
+    public static int MadeBy(GameState g, GameCard c) =>
+        (FixedUnits(c)?.Length ?? 1) + Extras(g).GetValueOrDefault(c.CardId, "").Length;
 
     /// <summary>One mana a source makes: <see cref="Colors"/> is the choice ("*" any color).</summary>
     /// <param name="LifeFor">Colors that cost 1 life from it (Hashep Oasis's {G}).</param>
@@ -243,6 +247,10 @@ public static partial class ManaPayment
     public static void TapFor(GameState g, int seat, Payment payment)
     {
         var p = g.Player(seat);
+        // First-turn mana (GameStats): what each source makes when tapped. Pool mana was counted when it was added;
+        // convoking creatures make none.
+        if (GameStats.IsFirstTurn(g, p))
+            GameStats.ManaMade(g, p, payment.Tapped.Where(c => c.CardId > PoolId && c.Info.Produces != "").Sum(c => MadeBy(g, c)));
         foreach (var c in payment.Tapped)
         {
             if (c.CardId <= PoolId)

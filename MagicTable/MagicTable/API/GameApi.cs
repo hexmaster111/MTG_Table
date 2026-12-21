@@ -23,7 +23,8 @@ public static class GameApi
         app.MapGet("/api/V1/game/events", (int? seat, CancellationToken ct) =>
             TypedResults.ServerSentEvents(TableGame.Watch(seat, ct)));
         app.MapGet("/api/V1/game/log", TableGame.Log);
-        app.MapGet("/api/V1/game/stats", () => TableGame.Stats() is { } s ? Results.Ok(s) : Results.NotFound());
+        app.MapGet("/api/V1/game/stats", (bool? last) => TableGame.Stats(last == true) is { } s ? Results.Ok(s) : Results.NotFound());
+        app.MapGet("/api/V1/records", () => TableRecords.View(null));
         app.MapGet("/api/V1/game/seat/{seatIndex:int}/library", (int seatIndex) =>
             TableGame.Library(seatIndex) is { } cards ? Results.Ok(cards) : Results.NotFound());
 
@@ -56,7 +57,7 @@ public static class GameApi
         app.MapGet("/api/V1/tokens/printings", (string? tokenUuid) => TokenCatalog.Printings(tokenUuid));
         app.MapGet("/api/V1/game/seat/{seatIndex:int}/tokens", async (int seatIndex) =>
             TableGame.CardNames(seatIndex) is { } names ? Results.Ok(await TokenCatalog.MadeBy(names)) : Results.NotFound());
-        app.MapPost("/api/V1/game/undo", () => Reply(TableGame.Undo()));
+        app.MapPost("/api/V1/game/undo", (int? seat) => Reply(TableGame.Undo(seat))); // seat: the phone that pressed it
         app.MapPost("/api/V1/game/redo", () => Reply(TableGame.Redo()));
         app.MapPost("/api/V1/game/seat/{seatIndex:int}/browsing", (int seatIndex, BrowsingRequest r) =>
         {
@@ -94,7 +95,7 @@ public static class GameApi
             }
             if (cards == null) return (null, Strings.Get("error.loadDeck", new { name = s.Name, error }));
 
-            seats.Add(new SeatSetup(s.SeatIndex, s.Name!, cards, await InfoOf(cards), side, await InfoOf(side)));
+            seats.Add(new SeatSetup(s.SeatIndex, s.Name!, cards, await InfoOf(cards), side, await InfoOf(side), s.DeckName));
         }
 
         return (new GameSetup(lobby.Config.Format, lobby.Config.StartingLife, startingSeat, seats.ToArray(),

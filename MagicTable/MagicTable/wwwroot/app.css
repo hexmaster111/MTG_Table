@@ -463,15 +463,19 @@ body.phone.building { overflow: hidden; }
 .field > .card {
     position: absolute;
     /* 30% of the field tall, but never wider than ~9% of it (13cqw * 488/680), the spacing the auto-placement uses
-       (GameState.FreeSpot): on the narrow seats of a 5-8 player tablet the cards get smaller instead of piling up. */
-    height: min(30cqh, 13cqw);
+       (GameState.FreeSpot): on the narrow seats of a 5-8 player tablet the cards get smaller instead of piling up.
+       Times the camera's zoom (--zoom, GameState.Frame): one card alone fills the field, and it pulls back as more arrive. */
+    height: calc(min(30cqh, 13cqw) * var(--zoom, 1));
     translate: -50% -50%;
     touch-action: none;
     cursor: grab;
     box-shadow: 0 2px 6px rgb(0 0 0 / .6);
-    transition: rotate .15s;
+    /* When the camera moves (or anyone moves a card) it glides there; not while a finger drags it (.dragging). */
+    transition: rotate .15s, height .6s ease, left .6s ease, top .6s ease;
 }
 .field > .card.tapped { rotate: 90deg; }
+/* On the front line never bigger than the usual size, zoomed in or not: there's only a strip of field for it. */
+.field > .card.combat { height: calc(min(30cqh, 13cqw) * min(var(--zoom, 1), 1)); }
 /* In combat (on the front line), with "Big front-line cards" on in the player menu: bigger, easier to read.
    Anchored nearer its top so it grows down into the field instead of off the far edge (front-line cards sit at y = 0.16). */
 .big-front .field > .card.combat:not(.dragging) { height: min(40cqh, 17cqw); translate: -50% -40%; }
@@ -943,6 +947,8 @@ body.phone #game h2 { font-size: 1.05rem; }
 /* ---- Phone: battlefield and mana ---- */
 #bf-tabs button { padding: .3rem .7rem; max-width: 8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #bf-tabs { flex-wrap: wrap; justify-content: flex-end; }
+#bf-tabs button.follow.on { background: none; color: var(--gold); border-color: var(--gold); }
+#bf-tabs button.follow.on::before { content: '✓'; }
 #bf-zones { flex: 1 1 auto; min-width: 0; overflow-x: auto; margin: .3rem 0; }
 #bf-zones button { padding: .3rem .6rem; white-space: nowrap; }
 #bf-zones + #bf-counts { flex: none; margin-left: .5rem; }
@@ -953,8 +959,10 @@ body.phone #game h2 { font-size: 1.05rem; }
 /* The land piles fill these strips: on the phone a swipe on them must scroll the strip (on the table they're dragged). */
 .phone-mana .mgroup { touch-action: pan-x pan-y; }
 .phone-mana .mb-untapped, .phone-mana .mb-tapped { overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
-#bf-view .card.is-tapped { opacity: .6; }
-#bf-view .card.is-tapped::after {
+/* Attack sheet: the picked opponent's cards, framed so they don't read as your own. */
+.attack-peek { display: flex; flex-direction: column; gap: .4rem; padding: .5rem; border: 1px solid rgb(255 255 255 / .2); border-radius: .5rem; background: rgb(0 0 0 / .2); }
+#bf-view .card.is-tapped, .sheet .card.is-tapped { opacity: .6; }
+#bf-view .card.is-tapped::after, .sheet .card.is-tapped::after {
     content: 'Tapped'; position: absolute; left: 50%; top: 40%; translate: -50% 0;
     background: rgb(0 0 0 / .75); padding: .1rem .5rem; border-radius: 99px; font-size: .75rem;
 }
@@ -1186,7 +1194,10 @@ body.info { height: 100dvh; display: flex; flex-direction: column; gap: .6rem; p
 #upright { display: none; }
 html.tablet #upright { display: block; }
 html.tablet.upright .seat-row.top { transform: none; }
-html.tablet.upright .far { transform: none; }
+html.tablet.upright .far, html.tablet.upright :is(#reveal, #played, #played-zoom, #combat, #stack) .far { transform: none; }
+/* Upright, following the turn, on a far-row player's turn (table.js followTurn): everything faces the far side. */
+html.tablet.upright.face-top .seat-row { transform: rotate(180deg); }
+html.tablet.upright.face-top :is(#reveal, #played, #played-zoom, #combat, #stack) :is(.far, .near) { transform: rotate(180deg); }
 
 /* ---- Player tablet (/tablet/{SeatIndex}; table.js tabletSeat): a tablet lying in front of one player ----
    Everything faces that player: the head is an ordinary strip along the top instead of the rotated left edge, the
@@ -1211,6 +1222,10 @@ html.viewer.focus body.table:has(#game-head:not([hidden])) #bottom { grid-row: 2
 #seat-tabs button.on { background: var(--gold); color: #222; border-color: var(--gold); font-weight: 600; }
 #seat-tabs button.lost { opacity: .55; }
 #seat-tabs .tab-life { font-size: 1.1rem; }
+/* The "Follow turn" toggle, set apart at the end: a gold outline and a tick when on, not the selected tab's fill. */
+#seat-tabs button.follow { margin-left: auto; }
+#seat-tabs button.follow.on { background: none; color: var(--gold); border-color: var(--gold); }
+#seat-tabs button.follow.on::before { content: '✓'; }
 html.viewer .seat-row { grid-column: 1; }
 html.viewer #top { grid-row: 3; }
 html.viewer #bottom { grid-row: 4; }
@@ -1225,13 +1240,70 @@ html.viewer.focus .seat.viewing { max-width: none; }
 html.viewer.tablet :is(#library, #stats, #reveal) { left: .5rem; }
 html.viewer.tablet :is(#library-inner, #stats-inner) { inset: 0; width: auto; height: auto; transform: none; }
 
+/* ---- Couch mode (/couch; table.js couch): a TV watched from across the room, everyone playing on their phones ----
+   The player tablet's upright layout (html.viewer), sized up to read from the couch, with the buttons only a hand on
+   the screen would use (next turn, undo, redo, stats) left to the phones. The tabs are a scoreboard: everyone's
+   life, whose turn it is; they still switch the view if someone does touch them. */
+html.couch { font-size: clamp(12px, 1.75vmin, 26px); }
+html.couch :is(#next-turn, #undo, #redo, #stats-open) { display: none; }
+html.couch #seat-tabs { gap: .6rem; }
+html.couch #seat-tabs button { padding: .5rem 1.2rem; font-size: 1.2rem; }
+html.couch #seat-tabs .tab-life { font-size: 1.5rem; }
+html.couch #seat-tabs button.turn:not(.on) { box-shadow: 0 0 .8rem var(--gold); }
+html.couch #turn { font-size: 1.3rem; }
+
 /* Choices that are cards (search, scry, targets): the card's art over its name. */
 .options .choice-card { display: inline-flex; flex-direction: column; align-items: center; gap: .25rem; width: 7.5rem; padding: .35rem; vertical-align: top; }
 .options .choice-card img { width: 100%; aspect-ratio: 63 / 88; object-fit: cover; border-radius: 6px; }
 .options .choice-card span { font-size: .8rem; line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
+.options.choice-grid { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); }
+.options.choice-grid .choice-card { width: auto; }
 
 /* ---- Game stats (table): awards on the left, everyone's numbers in a table on the right ---- */
-#stats-inner { grid-template-columns: 1fr 2fr; }
+#stats-inner { grid-template-columns: 1fr 2fr; grid-template-rows: auto minmax(0, 1fr) minmax(0, 1fr); }
+#stats-inner .stats-main { grid-row: span 2; }
+#stats-inner.records-only { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }
+#stats-inner.records-only :is(.stats-awards, .stats-main) { display: none; }
+.records, .tallies { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .3rem; }
+.records li { display: flex; gap: .75rem; align-items: center; padding: .3rem .5rem; border-radius: 8px; }
+.records li .award-icon { font-size: 1.4rem; }
+.records li b { color: var(--gold); }
+.records li.new { background: rgb(240 200 90 / .12); outline: 1px solid var(--gold); }
+.new-tag { font-size: .7rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: #1a1300; background: var(--gold); border-radius: 4px; padding: .05rem .35rem; }
+.records-only .records { display: grid; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); }
+.tallies { margin-top: .75rem; }
+.tallies li { display: flex; justify-content: space-between; gap: 1rem; padding: .25rem 0; border-bottom: 1px solid var(--line); }
+
+/* A table record just beaten: pops up in the middle, facing both sides, then fades. */
+#record-break {
+    position: fixed; z-index: var(--z-reveal); top: 50%; translate: 0 -50%; right: 1rem; left: calc(var(--head) + 2rem);
+    display: flex; align-items: center; justify-content: center; gap: 4vw; pointer-events: none;
+}
+#record-break[hidden] { display: none; }
+#record-break figure {
+    margin: 0; padding: .8rem 1.6rem; text-align: center; min-width: 18rem; pointer-events: auto; cursor: pointer;
+    background: radial-gradient(circle at 50% 0, rgb(240 200 90 / .35), #0f2f23 70%); border: 2px solid var(--gold);
+    border-radius: 16px; box-shadow: 0 0 2.5rem rgb(240 200 90 / .45);
+}
+#record-break .far { rotate: 180deg; }
+#record-break .rb-burst { font-size: 2.6rem; line-height: 1; }
+#record-break .rb-title { color: var(--gold); font-size: 1.4rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+#record-break .rb-text { font-size: 1.1rem; margin: .2rem 0; }
+#record-break.play figure { animation: rb-pop 4.2s ease-out both; }
+#record-break.play .rb-burst { animation: rb-spin .9s cubic-bezier(.2, 1.6, .4, 1) both; }
+@keyframes rb-pop {
+    0% { opacity: 0; scale: .3; }
+    8% { opacity: 1; scale: 1.12; }
+    14% { scale: 1; }
+    85% { opacity: 1; scale: 1; }
+    100% { opacity: 0; scale: .9; }
+}
+@keyframes rb-spin { from { transform: scale(0) rotate(-200deg); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+    #record-break.play figure { animation: rb-fade 4.2s linear both; }
+    #record-break.play .rb-burst { animation: none; }
+    @keyframes rb-fade { 0%, 100% { opacity: 0; } 5%, 90% { opacity: 1; } }
+}
 #stats-inner header { grid-column: 1 / -1; display: flex; gap: 1rem; align-items: center; }
 #stats-inner header h2 { margin: 0; }
 #stats-close { margin-left: auto; padding: .6rem 2rem; touch-action: manipulation; }
@@ -1342,3 +1414,13 @@ html.viewer.tablet :is(#library-inner, #stats-inner) { inset: 0; width: auto; he
 
 /* Table: the card shown in an ability's choose panel (More, when its text was cut short); tap to hide it again. */
 .big-card.ability-card { height: 45cqh; margin: .4rem auto; cursor: zoom-out; }
+
+/* ---- Phone Stats sheet (seat.js openStats): awards, everyone's numbers (scrolls sideways), the table's records ---- */
+.phone-stats .stats-scroll { overflow-x: auto; }
+.phone-stats .stats-grid { font-size: .95rem; }
+.phone-stats .stats-grid :is(th, td) { padding: .3rem .45rem; white-space: nowrap; }
+.phone-stats .stats-grid :is(th, td).mine { background: rgb(240 200 90 / .08); }
+.phone-stats .award { padding: .4rem .6rem; }
+.phone-stats .award .award-icon { font-size: 1.4rem; }
+.phone-stats section { display: flex; flex-direction: column; gap: .4rem; }
+.start-game { display: block; width: 100%; padding: .9rem; font-size: 1.2rem; margin-bottom: .8rem; }

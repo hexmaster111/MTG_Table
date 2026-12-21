@@ -18,8 +18,8 @@
         "text": "Prevent all combat damage that would be dealt to you this turn. Populate.",
         "effects": [
           {
-            "effect": "byHand",
-            "text": "Prevent all combat damage that would be dealt to you this turn."
+            "effect": "fog",
+            "toYou": true
           },
           {
             "effect": "populate"

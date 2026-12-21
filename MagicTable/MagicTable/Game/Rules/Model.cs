@@ -34,6 +34,24 @@ public sealed record CardFilter(string[] Types, string[] NoneOf, string Colors, 
     private static readonly HashSet<string> CardTypes =
         ["creature", "artifact", "enchantment", "land", "planeswalker", "instant", "sorcery", "battle", "legendary", "snow", "kindred", "tribal"];
 
+    /// <summary>Type-line words that aren't creature types: card types, supertypes, and land, artifact, enchantment,
+    /// spell and battle subtypes. Any other capitalized type word is taken as a creature type (for changeling).</summary>
+    private static readonly HashSet<string> NotCreatureTypes = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "Creature", "Artifact", "Enchantment", "Land", "Planeswalker", "Instant", "Sorcery", "Battle", "Kindred", "Tribal",
+        "Conspiracy", "Dungeon", "Phenomenon", "Plane", "Scheme", "Vanguard",
+        "Basic", "Legendary", "Snow", "World", "Ongoing", "Elite", "Host", "Token",
+        "Forest", "Island", "Mountain", "Plains", "Swamp", "Desert", "Gate", "Lair", "Locus", "Mine", "Power-Plant", "Tower",
+        "Urza's", "Cave", "Sphere", "Town", "Planet",
+        "Attraction", "Blood", "Bobblehead", "Clue", "Contraption", "Equipment", "Food", "Fortification", "Gold", "Incubator",
+        "Infinity", "Junk", "Lander", "Map", "Powerstone", "Spacecraft", "Stone", "Terminus", "Treasure", "Vehicle",
+        "Aura", "Background", "Cartouche", "Case", "Class", "Curse", "Role", "Room", "Rune", "Saga", "Shard", "Shrine",
+        "Adventure", "Arcane", "Lesson", "Omen", "Trap", "Siege",
+    };
+
+    /// <summary>"Elf", "Shapeshifter": a word a changeling has (it is every creature type).</summary>
+    public static bool IsCreatureType(string word) => word.Length > 0 && char.IsUpper(word[0]) && !NotCreatureTypes.Contains(word);
+
     private static readonly Dictionary<string, char> ColorWords = new()
         { ["white"] = 'W', ["blue"] = 'U', ["black"] = 'B', ["red"] = 'R', ["green"] = 'G' };
 
@@ -152,7 +170,7 @@ public sealed record CardFilter(string[] Types, string[] NoneOf, string Colors, 
         : w.EndsWith('s') && w.Length > 3 && !w.EndsWith("ss") ? w[..^1]
         : w;
 
-    public bool Matches(GameCard c) => Matches(c.Info, c.IsToken, c.ExtraTypes + c.TempTypes, c.ExtraColors) && StatOk(c) && KeywordOk(c) && (!Attacking || c.InCombat && c.Blocking == null)
+    public bool Matches(GameCard c) => Matches(c.Info, c.IsToken, c.ExtraTypes + c.TempTypes, c.ExtraColors, Rules.IsChangeling(c)) && StatOk(c) && KeywordOk(c) && (!Attacking || c.InCombat && c.Blocking == null)
         && (Name == null || c.Id.Name == Name) && (!Commander || c.IsCommander) && (Tapped is not { } tp || c.Tapped == tp);
 
     /// <summary>Saryth: "Other tapped creatures you control" (true), "untapped creatures" (false).</summary>
@@ -177,13 +195,15 @@ public sealed record CardFilter(string[] Types, string[] NoneOf, string Colors, 
 
     /// <summary>With the land types every land has now (Urborg: "Swamp").</summary>
     public bool Matches(GameCard c, string[] landTypes) =>
-        Matches(c.Info, c.IsToken, c.ExtraTypes + c.TempTypes + (landTypes.Length > 0 && c.Type.Contains("Land") ? " " + string.Join(" ", landTypes) : ""), c.ExtraColors)
+        Matches(c.Info, c.IsToken, c.ExtraTypes + c.TempTypes + (landTypes.Length > 0 && c.Type.Contains("Land") ? " " + string.Join(" ", landTypes) : ""), c.ExtraColors, Rules.IsChangeling(c))
         && StatOk(c) && KeywordOk(c);
 
-    public bool Matches(CardInfo info, bool isToken, string extraTypes = "", string extraColors = "")
+    /// <param name="allCreatureTypes">Changeling: it has every creature type. Null: from <paramref name="info"/>'s keywords.</param>
+    public bool Matches(CardInfo info, bool isToken, string extraTypes = "", string extraColors = "", bool? allCreatureTypes = null)
     {
         var type = info.FrontType + extraTypes;
-        bool Has(string word) => Regex.IsMatch(type, $@"\b{Regex.Escape(word)}\b", RegexOptions.IgnoreCase);
+        var every = allCreatureTypes ?? info.Keywords.Contains("changeling");
+        bool Has(string word) => every && IsCreatureType(word) || Regex.IsMatch(type, $@"\b{Regex.Escape(word)}\b", RegexOptions.IgnoreCase);
         if (NonToken && isToken || Token && !isToken) return false;
         if (Basic && !Has("Basic")) return false;
         if (Types.Length > 0 && !(AnyType ? Types.Any(Has) : Types.All(Has))) return false;

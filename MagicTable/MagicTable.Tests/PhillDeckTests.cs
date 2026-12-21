@@ -33,6 +33,19 @@ public class PhillDeckTests
     }
 
     [Fact]
+    public void CorruptedConviction_SacrificesACreatureAndDrawsTwo()
+    {
+        var t = new TestGame(["Corrupted Conviction", "Hill Giant"]);
+        var giant = t.Play(t.A, "Hill Giant");
+        var spell = t.CastSpell(t.A, "Corrupted Conviction");
+        Assert.True(Rules.Abilities(spell)[0].Supported);
+        var hand = t.A.Hand.Count;
+        t.Resolve(spell, TestGame.Pick(giant));
+        Assert.Equal(Zone.Graveyard, t.ZoneOf(giant));
+        Assert.Equal(hand + 2, t.A.Hand.Count);
+    }
+
+    [Fact]
     public void LifesLegacy_DrawsTheSacrificedCreaturesPower()
     {
         var t = new TestGame(["Life's Legacy", "Hill Giant"]);

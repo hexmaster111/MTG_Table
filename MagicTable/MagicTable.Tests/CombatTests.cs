@@ -17,6 +17,32 @@ public class CombatTests
     }
 
     [Fact]
+    public void DruidsDeliverance_NoCombatDamageToTheCasterThisTurn()
+    {
+        var t = new TestGame(["Druid's Deliverance", "Grizzly Bears"], ["Hill Giant", "Hill Giant"]);
+        var bears = t.Play(t.A, "Grizzly Bears");
+        var giant = t.Play(t.B, "Hill Giant");
+        var other = t.Play(t.B, "Hill Giant");
+        t.TurnOf(2);
+        t.Attack(giant, t.A);
+        t.Attack(other, t.A);
+        t.Block(bears, other);
+        // Cast once attackers are out, as at the table.
+        var spell = t.CastSpell(t.A, "Druid's Deliverance");
+        t.Resolve(t.PendingFrom(spell), []);
+        Assert.Equal(t.G.Turn, t.G.PlayerFogTurn[t.A.Seat]);
+        t.CombatDamage();
+        Assert.Equal(20, t.A.Life);
+        // Only damage to the player: the blocking Bears still take the Giant's 3.
+        Assert.Equal(Zone.Graveyard, t.ZoneOf(bears));
+        // Next turn it's gone.
+        t.TurnOf(2);
+        t.Attack(giant, t.A);
+        t.CombatDamage();
+        Assert.True(t.A.Life < 20);
+    }
+
+    [Fact]
     public void HornetNest_MakesAnInsectPerDamage()
     {
         var t = new TestGame(["Hornet Nest"], ["Hill Giant"]);

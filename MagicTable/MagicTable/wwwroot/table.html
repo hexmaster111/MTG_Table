@@ -49,9 +49,12 @@
         <button id="menu-open" aria-haspopup="true" aria-expanded="false" data-t="table.menu"></button>
         <div id="menu-list" class="panel" hidden>
             <button id="library-open" data-t="table.libraryOpen"></button>
+            <button id="records-open" data-t="records.button"></button>
             <button id="screen-mode"></button>
             <!-- Several tablets side by side as one table (/mosaic); in mosaic mode, its setup. -->
             <button id="mosaic"></button>
+            <!-- Couch mode (/couch): a TV watched from the couch, everyone playing on their phones; there, back to the table. -->
+            <button id="couch"></button>
             <!-- Tablet only: turn the far row of seats to face the same way as the near row. -->
             <button id="upright"></button>
             <!-- Keyword rings and badges on the cards in play (flying, deathtouch, ...). -->
@@ -82,7 +85,7 @@
 </div>
 </aside>
 
-<!-- Player tablet only (/tablet/{SeatIndex}): whose area this tablet shows, or the whole table. -->
+<!-- Player tablet (/tablet/{SeatIndex}) and couch mode (/couch) only: whose area this screen shows, or the whole table. -->
 <nav id="seat-tabs" hidden></nav>
 
 <!-- Saved decks, backgrounds and sleeves: upload many at once, delete ones nobody is using. Covers the play area,
@@ -125,7 +128,8 @@
         <button id="stats-close" class="primary" data-t="button.done"></button>
     </header>
     <section class="panel stats-awards"><h3 data-t="stats.awards"></h3><div id="stats-awards"></div></section>
-    <section class="panel"><div id="stats-table"></div></section>
+    <section class="panel stats-main"><div id="stats-table"></div></section>
+    <section class="panel stats-records"><h3 data-t="records.title"></h3><div id="stats-records"></div></section>
 </div>
 </div>
 
@@ -134,6 +138,8 @@
 
 <!-- Cards just cast (or exiled to be played): small at the side, facing both ways; tap for a large view. -->
 <div id="played" hidden></div>
+<!-- A table record just beaten (table.js followRecords): a moment's celebration facing both sides. Tap to dismiss. -->
+<div id="record-break" hidden></div>
 
 <!-- The stack: spells cast and waiting to resolve, last cast on top, and who has passed. -->
 <div id="stack" hidden></div>

@@ -38,7 +38,7 @@ public class PlayerTabletTests(AppFixture app) : IAsyncLifetime
         Assert.Equal("none", await page.Locator("#bottom").EvaluateAsync<string>("e => getComputedStyle(e).transform"));
         // The head is a strip along the top, not turned sideways.
         Assert.Equal("none", await page.Locator("#head-inner").EvaluateAsync<string>("e => getComputedStyle(e).transform"));
-        await Expect(page.Locator("#seat-tabs button")).ToHaveCountAsync(4); // three players and the whole table
+        await Expect(page.Locator("#seat-tabs button")).ToHaveCountAsync(5); // three players, the whole table and follow the turn
         await Expect(page.Locator("#seat-tabs button.on")).ToContainTextAsync("Bob");
         // The tabs share the head's row (one row of header, not two): side by side, overlapping vertically.
         var head = await page.Locator("#head").BoundingBoxAsync();
@@ -65,6 +65,31 @@ public class PlayerTabletTests(AppFixture app) : IAsyncLifetime
         // And back to its own.
         await page.Locator("#seat-tabs button", new() { HasText = "Bob" }).ClickAsync();
         Assert.Equal(["2"], await VisibleSeats(page));
+    }
+
+    [Fact]
+    public async Task FollowingTablet_ShowsTheWholeTable_WhenTheActivePlayerOpensAttack()
+    {
+        var tablet = await app.Open("/tablet/2", W, H);
+        _screens.Add(tablet);
+        var page = tablet.Page;
+        // Follow the turn: it shows Alice, whose turn it is.
+        if (await page.Locator("#seat-tabs button[data-follow].on").CountAsync() == 0)
+            await page.Locator("#seat-tabs button[data-follow]").ClickAsync();
+        await Expect(page.Locator("#seat-tabs button.on", new() { HasText = "Alice" })).ToHaveCountAsync(1);
+        Assert.Equal(["1"], await VisibleSeats(page));
+
+        // Alice opens the Attack sheet on her phone: the tablet shows the whole table.
+        var phone = await app.Open("/seat/1", AppFixture.PhoneWidth, AppFixture.PhoneHeight, phone: true);
+        _screens.Add(phone);
+        await phone.Page.Locator("#attack-open").ClickAsync();
+        await Expect(page.Locator("#seat-tabs button[data-view='0'].on")).ToHaveCountAsync(1);
+        Assert.Equal(3, (await VisibleSeats(page)).Length);
+
+        // Another tab can still be picked while the sheet stays open.
+        await page.Locator("#seat-tabs button", new() { HasText = "Alice" }).ClickAsync();
+        Assert.Equal(["1"], await VisibleSeats(page));
+        await page.Locator("#seat-tabs button[data-follow]").ClickAsync(); // leave follow off for other tests
     }
 
     [Fact]

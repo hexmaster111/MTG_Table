@@ -7,7 +7,8 @@
 import { art, esc, postJson, t, th } from '/common.js';
 
 export const act = (seat, action) => postJson(`/api/V1/game/seat/${seat}/action`, action);
-export const undo = () => postJson('/api/V1/game/undo');
+/** seat: the phone pressing it (counted in its stats); none from the table, which counts it for whoever did the action. */
+export const undo = seat => postJson(seat == null ? '/api/V1/game/undo' : `/api/V1/game/undo?seat=${seat}`);
 export const redo = () => postJson('/api/V1/game/redo');
 export const closeReveal = () => postJson('/api/V1/game/reveal/close');
 
@@ -675,4 +676,47 @@ export function groupByType(cards) {
     const groups = new Map([...TYPE_ORDER, 'Other'].map(t => [t, []]));
     for (const c of cards) groups.get(TYPE_ORDER.find(t => (c.type ?? '').includes(t)) ?? 'Other').push(c);
     return [...groups].filter(([, list]) => list.length);
+}
+
+// ---- Game stats and table records (Game/GameStats.cs, Game/TableRecords.cs): the table's stats screen and the
+// phone's Stats sheet draw them the same way. ----
+
+export const AWARD_ICONS = { winner: '👑', cardsPlayed: '🃏', spellsCast: '✨', landsPlayed: '⛰️', cardsDrawn: '📚', damage: '⚔️',
+    biggestHit: '💥', attackers: '🐗', tokens: '🏭', lifeGained: '💚', creaturesLost: '🪦',
+    lifeLost: '🩹', commanderDamage: '🎖️', mulligans: '🔄', topRolls: '🎲', longestTurn: '🐢', firstTurnMana: '⚡', mostActions: '🐝', undos: '🤔' };
+
+const recordDate = at => new Date(at).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+
+/** The table's records (RecordsView): the best at each stat, ones set in this game marked new, and everyone's wins. */
+export function recordsHtml(r) {
+    if (!r?.records.length) return `<span class="muted">${th('records.none')}</span>`;
+    return `<div class="muted small">${th('records.games', { n: r.games })}</div>
+        <ul class="records">${r.records.map(x => `<li class="${x.thisGame ? 'new' : ''}">
+            <span class="award-icon">${AWARD_ICONS[x.key] ?? '🏅'}</span>
+            <div><div>${esc(x.label)} <b>${x.value}</b>${x.thisGame ? ` <span class="new-tag">${th('records.newTag')}</span>` : ''}</div>
+            <div class="muted small">${esc(x.name)}${x.deck ? ` · ${esc(x.deck)}` : ''} · ${esc(recordDate(x.at))}</div></div></li>`).join('')}</ul>
+        <ul class="tallies">${r.players.map(p => `<li><span>${esc(p.name)}</span><span class="muted">${th('records.tally', { wins: p.wins, games: p.games })}</span></li>`).join('')}</ul>`;
+}
+
+/** The game's awards (GameStatsView), the winner first. */
+export function awardsHtml(d) {
+    const nameOf = seat => d.players.find(p => p.seat === seat)?.name ?? '';
+    return d.awards.map(a => `<div class="award${a.key === 'winner' ? ' winner' : ''}">
+        <span class="award-icon">${AWARD_ICONS[a.key] ?? '🏅'}</span>
+        <div><div><b>${esc(a.title)}</b> · ${esc(a.seats.map(nameOf).join(', '))}</div><div class="muted small">${esc(a.description)}</div></div></div>`).join('')
+        || `<span class="muted">${th('choice.none')}</span>`;
+}
+
+/** Everyone's numbers: a row per stat, a column per player, the best in each row marked. `me`: that player's column
+ * is marked too (the phone's own). */
+export function statsGridHtml(d, me = null) {
+    const keys = d.players[0]?.lines.map(l => [l.key, l.label]) ?? [];
+    const best = Object.fromEntries(keys.map(([k]) => [k, Math.max(...d.players.map(p => p.lines.find(l => l.key === k).value))]));
+    const mine = p => p.seat === me ? ' mine' : '';
+    return `<table class="stats-grid"><thead><tr><th></th>${d.players.map(p =>
+            `<th class="${mine(p)}">${esc(p.name)}<div class="muted small">${p.lost ? th('stats.lost') : th('stats.life', { n: p.life })}</div></th>`).join('')}</tr></thead>
+        <tbody>${keys.map(([k, label]) => `<tr><td>${esc(label)}</td>${d.players.map(p => {
+            const v = p.lines.find(l => l.key === k).value;
+            return `<td class="${v > 0 && v === best[k] && d.players.length > 1 ? 'best' : ''}${mine(p)}">${v}</td>`;
+        }).join('')}</tr>`).join('')}</tbody></table>`;
 }

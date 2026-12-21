@@ -7,6 +7,22 @@ public sealed class PlayerStats
     public int SpellsCast, LandsPlayed, PutOntoBattlefield, CardsDrawn, Turns;
     public int DamageToPlayers, BiggestHit, LifeGained, TokensCreated, Attackers, CreaturesLost;
 
+    /// <summary>Times this player pressed undo. Not an action, so the replay doesn't count it: <see cref="TableGame"/>
+    /// keeps it and puts it back after each replay.</summary>
+    public int Undos;
+
+    public int Mulligans, LifeLost, CommanderDamage, TopRolls;
+
+    /// <summary>Minutes of this player's longest turn (finished turns; timed by <see cref="TableGame"/>).</summary>
+    public int LongestTurn;
+
+    /// <summary>Mana this player made on their own first turn: sources tapped for mana (by hand or to pay) and mana
+    /// added to the pool (<see cref="GameStats.ManaMade"/>).</summary>
+    public int FirstTurnMana;
+
+    /// <summary>Most actions this player took in one of their own turns (<see cref="GameStats.Acted"/>).</summary>
+    public int MostActions;
+
     /// <summary>Cards played from the hand or command zone: spells cast, lands played and cards put out by hand.</summary>
     public int CardsPlayed => SpellsCast + LandsPlayed + PutOntoBattlefield;
 
@@ -29,12 +45,13 @@ public record PlayerStatsView(int Seat, string Name, int Life, bool Lost, StatLi
 
 /// <param name="Over">Only one player (or none) is still in the game.</param>
 /// <param name="Winner">The one player left, when <paramref name="Over"/>.</param>
-public record GameStatsView(int Turn, bool Over, int? Winner, PlayerStatsView[] Players, Award[] Awards);
+/// <param name="Records">The table's all-time records (<see cref="TableRecords"/>), this game's included.</param>
+public record GameStatsView(int Turn, bool Over, int? Winner, PlayerStatsView[] Players, Award[] Awards, RecordsView? Records = null);
 
 public static class GameStats
 {
     // The stats shown, in order, and the award each one gives (stats.{key} / award.{key}.title / award.{key}.text).
-    private static readonly (string Key, Func<PlayerStats, int> Of)[] Stats =
+    public static readonly (string Key, Func<PlayerStats, int> Of)[] Stats =
     [
         ("cardsPlayed", s => s.CardsPlayed),
         ("spellsCast", s => s.SpellsCast),
@@ -46,7 +63,36 @@ public static class GameStats
         ("tokens", s => s.TokensCreated),
         ("lifeGained", s => s.LifeGained),
         ("creaturesLost", s => s.CreaturesLost),
+        ("lifeLost", s => s.LifeLost),
+        ("commanderDamage", s => s.CommanderDamage),
+        ("mulligans", s => s.Mulligans),
+        ("topRolls", s => s.TopRolls),
+        ("longestTurn", s => s.LongestTurn),
+        ("firstTurnMana", s => s.FirstTurnMana),
+        ("mostActions", s => s.MostActions),
+        ("undos", s => s.Undos),
     ];
+
+    /// <summary><paramref name="action"/> was just applied; <paramref name="turn"/> and <paramref name="active"/> are the
+    /// turn and active seat from before it. Counts it toward <see cref="PlayerStats.MostActions"/> when the active player
+    /// did it on their own turn. Ending the turn isn't counted.</summary>
+    public static void Acted(GameState g, GameAction action, int turn, int active)
+    {
+        if (g.Turn != turn || action.Seat != active || action is NextTurnAction) return;
+        if (g.ActionsTurn != turn) (g.ActionsTurn, g.ActionsThisTurn) = (turn, 0);
+        var s = g.Player(active).Stats;
+        s.MostActions = Math.Max(s.MostActions, ++g.ActionsThisTurn);
+    }
+
+    /// <summary><paramref name="p"/> made <paramref name="n"/> mana: counted for <see cref="PlayerStats.FirstTurnMana"/>
+    /// when it's their first turn.</summary>
+    public static void ManaMade(GameState g, GamePlayer p, int n)
+    {
+        if (n > 0 && IsFirstTurn(g, p)) p.Stats.FirstTurnMana += n;
+    }
+
+    /// <summary>It's <paramref name="p"/>'s turn and their first one of the game.</summary>
+    public static bool IsFirstTurn(GameState g, GamePlayer p) => g.ActiveSeat == p.Seat && p.Stats.Turns == 1;
 
     public static GameStatsView For(GameState g)
     {

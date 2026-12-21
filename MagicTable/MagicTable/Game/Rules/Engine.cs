@@ -162,7 +162,12 @@ public static class Rules
     }
 
     public static bool HasSubtype(GameCard c, string type) =>
-        !c.FaceDown && c.Type.IndexOf('—') is var dash and >= 0 && c.Type[(dash + 1)..].Split(" // ")[0].Split(' ').Contains(type);
+        !c.FaceDown && (IsChangeling(c) && CardFilter.IsCreatureType(type)
+            || c.Type.IndexOf('—') is var dash and >= 0 && c.Type[(dash + 1)..].Split(" // ")[0].Split(' ').Contains(type));
+
+    /// <summary>Changeling (printed, or "gains all creature types"): it is every creature type.</summary>
+    public static bool IsChangeling(GameCard c) =>
+        !c.FaceDown && (c.Info.Keywords.Contains("changeling") || c.TempKeywords.Contains("changeling") || c.AnimatedKeywords.Contains("changeling"));
 
     /// <summary>Creature types to choose from ("Choose a creature type"): those of the cards in the game the chooser can
     /// see, the ones on their battlefield first.</summary>
@@ -808,6 +813,7 @@ public static class Rules
         controller.Stats.CreaturesLost++;
         if (controller.DiedTypesTurn != g.Turn) (controller.DiedTypes, controller.DiedTypesTurn) = ([], g.Turn);
         foreach (var t in Subtypes(card)) controller.DiedTypes.Add(t);
+        if (IsChangeling(card)) controller.DiedTypes.Add("*"); // every creature type
         Fire(g, TriggerEvent.Dies, card, controller);
         Fire(g, TriggerEvent.LeavesBattlefield, card, controller);
     }
@@ -1126,18 +1132,23 @@ public static class Rules
 
     /// <summary>The battlefield before an action: cards untapped, cards face down; the cards in each graveyard. See
     /// <see cref="AfterAction"/>.</summary>
-    public sealed record Before(HashSet<int> Untapped, HashSet<int> FaceDown, Dictionary<int, HashSet<int>>? Graveyards = null);
+    public sealed record Before(HashSet<int> Untapped, HashSet<int> FaceDown, Dictionary<int, HashSet<int>>? Graveyards = null,
+        Dictionary<int, int>? Life = null);
 
     public static Before Snapshot(GameState g) => new(
         g.Players.SelectMany(p => p.Battlefield).Where(c => !c.Tapped).Select(c => c.CardId).ToHashSet(),
         g.Players.SelectMany(p => p.Battlefield).Where(c => c.FaceDown).Select(c => c.CardId).ToHashSet(),
-        g.Players.ToDictionary(p => p.Seat, p => p.Graveyard.Select(c => c.CardId).ToHashSet()));
+        g.Players.ToDictionary(p => p.Seat, p => p.Graveyard.Select(c => c.CardId).ToHashSet()),
+        g.Players.ToDictionary(p => p.Seat, p => p.Life));
 
     /// <summary>What changed on the battlefield during an action, however it happened (by hand, paying mana or a
     /// cost, attacking): "Whenever Emmara becomes tapped" (not cards entering tapped), "When this creature is turned
     /// face up"; "Whenever one or more cards leave your graveyard" (once an action for each graveyard).</summary>
     public static void AfterAction(GameState g, Before before)
     {
+        // Life lost, however it went (damage, paying it, the life buttons): for the end screen.
+        foreach (var p in g.Players)
+            if (before.Life?.GetValueOrDefault(p.Seat, p.Life) is { } was && p.Life < was) p.Stats.LifeLost += was - p.Life;
         RefreshGrants(g);
         foreach (var p in g.Players)
             if (before.Graveyards?.GetValueOrDefault(p.Seat) is { Count: > 0 } was && was.Any(id => !p.Graveyard.Any(c => c.CardId == id)))
@@ -1157,6 +1168,7 @@ public static class Rules
             if (g.TryFind(aura.AttachedTo!.Value) is { Zone: Zone.Battlefield } host && host.Player != p)
                 TakeControl(g, p.Seat, host.Card, aura.CardId);
         RefreshGrants(g);
+        foreach (var p in g.Players) g.Frame(p);
     }
 
     /// <summary><paramref name="blocker"/> started blocking <paramref name="attacker"/>: "Whenever this creature

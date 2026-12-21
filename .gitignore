@@ -3,6 +3,7 @@
 /MagicTable/MagicTable/Storage/PlayFields/
 /MagicTable/MagicTable/Storage/Sleeves/
 /MagicTable/MagicTable/Storage/network.json
+/MagicTable/MagicTable/Storage/records.json*
 bin/
 obj/
 .idea/
@@ -10,3 +11,5 @@ obj/
 *.cod
 .gap-loop/
 .card-loop/
+
+.todo-loop-logs/
