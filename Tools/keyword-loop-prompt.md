@@ -36,9 +36,10 @@ Tests (`MagicTable/MagicTable.Tests/`, xUnit):
 ## Your job
 
 1. Read the official reminder text / comprehensive rules meaning of the keyword (the reminder text is usually on some card: `sqlite3 AllPrintings.sqlite "select text from cards where text like '%{{KEYWORD}} (%' limit 5"`). Look at the example cards, how they're read now, and how many cards use each wording (`... where keywords like '%{{KEYWORD}}%'`). Find the nearest similar keyword or wording the engine already handles (`grep -rn '"<similar keyword>"' MagicTable/MagicTable/Game`).
-2. Decide:
-   - **Implement** if the keyword can be supported properly: make the engine apply it, following the existing patterns for similar keywords, and parse the wordings its cards use (by count, not one card). No card-name special cases. Implementing the common form and leaving rare variants is fine.
-   - **Skip** if it isn't worth engine work or can't be done well in one sitting: for example, it needs a large subsystem that doesn't exist yet (face-down cards, day/night, dungeons, the command zone, layers, multiplayer-only rules, ...), it only matters in formats the table doesn't play, or it's a measurement artifact (already works, just not named in a literal). Make no code changes when you skip, and revert any you made.
+2. **Implement it.** The goal of this loop is working keywords, not a triage list. Make the engine actually apply the keyword, following the existing patterns where they fit, and parse the wordings its cards use (by count, not one card). No card-name special cases. Implementing the common form and leaving rare variants is fine.
+   - **Big changes are expected and allowed.** If the keyword needs a subsystem that doesn't exist yet (face-down cards, day/night, dungeons, the command zone, counters of a new kind, a new zone, a new turn step, cost changes, replacement effects, ...), build it. You may add new files and types, extend `GameState`, `Engine.cs`, the parser, the game actions, `Strings.jsonc`, and the table/seat UI (`MagicTable/MagicTable/Game/`, `MagicTable/MagicTable/wwwroot/`) as needed. Refactor existing code when that's the clean way to fit it in. Do whatever it takes to make the keyword work properly, and take as long as that takes.
+   - Prefer a real, general implementation over a minimal hack, since later keywords will build on it (e.g. face-down support for Manifest should also serve Disguise, Morph and Cloak).
+   - **Skip only** when there is truly nothing to build: the keyword already works and is a measurement artifact (e.g. handled without its name in a string literal), it is pure reminder/flavor text with no rules effect at the table, or it only exists outside the game (deckbuilding-only rules such as Partner's commander pairing, with nothing to do in play). Not being able to finish in a small change is *not* a reason to skip. Make no code changes when you skip, and revert any you made.
 3. If implementing:
    - Add focused tests for the new behavior, using an example card where it fits.
    - While iterating, run only the fast tests: `cd MagicTable && dotnet test MagicTable.Tests --filter "FullyQualifiedName!~CardRulesSnapshotTests" 2>&1 | grep -E "error|Failed|Passed!" | head -30`. Add `--filter <TestName>` plus `grep -A15 "Error Message"` to debug one test.
@@ -50,12 +51,13 @@ Tests (`MagicTable/MagicTable.Tests/`, xUnit):
 
 - Always pass `--no-cache` to `dotnet run <file>.cs`; otherwise it runs a stale build.
 - Do not commit. Do not touch `.keyword-loop/` (other than writing the result) or the saved decks in `Storage/Decks/`: the harness handles them.
-- Keep the change to this one keyword. Don't refactor unrelated code.
+- The change is for this one keyword (plus whatever subsystem it needs). Don't spend time on unrelated cleanups, but do restructure code the keyword touches if it needs it.
+- Don't break existing behavior: every existing test must still pass, and snapshot diffs must only improve cards.
 
 ## When finished
 
 Write exactly one line to `.keyword-loop/result`, then end with a one-line reply; nobody reads a longer one.
 
-- `DONE <one-sentence summary of what now works for this keyword, and which variants still don't>`: implemented, and the tests pass.
-- `SKIP <one-sentence reason>`: no code changes left behind.
-- `FAIL <one-sentence reason>`: you tried but couldn't get it working with the tests passing. Leave your changes in place for a human to look at.
+- `DONE <one-sentence summary of what now works for this keyword, any subsystem you added, and which variants still don't>`: implemented, and the tests pass.
+- `SKIP <one-sentence reason>`: only for the cases above (nothing to build); no code changes left behind.
+- `FAIL <one-sentence reason>`: only after a real attempt: you built it but couldn't get it working with the tests passing. Leave your changes in place for a human to look at.
