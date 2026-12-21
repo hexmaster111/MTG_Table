@@ -291,6 +291,9 @@ public sealed class EffectContext
 [JsonDerivedType(typeof(EntersTappedEffect), "entersTapped")]
 [JsonDerivedType(typeof(EntersPreparedEffect), "entersPrepared")]
 [JsonDerivedType(typeof(PrepareEffect), "prepare")]
+[JsonDerivedType(typeof(ExploreEffect), "explore")]
+[JsonDerivedType(typeof(ExploreNextEffect), "exploreNext")]
+[JsonDerivedType(typeof(ExploreReplaceEffect), "exploreReplace")]
 [JsonDerivedType(typeof(ManifestEffect), "manifest")]
 [JsonDerivedType(typeof(ManifestDreadEffect), "manifestDread")]
 [JsonDerivedType(typeof(ManifestDreadByEffect), "manifestDreadBy")]
@@ -1576,7 +1579,11 @@ public record ReturnImprintedEffect(CardFilter Filter, string[] Keywords) : Effe
 
 /// <summary>Static, Vivien, Monsters' Advocate: "You may look at the top card of your library any time" (shown on the
 /// player's phone).</summary>
-public record LookTopEffect : Effect;
+public record LookTopEffect : Effect
+{
+    /// <summary>Glowcap Lantern: "Equipped creature has ...": only while attached.</summary>
+    public bool Attached { get; init; }
+}
 
 /// <summary>Static, Vivien: "You may cast creature spells from the top of your library" (<see cref="Filter"/>).</summary>
 public record CastFromTopEffect(CardFilter Filter) : Effect;

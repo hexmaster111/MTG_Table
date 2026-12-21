@@ -302,6 +302,10 @@ public static partial class Rules
     public static bool PreventsDamage(GameCard c) => c.Counters.GetValueOrDefault("shield") > 0 ||
         Abilities(c).Where(a => a.Kind == AbilityKind.Static).SelectMany(a => a.Effects).OfType<PreventDamageEffect>().Any();
 
+    /// <summary>"You may look at the top card of your library any time".</summary>
+    public static bool SeesTop(GamePlayer p) => StaticsOf<LookTopEffect>(p).Any(e => !e.Attached)
+        || p.Battlefield.Any(c => c.AttachedTo != null && Abilities(c).SelectMany(a => a.Effects).Any(e => e is LookTopEffect { Attached: true }));
+
     public static IEnumerable<T> StaticsOf<T>(GamePlayer p) where T : Effect =>
         p.Battlefield.Where(c => !c.FaceDown).SelectMany(c => Abilities(c)).Concat(p.Emblems)
             .Where(a => a.Kind == AbilityKind.Static).SelectMany(a => a.Effects).OfType<T>();
@@ -393,6 +397,14 @@ public static partial class Rules
         for (var i = 0; i < own.Length; i++)
             if (own[i].Trigger is { Event: TriggerEvent.DealsCombatDamage, Self: true, AnyDamage: true } t && !(t.ToOpponent && toSeat == f.Player.Seat) && ModeOk(source, own[i]))
                 Queue(g, f.Player.Seat, source, i, source.CardId, eventSeat: toSeat);
+        // Francisco, Fowl Marauder: "Whenever one or more Pirates you control deal damage to a player".
+        foreach (var c in f.Player.Battlefield.ToList())
+        {
+            var abilities = Abilities(c);
+            for (var i = 0; i < abilities.Length; i++)
+                if (abilities[i].Trigger is { Event: TriggerEvent.CombatDamagePlayer, AnyDamage: true } t && t.Filter?.Matches(source) != false && ModeOk(c, abilities[i]))
+                    Queue(g, f.Player.Seat, c, i, null, eventSeat: toSeat);
+        }
     }
 
     /// <summary>Damage <paramref name="n"/> dealt by <paramref name="source"/> to a creature <paramref name="to"/> (or the
@@ -1590,6 +1602,7 @@ public static partial class Rules
                                     && !(spec.WithCounters && c.Counters.Values.All(v => v <= 0))
                                     && !(spec.EnteredThisTurn && c.EnteredTurn != g.Turn)
                                     && !(spec.AttackedThisTurn && c.AttackedTurn != g.Turn)
+                                    && !(spec.CrewedSource && !(source.CrewedByTurn == g.Turn && source.CrewedBy.Contains(c.CardId)))
                                     && !(spec.Enlistable && (c.InCombat || Sick(g, p, c)))
                                     && !(spec.Imprinted && !source.Imprinted.Contains(c.CardId)))
                         .Select(c => OptionView.Of(c, Label(c, p))))
@@ -1891,7 +1904,13 @@ public static partial class Rules
             if (ab.Choices[i] == cost.Discard)
                 foreach (var id in picked[i]) ToGraveyard(id);
             if (ab.Choices[i] == cost.TapOthers)
-                foreach (var id in picked[i]) g.Find(id).Card.Tapped = true;
+                foreach (var id in picked[i])
+                {
+                    g.Find(id).Card.Tapped = true;
+                    if (!ab.Effects.Any(e => e is CrewEffect)) continue;
+                    if (card.CrewedByTurn != g.Turn) (card.CrewedBy, card.CrewedByTurn) = ([], g.Turn);
+                    card.CrewedBy.Add(id);
+                }
             if (ab.Choices[i] == cost.ReturnToHand)
                 foreach (var id in picked[i]) new MoveAction(id, Zone.Hand) { Seat = seat }.Apply(g);
             if (ab.Choices[i] == cost.ExileFromGraveyard)
@@ -2039,7 +2058,7 @@ public static partial class Rules
         return x.Half ? n / 2 : n;
     }
 
-    private static string Shown(GameCard c) => c.FaceDown ? Strings.Get("card.aFaceDown") : c.Id.Name;
+    internal static string Shown(GameCard c) => c.FaceDown ? Strings.Get("card.aFaceDown") : c.Id.Name;
 
     /// <summary>Rules text for the log: first sentence, without reminder text, at most ~80 characters.</summary>
     public static string Short(string text)

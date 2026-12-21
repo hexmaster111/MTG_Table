@@ -98,6 +98,8 @@ public static partial class Parser
             abilities.Add(ModalTrigger(tm.Head, tm.N, tm.Modes, self, tm.DifferentPlayers, tm.Unused, tm.UpTo));
         }
 
+        // Glowcap Lantern: "Equipped creature has "..." and "..."": a line each.
+        text = Regex.Replace(text, @"^((?:Equipped|Enchanted) creature has )(""[^""]+"") and (""[^""]+"")", "$1$2\n$1$3", RegexOptions.Multiline);
         foreach (var rawLine in text.Split('\n'))
         {
             var line = StripReminder(rawLine).Trim();
@@ -624,7 +626,10 @@ public static partial class Parser
         var shortName = front.Split(',')[0]; // "Gisa and Geralf", "Liliana" for "Liliana, Untouched by Death"
         var firstWord = front.Split(' ', ',')[0]; // "Trostani" for "Trostani Discordant"
         // "Tam" of "Tam, Observant Sequencer", "Cut": a whole (short) name may have three letters; a first word needs more ("The").
-        var names = new[] { front, shortName, firstWord }.Where((n, i) => n.Length >= (i < 2 ? 3 : 4)).Distinct().OrderByDescending(n => n.Length).Select(Regex.Escape);
+        // "Captain Janeway" for "Captain Kathryn Janeway", "Lieutenant Sulu" for "Lieutenant Hikaru Sulu".
+        var words = shortName.Split(' ');
+        var titled = words is ["Captain" or "Lieutenant" or "Commander" or "Admiral" or "Ensign" or "Doctor" or "Dr.", _, .., _] ? $"{words[0]} {words[^1]}" : front;
+        var names = new[] { front, shortName, titled, firstWord }.Where((n, i) => n.Length >= (i < 3 ? 3 : 4)).Distinct().OrderByDescending(n => n.Length).Select(Regex.Escape);
         return $@"(?:[Tt]his (?:creature|land|artifact|enchantment|card|permanent|Vehicle|Spacecraft|Planet|Aura|Equipment|token|planeswalker|spell|Saga|Class)|{string.Join("|", names)})";
     }
 
@@ -1126,6 +1131,7 @@ public static partial class Parser
         if (Regex.IsMatch(when, @"^At the beginning of (each|the next) end step$")) return new(TriggerEvent.EndStep, true, Whose: Whose.Any);
         if (TriggerMore(when, self) is { } more) return more;
         if (FaceDownTrigger(when, self) is { } fdt) return fdt;
+        if (ExploreTrigger(when, self) is { } ext) return ext;
         if (Regex.IsMatch(when, @"^At the beginning of each opponent's end step$")) return new(TriggerEvent.EndStep, true, Whose: Whose.Opponents);
 
         // "When this creature enters", "Whenever Grave Titan enters or attacks", "When this creature dies".
@@ -1565,9 +1571,14 @@ public static partial class Parser
                 var ga = Activated(line, gs.Cost, gs.Effect, "(?:this land|this creature|this permanent|this artifact)");
                 return ga.Cost is { Tap: true } gc ? ga with { Cost = gc with { Tap = false, TapHost = true } } : Reminder(AbilityKind.Static, line);
             }
+            if (Regex.IsMatch(inner, @"^You may look at the top card of your library any time\.?$"))
+                return new Ability(AbilityKind.Static, line, [new LookTopEffect { Attached = true }], true, []);
             if (Regex.IsMatch(inner, @"^When(?:ever)? this creature (?:attacks|dies|deals combat damage to a player)"))
             {
                 var gt = Triggered(inner, "this creature");
+                // Glowcap Lantern: "it explores": the creature, not the equipment.
+                if (gt.Effects.Any(e => e is ExploreEffect { Who.Self: true }))
+                    gt = gt with { Effects = gt.Effects.Select(e => e is ExploreEffect { Who.Self: true } ee ? ee with { Who = new CardRef(Event: true) } : e).ToArray() };
                 return gt.Trigger is { } tt ? gt with { Text = line, Trigger = tt with { Self = false, Others = true, Host = true } } : Reminder(AbilityKind.Static, line);
             }
             // Verdant Embrace: "Enchanted creature ... has "At the beginning of each upkeep, create a 1/1 green Saproling
@@ -2158,6 +2169,12 @@ public static partial class Parser
             // Grave Researcher: "Then if there are three or more creature cards in your graveyard, ..."; Yavimaya
             // Bloomsage: "Then if that creature has power 7 or greater, ...".
             Func<Effect[], Effect>? ifSo = null;
+            // Amalia Benavides Aguirre: "Then destroy all other creatures if its power is exactly 20".
+            if (Regex.Match(sentence, @"^(?<rest>.+) if its power is exactly (?<n>\d+)$", I) is { Success: true } ixm && CardRefOf("it", st) is { } ixw)
+            {
+                ifSo = then => new IfPowerEffect(ixw, int.Parse(ixm.Groups["n"].Value), then) { Exactly = true };
+                sentence = ixm.Groups["rest"].Value;
+            }
             if (Regex.Match(sentence, @"^if (?<c>[^,]+), (?<rest>.+)$", I) is { Success: true } ifm && !Regex.IsMatch(sentence, @"\binstead\b", I))
             {
                 if (Regex.Match(ifm.Groups["c"].Value, @"^(?:that creature|it) has power (?<n>\d+) or greater$") is { Success: true } ipm && CardRefOf("it", st) is { } iwho)
@@ -2474,6 +2491,10 @@ public static partial class Parser
             return ce;
         }
         if (Clause(s, st) is { } one) return [one];
+        // Merfolk Cave-Diver: "this creature gets +1/+0 until end of turn and can't be blocked this turn".
+        if (Regex.Match(s, @"^(?<get>(?<who>.+?) gets? \S+ until end of turn) and can't be blocked this turn$", I) is { Success: true } gub)
+            return Clause(gub.Groups["get"].Value, st) is { } get
+                && Clause((gub.Groups["who"].Value.Contains("target ", I2) ? "it" : gub.Groups["who"].Value) + " can't be blocked this turn", st) is { } ub ? [get, ub] : null;
         // Fae Offering: "create a Clue token, a Food token, and a Treasure token".
         if (Regex.Match(s, @"^create (?<items>an? .+? token(?:,? (?:and )?an? .+? token)+)$", I) is { Success: true } tl)
         {
@@ -3091,8 +3112,11 @@ public static partial class Parser
         // Hexhaven Dueling Arena: "target creature that attacked this turn".
         var attacked = zone == Zone.Battlefield && rest.EndsWith(" that attacked this turn", StringComparison.OrdinalIgnoreCase);
         if (attacked) rest = rest[..^" that attacked this turn".Length];
+        // Subterranean Schooner: "target creature that crewed it this turn".
+        var crewed = zone == Zone.Battlefield && rest.EndsWith(" that crewed it this turn", StringComparison.OrdinalIgnoreCase);
+        if (crewed) rest = rest[..^" that crewed it this turn".Length];
         var spec = new ChoiceSpec(ChoiceKind.Card, phrase, CardFilter.Parse(rest), zone, whose,
-            m.Groups["up"].Success || upToX || anyNumber ? 0 : n, n, Other: m.Groups["another"].Success) { MaxIsX = upToX, EnteredThisTurn = entered, AttackedThisTurn = attacked, EventPlayer = eventPlayer };
+            m.Groups["up"].Success || upToX || anyNumber ? 0 : n, n, Other: m.Groups["another"].Success) { MaxIsX = upToX, EnteredThisTurn = entered, AttackedThisTurn = attacked, CrewedSource = crewed, EventPlayer = eventPlayer };
         return st.LastCard = st.Add(spec);
     }
 }

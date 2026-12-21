@@ -81,14 +81,17 @@ public record PrepareEffect(CardRef Who, bool Un = false) : Effect
     }
 }
 
-/// <summary>Yavimaya Bloomsage: "Then if that creature has power 7 or greater, ...".</summary>
+/// <summary>Yavimaya Bloomsage: "Then if that creature has power 7 or greater, ..."; Amalia Benavides Aguirre: "if its
+/// power is exactly 20" (<see cref="Exactly"/>).</summary>
 public record IfPowerEffect(CardRef Who, int Min, Effect[] Then) : Effect
 {
+    public bool Exactly { get; init; }
+
     public override void Apply(EffectContext x)
     {
-        if (!x.Cards(Who).Any(c => x.G.TryFind(c.CardId) is { Zone: Zone.Battlefield } f && Rules.Power(x.G, f.Player, c) >= Min))
+        if (!x.Cards(Who).Any(c => x.G.TryFind(c.CardId) is { Zone: Zone.Battlefield } f && Rules.Power(x.G, f.Player, c) is { } power && (Exactly ? power == Min : power >= Min)))
         {
-            x.G.Notes.Add(Strings.Get("log.rules.notSo.power", new { n = Min }));
+            x.G.Notes.Add(Strings.Get(Exactly ? "log.rules.notSo.powerExactly" : "log.rules.notSo.power", new { n = Min }));
             return;
         }
         foreach (var e in Then)

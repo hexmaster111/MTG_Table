@@ -17,7 +17,7 @@ public enum Whose { Any, You, Opponents }
 public enum TriggerEvent { Enters, Dies, Attacks, LeavesBattlefield, Upkeep, EndStep, Sacrificed, Created, Cast, CountersPut, Crime, Chapter,
     YouAttack, Exploits, Rolled, CombatDamagePlayer, EndCombat, DealsCombatDamage, LifeGained, DrawStep, BecomesTapped,
     Blocks, BecomesBlocked, TurnedFaceUp, Draws, Discards, Cycled, IsDealtDamage, DealsDamage,
-    MainPhase, BeginCombat, Monstrous, Graveyarded, PlayerAttacked, LevelUp, LeavesGraveyard, UpkeepPaid, UpkeepUnpaid, CoinWon, CoinLost, ManifestsDread }
+    MainPhase, BeginCombat, Monstrous, Graveyarded, PlayerAttacked, LevelUp, LeavesGraveyard, UpkeepPaid, UpkeepUnpaid, CoinWon, CoinLost, ManifestsDread, Explores }
 
 [JsonConverter(typeof(JsonStringEnumConverter<ChoiceKind>))]
 public enum ChoiceKind { Card, Player, AnyTarget, Library, Top, Spell, CreatureType, Color, Mode }
@@ -269,6 +269,8 @@ public sealed record ChoiceSpec(ChoiceKind Kind, string Prompt, CardFilter Filte
     public bool EnteredThisTurn { get; init; }
     /// <summary>Hexhaven Dueling Arena: "target creature that attacked this turn".</summary>
     public bool AttackedThisTurn { get; init; }
+    /// <summary>Subterranean Schooner: "target creature that crewed it this turn": the source.</summary>
+    public bool CrewedSource { get; init; }
     /// <summary>Only this player's cards (Duress: a card from the hand of the opponent it targeted).</summary>
     public int? OnlySeat { get; init; }
     /// <summary>Questing Beast: "target planeswalker that player controls": only the cards of the player who set off the
@@ -373,6 +375,8 @@ public sealed record TriggerSpec(TriggerEvent Event, bool Self, bool Others = fa
     public bool OneOrMore { get; init; }
     /// <summary>Codie: "Whenever you cast a prepared spell": a copy cast by a prepared creature (<see cref="Preparing"/>).</summary>
     public bool PreparedSpell { get; init; }
+    /// <summary>Nicanzil: "explores a land card" (true) / "a nonland card" (false); null: either.</summary>
+    public bool? ExploredLand { get; init; }
     /// <summary>"it" is the one card that set it off.</summary>
     public bool AboutCard => Others && !OneOrMore;
     /// <summary>Cruel Reality: "At the beginning of enchanted player's upkeep".</summary>

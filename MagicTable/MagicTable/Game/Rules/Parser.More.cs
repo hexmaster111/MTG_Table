@@ -14,6 +14,7 @@ public static partial class Parser
         Match m;
         Ability S(params Effect[] e) => new(AbilityKind.Static, line, e, true, []);
 
+        if (ExploreStatic(line, s0) is { } explore) return explore;
         // Vivien, Monsters' Advocate.
         if (s0 == "You may look at the top card of your library any time") return S(new LookTopEffect());
         if ((m = Regex.Match(s0, @"^You may cast (?<f>[\w ]+?) spells from the top of your library$")).Success && CardFilter.Parse(m.Groups["f"].Value) is { Loose: false } topf)
@@ -129,6 +130,7 @@ public static partial class Parser
     private static Effect? ClauseMore(string s, State st)
     {
         if (FaceDownClause(s, st) is { } faceDown) return faceDown;
+        if (ExploreClause(s, st) is { } explore) return explore;
         Match m;
         var self = st.Self;
         int N(string w) => w.Equals("X", StringComparison.OrdinalIgnoreCase) ? -1 : Number(w) ?? 1;
@@ -564,9 +566,10 @@ public static partial class Parser
         // Spiritcall Enthusiast: "Whenever one or more tokens you control enter": once for all of them.
         if ((m = Regex.Match(when, @"^Whenever one or more (?<other>other )?(?<f>[\w -]+?) you control enter$")).Success && CardFilter.Parse(m.Groups["f"].Value) is { Loose: false } oef)
             return new(TriggerEvent.Enters, !m.Groups["other"].Success, true, oef, Whose.You) { OneOrMore = true };
-        // Inspired Skypainter: "Whenever one or more creature tokens you control deal combat damage to a player".
-        if ((m = Regex.Match(when, @"^Whenever one or more (?<f>[\w -]+?) you control deal combat damage to a player$")).Success && CardFilter.Parse(m.Groups["f"].Value) is { Loose: false } odf)
-            return new(TriggerEvent.CombatDamagePlayer, true, Filter: odf, Whose: Whose.You);
+        // Inspired Skypainter: "Whenever one or more creature tokens you control deal combat damage to a player"; Francisco:
+        // "... deal damage to a player" (any damage: see Rules.DealtDamage).
+        if ((m = Regex.Match(when, @"^Whenever one or more (?<f>[\w -]+?) you control deal (?<combat>combat )?damage to a player$")).Success && CardFilter.Parse(m.Groups["f"].Value) is { Loose: false } odf)
+            return new(TriggerEvent.CombatDamagePlayer, true, Filter: odf, Whose: Whose.You) { AnyDamage = !m.Groups["combat"].Success };
         if (Regex.IsMatch(when, $@"^When(?:ever)? {self} is put into (?:a|your) graveyard from the battlefield$")) return new(TriggerEvent.Graveyarded, true);
         // Vigor: "When Vigor is put into a graveyard from anywhere".
         if (Regex.IsMatch(when, $@"^When(?:ever)? {self} is put into (?:a|your|its owner's) graveyard from anywhere$")) return new(TriggerEvent.Graveyarded, true) { FromAnywhere = true };

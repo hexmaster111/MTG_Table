@@ -621,7 +621,7 @@ public static class TableGame
                 new Dictionary<int, int>(p.CommanderDamage),
                 viewer == p.Seat ? p.LibraryHash() + p.Library.Count : null,
                 p.Lost,
-                viewer == p.Seat && p.Library.Count > 0 && Rules.StaticsOf<LookTopEffect>(p).Any() ? View(g, p.Library[0], viewer) : null,
+                viewer == p.Seat && p.Library.Count > 0 && Rules.SeesTop(p) ? View(g, p.Library[0], viewer) : null,
                 Advisor.Reminders(g, p), p.Zoom)).ToArray(),
             log,
             _done.Count > 0,

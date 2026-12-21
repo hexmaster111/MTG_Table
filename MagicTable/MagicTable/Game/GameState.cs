@@ -67,6 +67,9 @@ public sealed class GameCard
     public bool PreparedCopy;
     /// <summary>A Vehicle crewed this turn: an artifact creature until end of turn (Crew N).</summary>
     public bool Crewed;
+    /// <summary>The creatures tapped to crew it in turn <see cref="CrewedByTurn"/> ("target creature that crewed it this turn").</summary>
+    public HashSet<int> CrewedBy = [];
+    public int CrewedByTurn;
     /// <summary>It was a creature for a while (crewed, stationed) as it died: set only while "whenever a creature dies"
     /// is looked for, when it's in the graveyard already.</summary>
     public bool DiedAsCreature;
@@ -289,6 +292,7 @@ public sealed class GameCard
         c.TempKeywords = [..TempKeywords];
         c.GoadedBy = [..GoadedBy];
         c.BlockedBy = [..BlockedBy];
+        c.CrewedBy = [..CrewedBy];
         c.OnceTurns = new(OnceTurns);
         c.HitSeats = [..HitSeats];
         c.LastCounters = new(LastCounters);
@@ -310,6 +314,7 @@ public sealed class GameCard
         AttachedTo = AttackTarget = Blocking = AttackWalker = null;
         SuspendHaste = false;
         HideawayCardId = null;
+        CrewedByTurn = 0;
         ModesUsed.Clear();
         TempKeywords.Clear();
         TempAbilities = [];

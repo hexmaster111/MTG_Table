@@ -397,6 +397,14 @@
     "rules.escapeWhat": "{n} other cards to exile",
     // A kicker cost that isn't mana, paid as the spell is cast ("Kicker—Return a land you control to its owner's hand")
     "rules.kickerCost": "Kicker: {cost}",
+    // Explore, a nonland card was revealed: the question that waits for the creature's controller
+    "rules.explore": "{creature} explores: put {card} back on top of your library or into your graveyard",
+    "rules.exploreWhere": "where {card} goes",
+    "rules.exploreBack": "back on top of your library",
+    "rules.exploreGraveyard": "into your graveyard",
+    // Twists and Turns: scry 1 before a creature explores
+    "rules.exploreScry": "Scry 1, then {card} explores",
+    "rules.exploreScryWhat": "scry 1: the card to put on the bottom of your library",
     "rules.manifestDread": "Manifest dread: look at the top two cards of your library, manifest one of them and put the other into your graveyard",
     "rules.exploit": "Exploit: you may sacrifice a creature",
     "rules.exploitWhat": "a creature to sacrifice",
@@ -1640,6 +1648,11 @@
     // Log note: which half of a split card was cast (Find // Finality)
     // A creature with a prepare spell (Secrets of Strixhaven) becoming prepared or not
     "log.rules.manifested": "{player} manifests {cards}",
+    // Explore: the card revealed, and what happened
+    "log.rules.exploreLand": "{creature} explores: {card} is a land and goes into the hand",
+    "log.rules.exploreNonland": "{creature} explores: {card} is revealed, a +1/+1 counter",
+    "log.rules.exploreNothing": "{creature} explores with an empty library: a +1/+1 counter",
+    "log.rules.exploreGraveyard": "{card} goes into the graveyard",
     "log.rules.dreadOther": "{card} goes into the graveyard",
     "log.rules.turnedFaceUp": "{card} is turned face up",
     "log.rules.staysFaceDown": "{card} is revealed and stays face down",
@@ -1647,6 +1660,7 @@
     "log.rules.prepared": "{card} is prepared",
     "log.rules.unprepared": "{card} is no longer prepared",
     "log.rules.notSo.power": "its power isn't {n} or greater",
+    "log.rules.notSo.powerExactly": "its power isn't exactly {n}",
     "log.rules.notSo.diedCount": "fewer than {type} creatures died this turn",
     "log.rules.castHalf": "cast as {half}",
     "log.rules.kickedTimes": "kicked {n} times",
