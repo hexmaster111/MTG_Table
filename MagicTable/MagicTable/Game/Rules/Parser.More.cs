@@ -527,6 +527,9 @@ public static partial class Parser
     private static TriggerSpec? TriggerMore(string when, string self)
     {
         Match m;
+        if (Regex.IsMatch(when, $@"^When(?:ever)? (?:{self}'s cumulative upkeep is paid|you pay {self}'s cumulative upkeep)$")) return new(TriggerEvent.UpkeepPaid, true);
+        if (Regex.IsMatch(when, $@"^When(?:ever)? a player doesn't pay {self}'s cumulative upkeep$")) return new(TriggerEvent.UpkeepUnpaid, true);
+        if ((m = Regex.Match(when, @"^Whenever you (?<r>win|lose) a coin flip$")).Success) return new(m.Groups["r"].Value == "win" ? TriggerEvent.CoinWon : TriggerEvent.CoinLost, true);
         // "Whenever you cast a spell from your graveyard", "Whenever you cast an instant or sorcery spell from your hand".
         if ((m = Regex.Match(when, @"^Whenever (?<who>you|an opponent|a player) casts? (?:a|an) (?:(?<f>.+?) )?spell from (?:your|their) (?<z>graveyard|hand)$")).Success
             && (m.Groups["f"].Success ? CardFilter.Parse(m.Groups["f"].Value) : CardFilter.Any) is { Loose: false } cff)
@@ -563,5 +566,7 @@ public static partial class Parser
 
     /// <summary>"creature card in your graveyard" -> "creature cards in your graveyard" (the first word), for "the number of ...".</summary>
     private static string Plural(string phrase) =>
+        // "age counter on it": the counters are counted, not the "age".
+        Regex.IsMatch(phrase, @"^\S+ counter on ") ? new Regex(" counter on ").Replace(phrase, " counters on ", 1) :
         Regex.Replace(phrase, @"^(\w+)(?<rest>.*)$", m => (CardFilter.Singular(m.Groups[1].Value) == m.Groups[1].Value ? m.Groups[1].Value + "s" : m.Groups[1].Value) + m.Groups["rest"].Value);
 }

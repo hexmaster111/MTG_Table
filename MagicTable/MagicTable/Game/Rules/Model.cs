@@ -17,7 +17,7 @@ public enum Whose { Any, You, Opponents }
 public enum TriggerEvent { Enters, Dies, Attacks, LeavesBattlefield, Upkeep, EndStep, Sacrificed, Created, Cast, CountersPut, Crime, Chapter,
     YouAttack, Exploits, Rolled, CombatDamagePlayer, EndCombat, DealsCombatDamage, LifeGained, DrawStep, BecomesTapped,
     Blocks, BecomesBlocked, TurnedFaceUp, Draws, Discards, Cycled, IsDealtDamage, DealsDamage,
-    MainPhase, BeginCombat, Monstrous, Graveyarded, PlayerAttacked, LevelUp, LeavesGraveyard }
+    MainPhase, BeginCombat, Monstrous, Graveyarded, PlayerAttacked, LevelUp, LeavesGraveyard, UpkeepPaid, UpkeepUnpaid, CoinWon, CoinLost }
 
 [JsonConverter(typeof(JsonStringEnumConverter<ChoiceKind>))]
 public enum ChoiceKind { Card, Player, AnyTarget, Library, Top, Spell, CreatureType, Color, Mode }
@@ -265,6 +265,8 @@ public sealed record ChoiceSpec(ChoiceKind Kind, string Prompt, CardFilter Filte
     public string[]? Labels { get; init; }
     /// <summary>"up to X target creature cards": at most the ability's X.</summary>
     public bool MaxIsX { get; init; }
+    /// <summary>Jötun Grunt: "two cards from a single graveyard": all of them from the same one.</summary>
+    public bool OneGraveyard { get; init; }
     /// <summary>Panoptic Mirror: only cards exiled with the source.</summary>
     public bool Imprinted { get; init; }
     /// <summary>Enlist: a creature that isn't attacking and isn't summoning sick.</summary>
@@ -368,6 +370,9 @@ public sealed record TriggerSpec(TriggerEvent Event, bool Self, bool Others = fa
     public bool AlsoGraveyarded { get; init; }
     /// <summary>A Saga's chapter ability: the lore counts it triggers at ("I, II, III").</summary>
     public int[]? Chapters { get; init; }
+    /// <summary>Balduvian Fallen: "for each {B} or {R} spent this way" (<see cref="TriggerEvent.UpkeepPaid"/>): the
+    /// colors ("BR") whose mana is counted as X.</summary>
+    public string SpentColors { get; init; } = "";
     /// <summary>A Class's "When this Class becomes level N" (<see cref="TriggerEvent.LevelUp"/>): the level.</summary>
     public int? Level { get; init; }
 }

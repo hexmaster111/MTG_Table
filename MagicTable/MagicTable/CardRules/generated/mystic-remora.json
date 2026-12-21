@@ -14,6 +14,24 @@
     "abilities": [
       {
         "kind": "triggered",
+        "text": "Cumulative upkeep {1}",
+        "effects": [
+          {
+            "effect": "cumulativeUpkeep",
+            "cost": "{1}",
+            "mana": "{1}"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "upkeep",
+          "self": true,
+          "whose": "you"
+        }
+      },
+      {
+        "kind": "triggered",
         "text": "Whenever an opponent casts a noncreature spell, you may draw a card unless that player pays {4}.",
         "effects": [
           {
@@ -46,7 +64,7 @@
       }
     ],
     "keywords": [
-      "cumulative"
+      "cumulative upkeep"
     ],
     "colors": "U",
     "manaValue": 1

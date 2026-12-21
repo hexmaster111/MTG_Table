@@ -508,7 +508,11 @@ public static class Rules
     public static ManaPayment.Cost AnyColor(GameState g, GamePlayer p, ManaPayment.Cost cost)
     {
         if (StaticsOf<AnyColorSpendEffect>(p).Any() && cost.Pips.Length > 0)
-            return cost with { Generic = cost.Generic + cost.Pips.Length, Pips = [] };
+        {
+            // Any color, but {S} still has to come from a snow source.
+            var snow = cost.Pips.Where(pp => pp.Colors == "S").ToArray();
+            return cost with { Generic = cost.Generic + cost.Pips.Length - snow.Length, Pips = snow };
+        }
         // K'rrik, Son of Yawgmoth: "For each {B} in a cost, you may pay 2 life rather than pay that mana."
         var phy = StaticsOf<PhyrexianColorEffect>(p).Select(e => e.Color).ToHashSet();
         if (phy.Count > 0 && cost.Pips.Any(pp => pp.Colors.Length == 1 && phy.Contains(pp.Colors[0])))
@@ -1345,6 +1349,31 @@ public static class Rules
         }
     }
 
+    /// <summary>A coin was flipped by <paramref name="seat"/> ("Whenever you win / lose a coin flip").</summary>
+    public static void Flipped(GameState g, int seat, bool won)
+    {
+        foreach (var c in g.Player(seat).Battlefield.ToList()) FireOwn(g, seat, c, won ? TriggerEvent.CoinWon : TriggerEvent.CoinLost);
+    }
+
+    /// <summary><paramref name="card"/>'s cumulative upkeep was paid by <paramref name="seat"/> (Balduvian Fallen,
+    /// Hibernation's End). <paramref name="spent"/>: how much of the mana was of its <see cref="SpentColors"/>.</summary>
+    public static void UpkeepPaid(GameState g, int seat, GameCard card, int spent) => FireOwn(g, seat, card, TriggerEvent.UpkeepPaid, spent);
+
+    /// <summary>It wasn't paid (Thought Lash); called before the card is sacrificed.</summary>
+    public static void UpkeepUnpaid(GameState g, int seat, GameCard card) => FireOwn(g, seat, card, TriggerEvent.UpkeepUnpaid);
+
+    /// <summary>The colors of mana spent on its cumulative upkeep that <paramref name="card"/> counts ("" if none).</summary>
+    public static string SpentColors(GameCard card) =>
+        string.Concat(Abilities(card).Where(a => a.Trigger is { Event: TriggerEvent.UpkeepPaid }).Select(a => a.Trigger!.SpentColors));
+
+    /// <summary>An event only <paramref name="card"/>'s own abilities look for.</summary>
+    private static void FireOwn(GameState g, int seat, GameCard card, TriggerEvent ev, int x = 0)
+    {
+        var abilities = Abilities(card);
+        for (var i = 0; i < abilities.Length; i++)
+            if (abilities[i].Trigger?.Event == ev && ModeOk(card, abilities[i])) Queue(g, seat, card, i, null, x, eventSeat: seat);
+    }
+
     /// <summary>A creature exploited a creature (Colonel Autumn).</summary>
     public static void Exploited(GameState g, GameCard card, GamePlayer controller) => Fire(g, TriggerEvent.Exploits, card, controller);
 
@@ -1501,7 +1530,8 @@ public static class Rules
                 return g.Player(seat).Library.Take(Math.Max(spec.Max, spec.Look)).Where(spec.Filter.Matches)
                     .Select(c => OptionView.Of(c, c.Id.Name)).ToList();
             case ChoiceKind.Library:
-                return g.Player(seat).Library.Where(c => spec.Search!.Finds(c.Info.FrontType) && (spec.Search.MaxManaValue is not { } smv || c.Info.ManaValue <= smv))
+                return g.Player(seat).Library.Where(c => spec.Search!.Finds(c.Info.FrontType) && (spec.Search.MaxManaValue is not { } smv || c.Info.ManaValue <= smv)
+                        && (spec.Search.ManaValueCounters is not { } mvk || c.Info.ManaValue == CountX(g, seat, new XCount { SelfCounters = mvk }, source)))
                     .Select(c => OptionView.Of(c, c.Id.Name)).ToList();
             case ChoiceKind.Spell:
                 // Spells waiting to resolve (not the one doing the countering).
@@ -1581,6 +1611,8 @@ public static class Rules
             if (picked.Length > max) throw new GameRuleException(Strings.Get("error.rules.tooMany", new { what = spec.Prompt, n = max }));
             if (picked.Length < Math.Min(MinOf(spec, source), options.Count))
                 throw new GameRuleException(Strings.Get("error.rules.choose", new { what = spec.Prompt }));
+            if (spec.OneGraveyard && picked.Select(id => g.Find(id).Player).Distinct().Count() > 1)
+                throw new GameRuleException(Strings.Get("error.rules.oneGraveyard"));
             result[i] = picked;
         }
         // Vindictive Lich: "Each mode must target a different player."
@@ -2028,7 +2060,7 @@ public static class Rules
                 _ => p == controller && (!e.Other || s != card) && e.Filter?.Matches(card) != false,
             };
             if (!on || e.Condition is { } cond && !Holds(g, p, cond, s)) continue;
-            var times = e.Per is { } per ? Count(g, p, per) : 1;
+            var times = e.Per is { } per ? Count(g, p, per, s) : 1;
             if (times > 0) yield return (e.P * times, e.T * times, s);
         }
         // Dark Matter Manipulator: "+2/+0 for every seven cards in your graveyard".
@@ -2050,13 +2082,13 @@ public static class Rules
     };
 
     /// <summary>What a static bonus is multiplied by, for its controller <paramref name="p"/>.</summary>
-    public static int Count(GameState g, GamePlayer p, StaticCount c) => c.Kind switch
+    public static int Count(GameState g, GamePlayer p, StaticCount c, GameCard? source = null) => c.Kind switch
     {
         "hand" => p.Hand.Count,
         "graveyard" => p.Graveyard.Count,
         "commanderCasts" => g.Commanders().Where(x => x.Owner == p.Seat).Sum(x => x.TimesCast),
         "control" => c.Filter is { } f ? p.Battlefield.Count(f.Matches) : 0,
-        "x" => c.X is { } x ? CountX(g, p.Seat, x) : 0,
+        "x" => c.X is { } x ? CountX(g, p.Seat, x, source) : 0,
         _ => 0,
     };
 

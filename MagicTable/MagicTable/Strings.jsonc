@@ -1638,6 +1638,9 @@
     "error.rules.entered2": "Only if two or more creatures entered the battlefield under your control this turn ({n} so far)",
     "error.rules.onceEachTurn": "{card}: only once each turn",
     "error.rules.equalToughness": "The chosen creatures must all have the same toughness",
+    "error.rules.oneGraveyard": "All of them from the same graveyard",
+    "error.rules.differentCards": "The same card can't be picked twice",
+    "error.rules.libraryShort": "Your library has fewer than {n} cards",
     "error.rules.onePerGraveyard": "Only one card from each graveyard",
     "error.rules.sorcery": "{card}: only as a sorcery (your turn, nothing waiting to resolve)",
     "error.rules.yourTurn": "{card}: only during your turn",
@@ -1700,6 +1703,11 @@
     "log.rules.toTopOf": "{card} put on top of its owner's library",
     "log.rules.toBottomOf": "{card} put on the bottom of its owner's library",
     // A pending ability for another player: pay, or the card's controller gets what it says (Rhystic Study)
+    "rules.cumulativeUpkeep": "Cumulative upkeep ({n} age): pay {cost}, or sacrifice {card}",
+    "rules.cumulativeTimes": "{cost} (×{n})",
+    "rules.cumulativeLife": "{n} life",
+    "rules.cumulativeDo": "Pay",
+    "rules.cumulativeSkip": "Sacrifice it",
     "rules.payOrElse": "Pay {cost}, or {player} gets {card}'s effect (skip to not pay)",
     // Ghostly Prison: asked of an attacking player for one attacker (skip: it goes back off the front line)
     "rules.attackTax": "Pay {cost} for {card} to attack ({by}); skip to take it out of combat",
@@ -1815,6 +1823,8 @@
     "log.rules.auraFell": "{card} went to the graveyard ({host} left)",
     // Animate Dead left the battlefield, so the creature it brought back is sacrificed
     "log.rules.sacrificedHost": "{card} was sacrificed ({source} left)",
+    "log.rules.cumulativeUnpaid": "{card} was sacrificed (cumulative upkeep not paid)",
+    "log.rules.flipped": "coin flips: {won} won, {lost} lost",
     "log.rules.decayed": "{card} was sacrificed (decayed)",
     // Discarded a card
     "log.discarded": "{player} discarded {card}",

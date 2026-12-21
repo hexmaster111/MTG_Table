@@ -74,6 +74,9 @@ public sealed class EffectContext
         _ => [],
     };
 
+    /// <summary>Cumulative upkeep: how much of the mana paid was of the colors the card counts.</summary>
+    public int SpentOn;
+
     public int[] Slot(int slot) => slot >= 0 && slot < Answers.Length ? Answers[slot] : [];
 
     public void Move(GameCard c, Zone to, bool tapped = false, int? toSeat = null) =>
@@ -274,6 +277,10 @@ public sealed class EffectContext
 [JsonDerivedType(typeof(ScryEffect), "scry")]
 [JsonDerivedType(typeof(NoteEffect), "note")]
 [JsonDerivedType(typeof(PayEffect), "pay")]
+[JsonDerivedType(typeof(CumulativeUpkeepEffect), "cumulativeUpkeep")]
+[JsonDerivedType(typeof(CumulativePayEffect), "cumulativePay")]
+[JsonDerivedType(typeof(CumulativeDeclineEffect), "cumulativeDecline")]
+[JsonDerivedType(typeof(FlipCoinEffect), "flipCoin")]
 [JsonDerivedType(typeof(ConditionalEffect), "if")]
 [JsonDerivedType(typeof(ShuffleSelfEffect), "shuffleSelf")]
 [JsonDerivedType(typeof(EntersTappedEffect), "entersTapped")]
@@ -1727,12 +1734,12 @@ public record SetLifeToCountersEffect(string Kind) : Effect
 }
 
 /// <summary>Wild Wasteland: "exile the top two cards of your library. You may play those cards this turn." Shown to
-/// everyone; with <see cref="Playable"/> they can be cast / played from exile this turn.</summary>
+/// everyone; with <see cref="Playable"/> they can be cast / played from exile this turn. <see cref="N"/> -1: the whole library.</summary>
 public record ExileTopEffect(int N, bool Playable = false) : Effect
 {
     public override void Apply(EffectContext x)
     {
-        var cards = x.Me.Library.Take(N).ToList();
+        var cards = x.Me.Library.Take(N < 0 ? x.Me.Library.Count : N).ToList();
         foreach (var c in cards)
         {
             x.Move(c, Zone.Exile);

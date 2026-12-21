@@ -66,8 +66,10 @@ public static class Advisor
                 Blocked = Rules.IsOnStack(t) && Rules.StackTop(g) is { } top && top.SourceCardId != t.SourceCardId
                     ? Strings.Get("error.stack.notTop", new { card = t.Name, top = top.Name }) : null,
                 // A commander that went to the command zone: "Graveyard" / "Exile" or "Command zone", not "Do it" / "Skip".
-                DoText = ab.Effects is [CommanderStayEffect cs] ? Strings.Get($"rules.commanderStayDo.{cs.To}") : null,
-                SkipText = ab.Effects is [CommanderStayEffect] ? Strings.Get("rules.commanderStaySkip") : null,
+                DoText = ab.Effects is [CommanderStayEffect cs] ? Strings.Get($"rules.commanderStayDo.{cs.To}")
+                    : ab.Effects is [CumulativePayEffect] ? Strings.Get("rules.cumulativeDo") : null,
+                SkipText = ab.Effects is [CommanderStayEffect] ? Strings.Get("rules.commanderStaySkip")
+                    : ab.Effects is [CumulativePayEffect] ? Strings.Get("rules.cumulativeSkip") : null,
             });
         }
 

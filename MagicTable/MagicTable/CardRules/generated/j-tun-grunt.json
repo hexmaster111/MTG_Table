@@ -17,11 +17,50 @@
     "manaCost": "{1}{W}",
     "abilities": [
       {
-        "kind": "static",
+        "kind": "triggered",
         "text": "Cumulative upkeep—Put two cards from a single graveyard on the bottom of their owner's library.",
-        "effects": [],
-        "choices": []
+        "effects": [
+          {
+            "effect": "cumulativeUpkeep",
+            "cost": "Put two cards from a single graveyard on the bottom of their owner's library",
+            "pay": [
+              {
+                "effect": "move",
+                "what": {
+                  "slot": 0
+                },
+                "bottom": true
+              }
+            ],
+            "picks": [
+              {
+                "kind": "card",
+                "prompt": "two cards from a single graveyard",
+                "filter": {
+                  "types": [],
+                  "noneOf": [],
+                  "colors": "",
+                  "notColors": ""
+                },
+                "zone": "graveyard",
+                "min": 2,
+                "max": 2,
+                "oneGraveyard": true
+              }
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "upkeep",
+          "self": true,
+          "whose": "you"
+        }
       }
+    ],
+    "keywords": [
+      "cumulative upkeep"
     ],
     "colors": "W",
     "manaValue": 2

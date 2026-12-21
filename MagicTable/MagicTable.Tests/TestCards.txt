@@ -338,3 +338,29 @@ Triton Wavebreaker
 Wizard's Staff
 Goblin Wizardry
 Monastery Swiftspear
+Aboroth
+Arctic Nishoba
+Balduvian Fallen
+Braid of Fire
+Mystic Remora
+Jötun Grunt
+Dystopia
+Infernal Darkness
+Phyrexian Soulgorger
+Vexing Sphinx
+Herald of Leshrac
+Sheltering Ancient
+Varchild's War-Riders
+Wall of Shards
+Karplusan Minotaur
+Thought Lash
+Hibernation's End
+Earthen Goo
+Mana Chains
+Breath of Dreams
+Glacial Plating
+Snow-Covered Forest
+Old Fogey
+Firestorm Hellkite
+Psychic Vortex
+Toy Boat

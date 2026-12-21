@@ -189,6 +189,20 @@ public static partial class Parser
                 continue;
             }
 
+            // Cumulative upkeep, on a line of its own, or among other keywords (Old Fogey).
+            if (CumulativeUpkeep(line, self) is { } cu)
+            {
+                keywords.Add("cumulative upkeep");
+                abilities.Add(cu);
+                continue;
+            }
+            if (Regex.Match(line, @", (?<cu>cumulative upkeep (?:\{[^}]+\})+)(?=,|$)") is { Success: true } cul && KeywordLine(line) != null)
+            {
+                keywords.Add("cumulative upkeep");
+                abilities.Add(CumulativeUpkeep(cul.Groups["cu"].Value, self)!);
+                line = line.Remove(cul.Index, cul.Length);
+            }
+
             // Keyword lines: "Flying, deathtouch", "Equip {1}", "Flashback {G}", "Cycling {2}".
             var kw = KeywordLine(line);
             if (kw != null)
@@ -277,7 +291,7 @@ public static partial class Parser
             }
 
             // "All Slivers have "...."", "Sliver creatures you control have "{T}: Add one mana of any color."".
-            if (GrantLine(line) is { } grant) { abilities.Add(grant); continue; }
+            if ((CumulativeUpkeepGrant(line) ?? GrantLine(line)) is { } grant) { abilities.Add(grant); continue; }
 
             // Sliver Hive: "{T}: Add one mana of any color. Spend this mana only to cast a Sliver spell."; Cavern of
             // Souls: "... a creature spell of the chosen type, and that spell can't be countered."
@@ -835,6 +849,13 @@ public static partial class Parser
             var (ce2, cc2, cok2, copt2, cx2) = Effects(icst.Groups["rest"].Value, self, 0, [], eventCard: trigger.Others);
             return new Ability(AbilityKind.Triggered, line, [new IfCastEffect(ce2)], cok2, cc2, Trigger: trigger, Optional: copt2, XFrom: cx2) { OncePerTurn = once };
         }
+        // Balduvian Fallen: "it gets +1/+0 until end of turn for each {B} or {R} spent this way": X is how much was.
+        if (trigger.Event == TriggerEvent.UpkeepPaid
+            && Regex.Match(effect, @"^it gets \+1/\+0 until end of turn for each (?<c>\{[WUBRG]\}(?: or \{[WUBRG]\})*) spent this way\.?$") is { Success: true } spw)
+            (trigger, effect) = (trigger with { SpentColors = string.Concat(Regex.Matches(spw.Groups["c"].Value, "[WUBRG]").Select(c => c.Value)) }, "it gets +X/+0 until end of turn");
+        // Thought Lash: "that player" is the one who didn't pay, its controller.
+        if (trigger.Event == TriggerEvent.UpkeepUnpaid && Regex.IsMatch(effect, @"^that player exiles all cards from their library\.?$"))
+            return new Ability(AbilityKind.Triggered, line, [new ExileTopEffect(-1)], true, [], Trigger: trigger);
         // Curse of Chaos: the attacking player does it, as "you".
         if (trigger.ByAttacker)
         {
@@ -2643,6 +2664,9 @@ public static partial class Parser
         if ((m = Regex.Match(s, @"^exile all (?<what>[\w ]+)$", I)).Success && !s.Contains("graveyard") && CardFilter.Parse(m.Groups["what"].Value) is { Loose: false } eaf)
             return new DestroyAllEffect(eaf, Whose.Any) { Exile = true };
         // Amounts and conditions not worked out here: by hand.
+        // Hibernation's End: "... a creature card with mana value equal to the number of age counters on this enchantment, ...".
+        if (SearchAbility.Parse(s) is { ManaValueCounters: not null } mvs)
+            return new SearchEffect(mvs, st.Add(new ChoiceSpec(ChoiceKind.Library, mvs.Text, CardFilter.Any, Zone.Library, Whose.You, 0, mvs.Count, Search: mvs)));
         if (Regex.IsMatch(s, @"\b(for each|equal to|that many|the number of|this way|rather than|unless|as long as|instead|leaves the battlefield|at random)\b", I))
             return null;
 

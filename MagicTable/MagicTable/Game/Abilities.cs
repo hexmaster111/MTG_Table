@@ -24,6 +24,9 @@ public record SearchAbility(string Text, bool Reveal, bool Tapped, bool Basic, s
     public bool LandsToBattlefield { get; init; }
     /// <summary>Vivien, Monsters' Advocate: "a creature card with lesser mana value": at most this mana value.</summary>
     public int? MaxManaValue { get; init; }
+    /// <summary>Hibernation's End: "with mana value equal to the number of age counters on this enchantment": exactly as
+    /// many as the source has of this kind.</summary>
+    public string? ManaValueCounters { get; init; }
 
     private static readonly Regex Sentence = new(
         @"^search your library for (?<what>.+?) cards?(?: that share a land type| with [^,]+)?, " +
@@ -66,7 +69,10 @@ public record SearchAbility(string Text, bool Reveal, bool Tapped, bool Basic, s
             To: m.Groups["split"].Success ? Zone.Battlefield
                 : m.Groups["dest"].Value switch { "into your hand" => Zone.Hand, "into your graveyard" => Zone.Graveyard, _ => Zone.Battlefield },
             Split: m.Groups["split"].Success,
-            GainLife: Regex.Match(rest, @"you gain (\d+) life") is { Success: true } gain ? int.Parse(gain.Groups[1].Value) : 0);
+            GainLife: Regex.Match(rest, @"you gain (\d+) life") is { Success: true } gain ? int.Parse(gain.Groups[1].Value) : 0)
+        {
+            ManaValueCounters = Regex.Match(sentence, @" with mana value equal to the number of (\S+) counters on (?:this \w+|it),") is { Success: true } mvc ? mvc.Groups[1].Value : null,
+        };
     }
 
     private static string[] TypesOf(string what) =>

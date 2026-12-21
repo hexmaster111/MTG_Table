@@ -163,7 +163,8 @@ public static class GameApi
             ModesEffect m => m.Modes.SelectMany(x => x).ToArray(), IfAttackersEffect ia => ia.Then, IfEnlistedEffect ie => ie.Then,
             IfEventPowerEffect ip => ip.Then, IfXAtLeastEffect ix => ix.Then, AllEffect all => all.Effects, IfStateEffect st => st.Then,
             IfControlAtMostEffect ca => ca.Then, UnlessPaysEffect up => up.Else, AsSeatEffect a => a.Inner, PlayerMayEffect pm => pm.Then.Effects,
-            EndureEffect en => [en.Spirit],
+            EndureEffect en => [en.Spirit], CumulativeUpkeepEffect cu => cu.Pay ?? [],
+            GrantAbilityEffect ga => ga.Granted.SelectMany(a => a.Effects).ToArray(),
             _ => [],
         };
         foreach (var x in inner)

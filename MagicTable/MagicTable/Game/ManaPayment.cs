@@ -29,7 +29,7 @@ public static partial class ManaPayment
     [GeneratedRegex(@"\{([^}]+)\}")]
     private static partial Regex SymbolRegex();
 
-    /// <summary>"{2}{G}{G/U}{X}" -> Cost; null/"" is free. Snow {S} is counted as generic.</summary>
+    /// <summary>"{2}{G}{G/U}{X}" -> Cost; null/"" is free. {S}: one mana from a snow source.</summary>
     public static Cost Parse(string? manaCost, int x = 0)
     {
         if (string.IsNullOrEmpty(manaCost)) return Cost.Free;
@@ -41,7 +41,7 @@ public static partial class ManaPayment
             if (int.TryParse(s, out var n)) generic += n;
             else if (s == "X") xCount++;
             else if (s is "Y" or "Z") { } // only on a handful of Un-cards
-            else if (s == "S") generic++;
+            else if (s == "S") pips.Add(new Pip("S"));
             else if (s.Length == 1 && "WUBRGC".Contains(s[0])) pips.Add(new Pip(s));
             else if (s.Split('/') is [var a, var b])
             {
@@ -190,7 +190,10 @@ public static partial class ManaPayment
         return own.Concat(s.Extra.Select(u => new Unit(c, u.ToString())));
     }
 
-    private static bool Makes(Unit u, char color) => u.Colors == "*" ? color != 'C' : u.Colors.Contains(color);
+    /// <summary>Whether the source can make mana of one of these colors.</summary>
+    public static bool MakesAny(Source s, string colors) => colors != "" && UnitsOf(s).Any(u => colors.Any(c => Makes(u, c)));
+
+    private static bool Makes(Unit u, char color) => color == 'S' ? u.Card.Type.Contains("Snow") : u.Colors == "*" ? color != 'C' : u.Colors.Contains(color);
 
     /// <summary>Total mana the sources can make.</summary>
     public static int Amount(IEnumerable<Source> sources) => sources.Sum(c => UnitsOf(c).Count());
