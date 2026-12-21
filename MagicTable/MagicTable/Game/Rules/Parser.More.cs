@@ -61,6 +61,7 @@ public static partial class Parser
                 [new ChoiceSpec(ChoiceKind.Color, "a color", CardFilter.Any, Zone.Battlefield, Whose.You, 1, 1)], Trigger: new TriggerSpec(TriggerEvent.Enters, true));
 
         // ---- Entering ----
+        if (Regex.IsMatch(s0, $@"^{self} enters prepared$")) return S(new EntersPreparedEffect());
         // Hydras: "This creature enters with X +1/+1 counters on it."
         if ((m = Regex.Match(s0, $@"^{self} enters with X (?<k>\S+) counters on it$")).Success)
             return S(new EntersWithCountersEffect(0, m.Groups["k"].Value) { CastX = true });
@@ -132,6 +133,10 @@ public static partial class Parser
         int N(string w) => w.Equals("X", StringComparison.OrdinalIgnoreCase) ? -1 : Number(w) ?? 1;
 
         if (Regex.IsMatch(s, @"^(?:then )?shuffle(?: your library)?$", I)) return new ShuffleEffect();
+        // Prepare cards: "this creature becomes prepared", "target creature becomes unprepared", "each creature you control becomes prepared".
+        if ((m = Regex.Match(s, @"^(?<who>.+?) becomes? (?<un>un)?prepared$", I)).Success)
+            return CardRefOf(m.Groups["who"].Value, st) is { } prep ? new PrepareEffect(prep, m.Groups["un"].Success) : null;
+        if (Regex.IsMatch(s, @"^tap (?:enchanted|equipped) creature$", I) && CardRefOf(s[4..], st) is { } tapHost) return new TapEffect(tapHost, true);
         // Myr Battlesphere: "you may tap X untapped Myr you control": any number of them, and X is how many were tapped.
         if ((m = Regex.Match(s, @"^tap X untapped (?<what>[\w -]+?) you control$", I)).Success && CardFilter.Parse(m.Groups["what"].Value) is { Loose: false } txf)
         {
@@ -518,6 +523,13 @@ public static partial class Parser
         if (Regex.IsMatch(c, $@"^(?:{self} has counters on it|there are counters on {self})$")) return new StateCond("selfCounters", 1, Counter: "*");
         if ((m = Regex.Match(c, @"^an opponent controls more (?<f>[\w ]+?) than you$")).Success && CardFilter.Parse(m.Groups["f"].Value) is { Loose: false } of)
             return new StateCond("opponentMore", 0, of);
+        // "there are three or more artifact and/or creature cards in your graveyard".
+        if ((m = Regex.Match(c, @"^there are (?<n>\w+) or more (?:(?<f>[\w /,]+?) )?cards in your graveyard$")).Success && Number(m.Groups["n"].Value) is { } gn
+            && (m.Groups["f"].Success ? CardFilter.Parse(m.Groups["f"].Value) : CardFilter.Any) is { Loose: false } ggf)
+            return new StateCond("graveyard", gn, m.Groups["f"].Success ? ggf : null);
+        if (c == "an opponent has more cards in hand than you") return new StateCond("opponentMoreHand");
+        if ((m = Regex.Match(c, @"^a player has (?<n>\w+) or fewer cards in hand$")).Success && Number(m.Groups["n"].Value) is { } hn) return new StateCond("anyHandAtMost", hn);
+        if (Regex.IsMatch(c, $@"^{self} isn't prepared$")) return new StateCond("unprepared");
         // Arahbo, Edgar Markov: "if ... is in the command zone or on the battlefield": it is, when on the battlefield.
         if (Regex.IsMatch(c, $@"^{self} is in the command zone or on the battlefield$")) return new StateCond("always");
         return null;
@@ -531,11 +543,26 @@ public static partial class Parser
         if (Regex.IsMatch(when, $@"^When(?:ever)? a player doesn't pay {self}'s cumulative upkeep$")) return new(TriggerEvent.UpkeepUnpaid, true);
         if ((m = Regex.Match(when, @"^Whenever you (?<r>win|lose) a coin flip$")).Success) return new(m.Groups["r"].Value == "win" ? TriggerEvent.CoinWon : TriggerEvent.CoinLost, true);
         // "Whenever you cast a spell from your graveyard", "Whenever you cast an instant or sorcery spell from your hand".
-        if ((m = Regex.Match(when, @"^Whenever (?<who>you|an opponent|a player) casts? (?:a|an) (?:(?<f>.+?) )?spell from (?:your|their) (?<z>graveyard|hand)$")).Success
-            && (m.Groups["f"].Success ? CardFilter.Parse(m.Groups["f"].Value) : CardFilter.Any) is { Loose: false } cff)
+        if ((m = Regex.Match(when, @"^Whenever (?<who>you|an opponent|a player) casts? (?:a|an) (?:(?<f>.+?) )?spell(?<mv> with mana value \d+ or (?:less|greater))? from (?:your|their) (?<z>graveyard|hand)$")).Success
+            && (m.Groups["f"].Success || m.Groups["mv"].Success ? CardFilter.Parse(m.Groups["f"].Value + m.Groups["mv"].Value) : CardFilter.Any) is { Loose: false } cff)
             return new(TriggerEvent.Cast, false, true, cff, Players[m.Groups["who"].Value]) { CastFrom = m.Groups["z"].Value == "hand" ? Zone.Hand : Zone.Graveyard };
         if ((m = Regex.Match(when, @"^Whenever (?<who>you|an opponent|a player) casts? (?:their|your) (?<n>first|second|third) spell each turn$")).Success)
             return new(TriggerEvent.Cast, false, true, CardFilter.Any, Players[m.Groups["who"].Value]) { NthSpell = m.Groups["n"].Value switch { "first" => 1, "second" => 2, _ => 3 } };
+        // Dirgur Focusmage without "from your hand": "Whenever you cast a spell with mana value 5 or greater".
+        if ((m = Regex.Match(when, @"^Whenever (?<who>you|an opponent|a player) casts? (?:a|an) (?:(?<f>.+?) )?spell(?<mv> with mana value \d+ or (?:less|greater))$")).Success
+            && CardFilter.Parse(m.Groups["f"].Value + m.Groups["mv"].Value) is { Loose: false } mvf)
+            return new(TriggerEvent.Cast, false, true, mvf, Players[m.Groups["who"].Value]);
+        // Codie: a copy cast by a prepared creature.
+        if (when == "Whenever you cast a prepared spell") return new(TriggerEvent.Cast, false, true, CardFilter.Parse("instant or sorcery"), Whose.You) { PreparedSpell = true };
+        if ((m = Regex.Match(when, @"^Whenever (?<who>you|an opponent|a player) draws? (?:your|their) (?<n>first|second|third) card each turn$")).Success)
+            return new(TriggerEvent.Draws, true, Whose: Players[m.Groups["who"].Value]) { NthDraw = m.Groups["n"].Value switch { "first" => 1, "second" => 2, _ => 3 } };
+        if (when == "Whenever you gain life for the first time each turn") return new(TriggerEvent.LifeGained, true) { FirstEachTurn = true };
+        // Spiritcall Enthusiast: "Whenever one or more tokens you control enter": once for all of them.
+        if ((m = Regex.Match(when, @"^Whenever one or more (?<other>other )?(?<f>[\w -]+?) you control enter$")).Success && CardFilter.Parse(m.Groups["f"].Value) is { Loose: false } oef)
+            return new(TriggerEvent.Enters, !m.Groups["other"].Success, true, oef, Whose.You) { OneOrMore = true };
+        // Inspired Skypainter: "Whenever one or more creature tokens you control deal combat damage to a player".
+        if ((m = Regex.Match(when, @"^Whenever one or more (?<f>[\w -]+?) you control deal combat damage to a player$")).Success && CardFilter.Parse(m.Groups["f"].Value) is { Loose: false } odf)
+            return new(TriggerEvent.CombatDamagePlayer, true, Filter: odf, Whose: Whose.You);
         if (Regex.IsMatch(when, $@"^When(?:ever)? {self} is put into (?:a|your) graveyard from the battlefield$")) return new(TriggerEvent.Graveyarded, true);
         // Vigor: "When Vigor is put into a graveyard from anywhere".
         if (Regex.IsMatch(when, $@"^When(?:ever)? {self} is put into (?:a|your|its owner's) graveyard from anywhere$")) return new(TriggerEvent.Graveyarded, true) { FromAnywhere = true };

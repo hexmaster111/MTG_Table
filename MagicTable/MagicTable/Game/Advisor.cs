@@ -96,7 +96,7 @@ public static class Advisor
         foreach (var (zone, card) in candidates)
         {
             // Split cards: either half will do (aftermath's second half from the graveyard only).
-            int[] halves = card.Info.Other == null ? [0]
+            int[] halves = !card.Info.HasHalves ? [0]
                 : zone == Zone.Graveyard && card.Info.Aftermath && card.Info.Flashback == null && Rules.GraveyardCastSource(g, seat, card, false) == null ? [1]
                 : [0, 1];
             foreach (var half in halves)
@@ -109,6 +109,16 @@ public static class Advisor
                 }
                 catch (GameRuleException) { }
             }
+        }
+        // Prepared creatures: a copy of their prepare spell.
+        foreach (var c in p.Battlefield.Where(c => c.Prepared).DistinctBy(c => c.Id.Name))
+        {
+            try
+            {
+                Preparing.Check(g, seat, p, Zone.Battlefield, c);
+                castable.Add(c.CardId);
+            }
+            catch (GameRuleException) { }
         }
         if (lands.Count > 0) hints.Add(new Hint("land", Strings.Get("hint.land"), lands.ToArray()));
         if (castable.Count > 0) hints.Add(new Hint("cast", Strings.Get("hint.cast"), castable.ToArray()));

@@ -64,6 +64,8 @@ public sealed record CardFilter(string[] Types, string[] NoneOf, string Colors, 
 
     /// <summary>"with power 3 or less", "with toughness 4 or greater": printed, plus +1/+1-style counters.</summary>
     public string? Stat { get; init; }
+    /// <summary>"spell with mana value 5 or greater".</summary>
+    public int? MinManaValue { get; init; }
     /// <summary>"colorless creature": no colors, printed (artifacts, devoid) or left (devoid it was given).</summary>
     public bool Colorless { get; init; }
     /// <summary>"spell with devoid".</summary>
@@ -103,8 +105,9 @@ public sealed record CardFilter(string[] Types, string[] NoneOf, string Colors, 
         if (withCounter != null || withoutKw != null)
             return Parse(phrase) with { WithCounter = withCounter, WithoutKeyword = withoutKw, NoAbilities = noAbilities };
         int? maxMv = Regex.Match(phrase, @"with mana value (\d+) or less") is { Success: true } mv ? int.Parse(mv.Groups[1].Value) : null;
+        int? minMv = Regex.Match(phrase, @"with mana value (\d+) or greater") is { Success: true } mnv ? int.Parse(mnv.Groups[1].Value) : null;
         var stat = StatPhrase.Match(phrase);
-        var loose = Regex.IsMatch(StatPhrase.Replace(Regex.Replace(phrase, @"with mana value \d+ or less", ""), ""), @"\b(with|without|named|that|who|if|except)\b");
+        var loose = Regex.IsMatch(StatPhrase.Replace(Regex.Replace(phrase, @"with mana value \d+ or (?:less|greater)", ""), ""), @"\b(with|without|named|that|who|if|except)\b");
         // Spider Food: "artifact, enchantment, or creature with flying": the keyword is for the creatures.
         string? creatureKeyword = null;
         if (Regex.Match(phrase, @"\bcreatures? with (?<kw>flying|reach|deathtouch|trample|haste|vigilance|lifelink|defender|menace|decayed)$") is { Success: true } ckw)
@@ -155,7 +158,7 @@ public sealed record CardFilter(string[] Types, string[] NoneOf, string Colors, 
         }
         return new CardFilter(any.Distinct().ToArray(), none.Distinct().ToArray(), colors, notColors, basic, nonToken, token, maxMv, anyType, loose)
         {
-            CreatureKeyword = creatureKeyword, Attacking = attacking, NoAbilities = noAbilities, Commander = commander, Modified = modified, Tapped = tapped, Colorless = colorless,
+            MinManaValue = minMv, CreatureKeyword = creatureKeyword, Attacking = attacking, NoAbilities = noAbilities, Commander = commander, Modified = modified, Tapped = tapped, Colorless = colorless,
             Stat = stat.Success ? stat.Groups["stat"].Value : null,
             StatN = stat.Success ? int.Parse(stat.Groups["n"].Value) : 0,
             StatLess = stat.Success && stat.Groups["cmp"].Value == "less",
@@ -231,6 +234,7 @@ public sealed record CardFilter(string[] Types, string[] NoneOf, string Colors, 
             if (Colorless && col != "") return false;
         }
         if (MaxManaValue is { } max && info.ManaValue > max) return false;
+        if (MinManaValue is { } min && info.ManaValue < min) return false;
         if (ArtifactOrMaxMv is { } am && !Has("Artifact") && info.ManaValue > am) return false;
         if (NoAbilities && (info.Abilities.Length > 0 || info.Keywords.Length > 0 || info.Produces != "")) return false;
         return true;
@@ -254,6 +258,8 @@ public sealed record ChoiceSpec(ChoiceKind Kind, string Prompt, CardFilter Filte
     public bool AlsoGraveyard { get; init; }
     /// <summary>Only cards that entered the battlefield this turn ("target creature that entered this turn").</summary>
     public bool EnteredThisTurn { get; init; }
+    /// <summary>Hexhaven Dueling Arena: "target creature that attacked this turn".</summary>
+    public bool AttackedThisTurn { get; init; }
     /// <summary>Only this player's cards (Duress: a card from the hand of the opponent it targeted).</summary>
     public int? OnlySeat { get; init; }
     /// <summary>Questing Beast: "target planeswalker that player controls": only the cards of the player who set off the
@@ -313,6 +319,8 @@ public sealed record AbilityCost(string? Mana, bool Tap, int Life, bool Sacrific
     public bool ExileSelf { get; init; }
     /// <summary>Scryb Ranger: "Return a Forest you control to its owner's hand": the permanent(s) returned.</summary>
     public ChoiceSpec? ReturnToHand { get; init; }
+    /// <summary>Lluwen: "Exile a creature card from your graveyard": the card(s) exiled.</summary>
+    public ChoiceSpec? ExileFromGraveyard { get; init; }
 
     public bool IsLoyalty => Loyalty != 0 || CounterKind == "loyalty";
 }
@@ -344,6 +352,16 @@ public sealed record TriggerSpec(TriggerEvent Event, bool Self, bool Others = fa
     public Zone? CastFrom { get; init; }
     /// <summary>Kraum: "Whenever an opponent casts their second spell each turn": 2.</summary>
     public int NthSpell { get; init; }
+    /// <summary>"Whenever an opponent draws their second card each turn" (<see cref="TriggerEvent.Draws"/>): 2.</summary>
+    public int NthDraw { get; init; }
+    /// <summary>"Whenever you gain life for the first time each turn".</summary>
+    public bool FirstEachTurn { get; init; }
+    /// <summary>"Whenever one or more tokens you control enter": once for all of them together.</summary>
+    public bool OneOrMore { get; init; }
+    /// <summary>Codie: "Whenever you cast a prepared spell": a copy cast by a prepared creature (<see cref="Preparing"/>).</summary>
+    public bool PreparedSpell { get; init; }
+    /// <summary>"it" is the one card that set it off.</summary>
+    public bool AboutCard => Others && !OneOrMore;
     /// <summary>Cruel Reality: "At the beginning of enchanted player's upkeep".</summary>
     public bool EnchantedPlayer { get; init; }
     /// <summary>Curse of Predation: "Whenever a creature attacks enchanted player" (<see cref="TriggerEvent.Attacks"/>).</summary>

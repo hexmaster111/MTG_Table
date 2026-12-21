@@ -15,8 +15,90 @@
       {
         "kind": "spell",
         "text": "Choose two — • Destroy all artifacts. • Destroy all enchantments. • Destroy all creatures with mana value 3 or less. • Destroy all creatures with mana value 4 or greater.",
-        "effects": [],
-        "choices": []
+        "effects": [
+          {
+            "effect": "modes",
+            "modes": [
+              [
+                {
+                  "effect": "destroyAll",
+                  "filter": {
+                    "types": [
+                      "artifact"
+                    ],
+                    "noneOf": [],
+                    "colors": "",
+                    "notColors": ""
+                  }
+                }
+              ],
+              [
+                {
+                  "effect": "destroyAll",
+                  "filter": {
+                    "types": [
+                      "enchantment"
+                    ],
+                    "noneOf": [],
+                    "colors": "",
+                    "notColors": ""
+                  }
+                }
+              ],
+              [
+                {
+                  "effect": "destroyAll",
+                  "filter": {
+                    "types": [
+                      "creature"
+                    ],
+                    "noneOf": [],
+                    "colors": "",
+                    "notColors": "",
+                    "maxManaValue": 3
+                  }
+                }
+              ],
+              [
+                {
+                  "effect": "destroyAll",
+                  "filter": {
+                    "types": [
+                      "creature"
+                    ],
+                    "noneOf": [],
+                    "colors": "",
+                    "notColors": "",
+                    "minManaValue": 4
+                  }
+                }
+              ]
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "mode",
+            "prompt": "2 modes",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 2,
+            "max": 2,
+            "labels": [
+              "Destroy all artifacts",
+              "Destroy all enchantments",
+              "Destroy all creatures with mana value 3 or less",
+              "Destroy all creatures with mana value 4 or greater"
+            ]
+          }
+        ]
       }
     ],
     "colors": "W",

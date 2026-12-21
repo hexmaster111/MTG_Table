@@ -240,6 +240,10 @@
     "action.castPaying": "Cast paying {cost}",
     // Cast one half of a split card (Find // Finality); its cost follows
     "action.castHalf": "Cast {half}",
+    // A prepared creature: cast a copy of its prepare spell; and the same marked by hand
+    "action.castPrepared": "Cast a copy of {spell}",
+    "action.prepare": "Mark prepared",
+    "action.unprepare": "Mark unprepared",
     // Same, for a land: play it as this turn's land
     "action.playLand": "Play land",
     // Asked when casting a spell with {X} in its cost
@@ -870,6 +874,7 @@
     "kw.intimidate": "Intimidate",
     "kw.skulk": "Skulk",
     "kw.protection": "Protection",
+    "kw.prepared": "Prepared (its controller may cast a copy of its spell)",
     "kw.goaded": "Goaded (must attack, and not who goaded it)",
     // Tapping a land / rock that makes one of several colors
     "action.tapFor": "Tap for {mana}",
@@ -1624,6 +1629,11 @@
     "log.rules.toCommandZone": "{card} went to the command zone",
     "log.rules.commanderStayed": "{card} stays in the {zone} instead",
     // Log note: which half of a split card was cast (Find // Finality)
+    // A creature with a prepare spell (Secrets of Strixhaven) becoming prepared or not
+    "log.rules.prepared": "{card} is prepared",
+    "log.rules.unprepared": "{card} is no longer prepared",
+    "log.rules.notSo.power": "its power isn't {n} or greater",
+    "log.rules.notSo.diedCount": "fewer than {type} creatures died this turn",
     "log.rules.castHalf": "cast as {half}",
     "log.rules.kickedTimes": "kicked {n} times",
     "error.rules.mvTooHigh": "{card}'s mana value is more than the {n} sacrificed",
@@ -1878,6 +1888,8 @@
     // Transformed a double-faced card
     "log.transformed": "{player} transformed {card}",
     // Turned a card face down
+    "log.madePrepared": "{player} marked {card} prepared",
+    "log.madeUnprepared": "{player} marked {card} unprepared",
     "log.turnedFaceDown": "{player} turned {card} face down",
     // Turned a card face up
     "log.turnedFaceUp": "{player} turned {card} face up",
@@ -2032,6 +2044,8 @@
     // Cast: the card has no mana cost known
     "error.cast.noCost": "{card} has no mana cost to pay. Use Play to put it out.",
     // A split card's half that doesn't exist was asked for
+    "error.cast.notPrepared": "{card} isn't prepared: {spell} can't be cast.",
+    "error.cantBePrepared": "{card} has no prepare spell.",
     "error.cast.noHalf": "{card} has no other half to cast.",
     // Aftermath: the second half is cast from the graveyard only
     "error.cast.aftermath": "{half} (aftermath) can only be cast from your graveyard.",

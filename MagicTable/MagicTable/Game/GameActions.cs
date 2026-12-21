@@ -16,6 +16,7 @@ namespace MagicTable.Game;
 [JsonDerivedType(typeof(UntapAllAction), "untapAll")]
 [JsonDerivedType(typeof(TransformAction), "transform")]
 [JsonDerivedType(typeof(FaceDownAction), "faceDown")]
+[JsonDerivedType(typeof(PrepareAction), "prepare")]
 [JsonDerivedType(typeof(CounterAction), "counter")]
 [JsonDerivedType(typeof(LifeAction), "life")]
 [JsonDerivedType(typeof(PlayerCounterAction), "playerCounter")]
@@ -726,7 +727,7 @@ public record CopyAction(int CardId) : GameAction
         copy.IsToken = true;
         copy.IsCommander = false;
         copy.TimesCast = 0;
-        copy.Tapped = false;
+        copy.Tapped = copy.Prepared = false;
         copy.Counters.Clear();
         copy.Boosts.Clear();
         copy.AttachedTo = copy.AttackTarget = null;
@@ -1181,7 +1182,8 @@ public record RemoveBoostAction(int CardId, int Index) : GameAction
 /// <param name="Suspend">Suspend it instead of casting it (cards with no mana cost, like Mox Tantalite, always are).</param>
 /// <param name="Kicks">Times its kicker cost is paid too (0 or 1; multikicker any).</param>
 /// <param name="PayCost">Pay its mana cost even when Darksteel Monolith could make it free (keeping that for later).</param>
-/// <param name="Half">Split card (Find // Finality): 1 casts the second half instead of the first.</param>
+/// <param name="Half">Split card (Find // Finality): 1 casts the second half instead of the first. A prepared creature
+/// on the battlefield: 1 casts a copy of its prepare spell (<see cref="Preparing"/>).</param>
 /// <param name="Sources">The mana sources (card ids; mana pool entries too) the player picked to pay with; null: the
 /// game picks (<see cref="ManaPayment"/>).</param>
 public record CastAction(int CardId, int X = 0, bool Suspend = false, int Kicks = 0, bool PayCost = false, int Half = 0, int[]? Sources = null) : GameAction
@@ -1197,6 +1199,8 @@ public record CastAction(int CardId, int X = 0, bool Suspend = false, int Kicks 
         var full = card.Info;
         if (half != 0)
         {
+            // A prepare spell isn't a half of its card: see Preparing.
+            if (full.PrepareSpell is { } spell) throw new GameRuleException(Strings.Get("error.cast.notPrepared", new { card = card.Id.Name, spell }));
             if (half != 1 || full.Other is not { } other) throw new GameRuleException(Strings.Get("error.cast.noHalf", new { card = card.Id.Name }));
             if (full.Aftermath && zone != Zone.Graveyard)
                 throw new GameRuleException(Strings.Get("error.cast.aftermath", new { card = card.Id.Name, half = HalfName(card, 1) }));
@@ -1305,6 +1309,7 @@ public record CastAction(int CardId, int X = 0, bool Suspend = false, int Kicks 
     public override string Apply(GameState g)
     {
         var (_, zone, card) = g.Find(CardId);
+        if (Half == 1 && card.Info.PrepareSpell != null) return Preparing.Cast(g, this);
         return AsHalf(card, zone, Half, () => ApplyHalf(g));
     }
 
@@ -1402,13 +1407,19 @@ public record CastAction(int CardId, int X = 0, bool Suspend = false, int Kicks 
 
         if (plan.Land) return Strings.Get("log.played", new { player = p.Name, card = name });
 
+        return Said(p, card, plan, X);
+    }
+
+    /// <summary>The log line for a spell cast: with what X, and what paid for it.</summary>
+    public static string Said(GamePlayer p, GameCard card, Plan plan, int castX)
+    {
         var tapped = plan.Payment.Tapped.GroupBy(c => c.Id.Name)
             .Select(grp => grp.Count() == 1 ? grp.Key : Strings.Get("log.cast.times", new { name = grp.Key, n = grp.Count() }));
         var paid = string.Join(Strings.Get("list.comma"), tapped);
         return Strings.Get("log.cast", new
         {
-            player = p.Name, card = name,
-            x = card.Info.ManaCost?.Contains("{X}") == true ? Strings.Get("cast.withX", new { x = X }) : "",
+            player = p.Name, card = card.Id.Name,
+            x = card.Info.ManaCost?.Contains("{X}") == true ? Strings.Get("cast.withX", new { x = castX }) : "",
             paid = paid == "" ? "" : Strings.Get("log.cast.tapping", new { sources = paid }),
             life = plan.Payment.Life > 0 ? Strings.Get("log.cast.life", new { life = plan.Payment.Life }) : "",
             tax = plan.Tax > 0 ? Strings.Get("cast.plusTax", new { tax = plan.Tax }) : "",

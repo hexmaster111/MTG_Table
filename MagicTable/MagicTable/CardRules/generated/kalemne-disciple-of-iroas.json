@@ -19,8 +19,29 @@
       {
         "kind": "triggered",
         "text": "Whenever you cast a creature spell with mana value 5 or greater, you get an experience counter.",
-        "effects": [],
-        "choices": []
+        "effects": [
+          {
+            "effect": "playerCounter",
+            "kind": "experience",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "cast",
+          "others": true,
+          "filter": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": "",
+            "minManaValue": 5
+          },
+          "whose": "you"
+        }
       },
       {
         "kind": "static",

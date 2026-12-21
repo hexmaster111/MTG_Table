@@ -322,13 +322,14 @@ public static class Rules
             n = e.Times > 0 ? n * e.Times : n + e.Plus;
         p.Life += n;
         p.Stats.LifeGained += n;
-        if (p.LifeGainedTurn != g.Turn) (p.LifeGainedTurn, p.LifeGainedThisTurn) = (g.Turn, 0);
+        var firstGain = p.LifeGainedTurn != g.Turn;
+        if (firstGain) (p.LifeGainedTurn, p.LifeGainedThisTurn) = (g.Turn, 0);
         p.LifeGainedThisTurn += n;
         foreach (var c in p.Battlefield.ToList())
         {
             var abilities = Abilities(c);
             for (var i = 0; i < abilities.Length; i++)
-                if (abilities[i].Trigger is { Event: TriggerEvent.LifeGained }) Queue(g, seat, c, i, null, n);
+                if (abilities[i].Trigger is { Event: TriggerEvent.LifeGained } lt && (firstGain || !lt.FirstEachTurn)) Queue(g, seat, c, i, null, n);
         }
         return n;
     }
@@ -706,6 +707,7 @@ public static class Rules
                 card.Tapped |= g.Players.Count(o => o != controller && !o.Lost) < mo.MinOpponents;
             else if (e is EntersTappedEffect t)
                 card.Tapped |= t.Unless == null || controller.Battlefield.Count(c => c != card && t.Unless.Matches(c, landTypes)) < t.Count;
+            if (e is EntersPreparedEffect) Preparing.Set(g, card, true);
             if (e is EntersWithCountersEffect w && (!w.Escaped || card.EscapedTurn == g.Turn))
             {
                 var n = w.XLife ? Math.Max(0, controller.Life) : w.PerKick ? card.Kicked
@@ -1175,11 +1177,15 @@ public static class Rules
     public sealed record Before(HashSet<int> Untapped, HashSet<int> FaceDown, Dictionary<int, HashSet<int>>? Graveyards = null,
         Dictionary<int, int>? Life = null);
 
-    public static Before Snapshot(GameState g) => new(
-        g.Players.SelectMany(p => p.Battlefield).Where(c => !c.Tapped).Select(c => c.CardId).ToHashSet(),
-        g.Players.SelectMany(p => p.Battlefield).Where(c => c.FaceDown).Select(c => c.CardId).ToHashSet(),
-        g.Players.ToDictionary(p => p.Seat, p => p.Graveyard.Select(c => c.CardId).ToHashSet()),
-        g.Players.ToDictionary(p => p.Seat, p => p.Life));
+    public static Before Snapshot(GameState g)
+    {
+        g.TriggeredTogether.Clear();
+        return new(
+            g.Players.SelectMany(p => p.Battlefield).Where(c => !c.Tapped).Select(c => c.CardId).ToHashSet(),
+            g.Players.SelectMany(p => p.Battlefield).Where(c => c.FaceDown).Select(c => c.CardId).ToHashSet(),
+            g.Players.ToDictionary(p => p.Seat, p => p.Graveyard.Select(c => c.CardId).ToHashSet()),
+            g.Players.ToDictionary(p => p.Seat, p => p.Life));
+    }
 
     /// <summary>What changed on the battlefield during an action, however it happened (by hand, paying mana or a
     /// cost, attacking): "Whenever Emmara becomes tapped" (not cards entering tapped), "When this creature is turned
@@ -1241,11 +1247,16 @@ public static class Rules
     {
         var p = g.Player(seat);
         p.Stats.CardsDrawn += drawn.Count;
-        for (var i = 0; i < drawn.Count; i++) TurnEvent(g, TriggerEvent.Draws, seat);
         if (drawn.Count == 0) return;
         // Miracle: "You may cast this card for its miracle cost when you draw it if it's the first card you drew this turn."
         var first = p.DrewTurn != g.Turn;
         p.DrewTurn = g.Turn;
+        if (first) p.DrawnThisTurn = 0;
+        for (var i = 0; i < drawn.Count; i++)
+        {
+            p.DrawnThisTurn++;
+            TurnEvent(g, TriggerEvent.Draws, seat);
+        }
         if (first && drawn[0].Info.Miracle is { } cost) Custom(g, seat, drawn[0], MiracleAbility(cost));
     }
 
@@ -1378,11 +1389,13 @@ public static class Rules
     public static void Exploited(GameState g, GameCard card, GamePlayer controller) => Fire(g, TriggerEvent.Exploits, card, controller);
 
     /// <summary>Combat damage was dealt to a player by <paramref name="seat"/>'s creatures (Sierra: "Whenever one or
-    /// more creatures you control deal combat damage to a player"), once per combat.</summary>
-    public static void CombatDamagedPlayer(GameState g, int seat) => TurnEvent(g, TriggerEvent.CombatDamagePlayer, seat);
+    /// more creatures you control deal combat damage to a player"), once for each player damaged (<paramref name="hurt"/>,
+    /// "that player"). <paramref name="dealers"/>: the creatures that did ("one or more creature tokens").</summary>
+    public static void CombatDamagedPlayer(GameState g, int seat, int hurt, IReadOnlyList<GameCard> dealers) =>
+        TurnEvent(g, TriggerEvent.CombatDamagePlayer, seat, dealers, hurt);
 
     /// <summary>Upkeep / main phase / combat / end step of <paramref name="activeSeat"/>'s turn.</summary>
-    public static void TurnEvent(GameState g, TriggerEvent ev, int activeSeat)
+    public static void TurnEvent(GameState g, TriggerEvent ev, int activeSeat, IReadOnlyList<GameCard>? dealers = null, int? eventSeat = null)
     {
         RefreshGrants(g);
         foreach (var p in g.Players)
@@ -1402,11 +1415,13 @@ public static class Rules
                     seat = host.Player.Seat;
                 }
                 if (abilities[i].Trigger is { } t && abilities[i].FromGraveyard == inGraveyard && t.Event == ev && (t.EnchantedPlayer ? c.EnchantedSeat == activeSeat : IsWhose(t.Whose, activeSeat, seat)) && ModeOk(c, abilities[i])
+                    && (t.NthDraw == 0 || t.NthDraw == g.Player(activeSeat).DrawnThisTurn)
+                    && (dealers == null || t.Filter is not { } df || dealers.Any(df.Matches))
                     // "if that player controls more creatures than you": no trigger at all when it isn't so.
-                    && !(abilities[i].Effects is [IfMoreEffect im, ..] && !im.Holds(g, seat, activeSeat))
+                    && !(abilities[i].Effects is [IfMoreEffect im, ..] && !im.Holds(g, seat, eventSeat ?? activeSeat))
                     && !(abilities[i].Effects is [IfTurnEffect it, ..] && !it.Holds(g, seat)))
                 {
-                    Queue(g, seat, c, i, null, eventSeat: activeSeat);
+                    Queue(g, seat, c, i, null, eventSeat: eventSeat ?? activeSeat);
                     // Cruel Reality: the cursed player does it (on their phone), not the curse's controller.
                     if (t.EnchantedPlayer && activeSeat != p.Seat && g.Pending is [.., var q] && q.SourceCardId == c.CardId)
                         g.Pending[^1] = q with { Chooser = activeSeat };
@@ -1420,6 +1435,14 @@ public static class Rules
     {
         bool Is(TriggerSpec t) => t.Event == ev || ev == TriggerEvent.Attacks && t.AlsoAttacks || ev == TriggerEvent.Sacrificed && t.AlsoSacrificed
             || ev == TriggerEvent.Blocks && t.AlsoBlocks || ev == TriggerEvent.Graveyarded && t.AlsoGraveyarded;
+
+        // "Whenever one or more ...": not again for the next of the cards.
+        bool Already(TriggerSpec t, GameCard s, int i) => t.OneOrMore && !g.TriggeredTogether.Add((s.CardId, i));
+        // A spell's mana value counts the X it was cast with.
+        bool Fits(CardFilter f) => ev == TriggerEvent.Cast && f.MinManaValue is { } min && card.CastX > 0
+            ? Matches(g, f with { MinManaValue = null }, card)
+              && card.Info.ManaValue + card.CastX * ManaPayment.Parse(card.Info.ManaCost ?? "", 0).XCount >= min
+            : Matches(g, f, card);
 
         RefreshGrants(g);
         // "that player" (Massacre Wurm: "Whenever a creature an opponent controls dies, that player loses 2 life"): the
@@ -1435,7 +1458,8 @@ public static class Rules
             if (own[i].Effects is [IfKickedEffect] && card.Kicked <= 0) continue;
             if (own[i].Effects is [IfCastEffect] && !WasCastBy(g, card, controller.Seat)) continue;
             // "a creature an opponent controls": never itself.
-            if (own[i].Trigger is { Self: true } t && Is(t) && (!t.Others || t.Filter is not { } sf || Matches(g, sf, card)) && !(t.Others && t.Whose == Whose.Opponents) && ModeOk(card, own[i]))
+            if (own[i].Trigger is { Self: true } t && Is(t) && (!t.Others || t.Filter is not { } sf || Matches(g, sf, card)) && !(t.Others && t.Whose == Whose.Opponents) && ModeOk(card, own[i])
+                && !Already(t, card, i))
                 Queue(g, controller.Seat, card, i, card.CardId, x, eventSeat: eventSeat);
         }
 
@@ -1457,6 +1481,7 @@ public static class Rules
                 if (ev == TriggerEvent.Cast && t.CastFrom is { } cfz
                     && (cfz == Zone.Graveyard ? card.CastFromGraveyardTurn : card.CastFromHandTurn) != g.Turn) continue;
                 if (ev == TriggerEvent.Cast && t.NthSpell > 0 && controller.CreatureSpellsThisTurn + controller.OtherSpellsThisTurn != t.NthSpell) continue;
+                if (t.PreparedSpell && !card.PreparedCopy) continue;
                 // Sengir Vampire: only creatures it dealt damage to this turn.
                 if (t.DamagedBySelf && !(card.DamagedByTurn == g.Turn && card.DamagedBy.Contains(s.CardId))) continue;
                 if (t.HadCounters && !card.LastCounters.Any(kv => kv.Value > 0)) continue;
@@ -1465,7 +1490,8 @@ public static class Rules
                 // An aura's "Enchanted creature has "Whenever this creature attacks"": its creature only. Skullclamp:
                 // "Whenever equipped creature dies" (it fell off as the creature left).
                 if (t.Host ? s.AttachedTo == card.CardId || card.LastAttachments.Contains(s.CardId) && ev is TriggerEvent.Dies or TriggerEvent.LeavesBattlefield
-                        : (t.OwnerGraveyard ? card.Owner == p.Seat : IsWhose(t.Whose, controller.Seat, p.Seat)) && (t.Filter is not { } tf || Matches(g, tf, card)))
+                        : (t.OwnerGraveyard ? card.Owner == p.Seat : IsWhose(t.Whose, controller.Seat, p.Seat)) && (t.Filter is not { } tf || Fits(tf))
+                        && !Already(t, s, i))
                     Queue(g, p.Seat, s, i, card.CardId, x, eventSeat: eventSeat);
             }
         }
@@ -1560,6 +1586,7 @@ public static class Rules
                                     && (spec.OnlyIds == null || spec.OnlyIds.Contains(c.CardId))
                                     && !(spec.WithCounters && c.Counters.Values.All(v => v <= 0))
                                     && !(spec.EnteredThisTurn && c.EnteredTurn != g.Turn)
+                                    && !(spec.AttackedThisTurn && c.AttackedTurn != g.Turn)
                                     && !(spec.Enlistable && (c.InCombat || Sick(g, p, c)))
                                     && !(spec.Imprinted && !source.Imprinted.Contains(c.CardId)))
                         .Select(c => OptionView.Of(c, Label(c, p))))
@@ -1798,7 +1825,7 @@ public static class Rules
         if (cost.IsLoyalty && g.ActiveSeat != seat) throw new GameRuleException(Strings.Get("error.rules.loyaltyTurn"));
         var payment = ManaPayment.Pay(AnyColor(g, p, ManaPayment.Parse(cost.Mana, x)), ManaPayment.Only(ManaPayment.Sources(g, p, card), sources), 0)
             ?? throw new GameRuleException(Strings.Get(sources != null ? "error.rules.pickedMana" : "error.rules.mana", new { cost = cost.Mana }));
-        foreach (var spec in new[] { cost.Sacrifice, cost.Discard, cost.TapOthers, cost.RemoveCounterFrom, cost.ReturnToHand }.OfType<ChoiceSpec>())
+        foreach (var spec in new[] { cost.Sacrifice, cost.Discard, cost.TapOthers, cost.RemoveCounterFrom, cost.ReturnToHand, cost.ExileFromGraveyard }.OfType<ChoiceSpec>())
             if (Options(g, seat, spec, card).Count < spec.Min)
                 throw new GameRuleException(Strings.Get("error.rules.nothingTo", new { what = spec.Prompt }));
         // Crew N: enough power among the creatures that could be tapped.
@@ -1864,6 +1891,8 @@ public static class Rules
                 foreach (var id in picked[i]) g.Find(id).Card.Tapped = true;
             if (ab.Choices[i] == cost.ReturnToHand)
                 foreach (var id in picked[i]) new MoveAction(id, Zone.Hand) { Seat = seat }.Apply(g);
+            if (ab.Choices[i] == cost.ExileFromGraveyard)
+                foreach (var id in picked[i]) new MoveAction(id, Zone.Exile) { Seat = seat }.Apply(g);
             if (ab.Choices[i] == cost.RemoveCounterFrom)
                 foreach (var id in picked[i])
                 {
@@ -1958,6 +1987,7 @@ public static class Rules
                 ? xe.EventManaValue ? (int)ef.Card.Info.ManaValue
                 : ef.Zone == Zone.Battlefield ? Math.Max(0, (xe.EventPower ? Power(g, ef.Player, ef.Card) : Toughness(g, ef.Player, ef.Card, false)) ?? 0)
                 : Math.Max(0, xe.EventPower ? ef.Card.LastPower : ef.Card.LastToughness)
+                : xe.EventManaValue && eventCard is { } gid && g.GoneTokens.GetValueOrDefault(gid) is { } goneCard ? (int)goneCard.Info.ManaValue
                 : 0;
         else if (ab.XFrom is { FromCost: false } xf) x = CountX(g, seat, xf, source);
         CrimeCheck(g, seat, ab, picked);

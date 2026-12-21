@@ -53,8 +53,28 @@
       {
         "kind": "triggered",
         "text": "Whenever one or more artifact creatures you control deal combat damage to a player, draw a card.",
-        "effects": [],
-        "choices": []
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "combatDamagePlayer",
+          "self": true,
+          "filter": {
+            "types": [
+              "artifact",
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you"
+        }
       }
     ],
     "colors": "U",

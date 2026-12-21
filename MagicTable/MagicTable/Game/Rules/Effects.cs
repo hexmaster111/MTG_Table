@@ -14,6 +14,8 @@ public sealed record CardRef(int Slot = -1, bool Self = false, bool Event = fals
     public bool Created { get; init; }
     /// <summary>Oran-Rief: "each green creature that entered this turn" (with <see cref="Group"/>).</summary>
     public bool EnteredThisTurn { get; init; }
+    /// <summary>"enchanted creature": the card the source is attached to.</summary>
+    public bool Host { get; init; }
 }
 
 /// <summary>Everything an effect needs while it runs.</summary>
@@ -48,6 +50,7 @@ public sealed class EffectContext
     public IEnumerable<GameCard> Cards(CardRef r)
     {
         if (r.Self) return G.TryFind(Source.CardId) is { Zone: Zone.Battlefield } s ? [s.Card] : [];
+        if (r.Host) return G.TryFind(Source.CardId) is { Zone: Zone.Battlefield, Card.AttachedTo: { } on } && G.TryFind(on) is { Zone: Zone.Battlefield } host ? [host.Card] : [];
         if (r.Created) return Created.Where(c => G.TryFind(c.CardId) is { Zone: Zone.Battlefield }).ToList();
         if (r.Event) return EventCardId is { } e && G.TryFind(e) is { Zone: Zone.Battlefield } ev ? [ev.Card] : [];
         if (r.Group is { } f)
@@ -284,6 +287,11 @@ public sealed class EffectContext
 [JsonDerivedType(typeof(ConditionalEffect), "if")]
 [JsonDerivedType(typeof(ShuffleSelfEffect), "shuffleSelf")]
 [JsonDerivedType(typeof(EntersTappedEffect), "entersTapped")]
+[JsonDerivedType(typeof(EntersPreparedEffect), "entersPrepared")]
+[JsonDerivedType(typeof(PrepareEffect), "prepare")]
+[JsonDerivedType(typeof(IfPowerEffect), "ifPower")]
+[JsonDerivedType(typeof(WatchCombatDamageEffect), "watchCombatDamage")]
+[JsonDerivedType(typeof(ForSourceEffect), "forSource")]
 [JsonDerivedType(typeof(EntersWithCountersEffect), "entersWithCounters")]
 [JsonDerivedType(typeof(ByHandEffect), "byHand")]
 [JsonDerivedType(typeof(ReturnExiledEffect), "returnExiled")]
@@ -479,9 +487,17 @@ public record MoveEffect(CardRef What, Zone To, bool Tapped = false, bool Destro
     public bool ToOwner { get; init; }
     /// <summary>Exile "until this leaves the battlefield" (Conclave Tribunal): nothing if this has already left.</summary>
     public bool UntilLeaves { get; init; }
+    /// <summary>Emeritus of Ideation: "you may exile eight cards from your graveyard. If you do, ...": with fewer than
+    /// this many picked none are moved, and what follows isn't done.</summary>
+    public int Need { get; init; }
 
     public override void Apply(EffectContext x)
     {
+        if (Need > 0 && x.Cards(What).Count() < Need)
+        {
+            x.Stopped = true;
+            return;
+        }
         var sourceOut = x.G.TryFind(x.Source.CardId) is { Zone: Zone.Battlefield } sf ? sf.Card : null;
         if (UntilLeaves && sourceOut == null) return;
         foreach (var c in x.Cards(What).ToList())
@@ -1258,6 +1274,8 @@ public record IfTurnEffect(string Condition, Effect[] Then) : Effect
         // Sulfurous Blast: "If you cast this spell during your main phase".
         "mainPhase" => g.ActiveSeat == seat && g.Phase is TurnPhase.Main1 or TurnPhase.Main2,
         // White Glove Gourmand: "if another Human died under your control this turn".
+        // Bloodline Recollector: "if three or more creatures died this turn" (anyone's).
+        _ when Condition.StartsWith("diedCount:") => g.Players.Where(p => p.DiedCountTurn == g.Turn).Sum(p => p.DiedCount) >= int.Parse(Condition["diedCount:".Length..]),
         _ when Condition.StartsWith("diedType:") => g.Player(seat).DiedTypesTurn == g.Turn && (g.Player(seat).DiedTypes.Contains(Condition[9..]) || g.Player(seat).DiedTypes.Contains("*") && CardFilter.IsCreatureType(Condition[9..])),
         _ => false,
     };
@@ -1985,6 +2003,12 @@ public record CounterSpellEffect(int Slot) : Effect
                     if (x.G.Pending[i].EventCardId == id) x.G.Pending.RemoveAt(i);
                 x.G.LastPermanentCast = null;
                 gone = 1;
+            }
+            // A copy that is in no zone (a prepare spell's): it is just gone.
+            if (gone > 0 && x.G.TryFind(id) == null && x.G.GoneTokens.GetValueOrDefault(id) is { } copy)
+            {
+                x.G.Notes.Add(Strings.Get("log.rules.countered", new { card = copy.Id.Name }));
+                if (XManaValue) x.X = (int)copy.Info.ManaValue;
             }
             if (gone == 0 || x.G.TryFind(id) is not { } f) continue;
             x.G.Notes.Add(Strings.Get("log.rules.countered", new { card = f.Card.Id.Name }));

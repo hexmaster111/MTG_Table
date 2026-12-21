@@ -17,11 +17,58 @@
         "text": "If an opponent controls more lands than you, search your library for up to three Plains cards, reveal them, put them into your hand, then shuffle.",
         "effects": [
           {
-            "effect": "byHand",
-            "text": "If an opponent controls more lands than you, search your library for up to three Plains cards, reveal them, put them into your hand, then shuffle."
+            "effect": "ifState",
+            "cond": {
+              "kind": "opponentMore",
+              "filter": {
+                "types": [
+                  "land"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              }
+            },
+            "then": [
+              {
+                "effect": "search",
+                "search": {
+                  "text": "up to three Plains",
+                  "reveal": true,
+                  "types": [
+                    "Plains"
+                  ],
+                  "count": 3,
+                  "to": "hand"
+                }
+              }
+            ]
           }
         ],
-        "choices": []
+        "supported": true,
+        "choices": [
+          {
+            "kind": "library",
+            "prompt": "up to three Plains",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "whose": "you",
+            "max": 3,
+            "search": {
+              "text": "up to three Plains",
+              "reveal": true,
+              "types": [
+                "Plains"
+              ],
+              "count": 3,
+              "to": "hand"
+            }
+          }
+        ]
       }
     ],
     "colors": "W",

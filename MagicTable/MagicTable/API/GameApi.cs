@@ -149,6 +149,24 @@ public static class GameApi
                     .WithRules(otherName, otherText),
             };
         }
+        // Prepare cards: only the creature, with the spell it can cast copies of while prepared.
+        if (c.Layout == "prepare" && c.Type.Split(" // ") is [var creature, var spellType, ..])
+        {
+            var spellText = c.Text?.Split("\n—\n") is [_, var t, ..] ? t : null;
+            var spellCost = c.ManaCost?.Split(" // ") is [_, var sc, ..] && sc != "" ? sc : null;
+            var spellName = c.Name.Split(" // ") is [_, var sn, ..] ? sn : c.Name;
+            info = info with
+            {
+                Type = creature,
+                PrepareSpell = spellName,
+                Other = new CardInfo(spellType, ManaCost: spellCost, Flash: CardInfo.HasFlash(spellType, spellText))
+                    {
+                        Colors = string.Concat("WUBRG".Where((spellCost ?? "").Contains)),
+                        ManaValue = ManaPayment.Parse(spellCost ?? "", 0) is var parsed ? parsed.Generic + parsed.Pips.Length : 0,
+                    }
+                    .WithRules(spellName, spellText),
+            };
+        }
         return info;
     }
 
@@ -162,7 +180,7 @@ public static class GameApi
             ConditionalEffect c => c.Then, IfMoreEffect mo => mo.Then, DelayedEffect d => d.Then,
             ModesEffect m => m.Modes.SelectMany(x => x).ToArray(), IfAttackersEffect ia => ia.Then, IfEnlistedEffect ie => ie.Then,
             IfEventPowerEffect ip => ip.Then, IfXAtLeastEffect ix => ix.Then, AllEffect all => all.Effects, IfStateEffect st => st.Then,
-            IfControlAtMostEffect ca => ca.Then, UnlessPaysEffect up => up.Else, AsSeatEffect a => a.Inner, PlayerMayEffect pm => pm.Then.Effects,
+            IfControlAtMostEffect ca => ca.Then, IfPowerEffect pw => pw.Then, WatchCombatDamageEffect wc => wc.Then, UnlessPaysEffect up => up.Else, AsSeatEffect a => a.Inner, PlayerMayEffect pm => pm.Then.Effects,
             EndureEffect en => [en.Spirit], CumulativeUpkeepEffect cu => cu.Pay ?? [],
             GrantAbilityEffect ga => ga.Granted.SelectMany(a => a.Effects).ToArray(),
             _ => [],

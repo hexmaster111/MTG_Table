@@ -74,6 +74,14 @@ public record CardInfo(string Type, string? Power = null, string? Toughness = nu
     /// Its own type, cost and rules. Null for other cards.</summary>
     public CardInfo? Other { get; init; }
 
+    /// <summary>Prepare card (Abigale, Poet Laureate // Heroic Stanza): the name of its prepare spell, which is
+    /// <see cref="Other"/>: a copy of it can be cast while the creature is prepared (<see cref="Preparing"/>). Everywhere
+    /// else the card is only its creature.</summary>
+    public string? PrepareSpell { get; init; }
+
+    /// <summary>A split card: either half can be cast.</summary>
+    public bool HasHalves => Other != null && PrepareSpell == null;
+
     /// <summary>Aftermath: <see cref="Other"/> is cast only from the graveyard, and exiled after.</summary>
     public bool Aftermath { get; init; }
 

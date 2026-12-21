@@ -85,14 +85,14 @@ public static partial class Parser
         var freeIfCommander = false;
         var beforeCombatDamage = false;
         string[]? modeNames = null; // Battle of Hoover Dam: "choose NCR or Legion", then a bullet per mode
-        (string Head, int N, List<string> Modes, bool DifferentPlayers, bool Unused)? trigModal = null; // Caesar: "When you do, choose two —" and its bullets
+        (string Head, int N, List<string> Modes, bool DifferentPlayers, bool Unused, bool UpTo)? trigModal = null; // Caesar: "When you do, choose two —" and its bullets
         List<(int From, int Level)> levels = []; // a Class: where each level's abilities start
 
         void FlushModal()
         {
             if (trigModal is not { } tm) return;
             trigModal = null;
-            abilities.Add(ModalTrigger(tm.Head, tm.N, tm.Modes, self, tm.DifferentPlayers, tm.Unused));
+            abilities.Add(ModalTrigger(tm.Head, tm.N, tm.Modes, self, tm.DifferentPlayers, tm.Unused, tm.UpTo));
         }
 
         foreach (var rawLine in text.Split('\n'))
@@ -117,9 +117,9 @@ public static partial class Parser
                     Trigger: new TriggerSpec(TriggerEvent.Enters, true)));
                 continue;
             }
-            if (Regex.Match(line, @"^(?:[\w' ]{1,30} — )?(?<head>(?:When|Whenever|At)\b.+?)(?:\. When you do,|,) choose (?<n>one|two|three|one or more)(?<unused> that hasn't been chosen this turn)?(?: —|\.(?<diff> Each mode must target a different player\.)?)$") is { Success: true } tmm)
+            if (Regex.Match(line, @"^(?:[\w' ]{1,30} — )?(?<head>(?:When|Whenever|At)\b.+?)(?:\. When you do,|,) choose (?<upto>up to )?(?<n>one|two|three|one or more)(?<unused> that hasn't been chosen this turn)?(?: —|\.(?<diff> Each mode must target a different player\.)?)$") is { Success: true } tmm)
             {
-                trigModal = (tmm.Groups["head"].Value, Number(tmm.Groups["n"].Value) ?? -1, [], tmm.Groups["diff"].Success, tmm.Groups["unused"].Success);
+                trigModal = (tmm.Groups["head"].Value, Number(tmm.Groups["n"].Value) ?? -1, [], tmm.Groups["diff"].Success, tmm.Groups["unused"].Success, tmm.Groups["upto"].Success);
                 continue;
             }
             // Modal activated abilities ("{1}, {T}: Choose one that hasn't been chosen —" and its bullets): one ability
@@ -380,6 +380,14 @@ public static partial class Parser
                 continue;
             }
             if (Special(line, self) is { } special) { abilities.Add(special); continue; }
+            // Inspired Skypainter: "When this creature enters and whenever ..., ...": two triggers that do the same.
+            if (Regex.Match(line, $@"^(?<a>When {self} enters) and w(?<b>hen(?:ever)? [^,]+), (?<e>.+)$") is { Success: true } two
+                && Triggered($"{two.Groups["a"].Value}, {two.Groups["e"].Value}", self) is { Supported: true } ta
+                && Triggered($"W{two.Groups["b"].Value}, {two.Groups["e"].Value}", self) is { Supported: true } tb)
+            {
+                abilities.AddRange([ta, tb]);
+                continue;
+            }
             if (Regex.IsMatch(line, @"^(When|Whenever|At)\b")) { abilities.Add(Triggered(line, self)); continue; }
             if (ActivatedSplit(line) is { } split) { abilities.Add(Activated(line, split.Cost, split.Effect, self)); continue; }
             if (Regex.IsMatch(line, @"^If you control a commander, you may cast this spell without paying its mana cost\.?$"))
@@ -580,7 +588,8 @@ public static partial class Parser
         var front = name.Split(" // ")[0];
         var shortName = front.Split(',')[0]; // "Gisa and Geralf", "Liliana" for "Liliana, Untouched by Death"
         var firstWord = front.Split(' ', ',')[0]; // "Trostani" for "Trostani Discordant"
-        var names = new[] { front, shortName, firstWord }.Where(n => n.Length >= 4).Distinct().OrderByDescending(n => n.Length).Select(Regex.Escape);
+        // "Tam" of "Tam, Observant Sequencer", "Cut": a whole (short) name may have three letters; a first word needs more ("The").
+        var names = new[] { front, shortName, firstWord }.Where((n, i) => n.Length >= (i < 2 ? 3 : 4)).Distinct().OrderByDescending(n => n.Length).Select(Regex.Escape);
         return $@"(?:[Tt]his (?:creature|land|artifact|enchantment|card|permanent|Vehicle|Aura|Equipment|token|planeswalker|spell|Saga|Class)|{string.Join("|", names)})";
     }
 
@@ -735,7 +744,7 @@ public static partial class Parser
         bool tap = false, sacSelf = false, discardSelf = false, sacX = false, discardHand = false, exileSelf = false;
         int life = 0, remove = 0;
         string? counterKind = null;
-        ChoiceSpec? sac = null, discard = null, tapOthers = null, removeFrom = null, returnPick = null;
+        ChoiceSpec? sac = null, discard = null, tapOthers = null, removeFrom = null, returnPick = null, exilePick = null;
         foreach (var part in text.Split(", ").Select(p => p.Trim()))
         {
             if (part == "{T}") tap = true;
@@ -770,6 +779,14 @@ public static partial class Parser
                 var n = Number(rt.Groups["n"].Value) ?? 1;
                 returnPick = new ChoiceSpec(ChoiceKind.Card, $"{rt.Groups["what"].Value} to return to your hand", rtf, Zone.Battlefield, Whose.You, n, n);
             }
+            // Lluwen: "Exile a creature card from your graveyard".
+            else if (Regex.Match(part, @"^Exile (?<n>an?|two|three|four|five|six) (?:(?<what>[\w ,/]+?) )?cards? from your graveyard$") is { Success: true } xg
+                     && (xg.Groups["what"].Success ? CardFilter.Parse(xg.Groups["what"].Value) : CardFilter.Any) is { Loose: false } xgf
+                     && !Regex.IsMatch(xg.Groups["what"].Value, @"\bother\b"))
+            {
+                var n = Number(xg.Groups["n"].Value) ?? 1;
+                exilePick = new ChoiceSpec(ChoiceKind.Card, $"{(xg.Groups["what"].Success ? xg.Groups["what"].Value + " " : "")}card to exile from your graveyard", xgf, Zone.Graveyard, Whose.You, n, n);
+            }
             else if (part == "Discard your hand") discardHand = true;
             else if (Regex.IsMatch(part, $@"^Exile {self}$")) exileSelf = true;
             else if (part == "Discard a card")
@@ -793,8 +810,9 @@ public static partial class Parser
         if (tapOthers != null) choices.Add(tapOthers);
         if (removeFrom != null) choices.Add(removeFrom);
         if (returnPick != null) choices.Add(returnPick);
+        if (exilePick != null) choices.Add(exilePick);
         return new AbilityCost(mana, tap, life, sacSelf, discardSelf, 0, sac, discard, remove, counterKind, tapOthers)
-            { SacrificeX = sacX, RemoveCounterFrom = removeFrom, DiscardHand = discardHand, ExileSelf = exileSelf, ReturnToHand = returnPick };
+            { SacrificeX = sacX, RemoveCounterFrom = removeFrom, DiscardHand = discardHand, ExileSelf = exileSelf, ReturnToHand = returnPick, ExileFromGraveyard = exilePick };
     }
 
     private static Ability Triggered(string line, string self)
@@ -827,26 +845,26 @@ public static partial class Parser
         // "if a creature died this turn, ...": doesn't trigger when it isn't so.
         if (Regex.Match(effect, @"^if (?<c>.+?) this turn, (?<rest>.+)$") is { Success: true } ic && TurnCondition(ic.Groups["c"].Value) is { } cond)
         {
-            var (te, tc, tok, topt, tx) = Effects(ic.Groups["rest"].Value, self, 0, [], eventCard: trigger.Others);
+            var (te, tc, tok, topt, tx) = Effects(ic.Groups["rest"].Value, self, 0, [], eventCard: trigger.AboutCard);
             return new Ability(AbilityKind.Triggered, line, [new IfTurnEffect(cond, te)], tok, tc, Trigger: trigger, Optional: topt, XFrom: tx);
         }
         // Loyal Subordinate: "if you control your commander, ...".
         if (Regex.Match(effect, @"^if you control your commander, (?<rest>.+)$") is { Success: true } icm)
         {
-            var (ce, cc, cok, copt, cx) = Effects(icm.Groups["rest"].Value, self, 0, [], eventCard: trigger.Others);
+            var (ce, cc, cok, copt, cx) = Effects(icm.Groups["rest"].Value, self, 0, [], eventCard: trigger.AboutCard);
             return new Ability(AbilityKind.Triggered, line, [new IfTurnEffect("commander", ce)], cok, cc, Trigger: trigger, Optional: copt, XFrom: cx);
         }
         // Josu Vess: "if he was kicked, ...".
         if (Regex.Match(effect, $@"^if (?:(?:it|he|she|they|{self}) was kicked|the gift was promised), (?<rest>.+)$") is { Success: true } ik)
         {
-            var (ke, kc, kok, kopt, kx) = Effects(ik.Groups["rest"].Value, self, 0, [], eventCard: trigger.Others);
+            var (ke, kc, kok, kopt, kx) = Effects(ik.Groups["rest"].Value, self, 0, [], eventCard: trigger.AboutCard);
             return new Ability(AbilityKind.Triggered, line, [new IfKickedEffect(ke)], kok, kc, Trigger: trigger, Optional: kopt, XFrom: kx);
         }
         // "When this creature enters, if you cast it, ..."; The Sibsig Ceremony: "Whenever a creature you control enters, if
         // you cast it, ...".
         if (trigger.Event == TriggerEvent.Enters && Regex.Match(effect, @"^if you cast it, (?<rest>.+)$") is { Success: true } icst)
         {
-            var (ce2, cc2, cok2, copt2, cx2) = Effects(icst.Groups["rest"].Value, self, 0, [], eventCard: trigger.Others);
+            var (ce2, cc2, cok2, copt2, cx2) = Effects(icst.Groups["rest"].Value, self, 0, [], eventCard: trigger.AboutCard);
             return new Ability(AbilityKind.Triggered, line, [new IfCastEffect(ce2)], cok2, cc2, Trigger: trigger, Optional: copt2, XFrom: cx2) { OncePerTurn = once };
         }
         // Balduvian Fallen: "it gets +1/+0 until end of turn for each {B} or {R} spent this way": X is how much was.
@@ -877,7 +895,7 @@ public static partial class Parser
             // Combat damage (Old Gnawbone: "create that many Treasure tokens"): only when that reads in full, so what's
             // left to do by hand still says "that many".
             if (trigger.Event != TriggerEvent.DealsCombatDamage || many == effect
-                || Effects(many, self, 0, [], eventCard: trigger.Others) is { Ok: true } me && !me.Effects.Any(e => e is ByHandEffect))
+                || Effects(many, self, 0, [], eventCard: trigger.AboutCard) is { Ok: true } me && !me.Effects.Any(e => e is ByHandEffect))
                 effect = many;
         }
         // Genesis: "At the beginning of your upkeep, if this creature is in your graveyard, ...": works from the graveyard.
@@ -890,14 +908,14 @@ public static partial class Parser
         // "if you control five or more lands, ...", "if you have 40 or more life, ...".
         if (Regex.Match(effect, @"^if (?<c>[^,]+), (?<rest>.+)$") is { Success: true } isc && StateCondOf(isc.Groups["c"].Value, self) is { } scond)
         {
-            var (se2, sc2, sok, sopt, sx) = Effects(isc.Groups["rest"].Value, self, 0, [], eventCard: trigger.Others);
+            var (se2, sc2, sok, sopt, sx) = Effects(isc.Groups["rest"].Value, self, 0, [], eventCard: trigger.AboutCard);
             return new Ability(AbilityKind.Triggered, line, [new IfStateEffect(scond, se2)], sok, sc2, Trigger: trigger, Optional: sopt, XFrom: sx) { OncePerTurn = once };
         }
         // Reaver Drone: "you lose 1 life unless you control another colorless creature".
         if (Regex.Match(effect, @"^(?<rest>you lose \d+ life) unless (?<c>you control .+?)\.?$") is { Success: true } unl
             && StateCondOf(unl.Groups["c"].Value, self) is { Kind: "control", N: 1 } ucond)
         {
-            var (ue, uc, uok, uopt, ux) = Effects(unl.Groups["rest"].Value, self, 0, [], eventCard: trigger.Others);
+            var (ue, uc, uok, uopt, ux) = Effects(unl.Groups["rest"].Value, self, 0, [], eventCard: trigger.AboutCard);
             return new Ability(AbilityKind.Triggered, line, [new IfStateEffect(ucond with { Kind = "controlNone", N = 0 }, ue)], uok, uc, Trigger: trigger, Optional: uopt, XFrom: ux) { OncePerTurn = once };
         }
         // Other intervening "if" conditions: by hand.
@@ -917,7 +935,7 @@ public static partial class Parser
             if (keep != null)
                 return new Ability(AbilityKind.Triggered, line, keep, true, keepChoices, Trigger: trigger) { OnSkip = [new SacrificeSelfEffect()] };
         }
-        var (effects, choices, ok, optional, x) = Effects(effect, self, 0, [], eventCard: trigger.Others || trigger.ToCreature,
+        var (effects, choices, ok, optional, x) = Effects(effect, self, 0, [], eventCard: trigger.AboutCard || trigger.ToCreature,
             spellEvent: trigger is { Event: TriggerEvent.Cast, Self: false, Filter: { } tf } && OnlyInstantSorcery(tf));
         return new Ability(AbilityKind.Triggered, line, effects, ok, choices, Trigger: trigger, Optional: optional, XFrom: x) { OncePerTurn = once, OnceIfDone = onceDone };
     }
@@ -975,7 +993,7 @@ public static partial class Parser
     /// <summary>Caesar: "Whenever you attack, you may sacrifice another creature. When you do, choose two —" and its
     /// modes: what comes before, then the modes picked (with their targets, left empty for modes not picked).</summary>
     /// <param name="differentPlayers">Vindictive Lich: "Each mode must target a different player."</param>
-    private static Ability ModalTrigger(string head, int n, List<string> modes, string self, bool differentPlayers = false, bool unused = false)
+    private static Ability ModalTrigger(string head, int n, List<string> modes, string self, bool differentPlayers = false, bool unused = false, bool upTo = false)
     {
         var text = head + ". " + string.Join(" ", modes.Select(md => "• " + md));
         var baseAb = Regex.IsMatch(head, @"^(?:When|Whenever|At)\b[^,]*$") ? null : Triggered(head + ".", self);
@@ -999,8 +1017,8 @@ public static partial class Parser
         var labels = modes.Select(md => Regex.Replace(md, @"^[^—]{1,40} — ", "").TrimEnd('.')).ToArray();
         var slot = choices.Count;
         // n = -1: "choose one or more".
-        choices.Add(new ChoiceSpec(ChoiceKind.Mode, n == 1 ? "one mode" : n < 0 ? "one or more modes" : $"{n} modes", CardFilter.Any, Zone.Battlefield, Whose.You,
-            Math.Max(n, 1), n < 0 ? labels.Length : n) { Labels = labels, DifferentPlayers = differentPlayers, UnusedThisTurn = unused });
+        choices.Add(new ChoiceSpec(ChoiceKind.Mode, upTo ? $"up to {(n == 1 ? "one mode" : $"{n} modes")}" : n == 1 ? "one mode" : n < 0 ? "one or more modes" : $"{n} modes", CardFilter.Any, Zone.Battlefield, Whose.You,
+            upTo ? 0 : Math.Max(n, 1), n < 0 ? labels.Length : n) { Labels = labels, DifferentPlayers = differentPlayers, UnusedThisTurn = unused });
         var modeEffects = new List<Effect[]>();
         foreach (var (md, mi) in labels.Select((md, mi) => (md, mi)))
         {
@@ -1021,6 +1039,7 @@ public static partial class Parser
         "you've cast both a creature spell and a noncreature spell" => "bothSpells",
         "a creature card was put into your graveyard from anywhere" => "creatureToGraveyard",
         "you attacked" => "attacked",
+        _ when Regex.Match(c, @"^(?<n>\w+) or more creatures died$") is { Success: true } dn && Number(dn.Groups["n"].Value) is { } died => "diedCount:" + died,
         _ when Regex.Match(c, @"^another (?<t>[A-Z]\w+) died under your control$") is { Success: true } dt => "diedType:" + dt.Groups["t"].Value,
         _ => null,
     };
@@ -1827,6 +1846,10 @@ public static partial class Parser
                 trailingCond = "graveyardUse";
                 sentence = gum.Groups["rest"].Value;
             }
+            // Emeritus of Ideation: "you may exile eight cards from your graveyard. If you do, ...": all of them, or nothing.
+            if (sentence.StartsWith("If you do, ", StringComparison.OrdinalIgnoreCase) && effects.LastOrDefault() is MoveEffect { What.Slot: var ns and >= 0 } nmv
+                && ns < choices.Count && choices[ns] is { Min: > 1, Zone: Zone.Graveyard } nch && nch.Min == nch.Max)
+                effects[^1] = nmv with { Need = nch.Min };
             sentence = Regex.Replace(sentence, @"^(Then|When you do,|When they do,|If you do,) ", "", RegexOptions.IgnoreCase);
             // Keeper of the Accord: "if that player controls more lands than you, ..." around the rest.
             CardFilter? more = null;
@@ -2070,6 +2093,25 @@ public static partial class Parser
                 xFrom = sentenceX = xc;
                 sentence = fe.Groups["head"].Value.ToLowerInvariant() == "draw" ? "draw X cards" : $"create X {fe.Groups["what"].Value} tokens";
             }
+            // Stensian Sanguinist: "Whenever that creature deals combat damage to a player this combat, ...".
+            if (Regex.Match(sentence, @"^whenever that creature deals combat damage to a player this (?:combat|turn), (?<rest>.+)$", I) is { Success: true } wcd && st.LastCard >= 0)
+            {
+                var (watched, at) = (st.LastCard, choices.Count);
+                if (Sentence(wcd.Groups["rest"].Value, st) is { } then && choices.Count == at && then.All(e => e is PrepareEffect { Who.Self: true } or DrawEffect { Who: Who.You } or LifeEffect { Who: Who.You }))
+                    effects.Add(new WatchCombatDamageEffect(new CardRef(watched), sentence + ".", then.ToArray()));
+                else ByHand(raw);
+                continue;
+            }
+            // Grave Researcher: "Then if there are three or more creature cards in your graveyard, ..."; Yavimaya
+            // Bloomsage: "Then if that creature has power 7 or greater, ...".
+            Func<Effect[], Effect>? ifSo = null;
+            if (Regex.Match(sentence, @"^if (?<c>[^,]+), (?<rest>.+)$", I) is { Success: true } ifm && !Regex.IsMatch(sentence, @"\binstead\b", I))
+            {
+                if (Regex.Match(ifm.Groups["c"].Value, @"^(?:that creature|it) has power (?<n>\d+) or greater$") is { Success: true } ipm && CardRefOf("it", st) is { } iwho)
+                    ifSo = then => new IfPowerEffect(iwho, int.Parse(ipm.Groups["n"].Value), then);
+                else if (StateCondOf(ifm.Groups["c"].Value, self) is { } isc) ifSo = then => new IfStateEffect(isc, then);
+                if (ifSo != null) sentence = ifm.Groups["rest"].Value;
+            }
             var parsed = Sentence(sentence, st);
             if (parsed == null)
             {
@@ -2086,6 +2128,7 @@ public static partial class Parser
             if (withCounter != null && st.LastCard >= 0) parsed.Add(new CounterEffect(1, withCounter, new CardRef(st.LastCard)));
             // X counted as this part happens, after what came before (the counter just put on, the tokens just made).
             if (sentenceX is { FromCost: false, FromEvent: false }) parsed.Insert(0, new RecountXEffect(sentenceX));
+            if (ifSo != null) parsed = [ifSo(parsed.ToArray())];
             if (more != null) parsed = [new IfMoreEffect(more, parsed.ToArray())];
             if (turnCond != null) parsed = [new IfTurnEffect(turnCond, parsed.ToArray())];
             if (kicked) parsed = [new IfKickedEffect(parsed.ToArray())];
@@ -2351,6 +2394,8 @@ public static partial class Parser
         /// <summary>"that spell" is the instant or sorcery spell that set off a cast trigger.</summary>
         public bool SpellEvent;
         public int LastCard = -1, LastPlayer = -1, ChosenType = -1;
+        /// <summary>"it" is the enchanted creature, said just before.</summary>
+        public bool LastHost;
         public string Subject = "you";
 
         public int Add(ChoiceSpec c)
@@ -2910,7 +2955,12 @@ public static partial class Parser
             return CardRefOf(ent.Groups["g"].Value, st) is { Group: not null } eg ? eg with { EnteredThisTurn = true } : null;
         if (Regex.IsMatch(who, $@"^(?:{st.Self})$", I)) return new CardRef(Self: true);
         if (Regex.IsMatch(who, @"^(it|that creature)$", I))
-            return st.LastCard >= 0 ? new CardRef(st.LastCard) : st.EventCard ? new CardRef(Event: true) : new CardRef(Self: true);
+            return st.LastCard >= 0 ? new CardRef(st.LastCard) : st.LastHost ? new CardRef { Host = true } : st.EventCard ? new CardRef(Event: true) : new CardRef(Self: true);
+        if (Regex.IsMatch(who, @"^(?:enchanted|equipped) creature$", I))
+        {
+            st.LastHost = true;
+            return new CardRef { Host = true };
+        }
         if (who.Contains("target", StringComparison.OrdinalIgnoreCase)) return Target(who, st) is { } ts ? new CardRef(ts) : null;
         // Gary Clone: "each creature you control named Gary Clone".
         if (Regex.Match(who, @"^each (?<what>[\w ]+?) you control named (?<name>.+)$", I) is { Success: true } named
@@ -2978,8 +3028,11 @@ public static partial class Parser
         // Cathedral Acolyte: "target creature that entered this turn".
         var entered = zone == Zone.Battlefield && Regex.IsMatch(rest, @" that entered (?:the battlefield )?this turn$", I);
         if (entered) rest = Regex.Replace(rest, @" that entered (?:the battlefield )?this turn$", "", I);
+        // Hexhaven Dueling Arena: "target creature that attacked this turn".
+        var attacked = zone == Zone.Battlefield && rest.EndsWith(" that attacked this turn", StringComparison.OrdinalIgnoreCase);
+        if (attacked) rest = rest[..^" that attacked this turn".Length];
         var spec = new ChoiceSpec(ChoiceKind.Card, phrase, CardFilter.Parse(rest), zone, whose,
-            m.Groups["up"].Success || upToX || anyNumber ? 0 : n, n, Other: m.Groups["another"].Success) { MaxIsX = upToX, EnteredThisTurn = entered, EventPlayer = eventPlayer };
+            m.Groups["up"].Success || upToX || anyNumber ? 0 : n, n, Other: m.Groups["another"].Success) { MaxIsX = upToX, EnteredThisTurn = entered, AttackedThisTurn = attacked, EventPlayer = eventPlayer };
         return st.LastCard = st.Add(spec);
     }
 }

@@ -56,8 +56,49 @@
       {
         "kind": "triggered",
         "text": "Whenever one or more Cats you control deal combat damage to a player, destroy up to one target artifact or enchantment that player controls.",
-        "effects": [],
-        "choices": []
+        "effects": [
+          {
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "graveyard",
+            "destroy": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "up to one target artifact or enchantment that player controls",
+            "filter": {
+              "types": [
+                "artifact",
+                "enchantment"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "anyType": true
+            },
+            "zone": "battlefield",
+            "max": 1,
+            "eventPlayer": true
+          }
+        ],
+        "trigger": {
+          "event": "combatDamagePlayer",
+          "self": true,
+          "filter": {
+            "types": [
+              "Cat"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you"
+        }
       }
     ],
     "colors": "G",

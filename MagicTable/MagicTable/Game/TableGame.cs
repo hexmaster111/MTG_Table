@@ -54,7 +54,13 @@ public record CardView(
     string[]? Keywords = null, // battlefield: every keyword it has now ("flying", "first", "deathtouch"), granted ones too
     int? AttackWalker = null, // in combat: the planeswalker it attacks (of AttackTarget), while that is still on the battlefield
     string? KickerExtra = null, // its kicker's cost that isn't mana ("Return a land you control to its owner's hand"; hidden cards: null)
-    bool Gift = false); // the kicker is a gift ("Gift a card": KickerExtra), asked as a promise
+    bool Gift = false, // the kicker is a gift ("Gift a card": KickerExtra), asked as a promise
+    PreparedView? Prepare = null); // battlefield: its prepare spell, castable (a copy) while it is prepared
+
+/// <summary>A creature's prepare spell (Game/Rules/Preparing). For its controller's phone, while prepared:
+/// <paramref name="Blocked"/> says why the copy can't be cast now (null: it can), <paramref name="PayWith"/> the mana the
+/// game would tap, <paramref name="MaxX"/> the biggest X.</summary>
+public record PreparedView(string Name, string? Cost, bool Prepared, string? Blocked = null, int[]? PayWith = null, int? MaxX = null);
 
 /// <summary>One mana a player's permanent makes, for the phone's mana bar. <paramref name="Unit"/>: W U B R G C,
 /// "*" any color, "multi" one of several. <paramref name="Sick"/>: a creature that can't tap yet.</summary>
@@ -532,7 +538,9 @@ public static class TableGame
             if (_state is not { } g || g.TryFind(cardId) is not { } f || f.Player.Seat != seat) return null;
             try
             {
-                var plan = CastAction.AsHalf(f.Card, f.Zone, half, () => CastAction.Check(g, seat, f.Player, f.Zone, f.Card, x, false, kicks, payCost));
+                var plan = half == 1 && f.Card.Info.PrepareSpell != null
+                    ? Preparing.Check(g, seat, f.Player, f.Zone, f.Card, x, kicks, payCost).Plan
+                    : CastAction.AsHalf(f.Card, f.Zone, half, () => CastAction.Check(g, seat, f.Player, f.Zone, f.Card, x, false, kicks, payCost));
                 return new PayPreview(plan.Payment.Tapped.Select(t => t.CardId).ToArray(), null);
             }
             catch (GameRuleException ex) { return new PayPreview(null, ex.Message); }
@@ -700,17 +708,31 @@ public static class TableGame
             KickerShown(g, c, controller)?.Multi ?? false,
             controller == null && viewer == c.Owner ? MaxKicks(g, c) : null,
             controller == null && viewer == c.Owner && g.TryFind(c.CardId) is { Zone: Zone.Hand } h ? Rules.FreeCastBy(g, h.Player, c, Zone.Hand)?.Id.Name : null,
-            !hidden && c.Info.Other != null,
-            hidden ? null : c.Info.Other?.ManaCost,
+            !hidden && c.Info.HasHalves,
+            hidden || !c.Info.HasHalves ? null : c.Info.Other?.ManaCost,
             !hidden && c.Info.Aftermath,
             hidden ? null : ChosenText(g, c),
             cast?.Blocked, cast?.SplitBlocked, cast?.PayWith,
             c.Tapped && !hidden ? c.TappedFor : null,
             !hidden && KickerShown(g, c, controller) is { Replicate: true },
-            controller != null && !hidden ? [.. Rules.KeywordsOf(g, c), .. Rules.Goaders(g, c).Count > 0 ? ["goaded"] : Array.Empty<string>()] : null,
+            controller != null && !hidden ? [.. Rules.KeywordsOf(g, c), .. Rules.Goaders(g, c).Count > 0 ? ["goaded"] : Array.Empty<string>(), .. c.Prepared ? ["prepared"] : Array.Empty<string>()] : null,
             controller != null && c.InCombat ? Rules.AttackedWalker(g, c)?.CardId : null,
             hidden ? null : KickerShown(g, c, controller)?.Extra,
-            !hidden && KickerShown(g, c, controller) is { Gift: not null });
+            !hidden && KickerShown(g, c, controller) is { Gift: not null },
+            controller is { } pc && !hidden ? PreparedOf(g, c, viewer, pc) : null);
+    }
+
+    private static PreparedView? PreparedOf(GameState g, GameCard c, int? viewer, int controller)
+    {
+        if (!Preparing.CanBe(c)) return null;
+        var view = new PreparedView(c.Info.PrepareSpell!, c.Info.Other!.ManaCost, c.Prepared);
+        if (!c.Prepared || viewer != controller || g.Players.FirstOrDefault(p => p.Seat == controller) is not { } p) return view;
+        try
+        {
+            var (copy, plan) = Preparing.Check(g, controller, p, Zone.Battlefield, c);
+            return view with { PayWith = plan.Payment.Tapped.Select(t => t.CardId).ToArray(), MaxX = MaxX(g, copy) };
+        }
+        catch (GameRuleException ex) { return view with { Blocked = ex.Message }; }
     }
 
     /// <summary>Its kicker, or (not on the battlefield) the replicate Hatchery Sliver gives it.</summary>
@@ -754,7 +776,7 @@ public static class TableGame
         }
         var blocked = Try(0, out var pay);
         string? split = null;
-        if (c.Info.Other != null)
+        if (c.Info.HasHalves)
         {
             split = Try(1, out var pay2);
             pay ??= pay2;

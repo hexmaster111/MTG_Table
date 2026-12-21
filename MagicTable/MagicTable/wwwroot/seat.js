@@ -1,7 +1,7 @@
 import { art, esc, getJson, installSteppers, pasteDeck, postJson, seatName, setHtml, t, th, thn, uploadMany, watchLobby } from '/common.js';
 import { loadDraft, openDeckBuilder } from '/deckbuilder.js';
 import { openTokenPicker } from '/tokenpicker.js';
-import { act, actionButtons, askAbilityX, awardsHtml, recordsHtml, statsGridHtml, boostText, cardActions, cardArt, cardHtml, castAction, changeCounter, chooseOption, choiceShown, closeReveal, commanderDamage, commanderDamageBadges, commanderDamageHtml, commanderTax, commanderTaxBadges, commanderTaxHtml, goToPhase, libraryActions, looksDead, manaColors, manaGroups, manaCountersHtml, manaPipsHtml, pickMana, playerActions, ptOf, quickCountersHtml, redo, setManaSources, splitStyle, phaseStrip, pipText, tapPick, tappedMana, undo, watchGame } from '/game.js';
+import { act, actionButtons, askAbilityX, awardsHtml, recordsHtml, statsGridHtml, boostText, cardActions, cardArt, cardHtml, castAction, changeCounter, chooseOption, choiceShown, closeReveal, commanderDamage, commanderDamageBadges, commanderDamageHtml, commanderTax, commanderTaxBadges, commanderTaxHtml, goToPhase, libraryActions, looksDead, manaColors, manaGroups, manaCountersHtml, manaPipsHtml, pickMana, playerActions, preparedAction, preparedSpell, ptOf, quickCountersHtml, redo, setManaSources, splitStyle, phaseStrip, pipText, tapPick, tappedMana, undo, watchGame } from '/game.js';
 import { DICE_TRAY_SELECTOR, diceTrayClick, diceTrayHtml, flingFromPhone } from '/dice.js';
 
 const $ = id => document.getElementById(id);
@@ -395,8 +395,10 @@ function layoutHand(f = handFocus, animate = true) {
 
 // A card a hint is about: in my hand, command zone or exile, or a graveyard (flashback, Gisa and Geralf, Havengul Lich:
 // anyone's graveyard).
-const hintCard = id => mine.hand.find(c => c.cardId === id) ?? mine.command.find(c => c.cardId === id)
+const hintCard = id => mine.hand.find(c => c.cardId === id) ?? mine.command.find(c => c.cardId === id) ?? mine.battlefield.find(c => c.cardId === id)
     ?? game.players.flatMap(p => [...p.exile, ...p.graveyard]).find(c => c.cardId === id);
+/** One of my prepared creatures: "cast" is a copy of its prepare spell. */
+const castPrepared = c => !!c.prepare?.prepared && mine.battlefield.includes(c);
 
 // ---- Mana: one segment per mana my permanents make; lit ones are still untapped. Tapping a segment makes that
 // card glow on the table, to find it. ----
@@ -466,7 +468,7 @@ function hintsHtml(hints, offset = 0) {
             return `<div class="hint"><span><b>${th('hint.trigger', { card: esc(h.card ?? '') })}</b>${many ? ` <span class="badge">×${h.count}</span>` : ''} ${esc(h.text)}${moreHtml(h.text, h.cardIds?.[0], `data-hint-more="${i}"`)}${h.supported ? h.byHand ? ` <i class="muted">${th('hint.partlyByHand', { parts: esc(h.byHand.join(' ')) })}</i>` : '' : ` <i class="muted">${th('hint.byHand')}</i>`}${h.blocked ? ` <i class="muted">⏳ ${esc(h.blocked)}</i>` : ''}</span>${doIt}${doAll}${skip}${skipAll}</div>`;
         }
         if (h.kind === 'ability') return `<div class="hint"><span><b>${esc(h.card ?? '')}:</b> ${esc(h.text)}${moreHtml(h.text, h.cardIds?.[0], `data-hint-more="${i}"`)}${h.byHand ? ` <i class="muted">${th('hint.partlyByHand', { parts: esc(h.byHand.join(' ')) })}</i>` : ''}</span><button class="primary" data-hint-go="${i}">${doLabel(h, findAbility(h.cardIds[0], h.ability))}</button></div>`;
-        const cards = h.cardIds.map(hintCard).filter(Boolean).map(c =>
+        const cards = h.cardIds.map(hintCard).filter(Boolean).map(c => castPrepared(c) ? preparedSpell(c) : c).map(c =>
             `<button class="primary" data-hint-cast="${c.cardId}">${esc(c.name)}${c.manaCost ? ` <span class="small">${esc(c.manaCost)}</span>` : ''}</button>`).join('');
         const button = { mulligan: 'hint.mulliganDo', untap: 'action.untapAll', draw: 'action.draw', pass: 'game.nextTurn', combat: 'hint.combatDeal' }[h.kind];
         // Untap and draw: the start of the turn, easy to forget; they stand out.
@@ -566,7 +568,7 @@ function renderGame() {
     $('hints-heading').textContent = t(next ? 'next.more' : 'hint.heading');
     setHtml($('hints'), hintsHtml(rest, next ? 1 : 0));
     // Hints name one card of each name; every copy in hand lights up.
-    const playable = new Set(hints.filter(h => h.kind === 'cast' || h.kind === 'land').flatMap(h => h.cardIds).map(id => hintCard(id)?.name));
+    const playable = new Set(hints.filter(h => h.kind === 'cast' || h.kind === 'land').flatMap(h => h.cardIds).map(hintCard).filter(c => c && !castPrepared(c)).map(c => c.name));
     const lit = new Set(mine.hand.filter(c => playable.has(c.name)).map(c => c.cardId));
     if (guided) {
         // A carousel: what can be played first, the rest faded.
@@ -761,7 +763,7 @@ $('game').onclick = e => {
     if (el.dataset.hint) return act(seatIndex, { kind: { untap: 'untapAll', draw: 'draw', pass: 'nextTurn', combat: 'combatDamage' }[el.dataset.hint] });
     if (el.dataset.hintCast) {
         const c = hintCard(+el.dataset.hintCast);
-        return c && castAction(c).run(seatIndex);
+        return c && (castPrepared(c) ? preparedAction(c) : castAction(c)).run(seatIndex);
     }
     if (el.dataset.bfSeat) {
         bfSeat = +el.dataset.bfSeat;
@@ -1146,7 +1148,7 @@ const CV_FAN = 2; // cards shown either side of the one looked at, like the rest
 
 // An icon for each of a card's moves (by action id; the colors one gets its pip).
 const CV_ICONS = {
-    cast: '✨', castHalf: '✨', castPaying: '💰', castPayingHalf: '💰', suspend: '⏳', play: '▶', playTapped: '⤵', playFaceDown: '🂠',
+    cast: '✨', castHalf: '✨', castPaying: '💰', castPayingHalf: '💰', castPrepared: '📖', prepare: '📖', suspend: '⏳', play: '▶', playTapped: '⤵', playFaceDown: '🂠',
     tap: '↷', transform: '🔄', faceDown: '🂠', dock: '⛲', undock: '⛲', copy: '🧬', reveal: '👁', detach: '⛓', remove: '🗑',
     taxUp: '👑', taxDown: '👑', toHand: '✋', toGraveyard: '🪦', toExile: '🌀', toCommand: '👑', toGraveyardKeep: '🪦',
     toExileKeep: '🌀', toLibraryTop: '⤒', toLibraryBottom: '⤓',
@@ -1184,7 +1186,7 @@ function cardViewHtml() {
     const blocked = own && (sheet.zone === 'Hand' || sheet.zone === 'Command') ? [
         c.castBlocked && `${c.splitBlocked !== undefined && c.split ? `<b>${esc(halves[0])}:</b> ` : ''}${esc(c.castBlocked)}`,
         c.split && c.splitBlocked && `<b>${esc(halves[1] ?? '')}:</b> ${esc(c.splitBlocked)}`,
-    ].filter(Boolean) : [];
+    ].filter(Boolean) : own && onField && c.prepare?.prepared && c.prepare.blocked ? [`<b>${esc(c.prepare.name)}:</b> ${esc(c.prepare.blocked)}`] : [];
 
     const faceShown = c.name && !(c.faceDown && !own) && c.artUuid;
     const pt = onField ? ptOf(c) : null;

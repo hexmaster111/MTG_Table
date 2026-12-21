@@ -218,7 +218,9 @@ public record CombatDamageAction : GameAction
             g.Player(seat).Life -= n;
             parts.Add(Strings.Get("log.combat.took", new { player = g.Name(seat), n }));
         }
-        if (plan.PlayerDamage.Any(d => d.Value > 0 && d.Key != Seat)) Rules.CombatDamagedPlayer(g, Seat);
+        foreach (var hurt in plan.PlayerDamage.Where(d => d.Value > 0 && d.Key != Seat).Select(d => d.Key))
+            Rules.CombatDamagedPlayer(g, Seat, hurt, plan.PlayerHits.Where(h => h.Seat == hurt)
+                .Select(h => g.TryFind(h.Source)?.Card ?? g.GoneTokens.GetValueOrDefault(h.Source)).OfType<GameCard>().ToList());
         foreach (var (src, seat) in plan.PlayerHits.Distinct())
             if (g.TryFind(src) is { Zone: Zone.Battlefield } s)
             {

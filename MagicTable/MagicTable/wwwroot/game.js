@@ -69,7 +69,7 @@ const KEYWORDS = {
     first: ['#f0d060', '⚔️'], double: ['#ff9a3c', '⚔️'], vigilance: ['#f4f1e4', '👁️'], lifelink: ['#f08cb4', '❤️'],
     menace: ['#d8443a', '😈'], hexproof: ['#3fc2b8', '🛡️'], shroud: ['#8aa0b0', '🌫️'], indestructible: ['#c9ced6', '💎'],
     haste: ['#ff6a3c', '⚡'], defender: ['#8a7c6a', '🧱'], intimidate: ['#5a4a7a', '👊'], skulk: ['#4a5a4a', '🐾'],
-    protection: ['#e8d27a', '🔰'], goaded: ['#e0402a', '🎯'],
+    protection: ['#e8d27a', '🔰'], goaded: ['#e0402a', '🎯'], prepared: ['#b48cff', '📖'],
 };
 const RINGS = 3; // more than this and the art disappears; the rest only get a badge
 
@@ -219,6 +219,7 @@ export function cardActions(card, zone) {
     const list = [];
 
     if (zone === 'Battlefield') {
+        if (card.prepare?.prepared) list.push(preparedAction(card));
         list.push(
             { id: 'tap', label: t(card.tapped ? 'action.untap' : 'action.tap'), run: seat => act(seat, { kind: 'tap', cardId: id }) },
             // A land or rock that makes one of several colors: tap it for the one wanted, so the mana bar adds it up right.
@@ -232,6 +233,7 @@ export function cardActions(card, zone) {
         list.push(card.docked
             ? { id: 'undock', label: t('action.undock'), run: seat => act(seat, { kind: 'place', cardId: id, x: 0.5, y: 0.66, auto: true }) }
             : { id: 'dock', label: t('action.dock'), run: seat => act(seat, { kind: 'place', cardId: id, x: card.x, y: card.y, docked: true }) });
+        if (card.prepare) list.push({ id: 'prepare', label: t(card.prepare.prepared ? 'action.unprepare' : 'action.prepare'), run: seat => act(seat, { kind: 'prepare', cardId: id }) });
         if (card.doubleFaced) list.push({ id: 'transform', label: t('action.transform'), run: seat => act(seat, { kind: 'transform', cardId: id }) });
         list.push(
             { id: 'faceDown', label: t(card.faceDown ? 'action.faceUp' : 'action.faceDown'), run: seat => act(seat, { kind: 'faceDown', cardId: id }) },
@@ -303,6 +305,16 @@ export function suspendAction(card) {
         label: `${t('action.suspend')} ${card.suspend}`,
         run: seat => act(seat, { kind: 'cast', cardId: card.cardId, suspend: true }),
     };
+}
+
+/** The prepare spell of a creature on the battlefield, as the card casting a copy of it is about. */
+export const preparedSpell = card => ({ cardId: card.cardId, name: card.prepare.name, manaCost: card.prepare.cost, type: 'Sorcery',
+    payWith: card.prepare.payWith, maxX: card.prepare.maxX });
+
+/** Cast a copy of a prepared creature's spell (which unprepares it). */
+export function preparedAction(card) {
+    const spell = preparedSpell(card);
+    return { ...castAction(spell, { half: 1 }), id: 'castPrepared', label: `${t('action.castPrepared', { spell: spell.name })}${spell.manaCost ? ` ${spell.manaCost}` : ''}` };
 }
 
 /** The halves of a split card: [{ half: 0, name: 'Find', cost }, { half: 1, name: 'Finality', cost }]. */

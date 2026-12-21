@@ -46,6 +46,10 @@ public sealed class GameCard
     public int CantBlockTurn;
     /// <summary>Monstrosity done ("becomes monstrous").</summary>
     public bool Monstrous;
+    /// <summary>Prepared: its controller may cast a copy of its prepare spell, which unprepares it (<see cref="Preparing"/>).</summary>
+    public bool Prepared;
+    /// <summary>The copy of a prepare spell, cast ("Whenever you cast a prepared spell").</summary>
+    public bool PreparedCopy;
     /// <summary>A Vehicle crewed this turn: an artifact creature until end of turn (Crew N).</summary>
     public bool Crewed;
     /// <summary>Types and colors it has "in addition to its other colors and types" (Grave Betrayal: " Zombie", "B").
@@ -265,7 +269,7 @@ public sealed class GameCard
     {
         if (TrueInfo is { } real) (Info, TrueInfo) = (real, null);
         BecameBy = null;
-        Tapped = FaceDown = Transformed = Docked = Crewed = HomeDocked = Monstrous = false;
+        Tapped = FaceDown = Transformed = Docked = Crewed = HomeDocked = Monstrous = Prepared = false;
         Animated = null;
         AnimatedForever = false;
         AnimatedKeywords = [];
@@ -318,6 +322,8 @@ public sealed class GamePlayer
     public List<(int Seat, GameCard Card)> Departed = [];
     /// <summary>Turn this player last drew a card in (any way): the first card of a turn can be a miracle.</summary>
     public int DrewTurn;
+    /// <summary>Cards drawn in turn <see cref="DrewTurn"/> ("draws their second card each turn").</summary>
+    public int DrawnThisTurn;
     /// <summary>More lands it may play this turn ("You may play an additional land this turn").</summary>
     public int ExtraLands;
     /// <summary>Life gained in turn <see cref="LifeGainedTurn"/> ("if you gained 3 or more life this turn").</summary>
@@ -445,6 +451,10 @@ public sealed class GameState
     /// <summary>Tokens that left the battlefield this turn (they're nowhere now), for what triggered on them to see
     /// them as they last were (The Ozolith: "put those counters on The Ozolith").</summary>
     public Dictionary<int, GameCard> GoneTokens = [];
+
+    /// <summary>"Whenever one or more ...": the abilities (card, index) that have triggered in the action being applied:
+    /// once for all the cards together (cleared by <see cref="Rules.Snapshot"/>).</summary>
+    public HashSet<(int CardId, int Ability)> TriggeredTogether = [];
 
     /// <summary>The last spell cast, when it was a permanent (it goes straight onto the battlefield): a counterspell
     /// cast right after it can still counter it (Overwhelming Intellect). Null after any other spell.</summary>

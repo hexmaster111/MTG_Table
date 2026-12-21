@@ -364,3 +364,25 @@ Old Fogey
 Firestorm Hellkite
 Psychic Vortex
 Toy Boat
+Adventurous Eater // Have a Bite
+Abigale, Poet Laureate // Heroic Stanza
+Biblioplex Tomekeeper
+Bloodline Recollector // Ancestral Craving
+Codie, Ravenous Codex
+Defacing Duskmage // Vandal's Edit
+Dirgur Focusmage // Braingeyser
+Emeritus of Conflict // Lightning Bolt
+Emeritus of Ideation // Ancestral Recall
+Hexhaven Dueling Arena
+Infinite Coursework
+Infirmary Healer // Stream of Life
+Inspired Skypainter // Maestro's Gift
+Leech Collector // Bloodletting
+Lluwen, Exchange Student // Pest Friend
+Paradox Shaper // Omit Variables
+Skycoach Waypoint
+Spiritcall Enthusiast // Scrollboost
+Stensian Sanguinist // Exsanguinate
+Tam, Observant Sequencer // Deep Sight
+Yavimaya Bloomsage // Channel
+Feline Sovereign

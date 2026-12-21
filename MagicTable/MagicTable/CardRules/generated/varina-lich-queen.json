@@ -25,8 +25,48 @@
       {
         "kind": "activated",
         "text": "{2}, Exile two cards from your graveyard: Create a tapped 2/2 black Zombie creature token.",
-        "effects": [],
-        "choices": []
+        "effects": [
+          {
+            "effect": "token",
+            "n": 1,
+            "label": "2/2 Zombie",
+            "tapped": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "card to exile from your graveyard",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "graveyard",
+            "whose": "you",
+            "min": 2,
+            "max": 2
+          }
+        ],
+        "cost": {
+          "mana": "{2}",
+          "exileFromGraveyard": {
+            "kind": "card",
+            "prompt": "card to exile from your graveyard",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "graveyard",
+            "whose": "you",
+            "min": 2,
+            "max": 2
+          }
+        }
       }
     ],
     "colors": "WUB",

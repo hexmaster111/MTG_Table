@@ -25,8 +25,30 @@
       {
         "kind": "triggered",
         "text": "Whenever one or more artifact creatures you control enter, draw a card. This ability triggers only once each turn.",
-        "effects": [],
-        "choices": []
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true,
+          "others": true,
+          "filter": {
+            "types": [
+              "artifact",
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you",
+          "oneOrMore": true
+        },
+        "oncePerTurn": true
       }
     ],
     "colors": "W",

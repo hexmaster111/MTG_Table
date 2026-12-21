@@ -25,8 +25,28 @@
             "tap": true
           },
           {
-            "effect": "byHand",
-            "text": "If you control three or more artifacts, exile that creature."
+            "effect": "ifState",
+            "cond": {
+              "kind": "control",
+              "n": 3,
+              "filter": {
+                "types": [
+                  "artifact"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              }
+            },
+            "then": [
+              {
+                "effect": "move",
+                "what": {
+                  "slot": 0
+                },
+                "to": "exile"
+              }
+            ]
           }
         ],
         "supported": true,

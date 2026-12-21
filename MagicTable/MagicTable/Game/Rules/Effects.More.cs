@@ -346,7 +346,9 @@ public record RevealTopToHandEffect : Effect
 /// checked when the trigger would trigger and again as it resolves.</summary>
 /// <param name="Kind">"control" (at least <see cref="N"/> of <see cref="Filter"/>), "controlNone", "life" (at least N),
 /// "handEmpty", "selfCounters" (at least N of <see cref="Counter"/> on the source), "untapped" (the source),
-/// "opponentMore" (an opponent controls more of Filter than you), "always".</param>
+/// "opponentMore" (an opponent controls more of Filter than you), "graveyard" (at least N of Filter in your graveyard),
+/// "opponentMoreHand" (an opponent has more cards in hand than you), "anyHandAtMost" (a player has N or fewer),
+/// "unprepared" (the source isn't prepared), "always".</param>
 /// <param name="Other">"control", "controlNone": not counting the source ("another colorless creature").</param>
 public sealed record StateCond(string Kind, int N = 0, CardFilter? Filter = null, string? Counter = null, bool Other = false)
 {
@@ -363,6 +365,10 @@ public sealed record StateCond(string Kind, int N = 0, CardFilter? Filter = null
             "selfCounters" => (Counter == "*" ? here?.Counters.Values.Where(v => v > 0).Sum() : here?.Counters.GetValueOrDefault(Counter ?? "")) >= N,
             "untapped" => here is { Tapped: false },
             "opponentMore" => Filter != null && g.Players.Any(o => o.Seat != seat && !o.Lost && o.Battlefield.Count(Filter.Matches) > p.Battlefield.Count(Filter.Matches)),
+            "graveyard" => p.Graveyard.Count(c => Filter == null || Filter.Matches(c)) >= N,
+            "opponentMoreHand" => g.Players.Any(o => o.Seat != seat && !o.Lost && o.Hand.Count > p.Hand.Count),
+            "anyHandAtMost" => g.Players.Any(o => !o.Lost && o.Hand.Count <= N),
+            "unprepared" => here is { Prepared: false },
             "castFromHand" => source.CastFromHandTurn == g.Turn,
             "gainedLife" => p.LifeGainedTurn == g.Turn && p.LifeGainedThisTurn >= Math.Max(N, 1),
             "handExactly" => p.Hand.Count == N,
