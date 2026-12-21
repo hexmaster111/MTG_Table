@@ -22,3 +22,8 @@
 - [x] Couch mode is its own mode (`/couch`), made for playing from the couch
 - [x] View the game stats from the phones after the game
 - [ ] a tablet mode for the hand.
+- [ ] Sort cards in hand by type 
+- [ ] And block menu like there is an attack menu 
+- [ ] Add attack and block as quick options for when you switch into combat mode for both attacker and blocker players
+- [ ] Battlefield area should be for artifacts one area for enchantments in one area for players creatures and one for you know all the other types in a normal way people do it 
+
