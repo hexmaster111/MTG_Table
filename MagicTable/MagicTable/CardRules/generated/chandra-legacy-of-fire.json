@@ -62,14 +62,39 @@
         "text": "[+1]: Add {R} for each planeswalker you control.",
         "effects": [
           {
-            "effect": "byHand",
-            "text": "Add {R} for each planeswalker you control."
+            "effect": "recountX",
+            "from": {
+              "yours": {
+                "types": [
+                  "planeswalker"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              }
+            }
+          },
+          {
+            "effect": "addMana",
+            "units": "R",
+            "perX": true
           }
         ],
+        "supported": true,
         "choices": [],
         "cost": {
           "loyalty": 1,
           "counterKind": "loyalty"
+        },
+        "xFrom": {
+          "yours": {
+            "types": [
+              "planeswalker"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          }
         }
       },
       {

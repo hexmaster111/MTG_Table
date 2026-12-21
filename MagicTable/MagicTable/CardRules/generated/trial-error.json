@@ -37,11 +37,26 @@
           "text": "Counter target multicolored spell.",
           "effects": [
             {
-              "effect": "byHand",
-              "text": "Counter target multicolored spell."
+              "effect": "counterSpell"
             }
           ],
-          "choices": []
+          "supported": true,
+          "choices": [
+            {
+              "kind": "spell",
+              "prompt": "target multicolored spell",
+              "filter": {
+                "types": [],
+                "noneOf": [],
+                "colors": "",
+                "notColors": "",
+                "multicolored": true
+              },
+              "zone": "graveyard",
+              "min": 1,
+              "max": 1
+            }
+          ]
         }
       ],
       "colors": "WU",

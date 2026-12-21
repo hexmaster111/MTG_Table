@@ -529,6 +529,8 @@ public static partial class Parser
             return new StateCond("graveyard", gn, m.Groups["f"].Success ? ggf : null);
         if (c == "an opponent has more cards in hand than you") return new StateCond("opponentMoreHand");
         if ((m = Regex.Match(c, @"^a player has (?<n>\w+) or fewer cards in hand$")).Success && Number(m.Groups["n"].Value) is { } hn) return new StateCond("anyHandAtMost", hn);
+        // Sarcophagus, Ship of the Dead: a Spacecraft not stationed enough yet.
+        if (Regex.IsMatch(c, $@"^{self} isn't a creature$")) return new StateCond("notCreature");
         if (Regex.IsMatch(c, $@"^{self} isn't prepared$")) return new StateCond("unprepared");
         // Arahbo, Edgar Markov: "if ... is in the command zone or on the battlefield": it is, when on the battlefield.
         if (Regex.IsMatch(c, $@"^{self} is in the command zone or on the battlefield$")) return new StateCond("always");

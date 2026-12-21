@@ -105,6 +105,8 @@ public sealed class EffectContext
 [JsonDerivedType(typeof(SearchEffect), "search")]
 [JsonDerivedType(typeof(AttachEffect), "attach")]
 [JsonDerivedType(typeof(CrewEffect), "crew")]
+[JsonDerivedType(typeof(StationEffect), "station")]
+[JsonDerivedType(typeof(StationPowerEffect), "stationPower")]
 [JsonDerivedType(typeof(LordEffect), "lord")]
 [JsonDerivedType(typeof(AttachedBoostEffect), "attachedBoost")]
 [JsonDerivedType(typeof(ExtraManaEffect), "extraMana")]
@@ -2101,12 +2103,16 @@ public record AddManaEffect(string Units, string? PerCounter = null) : Effect
 {
     /// <summary>X of it (Sacrifice: "an amount of {B} equal to ...").</summary>
     public bool PerX { get; init; }
+    /// <summary>The Eternity Elevator: "X mana of any one color": the color picked in this choice, instead of <see cref="Units"/>.</summary>
+    public int ColorSlot { get; init; } = -1;
 
     public override void Apply(EffectContext x)
     {
+        var units = ColorSlot < 0 ? Units : x.Slot(ColorSlot) is [>= 1 and <= 5 and var color, ..] ? "WUBRG"[color - 1].ToString() : "";
+        if (units == "") return;
         var times = PerX ? x.X : PerCounter is { } k ? (x.G.TryFind(x.Source.CardId) is { Zone: Zone.Battlefield } f ? f.Card.Counters.GetValueOrDefault(k) : 0) : 1;
         if (times <= 0) return;
-        var add = string.Concat(Enumerable.Repeat(Units, times));
+        var add = string.Concat(Enumerable.Repeat(units, times));
         x.Me.Pool += add;
         GameStats.ManaMade(x.G, x.Me, add.Length);
         x.G.Notes.Add(Strings.Get("log.rules.pool", new { mana = string.Concat(add.Select(u => $"{{{u}}}")), pool = x.Me.Pool.Length }));

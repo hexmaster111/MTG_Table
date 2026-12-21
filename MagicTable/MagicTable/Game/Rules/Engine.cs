@@ -66,7 +66,7 @@ public record AbilityView(int Index, string Text, bool Supported, bool FromHand,
 /// resolves them and activated abilities with the choices made on the phone; lords' +N/+N; creatures dying from
 /// damage or −N/−N. Called from the actions, so it is replayed like everything else.
 /// </summary>
-public static class Rules
+public static partial class Rules
 {
     /// <summary>A card's abilities; Havengul Lich's include the activated abilities it has borrowed this turn (after its own);
     /// then the ones other cards give it ("All Slivers have "..."", see <see cref="RefreshGrants"/>).</summary>
@@ -75,12 +75,13 @@ public static class Rules
         : [..c.Info.Abilities, ..c.Borrowed?.Abilities.Where(a => a is { Kind: AbilityKind.Activated, FromHand: false, FromGraveyard: false }) ?? [], ..c.Granted]);
 
     /// <summary>A Class: its abilities of a level it hasn't reached, and its level-up abilities other than the next one,
-    /// do nothing (kept in place, so the abilities keep their numbers).</summary>
+    /// do nothing (kept in place, so the abilities keep their numbers). Nor do the ones a stationed card doesn't have
+    /// the charge counters for yet.</summary>
     private static Ability[] Leveled(GameCard c, Ability[] all)
     {
-        static bool Active(GameCard c, Ability a) => a.Effects is [LevelUpEffect up] ? c.Level == up.N - 1 : a.Level <= c.Level;
-        if (all.All(a => a.Level == 0 || Active(c, a))) return all;
-        return all.Select(a => Active(c, a) ? a : a with { Kind = AbilityKind.Static, Effects = [], Choices = [], Cost = null, Trigger = null }).ToArray();
+        static bool Active(GameCard c, Ability a) => (a.Station == 0 || c.Counters.GetValueOrDefault("charge") >= a.Station) && (a.Effects is [LevelUpEffect up] ? c.Level == up.N - 1 : a.Level <= c.Level);
+        if (all.All(a => a.Level == 0 && a.Station == 0 || Active(c, a))) return all;
+        return all.Select(a => Active(c, a) ? a : a with { Kind = AbilityKind.Static, Text = a.Station > 0 ? "" : a.Text, Effects = [], Choices = [], Cost = null, Trigger = null }).ToArray();
     }
 
     /// <summary>Sliver Gravemother's "encore {X}, where X is its mana value": one ability per mana value.</summary>
@@ -96,7 +97,7 @@ public static class Rules
     {
         RefreshBecomes(g);
         var grants = g.Players.SelectMany(p => p.Battlefield.Where(s => !s.FaceDown && !s.Transformed)
-            .SelectMany(s => s.Info.Abilities.Where(a => a.Kind == AbilityKind.Static).SelectMany(a => a.Effects).OfType<GrantAbilityEffect>()
+            .SelectMany(s => Leveled(s, s.Info.Abilities).Where(a => a.Kind == AbilityKind.Static).SelectMany(a => a.Effects).OfType<GrantAbilityEffect>()
                 .Select(e => (Player: p, Source: s, Grant: e)))).ToList();
         foreach (var p in g.Players)
         foreach (var zone in new[] { Zone.Battlefield, Zone.Graveyard, Zone.Hand, Zone.Exile, Zone.Library, Zone.Command })
@@ -1596,7 +1597,7 @@ public static class Rules
 
     public static ChoiceView[] Views(GameState g, int seat, Ability ab, GameCard source) =>
         ab.Choices.Select(c => new ChoiceView(c.Kind.ToString(), Strings.Get($"choice.{c.Kind}", new { what = c.Prompt }),
-            MinOf(c, source), MaxOf(g, seat, c, source), Options(g, seat, c, source).Select(o => c.CrewPower > 0 ? CrewOption(g, seat, o) : o).ToArray())
+            MinOf(c, source), MaxOf(g, seat, c, source), Options(g, seat, c, source).Select(o => c.CrewPower > 0 || c.ShowStationPower ? CrewOption(g, o, c.CrewPower > 0) : o).ToArray())
             {
                 CrewPower = c.CrewPower, Repeat = c.Repeat,
                 ForMode = c.ForMode > 0 ? new ModeLink(c.ModeSlot, c.ForMode, c.ForCopy) : null,
@@ -1610,13 +1611,13 @@ public static class Rules
     private static int MinOf(ChoiceSpec spec, GameCard? source) => spec.KickedN > 0 && source?.Kicked > 0 ? spec.KickedN : spec.Min;
 
     /// <summary>Total power of the creatures picked to crew a Vehicle.</summary>
-    private static int CrewPowerOf(GameState g, GamePlayer p, IEnumerable<int> ids) =>
-        ids.Sum(id => g.TryFind(id) is { } f ? Math.Max(0, Power(g, f.Player, f.Card) ?? 0) : 0);
+    private static int CrewPowerOf(GameState g, IEnumerable<int> ids) =>
+        ids.Sum(id => TappingPower(g, id, true));
 
-    /// <summary>A creature to crew with, its power in the label ("Grizzly Bears (2)") and in <see cref="OptionView.Power"/>.</summary>
-    private static OptionView CrewOption(GameState g, int seat, OptionView o)
+    /// <summary>A creature to crew or station with, its power in the label ("Grizzly Bears (2)") and in <see cref="OptionView.Power"/>.</summary>
+    private static OptionView CrewOption(GameState g, OptionView o, bool crewing)
     {
-        var power = CrewPowerOf(g, g.Player(seat), [o.Id]);
+        var power = TappingPower(g, o.Id, crewing);
         return new OptionView(o.Id, $"{o.Label} ({power})") { Power = power };
     }
 
@@ -1829,7 +1830,7 @@ public static class Rules
             if (Options(g, seat, spec, card).Count < spec.Min)
                 throw new GameRuleException(Strings.Get("error.rules.nothingTo", new { what = spec.Prompt }));
         // Crew N: enough power among the creatures that could be tapped.
-        if (cost.TapOthers is { CrewPower: > 0 } crew && CrewPowerOf(g, p, Options(g, seat, crew, card).Select(o => o.Id)) < crew.CrewPower)
+        if (cost.TapOthers is { CrewPower: > 0 } crew && CrewPowerOf(g, Options(g, seat, crew, card).Select(o => o.Id)) < crew.CrewPower)
             throw new GameRuleException(Strings.Get("error.rules.crewPower", new { n = crew.CrewPower, card = card.Id.Name }));
         return (ab, payment);
     }
@@ -1842,7 +1843,7 @@ public static class Rules
         var cost = ab.Cost!;
         var p = g.Player(seat);
         for (var i = 0; i < ab.Choices.Length; i++)
-            if (ab.Choices[i] is { CrewPower: > 0 } crew && CrewPowerOf(g, p, picked[i]) < crew.CrewPower)
+            if (ab.Choices[i] is { CrewPower: > 0 } crew && CrewPowerOf(g, picked[i]) < crew.CrewPower)
                 throw new GameRuleException(Strings.Get("error.rules.crewPower", new { n = crew.CrewPower, card = card.Id.Name }));
 
         // Pay.
@@ -2108,6 +2109,7 @@ public static class Rules
         "control" => c.Filter is { } f && p.Battlefield.Any(x => (!c.Other || x != source) && f.Matches(x)),
         "blessing" => p.CityBlessing,
         "selfCreature" => source != null && IsCreature(source),
+        "selfNotCreature" => source != null && !IsCreature(source),
         _ => false,
     };
 

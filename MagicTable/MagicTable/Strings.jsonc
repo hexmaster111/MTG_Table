@@ -1625,6 +1625,11 @@
     "log.rules.paidLife": "{player} paid {n} life",
     // A Vehicle crewed: an artifact creature until end of turn
     "log.rules.crewed": "{card} is crewed until end of turn",
+    // Station: a creature tapped to put charge counters on a Spacecraft or Planet; what it reached with them
+    "log.rules.stationed": "{by} stations {card}: +{n} charge ({total} now)",
+    "log.rules.stationedNothing": "{by} stations {card} with no power: no charge counters",
+    "log.rules.stationReached": "{card} reached {level}+",
+    "log.rules.stationCreature": "{card} reached {level}+ and is an artifact creature",
     // Commander games: a commander put into a graveyard or exile goes to the command zone
     "log.rules.toCommandZone": "{card} went to the command zone",
     "log.rules.commanderStayed": "{card} stays in the {zone} instead",

@@ -68,6 +68,8 @@ public sealed record CardFilter(string[] Types, string[] NoneOf, string Colors, 
     public int? MinManaValue { get; init; }
     /// <summary>"colorless creature": no colors, printed (artifacts, devoid) or left (devoid it was given).</summary>
     public bool Colorless { get; init; }
+    /// <summary>"multicolored permanent": two or more colors.</summary>
+    public bool Multicolored { get; init; }
     /// <summary>"spell with devoid".</summary>
     public bool Devoid { get; init; }
     /// <summary>Creatures must have this keyword ("creature with flying"); other types matched don't.</summary>
@@ -121,7 +123,7 @@ public sealed record CardFilter(string[] Types, string[] NoneOf, string Colors, 
         var anyType = Regex.IsMatch(phrase, @"\bor\b");
         List<string> any = [], none = [];
         string colors = "", notColors = "";
-        bool basic = false, nonToken = false, token = false, attacking = false, commander = false, modified = false, colorless = false;
+        bool basic = false, nonToken = false, token = false, attacking = false, commander = false, modified = false, colorless = false, multicolored = false;
         bool? tapped = null;
         foreach (var raw in Regex.Split(phrase, @"[\s,]+").Where(w => w != ""))
         {
@@ -138,6 +140,7 @@ public sealed record CardFilter(string[] Types, string[] NoneOf, string Colors, 
             else if (lower == "nontoken") nonToken = true;
             else if (lower is "token" or "tokens") token = true;
             else if (lower == "basic") basic = true;
+            else if (lower == "multicolored") multicolored = true;
             else if (lower == "colorless")
             {
                 colorless = true;
@@ -158,7 +161,7 @@ public sealed record CardFilter(string[] Types, string[] NoneOf, string Colors, 
         }
         return new CardFilter(any.Distinct().ToArray(), none.Distinct().ToArray(), colors, notColors, basic, nonToken, token, maxMv, anyType, loose)
         {
-            MinManaValue = minMv, CreatureKeyword = creatureKeyword, Attacking = attacking, NoAbilities = noAbilities, Commander = commander, Modified = modified, Tapped = tapped, Colorless = colorless,
+            MinManaValue = minMv, CreatureKeyword = creatureKeyword, Attacking = attacking, NoAbilities = noAbilities, Commander = commander, Modified = modified, Tapped = tapped, Colorless = colorless, Multicolored = multicolored,
             Stat = stat.Success ? stat.Groups["stat"].Value : null,
             StatN = stat.Success ? int.Parse(stat.Groups["n"].Value) : 0,
             StatLess = stat.Success && stat.Groups["cmp"].Value == "less",
@@ -232,7 +235,9 @@ public sealed record CardFilter(string[] Types, string[] NoneOf, string Colors, 
             if (Colors != "" && !Colors.Any(col.Contains)) return false;
             if (NotColors.Any(col.Contains)) return false;
             if (Colorless && col != "") return false;
+            if (Multicolored && col.Distinct().Count() < 2) return false;
         }
+        else if (Multicolored) return false;
         if (MaxManaValue is { } max && info.ManaValue > max) return false;
         if (MinManaValue is { } min && info.ManaValue < min) return false;
         if (ArtifactOrMaxMv is { } am && !Has("Artifact") && info.ManaValue > am) return false;
@@ -279,6 +284,8 @@ public sealed record ChoiceSpec(ChoiceKind Kind, string Prompt, CardFilter Filte
     public bool Enlistable { get; init; }
     /// <summary>Crew N: the picked creatures' total power must be at least this.</summary>
     public int CrewPower { get; init; }
+    /// <summary>Station: each creature is shown with the charge counters tapping it would put on (its power).</summary>
+    public bool ShowStationPower { get; init; }
     /// <summary>Mode choice of an amount of life, 0 up to the chooser's life minus one (option id = amount + 1).</summary>
     public bool LifeAmount { get; init; }
     /// <summary>Mode choices: a mode may be picked more than once (the Confluences: "You may choose the same mode more
@@ -416,6 +423,8 @@ public sealed record Ability(AbilityKind Kind, string Text, Effect[] Effects, bo
     /// <summary>A Class's: works only once the Class is this level or higher (the abilities after its "{cost}: Level N").
     /// Its level-up ability itself ("{cost}: Level N", <see cref="LevelUpEffect"/>) has N - 1: usable only at that level.</summary>
     public int Level { get; init; }
+    /// <summary>Station ("8+ | Flying"): works only with this many charge counters on the card; 0 always.</summary>
+    public int Station { get; init; }
     /// <summary>Done when it is skipped instead (Craig Boone: the creature takes the damage if its controller doesn't).</summary>
     public Effect[]? OnSkip { get; init; }
     /// <summary>A secret vote: what was picked isn't said in the log.</summary>

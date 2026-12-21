@@ -37,12 +37,35 @@
             }
           },
           {
-            "effect": "byHand",
-            "text": "Add X mana of any one color, where X is the number of charge counters on this artifact."
+            "effect": "recountX",
+            "from": {
+              "selfCounters": "charge"
+            }
+          },
+          {
+            "effect": "addMana",
+            "units": "",
+            "perX": true,
+            "colorSlot": 0
           }
         ],
         "supported": true,
-        "choices": [],
+        "choices": [
+          {
+            "kind": "color",
+            "prompt": "a color",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        ],
         "cost": {
           "tap": true
         },

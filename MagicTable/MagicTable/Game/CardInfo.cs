@@ -85,6 +85,10 @@ public record CardInfo(string Type, string? Power = null, string? Toughness = nu
     /// <summary>Aftermath: <see cref="Other"/> is cast only from the graveyard, and exiled after.</summary>
     public bool Aftermath { get; init; }
 
+    /// <summary>Station: with this many charge counters it is an artifact creature with its printed power and toughness
+    /// ("It's an artifact creature at 8+"). 0: never (a Planet, a Spacecraft without power and toughness).</summary>
+    public int StationCreature { get; init; }
+
     /// <summary>This info plus what the parser reads from <paramref name="text"/>.</summary>
     public CardInfo WithRules(string name, string? text)
     {
@@ -92,6 +96,7 @@ public record CardInfo(string Type, string? Power = null, string? Toughness = nu
         return this with
         {
             Abilities = p.Abilities, Keywords = p.Keywords, ManaUnits = p.ManaUnits, Flashback = p.Flashback,
+            StationCreature = Power != null ? p.StationCreature : 0,
             SacrificeForMana = p.SacrificeForMana, Suspend = p.Suspend, Escape = p.Escape, Kicker = p.Kicker, ManaPerCounter = p.ManaPerCounter, ManaWithoutTap = p.ManaWithoutTap, Miracle = p.Miracle, LifeColors = p.LifeColors,
             SpendOnly = p.SpendOnly, SpendOnlyMana = p.SpendOnlyMana, SpendOnlyChosenType = p.SpendOnlyChosenType,
             AffinityFor = p.AffinityFor, FreeIfCommander = p.FreeIfCommander, BeforeCombatDamage = p.BeforeCombatDamage,
@@ -125,6 +130,9 @@ public record CardInfo(string Type, string? Power = null, string? Toughness = nu
             // Not what it gives other cards ("All Slivers have "{T}: Add one mana of any color.""), nor mana it may
             // only spend on some spells (Sliver Hive; see SpendOnly).
             text = Regex.Replace(text, "\"[^\"]*\"", "");
+            // Nor what a Planet can do only once stationed ("12+ | {G}, {T}: Add {G} for each creature you control."):
+            // an activated ability, its mana goes to the pool.
+            text = Regex.Replace(text, @"^\d+\+ \| [\s\S]*", "", RegexOptions.Multiline);
             text = string.Join("\n", text.Split('\n').Where(l => !l.Contains("Spend this mana only")));
             // Ashnod's Altar: "Sacrifice a creature: Add {C}{C}." isn't tapping it for mana: an activated ability (the
             // mana goes to the pool), not a source the mana bar or the automatic payment taps.

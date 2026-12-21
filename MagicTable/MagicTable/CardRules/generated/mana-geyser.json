@@ -18,11 +18,40 @@
         "text": "Add {R} for each tapped land your opponents control.",
         "effects": [
           {
-            "effect": "byHand",
-            "text": "Add {R} for each tapped land your opponents control."
+            "effect": "recountX",
+            "from": {
+              "yours": {
+                "types": [
+                  "land"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": "",
+                "tapped": true
+              },
+              "opponents": true
+            }
+          },
+          {
+            "effect": "addMana",
+            "units": "R",
+            "perX": true
           }
         ],
-        "choices": []
+        "supported": true,
+        "choices": [],
+        "xFrom": {
+          "yours": {
+            "types": [
+              "land"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": "",
+            "tapped": true
+          },
+          "opponents": true
+        }
       }
     ],
     "colors": "R",

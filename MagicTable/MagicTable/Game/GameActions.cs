@@ -283,7 +283,12 @@ public record MoveAction(int CardId, Zone To, int? ToSeat = null, bool Bottom = 
         }
         if (left)
         {
-            if (To == Zone.Graveyard && wasCreature) Rules.Died(g, card, from);
+            if (To == Zone.Graveyard && wasCreature)
+            {
+                card.DiedAsCreature = !Rules.IsCreature(card);
+                Rules.Died(g, card, from);
+                card.DiedAsCreature = false;
+            }
             else Rules.Left(g, card, from);
             if (To == Zone.Graveyard) Rules.Graveyarded(g, card, from);
             Rules.AfterLeaving(g, Seat, card, fallOff, sacrificeHost);

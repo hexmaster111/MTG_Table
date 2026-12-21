@@ -51,6 +51,7 @@ public static partial class Parser
         public CardFilter? AffinityFor { get; init; }
         public bool FreeIfCommander { get; init; }
         public bool BeforeCombatDamage { get; init; }
+        public int StationCreature { get; init; }
     }
 
     /// <param name="name">The card's name (front face), which the text may use for "this card".</param>
@@ -88,6 +89,8 @@ public static partial class Parser
         (string Head, int N, List<string> Modes, bool DifferentPlayers, bool Unused, bool UpTo)? trigModal = null; // Caesar: "When you do, choose two —" and its bullets
         List<(int From, int Level)> levels = []; // a Class: where each level's abilities start
 
+        List<(int From, int N)> stations = []; // Station: where the abilities of each "N+ |" start
+
         void FlushModal()
         {
             if (trigModal is not { } tm) return;
@@ -101,6 +104,27 @@ public static partial class Parser
             if (line == "") continue;
             if (trigModal != null && line.StartsWith('•')) { trigModal.Value.Modes.Add(line.TrimStart('•', ' ')); continue; }
             FlushModal();
+            // "8+ | Flying": this ability and the ones after it need that many charge counters.
+            if (keywords.Contains("station") && StationLine(line) is { } sl)
+            {
+                stations.Add((abilities.Count, sl.N));
+                line = sl.First;
+            }
+            if (stations.Count > 0)
+            {
+                // Keywords it has only from that number on, not printed ones.
+                if (GrantedKeywordList(line) is { } stationed)
+                {
+                    abilities.Add(new Ability(AbilityKind.Static, line, [new GrantKeywordEffect(null, false, false, stationed) { OnlySelf = true }], true, []));
+                    continue;
+                }
+                // Mana: an ability to use, not one more thing the mana bar taps it for.
+                if (Regex.IsMatch(line, @"^[^:]*\{T\}[^:]*: Add ") && ActivatedSplit(line) is { } stm)
+                {
+                    abilities.Add(Activated(line, stm.Cost, stm.Effect, self));
+                    continue;
+                }
+            }
             // Battle of Hoover Dam: "• NCR — At the beginning of your end step, ...": works only when that mode was chosen.
             if (modeNames != null && Regex.Match(line, @"^•\s*(?<m>[^—]+?) — (?<rest>.+)$") is { Success: true } bm && modeNames.Contains(bm.Groups["m"].Value))
             {
@@ -285,6 +309,7 @@ public static partial class Parser
                     abilities.Add(Equip(line, eq.Groups["cost"].Value));
                 if (Regex.Match(line, @"^Crew (?<n>\d+)\b") is { Success: true } crew)
                     abilities.Add(Crew(line, int.Parse(crew.Groups["n"].Value)));
+                if (line == "Station") abilities.Add(Station());
                 if (Regex.Match(line, @"^(?<kind>(?:Basic )?\w*)cycling (?<cost>(\{[^}]+\})+)$", RegexOptions.IgnoreCase) is { Success: true } cy)
                     abilities.Add(Cycling(line, cy.Groups["kind"].Value.Trim(), cy.Groups["cost"].Value));
                 continue;
@@ -379,6 +404,13 @@ public static partial class Parser
                 abilities.Add(new Ability(AbilityKind.Static, line, [new ReanimatedEffect(rd.Groups["tapped"].Success)], true, []));
                 continue;
             }
+            // Exploration Broodship, Dryad of the Ilysian Grove.
+            if (Regex.IsMatch(line, @"^You may play an additional land on each of your turns\.?$"))
+            {
+                abilities.Add(new Ability(AbilityKind.Static, line, [new ExtraLandEffect()], true, []));
+                continue;
+            }
+            if (StationStatic(line) is { } stationStatic) { abilities.Add(stationStatic); continue; }
             if (Special(line, self) is { } special) { abilities.Add(special); continue; }
             // Inspired Skypainter: "When this creature enters and whenever ..., ...": two triggers that do the same.
             if (Regex.Match(line, $@"^(?<a>When {self} enters) and w(?<b>hen(?:ever)? [^,]+), (?<e>.+)$") is { Success: true } two
@@ -444,6 +476,8 @@ public static partial class Parser
         }
         foreach (var (from, level) in levels)
             for (var i = from; i < abilities.Count; i++) abilities[i] = abilities[i] with { Level = level };
+        foreach (var (from, n) in stations)
+            for (var i = from; i < abilities.Count; i++) abilities[i] = abilities[i] with { Station = n };
         if (isSpell && spellModes is { Count: > 0 })
             abilities.Insert(0, spellLines.Count == 1 ? ModalSpellAny(spellLines[0], spellModes, self)
                 : Reminder(AbilityKind.Spell, string.Join(" ", spellLines.Append(string.Join(" ", spellModes.Select(m => "• " + m))))));
@@ -468,6 +502,7 @@ public static partial class Parser
             Suspend = suspend, Escape = escape is { Cost: not "" } ? escape : null, Kicker = kicker, ManaPerCounter = manaPerCounter, ManaWithoutTap = manaNoTap, Miracle = miracle, LifeColors = lifeColors,
             SpendOnly = spendOnly, SpendOnlyMana = spendOnly != null ? "*" : "", SpendOnlyChosenType = spendOnlyChosenType,
             AffinityFor = affinityFor, FreeIfCommander = freeIfCommander, BeforeCombatDamage = beforeCombatDamage,
+            StationCreature = stations.Count > 0 ? StationCreatureAt(text, stations.Max(s => s.N)) : 0,
         };
     }
 
@@ -590,7 +625,7 @@ public static partial class Parser
         var firstWord = front.Split(' ', ',')[0]; // "Trostani" for "Trostani Discordant"
         // "Tam" of "Tam, Observant Sequencer", "Cut": a whole (short) name may have three letters; a first word needs more ("The").
         var names = new[] { front, shortName, firstWord }.Where((n, i) => n.Length >= (i < 2 ? 3 : 4)).Distinct().OrderByDescending(n => n.Length).Select(Regex.Escape);
-        return $@"(?:[Tt]his (?:creature|land|artifact|enchantment|card|permanent|Vehicle|Aura|Equipment|token|planeswalker|spell|Saga|Class)|{string.Join("|", names)})";
+        return $@"(?:[Tt]his (?:creature|land|artifact|enchantment|card|permanent|Vehicle|Spacecraft|Planet|Aura|Equipment|token|planeswalker|spell|Saga|Class)|{string.Join("|", names)})";
     }
 
     public static string StripReminder(string s) => Regex.Replace(s, @"\s*\([^)]*\)", "").Trim();
@@ -908,7 +943,9 @@ public static partial class Parser
         // "if you control five or more lands, ...", "if you have 40 or more life, ...".
         if (Regex.Match(effect, @"^if (?<c>[^,]+), (?<rest>.+)$") is { Success: true } isc && StateCondOf(isc.Groups["c"].Value, self) is { } scond)
         {
-            var (se2, sc2, sok, sopt, sx) = Effects(isc.Groups["rest"].Value, self, 0, [], eventCard: trigger.AboutCard);
+            // Sarcophagus: "Whenever a creature dies, if Sarcophagus isn't a creature, put a charge counter on it": on Sarcophagus.
+            var aboutSelf = Regex.IsMatch(isc.Groups["c"].Value, $@"^{self} ");
+            var (se2, sc2, sok, sopt, sx) = Effects(isc.Groups["rest"].Value, self, 0, [], eventCard: trigger.AboutCard && !aboutSelf);
             return new Ability(AbilityKind.Triggered, line, [new IfStateEffect(scond, se2)], sok, sc2, Trigger: trigger, Optional: sopt, XFrom: sx) { OncePerTurn = once };
         }
         // Reaver Drone: "you lose 1 life unless you control another colorless creature".
@@ -1468,6 +1505,7 @@ public static partial class Parser
                 return new StaticCondition("graveyard", gn);
             if (c == "you control your commander") return new StaticCondition("commander");
             if (c is "this permanent is a creature" or "it's a creature") return new StaticCondition("selfCreature");
+            if (Regex.IsMatch(c, @"^(?:this (?:permanent|artifact|Spacecraft)|it) isn't a creature$")) return new StaticCondition("selfNotCreature");
             if (c == "you have the city's blessing") return new StaticCondition("blessing");
             if (Regex.Match(c, @"^you control (?:an?|(?<other>another)) (?<f>[\w ]+)$") is { Success: true } cm && CardFilter.Parse(cm.Groups["f"].Value) is { Loose: false } cf)
                 return new StaticCondition("control", Filter: cf) { Other = cm.Groups["other"].Success };
@@ -2038,6 +2076,13 @@ public static partial class Parser
             {
                 xFrom = sentenceX = amx;
                 sentence = $"add X {ame.Groups["m"].Value}";
+            }
+            // Evendo, Waking Haven: "Add {G} for each creature you control". (Counters on it: AddManaEffect.PerCounter.)
+            if (Regex.Match(sentence, @"^add (?<m>\{[WUBRGC]\}) for each (?<f>.+)$", I) is { Success: true } afe && !afe.Groups["f"].Value.Contains(" counter on ")
+                && (XOf("the number of " + Plural(afe.Groups["f"].Value)) ?? XOf("the number of " + afe.Groups["f"].Value)) is { } afx)
+            {
+                xFrom = sentenceX = afx;
+                sentence = $"add X {afe.Groups["m"].Value}";
             }
             // Inspiring Call: "Draw a card for each creature you control with a +1/+1 counter on it".
             if (Regex.Match(sentence, @"^(?<who>(?:you|target player|that player) )?draws? a card for each (?<f>.+)$", I) is { Success: true } dcf
@@ -2683,6 +2728,9 @@ public static partial class Parser
         // Sacrifice: "add X {B}" (X from "an amount of {B} equal to ...").
         if ((m = Regex.Match(s, @"^add X (?<m>\{[WUBRGC]\})$", I)).Success)
             return new AddManaEffect(m.Groups["m"].Value[1..2]) { PerX = true };
+        // The Eternity Elevator: "add X mana of any one color".
+        if (Regex.IsMatch(s, @"^add X mana of any one colou?r$", I))
+            return new AddManaEffect("") { PerX = true, ColorSlot = st.Add(new ChoiceSpec(ChoiceKind.Color, "a color", CardFilter.Any, Zone.Battlefield, Whose.You, 1, 1)) };
         // Black Market: "add {B} for each charge counter on this enchantment"; Rose: "add {R}".
         if ((m = Regex.Match(s, $@"^add (?<m>(?:\{{[WUBRGC]\}})+)(?: for each (?<k>\S+) counter on {self})?$", I)).Success)
             return new AddManaEffect(string.Concat(Regex.Matches(m.Groups["m"].Value, "[WUBRGC]").Select(x => x.Value)), m.Groups["k"].Success ? m.Groups["k"].Value : null);

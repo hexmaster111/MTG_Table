@@ -19,7 +19,12 @@
       {
         "kind": "static",
         "text": "You may play an additional land on each of your turns.",
-        "effects": [],
+        "effects": [
+          {
+            "effect": "extraLand"
+          }
+        ],
+        "supported": true,
         "choices": []
       },
       {

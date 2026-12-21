@@ -1075,7 +1075,8 @@ function renderSheet() {
         // Find your commander: legendary creatures, each with a one-tap button; "Show all cards" for the rest
         // (planeswalkers that "can be your commander", backgrounds, ...).
         const onlyLegends = sheet.commander && !sheet.showAll;
-        if (onlyLegends) cards = cards.filter(c => /\bLegendary\b/.test(c.type ?? '') && /\bCreature\b/.test(c.type ?? ''));
+        if (onlyLegends) cards = cards.filter(c => /\bLegendary\b/.test(c.type ?? '')
+            && (/\bCreature\b/.test(c.type ?? '') || c.power != null && /\b(Spacecraft|Vehicle)\b/.test(c.type ?? '')));
         const grid = sheet.commander
             ? `<div class="hand">${cards.map(c => `<div class="scry-card">
                   <div class="card" data-card="${c.cardId}"${c.zone ? ` data-zone="${c.zone}"` : ''}>${cardHtml(c, { large: columns <= 2 })}</div>

@@ -1,5 +1,6 @@
 using System.Runtime.CompilerServices;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 
 namespace MagicTable.Game;
 
@@ -558,14 +559,15 @@ public static class TableGame
         }
     }
 
-    /// <summary>Cards that could be this seat's commander (legendary creatures, "can be your commander"), from its
+    /// <summary>Cards that could be this seat's commander (legendary creatures, Vehicles and Spacecraft with power and toughness, "can be your commander"), from its
     /// sideboard and library: for the table's "Find your commander", which everyone can see, so nothing else.</summary>
     public static CommanderCandidate[]? CommanderCandidates(int seat)
     {
         lock (Gate)
         {
             if (_state is not { } g || g.Players.FirstOrDefault(p => p.Seat == seat) is not { } p) return null;
-            static bool Could(GameCard c) => c.Info.FrontType.Contains("Legendary") && c.Info.FrontType.Contains("Creature")
+            static bool Could(GameCard c) => c.Info.FrontType.Contains("Legendary") && (c.Info.FrontType.Contains("Creature")
+                                                 || c.Info.Power != null && Regex.IsMatch(c.Info.FrontType, @"\b(?:Spacecraft|Vehicle)\b"))
                                              || c.Info.Abilities.Any(a => a.Text.Contains("can be your commander"));
             return p.Sideboard.Where(Could).Select(c => new CommanderCandidate(View(g, c, seat), Zone.Sideboard))
                 .Concat(p.Library.Where(Could).Select(c => new CommanderCandidate(View(g, c, seat), Zone.Library)))
@@ -674,6 +676,8 @@ public static class TableGame
         var hidden = c.FaceDown && viewer != (controller ?? c.Owner);
         var cast = CastCheckFor(g, c, viewer, controller);
         var back = c.Transformed && c.Id.IsDoubleFaced;
+        // A Spacecraft on the battlefield has power and toughness only once it's a creature.
+        var unstationed = controller != null && c.Info.StationCreature > 0 && !Rules.IsCreature(c);
         string? Name(int id) =>
             g.Players.SelectMany(p => p.Battlefield).FirstOrDefault(x => x.CardId == id) is { } s
                 ? s.FaceDown ? Strings.Get("card.aFaceDown") : s.Id.Name
@@ -687,8 +691,8 @@ public static class TableGame
             c.IsToken, c.Tapped, c.FaceDown, c.Transformed, c.X, c.Y, c.Z,
             new Dictionary<string, int>(c.Counters),
             c.IsCommander, c.TimesCast * CommanderTaxAction.PerCast,
-            c.FaceDown ? (controller != null ? "2" : null) : CardInfo.Face(c.Info.Power, back),
-            c.FaceDown ? (controller != null ? "2" : null) : CardInfo.Face(c.Info.Toughness, back),
+            c.FaceDown ? (controller != null ? "2" : null) : unstationed ? null : CardInfo.Face(c.Info.Power, back),
+            c.FaceDown ? (controller != null ? "2" : null) : unstationed ? null : CardInfo.Face(c.Info.Toughness, back),
             c.Boosts.Select(b => new BoostView(b.Power, b.Toughness, b.SourceCardId,
                     b.SourceCardId is { } id ? Name(id) : null, Damage: b.Damage))
                 .Concat(controller is { } ctl && g.Players.FirstOrDefault(p => p.Seat == ctl) is { } cp

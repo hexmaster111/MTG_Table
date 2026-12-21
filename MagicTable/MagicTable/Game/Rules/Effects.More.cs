@@ -345,7 +345,7 @@ public record RevealTopToHandEffect : Effect
 /// <summary>A condition on the game as it is ("if you control five or more lands", "if you have 40 or more life"):
 /// checked when the trigger would trigger and again as it resolves.</summary>
 /// <param name="Kind">"control" (at least <see cref="N"/> of <see cref="Filter"/>), "controlNone", "life" (at least N),
-/// "handEmpty", "selfCounters" (at least N of <see cref="Counter"/> on the source), "untapped" (the source),
+/// "handEmpty", "selfCounters" (at least N of <see cref="Counter"/> on the source), "untapped" (the source), "notCreature" (the source),
 /// "opponentMore" (an opponent controls more of Filter than you), "graveyard" (at least N of Filter in your graveyard),
 /// "opponentMoreHand" (an opponent has more cards in hand than you), "anyHandAtMost" (a player has N or fewer),
 /// "unprepared" (the source isn't prepared), "always".</param>
@@ -368,6 +368,7 @@ public sealed record StateCond(string Kind, int N = 0, CardFilter? Filter = null
             "graveyard" => p.Graveyard.Count(c => Filter == null || Filter.Matches(c)) >= N,
             "opponentMoreHand" => g.Players.Any(o => o.Seat != seat && !o.Lost && o.Hand.Count > p.Hand.Count),
             "anyHandAtMost" => g.Players.Any(o => !o.Lost && o.Hand.Count <= N),
+            "notCreature" => here != null && !Rules.IsCreature(here),
             "unprepared" => here is { Prepared: false },
             "castFromHand" => source.CastFromHandTurn == g.Turn,
             "gainedLife" => p.LifeGainedTurn == g.Turn && p.LifeGainedThisTurn >= Math.Max(N, 1),

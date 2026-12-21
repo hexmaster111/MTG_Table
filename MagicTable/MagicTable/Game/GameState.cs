@@ -32,8 +32,8 @@ public sealed class GameCard
     public required MtgCardId Id;
     public required CardInfo Info;
     public string Type => Info.Type + ExtraTypes + TempTypes; // MTGJson type line, "" for tokens without one
-    /// <summary>Types it has until end of turn: crewed (" Creature"), or a land that became a creature (" Creature Elemental").</summary>
-    public string TempTypes => (Crewed ? " Creature" : "") + (Animated != null ? " Creature " + Animated : "");
+    /// <summary>Types it has for now: crewed or stationed (" Creature"), or a land that became a creature (" Creature Elemental").</summary>
+    public string TempTypes => (Crewed || Stationed || DiedAsCreature ? " Creature" : "") + (Animated != null ? " Creature " + Animated : "");
     /// <summary>Until end of turn, a creature with these subtypes ("Elemental") and <see cref="AnimatedP"/> /
     /// <see cref="AnimatedT"/> as its base power and toughness (Celestial Colonnade: "becomes a 4/4 ... creature").</summary>
     public string? Animated;
@@ -52,6 +52,11 @@ public sealed class GameCard
     public bool PreparedCopy;
     /// <summary>A Vehicle crewed this turn: an artifact creature until end of turn (Crew N).</summary>
     public bool Crewed;
+    /// <summary>It was a creature for a while (crewed, stationed) as it died: set only while "whenever a creature dies"
+    /// is looked for, when it's in the graveyard already.</summary>
+    public bool DiedAsCreature;
+    /// <summary>A Spacecraft with enough charge counters to be an artifact creature (<see cref="CardInfo.StationCreature"/>).</summary>
+    public bool Stationed => Info.StationCreature > 0 && Counters.GetValueOrDefault("charge") >= Info.StationCreature;
     /// <summary>Types and colors it has "in addition to its other colors and types" (Grave Betrayal: " Zombie", "B").
     /// Only while on the battlefield.</summary>
     public string ExtraTypes = "", ExtraColors = "";
@@ -552,7 +557,7 @@ public sealed class GameState
     /// <summary>Where a kind of card goes on its controller's field, when nobody dropped it somewhere (<see cref="FreeSpot"/>).</summary>
     public enum FieldArea
     {
-        /// <summary>Creatures (and vehicles, which crew into one): toward the front line, left to right.</summary>
+        /// <summary>Creatures (and vehicles and Spacecraft, which can become one): toward the front line, left to right.</summary>
         Creatures,
         /// <summary>Artifacts, enchantments and other noncreature permanents: toward the player, left to right.</summary>
         Support,
@@ -564,7 +569,7 @@ public sealed class GameState
     {
         var type = card.Type;
         // Face down (morph, manifest): a 2/2 creature whatever is on the other side.
-        if (card.FaceDown || type.Contains("Creature") || type.Contains("Vehicle")) return FieldArea.Creatures;
+        if (card.FaceDown || type.Contains("Creature") || type.Contains("Vehicle") || card.Info.StationCreature > 0) return FieldArea.Creatures;
         if (type.Contains("Planeswalker") || type.Contains("Battle")) return FieldArea.Walkers;
         return FieldArea.Support;
     }
