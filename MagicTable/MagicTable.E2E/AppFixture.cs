@@ -129,14 +129,17 @@ public sealed class AppFixture : IAsyncLifetime
 
     public const int PhoneWidth = 390, PhoneHeight = 844;
 
-    /// <summary>Open the table (<c>/table</c>) or a phone (<c>/seat/N</c>) once the game shows on it.</summary>
-    public async Task<Screen> Open(string path, int width = 1920, int height = 1080, bool phone = false)
+    /// <summary>Open the table (<c>/table</c>) or a phone (<c>/seat/N</c>) once the game shows on it.
+    /// <paramref name="layout"/>: the phone's layout, "classic" (one long page) or "guided" (tabs, next step, quick
+    /// actions). A new phone starts guided; the tests that don't ask use classic, where every section is on one page.</summary>
+    public async Task<Screen> Open(string path, int width = 1920, int height = 1080, bool phone = false, string layout = "classic")
     {
         var context = await Browser.NewContextAsync(new()
         {
             ViewportSize = new() { Width = width, Height = height },
             IsMobile = phone, HasTouch = phone, DeviceScaleFactor = phone ? 2 : 1,
         });
+        await context.AddInitScriptAsync($"localStorage.getItem('phoneLayout') || localStorage.setItem('phoneLayout', '{layout}')");
         var page = await context.NewPageAsync();
         var screen = new Screen(page);
         page.PageError += (_, e) => screen.Errors.Add($"{path}: {e}");

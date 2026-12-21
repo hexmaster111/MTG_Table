@@ -316,3 +316,7 @@ Elvish Archdruid
 Universal Automaton
 Druid's Deliverance
 Corrupted Conviction
+Witch's Oven
+Tendershoot Dryad
+Shriekmaw
+Krosan Grip

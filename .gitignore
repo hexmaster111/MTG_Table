@@ -11,5 +11,6 @@ obj/
 *.cod
 .gap-loop/
 .card-loop/
+.keyword-loop/
 
 .todo-loop-logs/
