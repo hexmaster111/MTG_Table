@@ -17,14 +17,21 @@
         "text": "When this enchantment enters, it becomes an Aura with enchant creature. Manifest the top card of your library and attach this enchantment to it.",
         "effects": [
           {
-            "effect": "byHand",
-            "text": "it becomes an Aura with enchant creature."
+            "effect": "addType",
+            "who": {
+              "self": true
+            },
+            "type": "Aura"
           },
           {
-            "effect": "byHand",
-            "text": "Manifest the top card of your library and attach this enchantment to it."
+            "effect": "manifest",
+            "n": 1
+          },
+          {
+            "effect": "attachToMade"
           }
         ],
+        "supported": true,
         "choices": [],
         "trigger": {
           "self": true

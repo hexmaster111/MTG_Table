@@ -345,7 +345,7 @@ public record RevealTopToHandEffect : Effect
 /// <summary>A condition on the game as it is ("if you control five or more lands", "if you have 40 or more life"):
 /// checked when the trigger would trigger and again as it resolves.</summary>
 /// <param name="Kind">"control" (at least <see cref="N"/> of <see cref="Filter"/>), "controlNone", "life" (at least N),
-/// "handEmpty", "selfCounters" (at least N of <see cref="Counter"/> on the source), "untapped" (the source), "notCreature" (the source),
+/// "handEmpty", "selfCounters" (at least N of <see cref="Counter"/> on the source), "untapped", "tapped" (the source), "notCreature" (the source),
 /// "opponentMore" (an opponent controls more of Filter than you), "graveyard" (at least N of Filter in your graveyard),
 /// "opponentMoreHand" (an opponent has more cards in hand than you), "anyHandAtMost" (a player has N or fewer),
 /// "unprepared" (the source isn't prepared), "always".</param>
@@ -364,6 +364,7 @@ public sealed record StateCond(string Kind, int N = 0, CardFilter? Filter = null
             "handEmpty" => p.Hand.Count == 0,
             "selfCounters" => (Counter == "*" ? here?.Counters.Values.Where(v => v > 0).Sum() : here?.Counters.GetValueOrDefault(Counter ?? "")) >= N,
             "untapped" => here is { Tapped: false },
+            "tapped" => here is { Tapped: true },
             "opponentMore" => Filter != null && g.Players.Any(o => o.Seat != seat && !o.Lost && o.Battlefield.Count(Filter.Matches) > p.Battlefield.Count(Filter.Matches)),
             "graveyard" => p.Graveyard.Count(c => Filter == null || Filter.Matches(c)) >= N,
             "opponentMoreHand" => g.Players.Any(o => o.Seat != seat && !o.Lost && o.Hand.Count > p.Hand.Count),
@@ -522,7 +523,7 @@ public record BecomeFrogEffect(CardRef? Card, int PlayerSlot = -1) : Effect
             : Card != null ? x.Cards(Card).ToList() : [];
         foreach (var c in cards)
         {
-            var real = c.TrueInfo ?? c.Info;
+            var real = c.Real;
             // Its card types and supertypes stay; its creature types become Frog.
             var type = Subtype == null ? real.FrontType : real.FrontType.Split(" — ")[0] + " — " + Subtype;
             c.TrueInfo = real;

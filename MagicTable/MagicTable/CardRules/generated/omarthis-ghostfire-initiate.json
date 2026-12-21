@@ -39,14 +39,18 @@
         "text": "When Omarthis dies, manifest a number of cards from the top of your library equal to the number of counters on it.",
         "effects": [
           {
-            "effect": "byHand",
-            "text": "manifest a number of cards from the top of your library equal to the number of counters on it."
+            "effect": "manifest",
+            "n": -1
           }
         ],
+        "supported": true,
         "choices": [],
         "trigger": {
           "event": "dies",
           "self": true
+        },
+        "xFrom": {
+          "selfCounters": "*"
         }
       }
     ],

@@ -1125,6 +1125,7 @@ public static partial class Parser
             return new(TriggerEvent.Attacks, false, true, ayf, Whose.Opponents) { AttacksYou = true };
         if (Regex.IsMatch(when, @"^At the beginning of (each|the next) end step$")) return new(TriggerEvent.EndStep, true, Whose: Whose.Any);
         if (TriggerMore(when, self) is { } more) return more;
+        if (FaceDownTrigger(when, self) is { } fdt) return fdt;
         if (Regex.IsMatch(when, @"^At the beginning of each opponent's end step$")) return new(TriggerEvent.EndStep, true, Whose: Whose.Opponents);
 
         // "When this creature enters", "Whenever Grave Titan enters or attacks", "When this creature dies".
@@ -1956,6 +1957,13 @@ public static partial class Parser
             // Brass's Bounty: "For each land you control, create a Treasure token": the same as "... for each land you control".
             if (Regex.Match(sentence, @"^For each (?<f>[^,]+), (?<rest>(?:create|draw) .+)$", I) is { Success: true } fem && !fem.Groups["f"].Value.Contains("this way"))
                 sentence = $"{fem.Groups["rest"].Value} for each {fem.Groups["f"].Value}";
+            // Omarthis: "manifest a number of cards from the top of your library equal to the number of counters on it".
+            if (Regex.Match(sentence, @"^manifest a number of cards from the top of your library equal to (?<x>.+)$", I) is { Success: true } mnx
+                && (mnx.Groups["x"].Value == "the number of counters on it" ? new XCount { SelfCounters = "*" } : XOf(mnx.Groups["x"].Value)) is { } mnc)
+            {
+                xFrom = mnc;
+                sentence = "manifest the top X cards of your library";
+            }
             // Soul's Majesty: "Draw cards equal to the power of target creature you control".
             if (Regex.Match(sentence, @"^draw cards equal to the power of (?<t>target .+)$", I) is { Success: true } dpt && Target(dpt.Groups["t"].Value, st) is { } dps)
             {
@@ -2438,7 +2446,10 @@ public static partial class Parser
         public readonly bool EventCard = eventCard;
         /// <summary>"that spell" is the instant or sorcery spell that set off a cast trigger.</summary>
         public bool SpellEvent;
-        public int LastCard = -1, LastPlayer = -1, ChosenType = -1;
+        public int LastPlayer = -1, ChosenType = -1;
+        public int LastCard { get; set { field = value; LastMade = false; } } = -1;
+        /// <summary>"it" / "that creature" / "those creatures" is what was just manifested (<see cref="CardRef.Created"/>).</summary>
+        public bool LastMade;
         /// <summary>"it" is the enchanted creature, said just before.</summary>
         public bool LastHost;
         public string Subject = "you";
@@ -2471,7 +2482,7 @@ public static partial class Parser
             return tokens.All(t => t != null) ? tokens.Select(t => (Effect)new TokenEffect(1, t!, false)).ToList() : null;
         }
         // "Each opponent loses 1 life and you gain 1 life", "You draw two cards and lose 2 life", "..., then shuffle".
-        var parts = Regex.Split(s, @",? and (?=(?:you |each |target |its |that |they )?(?:draw|lose|gain(?=s? (?:\d+|X|life|that|half)\b)|mill|create|put|return|exile|destroy|search)s?\b)|, then ", RegexOptions.IgnoreCase);
+        var parts = Regex.Split(s, @",? and (?=(?:you |each |target |its |that |they )?(?:draw|lose|gain(?=s? (?:\d+|X|life|that|half)\b)|mill|create|put|return|exile|destroy|search|manifest|attach)s?\b)|, then ", RegexOptions.IgnoreCase);
         if (parts.Length < 2) return null;
         var list = new List<Effect>();
         foreach (var p in parts)
@@ -3002,6 +3013,7 @@ public static partial class Parser
         if (Regex.Match(who, @"^(?<g>(?:each|all) .+?) that entered (?:the battlefield )?this turn$", I) is { Success: true } ent)
             return CardRefOf(ent.Groups["g"].Value, st) is { Group: not null } eg ? eg with { EnteredThisTurn = true } : null;
         if (Regex.IsMatch(who, $@"^(?:{st.Self})$", I)) return new CardRef(Self: true);
+        if (st.LastMade && Regex.IsMatch(who, MadeOnes, I)) return new CardRef { Created = true };
         if (Regex.IsMatch(who, @"^(it|that creature)$", I))
             return st.LastCard >= 0 ? new CardRef(st.LastCard) : st.LastHost ? new CardRef { Host = true } : st.EventCard ? new CardRef(Event: true) : new CardRef(Self: true);
         if (Regex.IsMatch(who, @"^(?:enchanted|equipped) creature$", I))

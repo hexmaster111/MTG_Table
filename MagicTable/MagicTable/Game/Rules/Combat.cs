@@ -188,6 +188,8 @@ public record CombatDamageAction : GameAction
         if (plan.Problems.Length > 0) throw new GameRuleException(plan.Problems[0]);
         Rules.ToPhase(g, TurnPhase.Combat);
         g.CombatDoneTurn = g.Turn;
+        // Face-down creatures that die are face up by the time their damage is looked at: they dealt it with no abilities.
+        var faceDown = g.Players.SelectMany(p => p.Battlefield).Where(c => c.FaceDown).ToList();
         foreach (var (id, n) in plan.Damage)
             if (g.TryFind(id) is { Zone: Zone.Battlefield } f) f.Card.Boosts.Add(new Boost(0, -n, null, Damage: true));
         foreach (var (src, to) in plan.Hits)
@@ -256,9 +258,11 @@ public record CombatDamageAction : GameAction
         }
         foreach (var (src, to, seat, n) in plan.Dealt)
             if (to == null && g.TryFind(src) is { } hitter && hitter.Player.Seat != seat) hitter.Player.Stats.Dealt(n);
+        foreach (var c in faceDown) c.LeftFaceDown = !c.FaceDown;
         foreach (var (src, to, seat, n) in plan.Dealt)
             if (g.TryFind(src) is { } s)
                 Rules.Damaged(g, s.Card, to is { } t && g.TryFind(t) is { } tf ? tf.Card : null, seat, n, true);
+        foreach (var c in faceDown) c.LeftFaceDown = false;
         if (died.Count > 0) parts.Add(Strings.Get("log.combat.died", new { cards = string.Join(Strings.Get("list.comma"), died) }));
         return Strings.Get("log.combat.dealt", new { player = g.Name(Seat), what = parts.Count > 0 ? string.Join(Strings.Get("list.comma"), parts) : Strings.Get("log.combat.nothing") });
     }

@@ -17,7 +17,7 @@ public enum Whose { Any, You, Opponents }
 public enum TriggerEvent { Enters, Dies, Attacks, LeavesBattlefield, Upkeep, EndStep, Sacrificed, Created, Cast, CountersPut, Crime, Chapter,
     YouAttack, Exploits, Rolled, CombatDamagePlayer, EndCombat, DealsCombatDamage, LifeGained, DrawStep, BecomesTapped,
     Blocks, BecomesBlocked, TurnedFaceUp, Draws, Discards, Cycled, IsDealtDamage, DealsDamage,
-    MainPhase, BeginCombat, Monstrous, Graveyarded, PlayerAttacked, LevelUp, LeavesGraveyard, UpkeepPaid, UpkeepUnpaid, CoinWon, CoinLost }
+    MainPhase, BeginCombat, Monstrous, Graveyarded, PlayerAttacked, LevelUp, LeavesGraveyard, UpkeepPaid, UpkeepUnpaid, CoinWon, CoinLost, ManifestsDread }
 
 [JsonConverter(typeof(JsonStringEnumConverter<ChoiceKind>))]
 public enum ChoiceKind { Card, Player, AnyTarget, Library, Top, Spell, CreatureType, Color, Mode }
@@ -70,6 +70,8 @@ public sealed record CardFilter(string[] Types, string[] NoneOf, string Colors, 
     public bool Colorless { get; init; }
     /// <summary>"multicolored permanent": two or more colors.</summary>
     public bool Multicolored { get; init; }
+    /// <summary>"face-down creature" (true), "face-up creature" (false).</summary>
+    public bool? FaceDown { get; init; }
     /// <summary>"spell with devoid".</summary>
     public bool Devoid { get; init; }
     /// <summary>Creatures must have this keyword ("creature with flying"); other types matched don't.</summary>
@@ -124,7 +126,7 @@ public sealed record CardFilter(string[] Types, string[] NoneOf, string Colors, 
         List<string> any = [], none = [];
         string colors = "", notColors = "";
         bool basic = false, nonToken = false, token = false, attacking = false, commander = false, modified = false, colorless = false, multicolored = false;
-        bool? tapped = null;
+        bool? tapped = null, faceDown = null;
         foreach (var raw in Regex.Split(phrase, @"[\s,]+").Where(w => w != ""))
         {
             var w = raw.Trim('.', ';');
@@ -135,6 +137,7 @@ public sealed record CardFilter(string[] Types, string[] NoneOf, string Colors, 
             if (lower == "attacking") attacking = true;
             else if (lower == "modified") modified = true;
             else if (lower is "tapped" or "untapped") tapped = lower == "tapped";
+            else if (lower is "face-down" or "face-up") faceDown = lower == "face-down";
             else if (lower is "commander" or "commanders") commander = true;
             else if (lower == "legendary") any.Add("Legendary");
             else if (lower == "nontoken") nonToken = true;
@@ -161,7 +164,7 @@ public sealed record CardFilter(string[] Types, string[] NoneOf, string Colors, 
         }
         return new CardFilter(any.Distinct().ToArray(), none.Distinct().ToArray(), colors, notColors, basic, nonToken, token, maxMv, anyType, loose)
         {
-            MinManaValue = minMv, CreatureKeyword = creatureKeyword, Attacking = attacking, NoAbilities = noAbilities, Commander = commander, Modified = modified, Tapped = tapped, Colorless = colorless, Multicolored = multicolored,
+            MinManaValue = minMv, CreatureKeyword = creatureKeyword, Attacking = attacking, NoAbilities = noAbilities, Commander = commander, Modified = modified, Tapped = tapped, FaceDown = faceDown, Colorless = colorless, Multicolored = multicolored,
             Stat = stat.Success ? stat.Groups["stat"].Value : null,
             StatN = stat.Success ? int.Parse(stat.Groups["n"].Value) : 0,
             StatLess = stat.Success && stat.Groups["cmp"].Value == "less",
@@ -188,8 +191,9 @@ public sealed record CardFilter(string[] Types, string[] NoneOf, string Colors, 
         : w.EndsWith('s') && w.Length > 3 && !w.EndsWith("ss") ? w[..^1]
         : w;
 
-    public bool Matches(GameCard c) => Matches(c.Info, c.IsToken, c.ExtraTypes + c.TempTypes, c.ExtraColors, Rules.IsChangeling(c), c.FaceDown || c.GainedDevoid) && StatOk(c) && KeywordOk(c) && (!Attacking || c.InCombat && c.Blocking == null)
-        && (Name == null || c.Id.Name == Name) && (!Commander || c.IsCommander) && (Tapped is not { } tp || c.Tapped == tp);
+    public bool Matches(GameCard c) => Matches(c.Info, c.IsToken, c.ExtraTypes + c.TempTypes, c.ExtraColors, Rules.IsChangeling(c), c.GainedDevoid) && StatOk(c) && KeywordOk(c) && (!Attacking || c.InCombat && c.Blocking == null)
+        && (Name == null || c.Id.Name == Name) && (!Commander || c.IsCommander) && (Tapped is not { } tp || c.Tapped == tp)
+        && (FaceDown is not { } fd || (c.FaceDown || c.LeftFaceDown) == fd);
 
     /// <summary>Saryth: "Other tapped creatures you control" (true), "untapped creatures" (false).</summary>
     public bool? Tapped { get; init; }
@@ -213,11 +217,11 @@ public sealed record CardFilter(string[] Types, string[] NoneOf, string Colors, 
 
     /// <summary>With the land types every land has now (Urborg: "Swamp").</summary>
     public bool Matches(GameCard c, string[] landTypes) =>
-        Matches(c.Info, c.IsToken, c.ExtraTypes + c.TempTypes + (landTypes.Length > 0 && c.Type.Contains("Land") ? " " + string.Join(" ", landTypes) : ""), c.ExtraColors, Rules.IsChangeling(c), c.FaceDown || c.GainedDevoid)
+        Matches(c.Info, c.IsToken, c.ExtraTypes + c.TempTypes + (landTypes.Length > 0 && c.Type.Contains("Land") ? " " + string.Join(" ", landTypes) : ""), c.ExtraColors, Rules.IsChangeling(c), c.GainedDevoid)
         && StatOk(c) && KeywordOk(c);
 
     /// <param name="allCreatureTypes">Changeling: it has every creature type. Null: from <paramref name="info"/>'s keywords.</param>
-    /// <param name="noOwnColors">Face down, or devoid it was given: only <paramref name="extraColors"/> count.</param>
+    /// <param name="noOwnColors">Devoid it was given: only <paramref name="extraColors"/> count.</param>
     public bool Matches(CardInfo info, bool isToken, string extraTypes = "", string extraColors = "", bool? allCreatureTypes = null, bool noOwnColors = false)
     {
         var type = info.FrontType + extraTypes;
@@ -351,6 +355,8 @@ public sealed record TriggerSpec(TriggerEvent Event, bool Self, bool Others = fa
     public bool AlsoBlocks { get; init; }
     /// <summary>Stinkweed Imp: "deals combat damage to a creature" (<see cref="TriggerEvent.DealsDamage"/>).</summary>
     public bool ToCreature { get; init; }
+    /// <summary>Arashin War Beast: "deals combat damage to one or more blocking creatures" (with <see cref="ToCreature"/>).</summary>
+    public bool ToBlocker { get; init; }
     /// <summary>Only combat damage counts.</summary>
     public bool CombatOnly { get; init; }
     /// <summary>MacCready: "Whenever a creature ... attacks you".</summary>

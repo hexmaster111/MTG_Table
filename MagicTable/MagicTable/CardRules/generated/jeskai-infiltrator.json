@@ -27,10 +27,10 @@
         "text": "When this creature deals combat damage to a player, exile it and the top card of your library in a face-down pile, shuffle that pile, then manifest those cards.",
         "effects": [
           {
-            "effect": "byHand",
-            "text": "exile it and the top card of your library in a face-down pile, shuffle that pile, then manifest those cards."
+            "effect": "manifestPile"
           }
         ],
+        "supported": true,
         "choices": [],
         "trigger": {
           "event": "dealsCombatDamage",

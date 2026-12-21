@@ -17,10 +17,11 @@
         "text": "At the beginning of your end step, you may manifest the top card of your library.",
         "effects": [
           {
-            "effect": "byHand",
-            "text": "you may manifest the top card of your library."
+            "effect": "manifest",
+            "n": 1
           }
         ],
+        "supported": true,
         "choices": [],
         "trigger": {
           "event": "endStep",

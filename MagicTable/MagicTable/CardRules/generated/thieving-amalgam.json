@@ -21,10 +21,12 @@
         "text": "At the beginning of each opponent's upkeep, you manifest the top card of that player's library.",
         "effects": [
           {
-            "effect": "byHand",
-            "text": "you manifest the top card of that player's library."
+            "effect": "manifest",
+            "n": 1,
+            "library": "eventPlayer"
           }
         ],
+        "supported": true,
         "choices": [],
         "trigger": {
           "event": "upkeep",

@@ -15,6 +15,9 @@ public record CardInfo(string Type, string? Power = null, string? Toughness = nu
 {
     public static readonly CardInfo Unknown = new("");
 
+    /// <summary>A face-down permanent (manifest, morph): a 2/2 creature with no name, colors, mana cost, types or abilities.</summary>
+    public static readonly CardInfo FaceDown = new("Creature", "2", "2") { Colors = "" };
+
     /// <summary>What its rules text does (Rules/Parser.cs).</summary>
     public Ability[] Abilities { get; init; } = [];
 

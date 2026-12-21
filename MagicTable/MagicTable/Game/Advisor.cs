@@ -120,6 +120,16 @@ public static class Advisor
             }
             catch (GameRuleException) { }
         }
+        // Face-down cards that can be turned face up: only what their controller could pay for now.
+        foreach (var c in p.Battlefield.Where(c => FaceDownCards.CostOf(c) != null))
+        {
+            try
+            {
+                FaceDownCards.Check(g, seat, c);
+                hints.Add(new Hint("faceUp", Strings.Get("hint.faceUp", new { card = c.Id.Name, cost = FaceDownCards.CostOf(c) }), [c.CardId], Card: c.Id.Name));
+            }
+            catch (GameRuleException) { }
+        }
         if (lands.Count > 0) hints.Add(new Hint("land", Strings.Get("hint.land"), lands.ToArray()));
         if (castable.Count > 0) hints.Add(new Hint("cast", Strings.Get("hint.cast"), castable.ToArray()));
 

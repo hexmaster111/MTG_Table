@@ -17,6 +17,7 @@ namespace MagicTable.Game;
 [JsonDerivedType(typeof(TransformAction), "transform")]
 [JsonDerivedType(typeof(FaceDownAction), "faceDown")]
 [JsonDerivedType(typeof(PrepareAction), "prepare")]
+[JsonDerivedType(typeof(TurnFaceUpAction), "turnFaceUp")]
 [JsonDerivedType(typeof(CounterAction), "counter")]
 [JsonDerivedType(typeof(LifeAction), "life")]
 [JsonDerivedType(typeof(PlayerCounterAction), "playerCounter")]
@@ -202,6 +203,7 @@ public record MoveAction(int CardId, Zone To, int? ToSeat = null, bool Bottom = 
 
         var left = fromZone == Zone.Battlefield && To != Zone.Battlefield;
         var wasCreature = left && Rules.IsCreature(card);
+        var leftFaceDown = left && card.FaceDown;
         // Rules that follow it leaving: auras on it go to the graveyard; leaving Animate Dead sacrifices its creature.
         var fallOff = left ? Rules.AurasOn(g, card) : [];
         int? sacrificeHost = left && card.AttachedTo is { } hostId && Rules.SacrificesHost(card) ? hostId : null;
@@ -213,7 +215,7 @@ public record MoveAction(int CardId, Zone To, int? ToSeat = null, bool Bottom = 
             card.LastCounters = new(card.Counters);
             card.LastAttachments = g.AttachedTo(from, card).Select(a => a.CardId).ToArray();
         }
-        if (To == Zone.Graveyard && fromZone != Zone.Graveyard && !card.IsToken && card.Info.FrontType.Contains("Creature"))
+        if (To == Zone.Graveyard && fromZone != Zone.Graveyard && !card.IsToken && card.Real.FrontType.Contains("Creature"))
             g.Player(card.Owner).CreatureToGraveyardTurn = g.Turn;
         if (left)
         {
@@ -283,6 +285,8 @@ public record MoveAction(int CardId, Zone To, int? ToSeat = null, bool Bottom = 
         }
         if (left)
         {
+            // What looks at it leaving sees it as it was: face down.
+            card.LeftFaceDown = leftFaceDown;
             if (To == Zone.Graveyard && wasCreature)
             {
                 card.DiedAsCreature = !Rules.IsCreature(card);
@@ -291,6 +295,7 @@ public record MoveAction(int CardId, Zone To, int? ToSeat = null, bool Bottom = 
             }
             else Rules.Left(g, card, from);
             if (To == Zone.Graveyard) Rules.Graveyarded(g, card, from);
+            card.LeftFaceDown = false;
             Rules.AfterLeaving(g, Seat, card, fallOff, sacrificeHost);
             Rules.ControlEnds(g, card.CardId);
         }
@@ -503,6 +508,7 @@ public record FaceDownAction(int CardId) : GameAction
     {
         var card = g.FindOnBattlefield(CardId);
         card.FaceDown = !card.FaceDown;
+        card.Manifested = false;
         return Strings.Get(card.FaceDown ? "log.turnedFaceDown" : "log.turnedFaceUp", new { player = g.Name(Seat), card = card.Id.Name });
     }
 }
@@ -1201,7 +1207,7 @@ public record CastAction(int CardId, int X = 0, bool Suspend = false, int Kicks 
     /// cast from <paramref name="zone"/>.</summary>
     public static T AsHalf<T>(GameCard card, Zone zone, int half, Func<T> body)
     {
-        var full = card.Info;
+        var full = card.Real;
         if (half != 0)
         {
             // A prepare spell isn't a half of its card: see Preparing.

@@ -220,6 +220,7 @@ export function cardActions(card, zone) {
 
     if (zone === 'Battlefield') {
         if (card.prepare?.prepared) list.push(preparedAction(card));
+        if (card.faceUp) list.push(faceUpAction(card));
         list.push(
             { id: 'tap', label: t(card.tapped ? 'action.untap' : 'action.tap'), run: seat => act(seat, { kind: 'tap', cardId: id }) },
             // A land or rock that makes one of several colors: tap it for the one wanted, so the mana bar adds it up right.
@@ -315,6 +316,15 @@ export const preparedSpell = card => ({ cardId: card.cardId, name: card.prepare.
 export function preparedAction(card) {
     const spell = preparedSpell(card);
     return { ...castAction(spell, { half: 1 }), id: 'castPrepared', label: `${t('action.castPrepared', { spell: spell.name })}${spell.manaCost ? ` ${spell.manaCost}` : ''}` };
+}
+
+/** Turn a manifested creature card face up, paying its mana cost. */
+export function faceUpAction(card) {
+    return {
+        id: 'turnFaceUp',
+        label: t('action.turnFaceUp', { cost: card.faceUp.cost }),
+        run: seat => act(seat, { kind: 'turnFaceUp', cardId: card.cardId }),
+    };
 }
 
 /** The halves of a split card: [{ half: 0, name: 'Find', cost }, { half: 1, name: 'Finality', cost }]. */

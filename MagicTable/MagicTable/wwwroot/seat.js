@@ -1,7 +1,7 @@
 import { art, esc, getJson, installSteppers, pasteDeck, postJson, seatName, setHtml, t, th, thn, uploadMany, watchLobby } from '/common.js';
 import { loadDraft, openDeckBuilder } from '/deckbuilder.js';
 import { openTokenPicker } from '/tokenpicker.js';
-import { act, actionButtons, askAbilityX, awardsHtml, recordsHtml, statsGridHtml, boostText, cardActions, cardArt, cardHtml, castAction, changeCounter, chooseOption, choiceShown, closeReveal, commanderDamage, commanderDamageBadges, commanderDamageHtml, commanderTax, commanderTaxBadges, commanderTaxHtml, goToPhase, libraryActions, looksDead, manaColors, manaGroups, manaCountersHtml, manaPipsHtml, pickMana, playerActions, preparedAction, preparedSpell, ptOf, quickCountersHtml, redo, setManaSources, splitStyle, phaseStrip, pipText, tapPick, tappedMana, undo, watchGame } from '/game.js';
+import { act, faceUpAction, actionButtons, askAbilityX, awardsHtml, recordsHtml, statsGridHtml, boostText, cardActions, cardArt, cardHtml, castAction, changeCounter, chooseOption, choiceShown, closeReveal, commanderDamage, commanderDamageBadges, commanderDamageHtml, commanderTax, commanderTaxBadges, commanderTaxHtml, goToPhase, libraryActions, looksDead, manaColors, manaGroups, manaCountersHtml, manaPipsHtml, pickMana, playerActions, preparedAction, preparedSpell, ptOf, quickCountersHtml, redo, setManaSources, splitStyle, phaseStrip, pipText, tapPick, tappedMana, undo, watchGame } from '/game.js';
 import { DICE_TRAY_SELECTOR, diceTrayClick, diceTrayHtml, flingFromPhone } from '/dice.js';
 
 const $ = id => document.getElementById(id);
@@ -763,7 +763,7 @@ $('game').onclick = e => {
     if (el.dataset.hint) return act(seatIndex, { kind: { untap: 'untapAll', draw: 'draw', pass: 'nextTurn', combat: 'combatDamage' }[el.dataset.hint] });
     if (el.dataset.hintCast) {
         const c = hintCard(+el.dataset.hintCast);
-        return c && (castPrepared(c) ? preparedAction(c) : castAction(c)).run(seatIndex);
+        return c && (c.faceUp && mine.battlefield.includes(c) ? faceUpAction(c) : castPrepared(c) ? preparedAction(c) : castAction(c)).run(seatIndex);
     }
     if (el.dataset.bfSeat) {
         bfSeat = +el.dataset.bfSeat;
@@ -1150,11 +1150,11 @@ const CV_FAN = 2; // cards shown either side of the one looked at, like the rest
 // An icon for each of a card's moves (by action id; the colors one gets its pip).
 const CV_ICONS = {
     cast: '✨', castHalf: '✨', castPaying: '💰', castPayingHalf: '💰', castPrepared: '📖', prepare: '📖', suspend: '⏳', play: '▶', playTapped: '⤵', playFaceDown: '🂠',
-    tap: '↷', transform: '🔄', faceDown: '🂠', dock: '⛲', undock: '⛲', copy: '🧬', reveal: '👁', detach: '⛓', remove: '🗑',
+    tap: '↷', transform: '🔄', faceDown: '🂠', turnFaceUp: '🔓', dock: '⛲', undock: '⛲', copy: '🧬', reveal: '👁', detach: '⛓', remove: '🗑',
     taxUp: '👑', taxDown: '👑', toHand: '✋', toGraveyard: '🪦', toExile: '🌀', toCommand: '👑', toGraveyardKeep: '🪦',
     toExileKeep: '🌀', toLibraryTop: '⤒', toLibraryBottom: '⤓',
 };
-const cvGroup = a => /^(to[A-Z]|remove$)/.test(a.id) ? 'move' : /^(cast|play|suspend|tapFor)/.test(a.id) ? 'play' : 'more';
+const cvGroup = a => /^(to[A-Z]|remove$)/.test(a.id) ? 'move' : /^(cast|play|suspend|tapFor|turnFaceUp)/.test(a.id) ? 'play' : 'more';
 
 /** Mana symbols in an action's label ("Cast {1}{G}") as colored pips. */
 const pips = html => html.replace(/\{([WUBRGC]|\d+|X)\}/g, (_, k) =>

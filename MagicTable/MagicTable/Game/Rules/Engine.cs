@@ -70,7 +70,7 @@ public static partial class Rules
 {
     /// <summary>A card's abilities; Havengul Lich's include the activated abilities it has borrowed this turn (after its own);
     /// then the ones other cards give it ("All Slivers have "..."", see <see cref="RefreshGrants"/>).</summary>
-    public static Ability[] Abilities(GameCard c) => c.FaceDown || c.Transformed ? []
+    public static Ability[] Abilities(GameCard c) => c.Transformed && !c.FaceDown ? []
         : Leveled(c, c.Borrowed is null && c.Granted.Length == 0 || c.TrueInfo != null ? c.Info.Abilities
         : [..c.Info.Abilities, ..c.Borrowed?.Abilities.Where(a => a is { Kind: AbilityKind.Activated, FromHand: false, FromGraveyard: false }) ?? [], ..c.Granted]);
 
@@ -105,7 +105,7 @@ public static partial class Rules
         {
             List<Ability>? granted = null;
             var mana = "";
-            if (grants.Count > 0 && !c.FaceDown && zone is Zone.Battlefield or Zone.Graveyard)
+            if (grants.Count > 0 && zone is Zone.Battlefield or Zone.Graveyard)
                 foreach (var (gp, source, e) in grants)
                 {
                     if (e.FromGraveyard != (zone == Zone.Graveyard)) continue;
@@ -137,7 +137,7 @@ public static partial class Rules
         if (!g.Players.SelectMany(p => p.Battlefield).Any(s => Abilities(s).Any(a => a.Kind == AbilityKind.Static
                 && a.Effects.Any(e => e is GrantKeywordEffect k && k.Keywords.Contains("devoid"))))) return;
         // Found first, set after: who gets it doesn't depend on who already has.
-        var given = g.Players.SelectMany(p => p.Battlefield).Where(c => !c.FaceDown && Granted(g, c, "devoid")).ToList();
+        var given = g.Players.SelectMany(p => p.Battlefield).Where(c => Granted(g, c, "devoid")).ToList();
         foreach (var c in given) c.GrantedDevoid = true;
     }
 
@@ -152,12 +152,12 @@ public static partial class Rules
                 && a.Info.Abilities.Any(x => x.Kind == AbilityKind.Static && x.Effects.Any(e => e is BecomeAttachedEffect)));
             if (aura == null)
             {
-                if (c.BecameBy != null) (c.Info, c.TrueInfo, c.BecameBy) = (c.TrueInfo ?? c.Info, null, null);
+                if (c.BecameBy != null) (c.Info, c.TrueInfo, c.BecameBy) = (c.Real, null, null);
                 continue;
             }
             if (c.BecameBy == aura.CardId) continue;
             var e = aura.Info.Abilities.Where(x => x.Kind == AbilityKind.Static).SelectMany(x => x.Effects).OfType<BecomeAttachedEffect>().First();
-            var real = c.TrueInfo ?? c.Info;
+            var real = c.Real;
             (c.TrueInfo, c.Info, c.BecameBy) = (real, e.Become(real), aura.CardId);
             c.TempKeywords.Clear();
             g.Notes.Add(e.Land ? Strings.Get("log.rules.becomesLand", new { card = c.Id.Name, aura = aura.Id.Name, types = e.Subtypes })
@@ -176,12 +176,12 @@ public static partial class Rules
     }
 
     public static bool HasSubtype(GameCard c, string type) =>
-        !c.FaceDown && (IsChangeling(c) && CardFilter.IsCreatureType(type)
-            || c.Type.IndexOf('—') is var dash and >= 0 && c.Type[(dash + 1)..].Split(" // ")[0].Split(' ').Contains(type));
+        IsChangeling(c) && CardFilter.IsCreatureType(type)
+            || c.Type.IndexOf('—') is var dash and >= 0 && c.Type[(dash + 1)..].Split(" // ")[0].Split(' ').Contains(type);
 
     /// <summary>Changeling (printed, or "gains all creature types"): it is every creature type.</summary>
     public static bool IsChangeling(GameCard c) =>
-        !c.FaceDown && (c.Info.Keywords.Contains("changeling") || c.TempKeywords.Contains("changeling") || c.AnimatedKeywords.Contains("changeling"));
+        c.Info.Keywords.Contains("changeling") || c.TempKeywords.Contains("changeling") || c.AnimatedKeywords.Contains("changeling");
 
     /// <summary>Creature types to choose from ("Choose a creature type"): those of the cards in the game the chooser can
     /// see, the ones on their battlefield first.</summary>
@@ -378,7 +378,6 @@ public static partial class Rules
     /// "Whenever this creature deals combat damage to a player or planeswalker" only (not "to a player").</summary>
     public static void DealtCombatDamageToWalker(GameState g, GameCard card, GamePlayer controller, int toSeat)
     {
-        if (card.FaceDown) return;
         var own = Abilities(card);
         for (var i = 0; i < own.Length; i++)
             if (own[i].Trigger is { Event: TriggerEvent.DealsCombatDamage, Self: true, Others: false, OrPlaneswalker: true } && ModeOk(card, own[i]))
@@ -389,7 +388,7 @@ public static partial class Rules
     /// creature deals damage to an opponent" (Hypnotic Specter). Combat damage goes through <see cref="DealtCombatDamage"/>.</summary>
     public static void DealtDamage(GameState g, GameCard source, int toSeat)
     {
-        if (source.FaceDown || g.TryFind(source.CardId) is not { Zone: Zone.Battlefield } f) return;
+        if (g.TryFind(source.CardId) is not { Zone: Zone.Battlefield } f) return;
         var own = Abilities(source);
         for (var i = 0; i < own.Length; i++)
             if (own[i].Trigger is { Event: TriggerEvent.DealsCombatDamage, Self: true, AnyDamage: true } t && !(t.ToOpponent && toSeat == f.Player.Seat) && ModeOk(source, own[i]))
@@ -405,19 +404,19 @@ public static partial class Rules
         if (n <= 0) return;
         GamePlayer Holder(GameCard c) => g.TryFind(c.CardId) is { } f ? (f.Zone == Zone.Battlefield ? f.Player : g.Player(c.Owner)) : g.Player(c.Owner);
         RefreshGrants(g);
-        if (to is { FaceDown: false })
+        if (to != null)
         {
             var own = Abilities(to);
             for (var i = 0; i < own.Length; i++)
                 if (own[i].Trigger is { Event: TriggerEvent.IsDealtDamage, Self: true } && ModeOk(to, own[i]))
                     Queue(g, Holder(to).Seat, to, i, to.CardId, n);
         }
-        bool Counts(TriggerSpec t) => (!t.CombatOnly || combat) && (!t.ToCreature || to != null && IsCreature(to));
-        if (!source.FaceDown)
+        bool Counts(TriggerSpec t) => (!t.CombatOnly || combat) && (!t.ToCreature || to != null && IsCreature(to)) && (!t.ToBlocker || to != null && source.BlockedTurn == g.Turn && source.BlockedBy.Contains(to.CardId));
         {
             var own = Abilities(source);
             for (var i = 0; i < own.Length; i++)
-                if (own[i].Trigger is { Event: TriggerEvent.DealsDamage, Self: true } t && Counts(t) && ModeOk(source, own[i]))
+                if (own[i].Trigger is { Event: TriggerEvent.DealsDamage, Self: true } t && Counts(t) && ModeOk(source, own[i])
+                    && !(t.OneOrMore && !g.TriggeredTogether.Add((source.CardId, i))))
                     Queue(g, Holder(source).Seat, source, i, to?.CardId ?? source.CardId, n, to == null ? toSeat : null);
         }
         // Its aura or equipment: "Whenever enchanted creature deals damage".
@@ -745,7 +744,7 @@ public static partial class Rules
     /// controller gives that one a +1/+1 counter. Done straight away (it's never optional).</summary>
     private static void Evolve(GameState g, GameCard card, GamePlayer controller)
     {
-        if (!IsCreature(card) || card.FaceDown) return;
+        if (!IsCreature(card)) return;
         var (p, t) = (Power(g, controller, card) ?? 0, Toughness(g, controller, card, false) ?? 0);
         foreach (var e in controller.Battlefield.Where(c => c != card && IsCreature(c) && !c.FaceDown && c.Info.Keywords.Contains("evolve")).ToList())
         {
@@ -840,7 +839,7 @@ public static partial class Rules
 
     /// <summary>Auras attached to <paramref name="host"/> (they go to the graveyard when it leaves). Equipment stays.</summary>
     public static List<GameCard> AurasOn(GameState g, GameCard host) => g.Players.SelectMany(p => p.Battlefield)
-        .Where(c => c.AttachedTo == host.CardId && c.Info.FrontType.Contains("Aura")).ToList();
+        .Where(c => c.AttachedTo == host.CardId && (c.Info.FrontType + c.ExtraTypes).Contains("Aura")).ToList();
 
     /// <summary>Animate Dead and the like: its creature is sacrificed when it leaves.</summary>
     public static bool SacrificesHost(GameCard aura) =>
@@ -907,7 +906,7 @@ public static partial class Rules
     /// <summary>Printed, gained until end of turn, or given by another card ("Rats you control have deathtouch",
     /// "Equipped creature has trample").</summary>
     public static bool HasKeyword(GameState g, GameCard c, string keyword) =>
-        !c.FaceDown && (c.Info.Keywords.Contains(keyword) || c.TempKeywords.Contains(keyword) || c.AnimatedKeywords.Contains(keyword) || c.Counters.GetValueOrDefault(keyword) > 0 || Granted(g, c, keyword));
+        c.Info.Keywords.Contains(keyword) || c.TempKeywords.Contains(keyword) || c.AnimatedKeywords.Contains(keyword) || c.Counters.GetValueOrDefault(keyword) > 0 || Granted(g, c, keyword);
 
     private static bool Granted(GameState g, GameCard c, string keyword) => GrantedKeywords(g, c).Contains(keyword);
 
@@ -942,18 +941,18 @@ public static partial class Rules
         || e.Filter is { Types.Length: 0 } pf && pf.NoneOf.Contains("Instant");
 
     /// <summary>Every keyword it has right now, printed, gained until end of turn or given by another card, each
-    /// once; none for a face-down card. Keyword counters (a flying counter) are left to <see cref="GameCard.Counters"/>.</summary>
-    public static string[] KeywordsOf(GameState g, GameCard c) => c.FaceDown ? []
-        : c.Info.Keywords.Concat(c.TempKeywords).Concat(c.AnimatedKeywords).Concat(GrantedKeywords(g, c)).Distinct().ToArray();
+    /// once. Keyword counters (a flying counter) are left to <see cref="GameCard.Counters"/>.</summary>
+    public static string[] KeywordsOf(GameState g, GameCard c) =>
+        c.Info.Keywords.Concat(c.TempKeywords).Concat(c.AnimatedKeywords).Concat(GrantedKeywords(g, c)).Distinct().ToArray();
 
     /// <summary>How many instances of a keyword it has, for keywords that trigger once for each (prowess): every one
     /// printed, gained and given by another card.</summary>
-    public static int KeywordCount(GameState g, GameCard c, string keyword) => c.FaceDown ? 0
-        : c.Info.Keywords.Concat(c.TempKeywords).Concat(c.AnimatedKeywords).Concat(GrantedKeywords(g, c)).Count(k => k == keyword);
+    public static int KeywordCount(GameState g, GameCard c, string keyword) =>
+        c.Info.Keywords.Concat(c.TempKeywords).Concat(c.AnimatedKeywords).Concat(GrantedKeywords(g, c)).Count(k => k == keyword);
 
     /// <summary>The total N of a keyword with a number, printed or given ("poisonous 1", "afflict 2"); 0 if it has none.</summary>
-    public static int KeywordAmount(GameState g, GameCard c, string keyword) => c.FaceDown ? 0
-        : c.Info.Keywords.Concat(c.TempKeywords).Concat(GrantedKeywords(g, c))
+    public static int KeywordAmount(GameState g, GameCard c, string keyword) =>
+        c.Info.Keywords.Concat(c.TempKeywords).Concat(GrantedKeywords(g, c))
             .Sum(k => k.StartsWith(keyword + " ") && int.TryParse(k[(keyword.Length + 1)..], out var n) ? n : 0);
 
     // ---- Protection ----
@@ -1078,7 +1077,7 @@ public static partial class Rules
         // Decayed: "It can't block."
         if (blocker.CantBlockTurn == g.Turn || HasKeyword(g, blocker, "decayed")) return Strings.Get("error.block.cant", new { card = blocker.FaceDown ? Strings.Get("card.aFaceDown") : blocker.Id.Name });
         // "This creature can't be blocked", "... by creatures with power 2 or less", Den Protector.
-        if (!attacker.FaceDown && g.TryFind(attacker.CardId) is { } eva && g.TryFind(blocker.CardId) is { } evb)
+        if (g.TryFind(attacker.CardId) is { } eva && g.TryFind(blocker.CardId) is { } evb)
             foreach (var e in Abilities(attacker).Where(a => a.Kind == AbilityKind.Static).SelectMany(a => a.Effects).OfType<EvasionEffect>())
             {
                 var bp = Power(g, evb.Player, blocker) ?? 0;
@@ -1092,7 +1091,7 @@ public static partial class Rules
                 if ((Power(g, blf.Player, blocker) ?? 0) < (Power(g, atf.Player, champ) ?? 0))
                     return Strings.Get("error.block.champion", new { card = blocker.FaceDown ? Strings.Get("card.aFaceDown") : blocker.Id.Name, champion = champ.Id.Name });
         var landTypes = ManaPayment.AllLandTypes(g);
-        foreach (var kw in attacker.FaceDown ? [] : attacker.Info.Keywords.Where(k => k.EndsWith("walk") && k.Length > 4))
+        foreach (var kw in attacker.Info.Keywords.Where(k => k.EndsWith("walk") && k.Length > 4))
         {
             var type = char.ToUpperInvariant(kw[0]) + kw[1..^4];
             if (defender.Battlefield.Any(l => l.Type.Contains("Land") && (l.Type.Contains(type) || landTypes.Contains(type))))
@@ -1101,7 +1100,7 @@ public static partial class Rules
         // Shifting Sliver: "Slivers can't be blocked except by Slivers".
         foreach (var e in g.Players.SelectMany(p => p.Battlefield).Where(s => !s.FaceDown)
                      .SelectMany(s => Abilities(s).Where(a => a.Kind == AbilityKind.Static).SelectMany(a => a.Effects)).OfType<BlockOnlyByEffect>())
-            if (!attacker.FaceDown && e.Attackers.Matches(attacker) && (blocker.FaceDown || !e.Blockers.Matches(blocker)))
+            if (e.Attackers.Matches(attacker) && !e.Blockers.Matches(blocker))
                 return Strings.Get("error.block.onlyBy", new { card = name, what = string.Join(" ", e.Blockers.Types) });
         if (ProtectedFrom(g, attacker, blocker) is { } prot)
             return Strings.Get("error.block.protection", new { card = name, what = prot, blocker = blocker.FaceDown ? Strings.Get("card.aFaceDown") : blocker.Id.Name });
@@ -1125,8 +1124,11 @@ public static partial class Rules
     public static void Sacrifice(GameState g, int seat, GameCard card)
     {
         var controller = g.Player(seat);
+        var faceDown = card.FaceDown;
         new MoveAction(card.CardId, Zone.Graveyard) { Seat = seat }.Apply(g);
+        card.LeftFaceDown = faceDown;
         Fire(g, TriggerEvent.Sacrificed, card, controller);
+        card.LeftFaceDown = false;
     }
 
     /// <summary>A token was made (Mirkwood Bats: "Whenever you create ... a token").</summary>
@@ -1341,8 +1343,8 @@ public static partial class Rules
     /// <summary>A waiting entry that isn't one of the card's printed abilities (exploit, enlist, a vote).</summary>
     public static void Custom(GameState g, int seat, GameCard source, Ability ab, int? eventCard = null, int x = 0)
     {
-        g.Pending.Add(new PendingTrigger(g.NextPendingId++, seat, source.CardId, source.Id.Name, source.Info, -1, eventCard, x, Custom: ab) { Turn = g.Turn });
-        g.Triggered.Add(source.Id.Name);
+        g.Pending.Add(new PendingTrigger(g.NextPendingId++, seat, source.CardId, Shown(source), source.Info, -1, eventCard, x, Custom: ab) { Turn = g.Turn });
+        g.Triggered.Add(Shown(source));
     }
 
     /// <summary>Its creature types and other subtypes ("Human", "Soldier").</summary>
@@ -1450,7 +1452,7 @@ public static partial class Rules
         // controller of the card that set it off, unless the event says otherwise.
         eventSeat ??= controller.Seat;
         // Its own: "When this creature enters/dies/attacks", "Whenever a creature you control dies" (itself included).
-        var own = card.FaceDown ? [] : Abilities(card);
+        var own = Abilities(card);
         for (var i = 0; i < own.Length; i++)
         {
             // Made attached (Royal Role): no "what to enchant" choice.
@@ -1517,8 +1519,8 @@ public static partial class Rules
             && source.OnceTurns.GetValueOrDefault(ability) == g.Turn) return;
         // Not its own (given by another card): kept as it is now.
         var extra = ability >= source.Info.Abilities.Length && Abilities(source) is var all && ability < all.Length ? all[ability] : null;
-        g.Pending.Add(new PendingTrigger(g.NextPendingId++, seat, source.CardId, source.Id.Name, source.Info, ability, eventCard, x, EventSeat: eventSeat) { Turn = g.Turn, Extra = extra });
-        g.Triggered.Add(source.Id.Name);
+        g.Pending.Add(new PendingTrigger(g.NextPendingId++, seat, source.CardId, Shown(source), source.Info, ability, eventCard, x, EventSeat: eventSeat) { Turn = g.Turn, Extra = extra });
+        g.Triggered.Add(Shown(source));
     }
 
     /// <summary>A spell was cast: its effects wait for the caster to pick targets and resolve it.</summary>
@@ -1540,7 +1542,7 @@ public static partial class Rules
         var players = g.Players.Where(p => spec.OnlySeat is { } only ? p.Seat == only : IsWhose(spec.Whose, p.Seat, seat)).ToList();
         // Shroud: no one's spells or abilities target it; hexproof: no opponent's.
         var targeted = spec.Zone == Zone.Battlefield && Regex.IsMatch(spec.Prompt, @"\btarget\b", RegexOptions.IgnoreCase);
-        bool Targetable(GameCard c, GamePlayer p) => !targeted || c.FaceDown
+        bool Targetable(GameCard c, GamePlayer p) => !targeted
             || !HasKeyword(g, c, "shroud") && !(p.Seat != seat && HasKeyword(g, c, "hexproof")) && ProtectedFrom(g, c, source) == null;
         string Label(GameCard c, GamePlayer p) =>
             (c.FaceDown && p.Seat != seat ? Strings.Get("card.faceDownTitle") : c.Id.Name) +
@@ -2132,8 +2134,8 @@ public static partial class Rules
                 .SelectMany(a => Abilities(a).Where(x => x.Kind == AbilityKind.Static).SelectMany(x => x.Effects)).OfType<CantEffect>().Where(e => e.Attached));
 
     /// <summary>Fog Bank: no combat damage is dealt to it or by it.</summary>
-    public static bool NoCombatDamage(GameCard c) => !c.FaceDown
-        && Abilities(c).Any(a => a.Kind == AbilityKind.Static && a.Effects.OfType<PreventCombatDamageSelfEffect>().Any());
+    public static bool NoCombatDamage(GameCard c) =>
+        Abilities(c).Any(a => a.Kind == AbilityKind.Static && a.Effects.OfType<PreventCombatDamageSelfEffect>().Any());
 
     /// <summary>The Vows: the players <paramref name="c"/> can't attack (an aura of theirs on it says "can't attack you").</summary>
     public static IEnumerable<int> CantAttackSeats(GameState g, GameCard c) =>
@@ -2173,7 +2175,7 @@ public static partial class Rules
     /// <summary>Current power; null when not a number (*).</summary>
     public static int? Power(GameState g, GamePlayer controller, GameCard c)
     {
-        var printed = c.FaceDown ? "2" : c.Animated != null ? c.AnimatedP.ToString() : CardInfo.Face(c.Info.Power, c.Transformed && c.Id.IsDoubleFaced);
+        var printed = c.Animated != null ? c.AnimatedP.ToString() : CardInfo.Face(c.Info.Power, c.Transformed && c.Id.IsDoubleFaced);
         if (!int.TryParse(printed, out var pw))
         {
             if (BaseStat(g, controller, c, true) is not { } bp) return null;
@@ -2189,7 +2191,6 @@ public static partial class Rules
     /// <summary>Power or toughness printed as *, from the card's own "power and toughness are each equal to ..."; null if it has none.</summary>
     private static int? BaseStat(GameState g, GamePlayer controller, GameCard c, bool power)
     {
-        if (c.FaceDown) return null;
         foreach (var e in Abilities(c).Where(a => a.Kind == AbilityKind.Static).SelectMany(a => a.Effects).OfType<BaseStatEffect>())
             if (power ? e.Power : e.Toughness || e.PlusT > 0)
                 return CountX(g, controller.Seat, e.Count, c) + (power ? 0 : e.PlusT);
@@ -2199,7 +2200,7 @@ public static partial class Rules
     /// <summary>Current toughness, with or without damage; null when not a number (*).</summary>
     public static int? Toughness(GameState g, GamePlayer controller, GameCard c, bool withDamage)
     {
-        var printed = c.FaceDown ? "2" : c.Animated != null ? c.AnimatedT.ToString() : CardInfo.Face(c.Info.Toughness, c.Transformed && c.Id.IsDoubleFaced);
+        var printed = c.Animated != null ? c.AnimatedT.ToString() : CardInfo.Face(c.Info.Toughness, c.Transformed && c.Id.IsDoubleFaced);
         if (!int.TryParse(printed, out var t))
         {
             if (BaseStat(g, controller, c, false) is not { } bt) return null;

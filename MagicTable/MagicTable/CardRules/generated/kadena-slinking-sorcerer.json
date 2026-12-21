@@ -25,8 +25,28 @@
       {
         "kind": "triggered",
         "text": "Whenever a face-down creature you control enters, draw a card.",
-        "effects": [],
-        "choices": []
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true,
+          "others": true,
+          "filter": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": "",
+            "faceDown": true
+          },
+          "whose": "you"
+        }
       }
     ],
     "colors": "UBG",

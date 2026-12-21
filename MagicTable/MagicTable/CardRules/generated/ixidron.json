@@ -25,7 +25,26 @@
       {
         "kind": "static",
         "text": "Ixidron's power and toughness are each equal to the number of face-down creatures on the battlefield.",
-        "effects": [],
+        "effects": [
+          {
+            "effect": "baseStat",
+            "count": {
+              "yours": {
+                "types": [
+                  "creature"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": "",
+                "faceDown": true
+              },
+              "allPlayers": true
+            },
+            "power": true,
+            "toughness": true
+          }
+        ],
+        "supported": true,
         "choices": []
       }
     ],

@@ -30,7 +30,22 @@ public sealed class GameCard
     public required int CardId;
     public required int Owner; // SeatIndex
     public required MtgCardId Id;
-    public required CardInfo Info;
+    /// <summary>What it is now: a plain 2/2 creature while face down, else its printed face (<see cref="Real"/>), or what
+    /// an effect made of it (Turn to Frog, Lignify; face down too).</summary>
+    public required CardInfo Info
+    {
+        get => (FaceDown || LeftFaceDown) && TrueInfo == null ? CardInfo.FaceDown : info;
+        set => info = value;
+    }
+    private CardInfo info = CardInfo.Unknown;
+    /// <summary>What is on the other side of a face-down card; the same as <see cref="Info"/> for a face-up one.</summary>
+    public CardInfo Real => TrueInfo ?? info;
+    /// <summary>Put onto the battlefield face down by manifesting it: it can be turned face up for its mana cost if it's a
+    /// creature card (<see cref="FaceDownCards"/>). Until it is turned face up or leaves.</summary>
+    public bool Manifested;
+    /// <summary>It left the battlefield face down: set only while what looks at it leaving ("whenever a face-down creature
+    /// dies") is looked for, when it is face up in another zone already.</summary>
+    public bool LeftFaceDown;
     public string Type => Info.Type + ExtraTypes + TempTypes; // MTGJson type line, "" for tokens without one
     /// <summary>Types it has for now: crewed or stationed (" Creature"), or a land that became a creature (" Creature Elemental").</summary>
     public string TempTypes => (Crewed || Stationed || DiedAsCreature ? " Creature" : "") + (Animated != null ? " Creature " + Animated : "");
@@ -132,7 +147,19 @@ public sealed class GameCard
     public int TimesCast; // commanders: casts from the command zone so far; each adds {2} to the next (commander tax)
 
     // Only meaningful on the battlefield; reset when the card leaves it.
-    public bool Tapped, FaceDown, Transformed;
+    public bool Tapped, Transformed;
+    /// <summary>A 2/2 creature with nothing else to it (<see cref="CardInfo.FaceDown"/>). Turning face down starts without
+    /// keywords gained until end of turn; it can gain others after that.</summary>
+    public bool FaceDown
+    {
+        get => faceDown;
+        set
+        {
+            if (value && !faceDown) TempKeywords.Clear();
+            faceDown = value;
+        }
+    }
+    private bool faceDown;
     public double X, Y; // center, 0..1 across the controller's battlefield, as that player sees it (y = 1 is their edge)
     public int Z;
     public SortedDictionary<string, int> Counters = new();
@@ -251,7 +278,7 @@ public sealed class GameCard
     /// <summary>Devoid it was given, not printed: a card printed with devoid already has no <see cref="CardInfo.Colors"/>.</summary>
     public bool GainedDevoid => GrantedDevoid || TempKeywords.Contains("devoid") || AnimatedKeywords.Contains("devoid");
     /// <summary>Its colors now (WUBRG letters): none while face down; devoid takes its own away, not the ones an effect adds.</summary>
-    public string Colors => FaceDown ? "" : (GainedDevoid ? "" : Info.Colors ?? "") + ExtraColors;
+    public string Colors => (GainedDevoid ? "" : Info.Colors ?? "") + ExtraColors;
 
     public GameCard Clone()
     {
@@ -274,7 +301,7 @@ public sealed class GameCard
     {
         if (TrueInfo is { } real) (Info, TrueInfo) = (real, null);
         BecameBy = null;
-        Tapped = FaceDown = Transformed = Docked = Crewed = HomeDocked = Monstrous = Prepared = false;
+        Tapped = faceDown = Transformed = Docked = Crewed = HomeDocked = Monstrous = Prepared = Manifested = false;
         Animated = null;
         AnimatedForever = false;
         AnimatedKeywords = [];

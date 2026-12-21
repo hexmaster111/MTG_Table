@@ -128,6 +128,7 @@ public static partial class Parser
     /// <summary>Clauses read before the ones in <see cref="Clause"/>; null if none of these.</summary>
     private static Effect? ClauseMore(string s, State st)
     {
+        if (FaceDownClause(s, st) is { } faceDown) return faceDown;
         Match m;
         var self = st.Self;
         int N(string w) => w.Equals("X", StringComparison.OrdinalIgnoreCase) ? -1 : Number(w) ?? 1;
@@ -409,7 +410,7 @@ public static partial class Parser
             var may = Regex.IsMatch(text, @"^you may ", I);
             if (may) text = text[8..];
             var before = st.Choices.Count;
-            if (ChunkText(text, st) is { } e) return (e, k, may);
+            if ((FaceDownChunk(text, st) ?? ChunkText(text, st)) is { } e) return (e, k, may);
             st.Choices.RemoveRange(before, st.Choices.Count - before);
         }
         return null;
@@ -512,6 +513,7 @@ public static partial class Parser
         if ((m = Regex.Match(c, @"^you control no (?<f>[\w ,+/-]+?)$")).Success && CardFilter.Parse(m.Groups["f"].Value) is { Loose: false } f0)
             return new StateCond("controlNone", 0, f0);
         if ((m = Regex.Match(c, @"^you have (?<n>\d+) or more life$")).Success) return new StateCond("life", int.Parse(m.Groups["n"].Value));
+        if (Regex.IsMatch(c, $"^{self} is tapped$")) return new StateCond("tapped");
         if (Regex.IsMatch(c, @"^you have no cards in (?:your )?hand$")) return new StateCond("handEmpty");
         if (Regex.IsMatch(c, @"^you cast it from your hand$")) return new StateCond("castFromHand");
         if ((m = Regex.Match(c, @"^you gained (?:(?<n>\d+) or more )?life this turn$")).Success) return new StateCond("gainedLife", m.Groups["n"].Success ? int.Parse(m.Groups["n"].Value) : 1);

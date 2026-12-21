@@ -17,10 +17,11 @@
         "text": "Whenever you cast a colorless creature spell, manifest the top card of your library.",
         "effects": [
           {
-            "effect": "byHand",
-            "text": "manifest the top card of your library."
+            "effect": "manifest",
+            "n": 1
           }
         ],
+        "supported": true,
         "choices": [],
         "trigger": {
           "event": "cast",

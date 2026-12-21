@@ -56,7 +56,12 @@ public record CardView(
     int? AttackWalker = null, // in combat: the planeswalker it attacks (of AttackTarget), while that is still on the battlefield
     string? KickerExtra = null, // its kicker's cost that isn't mana ("Return a land you control to its owner's hand"; hidden cards: null)
     bool Gift = false, // the kicker is a gift ("Gift a card": KickerExtra), asked as a promise
-    PreparedView? Prepare = null); // battlefield: its prepare spell, castable (a copy) while it is prepared
+    PreparedView? Prepare = null, // battlefield: its prepare spell, castable (a copy) while it is prepared
+    FaceUpView? FaceUp = null); // battlefield, face down, for its controller: turning it face up by paying for it
+
+/// <summary>Turning a face-down permanent face up (Game/Rules/FaceDown.cs): what it costs, why it can't be paid now
+/// (null: it can), and the mana the game would tap.</summary>
+public record FaceUpView(string Cost, string? Blocked = null, int[]? PayWith = null);
 
 /// <summary>A creature's prepare spell (Game/Rules/Preparing). For its controller's phone, while prepared:
 /// <paramref name="Blocked"/> says why the copy can't be cast now (null: it can), <paramref name="PayWith"/> the mana the
@@ -676,6 +681,8 @@ public static class TableGame
         var hidden = c.FaceDown && viewer != (controller ?? c.Owner);
         var cast = CastCheckFor(g, c, viewer, controller);
         var back = c.Transformed && c.Id.IsDoubleFaced;
+        // Face down: who may look at it sees what it is.
+        var info = c.FaceDown ? c.Real : c.Info;
         // A Spacecraft on the battlefield has power and toughness only once it's a creature.
         var unstationed = controller != null && c.Info.StationCreature > 0 && !Rules.IsCreature(c);
         string? Name(int id) =>
@@ -687,7 +694,7 @@ public static class TableGame
             hidden || c.Id.ArtUuid == "" ? null : c.Id.ArtUuid,
             c.Id.CardBackUuid,
             !hidden && c.Id.IsDoubleFaced,
-            hidden ? null : c.Type,
+            hidden ? null : c.FaceDown && controller == null ? info.Type : c.Type,
             c.IsToken, c.Tapped, c.FaceDown, c.Transformed, c.X, c.Y, c.Z,
             new Dictionary<string, int>(c.Counters),
             c.IsCommander, c.TimesCast * CommanderTaxAction.PerCast,
@@ -701,7 +708,7 @@ public static class TableGame
                 .ToArray(),
             hidden ? "" : ManaPayment.Produces(c, ManaPayment.AllLandTypes(g)),
             c.Docked, c.AttachedTo, controller != null && c.InCombat, c.AttackTarget,
-            hidden ? null : c.Info.ManaCost,
+            hidden ? null : info.ManaCost,
             hidden ? "" : ManaUnitsShown(g, c),
             AbilitiesOf(g, c, viewer, controller),
             controller is { } sc && g.Players.FirstOrDefault(p => p.Seat == sc) is { } sp && Rules.Sick(g, sp, c),
@@ -723,7 +730,15 @@ public static class TableGame
             controller != null && c.InCombat ? Rules.AttackedWalker(g, c)?.CardId : null,
             hidden ? null : KickerShown(g, c, controller)?.Extra,
             !hidden && KickerShown(g, c, controller) is { Gift: not null },
-            controller is { } pc && !hidden ? PreparedOf(g, c, viewer, pc) : null);
+            controller is { } pc && !hidden ? PreparedOf(g, c, viewer, pc) : null,
+            controller is { } fc && !hidden ? FaceUpOf(g, c, fc) : null);
+    }
+
+    private static FaceUpView? FaceUpOf(GameState g, GameCard c, int controller)
+    {
+        if (FaceDownCards.CostOf(c) is not { } cost) return null;
+        try { return new FaceUpView(cost, PayWith: FaceDownCards.Check(g, controller, c).Tapped.Select(t => t.CardId).ToArray()); }
+        catch (GameRuleException ex) { return new FaceUpView(cost, ex.Message); }
     }
 
     private static PreparedView? PreparedOf(GameState g, GameCard c, int? viewer, int controller)
