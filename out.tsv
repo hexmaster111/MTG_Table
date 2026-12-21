@@ -1,0 +1,921 @@
+status	keyword	kind	cards	gap_cards	in_code	examples
+UNSUPPORTED	Partner	keyword	151	4	False	Akroma, Vision of Ixidor; Enolc, Perfect Clone; Gorm the Great; Virtus the Veiled
+UNSUPPORTED	Devoid	keyword	134	0	False	Abstruse Appropriation; Abstruse Interference; Adverse Conditions; Angelic Aberration
+UNSUPPORTED	Prowess	keyword	99	3	False	Bria, Riptide Rogue; Cursed Firebreathing Yogurt; Sokka, Tenacious Tactician
+UNSUPPORTED	Cumulative upkeep	keyword	82	29	False	Aboroth; Arctic Nishoba; Balduvian Fallen; Braid of Fire
+UNSUPPORTED	Prepared	keyword	73	72	False	Abigale, Poet Laureate // Heroic Stanza; Adventurous Eater // Have a Bite; Biblioplex Tomekeeper; Blazing Firesinger // Seething Song
+UNSUPPORTED	Station	keyword	67	1	False	Infinite Guideline Station
+UNSUPPORTED	Manifest	keyword	61	60	False	Abhorrent Oculus; Arashin War Beast; Bashful Beastie; Break Down the Door
+UNSUPPORTED	Explore	keyword	58	2	False	Topography Tracker; Twists and Turns // Mycoid Maze
+UNSUPPORTED	Partner with	keyword	58	2	False	Gorm the Great; Virtus the Veiled
+UNSUPPORTED	Foretell	keyword	51	0	False	Alrund's Epiphany; Augury Raven; Battle Mammoth; Behold the Multiverse
+UNSUPPORTED	Infect	keyword	48	4	False	Hand of the Praetors; Happy Dead Squirrel; Old Way Phyrexian; Phyrexian Swarmlord
+UNSUPPORTED	Heroic	ability word	45	45	False	Agent of the Fates; Akroan Conscriptor; Akroan Crusader; Akroan Line Breaker
+UNSUPPORTED	Disguise	keyword	43	1	False	Fugitive Codebreaker
+UNSUPPORTED	Plot	keyword	41	1	False	Fblthp, Lost on the Range
+UNSUPPORTED	Fear	keyword	40	0	False	Arcbound Fiend; Avatar of Woe; Cateran Enforcer; Commander Greven il-Vec
+UNSUPPORTED	Shadow	keyword	40	6	False	Dauthi Ghoul; Dauthi Warlord; Lyna, Veil of Vengeance; Spirit en-Dal
+UNSUPPORTED	Bushido	keyword	38	3	False	Sensei Golden-Tail; Slimy Burrito Illusion; Takeno, Samurai General
+UNSUPPORTED	Cascade	keyword	38	4	False	Aurora Phoenix; Imoti, Celebrant of Bounty; Quandrix, the Proof; The First Sliver
+UNSUPPORTED	Venture into the dungeon	keyword	38	38	False	Acererak the Archlich; Bar the Gate; Barrowin of Clan Undurr; Clattering Skeletons
+UNSUPPORTED	Channel	ability word	37	37	False	Action News Crew; Arashi, the Sky Asunder; Bamboo Grove Archer; Born to Drive
+UNSUPPORTED	Daybound	keyword	36	0	False	Arlinn, the Pack's Hope // Arlinn, the Moon's Fury; Avabruck Caretaker // Hollowhenge Huntmaster; Ballista Watcher // Ballista Wielder; Baneblade Scoundrel // Baneclaw Marauder
+UNSUPPORTED	Earthbend	keyword	36	35	False	Avatar Kyoshi, Earthbender; Ba Sing Se; Badgermole; Badgermole Cub
+UNSUPPORTED	Exert	keyword	36	34	False	Ahn-Crop Champion; Ahn-Crop Crasher; Anep, Vizier of Hazoret; Angel of Condemnation
+UNSUPPORTED	Incubate	keyword	36	34	False	Assimilate Essence; Blight Titan; Blighted Burgeoning; Bloated Processor
+UNSUPPORTED	Empower Jace	keyword	35	35	False	Academic Ascent; Arcane Amphisbaena; Avatar of Burgeoning Echoes; Campus Crier
+UNSUPPORTED	Exalted	keyword	35	3	False	Order of Sacred Dusk; Sublime Archangel; Urza's Dark Cannonball
+UNSUPPORTED	Nightbound	keyword	35	0	False	Arlinn, the Pack's Hope // Arlinn, the Moon's Fury; Avabruck Caretaker // Hollowhenge Huntmaster; Ballista Watcher // Ballista Wielder; Baneblade Scoundrel // Baneclaw Marauder
+UNSUPPORTED	Rebound	keyword	35	0	False	Artful Maneuver; Blessed Reincarnation; Blossoming Calm; Center Soul
+UNSUPPORTED	Heal	keyword	34	0	False	Accursed Duneyard; Ancient Silverback; Asceticism; Consecrated by Blood
+UNSUPPORTED	Discover	keyword	33	31	False	Aloy, Savior of Meridian; Ashaya's Enduring Bond; Buried Treasure; Caparocti Sunborn
+UNSUPPORTED	Entwine	keyword	33	2	False	Betrayal of Flesh; Solar Tide
+UNSUPPORTED	Choose a background	keyword	32	0	False	Abdel Adrian, Gorion's Ward; Alora, Merry Thief; Amber Gristle O'Maul; Baeloth Barrityl, Entertainer
+UNSUPPORTED	Saddle	keyword	32	0	False	Alacrian Jaguar; Archmage's Newt; Autarch Mammoth; Bounding Felidar
+UNSUPPORTED	Splice	keyword	32	9	False	Everdream; Fell Beast's Shriek; Horobi's Whisper; Hundred-Talon Strike
+UNSUPPORTED	Warp	keyword	32	1	False	Timeline Culler
+UNSUPPORTED	Horsemanship	keyword	31	2	False	Herald of Hoofbeats; The Dilu Horse
+UNSUPPORTED	Open an Attraction	keyword	31	30	False	"Lifetime" Pass Holder; Coming Attraction; Command Performance; Complaints Clerk
+UNSUPPORTED	Ascend	keyword	30	1	False	Windy City Aven
+UNSUPPORTED	Delve	keyword	30	1	False	Soulflayer
+UNSUPPORTED	Flanking	keyword	30	4	False	Cavalry Master; Knight of Valor; Riftmarked Knight; Telim'Tor
+UNSUPPORTED	Manifest dread	keyword	30	30	False	Abhorrent Oculus; Bashful Beastie; Break Down the Door; Conductive Machete
+UNSUPPORTED	Clash	keyword	29	29	False	Adder-Staff Boggart; Bog Hoodlums; Broken Ambitions; Captivating Glance
+UNSUPPORTED	Blight	keyword	28	18	False	Auntie Ool, Cursewretch; Blighted Blackthorn; Boggart Mischief; Champion of the Weird
+UNSUPPORTED	Waterbend	keyword	28	19	False	Aang's Iceberg; Aang, Swift Savior // Aang and La, Ocean's Fury; Benevolent River Spirit; Flexible Waterbender
+UNSUPPORTED	Doctor's companion	keyword	27	1	False	Rose Noble
+UNSUPPORTED	Sneak	keyword	27	4	False	Karai, Future of the Foot; Leonardo, Leader in Blue; The Last Ronin's Technique; Turncoat Kunoichi
+UNSUPPORTED	Banding	keyword	26	1	False	Chatzuk, Mighty Guitarist
+UNSUPPORTED	Firebending	keyword	26	4	False	Fire Lord Zuko; Firebending Student; Sun Warriors; Zuko, Firebending Master
+UNSUPPORTED	Level Up	keyword	26	0	False	Beastbreaker of Bala Ged; Brimstone Mage; Caravan Escort; Coralhelm Commander
+UNSUPPORTED	Soulbond	keyword	26	1	False	Mirage Phalanx
+UNSUPPORTED	Soulshift	keyword	26	0	False	Body of Jukai; Burr Grafter; Crawling Filth; Deathknell Kami
+UNSUPPORTED	Wither	keyword	26	1	False	Spinerock Tyrant
+UNSUPPORTED	Adapt	keyword	25	24	False	Aeromunculus; Basking Broodscale; Benthic Biomancer; Cursed Wombat
+UNSUPPORTED	Assemble	keyword	25	9	False	Finders, Keepers; First Pick; Incite Insight; Midlife Upgrade
+UNSUPPORTED	Craft	keyword	24	9	False	Altar of the Wretched // Wretched Bonemass; Eye of Ojer Taq // Apex Observatory; Ore-Rich Stalactite // Cosmium Catalyst; Paleontologist's Pick-Axe // Dinosaur Headdress
+UNSUPPORTED	Modular	keyword	24	3	False	Arcbound Overseer; Blaster, Combat DJ // Blaster, Morale Booster; Zabaz, the Glimmerwasp
+UNSUPPORTED	Behold	keyword	23	13	False	Champion of the Clachan; Champion of the Path; Champion of the Weird; Champions of the Perfect
+UNSUPPORTED	Bloodthirst	keyword	23	1	False	Bloodlord of Vaasgoth
+UNSUPPORTED	Devour	keyword	23	1	False	Thromok the Insatiable
+UNSUPPORTED	Improvise	keyword	23	1	False	Ironheart, Clever Champion
+UNSUPPORTED	Myriad	keyword	23	0	False	Banshee of the Dread Choir; Battle Angels of Tyr; Broodbirth Viper; Caller of the Pack
+UNSUPPORTED	Collect evidence	keyword	22	16	False	Axebane Ferox; Conspiracy Unraveler; Crimestopper Sprite; Detective's Phoenix
+UNSUPPORTED	Dash	keyword	22	1	False	Warbringer
+UNSUPPORTED	Vanishing	keyword	22	0	False	Aven Riftwatcher; Calciderm; Chronozoa; Crack in Time
+UNSUPPORTED	Learn	keyword	21	20	False	Academic Dispute; Arcane Subtraction; Cram Session; Divide by Zero
+UNSUPPORTED	Mentor	keyword	21	1	False	Goblin Coward Parade
+UNSUPPORTED	Spree	keyword	21	0	False	Caught in the Crossfire; Dance of the Tumbleweeds; Explosive Derailment; Final Showdown
+UNSUPPORTED	Bargain	keyword	20	0	False	Agatha's Champion; Archon's Glory; Back for Seconds; Beseech the Mirror
+UNSUPPORTED	Offspring	keyword	20	0	False	Agate Instigator; Bushy Bodyguard; Coruscation Mage; Darkstar Augur
+UNSUPPORTED	Renown	keyword	20	0	False	Acolyte of the Inferno; Akroan Sergeant; Citadel Castellan; Constable of the Realm
+UNSUPPORTED	Support	keyword	20	20	False	Aerie Auxiliary; Blitzball Stadium; Captured by Lagacs; Expedition Raptor
+UNSUPPORTED	Inspired	ability word	19	19	False	Aerie Worshippers; Arbiter of the Ideal; Daring Thief; Deepwater Hypnotist
+UNSUPPORTED	Job select	keyword	19	0	False	Astrologian's Planisphere; Bard's Bow; Black Mage's Rod; Blue Mage's Cane
+UNSUPPORTED	Living weapon	keyword	19	0	False	Batterbone; Batterskull; Bitterthorn, Nissa's Animus; Bonehoard
+UNSUPPORTED	Prototype	keyword	19	0	False	Arcane Proxy; Autonomous Assembler; Blitz Automaton; Boulderbranch Golem
+UNSUPPORTED	Suspect	keyword	19	18	False	Absolving Lammasu; Agrus Kos, Spirit of Justice; Barbed Servitor; Case of the Stashed Skeleton
+UNSUPPORTED	Descend	keyword	18	0	False	Abyssal Lotus; Akawalli, the Seething Tower; Basking Capybara; Bygone Marvels
+UNSUPPORTED	Fading	keyword	18	0	False	Ancient Hydra; Blastoderm; Cloudskate; Defender en-Vec
+UNSUPPORTED	Retrace	keyword	18	0	False	Call the Skybreaker; Cenn's Enlistment; Decaying Time Loop; Embrace the Unknown
+UNSUPPORTED	Assist	keyword	17	0	False	All-Star Kicker; Bloodborn Scoundrels; Bring Down; Charging Binox
+UNSUPPORTED	Blitz	keyword	17	2	False	Sabin, Master Monk; Tenacious Underdog
+UNSUPPORTED	Extort	keyword	17	1	False	Pontiff of Blight
+UNSUPPORTED	Reconfigure	keyword	17	1	False	Razorfield Ripper
+UNSUPPORTED	Teamwork	keyword	17	17	False	Atlantis Attacks; Beast Mode; Crossover Collaboration; Cruel Alliance
+UNSUPPORTED	Eerie	ability word	16	16	False	Balemurk Leech; Cult Healer; Dashing Bloodsucker; Entity Tracker
+UNSUPPORTED	Fabricate	keyword	16	1	False	Cayth, Famed Mechanist
+UNSUPPORTED	Mayhem	keyword	16	1	False	Sandman's Quicksand
+UNSUPPORTED	Sunburst	keyword	16	0	False	Arcbound Wanderer; Baton of Courage; Clearwater Goblet; Engineered Explosives
+UNSUPPORTED	Awaken	keyword	15	0	False	Boiling Earth; Clutch of Currents; Coastal Discovery; Earthen Arms
+UNSUPPORTED	Casualty	keyword	15	1	False	Ob Nixilis, the Adversary
+UNSUPPORTED	Cipher	keyword	15	0	False	Arcane Heist; Call of the Nightwing; Hands of Binding; Hidden Strings
+UNSUPPORTED	Conjure	keyword	15	15	False	Case of the Lost Witness; Emerald Collector; Euru, Acorn Scrounger; Jet Collector
+UNSUPPORTED	Emerge	keyword	15	2	False	Adipose Offspring; Herigast, Erupting Nullkite
+UNSUPPORTED	Hidden agenda	keyword	15	0	False	Adriana's Valor; Assemble the Rank and Vile; Brago's Favor; Double Stroke
+UNSUPPORTED	Jump	keyword	15	0	False	Beacon Bolt; Chemister's Insight; Cid, Freeflier Pilot; Dihada's Ploy
+UNSUPPORTED	Rampage	keyword	15	0	False	Aerathi Berserker; Balduvian War-Makers; Chromium; Craw Giant
+UNSUPPORTED	Unleash	keyword	15	1	False	Tesak, Judith's Hellhound
+UNSUPPORTED	Annihilator	keyword	14	2	False	Flayer of Loyalties; Hideous Taskmaster
+UNSUPPORTED	Augment	keyword	14	1	False	Ninja
+UNSUPPORTED	Mobilize	keyword	14	2	False	Avenger of the Fallen; Devoted Mardu
+UNSUPPORTED	Scavenge	keyword	14	0	False	Bannerhide Krushok; Boneyard Mycodrax; Deadbridge Goliath; Dodgy Jalopy
+UNSUPPORTED	Transmute	keyword	14	0	False	Brainspoil; Clutch of the Undercity; Dimir House Guard; Dimir Infiltrator
+UNSUPPORTED	Airbend	keyword	13	12	False	Aang, Airbending Master; Aang, Swift Savior // Aang and La, Ocean's Fury; Aang, the Last Airbender; Airbender Ascension
+UNSUPPORTED	Bloodrush	ability word	13	13	False	Ghor-Clan Rampager; Pyrewild Shaman; Rubblebelt Maaka; Rubblehulk
+UNSUPPORTED	Detain	keyword	13	13	False	Archon of the Triumvirate; Azorius Arrester; Azorius Justiciar; Azorius Traffic Enforcement
+UNSUPPORTED	For Mirrodin!	keyword	13	0	False	Barbed Batterfist; Blade of Shared Souls; Bladehold War-Whip; Dragonwing Glider
+UNSUPPORTED	Living metal	keyword	13	0	False	Arcee, Sharpshooter // Arcee, Acrobatic Coupe; Blitzwing, Cruel Tormentor // Blitzwing, Adaptive Assailant; Cyclonus, the Saboteur // Cyclonus, Cybertronian Fighter; Flamewar, Brash Veteran // Flamewar, Streetwise Operative
+UNSUPPORTED	Melee	keyword	13	5	False	Adriana, Captain of the Guard; Drogskol Reinforcements; Fang of the Pack; Skyhunter Strike Force
+UNSUPPORTED	Outlast	keyword	13	4	False	Arcus Acolyte; Demonic Tourist Laser; Enduring Sliver; Herald of Anafenza
+UNSUPPORTED	Phasing	keyword	13	0	False	Breezekeeper; Ertai's Familiar; Katabatic Winds; Merfolk Raiders
+UNSUPPORTED	Riot	keyword	13	1	False	Spider-Punk
+UNSUPPORTED	Rulebreaker	ability word	13	13	False	Alesha, Who Makes History; Arvad of the Weatherlight; Daxiver, Izzet Electromancer; Grizzlegom, Hurloon Hero
+UNSUPPORTED	Seek	keyword	13	0	False	Beverly Crusher, Ship's Doctor; Chief Miles O'Brien; Data, Exploring Humanity; Data, Professor of Humanities
+UNSUPPORTED	Seek out	ability word	13	13	False	Beverly Crusher, Ship's Doctor; Chief Miles O'Brien; Data, Exploring Humanity; Data, Professor of Humanities
+UNSUPPORTED	Survival	ability word	13	13	False	Acrobatic Cheerleader; Cautious Survivor; Cynical Loner; Defiant Survivor
+UNSUPPORTED	Celebration	ability word	12	12	True	Armory Mice; Ash, Party Crasher; Belligerent of the Ball; Bespoke Battlegarb
+UNSUPPORTED	Cleave	keyword	12	0	False	Alchemist's Gambit; Alchemist's Retrieval; Dig Up; Dread Fugue
+UNSUPPORTED	Companion	ability word	12	12	True	Gyruda, Doom of Depths; Jegantha, the Wellspring; Kaheera, the Orphanguard; Keruga, the Macrosage
+UNSUPPORTED	Forecast	ability word	12	12	False	Govern the Guildless; Karlov's Crossbow; Paladin of Prahv; Piercing Rays
+UNSUPPORTED	Freerunning	keyword	12	2	False	Escape Detection; Monastery Raid
+UNSUPPORTED	Jump-start	keyword	12	0	False	Beacon Bolt; Chemister's Insight; Dihada's Ploy; Direct Current
+UNSUPPORTED	Kinship	ability word	12	12	False	Ink Dissolver; Kithkin Zephyrnaut; Leaf-Crowned Elder; Mudbutton Clanger
+UNSUPPORTED	Ravenous	keyword	12	0	False	Aberrant; Broodlord; Exocrine; Hormagaunt Horde
+UNSUPPORTED	Renew	ability word	12	12	False	Adorned Crocodile; Agent of Kotis; Alchemist's Assistant; Champion of Dusan
+UNSUPPORTED	Repartee	ability word	12	12	False	Conciliator's Duelist; Forum Necroscribe; Graduation Day; Informed Inkwright
+UNSUPPORTED	Will of the council	ability word	12	12	False	Bite of the Black Rose; Coercive Portal; Council Guardian; Council's Judgment
+UNSUPPORTED	Afterlife	keyword	11	0	False	Debtors' Transport; Imperious Oligarch; Indebted Spirit; Knight of Sorrows
+UNSUPPORTED	Conspire	keyword	11	0	False	Aethertow; Barkshell Blessing; Burn Trail; Disturbing Plot
+UNSUPPORTED	Harmonize	keyword	11	0	False	Channeled Dragonfire; Glacial Dragonhunt; Mammoth Bellow; Nature's Rhythm
+UNSUPPORTED	Reinforce	keyword	11	0	False	Bannerhide Krushok; Break Ties; Brighthearth Banneret; Burrenton Bombardier
+UNSUPPORTED	Spectacle	keyword	11	2	False	Rafter Demon; Rix Maadi Reveler
+UNSUPPORTED	Surge	keyword	11	3	False	Crush of Tentacles; Reckless Bushwhacker; Tyrant of Valakut
+UNSUPPORTED	Tribute	keyword	11	11	False	Fanatic of Xenagos; Flame-Wreathed Phoenix; Nessian Demolok; Nessian Wilds Ravager
+UNSUPPORTED	Beam me up	keyword	10	0	False	Adversary by Algorithm; Boarding Action; Energize; Federation Resupply
+UNSUPPORTED	Haunt	keyword	10	0	False	Absolver Thrull; Belfry Spirit; Benediction of Moons; Blind Hunter
+UNSUPPORTED	Opus	ability word	10	10	False	Colorstorm Stallion; Deluge Virtuoso; Elemental Mascot; Exhibition Tidecaller
+UNSUPPORTED	Parley	ability word	10	10	False	Ambassador K'Ehleyr; Cutthroat Negotiator; Innocuous Researcher; Phabine, Boss's Confidant
+UNSUPPORTED	Prowl	keyword	10	4	False	Earwig Squad; Latchkey Faerie; Morsel Theft; Notorious Throng
+UNSUPPORTED	Read Ahead	keyword	10	0	False	Braids's Frightful Return; Founding the Third Path; Love Song of Night and Day; The Cruelty of Gix
+UNSUPPORTED	Recruit	keyword	10	10	False	Bard's Company; Celebrate the Mountain-king; Esgaroth Garrison; Great Gilded Boat
+UNSUPPORTED	Valiant	ability word	10	10	False	Beta Ray Bill; Emberheart Challenger; Flowerfoot Swordmaster; Heartfire Hero
+UNSUPPORTED	Web-slinging	keyword	10	2	False	Scarlet Spider, Ben Reilly; Spiders-Man, Heroic Horde
+UNSUPPORTED	Amplify	keyword	9	0	False	Aven Warhawk; Canopy Crawler; Daru Stinger; Embalmed Brawler
+UNSUPPORTED	Chroma	ability word	9	9	False	Fiery Bombardment; Heartlash Cinder; Light from Within; Outrage Shaman
+UNSUPPORTED	Cloak	keyword	9	8	False	Become Anonymous; Cryptic Coat; Etrata, Deadly Fugitive; Expose the Culprit
+UNSUPPORTED	Council's dilemma	ability word	9	9	False	Capital Punishment; Expropriate; Fateful Tempest; Lieutenants of the Guard
+UNSUPPORTED	Dethrone	keyword	9	1	False	Marchesa, the Black Rose
+UNSUPPORTED	Disappear	ability word	9	9	False	Foot Mystic; Insectoid Exterminator; Krang & Shredder; Lord Dregg, Insect Invader
+UNSUPPORTED	Escalate	keyword	9	2	False	Collective Brutality; Collective Effort
+UNSUPPORTED	Face a dilemma	keyword	9	7	False	Elim Garak, Simple Tailor; Gabriel Lorca, Mirror Menace; Jett Reno, Problem Solver; Melkotian Adjudicator
+UNSUPPORTED	Forage	keyword	9	7	False	Bushy Bodyguard; Camellia, the Seedmiser; Corpseberry Cultivator; Curious Forager
+UNSUPPORTED	Increment	keyword	9	0	False	Ambitious Augmenter; Berta, Wise Extrapolator; Cuboid Colony; Fractal Tender
+UNSUPPORTED	Ingest	keyword	9	0	False	Benthic Infiltrator; Culling Drone; Dominator Drone; Fathom Feeder
+UNSUPPORTED	Paradox	ability word	9	9	False	Flaming Tyrannosaurus; Graham O'Brien; Impending Flux; Iraxxa, Empress of Mars
+UNSUPPORTED	Provoke	keyword	9	1	False	Squishy Sphinx Ninja
+UNSUPPORTED	Storied	keyword	9	0	False	Balin, Loremaster; Bifur, Melodic Rider; Bombur, Gentle Dreamer; Dáin, Lord of the Iron Hills
+UNSUPPORTED	Assimilate	keyword	8	8	False	Assimilate the Wounded; Assimilation Assessor; Borg Cube; Borg Queen, Perfection Manifest
+UNSUPPORTED	Pack tactics	ability word	8	8	False	Battle Cry Goblin; Gnoll Hunter; Hobgoblin Captain; Intrepid Outlander
+UNSUPPORTED	Compleated	keyword	7	0	False	Ajani, Sleeper Agent; Jace, the Perfected Mind; Lukka, Bound to Ruin; Nahiri, the Unforgiving
+UNSUPPORTED	Demonstrate	keyword	7	0	False	Creative Technique; Excavation Technique; Healing Technique; Incarnation Technique
+UNSUPPORTED	Grandeur	ability word	7	7	False	Baru, Fist of Krosa; Korlash, Heir to Blackblade; Linessa, Zephyr Mage; Oriss, Samite Guardian
+UNSUPPORTED	Meld	keyword	7	7	False	Gisela, the Broken Blade // Brisela, Voice of Nightmares; Graf Rats // Chittering Host; Hanweir Battlements // Hanweir, the Writhing Township; Mishra, Claimed by Gix // Mishra, Lost to Phyrexia
+UNSUPPORTED	Tiered	keyword	7	0	False	Cloud's Limit Break; Fire Magic; Ice Magic; Restoration Magic
+UNSUPPORTED	Triple	keyword	7	6	False	City on Fire; Fiery Emancipation; Isengard Unleashed; Jeska, Thrice Reborn
+UNSUPPORTED	Offering	keyword	6	0	False	Blast-Furnace Hellkite; Patron of the Akki; Patron of the Kitsune; Patron of the Moon
+UNSUPPORTED	Epic	keyword	5	0	False	Endless Swarm; Enduring Ideal; Eternal Dominion; Neverending Torment
+UNSUPPORTED	Impending	keyword	5	0	False	Overlord of the Balemurk; Overlord of the Boilerbilges; Overlord of the Floodpits; Overlord of the Hauntwoods
+UNSUPPORTED	Join forces	ability word	5	5	False	Alliance of Arms; Collective Voyage; Mana-Charged Dragon; Minds Aglow
+UNSUPPORTED	Mono Eminence	ability word	5	5	False	Auntie Flint; Lorthos, Tentacled Terror; Mr. Wiggles, Helpful Butterfly; Mzed, Mercenary Leader
+UNSUPPORTED	Ripple	keyword	5	0	False	Surging Aether; Surging Dementia; Surging Flame; Surging Might
+UNSUPPORTED	Secret council	ability word	5	5	False	Círdan the Shipwright; Elrond of the White Council; Mob Verdict; Trap the Trespassers
+UNSUPPORTED	Undaunted	keyword	5	0	False	Coastal Breach; Curtains' Call; Divergent Transformations; Seeds of Renewal
+UNSUPPORTED	Sweep	ability word	4	4	False	Barrel Down Sokenzan; Charge Across the Araba; Plow Through Reito; Sink into Takenuma
+UNSUPPORTED	Fateseal	keyword	3	2	False	May of the Machine; Spin into Myth
+UNSUPPORTED	Gravestorm	keyword	3	0	False	Bitter Ordeal; Follow the Bodies; Ominous Harvest
+UNSUPPORTED	Desertwalk	keyword	2	0	False	Desert Nomads; Hazezon, Shaper of Sand
+UNSUPPORTED	Dinobots	ability word	2	2	False	Huatli, Inventor's Inspiration; Saheeli, Poet's Muse
+UNSUPPORTED	Family Gathering	keyword	2	0	False	Applejack; Season's Beatings
+UNSUPPORTED	Fortify	keyword	2	0	False	C.A.M.P.; Darksteel Garrison
+UNSUPPORTED	Go to Sleep	keyword	2	2	False	MagicConsecrated Sphinx; Night Out in Vegas
+UNSUPPORTED	Gruulfriends	ability word	2	2	False	Chandra, Pride of Avishkar; Nissa, Pride of Zendikar
+UNSUPPORTED	Law and Ardor	ability word	2	2	False	Ral, Smitten with Order; Tomik, Devoted to Chaos
+UNSUPPORTED	Slayers of Agnomakhos	ability word	2	2	False	King Kynaios of Meletis; King Tiro of Meletis
+UNSUPPORTED	Summon	keyword	2	1	False	The Spear of Leonidas
+UNSUPPORTED	000 Needles	keyword	1	0	False	Jumbo Cactuar
+UNSUPPORTED	A Test of Your Reflexes!	ability word	1	1	True	Magitek Scythe
+UNSUPPORTED	Abandon Ship	keyword	1	1	False	Kobayashi Maru Scenario
+UNSUPPORTED	Aberrant Tinkering	ability word	1	1	False	Grell Philosopher
+UNSUPPORTED	Advanced Species	ability word	1	1	False	The Red Terror
+UNSUPPORTED	Allons-y!	ability word	1	1	False	The Tenth Doctor
+UNSUPPORTED	Allure of Slaanesh	ability word	1	1	False	Seeker of Slaanesh
+UNSUPPORTED	Alluring Eyes	ability word	1	1	False	Red Death, Shipwrecker
+UNSUPPORTED	Alter the Past	keyword	1	0	False	Test of Courage
+UNSUPPORTED	Armour of Shrieking Souls	ability word	1	1	False	Lucius the Eternal
+UNSUPPORTED	Arrest	keyword	1	1	False	Tax Collector
+UNSUPPORTED	AV Bead	keyword	1	1	False	Kimoyo Beads
+UNSUPPORTED	Avian Telepathy	ability word	1	1	False	Falcon, Winged Wonder
+UNSUPPORTED	Bad Breath	ability word	1	1	False	Malboro
+UNSUPPORTED	Bad Wolf	ability word	1	1	False	Rose Tyler
+UNSUPPORTED	Battle Cannon	ability word	1	1	True	Chaos Defiler
+UNSUPPORTED	Bear Witness	ability word	1	1	False	Thijarian Witness
+UNSUPPORTED	Beeeeeeep	keyword	1	0	False	Huge Truck
+UNSUPPORTED	Begin Negotiations	keyword	1	0	False	Test of Conviction
+UNSUPPORTED	Berzerker	ability word	1	1	False	Khârn the Betrayer
+UNSUPPORTED	Betrayal	ability word	1	1	False	Cleopatra, Exiled Pharaoh
+UNSUPPORTED	Bio-plasmic Barrage	ability word	1	1	False	Exocrine
+UNSUPPORTED	Bio-Plasmic Scream	ability word	1	1	False	Screamer-Killer
+UNSUPPORTED	Blade Beam	keyword	1	1	False	Cloud's Limit Break
+UNSUPPORTED	Blitzball Captain	ability word	1	1	False	Wakka, Devoted Guardian
+UNSUPPORTED	Blizzaga	keyword	1	1	False	Ice Magic
+UNSUPPORTED	Blizzara	keyword	1	1	False	Ice Magic
+UNSUPPORTED	Blizzard	keyword	1	1	False	Ice Magic
+UNSUPPORTED	Bloody Mary	keyword	1	1	False	Typhoid Mary, Fractured
+UNSUPPORTED	Blow Up	ability word	1	1	False	Blazing Bomb
+UNSUPPORTED	Blue Magic	ability word	1	1	True	Quistis Trepe
+UNSUPPORTED	Body-print	ability word	1	1	False	Zygon Infiltrator
+UNSUPPORTED	Boil	keyword	1	0	False	Potatoes
+UNSUPPORTED	Boomerang	keyword	1	1	False	Hawkeye, Master Marksman
+UNSUPPORTED	Brand-new Sky	ability word	1	1	False	Astrid Peth
+UNSUPPORTED	Breakfast at Dawn	keyword	1	1	False	Another Night in Vegas
+UNSUPPORTED	Bribe the Guards	keyword	1	1	False	You've Been Caught Stealing
+UNSUPPORTED	Bring Down	keyword	1	1	False	Scout the City
+UNSUPPORTED	Brontosaurus	ability word	1	1	False	Reptil, Dinomorpher
+UNSUPPORTED	Brood Telepathy	ability word	1	1	False	Broodlord
+UNSUPPORTED	Buffet	keyword	1	1	False	Night Out in Vegas
+UNSUPPORTED	Bull Rush	keyword	1	1	False	The Spear of Leonidas
+UNSUPPORTED	Buy Information	keyword	1	0	False	Black Market Connections
+UNSUPPORTED	Caan	keyword	1	1	False	Cult of Skaro
+UNSUPPORTED	Call for Aid	keyword	1	0	False	You're Confronted by Robbers
+UNSUPPORTED	Ceaseless Tempest	ability word	1	1	False	Storm, Force of Nature
+UNSUPPORTED	Ceremorphosis	ability word	1	1	False	Illithid Harvester // Plant Tadpoles
+UNSUPPORTED	Chaos	ability word	1	1	False	Vincent, Vengeful Atoner
+UNSUPPORTED	Chaos Control	ability word	1	1	False	Shadow the Hedgehog
+UNSUPPORTED	Chaosbringer	ability word	1	1	False	Dark Knight's Greatsword
+UNSUPPORTED	Check Map	keyword	1	0	False	Pip-Boy 3000
+UNSUPPORTED	Cheer	ability word	1	1	False	Tidus, Yuna's Guardian
+UNSUPPORTED	Chef's Knife	ability word	1	1	False	Tonberry
+UNSUPPORTED	Children of the Cult	ability word	1	1	False	Genestealer Patriarch
+UNSUPPORTED	Cloaking Device	ability word	1	1	False	Romulan Bird-of-Prey
+UNSUPPORTED	Combine Powers!	keyword	1	1	False	Summon: Magus Sisters
+UNSUPPORTED	Come in Peace	keyword	1	1	False	Encounter the Unknown
+UNSUPPORTED	Communication Bead	keyword	1	1	False	Kimoyo Beads
+UNSUPPORTED	Conceal	keyword	1	1	False	Secret Identity
+UNSUPPORTED	Confounding Clouds	ability word	1	1	False	Juvenile Mist Dragon
+UNSUPPORTED	Consume Anomaly	ability word	1	1	False	Time Reaper
+UNSUPPORTED	Continue the Pilgrimage	keyword	1	1	False	Yuna's Decision
+UNSUPPORTED	Corrupted Metalcraft	ability word	1	1	False	Incisor Steed
+UNSUPPORTED	Cosmic Awareness	ability word	1	1	False	Captain Mar-Vell, Space-Born
+UNSUPPORTED	Cosplay	keyword	1	1	False	The Marvelous Scientist
+UNSUPPORTED	Crash Landing	ability word	1	1	False	Commander Sofia Daguerre
+UNSUPPORTED	Cross-Slash	keyword	1	1	False	Cloud's Limit Break
+UNSUPPORTED	Cura	keyword	1	1	False	Restoration Magic
+UNSUPPORTED	Curaga	keyword	1	1	False	Restoration Magic
+UNSUPPORTED	Cure	keyword	1	1	False	Restoration Magic
+UNSUPPORTED	Cure Cancer	keyword	1	0	False	Sauron, Dino Devotee
+UNSUPPORTED	Curse of the Walking Pox	ability word	1	1	True	Poxwalkers
+UNSUPPORTED	Cybernetic Senses	ability word	1	1	False	Viv Vision, Teen Synthezoid
+UNSUPPORTED	Daemon Sword	ability word	1	1	False	Drach'Nyen
+UNSUPPORTED	Dance	ability word	1	1	False	Mog, Moogle Warrior
+UNSUPPORTED	Darkforce Inversion	ability word	1	1	False	Mister Negative
+UNSUPPORTED	Darkness	ability word	1	1	False	Cecil, Dark Knight // Cecil, Redeemed Paladin
+UNSUPPORTED	Dash Attack	keyword	1	1	False	Special Move
+UNSUPPORTED	Date Night	keyword	1	1	False	Heroes' Hangout
+UNSUPPORTED	Deal with the Black Guardian	ability word	1	1	False	Vislor Turlough
+UNSUPPORTED	Death Gigas	keyword	1	1	False	Vincent's Limit Break
+UNSUPPORTED	Death Ray	keyword	1	0	False	Ghastly Death Tyrant
+UNSUPPORTED	Death Sickle	ability word	1	1	False	Reaper's Scythe
+UNSUPPORTED	Defense!	keyword	1	1	False	Summon: Magus Sisters
+UNSUPPORTED	Density Control	keyword	1	0	False	The Vision
+UNSUPPORTED	Designed Only for Killing	ability word	1	1	False	M.O.D.O.K.
+UNSUPPORTED	Detonate	keyword	1	1	False	Megaton's Fate
+UNSUPPORTED	Devour Intellect	ability word	1	1	False	Intellect Devourer
+UNSUPPORTED	Dinosaur Formula	ability word	1	1	False	Stegron the Dinosaur Man
+UNSUPPORTED	Disarm	keyword	1	1	False	Megaton's Fate
+UNSUPPORTED	Disintegration Ray	keyword	1	0	False	Ghastly Death Tyrant
+UNSUPPORTED	Distract the Horde	ability word	1	1	False	Ellie, Brick Master
+UNSUPPORTED	Do Homework	keyword	1	0	False	School Daze
+UNSUPPORTED	Dragonfire Dive	ability word	1	1	False	Dion, Bahamut's Dominant // Bahamut, Warden of Light
+UNSUPPORTED	Drain Life	ability word	1	1	False	Shard of the Nightbringer
+UNSUPPORTED	Draw Arcanum	ability word	1	1	True	Urianger Augurelt
+UNSUPPORTED	Dualcast	ability word	1	1	False	Alisaie Leveilleur
+UNSUPPORTED	Dynastic Codes	ability word	1	1	False	Triarch Praetorian
+UNSUPPORTED	Dynastic Command Node	ability word	1	1	False	Convergence of Dominion
+UNSUPPORTED	Elite Troops	ability word	1	1	True	Sautekh Immortal
+UNSUPPORTED	Embiggen Fist	ability word	1	1	False	Ms. Marvel, Kamala Khan
+UNSUPPORTED	Eternity Gate	ability word	1	1	False	Necron Monolith
+UNSUPPORTED	Everypony's Invited	ability word	1	1	False	Pinkie Pie
+UNSUPPORTED	Ew-minance	ability word	1	1	False	The Gunky Runner
+UNSUPPORTED	Executioner Round	keyword	1	0	False	Primaris Eliminator
+UNSUPPORTED	Exile Cannon	ability word	1	1	True	Canoptek Tomb Sentinel
+UNSUPPORTED	Explosive	keyword	1	1	False	Hawkeye, Master Marksman
+UNSUPPORTED	Fallen Warrior	ability word	1	1	False	Redemptor Dreadnought
+UNSUPPORTED	Fancy Lads Snack Cakes	keyword	1	0	False	Survivor's Med Kit
+UNSUPPORTED	Feed	keyword	1	1	False	Astarion, the Decadent
+UNSUPPORTED	Feeder Mandibles	ability word	1	1	False	Canoptek Scarab Swarm
+UNSUPPORTED	Field Reprogramming	ability word	1	1	False	Cybernetica Datasmith
+UNSUPPORTED	Final Heaven	keyword	1	1	False	Tifa's Limit Break
+UNSUPPORTED	Find Another Way	keyword	1	1	False	Yuna's Decision
+UNSUPPORTED	Find New Host	ability word	1	1	False	Symbiote Spider-Man
+UNSUPPORTED	Fira	keyword	1	1	False	Fire Magic
+UNSUPPORTED	Firaga	keyword	1	1	False	Fire Magic
+UNSUPPORTED	Fire	keyword	1	1	False	Fire Magic
+UNSUPPORTED	Fire Cross	ability word	1	1	False	Seifer Almasy
+UNSUPPORTED	Flavor	keyword	1	1	False	Meet and Greet "Sisay"
+UNSUPPORTED	Flesh Hooks	ability word	1	1	False	Deathleaper, Terror Weapon
+UNSUPPORTED	Follow the 3rd Rule	keyword	1	1	False	Rules of Acquisition
+UNSUPPORTED	Follow the 98th Rule	keyword	1	1	False	Rules of Acquisition
+UNSUPPORTED	Foot Toss	keyword	1	1	False	Special Move
+UNSUPPORTED	For Auld Lang Syne	ability word	1	1	False	Arcade Gannon
+UNSUPPORTED	Frenzied Metabolism	ability word	1	1	False	Hierophant Bio-Titan
+UNSUPPORTED	Frenzied Rampage	ability word	1	1	False	Knight Rampager
+UNSUPPORTED	Frenzy	keyword	1	0	False	Garbage Elemental
+UNSUPPORTED	Friends	keyword	1	1	False	Astarion, the Decadent
+UNSUPPORTED	From the Future	ability word	1	1	True	Spider-Man 2099
+UNSUPPORTED	Full Party	ability word	1	1	False	Champions from Beyond
+UNSUPPORTED	Gae Bolg	ability word	1	1	False	Dragoon's Lance
+UNSUPPORTED	Galian Beast	keyword	1	1	False	Vincent's Limit Break
+UNSUPPORTED	Gather Your Courage	keyword	1	1	False	You Look Upon the Tarrasque
+UNSUPPORTED	Gathered Swarm	ability word	1	1	False	Cloakwood Swarmkeeper
+UNSUPPORTED	Gelato	keyword	1	1	False	The Master of Cuisine
+UNSUPPORTED	Genius Industrialist	ability word	1	1	False	Iron Man, Titan of Innovation
+UNSUPPORTED	Ghost	keyword	1	1	False	Jin Sakai, Ghost of Tsushima
+UNSUPPORTED	Gift of Chaos	ability word	1	1	False	Dark Apostle
+UNSUPPORTED	Glory of Battle	ability word	1	1	False	Strax, Sontaran Nurse
+UNSUPPORTED	Go for the Goal!	ability word	1	1	False	Blitzball Stadium
+UNSUPPORTED	Golden Rule	ability word	1	1	False	Lucy MacLean, Positively Armed
+UNSUPPORTED	Gotta Go Fast	ability word	1	1	False	Sonic the Hedgehog
+UNSUPPORTED	Grenades!	ability word	1	1	False	Strax, Sontaran Nurse
+UNSUPPORTED	Grumpy Co-play	ability word	1	1	False	The Egotistical Velociraptor
+UNSUPPORTED	Guardian Protocols	ability word	1	1	False	Lychguard
+UNSUPPORTED	Hail	keyword	1	1	False	Kobayashi Maru Scenario
+UNSUPPORTED	Hailing Frequencies	ability word	1	1	False	Nyota Uhura, Communications
+UNSUPPORTED	Harbinger of Despair	ability word	1	1	False	Psychomancer
+UNSUPPORTED	Healing Tears	ability word	1	1	False	Celestine, the Living Saint
+UNSUPPORTED	Heavy Rock Cutter	ability word	1	1	False	Acolyte Hybrid
+UNSUPPORTED	Heckle	keyword	1	1	False	Flash Thompson, Spider-Fan
+UNSUPPORTED	Hellmasker	keyword	1	1	False	Vincent's Limit Break
+UNSUPPORTED	Hero Worship	keyword	1	1	False	Flash Thompson, Spider-Fan
+UNSUPPORTED	Hire a Mercenary	keyword	1	0	False	Black Market Connections
+UNSUPPORTED	His Arms Wide	keyword	1	0	False	Dathon and Picard at El-Adrel
+UNSUPPORTED	History	keyword	1	1	False	Meet and Greet "Sisay"
+UNSUPPORTED	History Teacher	ability word	1	1	False	Barbara Wright
+UNSUPPORTED	Hive Mind	ability word	1	1	False	Zellix, Sanity Flayer
+UNSUPPORTED	Homunculus Servant	ability word	1	1	False	Kenku Artificer
+UNSUPPORTED	How Civil of You	ability word	1	1	True	The Second Doctor
+UNSUPPORTED	Hyperfrag Round	keyword	1	0	False	Primaris Eliminator
+UNSUPPORTED	I. AM. TALKING!	ability word	1	1	False	The Eleventh Doctor
+UNSUPPORTED	Immune	ability word	1	1	False	Diamond Weapon
+UNSUPPORTED	Impossible Girl	ability word	1	1	False	Clara Oswald
+UNSUPPORTED	Impound	keyword	1	0	False	Damage Control Crew
+UNSUPPORTED	Insatiable Hunger	ability word	1	1	False	Galactus, Devourer of Worlds
+UNSUPPORTED	Interfere	keyword	1	1	False	Consider the Prime Directive
+UNSUPPORTED	Into the TARDIS	ability word	1	1	False	The Ninth Doctor
+UNSUPPORTED	Investigative Journalism	keyword	1	0	False	Daily Bugle Reporters
+UNSUPPORTED	It's Probably Nothing	keyword	1	1	False	More of That Strange Oil...
+UNSUPPORTED	Item	keyword	1	0	False	Battle Menu
+UNSUPPORTED	Jast	keyword	1	1	False	Cult of Skaro
+UNSUPPORTED	Jenova Cells	ability word	1	1	False	Sephiroth, Fallen Hero
+UNSUPPORTED	Jolly Gutpipes	ability word	1	1	False	Sloppity Bilepiper
+UNSUPPORTED	Judge Call!	ability word	1	1	False	The Wise Sable
+UNSUPPORTED	Jump Kick	keyword	1	1	False	Special Move
+UNSUPPORTED	Kal-if-fee	ability word	1	1	False	T'Pring, Never Parted
+UNSUPPORTED	Kill	keyword	1	0	False	Set Phasers to . . .
+UNSUPPORTED	Kinfall	ability word	1	1	False	Plane-Merge Elf
+UNSUPPORTED	Landship	ability word	1	1	False	Plane-Merge Elf
+UNSUPPORTED	Leading from the Front	ability word	1	1	False	Commissar Severina Raine
+UNSUPPORTED	Leap Strike	ability word	1	1	False	Shao Jun
+UNSUPPORTED	Let the World Burn	keyword	1	1	False	What Must Be Done
+UNSUPPORTED	Lethal Voice	ability word	1	1	False	Black Bolt, Inhuman King
+UNSUPPORTED	Lizard Formula	ability word	1	1	False	Lizard, Connors's Curse
+UNSUPPORTED	Look to the Stars	ability word	1	1	True	Wilfred Mott
+UNSUPPORTED	Lord of Chaos	ability word	1	1	True	Chaos Terminator Lord
+UNSUPPORTED	Lord of the Pyrrhian Legions	ability word	1	1	True	Anrakyr the Traveller
+UNSUPPORTED	Lord of Torment	ability word	1	1	True	Be'lakor, the Dark Master
+UNSUPPORTED	Loud Ruckus	ability word	1	1	False	Loot Dispute
+UNSUPPORTED	Lucky Slots	ability word	1	1	False	Cait Sith, Fortune Teller
+UNSUPPORTED	Magic	keyword	1	0	False	Battle Menu
+UNSUPPORTED	Make Them Pay	ability word	1	1	False	The Master, Gallifrey's End
+UNSUPPORTED	Mama's Coming	ability word	1	1	False	Owlbear Cub
+UNSUPPORTED	Mark of Chaos Ascendant	ability word	1	1	False	Abaddon the Despoiler
+UNSUPPORTED	Mary	keyword	1	1	False	Typhoid Mary, Fractured
+UNSUPPORTED	Mash	keyword	1	0	False	Potatoes
+UNSUPPORTED	Master of Machines	ability word	1	1	False	Belisarius Cawl
+UNSUPPORTED	Master Tactician	ability word	1	1	False	Marneus Calgar
+UNSUPPORTED	Matter Absorption	ability word	1	1	False	Shard of the Void Dragon
+UNSUPPORTED	Meet in Reverse	ability word	1	1	False	River Song
+UNSUPPORTED	Mental Organism	ability word	1	1	False	M.O.D.O.K.
+UNSUPPORTED	Meteor Strikes	keyword	1	1	False	Tifa's Limit Break
+UNSUPPORTED	Midnight Entity	ability word	1	1	False	Midnight Crusader Shuttle
+UNSUPPORTED	Mind Swap	ability word	1	1	False	Superior Spider-Man
+UNSUPPORTED	Mine Vibranium	ability word	1	1	True	Black Panther, Wakandan King
+UNSUPPORTED	Mirran Victory	ability word	1	1	False	Delphia, Undecided
+UNSUPPORTED	Mold Earth	ability word	1	1	False	Deep Gnome Terramancer
+UNSUPPORTED	Mug	ability word	1	1	False	Locke, Treasure Hunter
+UNSUPPORTED	Multi-threat Eliminator	ability word	1	1	False	Hexmark Destroyer
+UNSUPPORTED	My First Friend	ability word	1	1	False	Zenos yae Galvus // Shinryu, Transcendent Rival
+UNSUPPORTED	My Will Be Done	ability word	1	1	False	Szarekh, the Silent King
+UNSUPPORTED	Natural Shelter	ability word	1	1	False	Rescuer Chwinga
+UNSUPPORTED	Negative	ability word	1	1	False	K-9, Mark I
+UNSUPPORTED	Net	keyword	1	1	False	Hawkeye, Master Marksman
+UNSUPPORTED	Nitro-9	ability word	1	1	False	Ace, Fearless Rebel
+UNSUPPORTED	No Mercy	ability word	1	1	False	Amarant Coral
+UNSUPPORTED	No One Dies!	ability word	1	1	False	Spider-Man, To the Rescue
+UNSUPPORTED	Nonbasic landwalk	keyword	1	0	False	Dryad Sophisticate
+UNSUPPORTED	Obliterate the Transwarp Network	keyword	1	0	False	Test of Courage
+UNSUPPORTED	Observe	keyword	1	1	False	Consider the Prime Directive
+UNSUPPORTED	Omnislash	keyword	1	1	False	Cloud's Limit Break
+UNSUPPORTED	Open a Channel	ability word	1	1	False	Nyota Uhura, Communications
+UNSUPPORTED	Origami-Fu	ability word	1	1	False	Flatman
+UNSUPPORTED	Parade!	ability word	1	1	False	Starlight Spectacular
+UNSUPPORTED	Parallel Universe	ability word	1	1	False	Time Beetle
+UNSUPPORTED	Pasta	keyword	1	1	False	The Master of Cuisine
+UNSUPPORTED	Patrol Night	keyword	1	1	False	Heroes' Hangout
+UNSUPPORTED	Peaceful Coexistence	ability word	1	1	False	The Fifth Doctor
+UNSUPPORTED	Phaeron	ability word	1	1	False	Imotekh the Stormlord
+UNSUPPORTED	Pheromone Trail	ability word	1	1	False	Lictor
+UNSUPPORTED	Photographic Reflexes	ability word	1	1	False	Taskmaster, Mercenary Mimic
+UNSUPPORTED	Phyrexian Victory	ability word	1	1	False	Delphia, Undecided
+UNSUPPORTED	Picard Maneuver	ability word	1	1	False	U.S.S. Stargazer, Here and There
+UNSUPPORTED	Pizza	keyword	1	1	False	The Master of Cuisine
+UNSUPPORTED	Plain	keyword	1	0	False	Test of Loyalty
+UNSUPPORTED	Plasma Incinerator	ability word	1	1	False	Redemptor Dreadnought
+UNSUPPORTED	Play Arcanum	ability word	1	1	False	Urianger Augurelt
+UNSUPPORTED	Play Games	keyword	1	1	False	Night Out in Vegas
+UNSUPPORTED	Polymorphine	ability word	1	1	False	Callidus Assassin
+UNSUPPORTED	Praesidium Protectiva	ability word	1	1	False	Triumph of Saint Katherine
+UNSUPPORTED	Pray	ability word	1	1	False	Banon, the Returners' Leader
+UNSUPPORTED	Pray for Protection	keyword	1	1	False	Your Temple Is Under Attack
+UNSUPPORTED	Primarch of the Death Guard	ability word	1	1	False	Mortarion, Daemon Primarch
+UNSUPPORTED	Prime Bead	keyword	1	1	False	Kimoyo Beads
+UNSUPPORTED	Prismatic Gallery	ability word	1	1	False	Trazyn the Infinite
+UNSUPPORTED	Probing Telepathy	ability word	1	1	False	Aboleth Spawn
+UNSUPPORTED	Project Image	ability word	1	1	False	Astral Dragon
+UNSUPPORTED	Psychic Abomination	ability word	1	1	False	Sister of Silence
+UNSUPPORTED	Puff Piece	keyword	1	0	False	Daily Bugle Reporters
+UNSUPPORTED	RadAway	keyword	1	0	False	Survivor's Med Kit
+UNSUPPORTED	Rage	ability word	1	1	False	Gau, Feral Youth
+UNSUPPORTED	Raise	ability word	1	1	False	Aerith, Last Ancient
+UNSUPPORTED	Rapid Regeneration	ability word	1	1	False	The Swarmlord
+UNSUPPORTED	Reckless Behavior	ability word	1	1	False	Beckett Mariner, Impetuous Ensign
+UNSUPPORTED	Release Juno	keyword	1	1	False	What Must Be Done
+UNSUPPORTED	Relentless March	ability word	1	1	False	Necron Overlord
+UNSUPPORTED	Remain Fused	keyword	1	1	False	Impossible Choice
+UNSUPPORTED	Repair	keyword	1	0	False	Damage Control Crew
+UNSUPPORTED	Repair Barge	ability word	1	1	False	Ghost Ark
+UNSUPPORTED	Repair the Timeline	keyword	1	1	False	Stray from History
+UNSUPPORTED	Revelation	keyword	1	1	False	The Spear of Leonidas
+UNSUPPORTED	Reverberating Summons	ability word	1	1	False	Great Unclean One
+UNSUPPORTED	Rewrite the Past	keyword	1	1	False	Stray from History
+UNSUPPORTED	Rites of Banishment	ability word	1	1	False	Grey Knight Paragon
+UNSUPPORTED	Rogue Trader	ability word	1	1	False	Neyam Shai Murad
+UNSUPPORTED	Ronso Rage	ability word	1	1	False	Kimahri, Valiant Guardian
+UNSUPPORTED	Rough Divide	ability word	1	1	False	Squall, SeeD Mercenary
+UNSUPPORTED	Royal Guard	ability word	1	1	False	Thancred Waters
+UNSUPPORTED	Ruinous Ascension	ability word	1	1	False	Aspiring Champion
+UNSUPPORTED	Rule Zero	ability word	1	1	False	The Clever Magician
+UNSUPPORTED	Run and Hide	keyword	1	1	False	You Look Upon the Tarrasque
+UNSUPPORTED	Sanctified Rules of Combat	ability word	1	1	False	Sycorax Commander
+UNSUPPORTED	Sarcophagus	ability word	1	1	False	Helbrute
+UNSUPPORTED	Scavenge the Dead	ability word	1	1	False	Malanthrope
+UNSUPPORTED	Science	keyword	1	1	False	The Marvelous Scientist
+UNSUPPORTED	Scions' Secretary	ability word	1	1	False	Tataru Taru
+UNSUPPORTED	Sec	keyword	1	1	False	Cult of Skaro
+UNSUPPORTED	See a Show	keyword	1	1	False	Night Out in Vegas
+UNSUPPORTED	Selfie Shot	ability word	1	1	False	Prompto Argentum
+UNSUPPORTED	Sell Contraband	keyword	1	0	False	Black Market Connections
+UNSUPPORTED	Sensational Save	ability word	1	1	False	Scarlet Spider, Ben Reilly
+UNSUPPORTED	Sensors	keyword	1	1	False	Kobayashi Maru Scenario
+UNSUPPORTED	Shaka	keyword	1	0	False	Dathon and Picard at El-Adrel
+UNSUPPORTED	Share Intelligence	ability word	1	1	False	Sergeant John Benton
+UNSUPPORTED	Shieldwall	ability word	1	1	False	Tyrant Guard
+UNSUPPORTED	Shiva's Aid	ability word	1	1	False	Hraesvelgr of the First Brood
+UNSUPPORTED	Shoot to Kill	keyword	1	1	False	Encounter the Unknown
+UNSUPPORTED	Sigil of Corruption	ability word	1	1	False	Khârn the Betrayer
+UNSUPPORTED	Simple Garak	keyword	1	0	False	Test of Loyalty
+UNSUPPORTED	Sketch and Lore	ability word	1	1	False	Strago and Relm
+UNSUPPORTED	Skyswarm	ability word	1	1	False	Gargoyle Flock
+UNSUPPORTED	Sokratic Dialogue	ability word	1	1	False	Sokrates, Athenian Teacher
+UNSUPPORTED	Solar Beam	keyword	1	0	False	The Vision
+UNSUPPORTED	Somersault	keyword	1	1	False	Tifa's Limit Break
+UNSUPPORTED	Sonic Attack	ability word	1	1	False	Klaw, Sonic Subjugator
+UNSUPPORTED	Sonic Blaster	ability word	1	1	False	Noise Marine
+UNSUPPORTED	Sonic Booster	ability word	1	1	False	Nyssa of Traken
+UNSUPPORTED	Sonic Rainboom	ability word	1	1	False	Rainbow Dash
+UNSUPPORTED	Sorcerous Elixir	ability word	1	1	False	Tzaangor Shaman
+UNSUPPORTED	Sorcerous Inspiration	ability word	1	1	False	Exalted Flamer of Tzeentch
+UNSUPPORTED	Sort Inventory	keyword	1	0	False	Pip-Boy 3000
+UNSUPPORTED	Spiked Retribution	ability word	1	1	False	Vicious Battlerager
+UNSUPPORTED	Spirit of the Whalaqee	ability word	1	1	False	Blue Mage's Cane
+UNSUPPORTED	Spoilers	ability word	1	1	False	River Song
+UNSUPPORTED	Stagger	ability word	1	1	False	Lightning, Army of One
+UNSUPPORTED	Stall for Time	keyword	1	0	False	You're Confronted by Robbers
+UNSUPPORTED	Standoff	keyword	1	1	False	Jin Sakai, Ghost of Tsushima
+UNSUPPORTED	Starscourge	ability word	1	1	False	Ardyn, the Usurper
+UNSUPPORTED	Steal	ability word	1	1	False	Rikku, Resourceful Guardian
+UNSUPPORTED	Stew	keyword	1	0	False	Potatoes
+UNSUPPORTED	Stimpak	keyword	1	0	False	Survivor's Med Kit
+UNSUPPORTED	Street Justice	keyword	1	1	False	Murdock's Crusade
+UNSUPPORTED	Strike a Deal	keyword	1	1	False	Your Temple Is Under Attack
+UNSUPPORTED	Strike first	keyword	1	1	False	The Cobra King
+UNSUPPORTED	Strike hard	keyword	1	1	False	The Cobra King
+UNSUPPORTED	Stun	keyword	1	0	False	Set Phasers to . . .
+UNSUPPORTED	Subterranean Assault	ability word	1	1	False	Trygon Prime
+UNSUPPORTED	Surgical Separation	keyword	1	1	False	Impossible Choice
+UNSUPPORTED	Symphony of Pain	ability word	1	1	False	Keeper of Secrets
+UNSUPPORTED	Synapse Creature	ability word	1	1	False	Tyranid Prime
+UNSUPPORTED	Take 59 Flights of Stairs	keyword	1	0	False	Aerith Rescue Mission
+UNSUPPORTED	Take the Elevator	keyword	1	0	False	Aerith Rescue Mission
+UNSUPPORTED	Tax	keyword	1	1	False	Tax Collector
+UNSUPPORTED	Technopathy	keyword	1	0	False	The Vision
+UNSUPPORTED	Temba	keyword	1	0	False	Dathon and Picard at El-Adrel
+UNSUPPORTED	Temporal Foresight	ability word	1	1	False	Sibylline Soothsayer
+UNSUPPORTED	Terror from the Deep	ability word	1	1	False	Mawloc
+UNSUPPORTED	That Is Irrelevant	ability word	1	1	True	Seven of Nine, Tertiary Adjunct
+UNSUPPORTED	Thay	keyword	1	1	False	Cult of Skaro
+UNSUPPORTED	The Allagan Eye	ability word	1	1	True	G'raha Tia
+UNSUPPORTED	The Betrayer	ability word	1	1	True	Khârn the Betrayer
+UNSUPPORTED	The Last Centurion	ability word	1	1	True	Rory Williams
+UNSUPPORTED	The Most Important Punch in History	ability word	1	1	True	Duggan, Private Detective
+UNSUPPORTED	The Seven-fold Chant	ability word	1	1	True	Tallyman of Nurgle
+UNSUPPORTED	Those Who Came Before	ability word	1	1	False	The Capitoline Triad
+UNSUPPORTED	Threaten the Merchant	keyword	1	1	False	You've Been Caught Stealing
+UNSUPPORTED	Three Autostubs	ability word	1	1	True	Ghyrson Starn, Kelermorph
+UNSUPPORTED	Throw ...	ability word	1	1	False	Captain America, First Avenger
+UNSUPPORTED	Throw Wide the Gates	ability word	1	1	False	G'raha Tia, Scion Reborn
+UNSUPPORTED	Thundaga	keyword	1	1	False	Thunder Magic
+UNSUPPORTED	Thundara	keyword	1	1	False	Thunder Magic
+UNSUPPORTED	Thunder	keyword	1	1	False	Thunder Magic
+UNSUPPORTED	Time Lord's Prerogative	ability word	1	1	True	The Sixth Doctor
+UNSUPPORTED	Timey-Wimey	ability word	1	1	False	The Tenth Doctor
+UNSUPPORTED	Tools	ability word	1	1	False	Edgar, Master Machinist
+UNSUPPORTED	Toxic Spores	ability word	1	1	False	Vrock
+UNSUPPORTED	Trace Aether	ability word	1	1	False	Krile Baldesion
+UNSUPPORTED	Trade Routes	ability word	1	1	False	Alberix, the Trade Planet
+UNSUPPORTED	Transdimensional Scout	ability word	1	1	False	Canoptek Wraith
+UNSUPPORTED	Transfer Symbiont	ability word	1	1	False	Jadzia Dax, Living Legacy
+UNSUPPORTED	Transfigure	keyword	1	0	False	Fleshwrither
+UNSUPPORTED	Transport	keyword	1	1	False	Kobayashi Maru Scenario
+UNSUPPORTED	Treasure Hunter	ability word	1	1	True	Knuckles the Echidna
+UNSUPPORTED	Trick Arrows	ability word	1	1	False	Hawkeye, Master Marksman
+UNSUPPORTED	Turn People into Dinosaurs	keyword	1	0	False	Sauron, Dino Devotee
+UNSUPPORTED	Two-Headed Coin	ability word	1	1	False	Edgar, King of Figaro
+UNSUPPORTED	Typhoid Mary	keyword	1	1	False	Typhoid Mary, Fractured
+UNSUPPORTED	Tyrannosaurus Rex	ability word	1	1	False	Reptil, Dinomorpher
+UNSUPPORTED	Ultimate Sacrifice	ability word	1	1	False	Adric, Mathematical Genius
+UNSUPPORTED	Unbreakable Skin	ability word	1	1	False	Luke Cage, Power Man
+UNSUPPORTED	Underdog	ability word	1	1	False	Ruff, Underdog Champ
+UNSUPPORTED	Undying Vengeance	ability word	1	1	True	Shadow of the Goblin
+UNSUPPORTED	Unearthly Power	ability word	1	1	False	Magnus the Red
+UNSUPPORTED	Unlock Ability	ability word	1	1	False	Sphere Grid
+UNSUPPORTED	Unrivaled Lethality	ability word	1	1	False	Wolverine, Best There Is
+UNSUPPORTED	Use the Relic	keyword	1	0	False	Perils of the Past
+UNSUPPORTED	Veil of Time	ability word	1	1	False	Epistolary Librarian
+UNSUPPORTED	Venom Blast	ability word	1	1	False	Spider-Woman, Stunning Savior
+UNSUPPORTED	Vibro-Shock Gauntlets	ability word	1	1	False	Shocker, Unshakable
+UNSUPPORTED	VIP Line Access	keyword	1	1	False	Another Night in Vegas
+UNSUPPORTED	Void Shields	ability word	1	1	True	Reaver Titan
+UNSUPPORTED	Wake Up!	keyword	1	1	False	Another Night in Vegas
+UNSUPPORTED	Warp Vortex	ability word	1	1	False	Mutalith Vortex Beast
+UNSUPPORTED	Warp-Strike	ability word	1	1	False	Noctis, Heir Apparent
+UNSUPPORTED	Wasp's Sting	ability word	1	1	False	The Wondrous Wasp
+UNSUPPORTED	Water Always Wins	ability word	1	1	False	The Flood of Mars
+UNSUPPORTED	Wave Cannon	ability word	1	1	False	Omega, Heartless Evolution
+UNSUPPORTED	Weird Insight	ability word	1	1	False	Nothic
+PARTIAL	Flying	keyword	3311	172	True	Abigale, Eloquent First-Year; Aclazotz, Deepest Betrayal // Temple of the Dead; Adarkar Windform; Akim, the Soaring Wind
+PARTIAL	Enchant	keyword	1272	9	True	Animate Graveyard; Animate Library; Animate Spell; Daybreak Coronet
+PARTIAL	Trample	keyword	1047	25	True	Akroma, Vision of Ixidor; Aloe Alchemist; Beorn the Fierce; Champion of Dusan
+PARTIAL	Vigilance	keyword	774	21	True	Absorbing Man; Akroma, Vision of Ixidor; Angelic Aberration; Angelic Skirmisher
+PARTIAL	Haste	keyword	679	33	True	Dynaheir, Invoker Adept; Eldrazi Guacamole Tightrope; Eldrazi Obligator; Faerie Aerie
+PARTIAL	Flash	keyword	634	21	True	Cunning Nightbonder; Errant and Giada; Final-Word Phantom; Flash Thompson, Spider-Fan
+PARTIAL	Equip	keyword	633	28	True	Arm-Mounted Anchor; Bard's Bow; Belt of Giant Strength; Bladehold War-Whip
+PARTIAL	Mill	keyword	611	149	True	Aberrant Researcher // Perfected Form; Advanced Reconstruction; Ainok Wayfarer; Airlift Chaplain
+PARTIAL	Scry	keyword	446	159	True	Aang's Iceberg; Aether Theorist; Alexander Clamilton; Alibou, Ancient Witness
+PARTIAL	Reach	keyword	441	8	True	Ishkanah, Grafwidow; Mwonvuli Beast Tracker; Narrow-Minded Baloney Fireworks; Nyxborn Hydra
+PARTIAL	Transform	keyword	435	207	True	Aang, Swift Savior // Aang and La, Ocean's Fury; Aang, at the Crossroads // Aang, Destined Savior; Aberrant Researcher // Perfected Form; Aetherblade Agent // Gitaxian Mindstinger
+PARTIAL	Menace	keyword	408	16	True	Aya of Alexandria; Blade of the Oni; Celebr-8000; Coalstoke Gearhulk
+PARTIAL	Cycling	keyword	406	4	True	Rooting Moloch; Tectonic Reformation; Unpredictable Cyclone; Vile Manifestation
+PARTIAL	First strike	keyword	401	14	True	Abigale, Eloquent First-Year; Akroma, Vision of Ixidor; Gearshift Ace; Heart Wolf
+PARTIAL	Treasure	keyword	386	200	True	Academy Manufactor; Alchemist's Talent; Alicia Masters, Skilled Sculptor; Ancient Adamantoise
+PARTIAL	Lifelink	keyword	385	17	True	Abigale, Eloquent First-Year; Alchemist's Assistant; Celebr-8000; Contortionist Otter Storm
+PARTIAL	Deathtouch	keyword	348	24	True	Aragorn, Company Leader; Aveline de Grandpré; Black Widow, Deadly Hunter; Blooming Stinger
+PARTIAL	Defender	keyword	315	63	True	Ageless Sentinels; Backstreet Bruiser; Bristlepack Sentry; Colossus of Akros
+PARTIAL	Surveil	keyword	282	79	True	Arid Archway; B'Elanna Torres, Scrapper; Basilica Stalker; Central Elevator // Promising Stairs
+PARTIAL	Regenerate	keyword	275	45	True	Anavolver; Bad Ass; Blessing of Leeches; Broken Fall
+PARTIAL	Kicker	keyword	232	13	True	Ana Battlemage; Anavolver; Cetavolver; Degavolver
+PARTIAL	Flashback	keyword	221	7	True	Flash of Insight; Light Up the Night; Past in Flames; Recoup
+PARTIAL	Landfall	ability word	209	53	False	Adventuring Gear; Akoum Hellkite; Architect of the Untamed; Avatar of Burgeoning Echoes
+PARTIAL	Protection	keyword	207	5	True	Notorious Sliver War; Reaver Titan; Riftmarked Knight; Squid Fire Knight
+PARTIAL	Ward	keyword	201	52	True	Alpharael, Stonechosen; Amalia Benavides Aguirre; Arna Kennerüd, Skycaptain; Auntie Ool, Cursewretch
+PARTIAL	Crew	keyword	197	3	True	Heart of Kiran; Imposter Mech; Luxurious Locomotive
+PARTIAL	Food	keyword	185	77	True	Academy Manufactor; Another Night in Vegas; Apothecary White; Applejack
+PARTIAL	Fight	keyword	153	22	True	Arena; Blizzard Brawl; Cartouche of Strength; Cherished Hatchling
+PARTIAL	Morph	keyword	153	15	True	Dermoplasm; Dragon's Eye Savants; Fathom Seer; Gathan Raiders
+PARTIAL	Investigate	keyword	149	61	True	Agent 13, Sharon Carter; April O'Neil, Live on the Scene; Armed with Proof; Briarbridge Patrol
+PARTIAL	Double	keyword	146	106	True	A Good Thing; Absorbing Man and Titania; Aetheric Amplifier; Angrath's Marauders
+PARTIAL	Double strike	keyword	125	10	True	Arashin Foremost; Avenging Huntbonder; Bayek of Siwa; Blast-Furnace Hellkite
+PARTIAL	Indestructible	keyword	119	5	True	Celebr-8000; Odric, Blood-Cursed; Sylvan Awakening; The Sentry, Golden Guardian
+PARTIAL	Threshold	ability word	106	61	False	Battlefield Scrounger; Battlewise Aven; Bloodcurdler; Boneshard Slasher
+PARTIAL	Convoke	keyword	104	3	True	Flockchaser Phantom; Hoarding Broodlord; Kasla, the Broken Halo
+PARTIAL	Proliferate	keyword	104	37	True	Agent Frank Horrigan; Brimaz, Blight of Oreskos; Brokers Confluence; Carnival Elephant Meteor
+PARTIAL	Hexproof	keyword	99	7	True	Lazav, Dimir Mastermind; Misunderstood Trapeze Elf; Mwonvuli Beast Tracker; Odric, Blood-Cursed
+PARTIAL	Goad	keyword	89	33	True	Agitator Ant; Alela, Cunning Conqueror; Besmirch; Catch of the Day
+PARTIAL	Affinity	keyword	80	2	True	Chiss-Goria, Forge Tyrant; Witherbloom, the Balancer
+PARTIAL	Delirium	ability word	74	53	False	Angel of Deliverance; Autumnal Gloom // Ancient of the Equinox; Backwoods Survivalists; Bloodbraid Marauder
+PARTIAL	Suspend	keyword	72	6	True	Aeon Chronicler; Benalish Commander; Detritivore; Ecstatic Beauty
+PARTIAL	Amass	keyword	71	25	True	Along the Crooked Way; Assault on Osgiliath; Barad-dûr; Bolg of the North
+PARTIAL	Changeling	keyword	66	3	True	Formless Genesis; Moritte of the Frost; Omni-Changeling
+PARTIAL	Madness	keyword	63	6	True	Avacyn's Judgment; Emrakul, the World Anew; From Under the Floorboards; Grave Scrabbler
+PARTIAL	Domain	ability word	56	54	False	Allied Strategies; Artillery Blast; Aven Trailblazer; Bortuk Bonerattle
+PARTIAL	Unearth	keyword	56	2	True	Dregscape Sliver; Salvation Colossus
+PARTIAL	Echo	keyword	52	1	True	Shah of Naar Isle
+PARTIAL	Connive	keyword	50	3	True	Baron Strucker, HYDRA Overlord; Change of Plans; Leader, Super-Genius
+PARTIAL	Raid	ability word	45	15	False	Alesha, Who Laughs at Fate; Bellowing Saddlebrute; Brazen Cannonade; Cruel Administrator
+PARTIAL	Bestow	keyword	43	1	True	Detective's Phoenix
+PARTIAL	Role token	keyword	42	9	True	Asinine Antics; Become Brutes; Diminisher Witch; Garruk's Lost Wolf // Hey, Has Anyone Seen Garruk?
+PARTIAL	Buyback	keyword	41	1	True	Flowstone Flood
+PARTIAL	Shroud	keyword	39	1	True	Autumn Willow
+PARTIAL	Toxic	keyword	39	5	True	Indoctrination Attendant; Necrogen Rotpriest; Plague Nurse; Skrelv, Defector Mite
+PARTIAL	Exhaust	ability word	37	16	False	Bitter Work; Greasewrench Goblin; Invasion Submersible; Jeong Jeong, the Deserter
+PARTIAL	Monstrosity	keyword	37	5	True	Clay Golem; Grim Giganotosaurus; Jetpack Death Seltzer; Maester Seymour
+PARTIAL	Power-up	ability word	37	14	False	Abomination, Terrifying Titan; Brawn, Amadeus Cho; Captain Marvel, Earth's Protector; Donald Blake, Guise of Thor
+PARTIAL	Max speed	ability word	36	17	False	Burnout Bashtronaut; Far Fortune, End Boss; Gastal Raider; Gastal Thrillseeker
+PARTIAL	Constellation	ability word	35	6	False	Composer of Spring; Eidolon of Astral Winds; Goldenhide Ox; Harvestguard Alseids
+PARTIAL	Islandwalk	keyword	35	1	True	Stormtide Leviathan
+PARTIAL	Metalcraft	ability word	35	18	False	Ardent Recruit; Argent Sphinx; Auriok Edgewright; Auriok Sunchaser
+PARTIAL	Ninjutsu	keyword	35	1	True	Silver-Fur Master
+PARTIAL	Mutate	keyword	34	1	True	Brokkos, Apex of Forever
+PARTIAL	Escape	keyword	32	2	True	Lunar Hatchling; Nethergoyf
+PARTIAL	Imprint	ability word	30	9	True	Clone Shell; Compleated Clone Shell; Dermotaxi; Idris, Soul of the TARDIS
+PARTIAL	Forestwalk	keyword	29	1	True	Jedit Ojanen of Efrava
+PARTIAL	Magecraft	ability word	29	9	False	Ashling, Flame Dancer; Elemental Expressionist; Jadzi, Oracle of Arcavios // Journey to the Oracle; Lorehold Apprentice
+PARTIAL	Morbid	ability word	29	8	False	Festerhide Boar; Gravetiller Wurm; Grim Reaper's Sprint; Malicious Affliction
+PARTIAL	Converge	ability word	28	26	False	Arcane Omens; Archaic's Agony; Brilliant Spectrum; Crystalline Crawler
+PARTIAL	Populate	keyword	27	6	True	Arboreal Alliance; Determined Iteration; Full Flowering; Ghired's Belligerence
+PARTIAL	Backup	keyword	26	6	True	Archpriest of Shadows; Doomskar Warrior; Enduring Bondwarden; Mirror-Style Master
+PARTIAL	Ferocious	ability word	26	8	False	Dragon Grip; Frontier Mastodon; Nighthowl Pursuer; Ravening Warg
+PARTIAL	Gift	keyword	25	18	True	Bilbo's Gambit; Blooming Blast; Coiling Rebirth; Cruelclaw's Heist
+PARTIAL	Persist	keyword	25	1	True	Night Brushwagg Ringmaster
+PARTIAL	Split second	keyword	25	1	True	The Fearsome Flock
+PARTIAL	Bolster	keyword	24	4	True	Gleam of Authority; Sandsteppe War Riders; Sunbringer's Touch; Unsanctioned Ancient Juggler
+PARTIAL	Corrupted	ability word	24	13	False	Apostle of Invasion; Bonepicker Skirge; Contaminant Grafter; Glissa's Retriever
+PARTIAL	Enrage	ability word	24	3	False	Indoraptor, the Perfect Hybrid; Raphael, Ninja Destroyer; Red Hulk
+PARTIAL	Undying	keyword	24	1	True	Phyrexian Midway Bamboozle
+PARTIAL	Alliance	ability word	23	5	False	Devilish Valet; Rose Room Treasurer; Rumor Gatherer; Sizzling Soloist
+PARTIAL	Battalion	ability word	22	3	False	Falcon, Joaquin Torres; Legion Loyalist; Sontaran General
+PARTIAL	Evolve	keyword	22	1	True	Tyranid Prime
+PARTIAL	Hellbent	ability word	22	12	False	Anthem of Rakdos; Bladeback Sliver; Cutthroat il-Dal; Demon's Jester
+PARTIAL	Coven	ability word	20	17	False	Ambitious Farmhand // Seasoned Cathar; Augur of Autumn; Candlegrove Witch; Candlelit Cavalry
+PARTIAL	Replicate	keyword	20	3	True	Exterminate!; Psionic Ritual; Reiterating Bolt
+PARTIAL	Miracle	keyword	19	1	True	Topdeck the Halls
+PARTIAL	Strange new worlds	ability word	19	18	False	Astute Terraformer; Branching Timeline; Captain Pike, Fullness of Time; Chief Montgomery Scott
+PARTIAL	Adamant	ability word	18	8	False	Ardenvale Paladin; Cauldron's Gift; Clockwork Servant; Embereth Paladin
+PARTIAL	Boast	ability word	18	4	False	Arni Brokenbrow; Baron Helmut Zemo; Broadside Bombardiers; Varragoth, Bloodsky Sire
+PARTIAL	Revolt	ability word	18	16	False	Aether Revolt; Aid from the Cowl; Airdrop Aeronauts; Call for Unity
+PARTIAL	Spell mastery	ability word	18	2	True	Swift Reckoning; Talent of the Telepath
+PARTIAL	Battle Cry	keyword	16	1	True	Space Fungus Snickerdoodle
+PARTIAL	Skulk	keyword	16	1	True	Space Fungus Snickerdoodle
+PARTIAL	Convert	keyword	15	14	True	Arcee, Sharpshooter // Arcee, Acrobatic Coupe; Blaster, Combat DJ // Blaster, Morale Booster; Blitzwing, Cruel Tormentor // Blitzwing, Adaptive Assailant; Cyclonus, the Saboteur // Cyclonus, Cybertronian Fighter
+PARTIAL	More Than Meets the Eye	keyword	15	15	True	Arcee, Sharpshooter // Arcee, Acrobatic Coupe; Blaster, Combat DJ // Blaster, Morale Booster; Blitzwing, Cruel Tormentor // Blitzwing, Adaptive Assailant; Cyclonus, the Saboteur // Cyclonus, Cybertronian Fighter
+PARTIAL	Vivid	ability word	15	4	False	Aurora Awakener; Bloom Tender; Sanar, Innovative First-Year; Wildvine Pummeler
+PARTIAL	Void	ability word	15	9	True	Alpharael, Stonechosen; Chorale of the Void; Elegy Acolyte; Hylderblade
+PARTIAL	Formidable	ability word	14	9	False	Crater Elemental; Gimli's Reckless Might; Glade Watcher; Lurking Arynx
+PARTIAL	Hexproof from	keyword	14	1	True	Volatile Stormdrake
+PARTIAL	Rally	ability word	14	1	False	Munda, Ambush Leader
+PARTIAL	Solved	ability word	14	10	False	Case of the Burning Masks; Case of the Crimson Pulse; Case of the Filched Falcon; Case of the Gorgon's Kiss
+PARTIAL	Eternalize	keyword	13	2	True	Sinuous Striker; Sunscourge Champion
+PARTIAL	Lieutenant	ability word	13	5	False	Angelic Field Marshal; Demon of Wailing Agonies; Skyhunter Strike Force; Stormsurge Kraken
+PARTIAL	Undergrowth	ability word	13	7	False	Hatchery Spider; Kraul Harpooner; Mausoleum Secrets; Molderhulk
+PARTIAL	Champion	keyword	12	2	True	Lightning Crafter; Unstoppable Ash
+PARTIAL	Infusion	ability word	12	8	False	Follow the Lumarets; Lumaret's Favor; Moseo, Vein's New Dean; Old-Growth Educator
+PARTIAL	Afflict	keyword	11	1	True	Ancestral Hot Dog Minotaur
+PARTIAL	Eminence	ability word	11	10	False	Edgar Markov; Efteekay, Flame of the Kav; Inalla, Archmage Ritualist; M'Odo, the Gnarled Oracle
+PARTIAL	Flurry	ability word	11	3	False	Cori-Steel Cutter; Shiko and Narset, Unified; Taigam, Master Opportunist
+PARTIAL	Addendum	ability word	10	2	False	Contractual Safeguard; Sentinel's Mark
+PARTIAL	Fateful hour	ability word	10	3	False	Gavony Ironwright; Thraben Doomsayer; Village Survivors
+PARTIAL	Radiance	ability word	10	3	False	Bathe in Light; Incite Hysteria; Wojek Apothecary
+PARTIAL	Time Travel	keyword	9	9	True	All of History, All at Once; Coward // Killer; Rotating Fireplace; The Girl in the Fireplace
+PARTIAL	Battlefront	ability word	8	3	False	Rite of Ascension; The Beacon of Kahless; Worf, Defiant Commander
+PARTIAL	Tempting offer	ability word	8	7	False	Maître Tree; Tempt with Discovery; Tempt with Glory; Tempt with Immortality
+PARTIAL	Fathomless descent	ability word	7	3	False	Song of Stupefaction; Squirming Emergence; Tecton, Malignant Ruin
+PARTIAL	Federation	ability word	7	6	False	Captain Jonathan Archer; Hoshi Sato, Exolinguist; Jean-Luc, Mon Capitaine; Saavik, Stoic Student
+PARTIAL	Recover	keyword	7	1	True	Garza's Assassin
+PARTIAL	Hero's Reward	ability word	5	3	False	Altar of Mogis; Massacre Totem; Vitality Salve
+PARTIAL	Roll to Visit Your Attractions	keyword	3	3	True	"Lifetime" Pass Holder; Command Performance; Line Cutter
+PARTIAL	Body Thief	ability word	2	1	False	Intellect Devourer
+PARTIAL	Legacy	ability word	2	1	False	Inspirational Antelope
+PARTIAL	Trance	ability word	2	1	False	Terra, Magical Adept // Esper Terra
+PARTIAL	Decayed	keyword	1	1	True	Rot-Curse Rakshasa
+PARTIAL	Legal Justice	keyword	1	1	True	Murdock's Crusade
+PARTIAL	Life of the Party	keyword	1	1	True	Another Night in Vegas
+PARTIAL	Look Around	keyword	1	1	True	Scout the City
+PARTIAL	Slivercycling	keyword	1	1	True	Homing Sliver
+PARTIAL	That Could Actually Be Dangerous	keyword	1	1	True	More of That Strange Oil...
+supported	Landwalk	keyword	133	0	True	Adrestia; Anaconda; Anurid Murkdiver; Ayumi, the Last Visitor
+supported	Typecycling	keyword	100	0	True	A.I.M. Scientists; Absorb Vis; Alabaster Host Intercessor; Ancient Excavation
+supported	Landcycling	keyword	97	0	True	A.I.M. Scientists; Absorb Vis; Alabaster Host Intercessor; Ancient Excavation
+supported	Start your engines!	keyword	45	0	True	Aether Syphon; Amonkhet Raceway; Avishkar Raceway; Burnout Bashtronaut
+supported	Basic landcycling	keyword	42	0	True	A.I.M. Scientists; Absorb Vis; Ancient Excavation; Apex Witchstalker
+supported	Swampwalk	keyword	42	0	True	Anaconda; Anurid Murkdiver; Bayou Dragonfly; Blistergrub
+supported	Storm	keyword	38	0	True	Aeve, Progenitor Ooze; All of History, All at Once; Amphibian Downpour; Astral Steel
+supported	Evoke	keyword	36	0	True	Aethersnipe; Briarhorn; Catharsis; Cheer
+supported	Megamorph	keyword	31	0	True	Acid-Spewer Dragon; Aerie Bowmasters; Ainok Survivalist; Atarka Efreet
+supported	Aftermath	keyword	27	0	True	Appeal // Authority; Claim // Fame; Commit // Memory; Consign // Oblivion
+supported	Overload	keyword	27	0	True	Blustersquall; Break the Ice; Chemister's Trick; Corporeal Projection
+supported	Encore	keyword	26	0	True	Amphin Mutineer; Angel of Indemnity; Belonging; Briarblade Adept
+supported	Disturb	keyword	25	0	True	Baithook Angler // Hook-Haunt Drifter; Beloved Beggar // Generous Soul; Binding Geist // Spectral Binding; Brine Comber // Brinebound Gift
+supported	Exploit	keyword	23	0	True	Colonel Autumn; Diver Skaab; Fell Stinger; Graf Reaver
+supported	Intimidate	keyword	23	0	True	Academy Raider; Accursed Spirit; Bellowing Tanglewurm; Bladetusk Boar
+supported	Fuse	keyword	22	0	True	Alive // Well; Armed // Dangerous; Beck // Call; Breaking // Entering
+supported	Strive	ability word	20	0	False	Aerial Formation; Ajani's Presence; Blinding Flare; Call the Coppercoats
+supported	Multikicker	keyword	19	0	True	Apex Hawks; Batroc the Leaper; Bloodhusk Ritualist; Comet Storm
+supported	Mountainwalk	keyword	18	0	True	Canyon Wildcat; Cavern Crawler; Cliff Threader; Colos Yearling
+supported	Squad	keyword	16	0	True	Arco-Flagellant; Endless Foot Assault; Galadhrim Brigade; Gary Clone
+supported	Umbra armor	keyword	16	0	True	Bear Umbra; Boar Umbra; Crab Umbra; Drake Umbra
+supported	Embalm	keyword	15	0	True	Angel of Sanctions; Anointer Priest; Aven Initiate; Aven Wind Guide
+supported	Hideaway	keyword	15	0	True	Cemetery Tampering; Clive's Hideaway; Collector's Cage; Evercoat Ursine
+supported	Dredge	keyword	14	0	True	Dakmor Salvage; Darkblast; Golgari Brownscale; Golgari Grave-Troll
+supported	Graft	keyword	13	0	True	Aquastrand Spider; Cytoplast Manipulator; Cytoplast Root-Kin; Cytospawn Shambler
+supported	Mountaincycling	keyword	13	0	True	Bedhead Beastie; Chartooth Cougar; Cragsmasher Yeti; Furnace Host Charger
+supported	Plainscycling	keyword	13	0	True	Alabaster Host Intercessor; Angel of the Ruins; Cloudbound Moogle; Eagles of the North
+supported	Enlist	keyword	12	0	True	Aradesh, the Founder; Argivian Cavalier; Balduvian Berserker; Barkweave Crusher
+supported	Training	keyword	12	0	True	Apprentice Sharpshooter; Cloaked Cadet; Gryff Rider; Gryffwing Cavalry
+supported	Forestcycling	keyword	11	0	True	Balamb T-Rexaur; Elvish Aberration; Generous Ent; Nurturing Bristleback
+supported	Islandcycling	keyword	11	0	True	Daggermaw Megalodon; Giant Koi; Ice Flan; Jhessian Zombies
+supported	Swampcycling	keyword	11	0	True	Bebop, Warthog Warrior; Canyon Crawler; Gloomfang Mauler; Igneous Pouncer
+supported	Endure	keyword	10	0	True	Anafenza, Unyielding Lineage; Descendant of Storms; Dusyut Earthcarver; Fortress Kin-Guard
+supported	Cohort	ability word	9	0	False	Akoum Flameseeker; Drana's Chosen; Malakir Soothsayer; Munda's Vanguard
+supported	Plainswalk	keyword	6	0	True	Boggart Arsonists; Graceful Antelope; Old Fogey; Plain Walker
+supported	Paradigm	keyword	5	0	True	Decorum Dissertation; Echocasting Symposium; Germination Practicum; Improvisation Capstone
+supported	Will of the Planeswalkers	ability word	5	0	False	Path of the Animist; Path of the Enigma; Path of the Ghosthunter; Path of the Pyromancer
+supported	Legendary landwalk	keyword	2	0	True	Ayumi, the Last Visitor; Livonya Silone
+supported	Wizardcycling	keyword	2	0	True	Step Through; Vedalken Aethermage
+supported	... Catch	ability word	1	0	False	Captain America, First Avenger
+supported	10	keyword	1	0	True	Jumbo Cactuar
+supported	A Thousand Souls Die Every Day	ability word	1	0	True	The Golden Throne
+supported	Ability	keyword	1	0	True	Battle Menu
+supported	Abraxas	ability word	1	0	False	Summoner's Grimoire
+supported	Aegis of the Emperor	ability word	1	0	False	Vexilus Praetor
+supported	Affinitycycling	keyword	1	0	True	Sojourner's Enforcermite
+supported	Affirmative	ability word	1	0	False	K-9, Mark I
+supported	All Things Are Possible	keyword	1	0	True	Aloy, Savior of Meridian
+supported	Allies	ability word	1	0	False	Cleopatra, Exiled Pharaoh
+supported	Angelo Cannon	ability word	1	0	False	Rinoa Heartilly
+supported	Animal May-Ham	ability word	1	0	False	Spider-Ham, Peter Porker
+supported	Animate Chains	ability word	1	0	True	Chain Devil
+supported	Arcane Life-support	ability word	1	0	True	The Golden Throne
+supported	Architect of Deception	ability word	1	0	False	Lord of Change
+supported	Atomic Transmutation	ability word	1	0	False	Chronomancer
+supported	Attack	keyword	1	0	True	Battle Menu
+supported	Aura Swap	keyword	1	0	True	Arcanum Wings
+supported	Avalanche!	ability word	1	0	False	Barret, Avalanche Leader
+supported	Avoidance	ability word	1	0	False	Displacer Kitten
+supported	Battle Stations	keyword	1	0	True	Test of Conviction
+supported	Benediction of the Omnissiah	ability word	1	0	False	Sicarian Infiltrator
+supported	Bigby's Hand	ability word	1	0	False	Nimbleclaw Adept
+supported	Blade of Magnus	ability word	1	0	False	Magnus the Red
+supported	Blessing of Light	ability word	1	0	False	Venat, Heart of Hydaelyn // Hydaelyn, the Mothercrystal
+supported	Blind Betrayal	ability word	1	0	False	Elder Arthur Maxson
+supported	Blood Chalice	ability word	1	0	True	Sanguinary Priest
+supported	Blood Drain	ability word	1	0	True	Stirge
+supported	Brave Heart	ability word	1	0	False	Tegan Jovanka
+supported	Bring it Down!	ability word	1	0	False	Company Commander
+supported	Burning Chains	ability word	1	0	False	Zenos yae Galvus // Shinryu, Transcendent Rival
+supported	Camouflage	ability word	1	0	False	Miles Morales // Ultimate Spider-Man
+supported	Chainsword	ability word	1	0	False	Assault Intercessor
+supported	Chapter Master	ability word	1	0	False	Marneus Calgar
+supported	Come Fly With Me	ability word	1	0	False	Jason Bright, Glowing Prophet
+supported	Command Protocols	ability word	1	0	False	Skorpekh Lord
+supported	Command Section	ability word	1	0	False	Company Commander
+supported	Commander ninjutsu	keyword	1	0	True	Yuriko, the Tiger's Shadow
+supported	Concealed Position	ability word	1	0	False	Space Marine Scout
+supported	Conjure Elemental	ability word	1	0	False	Silvanus's Invoker
+supported	Coruscating Flames	ability word	1	0	False	Pink Horror
+supported	Cosmo Memory	ability word	1	0	False	Red XIII, Proud Warrior
+supported	Crown of Madness	ability word	1	0	False	Bloodboil Sorcerer
+supported	Crushing Teeth	ability word	1	0	False	Thunderwolf Cavalry
+supported	Death Frenzy	ability word	1	0	False	Termagant Swarm
+supported	Decimate	ability word	1	0	False	Legate Lanius, Caesar's Ace
+supported	Destroy the Relic	keyword	1	0	True	Perils of the Past
+supported	Devastating Charge	ability word	1	0	False	Bloodcrusher of Khorne
+supported	Devourer of Souls	ability word	1	0	False	Venomcrawler
+supported	Devouring Monster	ability word	1	0	False	Haruspex
+supported	Diana	ability word	1	0	False	Astrologian's Planisphere
+supported	Double agenda	keyword	1	0	True	Summoner's Bond
+supported	Double Overdrive	ability word	1	0	True	Sidequest: Play Blitzball // World Champion, Celestial Weapon
+supported	Dynastic Advisor	ability word	1	0	False	Plasmancer
+supported	Echo of the First Murder	ability word	1	0	True	Drach'Nyen
+supported	Echo of the Lost	ability word	1	0	True	Emet-Selch, Unsundered // Hades, Sorcerer of Eld
+supported	ED-E My Love	ability word	1	0	False	ED-E, Lonesome Eyebot
+supported	Endless Swarm	ability word	1	0	False	Hormagaunt Horde
+supported	Endurant	ability word	1	0	False	Arco-Flagellant
+supported	Enmitic Exterminator	ability word	1	0	False	Lokhust Heavy Destroyer
+supported	Enthralling Performance	ability word	1	0	False	Firbolg Flutist
+supported	Eukrasia	ability word	1	0	False	Alphinaud Leveilleur
+supported	Exterminate!	ability word	1	0	False	Dalek Drone
+supported	Fabricator Claw Array	ability word	1	0	False	Canoptek Spyder
+supported	Fast Healing	ability word	1	0	False	Old One Eye
+supported	Fateful Bite	ability word	1	0	False	Radioactive Spider
+supported	Fear Gas	ability word	1	0	False	Wraith, Vicious Vigilante
+supported	Fight Crime	keyword	1	0	True	School Daze
+supported	Fire of Tzeentch	ability word	1	0	False	Exalted Flamer of Tzeentch
+supported	First Contact	ability word	1	0	True	Overseer of Vault 76
+supported	Flare Star	ability word	1	0	False	Kuja, Genome Sorcerer // Trance Kuja, Fate Defied
+supported	Flesh Flayer	ability word	1	0	False	Flayed One
+supported	Gatling Blaster	ability word	1	0	False	Reaver Titan
+supported	Genestealer's Kiss	ability word	1	0	False	Genestealer Patriarch
+supported	Genomic Enhancement	ability word	1	0	False	Biophagus
+supported	Goblin Formula	ability word	1	0	False	Norman Osborn // Green Goblin
+supported	GOOOOAAAALLL!	ability word	1	0	False	Blitzball
+supported	Grand Strategist	ability word	1	0	False	Imotekh the Stormlord
+supported	Grand Summon	ability word	1	0	False	Yuna, Grand Summoner
+supported	Grav-cannon	ability word	1	0	False	Space Marine Devastator
+supported	Gust of Wind	ability word	1	0	False	Winter Eladrin
+supported	Hagneia	ability word	1	0	False	Sage's Nouliths
+supported	Halflingcycling	keyword	1	0	True	Hobbit Hole
+supported	Heavy Power Hammer	ability word	1	0	False	Aberrant
+supported	Horrific Symbiosis	ability word	1	0	False	Uchuulon
+supported	Hunt for Heresy	ability word	1	0	False	Inquisitor Greyfax
+supported	Hunters for Hire	ability word	1	0	False	Duchess, Wayward Tavernkeep
+supported	Hyperphase Threshers	ability word	1	0	False	Skorpekh Destroyer
+supported	Hypertoxic Miasma	ability word	1	0	False	Toxicrene
+supported	I Am Klingon	keyword	1	0	True	Test of Identity
+supported	I Am Starfleet	keyword	1	0	True	Test of Identity
+supported	I LOVE Squirrels!	ability word	1	0	True	The Unbeatable Squirrel Girl
+supported	In You	keyword	1	0	True	Aloy, Savior of Meridian
+supported	Infesting Spores	ability word	1	0	False	Myconid Spore Tender
+supported	Inquisition Agents	ability word	1	0	False	Inquisitorial Rosette
+supported	Intangibility	ability word	1	0	False	Ghost, Spectral Saboteur
+supported	Invasion Beams	ability word	1	0	False	Night Scythe
+supported	Keen Sight	ability word	1	0	False	Scouting Hawk
+supported	Krishna	ability word	1	0	False	Dancer's Chakrams
+supported	Leap of Faith	ability word	1	0	False	Towering Viewpoint
+supported	Light Party	ability word	1	0	False	Champions from Beyond
+supported	Locus of Slaanesh	ability word	1	0	True	Herald of Slaanesh
+supported	Lure the Unwary	ability word	1	0	False	Beckoning Will-o'-Wisp
+supported	Machina	ability word	1	0	False	Machinist's Arsenal
+supported	Mantle of Inspiration	ability word	1	0	False	Stirring Bard
+supported	Martyrdom	ability word	1	0	False	Sister Repentia
+supported	Medicus Ministorum	ability word	1	0	False	Sister Hospitaller
+supported	Mold Harvest	ability word	1	0	False	Mold Folk
+supported	Murasame	ability word	1	0	False	Samurai's Katana
+supported	Mutsunokami	ability word	1	0	False	Ninja's Blades
+supported	Natural Recovery	ability word	1	0	False	Circle of the Land Druid
+supported	Neurotraumal Rod	ability word	1	0	False	Genestealer Locus
+supported	No	ability word	1	0	True	Fleet Captain Christopher Pike
+supported	Nosh	ability word	1	0	False	Bagel and Schmear
+supported	Of the Obsidian Order	keyword	1	0	True	Test of Loyalty
+supported	One for My Baby	ability word	1	0	True	Craig Boone, Novac Guard
+supported	Particle Beam	ability word	1	0	False	Cloud of Darkness
+supported	Pavitr's Sevā	ability word	1	0	False	Spider-Man India
+supported	Phalanx Commander	ability word	1	0	False	Royal Warden
+supported	Pick a Perk	keyword	1	0	True	Pip-Boy 3000
+supported	Power to Engines	keyword	1	0	True	Test of Priorities
+supported	Power to Life Support	keyword	1	0	True	Test of Priorities
+supported	Prince of Chaos	ability word	1	0	False	Be'lakor, the Dark Master
+supported	Proclamator Hailer	ability word	1	0	False	Clamavus
+supported	Protect	ability word	1	0	False	Cecil, Dark Knight // Cecil, Redeemed Paladin
+supported	Protection Fighting Style	ability word	1	0	True	Icewind Stalwart
+supported	Protector	ability word	1	0	False	Cryptothrall
+supported	Psychic Blades	ability word	1	0	False	Myrkul's Invoker
+supported	Psychic Defense	ability word	1	0	False	Githzerai Monk
+supported	Psychic Stimulus	ability word	1	0	False	Magus Lucea Kane
+supported	Radar Sense	ability word	1	0	False	Daredevil, Man Without Fear
+supported	Rapacious Hunger	ability word	1	0	False	Haruspex
+supported	Rapid-fire Battle Cannon	ability word	1	0	False	Knight Paladin
+supported	Rat Tail	ability word	1	0	False	Undercity Dire Rat
+supported	Rope Dart	ability word	1	0	False	Shao Jun
+supported	Rosarius	ability word	1	0	False	Primaris Chaplain
+supported	Rot Fly	ability word	1	0	False	Plague Drone
+supported	Sage Project	ability word	1	0	False	Havi, the All-Father
+supported	Science Teacher	ability word	1	0	False	Ian Chesterton
+supported	Scorching Ray	ability word	1	0	False	Bhaal's Invoker
+supported	Secrets of the Soul	ability word	1	0	False	Illuminor Szeras
+supported	Seismic Takedown	ability word	1	0	False	Quake, Agent of S.H.I.E.L.D.
+supported	Sense the Good	ability word	1	0	False	Alicia Masters, Skilled Sculptor
+supported	Share	ability word	1	0	True	Bagel and Schmear
+supported	Shooting Star	ability word	1	0	False	Auron, Venerated Guardian
+supported	Shrieking Gargoyles	ability word	1	0	False	Tyranid Harridan
+supported	Skilled Outrider	ability word	1	0	False	Atalan Jackal
+supported	Sleight of Hand	ability word	1	0	False	Tymora's Invoker
+supported	Smear Campaign	ability word	1	0	False	Daily Bugle Building
+supported	Sonic Blast	ability word	1	0	False	Shriek, Treblemaker
+supported	Spawn Termagants	ability word	1	0	False	Tervigon
+supported	Spear of the Void Dragon	ability word	1	0	False	Shard of the Void Dragon
+supported	Spiritual Leader	ability word	1	0	False	Magus Lucea Kane
+supported	Spore Chimney	ability word	1	0	False	Sporocyst
+supported	Starfall	ability word	1	0	False	The Emperor of Palamecia // The Lord Master of Hell
+supported	Stowage	ability word	1	0	False	Goliath Truck
+supported	Strategic Coordinator	ability word	1	0	False	Nexos
+supported	Summary Execution	ability word	1	0	False	Commissar Severina Raine
+supported	Super Nova	ability word	1	0	False	Sephiroth, Fabled SOLDIER // Sephiroth, One-Winged Angel
+supported	Suppressing Fire	ability word	1	0	False	Vanguard Suppressor
+supported	Survey the Realm	ability word	1	0	False	Black Panther, Wakandan King
+supported	Synaptic Disintegrator	ability word	1	0	False	Necron Deathmark
+supported	Targeting Relay	ability word	1	0	False	Triarch Stalker
+supported	Team TARDIS	ability word	1	0	False	The Thirteenth Doctor
+supported	The Goose is Loose	keyword	1	0	True	HONK!
+supported	The Goose Laid an Egg	keyword	1	0	True	HONK!
+supported	The Nuka-Cola Challenge	ability word	1	0	True	Sierra, Nuka's Biggest Fan
+supported	The Reunion	ability word	1	0	True	Sephiroth, Fallen Hero
+supported	The Will of the Hive Mind	ability word	1	0	True	Winged Hive Tyrant
+supported	Time Compression	ability word	1	0	True	Ultimecia, Time Sorceress // Ultimecia, Omnipotent
+supported	Titanic	ability word	1	0	False	Hierophant Bio-Titan
+supported	Top of the Food Chain	ability word	1	0	True	Kraven, Proud Predator
+supported	Translocation Protocols	ability word	1	0	False	Convergence of Dominion
+supported	Tunnel Snakes Rule!	ability word	1	0	False	Butch DeLoria, Tunnel Snake
+supported	Ultima Founding	ability word	1	0	False	Belisarius Cawl
+supported	Unquestionable Wisdom	ability word	1	0	False	Inquisitor Greyfax
+supported	Unreliable Visions	ability word	1	0	False	Shadow of the Goblin
+supported	Vanguard Species	ability word	1	0	True	Purestrain Genestealer
+supported	Vicious Mockery	ability word	1	0	False	Insufferable Balladeer
+supported	Warp Blast	ability word	1	0	False	Zoanthrope
+supported	Web Support	ability word	1	0	False	Guy in the Chair
+supported	When the Walls Fell	keyword	1	0	True	Dathon and Picard at El-Adrel
+supported	Wild Card	ability word	1	0	False	Yes Man, Personal Securitron
+supported	Wind Walk	ability word	1	0	False	Bane's Invoker
+supported	Woman Who Walked the Earth	ability word	1	0	False	Martha Jones
+supported	Wraith Form	ability word	1	0	False	Canoptek Wraith
+supported	Xenos Cunning	ability word	1	0	False	The Swarmlord
+supported	Yes	ability word	1	0	False	Fleet Captain Christopher Pike
