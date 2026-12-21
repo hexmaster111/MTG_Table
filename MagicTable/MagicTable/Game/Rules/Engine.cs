@@ -1090,6 +1090,9 @@ public static class Rules
         if (HasKeyword(g, attacker, "intimidate") && !blocker.Type.Contains("Artifact")
             && !((attacker.Info.Colors ?? "") + attacker.ExtraColors).Any(col => ((blocker.Info.Colors ?? "") + blocker.ExtraColors).Contains(col)))
             return Strings.Get("error.block.intimidate", new { card = name });
+        // Fear: only artifact creatures and black creatures.
+        if (HasKeyword(g, attacker, "fear") && !blocker.Type.Contains("Artifact") && (blocker.FaceDown || !((blocker.Info.Colors ?? "") + blocker.ExtraColors).Contains('B')))
+            return Strings.Get("error.block.fear", new { card = name });
         return null;
     }
 
@@ -1167,9 +1170,20 @@ public static class Rules
         foreach (var aura in p.Battlefield.Where(a => a.AttachedTo != null && Abilities(a).Any(x => x.Kind == AbilityKind.Static && x.Effects.Any(e => e is ControlEnchantedEffect))).ToList())
             if (g.TryFind(aura.AttachedTo!.Value) is { Zone: Zone.Battlefield } host && host.Player != p)
                 TakeControl(g, p.Seat, host.Card, aura.CardId);
+        // Ascend: "If you control ten or more permanents, you get the city's blessing for the rest of the game."
+        foreach (var p in g.Players.Where(p => !p.CityBlessing && p.Battlefield.Count >= 10 && p.Battlefield.Any(c => HasKeyword(g, c, "ascend"))))
+        {
+            p.CityBlessing = true;
+            g.Notes.Add(Strings.Get("log.rules.cityBlessing", new { player = p.Name }));
+        }
         RefreshGrants(g);
         foreach (var p in g.Players) g.Frame(p);
     }
+
+    /// <summary>Split second: "As long as this spell is on the stack, players can't cast other spells or activate
+    /// abilities that aren't mana abilities." The spell on the stack that has it, if any.</summary>
+    public static PendingTrigger? SplitSecond(GameState g) =>
+        Stack(g).FirstOrDefault(t => t.Info.Keywords.Contains("split") || t.Info.Keywords.Contains("split second"));
 
     /// <summary><paramref name="blocker"/> started blocking <paramref name="attacker"/>: "Whenever this creature
     /// blocks", "Whenever this creature becomes blocked".</summary>
@@ -1660,6 +1674,8 @@ public static class Rules
         if (index < 0 || index >= abilities.Length || abilities[index] is not { Kind: AbilityKind.Activated } ab)
             throw new GameRuleException(Strings.Get("error.rules.noAbility", new { card = card.Id.Name }));
         if (!ab.Supported) throw new GameRuleException(Strings.Get("error.rules.byHand"));
+        if (SplitSecond(g) is { } ss && !ab.Effects.All(e => e is AddManaEffect))
+            throw new GameRuleException(Strings.Get("error.rules.splitSecond", new { card = ss.Name }));
         if (!(ab.FromGraveyard ? p.Graveyard : ab.FromHand ? p.Hand : p.Battlefield).Contains(card))
             throw new GameRuleException(Strings.Get(ab.FromGraveyard ? "error.rules.notInGraveyard" : ab.FromHand ? "error.rules.notInHand" : "error.rules.notOnField", new { card = card.Id.Name }));
         // Faith's Fetters: "its activated abilities can't be activated".
@@ -1991,6 +2007,7 @@ public static class Rules
         "graveyard" => p.Graveyard.Count >= c.N,
         "commander" => p.Battlefield.Any(x => x.IsCommander && x.Owner == p.Seat),
         "control" => c.Filter is { } f && p.Battlefield.Any(f.Matches),
+        "blessing" => p.CityBlessing,
         _ => false,
     };
 

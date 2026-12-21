@@ -21,3 +21,4 @@
 - [x] When in couch t mode and the player's phone That's currently up changes to the attack menu, the couch mode display should switch to the whole table view.
 - [x] Couch mode is its own mode (`/couch`), made for playing from the couch
 - [x] View the game stats from the phones after the game
+- [ ] a tablet mode for the hand.

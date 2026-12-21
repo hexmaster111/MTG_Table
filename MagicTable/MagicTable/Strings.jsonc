@@ -315,6 +315,7 @@
     "stack.tableAllow": "✓ {name}: let it resolve",
     "stack.tableHelp": "Tap your name to respond",
     "error.cast.stackNotEmpty": "{top} is still on the stack: only instants and flash cards can be cast until it resolves ({card} after that)",
+    "error.cast.splitSecond": "{top} has split second: no other spells can be cast until it resolves ({card} after that)",
     "error.stack.passNotTop": "That spell isn't on top of the stack any more",
     "error.stack.passOwn": "It's your own spell: resolve it when nobody wants to respond",
     "error.stack.notTop": "{top} was cast after {card}, so it resolves first (the stack: last in, first out)",
@@ -837,6 +838,19 @@
     // Something was chosen for a card as it entered ("Spells of the chosen type cost 1 less")
     "card.chosenTitle": "Chosen: {chosen}",
     "card.chosenLine": "Chosen: {chosen}",
+    // Phone card view (tap a card): another player's card, as a chip under its name
+    "cardView.theirs": "{name}'s {zone}",
+    // Phone card view: a creature that came in this turn, as a chip
+    "cardView.sick": "Summoning sick",
+    // Phone card view: the arrows either side of the dots, to the card before / after in the same zone
+    "cardView.prev": "Previous card",
+    "cardView.next": "Next card",
+    // Phone card view: headings over its groups of buttons
+    "cardView.counters": "Counters",
+    "cardView.play": "Play it",
+    "cardView.playMana": "Tap for mana",
+    "cardView.move": "Move to",
+    "cardView.more": "More",
     // Keyword badges and colored rings on battlefield cards (one per keyword the card has right now)
     "kw.flying": "Flying",
     "kw.reach": "Reach",
@@ -1104,6 +1118,50 @@
 
     // Your own turn, on the phone
     "seat.yourTurn": "Your turn",
+
+    // ==== Phone: guided layout (tabs, next step, quick actions) ====
+
+    // Game bar button: switch to the classic layout (one long page)
+    "layout.toClassic": "Classic layout",
+    // Game bar button: switch to the guided layout (tabs, next step card, quick actions)
+    "layout.toGuided": "Guided layout",
+    // Icon on the layout button in the game bar
+    "layout.icon": "▤",
+    // Setup screen: which phone layout to use in the game
+    "layout.setupLabel": "Phone layout in the game:",
+    // Setup screen choice: guided layout
+    "layout.guided": "Guided",
+    // Setup screen choice: classic layout
+    "layout.classic": "Classic",
+    // Bottom tab: next step, hand, quick actions
+    "tab.play": "Play",
+    // Bottom tab: battlefields and other open zones
+    "tab.board": "Board",
+    // Bottom tab: library, every action, commander, log
+    "tab.more": "More",
+    // Eyebrow over the suggested next step
+    "next.heading": "Next",
+    // How many more suggestions there are under the next step
+    "next.more": "Also",
+    // Quick actions heading (filled with the actions used most on this phone)
+    "quick.heading": "Quick",
+    // Quick action button: open the More tab with every action
+    "quick.more": "More…",
+    // Toast after an action, button to take it back
+    "toast.undo": "Undo",
+
+    // Phone is choosing targets or options (shown on the table)
+    "browsing.choose": "Choosing",
+    // Phone has a card from their hand open (shown on the table)
+    "browsing.card": "Deciding on a card",
+    // Phone has the token picker open (shown on the table)
+    "browsing.tokens": "Making tokens",
+    // Phone has the Pick cards sheet open (shown on the table)
+    "browsing.pick": "Picking cards",
+    // Phone has the Attack sheet open (shown on the table)
+    "browsing.attack": "Planning an attack",
+    // Table: a player is responding to the spell on the stack, so it waits on them
+    "table.holding": "Responding",
     // Log heading
     "log.heading": "Log",
     // Show the whole log
@@ -1573,6 +1631,7 @@
     "error.combat.menace": "{card} has menace: one blocker ({blocker}) isn't enough. Add another blocker or take {blocker} off.",
     "error.block.flying": "{card} has flying: only a creature with flying or reach can block it",
     "error.block.intimidate": "{card} has intimidate: only an artifact creature or a creature that shares a color with it can block it",
+    "error.block.fear": "{card} has fear: only an artifact creature or a black creature can block it",
     "error.block.protection": "{card} has protection from {what}: {blocker} can't block it",
     "error.block.skulk": "{card} has skulk: creatures with greater power can't block it",
     "error.rules.entered2": "Only if two or more creatures entered the battlefield under your control this turn ({n} so far)",
@@ -1704,6 +1763,7 @@
     "log.rules.cantBeCountered": "{card} can't be countered",
     "log.rules.replicated": "replicated {n} times",
     "log.rules.afflict": "{card}'s afflict: {player} loses {n} life",
+    "log.rules.cityBlessing": "{player} controls ten or more permanents and gets the city's blessing for the rest of the game",
     "log.rules.poisonous": "{card}: {player} gets {n} poison",
     "log.rules.painLand": "{card} deals 1 damage to {player}",
     "log.rules.chose": "{card}: {what} chosen",
@@ -1977,6 +2037,7 @@
     "error.rules.notYours": "{card}'s ability is someone else's to resolve",
     "error.rules.noAbility": "{card} has no such ability",
     "error.rules.byHand": "The game can't do this one: do it by hand",
+    "error.rules.splitSecond": "{card} has split second: only mana abilities can be activated until it resolves",
     "error.rules.notInHand": "{card} isn't in your hand",
     "error.rules.notInGraveyard": "{card} isn't in your graveyard",
     "error.rules.notOnField": "{card} isn't on your battlefield",

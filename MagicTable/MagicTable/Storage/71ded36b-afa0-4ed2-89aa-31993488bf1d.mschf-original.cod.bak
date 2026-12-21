@@ -1,0 +1,77 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<cockatrice_deck version="1">
+  <deckname>mschf_BG</deckname>
+  <comments />
+  <zone name="main">
+    <card number="1" name="Reliquary Tower" uuid="33f6d7bd-9fe1-4656-9176-bfc77dabfe20" />
+    <card number="1" name="Sol Ring" uuid="0ab38fe7-1929-44f6-b4ce-ce8cfacbfb76" />
+    <card number="1" name="Command Tower" uuid="7ada3564-2d74-465b-a51d-7b0f7023c0ad" />
+    <card number="1" name="Arcane Signet" uuid="93ad8d8c-afaf-4525-907c-2521aebcd7da" />
+    <card number="1" name="Invigorate" uuid="5dcfa04e-f750-4846-a78d-7e4b50eda707" />
+    <card number="1" name="Tainted Remedy" uuid="cbb8edd0-4573-4b52-a3ea-83ed19dbf58d" />
+    <card number="1" name="Cultivate" uuid="a821a23a-be77-4965-b536-22903039ebe3" />
+    <card number="1" name="Thought Vessel" uuid="911bf6be-8355-4774-b382-e1a33cd91a4d" />
+    <card number="1" name="Dark Ritual" uuid="c45dabd1-0ff7-4ef4-b5e9-9a0bce5b2bce" />
+    <card number="1" name="Birds of Paradise" uuid="d3827fdd-89a9-4ec3-92f7-69a5c1cbc622" />
+    <card number="1" name="Skullclamp" uuid="5c06cf8d-cade-4b94-bc8e-11a5fca29bf5" />
+    <card number="1" name="Llanowar Elves" uuid="2526a07a-0b92-4e31-81fe-14fb067b5821" />
+    <card number="1" name="Urborg, Tomb of Yawgmoth" uuid="031c71f7-37a7-4b64-ac18-01f587525df1" />
+    <card number="1" name="Chromatic Lantern" uuid="a15d231e-afa3-47d3-972e-7d4faed0db58" />
+    <card number="1" name="Feed the Swarm" uuid="8fa5e192-c7df-44d4-a2d1-9d7b2bec92c5" />
+    <card number="1" name="Ashnod's Altar" uuid="4e884b12-cd29-46bd-b921-9dc5b0ee2bf5" />
+    <card number="1" name="Chrome Mox" uuid="e805bbad-a54e-4c13-9ce2-d9852a632f8c" />
+    <card number="1" name="Night's Whisper" uuid="af42be9a-aae2-4a1a-b0f4-dfca7d55f488" />
+    <card number="1" name="Animate Dead" uuid="d5d9bc32-e2d6-43e6-bb32-4237a795abfa" />
+    <card number="1" name="Wild Growth" uuid="fcd28411-208e-452b-9b29-0c3981516fe0" />
+    <card number="1" name="Sensei's Divining Top" uuid="dee8a5b3-402c-4eeb-a11f-09a1ecc43b51" />
+    <card number="1" name="Gray Merchant of Asphodel" uuid="a102249c-ff79-4f02-affa-b19a390a799c" />
+    <card number="1" name="Scute Swarm" uuid="e1915e0e-15ae-4fbf-9b8a-b02d41d371cd" />
+    <card number="1" name="Foundry Inspector" uuid="4e99bec8-de40-4fdd-8e57-0f0fd0b6c526" />
+    <card number="1" name="Go for the Throat" uuid="b0a79a71-7510-4427-a514-5f50811664a8" />
+    <card number="1" name="Nature's Claim" uuid="7dfc26fa-b720-4cca-be86-4b34fa7e3457" />
+    <card number="1" name="Vito, Thorn of the Dusk Rose" uuid="bc2ee711-0cf6-4fe4-bcf1-c9006f396205" />
+    <card number="1" name="Cloud Key" uuid="e8aa352c-befb-43a7-9a00-5f50aa85a2e2" />
+    <card number="1" name="Imp's Mischief" uuid="a6e6b413-5db6-43a3-b12d-e91a5a461c74" />
+    <card number="1" name="Life from the Loam" uuid="7361346d-80fa-4a32-900b-75a50364e0d1" />
+    <card number="1" name="Grim Tutor" uuid="3be03def-6e43-4420-8380-8f4e5cf39500" />
+    <card number="1" name="Ornithopter" uuid="2ec13f4c-41e4-4297-8c2b-158bbb107671" />
+    <card number="1" name="Tragic Slip" uuid="36b9111c-eb78-4f9f-b5e3-81482dff69b8" />
+    <card number="1" name="Unearth" uuid="25e3aef1-1d17-4b8a-9b18-eb5d103009a1" />
+    <card number="1" name="Manifold Key" uuid="797655c9-9e58-4308-b6b8-3d8a3434d0cd" />
+    <card number="1" name="Chromatic Orrery" uuid="ee056dbf-7f3a-47dd-b6b6-7938eb8ec5b6" />
+    <card number="1" name="Soul-Guide Lantern" uuid="a177be38-d854-4079-b863-a53c0c286254" />
+    <card number="1" name="Hornet Queen" uuid="69e90acc-96c3-4f4b-96cd-e6998c75824d" />
+    <card number="1" name="Teferi's Puzzle Box" uuid="b5fb88b2-5dc6-43de-8a38-1f8982ed395a" />
+    <card number="1" name="Darksteel Monolith" uuid="f201924f-c491-4935-a21c-fe1cc7a46c94" />
+    <card number="1" name="Lord Skitter, Sewer King" uuid="5165917b-4d9c-4dc4-917b-a3a17d5869f7" />
+    <card number="1" name="Scythecat Cub" uuid="5719035b-930e-4f00-9c33-1c4cd6ba645c" />
+    <card number="1" name="Chatterstorm" uuid="36b587ec-5952-4ead-ba17-f63e1c1b0321" />
+    <card number="1" name="Cauldron Familiar" uuid="6e592b59-d2d9-4abd-8444-b2d44dc0522f" />
+    <card number="1" name="Mycosynth Golem" uuid="6a09d0e5-55da-4dbc-aa08-d2cede3a3438" />
+    <card number="1" name="Duress" uuid="72c09ce7-04c8-4925-8ed8-37a890e95625" />
+    <card number="1" name="Clown Car" uuid="85597d3b-9ca6-4179-9631-631456d6ec8a" />
+    <card number="1" name="Rogue's Gloves" uuid="c4d1d0f1-4866-4aed-9f76-327be8537289" />
+    <card number="1" name="Gigantosaurus" uuid="6c052937-00a3-40ba-9920-9ad13f2f57b0" />
+    <card number="1" name="Mox Tantalite" uuid="1469e9f9-0ac6-40d4-ab3d-ae9cb298aa1b" />
+    <card number="1" name="Cut Down" uuid="d9f66510-11d1-4f95-9c7b-3594d60cd903" />
+    <card number="1" name="Ruxa, Patient Professor" uuid="2ce6f43a-5267-41bb-b364-c22d45258b97" />
+    <card number="1" name="Yargle, Glutton of Urborg" uuid="c5eb4b15-b0c6-4ee5-89f7-1f1b449b5b2f" />
+    <card number="1" name="Grizzly Bears" uuid="24a5e5fb-d1d4-4f09-9593-f2b25d0dcabf" />
+    <card number="1" name="Hypnotic Specter" uuid="7b6fc96b-808b-42a9-9322-f4d87094546f" />
+    <card number="1" name="Panoptic Mirror" uuid="83769ac7-fbee-4848-8dda-1a97eaf1f071" />
+    <card number="1" name="Eternity Vessel" uuid="9be9bf94-bb81-49a6-8e87-288be5aafd40" />
+    <card number="1" name="Cruel Reality" uuid="1fc0f15b-97c4-45ba-8bbf-de54b331b45a" />
+    <card number="1" name="Colossal Dreadmaw" uuid="5e59184e-3035-4858-93a2-facce6d76069" />
+    <card number="1" name="Ward of Bones" uuid="b0ab2886-f7cf-44be-903e-a67633c12466" />
+    <card number="1" name="Jester's Cap" uuid="29d1770b-f0f2-445e-8683-fca0aa235159" />
+    <card number="1" name="Mortuary" uuid="a6b40db2-1b63-4b0f-9260-75c8739866f0" />
+    <card number="1" name="Copper Tablet" uuid="b3829399-e48f-45c9-bdef-2960164aba68" />
+    <card number="1" name="Wild Nacatl" uuid="41d9f097-e563-439a-8460-15604636d121" />
+    <card number="1" name="Sengir Vampire" uuid="ea66d9fa-0151-42ff-a168-3f0de3d48a8b" />
+    <card number="1" name="Giant Spider" uuid="fafd12fc-a17c-4ec3-a8a9-7da0d8f2b14f" />
+    <card number="1" name="Doomsday" uuid="f5800b9a-1012-4b9d-9349-db8902fee2fb" />
+    <card number="21" name="Forest" uuid="70d04b80-bedd-4224-a08a-cfc33b277c9d" />
+    <card number="21" name="Swamp" uuid="305b78db-47ce-47d7-9749-3619b81f3269" />
+    <card number="1" name="Wastes" uuid="6f514fff-594e-4577-973b-adc53e5ea045" />
+  </zone>
+</cockatrice_deck>

@@ -36,7 +36,26 @@
       {
         "kind": "static",
         "text": "Saprolings you control get +2/+2 as long as you have the city's blessing.",
-        "effects": [],
+        "effects": [
+          {
+            "effect": "statBoost",
+            "who": "group",
+            "p": 2,
+            "t": 2,
+            "filter": {
+              "types": [
+                "Saproling"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "condition": {
+              "kind": "blessing"
+            }
+          }
+        ],
+        "supported": true,
         "choices": []
       }
     ],

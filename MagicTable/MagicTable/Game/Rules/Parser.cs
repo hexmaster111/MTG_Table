@@ -1409,6 +1409,7 @@ public static partial class Parser
             if (Regex.Match(c, @"^there are (?<n>\w+) or more cards in your graveyard$") is { Success: true } g && Number(g.Groups["n"].Value) is { } gn)
                 return new StaticCondition("graveyard", gn);
             if (c == "you control your commander") return new StaticCondition("commander");
+            if (c == "you have the city's blessing") return new StaticCondition("blessing");
             if (Regex.Match(c, @"^you control an? (?<f>[\w ]+)$") is { Success: true } cm && CardFilter.Parse(cm.Groups["f"].Value) is { Loose: false } cf)
                 return new StaticCondition("control", Filter: cf);
             return null;
@@ -1663,6 +1664,15 @@ public static partial class Parser
             {
                 xFrom = new XCount { TreasuresSpent = true };
                 effects.Add(new RollDiceEffect(-1));
+                continue;
+            }
+            // Witch's Oven: "If the sacrificed creature's toughness was 4 or greater, create two Food tokens instead."
+            if (Regex.Match(sentence, @"^If the sacrificed (?:creature|permanent)'s (?<s>power|toughness|mana value) was (?<n>\d+) or greater, (?<rest>.+) instead$", I) is { Success: true } sgm
+                && xFrom == null && effects.Count > 0)
+            {
+                if (Sentence(sgm.Groups["rest"].Value, st) is not { } then) { ByHand(raw); continue; }
+                xFrom = XOf("the sacrificed creature's " + sgm.Groups["s"].Value);
+                effects[^1] = new IfXAtLeastEffect(int.Parse(sgm.Groups["n"].Value), then.ToArray()) { Else = [effects[^1]] };
                 continue;
             }
             // Martial Coup: "If X is 5 or more, destroy all other creatures."

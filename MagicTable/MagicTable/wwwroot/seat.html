@@ -29,6 +29,9 @@
     <!-- Once everyone is ready: start from here too (couch mode, where nobody touches the TV). -->
     <button id="start-game" class="primary start-game" hidden data-t="seat.startGame"></button>
     <button id="ready" class="primary ready-button"></button>
+    <!-- Guided (tabs, next step card, quick actions) or classic (one long page); remembered on this phone. -->
+    <div class="layout-pick"><span data-t="layout.setupLabel"></span>
+        <div class="cols-picker"><button data-layout="guided" data-t="layout.guided"></button><button data-layout="classic" data-t="layout.classic"></button></div></div>
     <!-- The game that just ended (after New Game), and the table's records. -->
     <div class="options"><button id="last-stats" data-t="stats.button"></button></div>
 
@@ -74,6 +77,7 @@
                 <button id="g-undo" class="icon" data-t="button.undoIcon" data-t-title="button.undo" data-t-aria-label="button.undo"></button>
                 <button id="g-redo" class="icon" data-t="button.redoIcon" data-t-title="button.redo" data-t-aria-label="button.redo"></button>
                 <button id="beep-toggle" class="icon"></button>
+                <button id="layout-toggle" class="icon" data-t="layout.icon"></button>
             </div>
         </div>
         <!-- The turn's phases; the later ones are buttons on my turn. -->
@@ -86,29 +90,35 @@
     </header>
 
     <!-- Out of the game, or looking like it (no life left): say so, with the button to go out / come back. -->
-    <section id="dead-section" class="panel dead-banner" hidden></section>
+    <section id="dead-section" class="panel dead-banner" data-tab="all" hidden></section>
 
     <!-- A card shown to everyone (the table shows it too): tap for it large, or for what to do with it when it's yours. -->
-    <section id="reveal-section" class="panel played-banner" hidden></section>
-    <section id="roll-section" class="panel played-banner" hidden></section>
+    <section id="reveal-section" class="panel played-banner" data-tab="play" hidden></section>
+    <section id="roll-section" class="panel played-banner" data-tab="play" hidden></section>
 
     <!-- What someone just cast (or exiled to play): tap to see it large. -->
-    <section id="played-section" class="panel played-banner" hidden></section>
+    <section id="played-section" class="panel played-banner" data-tab="play" hidden></section>
 
     <!-- The stack: spells cast and waiting, the last one cast on top. Pass to let the top one resolve, or cast an
          instant in response; its caster resolves it (also on the table). -->
-    <section id="stack-section" class="panel stack-panel" hidden></section>
+    <section id="stack-section" class="panel stack-panel" data-tab="all" hidden></section>
 
     <!-- Combat on the front lines: who attacks whom, blocks, what dies; deal the damage (also on the table). -->
-    <section id="combat-section" class="panel combat-panel" hidden></section>
+    <section id="combat-section" class="panel combat-panel" data-tab="play board" hidden></section>
+
+    <!-- Guided layout: the first suggestion, big, with its buttons; the other suggestions under it. -->
+    <section id="next-section" class="panel hints next-step" data-tab="play" hidden>
+        <div class="next-eyebrow" data-t="next.heading"></div>
+        <div id="next-step"></div>
+    </section>
 
     <!-- What the rules engine suggests doing next: untap, draw, a land, the cards there is mana for. -->
-    <section id="hints-section" class="panel hints" hidden>
-        <h2 data-t="hint.heading"></h2>
+    <section id="hints-section" class="panel hints" data-tab="play" hidden>
+        <h2 id="hints-heading" data-t="hint.heading"></h2>
         <div id="hints"></div>
     </section>
 
-    <section class="panel">
+    <section id="hand-section" class="panel" data-tab="play">
         <div class="row-between">
             <h2><span data-t="hand.heading"></span> <span id="hand-count" class="muted"></span></h2>
             <div id="hand-cols"></div>
@@ -119,7 +129,7 @@
 
     <!-- Battlefields and the other open zones: your lands (tap them to pay for spells) and permanents, your
          graveyard / exile / command zone, or anyone else's, to look closely. -->
-    <section class="panel">
+    <section id="bf-section" class="panel" data-tab="board">
         <div class="row-between">
             <h2 id="bf-title"></h2>
             <div id="bf-tabs" class="cols-picker"></div>
@@ -131,12 +141,12 @@
         <div id="bf-view"></div>
     </section>
 
-    <section class="panel">
+    <section class="panel" data-tab="more">
         <h2><span data-t="library.heading"></span> <span id="lib-count" class="muted"></span></h2>
         <div id="library-actions" class="options"></div>
     </section>
 
-    <section class="panel">
+    <section class="panel" data-tab="more">
         <h2 data-t="actions.heading"></h2>
         <div id="player-actions" class="options"></div>
         <div id="dice-tray"></div>
@@ -148,22 +158,34 @@
         </div>
     </section>
 
-    <section id="sideboard-section" class="panel" hidden>
+    <section id="sideboard-section" class="panel" data-tab="more" hidden>
         <h2><span data-t="sideboard.heading"></span> <span id="side-count" class="muted"></span></h2>
         <div class="options"><button data-browse="sideboard" data-t="sideboard.open"></button></div>
     </section>
 
-    <section id="cmd-section" class="panel">
+    <section id="cmd-section" class="panel" data-tab="more">
         <h2 data-t="commander.taxHeading"></h2>
         <div id="cmd-tax"></div>
         <h2 data-t="commander.damageHeading"></h2>
         <div id="cmd-damage"></div>
     </section>
 
-    <section class="panel log-panel">
+    <section class="panel log-panel" data-tab="more">
         <div class="row-between"><h2 data-t="log.heading"></h2><button id="log-more" class="small"></button></div>
         <ol id="game-log"></ol>
     </section>
+
+    <!-- Guided layout, pinned to the bottom (the thumb's reach): what was just done with Undo, the actions used most
+         on this phone, and the tabs. -->
+    <div id="guided-dock" class="guided-dock">
+        <div id="toast" class="toast" hidden></div>
+        <div id="quick-bar" class="quick-bar"></div>
+        <nav id="tab-bar" class="tab-bar">
+            <button data-tab-go="play" data-t="tab.play"></button>
+            <button data-tab-go="board" data-t="tab.board"></button>
+            <button data-tab-go="more" data-t="tab.more"></button>
+        </nav>
+    </div>
 </div>
 
 <!-- Full-screen sheet: a card's actions, or browsing the library. -->

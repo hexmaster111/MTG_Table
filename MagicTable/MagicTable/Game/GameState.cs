@@ -316,6 +316,8 @@ public sealed class GamePlayer
     public int LifeGainedTurn, LifeGainedThisTurn;
     /// <summary>Turn its draw step happened in (Rules.DrawStep).</summary>
     public int DrawStepTurn;
+    /// <summary>Ascend: got the city's blessing (for the rest of the game; Rules.AfterAction).</summary>
+    public bool CityBlessing;
     /// <summary>Turn number this player's most recent turn started (0: not yet). Summoning sickness.</summary>
     public int LastTurnStart;
     /// <summary>Out of the game (lost or conceded, <see cref="LoseAction"/>): skipped when the turn passes, not

@@ -2176,10 +2176,13 @@ public record IfEventPowerEffect(int Min, Effect[] Then) : Effect
 /// <summary>Martial Coup: "If X is 5 or more, ..."; Mr. House: "If you rolled 6 or higher, ..." (X is the roll).</summary>
 public record IfXAtLeastEffect(int Min, Effect[] Then) : Effect
 {
+    /// <summary>Witch's Oven: "..., create two Food tokens instead": done when X is less.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Effect[]? Else { get; init; }
+
     public override void Apply(EffectContext x)
     {
-        if (x.X < Min) return;
-        foreach (var e in Then) e.Apply(x);
+        foreach (var e in x.X < Min ? Else ?? [] : Then) e.Apply(x);
     }
 }
 

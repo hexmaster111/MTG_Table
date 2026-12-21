@@ -1246,6 +1246,8 @@ public record CastAction(int CardId, int X = 0, bool Suspend = false, int Kicks 
             if (p.LandsPlayed > p.ExtraLands + Rules.StaticsOf<ExtraLandEffect>(p).Count()) throw new GameRuleException(Strings.Get("error.cast.landPlayed"));
             return new Plan(new ManaPayment.Payment([], 0), 0, true);
         }
+        if (Rules.SplitSecond(g) is { } splitSecond)
+            throw new GameRuleException(Strings.Get("error.cast.splitSecond", new { card = name, top = splitSecond.Name }));
         var flash = Rules.HasFlash(g, card) || miracle && zone == Zone.Hand && card.Info.Miracle != null;
         if (!yourTurn && !flash) throw new GameRuleException(Strings.Get("error.cast.notYourTurn", new { card = name }));
         if (g.Phase == TurnPhase.End && !flash) throw new GameRuleException(Strings.Get("error.cast.endStep", new { card = name }));

@@ -343,8 +343,24 @@ function findCard(cardId) {
 
 const playerName = seat => game.players.find(p => p.seat === seat)?.name ?? t('seat.default', { seat });
 
+// What a player's phone is busy with, as a tag on their seat: the kind of thing (searching, choosing, deciding on a
+// card), never which card. Their library glows too while they look through it. A player responding to the spell on
+// the stack holds it up: their seat glows until they let it resolve.
+const LIBRARY_KINDS = new Set(['search', 'top', 'scry']);
+
+function renderSignals(el, p) {
+    const busy = game.browsing?.[p.seat];
+    const holding = (game.stack ?? []).some(s => s.top && s.responding.includes(p.seat));
+    const signal = holding ? t('table.holding') : busy ? `${busy}…` : '';
+    if (signal) el.dataset.signal = signal;
+    else delete el.dataset.signal;
+    el.classList.toggle('phone-busy', !!busy && !holding);
+    el.classList.toggle('holding', holding);
+}
+
 function renderPlay(el, p) {
     el.classList.toggle('active', game.activeSeat === p.seat);
+    renderSignals(el, p);
     el.classList.toggle('big-front', bigFront.has(p.seat));
     // Cards that left the battlefield (or were undone away) drop out of the selection.
     const sel = selectedIn(p.seat);
@@ -370,7 +386,7 @@ function renderPlay(el, p) {
     };
     const counters = Object.entries(p.counters).map(([k, v]) => `<span class="counter">${esc(k)} ${v}</span>`).join('');
     setHtml(el.querySelector('.zones'), `
-        <div class="zone${game.browsing?.[p.seat] ? ' browsing' : ''}" data-drop="Library" data-open="library">
+        <div class="zone${LIBRARY_KINDS.has(game.browsingKind?.[p.seat]) ? ' browsing' : ''}" data-drop="Library" data-open="library">
             <div class="mini">${p.libraryCount ? cardHtml({ faceDown: true, cardBackUuid: null }, { sleeveUuid: sleeveOf(p.seat) }) : ''}</div>
             <span>${th('strip.Library')} <b>${p.libraryCount}</b></span></div>
         <div class="zone" data-drop="Hand"><div class="mini hand-count">${p.handCount}</div><span>${th('strip.Hand')}</span></div>
@@ -382,7 +398,6 @@ function renderPlay(el, p) {
         ${onField.length ? bulkBarHtml(p, onField) : `<div class="who" data-open="player">
             <div class="name">${esc(p.name)}${game.activeSeat === p.seat ? ` <span class="badge">${th('badge.turn')}</span>` : ''}</div>
             <div>${counters}${commanderTaxBadges(game, p.seat)}${commanderDamageBadges(game, p)}</div>
-            ${game.browsing?.[p.seat] ? `<div class="browsing-note">🔍 ${esc(game.browsing[p.seat])}…</div>` : ''}
         </div>`}
         <div class="life-box stepper" data-stepper="life:${p.seat}">
             <button data-life="-1" data-step="-1">−</button><b class="life">${p.life}</b><button data-life="1" data-step="1">+</button>

@@ -131,7 +131,8 @@ public record GameSnapshot(
     RollView? Roll, // the latest roll, thrown onto the table when its Seq is new
     StackView[]? Stack = null, // spells cast and waiting to resolve, top (cast last) first; null when none
     RecordBreak[]? Records = null, // table only: the table records this game has beaten so far (TableRecords.Breaks)
-    int[]? AttackSheet = null); // seats whose phone has the Attack sheet open (TableGame.SetBrowsing "attack")
+    int[]? AttackSheet = null, // seats whose phone has the Attack sheet open (TableGame.SetBrowsing "attack")
+    IReadOnlyDictionary<int, string>? BrowsingKind = null); // SeatIndex -> the kind behind Browsing ("search", "card", ...)
 
 /// <summary>A spell on the stack. <paramref name="Passed"/>: the other players (not its caster) who said they let it
 /// resolve; <paramref name="Responding"/>: those who said "wait, I want to respond" (it can't resolve until they let it
@@ -175,6 +176,7 @@ public static class TableGame
     private static int _highlightSeq;
     private static readonly Dictionary<int, string> _browsing = []; // see SetBrowsing
     private static readonly SortedSet<int> _attackSheet = []; // seats with the phone's Attack sheet open (see SetBrowsing)
+    private static readonly Dictionary<int, string> _browsingKind = []; // the kind behind each _browsing text
     private static readonly Dictionary<int, HashSet<int>> _passes = []; // PendingId of a spell on the stack -> seats that passed (see Pass)
     private static readonly Dictionary<int, HashSet<int>> _responding = []; // PendingId -> seats that want to respond (see Pass)
     private static int? _stackTop; // the top of the stack when passes were last looked at
@@ -199,6 +201,7 @@ public static class TableGame
             _responding.Clear();
             _stackTop = null;
             _browsing.Clear();
+            _browsingKind.Clear();
             _attackSheet.Clear();
             _highlight = null;
             _startedAt = DateTimeOffset.UtcNow;
@@ -226,6 +229,7 @@ public static class TableGame
             _undone.Clear();
             _log.Clear();
             _browsing.Clear();
+            _browsingKind.Clear();
             _attackSheet.Clear();
             _highlight = null;
             Changed();
@@ -328,8 +332,10 @@ public static class TableGame
     /// A phone opened (or closed, kind = null) a private view of its library, so the table can show it.
     /// Not an action: not logged, not undone. Cleared when that phone disconnects.
     /// </summary>
-    /// <param name="kind">"search", "top" (look at the top <paramref name="count"/>) or "scry"; or "attack": the phone
-    /// opened its Attack sheet (a player tablet following the turn then shows the whole table).</param>
+    /// <param name="kind">"search", "top" (look at the top <paramref name="count"/>) or "scry"; "attack": the phone
+    /// opened its Attack sheet (a player tablet following the turn then shows the whole table); "choose" (targets or
+    /// options), "card" (a card from their hand open), "tokens" or "pick": what kind of thing the phone is busy with,
+    /// shown on the table without saying which card.</param>
     public static string? SetBrowsing(int seat, string? kind, int count)
     {
         lock (Gate)
@@ -339,17 +345,27 @@ public static class TableGame
             var attack = kind == "attack";
             string? text = kind switch
             {
-                null or "attack" => null,
+                null => null,
                 "search" => Strings.Get("browsing.search"),
                 "top" => Strings.Get("browsing.top", new { n = Math.Clamp(count, 1, 100) }),
                 "scry" => Strings.Get("browsing.scry", new { n = Math.Clamp(count, 1, 100) }),
+                // What kind of thing the phone is busy with, never which card.
+                "attack" or "choose" or "card" or "tokens" or "pick" => Strings.Get($"browsing.{kind}"),
                 _ => throw new GameRuleException(Strings.Get("error.unknownKind")),
             };
             if (_browsing.GetValueOrDefault(seat) == text && _attackSheet.Contains(seat) == attack) return null;
             if (attack) _attackSheet.Add(seat);
             else _attackSheet.Remove(seat);
-            if (text == null) _browsing.Remove(seat);
-            else _browsing[seat] = text;
+            if (text == null)
+            {
+                _browsing.Remove(seat);
+                _browsingKind.Remove(seat);
+            }
+            else
+            {
+                _browsing[seat] = text;
+                _browsingKind[seat] = kind!;
+            }
             return Changed();
         }
     }
@@ -608,7 +624,8 @@ public static class TableGame
             g.LastRoll is { } lr ? new RollView(lr.Seat, lr.Sides, lr.Results, lr.Seq, lr.Seq > _closedRoll) : null,
             StackOf(g, viewer),
             viewer == null ? TableRecords.Breaks(_gameId, g) : null,
-            _attackSheet.Count > 0 ? _attackSheet.ToArray() : null);
+            _attackSheet.Count > 0 ? _attackSheet.ToArray() : null,
+            new Dictionary<int, string>(_browsingKind));
     }
 
     // Not when it picks from a hidden zone (Jester's Cap searching a library, discarding from a hand): everyone sees
@@ -849,7 +866,7 @@ public static class TableGame
             // The phone went away (closed, locked, reloaded): it isn't looking at its library any more.
             if (viewerSeat is { } seat)
                 lock (Gate)
-                    if (_browsing.Remove(seat) | _attackSheet.Remove(seat)) Changed();
+                    if (_browsing.Remove(seat) | _browsingKind.Remove(seat) | _attackSheet.Remove(seat)) Changed();
         }
     }
 

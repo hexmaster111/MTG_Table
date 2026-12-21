@@ -16,6 +16,109 @@ let decks = [], playFields = [], sleeves = [];
 
 $('title').textContent = t('seat.default', { seat: seatIndex });
 
+// ---- Layout: guided (tabs, a big next step, the hand as a carousel, quick actions in thumb reach) or classic (one
+// long page). Remembered on this phone: one that has played here before keeps the classic page it knows, a new one
+// starts guided. Both draw the same sections and send the same actions; guided only rearranges and adds to them. ----
+
+const LAYOUT_KEY = 'phoneLayout';
+if (!localStorage.getItem(LAYOUT_KEY))
+    localStorage.setItem(LAYOUT_KEY, localStorage.getItem('cardColumns') || localStorage.getItem('name') ? 'classic' : 'guided');
+let guided = localStorage.getItem(LAYOUT_KEY) === 'guided';
+let tab = 'play'; // guided: which tab shows (play, board, more); sections say where they belong with data-tab
+
+function applyLayout() {
+    const root = document.documentElement;
+    root.classList.toggle('guided', guided);
+    root.dataset.tab = tab;
+    for (const b of document.querySelectorAll('[data-layout]')) b.classList.toggle('on', (b.dataset.layout === 'guided') === guided);
+    for (const b of document.querySelectorAll('[data-tab-go]')) b.classList.toggle('on', b.dataset.tabGo === tab);
+    const title = t(guided ? 'layout.toClassic' : 'layout.toGuided');
+    $('layout-toggle').title = title;
+    $('layout-toggle').setAttribute('aria-label', title);
+}
+
+function setLayout(on) {
+    guided = on;
+    localStorage.setItem(LAYOUT_KEY, on ? 'guided' : 'classic');
+    tab = 'play';
+    applyLayout();
+    render();
+}
+
+function setTab(name) {
+    if (tab === name) return;
+    tab = name;
+    applyLayout();
+    window.scrollTo(0, 0);
+}
+
+applyLayout();
+$('layout-toggle').onclick = () => setLayout(!guided);
+document.querySelector('.layout-pick').onclick = e => {
+    const b = e.target.closest('[data-layout]');
+    if (b) setLayout(b.dataset.layout === 'guided');
+};
+
+// ---- Quick actions (guided): the actions this phone uses most, counted as they are used anywhere on the page.
+// A few common ones start with a small head start, so a new phone has something there; real use soon outweighs it.
+
+const USAGE_KEY = 'actionUsage';
+let usage = {};
+try { usage = JSON.parse(localStorage.getItem(USAGE_KEY)) ?? {}; } catch { usage = {}; }
+const QUICK_SEED = { attack: 0.4, draw: 0.3, token: 0.2, untapAll: 0.1 };
+const QUICK_SLOTS = 3; // and More… as the fourth
+
+function noteUse(key) {
+    usage[key] = (usage[key] ?? 0) + 1;
+    localStorage.setItem(USAGE_KEY, JSON.stringify(usage));
+}
+
+/** Most used first; ties keep the list's own order. `prefix` + id is the usage key. */
+const byUse = (list, prefix) => list.map((a, i) => ({ a, i, n: usage[prefix + a.id] ?? 0 }))
+    .sort((x, y) => y.n - x.n || x.i - y.i).map(x => x.a);
+
+/** Everything that can be a quick action: label, run, and whether it can be done now. Not the ones that ask "are you
+ * sure?" (discard hand, lose, concede) or only make sense once (opening hand). */
+const QUICK = {
+    attack: { label: () => t('attack.open'), run: () => openAttack() },
+    token: { label: () => t('tokens.create'), run: () => openTokens() },
+    pick: { label: () => t('pick.open'), run: () => openPick() },
+    all: { label: () => t('library.search'), run: () => browse('all') },
+    top: { label: () => t('library.lookTop'), run: () => browse('top') },
+    scry: { label: () => t('library.scry'), run: () => browse('scry') },
+    stats: { label: () => t('stats.button'), run: () => openStats() },
+};
+const NOT_QUICK = new Set(['discardHand', 'lose', 'concede', 'openingHand']);
+for (const [list, ok] of [[libraryActions, () => true], [playerActions, a => a.id !== 'nextTurn' || game?.activeSeat === seatIndex]])
+    for (const a of list.filter(a => !NOT_QUICK.has(a.id)))
+        QUICK[a.id] = { label: () => a.label, run: () => runAction(list, a.id), ok: () => ok(a) };
+
+function quickKeys() {
+    return Object.keys(QUICK).filter(k => QUICK[k].ok?.() ?? true)
+        .map(k => [k, (usage[k] ?? 0) + (QUICK_SEED[k] ?? 0)])
+        .sort((a, b) => b[1] - a[1]).slice(0, QUICK_SLOTS).map(([k]) => k);
+}
+
+function renderQuickBar() {
+    setHtml($('quick-bar'), quickKeys().map(k => `<button data-quick="${k}">${esc(QUICK[k].label())}</button>`).join('')
+        + `<button data-quick="more">${th('quick.more')}</button>`);
+}
+
+// ---- Toast (guided): what I just did, with Undo, for a few seconds. ----
+
+let lastLogIndex = null, toastTimer = 0;
+
+function noteLog(g) {
+    const last = g?.log?.at(-1);
+    if (guided && last && lastLogIndex != null && last.index > lastLogIndex && last.seat === seatIndex) {
+        setHtml($('toast'), `<span>${esc(last.text)}</span><button data-toast-undo>${th('toast.undo')}</button>`);
+        $('toast').hidden = false;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => $('toast').hidden = true, 4000);
+    } else if (last && lastLogIndex != null && last.index < lastLogIndex) $('toast').hidden = true; // undone
+    lastLogIndex = last?.index ?? null;
+}
+
 // ---- Saved decks / playfields / sleeves ----
 
 async function loadLibrary() {
@@ -186,11 +289,107 @@ const sleeve = () => me?.sleeveUuid;
 let columns = +localStorage.getItem('cardColumns') || 3;
 document.body.style.setProperty('--cols', columns);
 
-const columnPicker = () => `<div class="cols-picker" aria-label="${th('cols.label')}">${[1, 2, 3, 4].map(n =>
-    `<button data-cols="${n}" class="${n === columns ? 'on' : ''}">${n}</button>`).join('')}</div>`;
+const columnPicker = (value = columns, attr = 'data-cols') => `<div class="cols-picker" aria-label="${th('cols.label')}">${[1, 2, 3, 4].map(n =>
+    `<button ${attr}="${n}" class="${n === value ? 'on' : ''}">${n}</button>`).join('')}</div>`;
 
-const cardGrid = (cards, highlight = new Set()) => cards.map(c =>
-    `<div class="card${highlight.has(c.cardId) ? ' castable' : ''}" data-card="${c.cardId}">${cardHtml(c, { large: columns <= 2 })}</div>`).join('');
+/** `dim`: the cards not highlighted get faded (the guided hand, when some can be played). */
+const cardGrid = (cards, highlight = new Set(), { dim = false, large = columns <= 2 } = {}) => cards.map(c =>
+    `<div class="card${highlight.has(c.cardId) ? ' castable' : dim ? ' dim' : ''}" data-card="${c.cardId}">${cardHtml(c, { large })}</div>`).join('');
+
+// ---- The guided hand: held like a hand of cards. Two in front, big; the rest fanned out behind them, peeking past the
+// edges. Swipe it sideways and it turns under the finger, then settles with two in front; tap a card behind to bring it
+// forward, a card in front to open it. ----
+
+let handFocus = 0; // the left one of the cards in front (a whole number once settled)
+// How many cards the fan holds in front, side by side (1-4, the picker by the Hand heading), remembered on this phone.
+let handFront = Math.min(4, Math.max(1, +localStorage.getItem('handFront') || 2));
+const handCards = () => [...$('hand').children].filter(e => e.dataset.card);
+const handMaxFocus = () => Math.max(0, handCards().length - handFront);
+/** The focus that brings card `i` to the front, moving the hand as little as it can. */
+const handFocusFor = i => i < handFocus ? i : i > handFocus + handFront - 1 ? i - handFront + 1 : handFocus;
+// Card width for each count: one big, four still readable (the cards behind peek in past the edges).
+const HAND_WIDTH = { 1: 'min(66vw, 21rem)', 2: 'min(42vw, 15rem)', 3: 'min(27vw, 11rem)', 4: 'min(20vw, 8.5rem)' };
+
+function setHandFront(n) {
+    handFront = n;
+    localStorage.setItem('handFront', n);
+    render();
+    layoutHand(handFocus);
+}
+
+/** Lay the hand out with `f` as the left front card (fractional while dragging). `animate`: settle into place. */
+function layoutHand(f = handFocus, animate = true) {
+    const el = $('hand'), cards = handCards();
+    if (!guided || !el) return;
+    const n = cards.length;
+    if (animate) handFocus = f = Math.max(0, Math.min(handMaxFocus(), Math.round(f)));
+    el.classList.toggle('fan', true);
+    el.classList.toggle('settling', animate);
+    el.style.setProperty('--hw', HAND_WIDTH[handFront]);
+    // The front cards centred (fewer cards than that: all of them, centred).
+    const k = Math.min(handFront, n), centre = (k - 1) / 2, tilt = k > 2 ? 3 : 5;
+    cards.forEach((c, i) => {
+        const p = i - f - centre, a = Math.max(0, Math.abs(p) - centre), side = Math.sign(p);
+        // Front cards side by side; the ones behind tucked in closer and closer, down the arc, smaller, darker.
+        const x = p * 104 - side * (a * 52 - Math.min(a, 1) * 10);
+        c.style.transform = `translateX(${x}%) translateY(${a * a * 3 + a * 5}%) rotate(${p * tilt}deg) scale(${1 - Math.min(a, 2.5) * 0.09})`;
+        c.style.zIndex = String(50 - Math.round(Math.abs(p) * 4));
+        c.style.filter = a > 0.05 ? `brightness(${1 - Math.min(a, 1) * 0.35})` : '';
+        c.style.opacity = String(Math.max(0, Math.min(1, 3.2 - a)) * (c.classList.contains('dim') ? 0.5 : 1));
+        c.classList.toggle('front', a < 0.5);
+    });
+}
+
+{
+    const el = $('hand');
+    let drag = null, swallow = false;
+    el.addEventListener('pointerdown', e => {
+        if (!guided || !e.target.closest('.card')) return;
+        drag = { x: e.clientX, y: e.clientY, id: e.pointerId, axis: null, f: handFocus, t: performance.now(),
+            w: handCards()[0]?.offsetWidth || 160, last: e.clientX, lastT: performance.now(), v: 0 };
+    });
+    el.addEventListener('pointermove', e => {
+        if (!drag || e.pointerId !== drag.id) return;
+        const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+        if (!drag.axis) {
+            if (Math.hypot(dx, dy) < 8) return;
+            drag.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+            if (drag.axis === 'x') try { el.setPointerCapture(e.pointerId); } catch { /* not a live pointer */ }
+        }
+        if (drag.axis !== 'x') return;
+        const now = performance.now();
+        drag.v = (e.clientX - drag.last) / Math.max(1, now - drag.lastT); // px per ms, for a flick
+        drag.last = e.clientX; drag.lastT = now;
+        let f = drag.f - dx / (drag.w * 1.04);
+        const max = handMaxFocus();
+        if (f < 0) f /= 3; else if (f > max) f = max + (f - max) / 3; // past the ends it gives a little
+        layoutHand(f, false);
+        drag.now = f;
+    });
+    const end = e => {
+        if (!drag || e.pointerId !== drag.id) return;
+        const d = drag;
+        drag = null;
+        if (d.axis !== 'x') return;
+        swallow = true;
+        setTimeout(() => { swallow = false; }, 0);
+        // A flick carries on a card or two.
+        const fling = Math.abs(d.v) > 0.5 ? -Math.sign(d.v) * Math.min(2, Math.abs(d.v)) : 0;
+        layoutHand((d.now ?? d.f) + fling * 0.8);
+    };
+    el.addEventListener('pointerup', end);
+    el.addEventListener('pointercancel', end);
+    // A swipe isn't a tap; a card behind comes forward instead of opening.
+    el.addEventListener('click', e => {
+        if (!guided) return;
+        if (swallow) { e.stopImmediatePropagation(); e.preventDefault(); return; }
+        const card = e.target.closest('.card');
+        if (card && !card.classList.contains('front')) {
+            e.stopImmediatePropagation();
+            layoutHand(handFocusFor(handCards().indexOf(card)));
+        }
+    }, true);
+}
 
 // ---- Hints: what the rules engine suggests doing next (Game/Advisor.cs), as buttons ----
 
@@ -251,8 +450,10 @@ function openCardAt(cardId, back = null) {
 /** "Do it" straight away, or "Choose…" when it opens a menu first (targets to pick, mana to pay with, an X). */
 const doLabel = (h, ab = null) => h.doText ? esc(h.doText) : th(h.choices?.some(ch => choiceShown(ch, h.choices.map(() => [])) && ch.options?.length) || ab?.mana || ab?.hasX ? 'hint.doMenu' : 'hint.do');
 
-function hintsHtml(hints) {
-    return hints.map((h, i) => {
+/** `offset`: where these hints start in shownHints (the data-hint-go etc. indexes). */
+function hintsHtml(hints, offset = 0) {
+    return hints.map((h, j) => {
+        const i = j + offset;
         if (h.kind === 'trigger') {
             // A triggered ability (or a spell's effect) waiting: do it (choosing targets first), skip it, or say it was done by hand.
             // The same trigger waiting several times (Blood Artist as Squirrels die): one line, "Do all ×n" as well.
@@ -321,6 +522,9 @@ let bfZone = 'Battlefield'; // and which zone: Battlefield, Graveyard, Exile, Co
 const OPEN_ZONES = ['Battlefield', 'Graveyard', 'Exile', 'Command'];
 let logOpen = false, fullLog = null;
 let shownHints = []; // the hints as drawn (data-hint-go indexes them)
+// Guided: which suggestion is the next step. What holds up the game first, then the turn in order; a mulligan is an
+// option, not a step (still listed under it).
+const NEXT_ORDER = ['trigger', 'untap', 'draw', 'land', 'cast', 'ability', 'combat', 'pass', 'mulligan'];
 
 function renderGame() {
     $('my-life').textContent = mine.life;
@@ -336,7 +540,8 @@ function renderGame() {
     $('g-redo').disabled = !game.canRedo;
 
     $('hand-count').textContent = `(${mine.hand.length})`;
-    setHtml($('hand-cols'), columnPicker());
+    // Guided: how many cards the hand's fan holds in front; classic: cards per row.
+    setHtml($('hand-cols'), guided ? columnPicker(handFront, 'data-hand-front') : columnPicker());
     renderDead();
     renderRevealBanner();
     renderRollBanner();
@@ -345,13 +550,36 @@ function renderGame() {
     renderStackPanel();
     renderCombatPanel();
     // Combat has its own panel (with Deal damage), so not a hint as well.
-    const hints = (game.hints ?? []).filter(h => !(game.combat && (h.kind === 'combat' || h.kind === 'combatProblem')));
+    let hints = (game.hints ?? []).filter(h => !(game.combat && (h.kind === 'combat' || h.kind === 'combatProblem')));
+    // Guided: the most pressing suggestion is the big next step (NEXT_ORDER); the rest are listed under it.
+    const next = guided && hints.length > 0;
+    if (next) {
+        const rank = h => (NEXT_ORDER.indexOf(h.kind) + 1) || NEXT_ORDER.length + 1;
+        const first = hints.reduce((best, h) => rank(h) < rank(best) ? h : best);
+        hints = [first, ...hints.filter(h => h !== first)];
+    }
     shownHints = hints;
-    $('hints-section').hidden = !hints.length;
-    setHtml($('hints'), hintsHtml(hints));
+    $('next-section').hidden = !next;
+    setHtml($('next-step'), next ? hintsHtml(hints.slice(0, 1)) : '');
+    const rest = next ? hints.slice(1) : hints;
+    $('hints-section').hidden = !rest.length;
+    $('hints-heading').textContent = t(next ? 'next.more' : 'hint.heading');
+    setHtml($('hints'), hintsHtml(rest, next ? 1 : 0));
     // Hints name one card of each name; every copy in hand lights up.
     const playable = new Set(hints.filter(h => h.kind === 'cast' || h.kind === 'land').flatMap(h => h.cardIds).map(id => hintCard(id)?.name));
-    setHtml($('hand'), cardGrid(mine.hand, new Set(mine.hand.filter(c => playable.has(c.name)).map(c => c.cardId))));
+    const lit = new Set(mine.hand.filter(c => playable.has(c.name)).map(c => c.cardId));
+    if (guided) {
+        // A carousel: what can be played first, the rest faded.
+        const hand = [...mine.hand].sort((a, b) => lit.has(b.cardId) - lit.has(a.cardId));
+        setHtml($('hand'), cardGrid(hand, lit, { dim: lit.size > 0, large: handFront <= 2 }));
+        layoutHand(handFocus, false);
+        renderQuickBar();
+    } else {
+        setHtml($('hand'), cardGrid(mine.hand, lit));
+        // Back from guided: no fan.
+        $('hand').classList.remove('fan', 'settling');
+        for (const c of $('hand').children) { c.style.transform = c.style.zIndex = c.style.filter = c.style.opacity = ''; c.classList.remove('front'); }
+    }
 
     // Before the first draw: opening hand, and (Commander) a reminder to put the commander out.
     const start = [];
@@ -491,8 +719,14 @@ async function fetchLibrary() {
 const runAction = (list, id) => list.find(a => a.id === id)?.run(seatIndex);
 
 $('game').onclick = e => {
-    const el = e.target.closest('[data-stack-resolve],[data-stack-pass],[data-stack-respond],[data-stack-card],[data-roll-close],[data-reveal-open],[data-reveal-close],[data-back-in],[data-go-out],[data-not-dead],[data-mopen],[data-phase],[data-life],[data-card],[data-top-card],[data-action],[data-start],[data-browse],[data-cmd-dmg],[data-cmd-tax],[data-cols],[data-bf-seat],[data-bf-follow],[data-bf-zone],[data-bf-card],[data-bf-pick],[data-mgroup],[data-untap-mana],[data-hint],[data-hint-cast],[data-hint-go],[data-hint-all],[data-hint-skip],[data-hint-more],[data-mana-seg],[data-played-open],' + DICE_TRAY_SELECTOR);
+    const el = e.target.closest('[data-stack-resolve],[data-stack-pass],[data-stack-respond],[data-stack-card],[data-roll-close],[data-reveal-open],[data-reveal-close],[data-back-in],[data-go-out],[data-not-dead],[data-mopen],[data-phase],[data-life],[data-card],[data-top-card],[data-action],[data-start],[data-browse],[data-cmd-dmg],[data-cmd-tax],[data-cols],[data-hand-front],[data-bf-seat],[data-bf-follow],[data-bf-zone],[data-bf-card],[data-bf-pick],[data-mgroup],[data-untap-mana],[data-hint],[data-hint-cast],[data-hint-go],[data-hint-all],[data-hint-skip],[data-hint-more],[data-mana-seg],[data-played-open],[data-quick],[data-tab-go],[data-toast-undo],' + DICE_TRAY_SELECTOR);
     if (!el) return;
+    if (el.dataset.quick) return el.dataset.quick === 'more' ? setTab('more') : QUICK[el.dataset.quick]?.run();
+    if (el.dataset.tabGo) return setTab(el.dataset.tabGo);
+    if (el.dataset.toastUndo !== undefined) {
+        $('toast').hidden = true;
+        return undo(seatIndex);
+    }
     if (el.dataset.revealClose !== undefined) return closeReveal();
     if (el.dataset.rollClose !== undefined) return postJson('/api/V1/game/roll/close', {});
     if (el.dataset.stackPass) return postJson(`/api/V1/game/seat/${seatIndex}/pass`, { pendingId: +el.dataset.stackPass, passed: true });
@@ -516,6 +750,7 @@ $('game').onclick = e => {
     if (el.dataset.mopen) return openSheet({ type: 'card', cardId: +el.dataset.mopen, zone: 'Battlefield', seat: bfSeat });
     if (el.dataset.phase) return goToPhase(game, el.dataset.phase);
     if (el.dataset.cols) return setColumns(+el.dataset.cols);
+    if (el.dataset.handFront) return setHandFront(+el.dataset.handFront);
     if (el.dataset.manaSeg) return postJson(`/api/V1/game/seat/${seatIndex}/highlight`, { cardIds: [+el.dataset.manaSeg] });
     if (el.dataset.playedOpen !== undefined) return openSheet({ type: 'played' });
     if (el.dataset.hintGo) return runHint(shownHints[+el.dataset.hintGo]);
@@ -570,18 +805,7 @@ $('game').onclick = e => {
     if (el.dataset.topCard) return openSheet({ type: 'card', cardId: +el.dataset.topCard, zone: 'Library', back: { type: 'library', top: 1 } });
     if (el.dataset.start === 'hand') return act(seatIndex, { kind: 'mulligan', count: 7 });
     if (el.dataset.start === 'commander') return openSheet({ type: 'library', top: null, commander: true });
-    if (el.dataset.browse === 'all') return openSheet({ type: 'library', top: null });
-    if (el.dataset.browse === 'sideboard') return openSheet({ type: 'sideboard' });
-    if (el.dataset.browse === 'scry') {
-        const n = parseInt(prompt(t('scry.howMany'), '1'));
-        if (n > 0) openScry(n);
-        return;
-    }
-    if (el.dataset.browse === 'top') {
-        const n = parseInt(prompt(t('library.topHowMany'), '3'));
-        if (n > 0) openSheet({ type: 'library', top: n });
-        return;
-    }
+    if (el.dataset.browse) return browse(el.dataset.browse);
     if (el.matches(DICE_TRAY_SELECTOR)) {
         const roll = diceTrayClick(el);
         if (!roll) return;
@@ -594,10 +818,39 @@ $('game').onclick = e => {
 $('pick-open').onclick = () => openPick();
 $('attack-open').onclick = () => openAttack();
 
-$('token-open').onclick = () => {
+$('token-open').onclick = () => openTokens();
+
+function openTokens() {
     document.body.classList.add('building'); // don't reload the page under the picker
-    openTokenPicker($('token-sheet'), { seat: seatIndex, onClose: () => document.body.classList.remove('building') });
-};
+    setBrowsing('tokens');
+    openTokenPicker($('token-sheet'), { seat: seatIndex, onClose: () => {
+        document.body.classList.remove('building');
+        setBrowsing(null);
+    } });
+}
+
+/** Library views: search it all, the top N, scry N (asks how many), or the sideboard. */
+function browse(kind) {
+    if (kind === 'all') return openSheet({ type: 'library', top: null });
+    if (kind === 'sideboard') return openSheet({ type: 'sideboard' });
+    if (kind === 'scry') {
+        const n = parseInt(prompt(t('scry.howMany'), '1'));
+        if (n > 0) openScry(n);
+    } else if (kind === 'top') {
+        const n = parseInt(prompt(t('library.topHowMany'), '3'));
+        if (n > 0) openSheet({ type: 'library', top: n });
+    }
+}
+
+// Count what is used, wherever it was pressed (quick bar, More tab, a hint), for the quick actions.
+const QUICK_BUTTONS = { 'attack-open': 'attack', 'token-open': 'token', 'pick-open': 'pick', 'stats-open': 'stats' };
+$('game').addEventListener('click', e => {
+    const el = e.target.closest('[data-quick],[data-action],[data-browse],[data-hint],#attack-open,#token-open,#pick-open,#stats-open');
+    if (!el) return;
+    const key = el.dataset.quick ?? el.dataset.action ?? el.dataset.browse ?? QUICK_BUTTONS[el.id]
+        ?? { untap: 'untapAll', draw: 'draw', pass: 'nextTurn' }[el.dataset.hint];
+    if (key && QUICK[key]) noteUse(key);
+}, true);
 installSteppers();
 $('g-undo').onclick = () => undo(seatIndex);
 $('g-redo').onclick = () => redo();
@@ -610,6 +863,7 @@ let sheet = null; // { type: 'card', cardId, zone, seat?, back? } | { type: 'lib
                   // | { type: 'choose', card, text, choices: [ChoiceView], picks: [[id]], submit, pendingId } (an ability's targets)
 let library = null; // my library, top first, fetched when the sheet opens and after each change while it's open
 let sheetActions = [];
+let cvShown = null; // the card view's last card: { cardId, tapped, dir } (see cvAfterRender)
 
 // Tell the table this player is looking at their library (search / top N / scry), has the Attack sheet open, or
 // stopped. Best effort, no alerts.
@@ -624,10 +878,15 @@ function setBrowsing(kind, count = 0) {
 }
 
 async function openSheet(s) {
+    if (s !== sheet) cvShown = null; // another sheet (or card): the card comes in afresh
     sheet = s;
     if (s.type === 'library') setBrowsing(s.top ? 'top' : 'search', s.top ?? 0);
     else if (s.type === 'scry') setBrowsing('scry', s.n);
     else if (s.type === 'attack') setBrowsing('attack'); // a tablet following the turn switches to the whole table
+    // The table shows what kind of thing this phone is busy with (never which card).
+    else if (s.type === 'choose') setBrowsing('choose');
+    else if (s.type === 'pick') setBrowsing('pick');
+    else if (s.type === 'card' && s.zone === 'Hand') setBrowsing('card');
     else if (!s.back) setBrowsing(null);
     $('sheet').hidden = false;
     document.body.classList.add('building');
@@ -754,9 +1013,15 @@ function attachedLinesHtml(c) {
 }
 
 function closeSheet() {
+    // Back from looking through the hand: the card looked at last is in front.
+    if (sheet?.type === 'card' && sheet.zone === 'Hand') {
+        const i = [...$('hand').children].findIndex(e => +e.dataset.card === sheet.cardId);
+        if (i >= 0) layoutHand(handFocusFor(i));
+    }
     setBrowsing(null);
-    sheet = library = libraryStamp = null;
+    sheet = library = libraryStamp = cvShown = null;
     $('sheet').hidden = true;
+    $('sheet').classList.remove('cv-zoomed');
     document.body.classList.remove('building');
 }
 
@@ -781,32 +1046,8 @@ function renderSheet() {
         html = `<h2>${th(`played.${pl.kind}`, { name: esc(seatName(snap, pl.seat)), cards: pl.cards.map(c => esc(c.name)).join(t('list.comma')) })}</h2>
             ${pl.cards.map(c => `<div class="card sheet-card">${cardHtml(c, { large: true })}</div>`).join('')}`;
     } else if (sheet.type === 'card') {
-        const owner = sheet.seat ?? seatIndex, own = owner === seatIndex;
-        const onField = sheet.zone === 'Battlefield';
-        const c = OPEN_ZONES.includes(sheet.zone)
-            ? game.players.find(p => p.seat === owner)?.[sheet.zone.toLowerCase()].find(c => c.cardId === sheet.cardId)
-            : findMine(sheet.cardId, sheet.zone);
-        if (!c) return sheet.back ? openSheet(sheet.back) : closeSheet();
-        // Panels that only exist on the table (counters, attach) are left out; counters get quick −/+ rows here.
-        sheetActions = own ? cardActions(c, sheet.zone).filter(a => !a.ui) : [];
-        const pt = onField ? ptOf(c) : null;
-        // In hand / command zone: why the rules won't let it be cast right now ("Play" still puts it out).
-        const halves = (c.name ?? '').split(' // ');
-        const blocked = own && (sheet.zone === 'Hand' || sheet.zone === 'Command') ? [
-            c.castBlocked && `${c.splitBlocked !== undefined && c.split ? `<b>${esc(halves[0])}:</b> ` : ''}${esc(c.castBlocked)}`,
-            c.split && c.splitBlocked && `<b>${esc(halves[1] ?? '')}:</b> ${esc(c.splitBlocked)}`,
-        ].filter(Boolean) : [];
-        html = `<div class="card sheet-card">${cardHtml(c, { peek: own, large: true, stats: onField })}</div>
-                <h2>${esc(c.name ?? t('card.faceDownTitle'))}</h2>${c.type ? `<div class="muted">${esc(c.type)}</div>` : ''}
-                ${c.chosen ? `<div class="small">${th('card.chosenLine', { chosen: `<b>${esc(c.chosen)}</b>` })}</div>` : ''}
-                ${blocked.map(b => `<div class="cast-blocked">⚠ ${b}</div>`).join('')}
-                ${onField && own ? combatButtonsHtml(c) : ''}
-                ${pt ? `<div><b class="pt big ${pt.change}">${esc(pt.power)}/${esc(pt.toughness)}</b>${pt.change ? ` <span class="muted small">${th('card.printed', { power: esc(c.power), toughness: esc(c.toughness) })}</span>` : ''}</div>` : ''}
-                ${onField ? (c.boosts ?? []).map(b => `<div class="small">${esc(boostText(b))}</div>`).join('') : ''}
-                ${onField ? attachedLinesHtml(c) : ''}
-                ${onField && own ? quickCountersHtml(c) : ''}
-                ${own ? abilitiesHtml(c) : ''}
-                <div class="options">${actionButtons(sheetActions)}</div>`;
+        html = cardViewHtml();
+        if (html == null) return sheet.back ? openSheet(sheet.back) : closeSheet();
     } else if (sheet.type === 'reveal') {
         const r = game.reveal;
         if (!r) return closeSheet();
@@ -853,8 +1094,292 @@ function renderSheet() {
                 </div>`;
         sheetActions = libraryActions;
     }
-    setHtml($('sheet'), `<button class="sheet-close" data-close>${th(sheet.back ? 'button.back' : 'button.close')}</button>${html}`);
+    $('sheet').dataset.type = sheet.type;
+    if (sheet.type !== 'card') $('sheet').classList.remove('cv-zoomed');
+    // The card view brings its own close (over the card, and in the bar at the bottom).
+    setHtml($('sheet'), `${sheet.type === 'card' ? '' : `<button class="sheet-close" data-close>${th(sheet.back ? 'button.back' : 'button.close')}</button>`}${html}`);
+    if (sheet.type === 'card') cvAfterRender();
 }
+
+// ---- Card view (the card sheet): the card on a stage lit by its own art, what it is as chips, and its moves
+// grouped (the main one big in the bar at the bottom, in thumb reach). Swipe the card sideways for the next card in
+// the same zone, down to close; tap it to see it full screen; it tilts under a finger. ----
+
+/** The card the card view shows, and whose it is; null when it's gone. */
+function cvCard() {
+    const owner = sheet.seat ?? seatIndex;
+    const c = OPEN_ZONES.includes(sheet.zone)
+        ? game.players.find(p => p.seat === owner)?.[sheet.zone.toLowerCase()].find(c => c.cardId === sheet.cardId)
+        : findMine(sheet.cardId, sheet.zone);
+    return c ? { c, owner, own: owner === seatIndex } : null;
+}
+
+/** The cards next to it, in the order they are shown where it was opened from (the hand as the hand shows it). */
+function cvSiblings() {
+    const owner = sheet.seat ?? seatIndex;
+    if (sheet.zone === 'Hand') {
+        const shown = [...$('hand').querySelectorAll('[data-card]')].map(e => +e.dataset.card);
+        return shown.length === mine.hand.length ? shown : mine.hand.map(c => c.cardId);
+    }
+    if (OPEN_ZONES.includes(sheet.zone)) {
+        const cards = game.players.find(p => p.seat === owner)?.[sheet.zone.toLowerCase()] ?? [];
+        // On the battlefield: the same side of the mana bar as this card (lands with lands, the rest with the rest).
+        const here = cards.find(c => c.cardId === sheet.cardId);
+        return cards.filter(c => sheet.zone !== 'Battlefield' || !!c.docked === !!here?.docked).map(c => c.cardId);
+    }
+    if (sheet.zone === 'Library' && sheet.back?.type === 'library' && library) {
+        const list = sheet.back.top ? library.slice(0, sheet.back.top) : library;
+        return list.map(c => c.cardId);
+    }
+    if (sheet.zone === 'Sideboard') return (mine.sideboard ?? []).map(c => c.cardId);
+    return [sheet.cardId];
+}
+
+/** Another card of the same zone as the card view's (for the fan of cards either side of it). */
+function cvCardOf(id) {
+    const owner = sheet.seat ?? seatIndex;
+    if (OPEN_ZONES.includes(sheet.zone)) return game.players.find(p => p.seat === owner)?.[sheet.zone.toLowerCase()].find(c => c.cardId === id);
+    return findMine(id, sheet.zone);
+}
+
+const CV_FAN = 2; // cards shown either side of the one looked at, like the rest of a hand held behind it
+
+// An icon for each of a card's moves (by action id; the colors one gets its pip).
+const CV_ICONS = {
+    cast: '✨', castHalf: '✨', castPaying: '💰', castPayingHalf: '💰', suspend: '⏳', play: '▶', playTapped: '⤵', playFaceDown: '🂠',
+    tap: '↷', transform: '🔄', faceDown: '🂠', dock: '⛲', undock: '⛲', copy: '🧬', reveal: '👁', detach: '⛓', remove: '🗑',
+    taxUp: '👑', taxDown: '👑', toHand: '✋', toGraveyard: '🪦', toExile: '🌀', toCommand: '👑', toGraveyardKeep: '🪦',
+    toExileKeep: '🌀', toLibraryTop: '⤒', toLibraryBottom: '⤓',
+};
+const cvGroup = a => /^(to[A-Z]|remove$)/.test(a.id) ? 'move' : /^(cast|play|suspend|tapFor)/.test(a.id) ? 'play' : 'more';
+
+/** Mana symbols in an action's label ("Cast {1}{G}") as colored pips. */
+const pips = html => html.replace(/\{([WUBRGC]|\d+|X)\}/g, (_, k) =>
+    `<span class="pip cost-pip${/^[WUBRGC]$/.test(k) ? ` pip-${k}` : ''}">${k === 'C' ? '◇' : k}</span>`);
+const costPips = text => pips(esc(text));
+
+const cvIcon = a => a.mana ? `<span class="pip pip-${a.mana}">${esc(pipText(a.mana))}</span>` : esc(CV_ICONS[a.id] ?? '•');
+const cvTile = a => `<button class="cv-tile" data-action="${esc(a.id)}"><span class="cv-icon" aria-hidden="true">${cvIcon(a)}</span><span>${costPips(a.label)}</span></button>`;
+
+function cardViewHtml() {
+    const found = cvCard();
+    if (!found) return null;
+    const { c, owner, own } = found;
+    const onField = sheet.zone === 'Battlefield';
+    // Panels that only exist on the table (counters, attach) are left out; counters get quick −/+ rows here.
+    let actions = own ? cardActions(c, sheet.zone).filter(a => !a.ui) : [];
+    // Guided: the moves used most from this zone first.
+    if (guided) actions = byUse(actions, `card:${sheet.zone}:`);
+    sheetActions = actions;
+
+    // The main move, big at the bottom: cast it (or "Play" when the rules won't let it be cast), tap / untap it.
+    const castable = !c.castBlocked;
+    const primary = onField ? actions.find(a => a.id === 'tap')
+        : actions.find(a => castable && /^cast/.test(a.id) && a.id !== 'castPaying') ?? actions.find(a => a.id === 'play' || a.id === 'suspend');
+    const rest = actions.filter(a => a !== primary);
+    const groups = ['play', 'move', 'more'].map(g => [g, rest.filter(a => cvGroup(a) === g)]).filter(([, list]) => list.length);
+
+    // In hand / command zone: why the rules won't let it be cast right now ("Play" still puts it out).
+    const halves = (c.name ?? '').split(' // ');
+    const blocked = own && (sheet.zone === 'Hand' || sheet.zone === 'Command') ? [
+        c.castBlocked && `${c.splitBlocked !== undefined && c.split ? `<b>${esc(halves[0])}:</b> ` : ''}${esc(c.castBlocked)}`,
+        c.split && c.splitBlocked && `<b>${esc(halves[1] ?? '')}:</b> ${esc(c.splitBlocked)}`,
+    ].filter(Boolean) : [];
+
+    const faceShown = c.name && !(c.faceDown && !own) && c.artUuid;
+    const pt = onField ? ptOf(c) : null;
+    const zoneName = t(`zone.${sheet.zone}`).replace(/^./, ch => ch.toUpperCase());
+    const chips = [
+        `<span class="cv-chip">${esc(own ? zoneName : t('cardView.theirs', { name: seatName(snap, owner), zone: zoneName }))}</span>`,
+        pt && `<span class="cv-chip cv-pt ${pt.change}" title="${pt.change ? th('card.printed', { power: esc(c.power), toughness: esc(c.toughness) }) : ''}"><b>${esc(pt.power)}/${esc(pt.toughness)}</b>${pt.change ? `<small>${th('card.printed', { power: esc(c.power), toughness: esc(c.toughness) })}</small>` : ''}</span>`,
+        onField && c.tapped && `<span class="cv-chip cv-warn">↷ ${th('mana.tapped')}</span>`,
+        onField && c.sick && `<span class="cv-chip cv-warn">💤 ${th('cardView.sick')}</span>`,
+        onField && c.inCombat && `<span class="cv-chip cv-combat">⚔ ${th(c.blocking != null ? 'combat.blocking' : 'combat.attacking')}</span>`,
+        c.token && `<span class="cv-chip">${th('card.token')}</span>`,
+        c.faceDown && `<span class="cv-chip">🂠 ${th('card.faceDownTag')}</span>`,
+        c.chosen && `<span class="cv-chip">${th('card.chosenLine', { chosen: `<b>${esc(c.chosen)}</b>` })}</span>`,
+    ].filter(Boolean).join('');
+
+    const ids = cvSiblings(), at = ids.indexOf(c.cardId);
+    const nav = ids.length > 1 && at >= 0 ? `<div class="cv-nav">
+            <button class="cv-arrow" data-cv-step="-1" ${at === 0 ? 'disabled' : ''} aria-label="${th('cardView.prev')}">‹</button>
+            <span class="cv-dots">${ids.length <= 12 ? ids.map((_, i) => `<i class="${i === at ? 'on' : ''}"></i>`).join('') : `${at + 1} / ${ids.length}`}</span>
+            <button class="cv-arrow" data-cv-step="1" ${at === ids.length - 1 ? 'disabled' : ''} aria-label="${th('cardView.next')}">›</button>
+        </div>` : '';
+
+    // The card, big, with the cards either side of it fanned out behind it (tap one to bring it forward).
+    const slot = k => {
+        if (k === 0) return `<div class="cv-slot cv-card-wrap" style="--slot:0;z-index:10"><div class="card sheet-card cv-card" data-cv-zoom>${
+            cardHtml(c, { peek: own, large: true, stats: onField })}<span class="cv-glare"></span></div></div>`;
+        const o = at >= 0 && cvCardOf(ids[at + k]);
+        return o ? `<div class="cv-slot cv-side" style="--slot:${k};z-index:${10 - Math.abs(k)}" data-cv-step="${k}"><div class="card${onField && o.tapped ? ' is-tapped' : ''}">${
+            cardHtml(o, { peek: own, large: true, stats: onField })}</div></div>` : '';
+    };
+    const fan = [...Array(2 * CV_FAN + 1)].map((_, i) => slot(i - CV_FAN)).sort((a, b) => (a ? 0 : 1) - (b ? 0 : 1)).join('');
+
+    const section = (key, body) => body ? `<section class="cv-section"><h4>${th(key)}</h4>${body}</section>` : '';
+    const combat = onField && own ? combatButtonsHtml(c) : '';
+    const details = onField ? (c.boosts ?? []).map(b => `<div class="cv-line">⬆ ${esc(boostText(b))}</div>`).join('') + attachedLinesHtml(c) : '';
+
+    return `<div class="cv-stage${onField && c.tapped ? ' tapped' : ''}"${faceShown ? ` style="--cv-art:url('${cardArt.thumb(c.artUuid, c.transformed)}')"` : ''}>
+            <button class="sheet-close cv-close" data-close aria-label="${th(sheet.back ? 'button.back' : 'button.close')}">${sheet.back ? '‹' : '✕'}</button>
+            <div class="cv-fan">${fan}</div>
+            ${nav}
+        </div>
+        <div class="cv-head">
+            <h2>${esc(c.name ?? t('card.faceDownTitle'))}</h2>
+            ${c.type ? `<div class="cv-type">${esc(c.type)}</div>` : ''}
+            <div class="cv-chips">${chips}</div>
+        </div>
+        ${blocked.map(b => `<div class="cast-blocked">⚠ ${pips(b)}</div>`).join('')}
+        ${combat ? `<section class="cv-section cv-combat-section">${combat}</section>` : ''}
+        ${details ? `<div class="cv-details">${details}</div>` : ''}
+        ${section('cardView.counters', onField && own ? quickCountersHtml(c) : '')}
+        ${own ? abilitiesHtml(c) : ''}
+        ${groups.map(([g, list]) => section(`cardView.${g}${g === 'play' && onField ? 'Mana' : ''}`, `<div class="cv-tiles${g === 'move' ? ' cv-move' : ''}">${list.map(cvTile).join('')}</div>`)).join('')}
+        <div class="sheet-bar cv-bar">
+            <button data-close>${th(sheet.back ? 'button.back' : 'button.close')}</button>
+            ${primary ? `<button class="primary cv-primary" data-action="${esc(primary.id)}"><span class="cv-icon" aria-hidden="true">${cvIcon(primary)}</span> ${costPips(primary.label)}</button>` : ''}
+        </div>`;
+}
+
+// What the card view showed last, to animate the change: a new card slides in, tapping turns it.
+function cvAfterRender() {
+    const found = cvCard(), fan = $('sheet').querySelector('.cv-fan');
+    if (!found || !fan) return;
+    const { c } = found, tapped = sheet.zone === 'Battlefield' && !!c.tapped;
+    const changed = cvShown?.cardId !== c.cardId, dir = cvShown?.dir ?? 0, from = (cvShown?.drag ?? 0) + dir;
+    const anim = changed ? (dir ? null : 'cv-enter') : cvShown.tapped !== tapped ? (tapped ? 'cv-tapping' : 'cv-untapping') : null;
+    cvShown = { cardId: c.cardId, tapped };
+    if (changed && dir) {
+        // Stepped along the hand: every card starts where it was drawn a moment ago and slides into its new place.
+        fan.classList.add('dragging');
+        fan.style.setProperty('--drag', String(from));
+        void fan.offsetWidth;
+        fan.classList.remove('dragging');
+        fan.style.setProperty('--drag', '0');
+    }
+    const el = anim === 'cv-enter' ? fan : fan.querySelector('.cv-card-wrap');
+    if (!anim || !el) return;
+    el.classList.remove('cv-enter', 'cv-tapping', 'cv-untapping');
+    void el.offsetWidth; // restart the animation
+    el.classList.add(anim);
+    el.addEventListener('animationend', () => el.classList.remove(anim), { once: true });
+}
+
+/** Show the card `by` places along (−1 back, +1 on). */
+function cvStep(by, drag = 0) {
+    const ids = cvSiblings(), i = ids.indexOf(sheet.cardId), j = i + by;
+    if (i < 0 || j < 0 || j >= ids.length) return false;
+    sheet.cardId = ids[j];
+    if (cvShown) { cvShown.dir = by; cvShown.drag = drag; }
+    $('sheet').scrollTo({ top: 0 });
+    renderSheet();
+    return true;
+}
+
+// Gestures on the stage: sideways for the next card, down to close (at the top of the sheet), up scrolls the sheet.
+// Under a still finger (or the mouse) the card tilts toward it and catches the light.
+let cvDrag = null, cvSwallowClick = false;
+const sheetEl = $('sheet');
+const cvTilt = (card, x, y) => {
+    const r = card.getBoundingClientRect();
+    const px = Math.min(1, Math.max(0, (x - r.left) / r.width)), py = Math.min(1, Math.max(0, (y - r.top) / r.height));
+    card.style.setProperty('--rx', `${(0.5 - py) * 14}deg`);
+    card.style.setProperty('--ry', `${(px - 0.5) * 16}deg`);
+    card.style.setProperty('--gx', `${px * 100}%`);
+    card.style.setProperty('--gy', `${py * 100}%`);
+    card.classList.add('tilting');
+};
+const cvUntilt = card => {
+    card?.classList.remove('tilting');
+    card?.style.removeProperty('--rx');
+    card?.style.removeProperty('--ry');
+};
+sheetEl.addEventListener('pointerdown', e => {
+    if (sheet?.type !== 'card' || sheetEl.classList.contains('cv-zoomed')) return;
+    const stage = e.target.closest('.cv-stage');
+    if (!stage || e.target.closest('button')) return;
+    cvDrag = { x: e.clientX, y: e.clientY, id: e.pointerId, axis: null, scroll: sheetEl.scrollTop,
+        stage, wrap: stage.querySelector('.cv-fan'), card: stage.querySelector('.cv-card'),
+        width: stage.querySelector('.cv-card-wrap')?.offsetWidth || 300, drag: 0 };
+    if (e.target.closest('.cv-card')) cvTilt(cvDrag.card, e.clientX, e.clientY);
+});
+sheetEl.addEventListener('pointermove', e => {
+    if (sheet?.type !== 'card') return;
+    if (!cvDrag || e.pointerId !== cvDrag.id) {
+        // The mouse over the card: tilt it.
+        const card = e.pointerType === 'mouse' && e.target.closest('.cv-card');
+        if (card && !sheetEl.classList.contains('cv-zoomed')) cvTilt(card, e.clientX, e.clientY);
+        return;
+    }
+    const dx = e.clientX - cvDrag.x, dy = e.clientY - cvDrag.y;
+    if (!cvDrag.axis) {
+        if (Math.hypot(dx, dy) < 10) return cvTilt(cvDrag.card, e.clientX, e.clientY);
+        cvDrag.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+        cvUntilt(cvDrag.card);
+        cvDrag.wrap.classList.add('dragging');
+        try { cvDrag.stage.setPointerCapture(e.pointerId); } catch { /* not a live pointer */ }
+    }
+    if (cvDrag.axis === 'x') {
+        const ids = cvSiblings(), i = ids.indexOf(sheet.cardId);
+        const edge = (dx > 0 && i <= 0) || (dx < 0 && i >= ids.length - 1);
+        // The hand turns under the finger: a card's width (as the fan spaces them) per card.
+        const x = edge ? dx / 4 : dx; // nothing that way: it gives a little, then stops
+        cvDrag.drag = Math.max(-1.5, Math.min(1.5, x / (cvDrag.width * 0.68)));
+        cvDrag.wrap.style.setProperty('--drag', String(cvDrag.drag));
+    } else if (cvDrag.scroll <= 0 && dy > 0) {
+        cvDrag.wrap.style.transform = `translateY(${dy}px) scale(${1 - Math.min(0.15, dy / 1500)})`;
+        sheetEl.style.setProperty('--cv-pull', String(Math.min(1, dy / 300)));
+    } else sheetEl.scrollTop = cvDrag.scroll - dy;
+});
+const cvEnd = e => {
+    if (!cvDrag || e.pointerId !== cvDrag.id) return;
+    const d = cvDrag;
+    cvDrag = null;
+    const dx = e.clientX - d.x, dy = e.clientY - d.y;
+    if (e.pointerType !== 'mouse') cvUntilt(d.card);
+    if (!d.axis) return;
+    cvSwallowClick = true;
+    setTimeout(() => { cvSwallowClick = false; }, 0);
+    d.wrap.classList.remove('dragging');
+    sheetEl.style.removeProperty('--cv-pull');
+    const reset = () => { d.wrap.style.transform = ''; d.wrap.style.setProperty('--drag', '0'); };
+    // A long or quick swipe goes along the hand; past one and a half cards, two.
+    const by = Math.abs(d.drag) >= 1.4 ? 2 : 1;
+    if (e.type !== 'pointercancel' && d.axis === 'x' && Math.abs(dx) > 50 && cvStep((dx < 0 ? 1 : -1) * by, d.drag)
+        || e.type !== 'pointercancel' && d.axis === 'x' && by === 2 && cvStep(dx < 0 ? 1 : -1, d.drag)) return;
+    if (e.type !== 'pointercancel' && d.axis === 'y' && d.scroll <= 0 && dy > 110) {
+        reset();
+        return sheet.back ? openSheet(sheet.back) : closeSheet();
+    }
+    reset();
+};
+sheetEl.addEventListener('pointerup', cvEnd);
+sheetEl.addEventListener('pointercancel', cvEnd);
+sheetEl.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') cvUntilt(sheetEl.querySelector('.cv-card')); });
+// Tap the card: full screen; tap anywhere to come back. A swipe isn't a tap.
+sheetEl.addEventListener('click', e => {
+    if (sheet?.type !== 'card') return;
+    if (cvSwallowClick) { e.stopImmediatePropagation(); e.preventDefault(); return; }
+    if (sheetEl.classList.contains('cv-zoomed')) {
+        sheetEl.classList.remove('cv-zoomed');
+        e.stopImmediatePropagation();
+        return;
+    }
+    const step = e.target.closest('[data-cv-step]');
+    if (step) { e.stopImmediatePropagation(); return cvStep(+step.dataset.cvStep); }
+    if (e.target.closest('[data-cv-zoom]')) {
+        cvUntilt(e.target.closest('.cv-card'));
+        sheetEl.classList.add('cv-zoomed');
+        e.stopImmediatePropagation();
+    }
+}, true);
+document.addEventListener('keydown', e => {
+    if (sheet?.type !== 'card' || sheetEl.hidden || e.target.closest('input, textarea, select')) return;
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') cvStep(e.key === 'ArrowLeft' ? -1 : 1);
+    else if (e.key === 'Escape') sheetEl.classList.contains('cv-zoomed') ? sheetEl.classList.remove('cv-zoomed') : (sheet.back ? openSheet(sheet.back) : closeSheet());
+});
 
 $('sheet').onclick = async e => {
     const el = e.target.closest('[data-attack-one],[data-attack-walker-one],[data-block-one],[data-leave-combat],[data-attack-pick],[data-attack-target],[data-attack-walker],[data-attack-go],[data-attack-back],[data-attack-all],[data-attack-none],[data-attack-peek],[data-bf-card],[data-mopen],[data-close],[data-card],[data-action],[data-cols],[data-scry-move],[data-scry-shift],[data-scry-done],[data-shuffle-close],[data-show-all],[data-to-command],[data-counter],[data-pick-count],[data-pick-target],[data-pick-from],[data-pick-mode],[data-pick-to],[data-pick-go],[data-pick-back],[data-pick-card],[data-pick-done],[data-ability],[data-choose],[data-choose-clear],[data-choose-go],[data-choose-skip],[data-choose-more],[data-attached-open]');
@@ -896,12 +1421,14 @@ $('sheet').onclick = async e => {
     }
     const a = sheetActions.find(a => a.id === el.dataset.action);
     if (!a) return;
+    if (sheet.type === 'card') noteUse(`card:${sheet.zone}:${a.id}`);
     await a.run(seatIndex);
     if (sheet.type === 'library') return openSheet(sheet); // reshuffled: refetch
     // Looking at the top of the library (top card / top N) and sent one to the graveyard or exile: done looking.
     if (sheet.back?.type === 'library' && sheet.back.top && /^to(Graveyard|Exile)/.test(a.id)) return closeSheet();
     if (sheet.back) return openSheet(sheet.back); // moved a card out of the library / sideboard: back to the list
-    if (!/^(plus|minus|loyalty|charge|counter)/.test(a.id)) closeSheet();
+    // Counters, and on the card view tapping / turning it over: stay, to see it change (and do more with it).
+    if (!/^(plus|minus|loyalty|charge|counter)/.test(a.id) && !(sheet.type === 'card' && /^(tap|untap|transform|faceDown)$/.test(a.id))) closeSheet();
 };
 
 
@@ -1435,7 +1962,11 @@ watchGame(seatIndex, g => {
     const prev = lastTurn;
     lastTurn = g ? { turn: g.turn, active: g.activeSeat } : null;
     if (prev !== undefined && g?.activeSeat === seatIndex
-        && (prev === null ? true : g.turn > prev.turn && prev.active !== seatIndex)) beep();
+        && (prev === null ? true : g.turn > prev.turn && prev.active !== seatIndex)) {
+        beep();
+        if (guided) setTab('play'); // my turn: the next step and my hand
+    }
+    noteLog(g);
 
     game = g;
     mine = g?.players.find(p => p.seat === seatIndex) ?? null;

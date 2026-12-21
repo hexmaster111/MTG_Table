@@ -675,11 +675,6 @@ body.phone #game h2 { font-size: 1.05rem; }
 }
 
 /* Table: a player is looking at their library on their phone. */
-.browsing-note {
-    align-self: flex-start; margin-top: .15rem; padding: .1rem .6rem; border-radius: 99px;
-    background: #2f6db5; color: #fff; font-size: .85rem; font-weight: 600;
-    animation: browsing-pulse 1.6s ease-in-out infinite;
-}
 .zone.browsing .mini { outline: 2px solid #5b9be0; outline-offset: 1px; animation: browsing-pulse 1.6s ease-in-out infinite; }
 @keyframes browsing-pulse { 50% { opacity: .55; } }
 
@@ -1424,3 +1419,238 @@ html.couch #turn { font-size: 1.3rem; }
 .phone-stats .award .award-icon { font-size: 1.4rem; }
 .phone-stats section { display: flex; flex-direction: column; gap: .4rem; }
 .start-game { display: block; width: 100%; padding: .9rem; font-size: 1.2rem; margin-bottom: .8rem; }
+
+
+/* ---- Table: what each phone is busy with (table.js renderSignals) ---- */
+
+/* A tag just inside the seat's edge toward the middle of the table: "Searching their library…", "Choosing…", "Responding". */
+.seat[data-signal]::after {
+    content: attr(data-signal);
+    position: absolute; top: .5rem; left: 50%; transform: translateX(-50%); z-index: 5;
+    padding: .15rem .75rem; border-radius: 99px; white-space: nowrap; pointer-events: none;
+    font-size: .9rem; font-weight: 700; box-shadow: 0 .2rem .6rem rgb(0 0 0 / .5);
+}
+.seat.phone-busy::after { background: #2f6db5; color: #fff; animation: browsing-pulse 1.6s ease-in-out infinite; }
+.seat.holding::after { background: #e0955a; color: #1d1a10; }
+.seat.holding { border-color: #e0955a; animation: holding-glow 1.8s ease-in-out infinite; }
+@keyframes holding-glow { 50% { box-shadow: 0 0 1.6rem rgb(224 149 90 / .7); } }
+@media (prefers-reduced-motion: reduce) {
+    .seat.phone-busy::after, .seat.holding, .zone.browsing .mini { animation: none; }
+}
+
+/* ---- Phone: guided layout (seat.js applyLayout: html.guided, html[data-tab]) ---- */
+
+/* Classic: none of the guided parts. */
+html:not(.guided) .guided-dock, html:not(.guided) #next-section { display: none !important; }
+.layout-pick { display: flex; align-items: center; justify-content: space-between; gap: .6rem; margin-bottom: .8rem; }
+
+/* One tab at a time; a section says which tabs it is on (data-tab), "all" for every tab. */
+html.guided[data-tab="play"] #game [data-tab]:not([data-tab~="play"]):not([data-tab~="all"]),
+html.guided[data-tab="board"] #game [data-tab]:not([data-tab~="board"]):not([data-tab~="all"]),
+html.guided[data-tab="more"] #game [data-tab]:not([data-tab~="more"]):not([data-tab~="all"]) { display: none !important; }
+
+/* Room under the page for the dock. */
+html.guided body.phone:has(#game:not([hidden])) { padding-bottom: calc(9.5rem + env(safe-area-inset-bottom)); }
+
+/* Bigger targets: phases and the buttons in panels and sheets. */
+html.guided .bar-phases .phase { padding: .5rem 0; font-size: .8rem; }
+html.guided #game .options button, html.guided .sheet .options button { min-height: 2.9rem; }
+
+/* The next step: the first suggestion, big, with full-width buttons. */
+.next-step { background: #1d4a38 !important; border-color: rgb(232 193 90 / .55) !important; }
+.next-eyebrow { font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--gold); font-weight: 700; }
+.next-step .hint { margin: 0; gap: .5rem; font-size: 1.1rem; font-weight: 600; }
+.next-step .hint > span { flex: 1 1 100%; }
+.next-step .hint button { flex: 1 1 auto; min-height: 3.2rem; font-size: 1rem; }
+.next-step .hint.reminder { border: 0; padding: 0; background: none; }
+
+/* The hand: a carousel, what can be played first and lit, the rest faded. */
+/* Held like a hand of cards (seat.js layoutHand): two in front, big; the rest fanned out behind, peeking past the
+   edges. Each card's place comes from the script; swiping turns the hand, letting go settles it. */
+html.guided #hand {
+    --hw: min(42vw, 15rem); /* set per front count by seat.js (HAND_WIDTH) */
+    /* Edge to edge of the screen (out past the panel), so the cards behind peek in from the sides; its own layer, so
+       the cards' order stays inside it (under the sheets and the dock). */
+    position: relative; display: block; overflow: hidden; touch-action: pan-y; isolation: isolate;
+    width: 100vw; margin-inline: calc(50% - 50vw); height: calc(var(--hw) * 680 / 488 + 3rem);
+    transition: height .3s;
+}
+html.guided #hand > .card {
+    position: absolute; left: 50%; top: .6rem; width: var(--hw); margin-left: calc(var(--hw) / -2);
+    transform-origin: 50% 120%; box-shadow: 0 .8rem 1.6rem rgb(0 0 0 / .55);
+    will-change: transform;
+}
+html.guided #hand.settling > .card { transition: transform .35s cubic-bezier(.2, .8, .3, 1.1), opacity .3s, filter .3s; }
+html.guided #hand > .card:not(.front) { cursor: pointer; }
+html.guided #hand > .card.front.castable { outline-width: 3px; }
+
+
+/* The dock at the bottom: the toast, quick actions, tabs. */
+.guided-dock { display: none; }
+html.guided .guided-dock {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 9;
+    display: flex; flex-direction: column; gap: .5rem;
+    padding: .55rem max(.75rem, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(.75rem, env(safe-area-inset-left));
+    background: rgb(11 36 27 / .96); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border-top: 1px solid var(--line); box-shadow: 0 -.4rem 1rem rgb(0 0 0 / .45);
+}
+.quick-bar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .4rem; }
+.quick-bar button { min-height: 3.2rem; padding: .3rem; font-size: .82rem; line-height: 1.15; overflow-wrap: anywhere; }
+.tab-bar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0 calc(-1 * max(.75rem, env(safe-area-inset-left))); border-top: 1px solid var(--line); }
+.tab-bar button { min-height: 3.2rem; border: 0; border-radius: 0; background: transparent; color: var(--muted); font-weight: 600; }
+.tab-bar button.on { color: var(--gold); box-shadow: inset 0 3px 0 var(--gold); }
+.toast {
+    position: absolute; left: .75rem; right: .75rem; bottom: calc(100% + .5rem);
+    display: flex; align-items: center; gap: .6rem; padding: .45rem .5rem .45rem 1rem; border-radius: 12px;
+    background: var(--text); color: #1d1a10; box-shadow: 0 .5rem 1.5rem rgb(0 0 0 / .45);
+}
+.toast span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.toast button { flex: none; min-height: 2.5rem; background: #1d4a38; color: var(--text); border: 0; font-weight: 600; }
+
+/* ---- Card view (phone, seat.js cardViewHtml): the card on a stage lit by its own art, chips for what it is, its
+   moves grouped with the main one big in the bar at the bottom. Swipe sideways / down, tap to zoom, it tilts. ---- */
+#sheet[data-type="card"] {
+    gap: .9rem; padding-top: 0;
+    background: rgb(15 47 35 / calc(1 - var(--cv-pull, 0) * .7));
+    animation: cv-sheet-in .22s ease-out;
+}
+@keyframes cv-sheet-in { from { opacity: 0; transform: translateY(2rem); } }
+.cv-stage {
+    position: relative; isolation: isolate; flex: none;
+    margin: 0 -1rem; padding: 3.6rem 1rem 1.2rem;
+    display: flex; flex-direction: column; align-items: center; gap: .7rem;
+    overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none;
+}
+/* The card's own art, blurred and glowing behind it, fading into the sheet. */
+.cv-stage::before {
+    content: ""; position: absolute; inset: -3rem; z-index: -1;
+    background: var(--cv-art, radial-gradient(circle at 50% 40%, #2b6b52, transparent 70%)) center / cover;
+    filter: blur(28px) saturate(1.4) brightness(.7); opacity: calc(.75 - var(--cv-pull, 0) * .5);
+    -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent);
+}
+.cv-close {
+    position: absolute; top: .7rem; left: .8rem; z-index: 3;
+    width: 2.6rem; height: 2.6rem; padding: 0; border-radius: 50%;
+    display: grid; place-items: center; font-size: 1.15rem; line-height: 1;
+    background: rgb(0 0 0 / .45); border-color: rgb(255 255 255 / .25);
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+}
+.sheet-close.cv-close { align-self: auto; }
+/* The hand: the card looked at big in front, its neighbours fanned out behind it on an arc, peeking past the edges.
+   --slot: place in the fan (0 = front); --drag (on the fan): how far a swipe has turned it, in cards. */
+.cv-fan { position: relative; width: min(24rem, 80vw, 58vh); flex: none; --drag: 0; }
+.cv-fan.dragging .cv-slot { transition: none; }
+.cv-slot {
+    --p: calc(var(--slot) + var(--drag));
+    --a: max(var(--p), calc(-1 * var(--p)));
+    transform-origin: 50% 115%;
+    transform: translateX(calc(var(--p) * 68%)) translateY(calc(var(--a) * 5%)) rotate(calc(var(--p) * 8deg)) scale(calc(1 - .12 * min(var(--a), 2)));
+    opacity: clamp(0, calc(2.8 - var(--a)), 1);
+    transition: transform .3s cubic-bezier(.2, .8, .3, 1.1), opacity .3s, filter .3s;
+}
+.cv-slot.cv-card-wrap { position: relative; }
+.cv-side { position: absolute; inset: 0; cursor: pointer; filter: brightness(calc(1 - .35 * min(var(--a), 1))); }
+.cv-side .card { width: 100%; box-shadow: 0 .8rem 1.8rem rgb(0 0 0 / .6); }
+.cv-side .card.is-tapped { opacity: .75; }
+.cv-side .kw-badges, .cv-side .kw-frame { display: none; }
+.cv-card {
+    width: 100%; cursor: zoom-in; --kw-w: 5px;
+    box-shadow: 0 1.4rem 2.6rem rgb(0 0 0 / .65), 0 0 0 1px rgb(255 255 255 / .08);
+    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform .35s ease-out, rotate .3s ease, scale .3s ease;
+}
+.cv-card.tilting { transition: transform .06s linear; }
+.cv-card .kw-badge { font-size: .85rem; padding: .05em .45em; }
+.cv-card .pt { font-size: 1.05rem; }
+.cv-card .counter { font-size: .9rem; }
+.cv-glare {
+    position: absolute; inset: 0; z-index: 2; pointer-events: none; border-radius: inherit;
+    background: radial-gradient(circle at var(--gx, 50%) var(--gy, 0%), rgb(255 255 255 / .45), rgb(255 255 255 / .08) 35%, transparent 60%);
+    mix-blend-mode: soft-light; opacity: 0; transition: opacity .3s;
+}
+.cv-card.tilting .cv-glare { opacity: 1; }
+/* Tapped: turned on its side, like on the table. */
+.cv-stage.tapped .cv-card { rotate: 90deg; scale: .74; }
+.cv-stage.tapped .cv-fan { margin: -6% 0; }
+
+/* A new card comes in; one swiped to slides in from that side; tapping turns it. */
+.cv-enter { animation: cv-enter .35s cubic-bezier(.2, .8, .3, 1.15); }
+@keyframes cv-enter { from { opacity: 0; transform: translateY(3rem) scale(.85); } }
+.cv-tapping { animation: cv-tapping .35s ease-out; }
+@keyframes cv-tapping { from { rotate: -90deg; scale: 1.35; } }
+.cv-untapping { animation: cv-untapping .35s ease-out; }
+@keyframes cv-untapping { from { rotate: 90deg; scale: .74; } }
+
+/* Other cards in the same zone: arrows and a dot each. */
+.cv-nav { display: flex; align-items: center; gap: .6rem; }
+.cv-arrow {
+    width: 2.4rem; height: 2.4rem; padding: 0; border-radius: 50%; font-size: 1.5rem; line-height: 1;
+    display: grid; place-items: center; background: rgb(0 0 0 / .35); touch-action: manipulation;
+}
+.cv-dots { display: flex; gap: .3rem; align-items: center; font-size: .85rem; color: var(--muted); }
+.cv-dots i { width: .45rem; height: .45rem; border-radius: 50%; background: rgb(255 255 255 / .3); transition: all .2s; }
+.cv-dots i.on { width: 1.2rem; border-radius: 99px; background: var(--gold); }
+
+/* Full screen: tap the card; tap anywhere to come back. */
+#sheet.cv-zoomed { overflow: hidden; }
+#sheet.cv-zoomed .cv-stage { isolation: auto; }
+#sheet.cv-zoomed .cv-side { visibility: hidden; } /* the full-screen card goes over the bar too */
+#sheet.cv-zoomed .cv-card-wrap {
+    position: fixed; inset: 0; z-index: 40; width: auto; margin: 0; transform: none !important; opacity: 1 !important;
+    display: grid; place-items: center; padding: 1rem; cursor: zoom-out;
+    background: rgb(0 0 0 / .9); animation: cv-zoom .2s ease-out;
+}
+#sheet.cv-zoomed .cv-card { width: min(100%, calc((100dvh - 2rem) * 488 / 680)); cursor: zoom-out; rotate: none; scale: none; transform: none; }
+@keyframes cv-zoom { from { opacity: 0; } }
+
+/* What it is. */
+.cv-head { display: flex; flex-direction: column; gap: .2rem; margin-top: -.3rem; }
+.cv-head h2 { margin: 0; font-size: 1.55rem; line-height: 1.15; }
+.cv-type { color: var(--muted); }
+.cv-chips { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .4rem; }
+.cv-chip {
+    display: inline-flex; align-items: baseline; gap: .35rem;
+    padding: .2rem .65rem; border-radius: 99px; font-size: .85rem;
+    background: rgb(255 255 255 / .08); border: 1px solid var(--line);
+}
+.cv-chip.cv-pt { background: #f2efe6; color: #111; border-color: transparent; }
+.cv-chip.cv-pt b { font-size: 1.05rem; }
+.cv-chip.cv-pt small { color: #555; }
+.cv-chip.cv-pt.up { background: #8fe0a8; }
+.cv-chip.cv-pt.down { background: #f19a8c; }
+.cv-chip.cv-pt.mixed { background: #f1d08c; }
+.cv-chip.cv-warn { background: rgb(232 193 90 / .14); border-color: rgb(232 193 90 / .45); color: #f3dd9c; }
+.cv-chip.cv-combat { background: rgb(196 64 47 / .25); border-color: #c4402f; color: #ffb7aa; }
+.cv-details { display: flex; flex-direction: column; gap: .3rem; font-size: .9rem; }
+.cv-line { color: #cfe8d6; }
+
+/* Its moves, grouped: icon tiles. */
+.cv-section { display: flex; flex-direction: column; gap: .5rem; }
+.cv-section h4 {
+    margin: 0; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 700;
+}
+.cv-combat-section h3 { margin: 0; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.cv-combat-section .options button { flex: 1 1 auto; min-height: 3rem; }
+.cv-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.4rem, 1fr)); gap: .45rem; }
+.cv-tile {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .25rem;
+    min-height: 4.4rem; padding: .5rem .35rem; border-radius: 12px; text-align: center;
+    font-size: .85rem; line-height: 1.15; overflow-wrap: anywhere; touch-action: manipulation;
+    background: linear-gradient(rgb(255 255 255 / .09), rgb(255 255 255 / .04));
+    transition: transform .08s, background .15s;
+}
+.cv-tile:active { transform: scale(.95); background: rgb(232 193 90 / .2); }
+.cv-icon { font-size: 1.35rem; line-height: 1; }
+.cv-icon .pip { font-size: 1.1rem; }
+.cv-move .cv-tile { min-height: 3.9rem; }
+.cost-pip { font-size: .85em; }
+
+/* The bar: close, and the main move big, in thumb reach. */
+.cv-bar { margin-top: auto; flex-wrap: nowrap; align-items: stretch; padding-bottom: max(.7rem, env(safe-area-inset-bottom)); }
+.cv-bar > button { min-height: 3.3rem; }
+.cv-primary {
+    flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
+    font-size: 1.1rem; box-shadow: 0 0 1.4rem rgb(232 193 90 / .35); touch-action: manipulation;
+}
+.cv-primary .cv-icon { font-size: 1.2rem; }
+.cv-primary:active { transform: scale(.97); }
