@@ -57,7 +57,8 @@ export function cardHtml(card, { sleeveUuid = null, peek = false, large = false,
         + (card.token && card.artUuid ? `<span class="token-tag">${th('card.token')}</span>` : '')
         + (card.sick ? `<span class="sick-tag" title="${th('card.sickTitle')}">💤</span>` : '')
         + (card.chosen ? `<span class="chosen-tag" title="${th('card.chosenTitle', { chosen: esc(card.chosen) })}">${esc(card.chosen)}</span>` : '')
-        + (card.faceDown && peek ? `<span class="token-tag">${th('card.faceDownTag')}</span>` : '');
+        + (card.foretold ? `<span class="token-tag">${th('card.foretoldTag')}</span>`
+            : card.faceDown && peek ? `<span class="token-tag">${th('card.faceDownTag')}</span>` : '');
 }
 
 // ---- Keywords ----
@@ -250,6 +251,7 @@ export function cardActions(card, zone) {
         if (zone !== 'Sideboard' && !card.token && card.freeBy) list.push(castAction(card, { payCost: true }));
         // A card with a mana cost and suspend: suspending it is the other choice.
         if (zone === 'Hand' && card.manaCost && card.suspend != null) list.push(suspendAction(card));
+        if (card.foretell) list.push(foretellAction(card));
         list.push(
             { id: 'play', label: t('action.play'), run: move('Battlefield') },
             { id: 'playTapped', label: t('action.playTapped'), run: move('Battlefield', { tapped: true }) },
@@ -305,6 +307,20 @@ export function suspendAction(card) {
         id: 'suspend',
         label: `${t('action.suspend')} ${card.suspend}`,
         run: seat => act(seat, { kind: 'cast', cardId: card.cardId, suspend: true }),
+    };
+}
+
+/** Foretell a card from the hand: pay {2}, exile it face down to cast on a later turn. */
+export function foretellAction(card) {
+    const { cost, payWith } = card.foretell;
+    return {
+        id: 'foretell',
+        label: t('action.foretell', { cost }),
+        run: async seat => {
+            const sources = payWith?.length ? await pickMana(t('foretell.payTitle', { card: card.name }), cost, payWith) : undefined;
+            if (sources === null) return;
+            return act(seat, { kind: 'foretell', cardId: card.cardId, ...(sources ? { sources } : {}) });
+        },
     };
 }
 

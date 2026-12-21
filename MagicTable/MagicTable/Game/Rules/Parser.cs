@@ -38,6 +38,8 @@ public static partial class Parser
     public sealed record Parsed(Ability[] Abilities, string[] Keywords, string ManaUnits, string? Flashback, bool SacrificeForMana)
     {
         public SuspendInfo? Suspend { get; init; }
+        /// <summary>"Foretell {cost}".</summary>
+        public string? Foretell { get; init; }
         public EscapeInfo? Escape { get; init; }
         public KickerInfo? Kicker { get; init; }
         public string? ManaPerCounter { get; init; }
@@ -48,6 +50,7 @@ public static partial class Parser
         public CardFilter? SpendOnly { get; init; }
         public string SpendOnlyMana { get; init; } = "";
         public bool SpendOnlyChosenType { get; init; }
+        public bool SpendOnlyForetell { get; init; }
         public CardFilter? AffinityFor { get; init; }
         public bool FreeIfCommander { get; init; }
         public bool BeforeCombatDamage { get; init; }
@@ -72,6 +75,7 @@ public static partial class Parser
         string? sacrificeCost = null;
         (string Cost, bool Once)? modal = null; // inside a modal activated ability's bullets
         SuspendInfo? suspend = null;
+        string? foretell = null;
         EscapeInfo? escape = null;
         List<string>? spellModes = null; // a modal spell's bullets ("Choose one or more —")
         KickerInfo? kicker = null;
@@ -82,6 +86,7 @@ public static partial class Parser
         var lifeColors = "";
         CardFilter? spendOnly = null;
         var spendOnlyChosenType = false;
+        string? spendOnlyForetell = null; // the mana it makes
         CardFilter? affinityFor = null;
         var freeIfCommander = false;
         var beforeCombatDamage = false;
@@ -316,6 +321,7 @@ public static partial class Parser
                     abilities.Add(Rules.Encore(enc.Groups["cost"].Value) with { Text = line });
                 if (Regex.Match(line, @"^Suspend (?<n>\d+)\s*[—-]\s*(?<cost>(\{[^}]+\})+)$") is { Success: true } su)
                     suspend = new SuspendInfo(int.Parse(su.Groups["n"].Value), su.Groups["cost"].Value);
+                if (Regex.Match(line, @"^Foretell (?<cost>(\{[^}]+\})+)$") is { Success: true } fo) foretell = fo.Groups["cost"].Value;
                 if (Regex.Match(line, @"^Equip (?<cost>(\{[^}]+\})+)$") is { Success: true } eq)
                     abilities.Add(Equip(line, eq.Groups["cost"].Value));
                 if (Regex.Match(line, @"^Crew (?<n>\d+)\b") is { Success: true } crew)
@@ -337,6 +343,13 @@ public static partial class Parser
                 spendOnly = sof;
                 spendOnlyChosenType = so.Groups["chosen"].Success;
                 if (so.Groups["life"].Success) lifeColors += "WUBRG"; // Corrupted Crossroads: "a spell with devoid"
+                continue;
+            }
+            // Karfell Harbinger: "{T}: Add {U}. Spend this mana only to foretell a card from your hand or cast an instant or sorcery spell."
+            if (Regex.Match(line, @"^\{T\}: Add \{(?<c>[WUBRGC])\}\. Spend this mana only to foretell a card from your hand or cast an? (?<what>.+?) spell\.?$") is { Success: true } sf
+                && CardFilter.Parse(sf.Groups["what"].Value) is { Loose: false } sff)
+            {
+                (spendOnly, spendOnlyForetell) = (sff, sf.Groups["c"].Value);
                 continue;
             }
             // Pain lands: "{T}: Add {U} or {R}. This land deals 1 damage to you.": those colors cost 1 life.
@@ -510,8 +523,9 @@ public static partial class Parser
         }
         return new Parsed(abilities.ToArray(), keywords.Where((k, i) => EachInstanceCounts.Contains(k) || keywords.IndexOf(k) == i).ToArray(), manaUnits, flashback, sacForMana)
         {
-            Suspend = suspend, Escape = escape is { Cost: not "" } ? escape : null, Kicker = kicker, ManaPerCounter = manaPerCounter, ManaWithoutTap = manaNoTap, Miracle = miracle, LifeColors = lifeColors,
-            SpendOnly = spendOnly, SpendOnlyMana = spendOnly != null ? "*" : "", SpendOnlyChosenType = spendOnlyChosenType,
+            Suspend = suspend, Foretell = foretell, Escape = escape is { Cost: not "" } ? escape : null, Kicker = kicker, ManaPerCounter = manaPerCounter, ManaWithoutTap = manaNoTap, Miracle = miracle, LifeColors = lifeColors,
+            SpendOnly = spendOnly, SpendOnlyMana = spendOnly != null ? spendOnlyForetell ?? "*" : "", SpendOnlyChosenType = spendOnlyChosenType,
+            SpendOnlyForetell = spendOnlyForetell != null,
             AffinityFor = affinityFor, FreeIfCommander = freeIfCommander, BeforeCombatDamage = beforeCombatDamage,
             StationCreature = stations.Count > 0 ? StationCreatureAt(text, stations.Max(s => s.N)) : 0,
         };
@@ -1153,6 +1167,7 @@ public static partial class Parser
         if (TriggerMore(when, self) is { } more) return more;
         if (FaceDownTrigger(when, self) is { } fdt) return fdt;
         if (ExploreTrigger(when, self) is { } ext) return ext;
+        if (ForetellTrigger(when) is { } fot) return fot;
         if (Regex.IsMatch(when, @"^At the beginning of each opponent's end step$")) return new(TriggerEvent.EndStep, true, Whose: Whose.Opponents);
 
         // "When this creature enters", "Whenever Grave Titan enters or attacks", "When this creature dies".
@@ -1543,6 +1558,7 @@ public static partial class Parser
         static StaticCount? Count(string per) => per switch
         {
             "card in your hand" => new StaticCount("hand"),
+            "card in your hand and each foretold card you own in exile" => new StaticCount("x") { X = new XCount(Hand: true) { Foretold = true } },
             "card in your graveyard" => new StaticCount("graveyard"),
             "time you've cast your commander from the command zone this game" => new StaticCount("commanderCasts"),
             _ when Regex.Match(per, @"^(?<f>[\w ]+?) you control$") is { Success: true } pm && CardFilter.Parse(pm.Groups["f"].Value) is { Loose: false } pf
@@ -1668,9 +1684,11 @@ public static partial class Parser
             return ([new EmblemEffect(emblem), .. after.Effects], after.Choices, after.Ok, after.Optional, after.X);
         }
         var sents = Sentences(StripReminder(text)).ToList();
+        var (beforeFrom, from) = (0, 0); // where the effects of the sentence before this one start, and this one's
         for (var si = 0; si < sents.Count; si++)
         {
             var raw = sents[si];
+            (beforeFrom, from) = (from, effects.Count);
             // A few sentences read together ("Look at the top four cards ... Put the rest on the bottom ...").
             if (Chunk(sents, si, st) is { } chunk)
             {
@@ -2007,6 +2025,14 @@ public static partial class Parser
             {
                 if (Sentence(mpm.Groups["rest"].Value, st) is not { } mpe) { ByHand(raw); continue; }
                 effects[^1] = new IfTurnElseEffect("mainPhase", mpe.ToArray(), [effects[^1]]);
+                continue;
+            }
+            // Starnheim Unleashed: "If this spell was foretold, create X of those tokens instead."
+            if (Regex.IsMatch(sentence, $"^If {CastHow}, .+ instead$", I))
+            {
+                if (InsteadIfCast(sentence, [.. effects[beforeFrom..]], st) is not { } iic) { ByHand(raw); continue; }
+                effects.RemoveRange(beforeFrom, effects.Count - beforeFrom);
+                effects.Add(iic);
                 continue;
             }
             // Chocobo Kick: "If this spell was kicked, the creature you control deals twice that much damage instead."
@@ -2413,6 +2439,7 @@ public static partial class Parser
         if (Regex.IsMatch(text, @"^the mana value of a commander you own on the battlefield or in the command zone$")) return new XCount { CommanderManaValue = true };
         if (Regex.IsMatch(text, @"^the number of different powers? among creatures you control$")) return new XCount { DistinctPowers = true };
         if (text == "the number of creatures that died this turn") return new XCount { DiedAll = true };
+        if (Regex.IsMatch(text, @"^the number of foretold cards? you own in exile$")) return new XCount { Foretold = true };
         if (text == "the number of cards in your hand") return new XCount(Hand: true, Half: half);
         if (Regex.Match(text, @"^your devotion to (?<c>white|blue|black|red|green)$") is { Success: true } dv) return new XCount(Devotion: ColorLetters(dv.Groups["c"].Value)[0]);
         if (text == "the number of creatures that died under your control this turn") return new XCount(DiedYours: true);

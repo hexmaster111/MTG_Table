@@ -43,6 +43,7 @@ public static class Preparing
         g.NextCardId++;
         if (a.Seat == g.ActiveSeat && !Rules.HasFlash(g, copy)) Rules.MainPhase(g);
         copy.CastX = a.X;
+        copy.CastFromExileTurn = g.Turn;
         (copy.CastTurn, copy.CastSeat) = (g.Turn, a.Seat);
         ManaPayment.TapFor(g, a.Seat, plan.Payment);
         Set(g, card, false);

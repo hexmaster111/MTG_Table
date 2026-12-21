@@ -57,7 +57,13 @@ public record CardView(
     string? KickerExtra = null, // its kicker's cost that isn't mana ("Return a land you control to its owner's hand"; hidden cards: null)
     bool Gift = false, // the kicker is a gift ("Gift a card": KickerExtra), asked as a promise
     PreparedView? Prepare = null, // battlefield: its prepare spell, castable (a copy) while it is prepared
-    FaceUpView? FaceUp = null); // battlefield, face down, for its controller: turning it face up by paying for it
+    FaceUpView? FaceUp = null, // battlefield, face down, for its controller: turning it face up by paying for it
+    bool Foretold = false, // exile: foretold (face down); its owner sees its foretell cost as ManaCost
+    ForetellView? Foretell = null); // its owner, in hand: foretelling it
+
+/// <summary>Foretelling a card from the hand (Game/Rules/Foretell.cs): what that costs, why it can't be done now (null: it
+/// can), and the mana the game would tap.</summary>
+public record ForetellView(string Cost, string? Blocked = null, int[]? PayWith = null);
 
 /// <summary>Turning a face-down permanent face up (Game/Rules/FaceDown.cs): what it costs, why it can't be paid now
 /// (null: it can), and the mana the game would tap.</summary>
@@ -676,9 +682,9 @@ public static class TableGame
     }
 
     /// <param name="controller">Battlefield cards: whose battlefield they are on (their controller may peek face-down cards).</param>
-    private static CardView View(GameState g, GameCard c, int? viewer, int? controller = null)
+    public static CardView View(GameState g, GameCard c, int? viewer, int? controller = null)
     {
-        var hidden = c.FaceDown && viewer != (controller ?? c.Owner);
+        var hidden = (c.FaceDown || c.Foretold) && viewer != (controller ?? c.Owner);
         var cast = CastCheckFor(g, c, viewer, controller);
         var back = c.Transformed && c.Id.IsDoubleFaced;
         // Face down: who may look at it sees what it is.
@@ -695,7 +701,7 @@ public static class TableGame
             c.Id.CardBackUuid,
             !hidden && c.Id.IsDoubleFaced,
             hidden ? null : c.FaceDown && controller == null ? info.Type : c.Type,
-            c.IsToken, c.Tapped, c.FaceDown, c.Transformed, c.X, c.Y, c.Z,
+            c.IsToken, c.Tapped, c.FaceDown || c.Foretold, c.Transformed, c.X, c.Y, c.Z,
             new Dictionary<string, int>(c.Counters),
             c.IsCommander, c.TimesCast * CommanderTaxAction.PerCast,
             c.FaceDown ? (controller != null ? "2" : null) : unstationed ? null : CardInfo.Face(c.Info.Power, back),
@@ -708,7 +714,7 @@ public static class TableGame
                 .ToArray(),
             hidden ? "" : ManaPayment.Produces(c, ManaPayment.AllLandTypes(g)),
             c.Docked, c.AttachedTo, controller != null && c.InCombat, c.AttackTarget,
-            hidden ? null : info.ManaCost,
+            hidden ? null : Foretelling.CastCost(c) ?? info.ManaCost,
             hidden ? "" : ManaUnitsShown(g, c),
             AbilitiesOf(g, c, viewer, controller),
             controller is { } sc && g.Players.FirstOrDefault(p => p.Seat == sc) is { } sp && Rules.Sick(g, sp, c),
@@ -720,7 +726,7 @@ public static class TableGame
             controller == null && viewer == c.Owner ? MaxKicks(g, c) : null,
             controller == null && viewer == c.Owner && g.TryFind(c.CardId) is { Zone: Zone.Hand } h ? Rules.FreeCastBy(g, h.Player, c, Zone.Hand)?.Id.Name : null,
             !hidden && c.Info.HasHalves,
-            hidden || !c.Info.HasHalves ? null : c.Info.Other?.ManaCost,
+            hidden || !c.Info.HasHalves ? null : Foretelling.CastCost(c, c.Info.Other!) ?? c.Info.Other!.ManaCost,
             !hidden && c.Info.Aftermath,
             hidden ? null : ChosenText(g, c),
             cast?.Blocked, cast?.SplitBlocked, cast?.PayWith,
@@ -731,7 +737,17 @@ public static class TableGame
             hidden ? null : KickerShown(g, c, controller)?.Extra,
             !hidden && KickerShown(g, c, controller) is { Gift: not null },
             controller is { } pc && !hidden ? PreparedOf(g, c, viewer, pc) : null,
-            controller is { } fc && !hidden ? FaceUpOf(g, c, fc) : null);
+            controller is { } fc && !hidden ? FaceUpOf(g, c, fc) : null,
+            c.Foretold, controller == null && viewer == c.Owner ? ForetellOf(g, c) : null);
+    }
+
+    /// <summary>Foretelling a card in its owner's hand; null when it has no foretell (or is somewhere else).</summary>
+    private static ForetellView? ForetellOf(GameState g, GameCard c)
+    {
+        if (g.TryFind(c.CardId) is not { Zone: Zone.Hand } f || Foretelling.Of(f.Player, c) == null) return null;
+        var view = new ForetellView(Foretelling.Cost(g, f.Player));
+        try { return view with { PayWith = Foretelling.Check(g, f.Player.Seat, c).Tapped.Select(t => t.CardId).ToArray() }; }
+        catch (GameRuleException ex) { return view with { Blocked = ex.Message }; }
     }
 
     private static FaceUpView? FaceUpOf(GameState g, GameCard c, int controller)
@@ -779,7 +795,7 @@ public static class TableGame
     /// <summary>For the owner's phone: can a card in their hand / command zone be cast now, and with what mana.</summary>
     private static CastCheck? CastCheckFor(GameState g, GameCard c, int? viewer, int? controller)
     {
-        if (controller != null || viewer != c.Owner || g.TryFind(c.CardId) is not { Zone: Zone.Hand or Zone.Command } f || c.IsToken) return null;
+        if (controller != null || viewer != c.Owner || g.TryFind(c.CardId) is not { } f || c.IsToken || !(f.Zone is Zone.Hand or Zone.Command || c.Foretold)) return null;
         var p = f.Player;
         string? Try(int half, out int[]? payWith)
         {
@@ -806,7 +822,7 @@ public static class TableGame
     private static int? MaxKicks(GameState g, GameCard c)
     {
         if (Rules.KickerOf(g, c.Owner, c) is not { } k || g.Players.FirstOrDefault(p => p.Seat == c.Owner) is not { } p) return null;
-        var baseCost = ManaPayment.Parse(c.Info.ManaCost ?? "", 0);
+        var baseCost = ManaPayment.Parse(Foretelling.CastCost(c) ?? c.Info.ManaCost ?? "", 0);
         if (k.Extra != null && Rules.KickerExtraProblem(g, p, k) != null) return 0;
         var kick = ManaPayment.Parse(k.Cost, 0);
         if (kick.Generic + kick.Pips.Length == 0) return 1; // Chocobo Kick: no mana to pay for it
@@ -830,14 +846,14 @@ public static class TableGame
 
     private static int? MaxX(GameState g, GameCard c)
     {
-        if (c.Info.ManaCost is not { } mc || !mc.Contains("{X}") || g.Players.FirstOrDefault(p => p.Seat == c.Owner) is not { } p) return null;
+        if ((Foretelling.CastCost(c) ?? c.Info.ManaCost) is not { } mc || !mc.Contains("{X}") || g.Players.FirstOrDefault(p => p.Seat == c.Owner) is not { } p) return null;
         var cost = ManaPayment.Parse(mc, 0);
         var tax = c.IsCommander ? c.TimesCast * CommanderTaxAction.PerCast : 0;
         var available = ManaPayment.Amount(ManaPayment.Sources(g, p, c, c));
         return Math.Max(0, (available - cost.Generic - cost.Pips.Length - tax) / Math.Max(1, cost.XCount));
     }
 
-    private static string Shown(GameCard c) => c.FaceDown ? Strings.Get("card.aFaceDown") : c.Id.Name;
+    private static string Shown(GameCard c) => c.FaceDown || c.Foretold ? Strings.Get("card.aFaceDown") : c.Id.Name;
 
     /// <summary>Activated abilities the viewer could use: on their battlefield, or (cycling) in their hand.</summary>
     private static AbilityView[]? AbilitiesOf(GameState g, GameCard c, int? viewer, int? controller)

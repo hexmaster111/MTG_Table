@@ -219,6 +219,14 @@ public sealed class GameCard
     /// <summary>In exile with time counters (suspend): one comes off each of its owner's upkeeps.</summary>
     public bool Suspended;
 
+    /// <summary>In exile, face down, foretold in this turn (0: it isn't): its owner may cast it on a later turn for its foretell
+    /// cost (<see cref="Foretelling"/>). Unlike <see cref="FaceDown"/>, <see cref="Info"/> stays what the card is; it's only
+    /// hidden from the others.</summary>
+    public int ForetoldTurn;
+    public bool Foretold => ForetoldTurn > 0;
+    /// <summary>An effect made it foretold: "Its foretell cost is its mana cost reduced by {2}".</summary>
+    public int? ForetoldLess;
+
     /// <summary>Cast from suspend: a creature has haste while it stays on the battlefield.</summary>
     public bool SuspendHaste;
 
@@ -253,6 +261,8 @@ public sealed class GameCard
     public int CastFromHandTurn;
     /// <summary>Turn it was last cast from a graveyard ("Whenever you cast a spell from your graveyard").</summary>
     public int CastFromGraveyardTurn;
+    /// <summary>Turn it was last cast from exile ("If this spell was cast from exile"), and cast foretold ("If this spell was foretold").</summary>
+    public int CastFromExileTurn, CastForetoldTurn;
     /// <summary>Turn it was last cast, and by whom ("When this creature enters, if you cast it").</summary>
     public int CastTurn, CastSeat;
     /// <summary>Turn it "can't be blocked this turn" (Rogue's Passage).</summary>
@@ -389,6 +399,8 @@ public sealed class GamePlayer
     public int DiedCount, DiedCountTurn;
     /// <summary>Turn this player last cast a spell from a graveyard or used an ability of a card there (Laboratory Drudge).</summary>
     public int GraveyardUseTurn;
+    /// <summary>Turn this player last foretold a card from their hand (Ranar: "The first card you foretell each turn").</summary>
+    public int ForetellTurn;
     /// <summary>Liliana, Untouched by Death: "You may cast Zombie spells from your graveyard this turn".</summary>
     public List<(CardFilter Filter, int Turn, string Source)> GraveyardCasts = [];
     /// <summary>Mana added by effects (Black Market, Rose), spent first; empties when the turn ends.</summary>

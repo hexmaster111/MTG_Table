@@ -17,7 +17,7 @@ public enum Whose { Any, You, Opponents }
 public enum TriggerEvent { Enters, Dies, Attacks, LeavesBattlefield, Upkeep, EndStep, Sacrificed, Created, Cast, CountersPut, Crime, Chapter,
     YouAttack, Exploits, Rolled, CombatDamagePlayer, EndCombat, DealsCombatDamage, LifeGained, DrawStep, BecomesTapped,
     Blocks, BecomesBlocked, TurnedFaceUp, Draws, Discards, Cycled, IsDealtDamage, DealsDamage,
-    MainPhase, BeginCombat, Monstrous, Graveyarded, PlayerAttacked, LevelUp, LeavesGraveyard, UpkeepPaid, UpkeepUnpaid, CoinWon, CoinLost, ManifestsDread, Explores }
+    MainPhase, BeginCombat, Monstrous, Graveyarded, PlayerAttacked, LevelUp, LeavesGraveyard, UpkeepPaid, UpkeepUnpaid, CoinWon, CoinLost, ManifestsDread, Explores, Foretells }
 
 [JsonConverter(typeof(JsonStringEnumConverter<ChoiceKind>))]
 public enum ChoiceKind { Card, Player, AnyTarget, Library, Top, Spell, CreatureType, Color, Mode }
@@ -74,6 +74,8 @@ public sealed record CardFilter(string[] Types, string[] NoneOf, string Colors, 
     public bool? FaceDown { get; init; }
     /// <summary>"spell with devoid".</summary>
     public bool Devoid { get; init; }
+    /// <summary>"card with foretell" (printed).</summary>
+    public bool Foretell { get; init; }
     /// <summary>Creatures must have this keyword ("creature with flying"); other types matched don't.</summary>
     public string? CreatureKeyword { get; init; }
 
@@ -94,6 +96,8 @@ public sealed record CardFilter(string[] Types, string[] NoneOf, string Colors, 
         var noAbilities = phrase.EndsWith(" with no abilities");
         if (noAbilities) phrase = phrase[..^" with no abilities".Length];
         if (Regex.Match(phrase, @" with devoid$") is { Success: true } dv) return Parse(phrase[..dv.Index]) with { Devoid = true, NoAbilities = noAbilities };
+        // Niko Defies Destiny: "card with foretell".
+        if (Regex.Match(phrase, @" with foretell\b") is { Success: true } ft) return Parse(phrase.Remove(ft.Index, ft.Length)) with { Foretell = true, NoAbilities = noAbilities };
         // "creature you control with a +1/+1 counter on it", "creatures without flying".
         string? withCounter = null, withoutKw = null;
         if (Regex.Match(phrase, @" with (?:(?:a|one or more) (?:(?<k>[+-]?\S+) )?counters?|counters) on (?:it|them)") is { Success: true } wc)
@@ -232,6 +236,7 @@ public sealed record CardFilter(string[] Types, string[] NoneOf, string Colors, 
         if (Types.Length > 0 && !(AnyType ? Types.Any(Has) : Types.All(Has))) return false;
         if (NoneOf.Any(Has)) return false;
         // Colors unknown (tokens typed by name): don't rule it out.
+        if (Foretell && info.Foretell == null) return false;
         if (Devoid && !noOwnColors && !info.Keywords.Contains("devoid")) return false;
         if ((noOwnColors ? "" : info.Colors) is { } col0)
         {
@@ -464,6 +469,8 @@ public sealed record XCount(CardFilter? Yours = null, bool Life = false, bool Ha
     public string? SelfCounters { get; init; }
     /// <summary>"the number of times this enchantment was kicked".</summary>
     public bool Kicks { get; init; }
+    /// <summary>"foretold card you own in exile" (with <see cref="Hand"/>: and each card in your hand, Alrund).</summary>
+    public bool Foretold { get; init; }
     /// <summary>"Paladin Elizabeth Taggerdy's power".</summary>
     public bool SelfPower { get; init; }
     /// <summary>"each opponent you attacked".</summary>

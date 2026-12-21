@@ -52,7 +52,7 @@ public record OptionView(int Id, string Label)
     public string? ArtUuid { get; init; }
 
     public static OptionView Of(GameCard c, string label) =>
-        new(c.CardId, label) { ArtUuid = c.FaceDown || c.Id.ArtUuid == "" ? null : c.Id.ArtUuid };
+        new(c.CardId, label) { ArtUuid = c.FaceDown || c.Foretold || c.Id.ArtUuid == "" ? null : c.Id.ArtUuid };
 }
 
 /// <summary>An activated ability as shown on the phone. <see cref="Blocked"/>: why it can't be used right now.</summary>
@@ -541,6 +541,8 @@ public static partial class Rules
         foreach (var s in p.Battlefield.Where(c => !c.FaceDown))
         foreach (var e in Abilities(s).Where(a => a.Kind == AbilityKind.Static).SelectMany(a => a.Effects).OfType<CostReduceEffect>())
         {
+            // Sage of the Beyond: a foretold card, a commander, flashback...
+            if (e.NotFromHand && p.Hand.Contains(card)) continue;
             var f = e.ChosenType ? s.ChosenMode is { } t ? CardFilter.Parse(t) : null : e.Filter;
             if (f != null && f.Matches(card.Info, false)) n += e.N;
         }
@@ -1557,7 +1559,7 @@ public static partial class Rules
         bool Targetable(GameCard c, GamePlayer p) => !targeted
             || !HasKeyword(g, c, "shroud") && !(p.Seat != seat && HasKeyword(g, c, "hexproof")) && ProtectedFrom(g, c, source) == null;
         string Label(GameCard c, GamePlayer p) =>
-            (c.FaceDown && p.Seat != seat ? Strings.Get("card.faceDownTitle") : c.Id.Name) +
+            ((c.FaceDown || c.Foretold) && p.Seat != seat ? Strings.Get("card.faceDownTitle") : c.Id.Name) +
             (p.Seat != seat ? Strings.Get("choice.whose", new { name = p.Name }) : "");
         switch (spec.Kind)
         {
@@ -2028,7 +2030,7 @@ public static partial class Rules
     {
         var p = g.Player(seat);
         var here = source != null && g.TryFind(source.CardId) is { Zone: Zone.Battlefield } sf ? sf : ((GamePlayer Player, Zone Zone, GameCard Card)?)null;
-        var n = x.Life ? p.Life : x.Hand ? p.Hand.Count
+        var n = x.Life ? p.Life : x.Foretold ? p.Exile.Count(c => c.Foretold) + (x.Hand ? p.Hand.Count : 0) : x.Hand ? p.Hand.Count
             // ED-E, Yes Man: on it, or as it last was if it's gone.
             : x.SelfCounters is "*" ? (here != null ? here.Value.Card.Counters : source?.LastCounters)?.Values.Where(v => v > 0).Sum() ?? 0
             : x.SelfCounters is { } k ? (here != null ? here.Value.Card.Counters.GetValueOrDefault(k) : source?.LastCounters.GetValueOrDefault(k) ?? 0)
@@ -2058,7 +2060,7 @@ public static partial class Rules
         return x.Half ? n / 2 : n;
     }
 
-    internal static string Shown(GameCard c) => c.FaceDown ? Strings.Get("card.aFaceDown") : c.Id.Name;
+    internal static string Shown(GameCard c) => c.FaceDown || c.Foretold ? Strings.Get("card.aFaceDown") : c.Id.Name;
 
     /// <summary>Rules text for the log: first sentence, without reminder text, at most ~80 characters.</summary>
     public static string Short(string text)

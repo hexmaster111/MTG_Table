@@ -15,6 +15,10 @@ public static partial class Parser
         Ability S(params Effect[] e) => new(AbilityKind.Static, line, e, true, []);
 
         if (ExploreStatic(line, s0) is { } explore) return explore;
+        if (ForetellStatic(line, s0) is { } foretell) return foretell;
+        // Sage of the Beyond.
+        if ((m = Regex.Match(s0, @"^Spells you cast from anywhere other than your hand cost \{(?<n>\d+)\} less to cast$")).Success)
+            return S(new CostReduceEffect(CardFilter.Any, int.Parse(m.Groups["n"].Value)) { NotFromHand = true });
         // Vivien, Monsters' Advocate.
         if (s0 == "You may look at the top card of your library any time") return S(new LookTopEffect());
         if ((m = Regex.Match(s0, @"^You may cast (?<f>[\w ]+?) spells from the top of your library$")).Success && CardFilter.Parse(m.Groups["f"].Value) is { Loose: false } topf)
@@ -412,7 +416,7 @@ public static partial class Parser
             var may = Regex.IsMatch(text, @"^you may ", I);
             if (may) text = text[8..];
             var before = st.Choices.Count;
-            if ((FaceDownChunk(text, st) ?? ChunkText(text, st)) is { } e) return (e, k, may);
+            if ((FaceDownChunk(text, st) ?? ForetellChunk(text, st) ?? ChunkText(text, st)) is { } e) return (e, k, may);
             st.Choices.RemoveRange(before, st.Choices.Count - before);
         }
         return null;
@@ -518,6 +522,8 @@ public static partial class Parser
         if (Regex.IsMatch(c, $"^{self} is tapped$")) return new StateCond("tapped");
         if (Regex.IsMatch(c, @"^you have no cards in (?:your )?hand$")) return new StateCond("handEmpty");
         if (Regex.IsMatch(c, @"^you cast it from your hand$")) return new StateCond("castFromHand");
+        if (c == "this spell was foretold") return new StateCond("foretold");
+        if (c == "this spell was cast from exile") return new StateCond("castFromExile");
         if ((m = Regex.Match(c, @"^you gained (?:(?<n>\d+) or more )?life this turn$")).Success) return new StateCond("gainedLife", m.Groups["n"].Success ? int.Parse(m.Groups["n"].Value) : 1);
         if ((m = Regex.Match(c, @"^you have exactly (?<n>\w+) cards in your hand$")).Success && Number(m.Groups["n"].Value) is { } hx) return new StateCond("handExactly", hx);
         if ((m = Regex.Match(c, $@"^(?:there are (?<n>\w+) or more (?<k>\S+) counters on {self}|{self} has (?<n>\w+) or more (?<k>\S+) counters on it)$")).Success && Number(m.Groups["n"].Value) is { } cn)

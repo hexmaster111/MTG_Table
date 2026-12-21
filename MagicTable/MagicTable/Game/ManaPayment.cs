@@ -99,12 +99,12 @@ public static partial class ManaPayment
 
     /// <summary>What <paramref name="c"/> taps for now: its own mana, plus the color of each basic land type every land
     /// has (Urborg: any land can tap for {B}). <paramref name="landTypes"/>: from <see cref="AllLandTypes"/>.</summary>
-    public static string Produces(GameCard c, string[] landTypes, GameCard? spell = null)
+    public static string Produces(GameCard c, string[] landTypes, GameCard? spell = null, bool foretelling = false)
     {
         var own = c.Info.Produces;
         if (own == "?") own = c.ChosenColor ?? ""; // Heraldic Banner: none until a color is chosen
         // Sliver Hive / Cavern of Souls: their colored mana only for the spells it may be spent on.
-        if (c.Info.SpendOnlyMana != "" && spell != null && SpendsOn(c, spell)) 
+        if (c.Info.SpendOnlyMana != "" && (foretelling ? c.Info.SpendOnlyForetell : spell != null && SpendsOn(c, spell)))
             own = own.Contains('C') && c.Info.SpendOnlyMana == "*" ? "WUBRGC" : Merge(own, c.Info.SpendOnlyMana); // {C} stays a choice
         // Gemhide Sliver: "All Slivers have "{T}: Add one mana of any color."".
         if (c.GrantedMana != "") own = Merge(own, c.GrantedMana);
@@ -127,7 +127,8 @@ public static partial class ManaPayment
 
     /// <summary>Untapped cards that can be tapped for mana, best to tap first.</summary>
     /// <param name="spell">The spell being cast, if it is one (Sliver Hive's mana is only for Sliver spells).</param>
-    public static List<Source> Sources(GameState g, GamePlayer p, GameCard? except = null, GameCard? spell = null)
+    /// <param name="foretelling">The mana is to foretell a card, not to cast one (Karfell Harbinger).</param>
+    public static List<Source> Sources(GameState g, GamePlayer p, GameCard? except = null, GameCard? spell = null, bool foretelling = false)
     {
         Rules.RefreshGrants(g);
         var extra = Extras(g);
@@ -140,7 +141,7 @@ public static partial class ManaPayment
         }, "", u.ToString()));
         return pool.Concat(p.Battlefield
             .Where(c => c != except && !c.Tapped && !c.FaceDown && (c.Info.ManaWithoutTap || !Rules.Sick(g, p, c)))
-            .Select(c => new Source(c, extra.GetValueOrDefault(c.CardId, ""), Produces(c, landTypes, spell)))
+            .Select(c => new Source(c, extra.GetValueOrDefault(c.CardId, ""), Produces(c, landTypes, spell, foretelling)))
             .Where(s => s.Makes != "" && FixedUnits(s.Card) != "")
             .OrderBy(s => Tier(s.Card))
             .ThenByDescending(s => s.Extra.Length) // Wild Growth land: most mana per tap

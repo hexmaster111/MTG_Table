@@ -348,7 +348,7 @@ public record RevealTopToHandEffect : Effect
 /// "handEmpty", "selfCounters" (at least N of <see cref="Counter"/> on the source), "untapped", "tapped" (the source), "notCreature" (the source),
 /// "opponentMore" (an opponent controls more of Filter than you), "graveyard" (at least N of Filter in your graveyard),
 /// "opponentMoreHand" (an opponent has more cards in hand than you), "anyHandAtMost" (a player has N or fewer),
-/// "unprepared" (the source isn't prepared), "always".</param>
+/// "unprepared" (the source isn't prepared), "foretold", "castFromExile" (how this spell was cast), "always".</param>
 /// <param name="Other">"control", "controlNone": not counting the source ("another colorless creature").</param>
 public sealed record StateCond(string Kind, int N = 0, CardFilter? Filter = null, string? Counter = null, bool Other = false)
 {
@@ -372,6 +372,8 @@ public sealed record StateCond(string Kind, int N = 0, CardFilter? Filter = null
             "notCreature" => here != null && !Rules.IsCreature(here),
             "unprepared" => here is { Prepared: false },
             "castFromHand" => source.CastFromHandTurn == g.Turn,
+            "castFromExile" => source.CastFromExileTurn == g.Turn,
+            "foretold" => source.CastForetoldTurn == g.Turn,
             "gainedLife" => p.LifeGainedTurn == g.Turn && p.LifeGainedThisTurn >= Math.Max(N, 1),
             "handExactly" => p.Hand.Count == N,
             "always" => true,
@@ -387,7 +389,8 @@ public record IfStateEffect(StateCond Cond, Effect[] Then) : Effect
     {
         if (!Cond.Holds(x.G, x.Seat, x.Source))
         {
-            x.G.Notes.Add(Strings.Get("log.rules.conditionGone", new { card = x.Source.Id.Name }));
+            // How it was cast isn't something that stopped being so.
+            if (Cond.Kind is not ("foretold" or "castFromExile")) x.G.Notes.Add(Strings.Get("log.rules.conditionGone", new { card = x.Source.Id.Name }));
             return;
         }
         foreach (var e in Then)

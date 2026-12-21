@@ -39,6 +39,9 @@ public record CardInfo(string Type, string? Power = null, string? Toughness = nu
     /// <summary>"Suspend 3—{0}": time counters and the cost to suspend it from the hand.</summary>
     public SuspendInfo? Suspend { get; init; }
 
+    /// <summary>"Foretell {1}{U}": what it costs to cast from exile once foretold (<see cref="Foretelling"/>).</summary>
+    public string? Foretell { get; init; }
+
     /// <summary>"Escape—{cost}, Exile N other cards from your graveyard": castable from the graveyard that way.</summary>
     public EscapeInfo? Escape { get; init; }
 
@@ -65,6 +68,8 @@ public record CardInfo(string Type, string? Power = null, string? Toughness = nu
     public CardFilter? SpendOnly { get; init; }
     public string SpendOnlyMana { get; init; } = "";
     public bool SpendOnlyChosenType { get; init; }
+    /// <summary>Karfell Harbinger: that mana may also be spent to foretell a card.</summary>
+    public bool SpendOnlyForetell { get; init; }
 
     /// <summary>"Affinity for Slivers": costs {1} less for each permanent matching this its caster controls.</summary>
     public CardFilter? AffinityFor { get; init; }
@@ -100,8 +105,8 @@ public record CardInfo(string Type, string? Power = null, string? Toughness = nu
         {
             Abilities = p.Abilities, Keywords = p.Keywords, ManaUnits = p.ManaUnits, Flashback = p.Flashback,
             StationCreature = Power != null ? p.StationCreature : 0,
-            SacrificeForMana = p.SacrificeForMana, Suspend = p.Suspend, Escape = p.Escape, Kicker = p.Kicker, ManaPerCounter = p.ManaPerCounter, ManaWithoutTap = p.ManaWithoutTap, Miracle = p.Miracle, LifeColors = p.LifeColors,
-            SpendOnly = p.SpendOnly, SpendOnlyMana = p.SpendOnlyMana, SpendOnlyChosenType = p.SpendOnlyChosenType,
+            SacrificeForMana = p.SacrificeForMana, Suspend = p.Suspend, Foretell = p.Foretell, Escape = p.Escape, Kicker = p.Kicker, ManaPerCounter = p.ManaPerCounter, ManaWithoutTap = p.ManaWithoutTap, Miracle = p.Miracle, LifeColors = p.LifeColors,
+            SpendOnly = p.SpendOnly, SpendOnlyMana = p.SpendOnlyMana, SpendOnlyChosenType = p.SpendOnlyChosenType, SpendOnlyForetell = p.SpendOnlyForetell,
             AffinityFor = p.AffinityFor, FreeIfCommander = p.FreeIfCommander, BeforeCombatDamage = p.BeforeCombatDamage,
         };
     }

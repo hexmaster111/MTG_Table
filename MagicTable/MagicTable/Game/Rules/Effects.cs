@@ -300,6 +300,11 @@ public sealed class EffectContext
 [JsonDerivedType(typeof(ManifestChosenEffect), "manifestChosen")]
 [JsonDerivedType(typeof(ManifestPileEffect), "manifestPile")]
 [JsonDerivedType(typeof(TurnFaceUpEffect), "turnFaceUp")]
+[JsonDerivedType(typeof(ForetellGrantEffect), "foretellGrant")]
+[JsonDerivedType(typeof(ForetellRuleEffect), "foretellRule")]
+[JsonDerivedType(typeof(BecomeForetoldEffect), "becomeForetold")]
+[JsonDerivedType(typeof(ForetellFromHandEffect), "foretellFromHand")]
+[JsonDerivedType(typeof(IfStateElseEffect), "ifStateElse")]
 [JsonDerivedType(typeof(AttachToMadeEffect), "attachToMade")]
 [JsonDerivedType(typeof(EventCardToHandEffect), "eventCardToHand")]
 [JsonDerivedType(typeof(IfPowerEffect), "ifPower")]
@@ -1694,6 +1699,7 @@ public record CastFreeEffect : Effect
     {
         if (x.G.TryFind(x.Source.CardId) is not { Zone: Zone.Exile } f) return;
         var c = f.Card;
+        (c.CastFromExileTurn, c.CastForetoldTurn) = (x.G.Turn, 0);
         if (c.Info.IsSpell)
         {
             x.Move(c, Zone.Graveyard);
@@ -1742,6 +1748,7 @@ public record PlayHiddenEffect(int MinAttackers = 0) : Effect
         if (x.Source.HideawayCardId is not { } id || x.G.TryFind(id) is not { Zone: Zone.Exile } f) return;
         var c = f.Card;
         c.FaceDown = false;
+        (c.CastFromExileTurn, c.CastForetoldTurn) = (x.G.Turn, 0);
         x.Source.HideawayCardId = null;
         if (c.Info.IsSpell)
         {
@@ -2802,6 +2809,8 @@ public record FreeColorlessEffect : Effect;
 public record CostReduceEffect(CardFilter? Filter, int N) : Effect
 {
     public bool ChosenType { get; init; }
+    /// <summary>Sage of the Beyond: "Spells you cast from anywhere other than your hand".</summary>
+    public bool NotFromHand { get; init; }
 }
 
 /// <summary>Mycosynth Golem: "Artifact creature spells you cast have affinity for artifacts."</summary>

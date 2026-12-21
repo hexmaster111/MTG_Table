@@ -85,13 +85,14 @@ public static class Advisor
         // One of each name: four Forests in hand are one "Play a land" button.
         var candidates = p.Hand.Select(c => (Zone.Hand, c)).Concat(p.Command.Select(c => (Zone.Command, c)))
             .Concat(p.Exile.Where(c => c.PlayableTurn == g.Turn && (c.PlayableSeat == 0 || c.PlayableSeat == p.Seat)).Select(c => (Zone.Exile, c))) // Wild Wasteland
+            .Concat(p.Exile.Where(c => c.Foretold).Select(c => (Zone.Exile, c)))
             // Stolen Strategy: other players' exiled cards this player may cast.
             .Concat(g.Players.Where(o => o != p).SelectMany(o => o.Exile).Where(c => c.PlayableTurn == g.Turn && c.PlayableSeat == p.Seat).Select(c => (Zone.Exile, c)))
             // Flashback; Gisa and Geralf, Liliana, Havengul Lich (any graveyard).
             .Concat(g.Players.SelectMany(q => q.Graveyard)
                 .Where(c => !c.Info.FrontType.Contains("Land") && ((c.Info.Flashback != null || c.Info.Aftermath || c.Info.Escape != null) && p.Graveyard.Contains(c) || Rules.GraveyardCastSource(g, seat, c, false) != null))
                 .Select(c => (Zone.Graveyard, c)))
-            .DistinctBy(x => (x.c.Id.Name, x.Item1 == Zone.Graveyard));
+            .DistinctBy(x => (x.c.Id.Name, x.Item1 is Zone.Graveyard or Zone.Exile ? x.Item1 : Zone.Hand));
         List<int> lands = [], castable = [];
         foreach (var (zone, card) in candidates)
         {
@@ -109,6 +110,16 @@ public static class Advisor
                 }
                 catch (GameRuleException) { }
             }
+        }
+        List<int> foretellable = [];
+        foreach (var c in p.Hand.Where(c => Foretelling.Of(p, c) != null).DistinctBy(c => c.Id.Name))
+        {
+            try
+            {
+                Foretelling.Check(g, seat, c);
+                foretellable.Add(c.CardId);
+            }
+            catch (GameRuleException) { }
         }
         // Prepared creatures: a copy of their prepare spell.
         foreach (var c in p.Battlefield.Where(c => c.Prepared).DistinctBy(c => c.Id.Name))
@@ -132,6 +143,7 @@ public static class Advisor
         }
         if (lands.Count > 0) hints.Add(new Hint("land", Strings.Get("hint.land"), lands.ToArray()));
         if (castable.Count > 0) hints.Add(new Hint("cast", Strings.Get("hint.cast"), castable.ToArray()));
+        if (foretellable.Count > 0) hints.Add(new Hint("foretell", Strings.Get("hint.foretell", new { cost = Foretelling.Cost(g, p) }), foretellable.ToArray()));
 
         // Fetch lands and the like (searching abilities that have something to find), and tap abilities ("{T}: ..."):
         // whatever can be used now. Mana abilities aren't among them (the mana pool does those).

@@ -18,6 +18,7 @@ namespace MagicTable.Game;
 [JsonDerivedType(typeof(FaceDownAction), "faceDown")]
 [JsonDerivedType(typeof(PrepareAction), "prepare")]
 [JsonDerivedType(typeof(TurnFaceUpAction), "turnFaceUp")]
+[JsonDerivedType(typeof(ForetellAction), "foretell")]
 [JsonDerivedType(typeof(CounterAction), "counter")]
 [JsonDerivedType(typeof(LifeAction), "life")]
 [JsonDerivedType(typeof(PlayerCounterAction), "playerCounter")]
@@ -63,7 +64,7 @@ public abstract record GameAction
     public static string ZoneName(Zone z) => Strings.Get($"zone.{z}");
 
     /// <summary>The card's name, or "a face-down card".</summary>
-    protected static string Shown(GameCard c) => c.FaceDown ? Strings.Get("card.aFaceDown") : c.Id.Name;
+    protected static string Shown(GameCard c) => c.FaceDown || c.Foretold ? Strings.Get("card.aFaceDown") : c.Id.Name;
 
     /// <summary>"their" for the player doing the action, else "Bob's".</summary>
     protected string Whose(GamePlayer p) => p.Seat == Seat ? Strings.Get("whose.their") : Strings.Get("whose.player", new { name = p.Name });
@@ -196,7 +197,7 @@ public record MoveAction(int CardId, Zone To, int? ToSeat = null, bool Bottom = 
             if (!card.IsToken) gisa.Imprinted.Add(card.CardId);
             return exiled;
         }
-        var wasHidden = !IsPublic(fromZone) || fromZone == Zone.Battlefield && card.FaceDown;
+        var wasHidden = !IsPublic(fromZone) || fromZone == Zone.Battlefield && card.FaceDown || card.Foretold;
         var actor = g.Name(Seat);
         // From a hand to its owner's graveyard: a discard, however it was done.
         if (fromZone == Zone.Hand && To == Zone.Graveyard) Rules.Discarded(g, from.Seat);
@@ -250,7 +251,12 @@ public record MoveAction(int CardId, Zone To, int? ToSeat = null, bool Bottom = 
             _ => g.Player(card.Owner),
         };
         from.Cards(fromZone).Remove(card);
-        if (fromZone == Zone.Exile) card.Suspended = false;
+        if (fromZone == Zone.Exile)
+        {
+            card.Suspended = false;
+            card.ForetoldTurn = 0;
+            card.ForetoldLess = null;
+        }
         var dest = to.Cards(To);
 
         if (To == Zone.Command && !card.IsToken) card.IsCommander = true;
@@ -927,7 +933,7 @@ public record PickAction(int[] Targets, Zone From, Zone To, int Count = 1, PickM
         if (picked.Count == 0) throw new GameRuleException(Strings.Get("error.noCardsToPick"));
 
         // Names before moving (moving turns face-down cards up). Hidden there and hidden where they go: not named.
-        var named = picked.All(x => (IsPublic(From) && !(From == Zone.Battlefield && x.Card.FaceDown)) || IsPublic(To));
+        var named = picked.All(x => (IsPublic(From) && !(From == Zone.Battlefield && x.Card.FaceDown) && !x.Card.Foretold) || IsPublic(To));
         var names = picked.Select(x => x.Card.Id.Name).ToList();
         var owners = picked.Select(x => x.Card.Owner).Distinct().ToList();
         foreach (var (_, card) in picked)
@@ -1253,6 +1259,8 @@ public record CastAction(int CardId, int X = 0, bool Suspend = false, int Kicks 
         if (x is < 0 or > 99) throw new GameRuleException(Strings.Get("error.cast.x"));
         var yourTurn = g.ActiveSeat == seat;
 
+        // A foretold card: only its owner, on a later turn than it was foretold, for its foretell cost.
+        if (zone == Zone.Exile && card.Foretold) Foretelling.CheckCast(g, seat, card);
         if (Rules.WardOfBones(g, p, card) is { } warded) throw new GameRuleException(warded);
         if (card.Info.FrontType.Contains("Land") && !card.Info.IsSpell)
         {
@@ -1283,7 +1291,8 @@ public record CastAction(int CardId, int X = 0, bool Suspend = false, int Kicks 
         var escape = Escapes(g, seat, from, zone, card);
         if (escape && from.Graveyard.Count(c => c != card) < card.Info.Escape!.Exile)
             throw new GameRuleException(Strings.Get("error.cast.escapeCards", new { card = name, n = card.Info.Escape.Exile }));
-        var manaCost = miracle && zone == Zone.Hand && card.Info.Miracle is { } mc ? mc : flashback ? card.Info.Flashback : escape ? card.Info.Escape!.Cost : card.Info.ManaCost;
+        var manaCost = miracle && zone == Zone.Hand && card.Info.Miracle is { } mc ? mc : flashback ? card.Info.Flashback : escape ? card.Info.Escape!.Cost
+            : zone == Zone.Exile && card.Foretold ? Foretelling.CastCost(card) : card.Info.ManaCost;
         if (manaCost == null) throw new GameRuleException(Strings.Get("error.cast.noCost", new { card = name }));
 
         var kicker = Rules.KickerOf(g, seat, card);
@@ -1348,6 +1357,9 @@ public record CastAction(int CardId, int X = 0, bool Suspend = false, int Kicks 
         card.CastFromHandTurn = zone == Zone.Hand ? g.Turn : 0;
         (card.CastTurn, card.CastSeat) = (g.Turn, Seat);
         card.CastFromGraveyardTurn = zone == Zone.Graveyard ? g.Turn : 0;
+        card.CastFromExileTurn = zone == Zone.Exile ? g.Turn : 0;
+        card.CastForetoldTurn = zone == Zone.Exile && card.Foretold ? g.Turn : 0;
+        if (card.CastForetoldTurn > 0) g.Notes.Add(Strings.Get("log.rules.castForetold"));
         if (plan.FreeBy is { } fb && g.TryFind(fb) is { } mono)
         {
             mono.Card.FreeCastTurn = g.Turn;
@@ -1430,7 +1442,7 @@ public record CastAction(int CardId, int X = 0, bool Suspend = false, int Kicks 
         return Strings.Get("log.cast", new
         {
             player = p.Name, card = card.Id.Name,
-            x = card.Info.ManaCost?.Contains("{X}") == true ? Strings.Get("cast.withX", new { x = castX }) : "",
+            x = card.Info.ManaCost?.Contains("{X}") == true || card.CastForetoldTurn > 0 && card.Info.Foretell?.Contains("{X}") == true ? Strings.Get("cast.withX", new { x = castX }) : "",
             paid = paid == "" ? "" : Strings.Get("log.cast.tapping", new { sources = paid }),
             life = plan.Payment.Life > 0 ? Strings.Get("log.cast.life", new { life = plan.Payment.Life }) : "",
             tax = plan.Tax > 0 ? Strings.Get("cast.plusTax", new { tax = plan.Tax }) : "",
