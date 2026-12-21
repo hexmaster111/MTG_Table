@@ -542,7 +542,7 @@ public static partial class Parser
     [
         "flying", "reach", "deathtouch", "trample", "haste", "vigilance", "lifelink", "menace", "hexproof", "indestructible",
         "first", "double", "defender", "shroud", "ward", "forestwalk", "swampwalk", "islandwalk", "mountainwalk", "plainswalk",
-        "intimidate", "exploit", "enlist", "training", "skulk", "protection", "decayed", "devoid", "prowess",
+        "intimidate", "exploit", "enlist", "training", "skulk", "protection", "decayed", "devoid", "prowess", "infect",
     ];
 
     /// <summary>"flying and first strike", "deathtouch", "ward {1}" -> ["flying", "first"]; null if not all keywords.
@@ -1549,6 +1549,7 @@ public static partial class Parser
             if (c == "you control your commander") return new StaticCondition("commander");
             if (c is "this permanent is a creature" or "it's a creature") return new StaticCondition("selfCreature");
             if (Regex.IsMatch(c, @"^(?:this (?:permanent|artifact|Spacecraft)|it) isn't a creature$")) return new StaticCondition("selfNotCreature");
+            if (Regex.Match(c, OpponentPoisoned) is { Success: true } op) return new StaticCondition("opponentPoison", op.Groups["n"].Success ? Number(op.Groups["n"].Value) ?? 1 : 1);
             if (c == "you have the city's blessing") return new StaticCondition("blessing");
             if (Regex.Match(c, @"^you control (?:an?|(?<other>another)) (?<f>[\w ]+)$") is { Success: true } cm && CardFilter.Parse(cm.Groups["f"].Value) is { Loose: false } cf)
                 return new StaticCondition("control", Filter: cf) { Other = cm.Groups["other"].Success };
@@ -2198,11 +2199,11 @@ public static partial class Parser
                 }
                 sentence = $"{lfe.Groups["who"].Value} {lfe.Groups["verb"].Value} X life";
             }
-            if (Regex.Match(sentence, @"^(?<head>draw|create) (?:a|an|one) (?<what>.*?)\s?(?<noun>card|tokens?|token)(?: with [\w ]+?)? for each (?<f>.+?)$", I) is { Success: true } fe)
+            if (Regex.Match(sentence, @"^(?<head>draw|create) (?:a|an|one) (?<what>.*?)\s?(?<noun>card|tokens?|token)(?<with> with [\w ]+?)? for each (?<f>.+?)$", I) is { Success: true } fe)
             {
                 if (XOf("the number of " + fe.Groups["f"].Value) is not { } xc) { ByHand(raw); continue; }
                 xFrom = sentenceX = xc;
-                sentence = fe.Groups["head"].Value.ToLowerInvariant() == "draw" ? "draw X cards" : $"create X {fe.Groups["what"].Value} tokens";
+                sentence = fe.Groups["head"].Value.ToLowerInvariant() == "draw" ? "draw X cards" : $"create X {fe.Groups["what"].Value} tokens{fe.Groups["with"].Value}";
             }
             // Stensian Sanguinist: "Whenever that creature deals combat damage to a player this combat, ...".
             if (Regex.Match(sentence, @"^whenever that creature deals combat damage to a player this (?:combat|turn), (?<rest>.+)$", I) is { Success: true } wcd && st.LastCard >= 0)
@@ -2226,6 +2227,13 @@ public static partial class Parser
             {
                 if (Regex.Match(ifm.Groups["c"].Value, @"^(?:that creature|it) has power (?<n>\d+) or greater$") is { Success: true } ipm && CardRefOf("it", st) is { } iwho)
                     ifSo = then => new IfPowerEffect(iwho, int.Parse(ipm.Groups["n"].Value), then);
+                // Burn the Impure: "If that creature has infect, ...".
+                else if (Regex.Match(ifm.Groups["c"].Value, @"^(?:that creature|it) has (?<kw>\w+)$") is { Success: true } ikm && KeywordList(ikm.Groups["kw"].Value) is [var ikw]
+                    && st.LastCard >= 0)
+                {
+                    var iks = new CardRef(st.LastCard);
+                    ifSo = then => new IfKeywordEffect(iks, ikw, then);
+                }
                 else if (StateCondOf(ifm.Groups["c"].Value, self) is { } isc) ifSo = then => new IfStateEffect(isc, then);
                 if (ifSo != null) sentence = ifm.Groups["rest"].Value;
             }
@@ -2432,6 +2440,7 @@ public static partial class Parser
         if (Regex.IsMatch(text, @"^(this creature|it|that creature)'s power$|^the power of that creature$")) return new XCount(EventPower: true);
         if (Regex.IsMatch(text, @"^(it|that creature)'s toughness$")) return new XCount { EventToughness = true };
         if (Regex.IsMatch(text, @"^(its|that card's|that spell's|that creature's|that permanent's) mana value$")) return new XCount { EventManaValue = true };
+        if (Regex.IsMatch(text, @"^the number of poison counters? your opponents have$")) return new XCount { OpponentPoison = true };
         if (Regex.IsMatch(text, @"^the number of opponents you have$")) return new XCount { OpponentCount = true };
         if (text == "the number of creatures attacking you") return new XCount { AttackingYou = true };
         if (Regex.IsMatch(text, @"^the greatest power among creatures you control$")) return new XCount { GreatestPower = true };
@@ -2923,6 +2932,8 @@ public static partial class Parser
                 case "each opponent": return new LifeEffect(Who.EachOpponent, px ? -1 : -n) { PerX = px, Damage = true };
                 case "each player": return new LifeEffect(Who.EachPlayer, px ? -1 : -n) { PerX = px, Damage = true };
                 case "that player" when st.LastPlayer < 0: return new LifeEffect(Who.EventPlayer, px ? -1 : -n) { PerX = px, Damage = true };
+                // Burn the Impure: "that creature's controller".
+                case "that creature's controller" when st.LastCard >= 0: return new LifeEffect(Who.ControllerOf, px ? -1 : -n, st.LastCard) { PerX = px, Damage = true };
                 case "each creature": return new DamageEffect(n, new CardRef(Group: CardFilter.Parse("creature")));
             }
             if (Regex.IsMatch(to, @"^each ", I)) return DamageGroup(n, to, st);

@@ -1624,6 +1624,7 @@ function renderCombatPanel() {
     const lines = [...counts].map(([l, n]) => n > 1 ? `${l} <span class="badge">×${n}</span>` : l);
     const results = [
         ...Object.entries(cb.playerDamage).map(([seat, n]) => th('combat.toPlayer', { player: who(+seat), n })),
+        ...Object.entries(cb.playerPoison ?? {}).map(([seat, n]) => th('combat.toPlayerPoison', { player: who(+seat), n })),
         ...Object.entries(cb.walkerDamage ?? {}).map(([id, n]) => th('combat.toWalker', { name: name(+id), n,
             left: Math.max(0, (anyOnField(+id)?.counters?.loyalty ?? 0) - n) })),
         ...Object.entries(cb.lifeGain).map(([seat, n]) => th('combat.gain', { player: who(+seat), n })),

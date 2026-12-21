@@ -67,7 +67,7 @@ export function cardHtml(card, { sleeveUuid = null, peek = false, large = false,
 
 const KEYWORDS = {
     flying: ['#7cc4f5', '🪽'], reach: ['#5fae4f', '🕸️'], deathtouch: ['#a05ad8', '☠️'], trample: ['#c98a3c', '🐘'],
-    first: ['#f0d060', '⚔️'], double: ['#ff9a3c', '⚔️'], vigilance: ['#f4f1e4', '👁️'], lifelink: ['#f08cb4', '❤️'],
+    first: ['#f0d060', '⚔️'], double: ['#ff9a3c', '⚔️'], vigilance: ['#f4f1e4', '👁️'], lifelink: ['#f08cb4', '❤️'], infect: ['#8fbf2f', '☣️'],
     menace: ['#d8443a', '😈'], hexproof: ['#3fc2b8', '🛡️'], shroud: ['#8aa0b0', '🌫️'], indestructible: ['#c9ced6', '💎'],
     haste: ['#ff6a3c', '⚡'], defender: ['#8a7c6a', '🧱'], intimidate: ['#5a4a7a', '👊'], skulk: ['#4a5a4a', '🐾'],
     protection: ['#e8d27a', '🔰'], goaded: ['#e0402a', '🎯'], prepared: ['#b48cff', '📖'],
@@ -587,7 +587,7 @@ export const playerActions = [
 /** Is `p` (a PlayerView) dead by the numbers: no life, 10 poison, or 21 damage from one commander? Not out yet. */
 export function looksDead(p) {
     if (p.lost) return null;
-    if (p.life <= 0) return t('dead.life', { life: p.life });
+    if (p.life <= 0 && !p.safeAtZeroLife) return t('dead.life', { life: p.life });
     if ((p.counters?.poison ?? 0) >= 10) return t('dead.poison');
     if (Object.values(p.commanderDamage ?? {}).some(d => d >= LETHAL_COMMANDER_DAMAGE)) return t('dead.commander');
     return null;

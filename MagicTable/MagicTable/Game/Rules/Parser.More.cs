@@ -14,6 +14,7 @@ public static partial class Parser
         Match m;
         Ability S(params Effect[] e) => new(AbilityKind.Static, line, e, true, []);
 
+        if (InfectStatic(line, s0, self) is { } infect) return infect;
         if (ExploreStatic(line, s0) is { } explore) return explore;
         if (ForetellStatic(line, s0) is { } foretell) return foretell;
         // Sage of the Beyond.
@@ -271,9 +272,10 @@ public static partial class Parser
         if ((m = Regex.Match(s, @"^that player sacrifices (?<n>a|an|one|two) (?<what>.+?) of their choice$", I)).Success && WhoOf("that player", st) is { } spw)
             return new SacrificeEachEffect(spw.Who, Number(m.Groups["n"].Value) ?? 1, CardFilter.Parse(m.Groups["what"].Value), m.Groups["what"].Value, spw.Slot);
         if (Regex.IsMatch(s, @"^proliferate$", I))
-            return new ProliferateEffect(st.Add(new ChoiceSpec(ChoiceKind.Card, "permanents to proliferate", CardFilter.Any, Zone.Battlefield, Whose.Any, 0, 99) { WithCounters = true }));
+            return new ProliferateEffect(st.Add(new ChoiceSpec(ChoiceKind.Card, "permanents and players to proliferate", CardFilter.Any, Zone.Battlefield, Whose.Any, 0, 99) { WithCounters = true, PlayersWithCounters = true }));
         if ((m = Regex.Match(s, @"^bolster (?<n>\d+|X)$", I)).Success) return new BolsterEffect(N(m.Groups["n"].Value));
         if ((m = Regex.Match(s, @"^monstrosity (?<n>\d+|X)$", I)).Success) return new MonstrosityEffect(N(m.Groups["n"].Value));
+        if (InfectClause(s, st) is { } infect) return infect;
         if ((m = Regex.Match(s, @"^you get (?<n>an?|one|two|three) (?<k>\w+) counters?$", I)).Success) return new PlayerCounterEffect(m.Groups["k"].Value, N(m.Groups["n"].Value));
         if ((m = Regex.Match(s, @"^(?<v>gain|lose) (?<n>\d+) life$", I)).Success)
         {
@@ -522,6 +524,8 @@ public static partial class Parser
         if (Regex.IsMatch(c, $"^{self} is tapped$")) return new StateCond("tapped");
         if (Regex.IsMatch(c, @"^you have no cards in (?:your )?hand$")) return new StateCond("handEmpty");
         if (Regex.IsMatch(c, @"^you cast it from your hand$")) return new StateCond("castFromHand");
+        if ((m = Regex.Match(c, OpponentPoisoned)).Success) return new StateCond("opponentPoison", m.Groups["n"].Success ? Number(m.Groups["n"].Value) ?? 1 : 1);
+        if (c == "defending player is poisoned") return new StateCond("defendingPoison", 1);
         if (c == "this spell was foretold") return new StateCond("foretold");
         if (c == "this spell was cast from exile") return new StateCond("castFromExile");
         if ((m = Regex.Match(c, @"^you gained (?:(?<n>\d+) or more )?life this turn$")).Success) return new StateCond("gainedLife", m.Groups["n"].Success ? int.Parse(m.Groups["n"].Value) : 1);
@@ -551,6 +555,7 @@ public static partial class Parser
     private static TriggerSpec? TriggerMore(string when, string self)
     {
         Match m;
+        if (InfectTrigger(when, self) is { } infect) return infect;
         if (Regex.IsMatch(when, $@"^When(?:ever)? (?:{self}'s cumulative upkeep is paid|you pay {self}'s cumulative upkeep)$")) return new(TriggerEvent.UpkeepPaid, true);
         if (Regex.IsMatch(when, $@"^When(?:ever)? a player doesn't pay {self}'s cumulative upkeep$")) return new(TriggerEvent.UpkeepUnpaid, true);
         if ((m = Regex.Match(when, @"^Whenever you (?<r>win|lose) a coin flip$")).Success) return new(m.Groups["r"].Value == "win" ? TriggerEvent.CoinWon : TriggerEvent.CoinLost, true);

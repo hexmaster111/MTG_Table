@@ -15,7 +15,23 @@
       {
         "kind": "static",
         "text": "Creatures you control with flying get +1/+1.",
-        "effects": [],
+        "effects": [
+          {
+            "effect": "lord",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "creatureKeyword": "flying"
+            },
+            "p": 1,
+            "t": 1
+          }
+        ],
+        "supported": true,
         "choices": []
       }
     ],

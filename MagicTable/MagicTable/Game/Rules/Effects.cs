@@ -65,7 +65,10 @@ public sealed class EffectContext
         Who.EachOpponent => G.Players.Where(p => p.Seat != Seat),
         Who.EachPlayer => G.Players,
         Who.Target => Slot(slot).Where(id => id < 0).Select(id => G.Player(-id)),
-        Who.ControllerOf => Slot(slot).Where(id => id > 0).Select(id => G.TryFind(id)?.Player).OfType<GamePlayer>(),
+        // "that creature's controller" when it has just been destroyed: as it last was (Unlicensed Disintegration).
+        Who.ControllerOf => Slot(slot).Where(id => id > 0).Select(id => G.TryFind(id) is { } f
+            ? f.Zone == Zone.Battlefield || f.Card.LastController is not { } last ? f.Player : G.Player(last)
+            : G.GoneTokens.GetValueOrDefault(id)?.LastController is { } gone ? G.Player(gone) : null).OfType<GamePlayer>(),
         // MacCready: "its controller" (of the creature that attacked).
         Who.EventController => EventCardId is { } e && G.TryFind(e) is { } f ? [f.Zone == Zone.Battlefield ? f.Player : G.Player(f.Card.Owner)] : [],
         // Yes Man: "its owner".
@@ -354,6 +357,13 @@ public sealed class EffectContext
 [JsonDerivedType(typeof(FightEffect), "fight")]
 [JsonDerivedType(typeof(CantBlockTurnEffect), "cantBlockTurn")]
 [JsonDerivedType(typeof(IfStateEffect), "ifState")]
+[JsonDerivedType(typeof(IfKeywordEffect), "ifKeyword")]
+[JsonDerivedType(typeof(LoseKeywordEffect), "loseKeyword")]
+[JsonDerivedType(typeof(DamagePoisonsAtZeroEffect), "damagePoisonsAtZero")]
+[JsonDerivedType(typeof(NoLossAtZeroLifeEffect), "noLossAtZeroLife")]
+[JsonDerivedType(typeof(CantGetPoisonEffect), "cantGetPoison")]
+[JsonDerivedType(typeof(CantHaveMinusCountersEffect), "cantHaveMinusCounters")]
+[JsonDerivedType(typeof(AttackOnlyPoisonedEffect), "attackOnlyPoisoned")]
 [JsonDerivedType(typeof(WinEffect), "win")]
 [JsonDerivedType(typeof(RevealUntilEffect), "revealUntil")]
 [JsonDerivedType(typeof(RevealTopToHandEffect), "revealTopToHand")]
@@ -437,8 +447,15 @@ public record LifeEffect(Who Who, int Delta, int Slot = -1) : Effect
         foreach (var p in x.Players(Who, Slot))
         {
             if (d > 0) Rules.GainLife(x.G, p.Seat, d);
-            else p.Life += d;
-            if (d < 0) x.LifeLost -= d;
+            else if (Damage)
+            {
+                if (Rules.HurtPlayer(x.G, x.Source, p, -d)) x.LifeLost -= d;
+            }
+            else
+            {
+                p.Life += d;
+                x.LifeLost -= d;
+            }
             if (d < 0 && Damage) Rules.DealtDamage(x.G, x.Source, p.Seat);
         }
     }
@@ -472,8 +489,7 @@ public record DamageEffect(int N, CardRef To) : Effect
         if (To.Slot >= 0 && !Rules.Fogged(x.G, x.Source, false))
             foreach (var p in x.Players(Who.Target, To.Slot))
             {
-                p.Life -= n;
-                x.LifeLost += n;
+                if (Rules.HurtPlayer(x.G, x.Source, p, n)) x.LifeLost += n;
                 x.DamageDealt += n;
                 if (p.Seat != x.Seat) x.G.Player(x.Seat).Stats.Dealt(n);
                 Rules.DealtDamage(x.G, x.Source, p.Seat);
@@ -485,9 +501,7 @@ public record DamageEffect(int N, CardRef To) : Effect
             if (Rules.PreventDamage(x.G, c, x.Source, n)) continue;
             x.DamageDealt += n;
             Rules.DamagedBy(x.G, c, x.Source);
-            if (c.Type.Contains("Planeswalker"))
-                c.Counters["loyalty"] = Math.Max(0, c.Counters.GetValueOrDefault("loyalty") - n);
-            else c.Boosts.Add(new Boost(0, -n, null, Damage: true));
+            Rules.HurtCard(x.G, x.Source, c, n);
             Rules.Damaged(x.G, x.Source, c, 0, n, false);
         }
     }
@@ -823,7 +837,7 @@ public record CounterEffect(int N, string Kind, CardRef Who) : Effect
         {
             if (IfType != null && !c.Type.Contains(IfType)) continue;
             var n = N < 0 ? x.X : N;
-            if (n == 0) continue;
+            if (n == 0 || n > 0 && Kind == "-1/-1" && Rules.CantHaveMinusCounters(x.G, c)) continue;
             if (x.G.TryFind(c.CardId) is { } owner) n = Rules.CountersMade(x.G, owner.Player, n, Kind, x.Seat);
             new CounterAction(c.CardId, Kind, n) { Seat = x.Seat }.Apply(x.G);
             if (Kind.StartsWith('-')) x.Touched.Add(c.CardId);
@@ -1218,12 +1232,14 @@ public record DiscardEffect(Who Who, int Slot, int N, bool Random) : Effect
 {
     /// <summary>Compulsive Research: "unless they discard a land card": one land will do.</summary>
     public bool UnlessLand { get; init; }
+    /// <summary>Whispering Specter: "a card for each poison counter they have".</summary>
+    public bool PerPoison { get; init; }
 
     public override void Apply(EffectContext x)
     {
         foreach (var p in x.Players(Who, Slot).ToList())
         {
-            var n = Math.Min(N, p.Hand.Count);
+            var n = Math.Min(PerPoison ? p.Counters.GetValueOrDefault("poison") : N, p.Hand.Count);
             if (n == 0) continue;
             if (Random)
             {
@@ -2114,7 +2130,11 @@ public record TokenForEffect(int ForSeat, string Label, int N) : Effect
 
 /// <summary>Static, Unbreathing Horde: "If this creature would be dealt damage, prevent that damage and remove a
 /// +1/+1 counter from it" (<see cref="Rules.PreventDamage"/>).</summary>
-public record PreventDamageEffect : Effect;
+public record PreventDamageEffect : Effect
+{
+    /// <summary>Phyrexian Hydra: a -1/-1 counter put on it for each 1 damage prevented, instead of a +1/+1 counter off.</summary>
+    public bool MinusCounters { get; init; }
+}
 
 /// <summary>Static, Dark Matter Manipulator: "This creature gets +2/+0 for every seven cards in your graveyard".</summary>
 public record GraveyardBoostEffect(int P, int T, int Per) : Effect;
@@ -2275,7 +2295,7 @@ public record DamageCardEffect(int CardId, int N) : Effect
         if (x.G.TryFind(CardId) is not { Zone: Zone.Battlefield } f) return;
         x.Touched.Add(CardId);
         if (Rules.PreventDamage(x.G, f.Card, x.Source, N)) return;
-        f.Card.Boosts.Add(new Boost(0, -N, null, Damage: true));
+        Rules.HurtCard(x.G, x.Source, f.Card, N);
     }
 }
 
@@ -2283,7 +2303,7 @@ public record DamagePlayerEffect(int Seat, int N) : Effect
 {
     public override void Apply(EffectContext x)
     {
-        x.G.Player(Seat).Life -= N;
+        Rules.HurtPlayer(x.G, x.Source, x.G.Player(Seat), N);
         Rules.DealtDamage(x.G, x.Source, Seat);
     }
 }
@@ -2821,7 +2841,11 @@ public record ControlBoostEffect(CardFilter Filter, int P, int T) : Effect;
 
 /// <summary>Ruxa: "For each creature you control with no abilities, you may have that creature assign its combat
 /// damage as though it weren't blocked." Done by the combat damage for every such creature.</summary>
-public record UnblockedDamageEffect(CardFilter Filter) : Effect;
+public record UnblockedDamageEffect(CardFilter Filter) : Effect
+{
+    /// <summary>Spinebiter: "You may have this creature assign its combat damage ...": only the card itself.</summary>
+    public bool Self { get; init; }
+}
 
 /// <summary>Ward of Bones: an opponent controlling more creatures / artifacts / enchantments / lands than its
 /// controller can't cast spells of that type (or play lands).</summary>

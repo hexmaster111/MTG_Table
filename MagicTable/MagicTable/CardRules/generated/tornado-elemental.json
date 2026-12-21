@@ -45,7 +45,19 @@
       {
         "kind": "static",
         "text": "You may have this creature assign its combat damage as though it weren't blocked.",
-        "effects": [],
+        "effects": [
+          {
+            "effect": "unblockedDamage",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "self": true
+          }
+        ],
+        "supported": true,
         "choices": []
       }
     ],

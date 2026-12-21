@@ -179,6 +179,7 @@ public static class Advisor
             combat = true;
             string Name(int id) => g.TryFind(id)?.Card.Id.Name ?? "?";
             var parts = fight.PlayerDamage.Select(d => Strings.Get("log.combat.took", new { player = g.Name(d.Key), n = d.Value })).ToList();
+            parts.AddRange(fight.PlayerPoison.Select(d => Strings.Get("log.combat.poisoned", new { player = g.Name(d.Key), n = d.Value })));
             if (fight.Dies.Count > 0) parts.Add(Strings.Get("log.combat.died", new { cards = string.Join(Strings.Get("list.comma"), fight.Dies.Select(Name)) }));
             // A block that isn't allowed (menace): said instead, with no button.
             hints.Add(fight.Problems.Length > 0

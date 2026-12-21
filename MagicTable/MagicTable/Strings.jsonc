@@ -812,6 +812,8 @@
     "combat.unblocked": "{name} → {target}",
     "combat.blockedBy": "{name} blocked by {blockers}",
     "combat.toPlayer": "{player} takes {n}",
+    // Infect: combat damage a player would take as poison counters
+    "combat.toPlayerPoison": "{player} gets {n} poison",
     // A planeswalker loses loyalty from combat damage ({left}: what it will have; 0 and it goes)
     "combat.toWalker": "{name} loses {n} loyalty ({left} left)",
     // An attacker whose planeswalker left the battlefield: it deals no damage unless blocked
@@ -877,6 +879,7 @@
     "kw.double": "Double strike",
     "kw.vigilance": "Vigilance",
     "kw.lifelink": "Lifelink",
+    "kw.infect": "Infect",
     "kw.menace": "Menace",
     "kw.hexproof": "Hexproof",
     "kw.shroud": "Shroud",
@@ -1900,6 +1903,8 @@
     // Combat damage (CombatDamageAction)
     "log.combat.dealt": "{player} dealt combat damage: {what}",
     "log.combat.took": "{player} takes {n}",
+    // Infect: combat damage dealt to a player as poison counters
+    "log.combat.poisoned": "{player} gets {n} poison",
     "log.combat.walkerTook": "{card} loses {n} loyalty",
     "log.combat.gained": "{player} gains {n}",
     "log.combat.died": "{cards} die",

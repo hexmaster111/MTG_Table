@@ -248,7 +248,8 @@ public static partial class Rules
     /// <summary>Unbreathing Horde: damage to it is prevented and a +1/+1 counter comes off instead. True if so.</summary>
     /// <remarks>Protection from <paramref name="source"/>: prevented, nothing else happens.</remarks>
     /// <param name="n">How much (Vigor: that many +1/+1 counters instead).</param>
-    public static bool PreventDamage(GameState g, GameCard c, GameCard? source = null, int n = 0)
+    /// <param name="amount">How much, for combat damage (Vigor's part is already done).</param>
+    public static bool PreventDamage(GameState g, GameCard c, GameCard? source = null, int n = 0, int amount = 0)
     {
         if (source != null && Fogged(g, source, false)) return true;
         if (n > 0 && VigorFor(g, c) is { } vigor)
@@ -262,8 +263,9 @@ public static partial class Rules
             return true;
         }
         if (Shielded(g, c)) return true;
-        if (!Abilities(c).Where(a => a.Kind == AbilityKind.Static).SelectMany(a => a.Effects).OfType<PreventDamageEffect>().Any()) return false;
-        if (c.Counters.GetValueOrDefault("+1/+1") > 0 && g.TryFind(c.CardId) is { Zone: Zone.Battlefield } f)
+        if (Abilities(c).Where(a => a.Kind == AbilityKind.Static).SelectMany(a => a.Effects).OfType<PreventDamageEffect>().FirstOrDefault() is not { } prevents) return false;
+        if (prevents.MinusCounters) PutMinusCounters(g, c, Math.Max(n, amount), g.TryFind(c.CardId)?.Player.Seat);
+        else if (c.Counters.GetValueOrDefault("+1/+1") > 0 && g.TryFind(c.CardId) is { Zone: Zone.Battlefield } f)
             new CounterAction(c.CardId, "+1/+1", -1) { Seat = f.Player.Seat }.Apply(g);
         g.Notes.Add(Strings.Get("log.rules.prevented", new { card = c.Id.Name }));
         return true;
@@ -421,7 +423,7 @@ public static partial class Rules
             var own = Abilities(to);
             for (var i = 0; i < own.Length; i++)
                 if (own[i].Trigger is { Event: TriggerEvent.IsDealtDamage, Self: true } && ModeOk(to, own[i]))
-                    Queue(g, Holder(to).Seat, to, i, to.CardId, n);
+                    Queue(g, Holder(to).Seat, to, i, to.CardId, n, Holder(source).Seat);
         }
         bool Counts(TriggerSpec t) => (!t.CombatOnly || combat) && (!t.ToCreature || to != null && IsCreature(to)) && (!t.ToBlocker || to != null && source.BlockedTurn == g.Turn && source.BlockedBy.Contains(to.CardId));
         {
@@ -515,7 +517,8 @@ public static partial class Rules
 
     /// <summary>Ruxa: damage assigned as though it weren't blocked.</summary>
     public static bool AssignsAsUnblocked(GameState g, GamePlayer controller, GameCard c) =>
-        StaticsOf<UnblockedDamageEffect>(controller).Any(e => e.Filter.Matches(c));
+        StaticsOf<UnblockedDamageEffect>(controller).Any(e => !e.Self && e.Filter.Matches(c))
+        || Abilities(c).Any(a => a.Kind == AbilityKind.Static && a.Effects.OfType<UnblockedDamageEffect>().Any(e => e.Self));
 
     /// <summary>Chromatic Orrery: mana spent as though it were any color: colored symbols are paid like generic.</summary>
     public static ManaPayment.Cost AnyColor(GameState g, GamePlayer p, ManaPayment.Cost cost)
@@ -909,6 +912,7 @@ public static partial class Rules
 
     public static bool HasHaste(GameState g, GamePlayer controller, GameCard c)
     {
+        if (LostKeyword(g, c, "haste")) return false;
         if (c.Info.Keywords.Contains("haste") || c.SuspendHaste || c.TempKeywords.Contains("haste") || Granted(g, c, "haste")) return true;
         bool Grants(GameCard s, Regex r) => Abilities(s).Any(a => a.Kind == AbilityKind.Static && r.IsMatch(a.Text));
         return g.Players.SelectMany(p => p.Battlefield).Any(a => a.AttachedTo == c.CardId && Grants(a, AttachedHaste))
@@ -920,7 +924,8 @@ public static partial class Rules
     /// <summary>Printed, gained until end of turn, or given by another card ("Rats you control have deathtouch",
     /// "Equipped creature has trample").</summary>
     public static bool HasKeyword(GameState g, GameCard c, string keyword) =>
-        c.Info.Keywords.Contains(keyword) || c.TempKeywords.Contains(keyword) || c.AnimatedKeywords.Contains(keyword) || c.Counters.GetValueOrDefault(keyword) > 0 || Granted(g, c, keyword);
+        (c.Info.Keywords.Contains(keyword) || c.TempKeywords.Contains(keyword) || c.AnimatedKeywords.Contains(keyword) || c.Counters.GetValueOrDefault(keyword) > 0 || Granted(g, c, keyword))
+        && !LostKeyword(g, c, keyword);
 
     private static bool Granted(GameState g, GameCard c, string keyword) => GrantedKeywords(g, c).Contains(keyword);
 
@@ -957,16 +962,16 @@ public static partial class Rules
     /// <summary>Every keyword it has right now, printed, gained until end of turn or given by another card, each
     /// once. Keyword counters (a flying counter) are left to <see cref="GameCard.Counters"/>.</summary>
     public static string[] KeywordsOf(GameState g, GameCard c) =>
-        c.Info.Keywords.Concat(c.TempKeywords).Concat(c.AnimatedKeywords).Concat(GrantedKeywords(g, c)).Distinct().ToArray();
+        c.Info.Keywords.Concat(c.TempKeywords).Concat(c.AnimatedKeywords).Concat(GrantedKeywords(g, c)).Distinct().Where(k => !LostKeyword(g, c, k)).ToArray();
 
     /// <summary>How many instances of a keyword it has, for keywords that trigger once for each (prowess): every one
     /// printed, gained and given by another card.</summary>
     public static int KeywordCount(GameState g, GameCard c, string keyword) =>
-        c.Info.Keywords.Concat(c.TempKeywords).Concat(c.AnimatedKeywords).Concat(GrantedKeywords(g, c)).Count(k => k == keyword);
+        LostKeyword(g, c, keyword) ? 0 : c.Info.Keywords.Concat(c.TempKeywords).Concat(c.AnimatedKeywords).Concat(GrantedKeywords(g, c)).Count(k => k == keyword);
 
     /// <summary>The total N of a keyword with a number, printed or given ("poisonous 1", "afflict 2"); 0 if it has none.</summary>
     public static int KeywordAmount(GameState g, GameCard c, string keyword) =>
-        c.Info.Keywords.Concat(c.TempKeywords).Concat(GrantedKeywords(g, c))
+        LostKeyword(g, c, keyword) ? 0 : c.Info.Keywords.Concat(c.TempKeywords).Concat(GrantedKeywords(g, c))
             .Sum(k => k.StartsWith(keyword + " ") && int.TryParse(k[(keyword.Length + 1)..], out var n) ? n : 0);
 
     // ---- Protection ----
@@ -1608,6 +1613,7 @@ public static partial class Rules
                                     && !(spec.Enlistable && (c.InCombat || Sick(g, p, c)))
                                     && !(spec.Imprinted && !source.Imprinted.Contains(c.CardId)))
                         .Select(c => OptionView.Of(c, Label(c, p))))
+                    .Concat(spec.PlayersWithCounters ? players.Where(p => !p.Lost && p.Counters.Values.Any(v => v > 0)).Select(p => new OptionView(-p.Seat, p.Name)) : [])
                     .ToList();
         }
     }
@@ -2041,6 +2047,7 @@ public static partial class Rules
             : x.ColorsAmong ? "WUBRG".Count(col => p.Battlefield.Any(c => c.Colors.Contains(col)))
             : x.Other && x.Yours is { } of ? p.Battlefield.Count(c => c.CardId != source?.CardId && of.Matches(c))
             : x.DiedYours ? (p.DiedCountTurn == g.Turn ? p.DiedCount : 0)
+            : x.OpponentPoison ? g.Players.Where(q => q.Seat != seat && !q.Lost).Sum(q => q.Counters.GetValueOrDefault("poison"))
             : x.OpponentCount ? g.Players.Count(q => q.Seat != seat && !q.Lost)
             : x.AttackingYou ? g.Players.Where(q => q.Seat != seat).Sum(q => q.Battlefield.Count(c => c.InCombat && IsCreature(c) && q.Seat == g.ActiveSeat
                 && AttackedSeat(g, c, q) == seat && AttackedWalker(g, c) == null))
@@ -2082,7 +2089,7 @@ public static partial class Rules
         foreach (var s in p.Battlefield)
         foreach (var e in Abilities(s).Where(a => a.Kind == AbilityKind.Static).SelectMany(a => a.Effects).OfType<LordEffect>())
         {
-            if (p != controller && !e.AllPlayers || e.Other && s == card || !e.Filter.Matches(card)) continue;
+            if (p != controller && !e.AllPlayers || e.Other && s == card || !MatchesNow(g, e.Filter, card)) continue;
             if (e.ChosenColor && (s.ChosenColor is not { } chosen || !card.Colors.Contains(chosen))) continue;
             if (e.ChosenType && (s.ChosenMode is not { } ct || !HasSubtype(card, ct))) continue;
             if (e.MinGraveyard > 0 && p.Graveyard.Count < e.MinGraveyard) continue;
@@ -2131,6 +2138,7 @@ public static partial class Rules
         "commander" => p.Battlefield.Any(x => x.IsCommander && x.Owner == p.Seat),
         "control" => c.Filter is { } f && p.Battlefield.Any(x => (!c.Other || x != source) && f.Matches(x)),
         "blessing" => p.CityBlessing,
+        "opponentPoison" => MostOpponentPoison(g, p.Seat) >= c.N,
         "selfCreature" => source != null && IsCreature(source),
         "selfNotCreature" => source != null && !IsCreature(source),
         _ => false,
@@ -2161,7 +2169,9 @@ public static partial class Rules
     /// <summary>The Vows: the players <paramref name="c"/> can't attack (an aura of theirs on it says "can't attack you").</summary>
     public static IEnumerable<int> CantAttackSeats(GameState g, GameCard c) =>
         g.Players.Where(p => p.Battlefield.Any(a => a.AttachedTo == c.CardId
-            && Abilities(a).Any(x => x.Kind == AbilityKind.Static && x.Effects.OfType<CantAttackYouEffect>().Any()))).Select(p => p.Seat);
+            && Abilities(a).Any(x => x.Kind == AbilityKind.Static && x.Effects.OfType<CantAttackYouEffect>().Any()))
+            // Chained Throatseeker: "can't attack unless defending player is poisoned".
+            || p.Counters.GetValueOrDefault("poison") == 0 && Abilities(c).Any(x => x.Kind == AbilityKind.Static && x.Effects.OfType<AttackOnlyPoisonedEffect>().Any())).Select(p => p.Seat);
 
     /// <summary>The players who have goaded <paramref name="c"/>: by an effect, until their next turn, or by an aura
     /// of theirs on it ("Enchanted creature is goaded").</summary>

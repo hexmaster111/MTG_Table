@@ -28,7 +28,7 @@
         "choices": [
           {
             "kind": "card",
-            "prompt": "permanents to proliferate",
+            "prompt": "permanents and players to proliferate",
             "filter": {
               "types": [],
               "noneOf": [],
@@ -37,7 +37,8 @@
             },
             "zone": "battlefield",
             "max": 99,
-            "withCounters": true
+            "withCounters": true,
+            "playersWithCounters": true
           }
         ]
       }

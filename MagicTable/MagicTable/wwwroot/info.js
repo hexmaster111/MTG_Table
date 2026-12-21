@@ -38,6 +38,7 @@ function render() {
             : th('combat.unblocked', { name: cardName(a.attacker), target: a.target ? name(a.target) : '?' })}</div>`).join('')}
         <div class="combat-results">${[
             ...Object.entries(cb.playerDamage).map(([s, n]) => th('combat.toPlayer', { player: name(+s), n })),
+            ...Object.entries(cb.playerPoison ?? {}).map(([s, n]) => th('combat.toPlayerPoison', { player: name(+s), n })),
             ...Object.entries(cb.lifeGain).map(([s, n]) => th('combat.gain', { player: name(+s), n })),
             ...(cb.dies.length ? [`💀 ${cb.dies.map(cardName).join(t('list.comma'))}`] : []),
         ].map(x => `<div>${x}</div>`).join('')}</div></div>` : '');

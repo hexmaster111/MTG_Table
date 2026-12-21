@@ -1807,6 +1807,7 @@ function renderCombat() {
     const loyalty = id => findCard(id)?.card.counters?.loyalty ?? 0;
     const results = [
         ...Object.entries(cb.playerDamage).map(([s, n]) => th('combat.toPlayer', { player: esc(playerName(+s)), n })),
+        ...Object.entries(cb.playerPoison ?? {}).map(([s, n]) => th('combat.toPlayerPoison', { player: esc(playerName(+s)), n })),
         ...Object.entries(cb.walkerDamage ?? {}).map(([id, n]) => th('combat.toWalker', { name: name(+id), n, left: Math.max(0, loyalty(+id) - n) })),
         ...Object.entries(cb.lifeGain).map(([s, n]) => th('combat.gain', { player: esc(playerName(+s)), n })),
         ...(cb.dies.length ? [`💀 ${cb.dies.map(name).join(t('list.comma'))}`] : []),

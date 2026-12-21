@@ -87,7 +87,7 @@ public record CommanderCandidate(CardView Card, Zone Zone);
 /// takes, which die, damage to and life gained by each player, loyalty each planeswalker loses.</summary>
 public record CombatView(CombatAttack[] Attacks, IReadOnlyDictionary<int, int> Damage, int[] Dies,
     IReadOnlyDictionary<int, int> PlayerDamage, IReadOnlyDictionary<int, int> LifeGain, string[] Problems,
-    IReadOnlyDictionary<int, int> WalkerDamage);
+    IReadOnlyDictionary<int, int> WalkerDamage, IReadOnlyDictionary<int, int> PlayerPoison);
 
 /// <summary>A choice a player makes for someone else's card ("each player sacrifices a creature"), asked on the
 /// table too, in that player's area.</summary>
@@ -121,7 +121,8 @@ public record PlayerView(
     bool Lost, // out of the game (LoseAction)
     CardView? TopCard = null, // own phone only, when a card lets them look at the top of their library any time (Vivien)
     string[]? Reminders = null, // the active player's start of turn not done yet: "untap", "draw" (Advisor.Reminders)
-    double Zoom = 1); // the camera over their battlefield (GamePlayer.Zoom): the table draws its cards this much bigger or smaller
+    double Zoom = 1, // the camera over their battlefield (GamePlayer.Zoom): the table draws its cards this much bigger or smaller
+    bool SafeAtZeroLife = false); // Phyrexian Unlife: having no life isn't losing
 
 /// <summary>A card that has been in a command zone; commanders are public wherever they are.</summary>
 public record CommanderView(int CardId, int Owner, string Name, string? ArtUuid, int Tax);
@@ -628,7 +629,7 @@ public static class TableGame
                 viewer == p.Seat ? p.LibraryHash() + p.Library.Count : null,
                 p.Lost,
                 viewer == p.Seat && p.Library.Count > 0 && Rules.SeesTop(p) ? View(g, p.Library[0], viewer) : null,
-                Advisor.Reminders(g, p), p.Zoom)).ToArray(),
+                Advisor.Reminders(g, p), p.Zoom, Rules.StaticsOf<NoLossAtZeroLifeEffect>(p).Any())).ToArray(),
             log,
             _done.Count > 0,
             _undone.Count > 0,
@@ -641,7 +642,7 @@ public static class TableGame
             viewer is { } ms && g.Players.FirstOrDefault(p => p.Seat == ms) is { } mp ? ManaOf(g, mp) : null,
             _highlight,
             viewer == null ? Prompts(g) : null,
-            Combat.Plan(g) is { } cp ? new CombatView(cp.Attacks, cp.Damage, cp.Dies.ToArray(), cp.PlayerDamage, cp.LifeGain, cp.Problems, cp.WalkerDamage) : null,
+            Combat.Plan(g) is { } cp ? new CombatView(cp.Attacks, cp.Damage, cp.Dies.ToArray(), cp.PlayerDamage, cp.LifeGain, cp.Problems, cp.WalkerDamage, cp.PlayerPoison) : null,
             g.LastRoll is { } lr ? new RollView(lr.Seat, lr.Sides, lr.Results, lr.Seq, lr.Seq > _closedRoll) : null,
             StackOf(g, viewer),
             viewer == null ? TableRecords.Breaks(_gameId, g) : null,

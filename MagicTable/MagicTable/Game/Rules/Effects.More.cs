@@ -63,16 +63,21 @@ public record ShuffleEffect : Effect
     }
 }
 
-/// <summary>Proliferate: one more of each kind of counter on the permanents picked.</summary>
+/// <summary>Proliferate: one more of each kind of counter on the permanents and players picked.</summary>
 public record ProliferateEffect(int Slot) : Effect
 {
     public override void Apply(EffectContext x)
     {
+        foreach (var p in x.Players(Who.Target, Slot).ToList())
+        foreach (var kind in p.Counters.Where(kv => kv.Value > 0).Select(kv => kv.Key).ToList())
+            Rules.AddPlayerCounters(x.G, p, kind, 1);
         foreach (var c in x.Cards(new CardRef(Slot)).ToList())
         {
             if (x.G.TryFind(c.CardId) is not { } f) continue;
             foreach (var kind in c.Counters.Where(kv => kv.Value > 0).Select(kv => kv.Key).ToList())
             {
+                if (kind == "-1/-1" && Rules.CantHaveMinusCounters(x.G, c)) continue;
+                if (kind.StartsWith('-')) x.Touched.Add(c.CardId);
                 var n = Rules.CountersMade(x.G, f.Player, 1, kind, x.Seat);
                 new CounterAction(c.CardId, kind, n) { Seat = x.Seat }.Apply(x.G);
                 if (kind == "+1/+1") Rules.CountersPut(x.G, c, f.Player, n);
@@ -120,10 +125,16 @@ public record MonstrosityEffect(int N) : Effect
     }
 }
 
-/// <summary>"You get an experience counter" (a counter on the player).</summary>
+/// <summary>"You get an experience counter", "each opponent gets a poison counter" (counters on players). N -1: X.</summary>
 public record PlayerCounterEffect(string Kind, int N) : Effect
 {
-    public override void Apply(EffectContext x) => x.Me.Counters[Kind] = x.Me.Counters.GetValueOrDefault(Kind) + N;
+    public Who Who { get; init; } = Who.You;
+    public int Slot { get; init; } = -1;
+
+    public override void Apply(EffectContext x)
+    {
+        foreach (var p in x.Players(Who, Slot).ToList()) Rules.AddPlayerCounters(x.G, p, Kind, N < 0 ? x.X : N);
+    }
 }
 
 /// <summary>Man-lands: "This land becomes a 3/3 red and green Elemental creature with trample until end of turn. It's still a land."</summary>
@@ -293,8 +304,7 @@ public record FightEffect(CardRef A, CardRef B) : Effect
             x.Touched.Add(c.CardId);
             if (Rules.PreventDamage(x.G, c, by, n)) return;
             Rules.DamagedBy(x.G, c, by);
-            if (c.Type.Contains("Planeswalker")) c.Counters["loyalty"] = Math.Max(0, c.Counters.GetValueOrDefault("loyalty") - n);
-            else c.Boosts.Add(new Boost(0, -n, null, Damage: true));
+            Rules.HurtCard(x.G, by, c, n);
             Rules.Damaged(x.G, by, c, 0, n, false);
             // Deathtouch: any damage is enough.
             if (Rules.HasKeyword(x.G, by, "deathtouch") && Rules.IsCreature(c) && !Rules.HasKeyword(x.G, c, "indestructible")
@@ -348,6 +358,7 @@ public record RevealTopToHandEffect : Effect
 /// "handEmpty", "selfCounters" (at least N of <see cref="Counter"/> on the source), "untapped", "tapped" (the source), "notCreature" (the source),
 /// "opponentMore" (an opponent controls more of Filter than you), "graveyard" (at least N of Filter in your graveyard),
 /// "opponentMoreHand" (an opponent has more cards in hand than you), "anyHandAtMost" (a player has N or fewer),
+/// "opponentPoison" (an opponent has at least N poison counters), "defendingPoison" (the player the source attacks has),
 /// "unprepared" (the source isn't prepared), "foretold", "castFromExile" (how this spell was cast), "always".</param>
 /// <param name="Other">"control", "controlNone": not counting the source ("another colorless creature").</param>
 public sealed record StateCond(string Kind, int N = 0, CardFilter? Filter = null, string? Counter = null, bool Other = false)
@@ -376,6 +387,8 @@ public sealed record StateCond(string Kind, int N = 0, CardFilter? Filter = null
             "foretold" => source.CastForetoldTurn == g.Turn,
             "gainedLife" => p.LifeGainedTurn == g.Turn && p.LifeGainedThisTurn >= Math.Max(N, 1),
             "handExactly" => p.Hand.Count == N,
+            "opponentPoison" => Rules.MostOpponentPoison(g, seat) >= N,
+            "defendingPoison" => here != null && Rules.AttackedSeat(g, here, p) is { } at && g.Player(at).Counters.GetValueOrDefault("poison") >= N,
             "always" => true,
             _ => false,
         };

@@ -18,6 +18,12 @@ public sealed record CombatPlan(CombatAttack[] Attacks, Dictionary<int, int> Dam
 {
     /// <summary>Damage prevented (Unbreathing Horde): card → times it would have been dealt damage.</summary>
     public Dictionary<int, int> Prevented { get; init; } = [];
+    /// <summary>Infect: how much of <see cref="Damage"/> is -1/-1 counters.</summary>
+    public Dictionary<int, int> Minus { get; init; } = [];
+    /// <summary>Infect: poison counters each player gets, instead of <see cref="PlayerDamage"/>.</summary>
+    public Dictionary<int, int> PlayerPoison { get; init; } = [];
+    /// <summary>Phyrexian Hydra: how much damage was prevented, for each card in <see cref="Prevented"/>.</summary>
+    public Dictionary<int, int> PreventedAmount { get; init; } = [];
     /// <summary>Who dealt damage to which creature (Sengir Vampire).</summary>
     public List<(int Source, int Target)> Hits { get; init; } = [];
     /// <summary>Creatures that dealt damage to a player, and whom (Rogue's Gloves, Hypnotic Specter).</summary>
@@ -63,7 +69,14 @@ public static class Combat
         var gain = new Dictionary<int, int>();
         var commander = new List<(int, int, int)>();
         // Moment's Peace: no combat damage at all this turn; Arachnogenesis: none from non-Spiders.
-        int Power(GameCard c) => Rules.Fogged(g, c, true) || Rules.NoCombatDamage(c) ? 0 : Math.Max(0, Rules.Power(g, controllerOf[c.CardId], c) ?? 0);
+        // Infect: -1/-1 counters from the first-strike damage make the creature hit back for less.
+        var minus = new Dictionary<int, int>();
+        var minusBefore = new Dictionary<int, int>();
+        var lifeBefore = g.Players.ToDictionary(p => p.Seat, p => p.Life);
+        var poison = new Dictionary<int, int>();
+        var preventedAmount = new Dictionary<int, int>();
+        int Power(GameCard c) => Rules.Fogged(g, c, true) || Rules.NoCombatDamage(c) ? 0
+            : Math.Max(0, (Rules.Power(g, controllerOf[c.CardId], c) ?? 0) - minusBefore.GetValueOrDefault(c.CardId));
         int LeftToKill(GameCard c) => Math.Max(0, (Rules.Toughness(g, controllerOf[c.CardId], c, true) ?? 0) - damage.GetValueOrDefault(c.CardId));
         var prevented = new Dictionary<int, int>();
         var hits = new List<(int, int)>();
@@ -82,6 +95,7 @@ public static class Combat
             if (to.Counters.GetValueOrDefault("shield") > 0 || !sure && Rules.PreventsDamage(to))
             {
                 prevented[to.CardId] = prevented.GetValueOrDefault(to.CardId) + 1;
+                preventedAmount[to.CardId] = preventedAmount.GetValueOrDefault(to.CardId) + n;
                 return;
             }
             // Vigor: prevented, that many +1/+1 counters instead.
@@ -90,7 +104,13 @@ public static class Combat
                 vigor[to.CardId] = (vigor.GetValueOrDefault(to.CardId).N + n, vg.CardId);
                 return;
             }
-            damage[to.CardId] = damage.GetValueOrDefault(to.CardId) + n;
+            var hurt = n;
+            if (Has(source, "infect"))
+            {
+                hurt = Rules.MinusCountersMade(g, to, n, controllerOf[source.CardId].Seat);
+                if (hurt > 0) minus[to.CardId] = minus.GetValueOrDefault(to.CardId) + hurt;
+            }
+            if (hurt > 0) damage[to.CardId] = damage.GetValueOrDefault(to.CardId) + hurt;
             dealt.Add((source.CardId, to.CardId, 0, n));
             if (Has(source, "deathtouch")) deathtouched.Add(to.CardId);
             if (Has(source, "lifelink")) gain[controllerOf[source.CardId].Seat] = gain.GetValueOrDefault(controllerOf[source.CardId].Seat) + n;
@@ -119,7 +139,8 @@ public static class Combat
             // Druid's Deliverance: "Prevent all combat damage that would be dealt to you this turn".
             if (g.PlayerFogTurn.GetValueOrDefault(seat) == g.Turn && !Rules.Unpreventable(g, source, true)) return;
             playerHits.Add((source.CardId, seat));
-            players[seat] = players.GetValueOrDefault(seat) + n;
+            var to = Rules.PoisonsPlayer(g, source, g.Player(seat), lifeBefore[seat]) ? poison : players;
+            to[seat] = to.GetValueOrDefault(seat) + n;
             dealt.Add((source.CardId, null, seat, n));
             if (Has(source, "lifelink")) gain[active.Seat] = gain.GetValueOrDefault(active.Seat) + n;
             if (source.IsCommander) commander.Add((seat, source.CardId, n));
@@ -127,6 +148,8 @@ public static class Combat
 
         foreach (var first in new[] { true, false })
         {
+            minusBefore = new(minus);
+            foreach (var p in g.Players) lifeBefore[p.Seat] = p.Life - players.GetValueOrDefault(p.Seat);
             bool Deals(GameCard c) => !dies.Contains(c.CardId) && (first ? FirstStrike(c) : RegularStrike(c));
             foreach (var (a, blockers) in attacks)
             {
@@ -158,11 +181,15 @@ public static class Combat
                 foreach (var b in blockers.Where(Deals)) Hit(b, a, Power(b));
             }
             // Deaths after each damage step: first strikers kill before the others hit back.
-            foreach (var (id, n) in damage)
+            foreach (var id in damage.Keys.Union(deathtouched).ToList())
             {
+                var n = damage.GetValueOrDefault(id);
                 var c = g.TryFind(id)!.Value.Card;
-                if (dies.Contains(id) || Has(c, "indestructible")) continue;
-                if (n >= (Rules.Toughness(g, controllerOf[id], c, true) ?? int.MaxValue) || deathtouched.Contains(id) && n > 0) dies.Add(id);
+                if (dies.Contains(id)) continue;
+                // No toughness left: indestructible doesn't help.
+                if (minus.TryGetValue(id, out var less) && less >= (Rules.Toughness(g, controllerOf[id], c, false) ?? int.MaxValue)) dies.Add(id);
+                if (Has(c, "indestructible")) continue;
+                if (n > 0 && n >= (Rules.Toughness(g, controllerOf[id], c, true) ?? int.MaxValue) || deathtouched.Contains(id)) dies.Add(id);
             }
         }
         // Menace: blocked by one creature only can't be; blocks go on one at a time, so it's checked here, not on the drop.
@@ -173,7 +200,7 @@ public static class Combat
                 canUnblock.Contains(x.A.CardId), AsUnblocked(x.A), Rules.AttackedWalker(g, x.A)?.CardId,
                 x.A.AttackWalker != null && Rules.AttackedWalker(g, x.A) == null)).ToArray(),
             damage, dies, players, gain, commander, problems)
-            { Prevented = prevented, Hits = hits, PlayerHits = playerHits, Dealt = dealt, WalkerDamage = walkerDamage, WalkerHits = walkerHits, Vigor = vigor };
+            { Minus = minus, PlayerPoison = poison, PreventedAmount = preventedAmount, Prevented = prevented, Hits = hits, PlayerHits = playerHits, Dealt = dealt, WalkerDamage = walkerDamage, WalkerHits = walkerHits, Vigor = vigor };
     }
 }
 
@@ -191,12 +218,17 @@ public record CombatDamageAction : GameAction
         // Face-down creatures that die are face up by the time their damage is looked at: they dealt it with no abilities.
         var faceDown = g.Players.SelectMany(p => p.Battlefield).Where(c => c.FaceDown).ToList();
         foreach (var (id, n) in plan.Damage)
-            if (g.TryFind(id) is { Zone: Zone.Battlefield } f) f.Card.Boosts.Add(new Boost(0, -n, null, Damage: true));
+            if (g.TryFind(id) is { Zone: Zone.Battlefield } f)
+            {
+                var minus = plan.Minus.GetValueOrDefault(id);
+                if (n > minus) f.Card.Boosts.Add(new Boost(0, minus - n, null, Damage: true));
+                if (minus > 0) new CounterAction(id, "-1/-1", minus) { Seat = Seat }.Apply(g);
+            }
         foreach (var (src, to) in plan.Hits)
             if (g.TryFind(src) is { } s && g.TryFind(to) is { } t) Rules.DamagedBy(g, t.Card, s.Card);
         foreach (var (id, n) in plan.Prevented)
             for (var k = 0; k < n; k++)
-                if (g.TryFind(id) is { Zone: Zone.Battlefield } f) Rules.PreventDamage(g, f.Card);
+                if (g.TryFind(id) is { Zone: Zone.Battlefield } f) Rules.PreventDamage(g, f.Card, amount: k == 0 ? plan.PreventedAmount.GetValueOrDefault(id) : 0);
         foreach (var (id, (n, vg)) in plan.Vigor)
             if (g.TryFind(id) is { Zone: Zone.Battlefield } f && g.TryFind(vg) is { } v) Rules.VigorCounters(g, v.Card, f.Card, n);
         var parts = new List<string>();
@@ -210,7 +242,9 @@ public record CombatDamageAction : GameAction
         Rules.CheckDeaths(g, plan.Prevented.Keys);
         var died = new List<string>();
         foreach (var id in plan.Dies)
-            if (g.TryFind(id) is { Zone: Zone.Battlefield } f && !Rules.UmbraArmor(g, f.Card) && !Rules.Regenerated(g, f.Card))
+            // Out of toughness (infect): not destroyed, so nothing replaces it.
+            if (g.TryFind(id) is { Zone: Zone.Battlefield } f && (plan.Minus.ContainsKey(id) && Rules.Toughness(g, f.Player, f.Card, false) <= 0
+                    || !Rules.UmbraArmor(g, f.Card) && !Rules.Regenerated(g, f.Card)))
             {
                 died.Add(f.Card.Id.Name);
                 new MoveAction(id, Zone.Graveyard) { Seat = f.Player.Seat }.Apply(g);
@@ -220,19 +254,18 @@ public record CombatDamageAction : GameAction
             g.Player(seat).Life -= n;
             parts.Add(Strings.Get("log.combat.took", new { player = g.Name(seat), n }));
         }
-        foreach (var hurt in plan.PlayerDamage.Where(d => d.Value > 0 && d.Key != Seat).Select(d => d.Key))
+        foreach (var (seat, n) in plan.PlayerPoison)
+            if (Rules.AddPlayerCounters(g, g.Player(seat), "poison", n))
+                parts.Add(Strings.Get("log.combat.poisoned", new { player = g.Name(seat), n }));
+        foreach (var hurt in plan.PlayerHits.Select(h => h.Seat).Where(s => s != Seat).Distinct())
             Rules.CombatDamagedPlayer(g, Seat, hurt, plan.PlayerHits.Where(h => h.Seat == hurt)
                 .Select(h => g.TryFind(h.Source)?.Card ?? g.GoneTokens.GetValueOrDefault(h.Source)).OfType<GameCard>().ToList());
         foreach (var (src, seat) in plan.PlayerHits.Distinct())
             if (g.TryFind(src) is { Zone: Zone.Battlefield } s)
             {
                 // Poisonous N (Virulent Sliver): "that player gets N poison counters".
-                if (Rules.KeywordAmount(g, s.Card, "poisonous") is > 0 and var poison)
-                {
-                    var hit = g.Player(seat);
-                    hit.Counters["poison"] = hit.Counters.GetValueOrDefault("poison") + poison;
-                    parts.Add(Strings.Get("log.rules.poisonous", new { card = s.Card.Id.Name, player = hit.Name, n = poison }));
-                }
+                if (Rules.KeywordAmount(g, s.Card, "poisonous") is > 0 and var poison && Rules.AddPlayerCounters(g, g.Player(seat), "poison", poison))
+                    parts.Add(Strings.Get("log.rules.poisonous", new { card = s.Card.Id.Name, player = g.Name(seat), n = poison }));
                 Rules.DealtCombatDamage(g, s.Card, s.Player, seat, plan.Dealt.Where(d => d.Source == src && d.Card == null && d.Seat == seat).Sum(d => d.N));
             }
         // "Whenever this creature deals combat damage to a player or planeswalker": once, when it hit only planeswalkers.

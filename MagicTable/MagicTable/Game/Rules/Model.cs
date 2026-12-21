@@ -79,7 +79,11 @@ public sealed record CardFilter(string[] Types, string[] NoneOf, string Colors, 
     /// <summary>Creatures must have this keyword ("creature with flying"); other types matched don't.</summary>
     public string? CreatureKeyword { get; init; }
 
-    private bool KeywordOk(GameCard c) => (CreatureKeyword == null || !c.Type.Contains("Creature") || c.Info.Keywords.Contains(CreatureKeyword) || c.TempKeywords.Contains(CreatureKeyword) || c.AnimatedKeywords.Contains(CreatureKeyword))
+    /// <summary>The card's own keywords, with or without a number ("toxic", "toxic 1").</summary>
+    private static bool OwnKeyword(GameCard c, string kw) =>
+        c.Info.Keywords.Concat(c.TempKeywords).Concat(c.AnimatedKeywords).Any(k => k == kw || k.StartsWith(kw + " "));
+
+    private bool KeywordOk(GameCard c) => (CreatureKeyword == null || !c.Type.Contains("Creature") || OwnKeyword(c, CreatureKeyword))
         && (WithoutKeyword == null || !c.Info.Keywords.Contains(WithoutKeyword) && !c.TempKeywords.Contains(WithoutKeyword) && !c.AnimatedKeywords.Contains(WithoutKeyword))
         && (WithCounter == null || (WithCounter == "*" ? c.Counters.Any(kv => kv.Value > 0) : c.Counters.GetValueOrDefault(WithCounter) > 0));
     /// <summary>"creature with a +1/+1 counter on it" ("*": any counter).</summary>
@@ -118,7 +122,7 @@ public sealed record CardFilter(string[] Types, string[] NoneOf, string Colors, 
         var loose = Regex.IsMatch(StatPhrase.Replace(Regex.Replace(phrase, @"with mana value \d+ or (?:less|greater)", ""), ""), @"\b(with|without|named|that|who|if|except)\b");
         // Spider Food: "artifact, enchantment, or creature with flying": the keyword is for the creatures.
         string? creatureKeyword = null;
-        if (Regex.Match(phrase, @"\bcreatures? with (?<kw>flying|reach|deathtouch|trample|haste|vigilance|lifelink|defender|menace|decayed)$") is { Success: true } ckw)
+        if (Regex.Match(phrase, @"\bcreatures?(?: cards?)? with (?<kw>flying|reach|deathtouch|trample|haste|vigilance|lifelink|defender|menace|decayed|infect|toxic)$") is { Success: true } ckw)
         {
             creatureKeyword = ckw.Groups["kw"].Value;
             phrase = phrase[..(ckw.Index + ckw.Value.IndexOf(" with", StringComparison.Ordinal))];
@@ -268,6 +272,8 @@ public sealed record ChoiceSpec(ChoiceKind Kind, string Prompt, CardFilter Filte
 {
     /// <summary>Only cards with a counter on them (Fain: "Remove a counter from a creature you control").</summary>
     public bool WithCounters { get; init; }
+    /// <summary>Proliferate: players with counters (poison, energy) too.</summary>
+    public bool PlayersWithCounters { get; init; }
     /// <summary>Library choices: graveyard cards too (The Hunger Tide Rises: "your library and/or graveyard").</summary>
     public bool AlsoGraveyard { get; init; }
     /// <summary>Only cards that entered the battlefield this turn ("target creature that entered this turn").</summary>
@@ -494,6 +500,8 @@ public sealed record XCount(CardFilter? Yours = null, bool Life = false, bool Ha
     public bool AttackingYou { get; init; }
     /// <summary>"the number of opponents you have".</summary>
     public bool OpponentCount { get; init; }
+    /// <summary>Phyrexian Swarmlord: "the number of poison counters your opponents have".</summary>
+    public bool OpponentPoison { get; init; }
     /// <summary>"the greatest power among creatures you control".</summary>
     public bool GreatestPower { get; init; }
     /// <summary>Rush of Knowledge: "the greatest mana value among permanents you control".</summary>
