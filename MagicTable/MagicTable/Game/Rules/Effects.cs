@@ -626,7 +626,7 @@ public record RevealTopSortEffect(CardFilter Filter, Zone IfTo, bool Tapped, Zon
 
 /// <summary>A condition a static ability holds under ("as long as you control your commander").</summary>
 /// <param name="Kind">"graveyard" (N or more cards in your graveyard), "commander" (you control your commander),
-/// "control" (you control a card matching <see cref="Filter"/>).</param>
+/// "control" (you control a card matching <see cref="Filter"/>), "selfCreature" (the card itself is a creature).</param>
 public sealed record StaticCondition(string Kind, int N = 0, CardFilter? Filter = null)
 {
     /// <summary>"control": not counting the card the ability is on ("another colorless creature").</summary>
@@ -860,7 +860,7 @@ public record TokenEffect(int N, string Label, bool Tapped, int PlayerSlot = -1,
             if (XSize)
                 foreach (var t in made) t.Info = t.Info with { Power = x.X.ToString(), Toughness = x.X.ToString() };
             if (Keywords is { Length: > 0 } kws)
-                foreach (var t in made) t.AnimatedKeywords = [.. t.AnimatedKeywords.Union(kws)];
+                foreach (var t in made) t.AnimatedKeywords = [.. t.AnimatedKeywords.Union(kws.Except(t.Info.Keywords))]; // not twice
             if (Attacking) Rules.PutAttacking(x.G, p, made);
             x.Created.AddRange(made);
         }

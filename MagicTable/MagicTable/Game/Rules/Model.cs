@@ -174,9 +174,10 @@ public sealed record CardFilter(string[] Types, string[] NoneOf, string Colors, 
         return StatLess ? v <= StatN : v >= StatN;
     }
 
-    /// <summary>"Zombies" -> "Zombie", "Elves" -> "Elf", "creatures" -> "creature" (not "Plains").</summary>
+    /// <summary>"Zombies" -> "Zombie", "Elves" -> "Elf", "Allies" -> "Ally", "creatures" -> "creature" (not "Plains").</summary>
     public static string Singular(string w) =>
         w is "Plains" or "plains" ? w
+        : w.EndsWith("ies") && w.ToLowerInvariant() is not ("zombies" or "faeries") ? w[..^3] + "y"
         : w.EndsWith("ves") ? w[..^3] + "f"
         : w.EndsWith('s') && w.Length > 3 && !w.EndsWith("ss") ? w[..^1]
         : w;

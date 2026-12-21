@@ -441,7 +441,7 @@ public static partial class Parser
             }
             abilities.Insert(0, new Ability(AbilityKind.Spell, text2, effects, ok, choices, Optional: optional, XFrom: x));
         }
-        return new Parsed(abilities.ToArray(), keywords.Distinct().ToArray(), manaUnits, flashback, sacForMana)
+        return new Parsed(abilities.ToArray(), keywords.Where((k, i) => EachInstanceCounts.Contains(k) || keywords.IndexOf(k) == i).ToArray(), manaUnits, flashback, sacForMana)
         {
             Suspend = suspend, Escape = escape is { Cost: not "" } ? escape : null, Kicker = kicker, ManaPerCounter = manaPerCounter, ManaWithoutTap = manaNoTap, Miracle = miracle, LifeColors = lifeColors,
             SpendOnly = spendOnly, SpendOnlyMana = spendOnly != null ? "*" : "", SpendOnlyChosenType = spendOnlyChosenType,
@@ -453,11 +453,14 @@ public static partial class Parser
 
     private static int Roman(string r) => r switch { "I" => 1, "II" => 2, "III" => 3, "IV" => 4, "V" => 5, "VI" => 6, "VII" => 7, _ => 0 };
 
+    /// <summary>Keywords kept as often as they're printed ("Prowess, prowess"): each one triggers.</summary>
+    private static readonly HashSet<string> EachInstanceCounts = ["prowess"];
+
     private static readonly HashSet<string> KnownKeywords =
     [
         "flying", "reach", "deathtouch", "trample", "haste", "vigilance", "lifelink", "menace", "hexproof", "indestructible",
         "first", "double", "defender", "shroud", "ward", "forestwalk", "swampwalk", "islandwalk", "mountainwalk", "plainswalk",
-        "intimidate", "exploit", "enlist", "training", "skulk", "protection", "decayed", "devoid",
+        "intimidate", "exploit", "enlist", "training", "skulk", "protection", "decayed", "devoid", "prowess",
     ];
 
     /// <summary>"flying and first strike", "deathtouch", "ward {1}" -> ["flying", "first"]; null if not all keywords.
@@ -1384,7 +1387,7 @@ public static partial class Parser
             (xPer, s) = (new StaticCount("x") { X = sx }, m.Groups["head"].Value + "+1/+1");
         }
         // "This creature has haste as long as you control another colorless creature".
-        if (cond != null && (m = Regex.Match(s, $@"^{self} has (?<kws>[^""]+)$")).Success)
+        if (cond != null && (m = Regex.Match(s, $@"^(?:{self}|it) has (?<kws>[^""]+)$")).Success)
             return GrantedKeywordList(m.Groups["kws"].Value) is { } skw ? [new GrantKeywordEffect(null, false, false, skw) { Condition = cond, OnlySelf = true }] : null;
         // Thunderfoot Baloth: "this creature gets +2/+2 and other creatures you control get +2/+2 and have trample".
         var effects = new List<Effect>();
@@ -1424,6 +1427,7 @@ public static partial class Parser
             if (Regex.Match(c, @"^there are (?<n>\w+) or more cards in your graveyard$") is { Success: true } g && Number(g.Groups["n"].Value) is { } gn)
                 return new StaticCondition("graveyard", gn);
             if (c == "you control your commander") return new StaticCondition("commander");
+            if (c is "this permanent is a creature" or "it's a creature") return new StaticCondition("selfCreature");
             if (c == "you have the city's blessing") return new StaticCondition("blessing");
             if (Regex.Match(c, @"^you control (?:an?|(?<other>another)) (?<f>[\w ]+)$") is { Success: true } cm && CardFilter.Parse(cm.Groups["f"].Value) is { Loose: false } cf)
                 return new StaticCondition("control", Filter: cf) { Other = cm.Groups["other"].Success };

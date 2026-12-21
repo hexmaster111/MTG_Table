@@ -939,6 +939,11 @@ public static class Rules
     public static string[] KeywordsOf(GameState g, GameCard c) => c.FaceDown ? []
         : c.Info.Keywords.Concat(c.TempKeywords).Concat(c.AnimatedKeywords).Concat(GrantedKeywords(g, c)).Distinct().ToArray();
 
+    /// <summary>How many instances of a keyword it has, for keywords that trigger once for each (prowess): every one
+    /// printed, gained and given by another card.</summary>
+    public static int KeywordCount(GameState g, GameCard c, string keyword) => c.FaceDown ? 0
+        : c.Info.Keywords.Concat(c.TempKeywords).Concat(c.AnimatedKeywords).Concat(GrantedKeywords(g, c)).Count(k => k == keyword);
+
     /// <summary>The total N of a keyword with a number, printed or given ("poisonous 1", "afflict 2"); 0 if it has none.</summary>
     public static int KeywordAmount(GameState g, GameCard c, string keyword) => c.FaceDown ? 0
         : c.Info.Keywords.Concat(c.TempKeywords).Concat(GrantedKeywords(g, c))
@@ -1132,6 +1137,7 @@ public static class Rules
         if (card.Info.FrontType.Contains("Creature")) caster.CreatureSpellsThisTurn++;
         else caster.OtherSpellsThisTurn++;
         Fire(g, TriggerEvent.Cast, card, caster);
+        Prowess(g, card, caster);
         // Vivien's −2: the next creature spell this turn finds one with lesser mana value.
         caster.NextCastSearches.RemoveAll(n => n.Turn != g.Turn);
         if (caster.NextCastSearches.FindIndex(n => n.Filter.Matches(card.Info, card.IsToken)) is >= 0 and var ni)
@@ -1145,6 +1151,20 @@ public static class Rules
                 [new SearchEffect(search, 0)], true, [new ChoiceSpec(ChoiceKind.Library, search.Text, CardFilter.Any, Zone.Library, Whose.You, 0, 1, Search: search)]));
         }
     }
+
+    /// <summary>Prowess: "Whenever you cast a noncreature spell, this creature gets +1/+1 until end of turn." Each
+    /// instance triggers separately. A permanent spell is already on the battlefield here: its own doesn't trigger.</summary>
+    private static void Prowess(GameState g, GameCard spell, GamePlayer caster)
+    {
+        if (spell.FaceDown || spell.Info.FrontType.Contains("Creature")) return;
+        foreach (var c in caster.Battlefield.Where(c => c != spell && IsCreature(c)).ToList())
+            for (var n = KeywordCount(g, c, "prowess"); n > 0; n--)
+                Custom(g, caster.Seat, c, ProwessAbility);
+    }
+
+    /// <summary>One ability for all of them, so a creature's waiting instances count as the same (<see cref="SameAs"/>).</summary>
+    private static readonly Ability ProwessAbility =
+        new(AbilityKind.Triggered, Strings.Get("rules.prowess"), [new PumpEffect(1, 1, new CardRef(Self: true))], true, []);
 
     /// <summary>The battlefield before an action: cards untapped, cards face down; the cards in each graveyard. See
     /// <see cref="AfterAction"/>.</summary>
@@ -1609,7 +1629,7 @@ public static class Rules
 
     /// <summary>Waiting triggers that are the same as <paramref name="t"/>: same card, same ability (itself first).</summary>
     public static IEnumerable<PendingTrigger> SameAs(GameState g, PendingTrigger t) =>
-        g.Pending.Where(p => p.Seat == t.Seat && p.SourceCardId == t.SourceCardId && p.Ability == t.Ability && p.Custom == null && t.Custom == null || p == t);
+        g.Pending.Where(p => p.Seat == t.Seat && p.SourceCardId == t.SourceCardId && p.Ability == t.Ability && ReferenceEquals(p.Custom, t.Custom) || p == t);
 
     public static string Resolve(GameState g, int seat, int pendingId, int[][]? answers, bool skip, int seed)
     {
@@ -2025,6 +2045,7 @@ public static class Rules
         "commander" => p.Battlefield.Any(x => x.IsCommander && x.Owner == p.Seat),
         "control" => c.Filter is { } f && p.Battlefield.Any(x => (!c.Other || x != source) && f.Matches(x)),
         "blessing" => p.CityBlessing,
+        "selfCreature" => source != null && IsCreature(source),
         _ => false,
     };
 
