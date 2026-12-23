@@ -405,6 +405,14 @@ public static partial class Parser
                     paidMana.Add(line);
                     continue;
                 }
+                // Path of Ancestry: "{T}: Add one mana of .... When that mana is spent to cast ..., scry 1.": the second part is
+                // a trigger of its own. Only when it's the card's one mana ability: which one made the mana isn't kept.
+                if (Regex.Match(line, @"^(?<mana>\{T\}: Add [^.]+\.) (?<when>When that mana is spent to cast .+)$") is { Success: true } spent
+                    && Regex.Matches(text, @": Add ").Count == 1)
+                {
+                    abilities.Add(Triggered(spent.Groups["when"].Value, self));
+                    line = spent.Groups["mana"].Value;
+                }
                 if (Regex.Match(line, @"^\{T\}: Add ((?:\{[WUBRGC]\}){2,})\.$") is { Success: true } units)
                     manaUnits = string.Concat(Regex.Matches(units.Groups[1].Value, @"[WUBRGC]").Select(m => m.Value));
                 // Hashep Oasis: "{T}, Pay 1 life: Add {G}.": that color costs life.
@@ -1050,7 +1058,7 @@ public static partial class Parser
                 return new Ability(AbilityKind.Triggered, line, keep, true, keepChoices, Trigger: trigger) { OnSkip = [new SacrificeSelfEffect()] };
         }
         var (effects, choices, ok, optional, x) = Effects(effect, self, 0, [], eventCard: trigger.AboutCard || trigger.ToCreature,
-            spellEvent: trigger is { Event: TriggerEvent.Cast, Self: false, Filter: { } tf } && OnlyInstantSorcery(tf));
+            spellEvent: trigger is { Event: TriggerEvent.Cast or TriggerEvent.ManaSpent, Self: false, Filter: { } tf } && OnlyInstantSorcery(tf));
         return new Ability(AbilityKind.Triggered, line, effects, ok, choices, Trigger: trigger, Optional: optional, XFrom: x) { OncePerTurn = once, OnceIfDone = onceDone };
     }
 
@@ -1161,6 +1169,10 @@ public static partial class Parser
     private static TriggerSpec? TriggerOf(string when, string self)
     {
         Match m;
+        // Path of Ancestry, Pyromancer's Goggles: the mana this card's own {T} ability made (Rules.ManaSpentOn).
+        if ((m = Regex.Match(when, @"^When that mana is spent to cast an? (?<f>.+?) spell(?<share> that shares a creature type with your commander)?$")).Success)
+            return CardFilter.Parse(m.Groups["f"].Value) is { Loose: false } msf
+                ? new(TriggerEvent.ManaSpent, false, true, msf, Whose.You) { SharesCommanderType = m.Groups["share"].Success } : null;
         if (Regex.IsMatch(when, @"^At the beginning of your upkeep$")) return new(TriggerEvent.Upkeep, true, Whose: Whose.You);
         if (Regex.IsMatch(when, @"^At the beginning of (each|each player's) upkeep$")) return new(TriggerEvent.Upkeep, true, Whose: Whose.Any);
         if (Regex.IsMatch(when, @"^At the beginning of combat on your turn$")) return new(TriggerEvent.BeginCombat, true, Whose: Whose.You);
@@ -2795,7 +2807,7 @@ public static partial class Parser
             return new CopySpellEffect(slot, m.Groups["twice"].Success ? 2 : 1) { ThenReturn = m.Groups["ret"].Success };
         }
         // Swarm Intelligence: "Whenever you cast an instant or sorcery spell, you may copy that spell".
-        if (Regex.IsMatch(s, @"^copy (?:that spell|it)$", I) && st.SpellEvent) return new CopySpellEffect(-1) { Event = true };
+        if (Regex.IsMatch(s, @"^copy (?:that spell|it)(?: and you may choose new targets for the copy)?$", I) && st.SpellEvent) return new CopySpellEffect(-1) { Event = true };
         // Crippling Fear, Distant Melody.
         if (Regex.IsMatch(s, @"^choose a creature type$", I))
             return new ChosenEffect(st.ChosenType = st.Add(new ChoiceSpec(ChoiceKind.CreatureType, "a creature type", CardFilter.Any, Zone.Battlefield, Whose.Any, 1, 1)));

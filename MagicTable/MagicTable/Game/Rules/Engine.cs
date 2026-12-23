@@ -1182,6 +1182,31 @@ public static partial class Rules
         }
     }
 
+    /// <summary>A spell was cast with <paramref name="payment"/>: "When that mana is spent to cast a creature spell that
+    /// shares a creature type with your commander, scry 1" of each source tapped for it (Path of Ancestry).</summary>
+    public static void ManaSpentOn(GameState g, GameCard spell, GamePlayer caster, ManaPayment.Payment payment)
+    {
+        foreach (var source in payment.Tapped.Where(c => c.CardId > ManaPayment.PoolId))
+        {
+            var abilities = Abilities(source);
+            for (var i = 0; i < abilities.Length; i++)
+                if (abilities[i].Trigger is { Event: TriggerEvent.ManaSpent } t
+                    && (t.Filter is not { } f || Matches(g, f, spell))
+                    && (!t.SharesCommanderType || g.Commanders().Any(c => c.Owner == caster.Seat && SharesCreatureType(c, spell))))
+                    Queue(g, caster.Seat, source, i, spell.CardId);
+        }
+    }
+
+    /// <summary>Whether the two have a creature type in common. A face-down card has none.</summary>
+    public static bool SharesCreatureType(GameCard a, GameCard b)
+    {
+        if (a.FaceDown || b.FaceDown) return false;
+        if (IsChangeling(a) && IsChangeling(b)) return true;
+        static IEnumerable<string> Types(GameCard c) => c.Type.IndexOf('—') is var dash and >= 0
+            ? c.Type[(dash + 1)..].Split(" // ")[0].Split(' ').Where(CardFilter.IsCreatureType) : [];
+        return Types(a).Any(t => HasSubtype(b, t)) || Types(b).Any(t => HasSubtype(a, t));
+    }
+
     /// <summary>Prowess: "Whenever you cast a noncreature spell, this creature gets +1/+1 until end of turn." Each
     /// instance triggers separately. A permanent spell is already on the battlefield here: its own doesn't trigger.</summary>
     private static void Prowess(GameState g, GameCard spell, GamePlayer caster)

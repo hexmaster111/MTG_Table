@@ -21,6 +21,45 @@
         ],
         "supported": true,
         "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "When that mana is spent to cast a creature spell that shares a creature type with your commander, scry 1.",
+        "effects": [
+          {
+            "effect": "scry",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "top",
+            "prompt": "cards to put on the bottom",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "whose": "you",
+            "max": 1
+          }
+        ],
+        "trigger": {
+          "event": "manaSpent",
+          "others": true,
+          "filter": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you",
+          "sharesCommanderType": true
+        }
       }
     ],
     "colors": ""

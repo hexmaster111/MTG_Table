@@ -17,7 +17,7 @@ public enum Whose { Any, You, Opponents }
 public enum TriggerEvent { Enters, Dies, Attacks, LeavesBattlefield, Upkeep, EndStep, Sacrificed, Created, Cast, CountersPut, Crime, Chapter,
     YouAttack, Exploits, Rolled, CombatDamagePlayer, EndCombat, DealsCombatDamage, LifeGained, DrawStep, BecomesTapped,
     Blocks, BecomesBlocked, TurnedFaceUp, Draws, Discards, Cycled, IsDealtDamage, DealsDamage,
-    MainPhase, BeginCombat, Monstrous, Graveyarded, PlayerAttacked, LevelUp, LeavesGraveyard, UpkeepPaid, UpkeepUnpaid, CoinWon, CoinLost, ManifestsDread, Explores, Foretells }
+    MainPhase, BeginCombat, Monstrous, Graveyarded, PlayerAttacked, LevelUp, LeavesGraveyard, UpkeepPaid, UpkeepUnpaid, CoinWon, CoinLost, ManifestsDread, Explores, Foretells, ManaSpent }
 
 [JsonConverter(typeof(JsonStringEnumConverter<ChoiceKind>))]
 public enum ChoiceKind { Card, Player, AnyTarget, Library, Top, Spell, CreatureType, Color, Mode }
@@ -386,6 +386,8 @@ public sealed record TriggerSpec(TriggerEvent Event, bool Self, bool Others = fa
     public bool OneOrMore { get; init; }
     /// <summary>Codie: "Whenever you cast a prepared spell": a copy cast by a prepared creature (<see cref="Preparing"/>).</summary>
     public bool PreparedSpell { get; init; }
+    /// <summary>Path of Ancestry: "a creature spell that shares a creature type with your commander" (<see cref="TriggerEvent.ManaSpent"/>).</summary>
+    public bool SharesCommanderType { get; init; }
     /// <summary>Nicanzil: "explores a land card" (true) / "a nonland card" (false); null: either.</summary>
     public bool? ExploredLand { get; init; }
     /// <summary>"it" is the one card that set it off.</summary>

@@ -53,6 +53,7 @@ public static class Preparing
         g.LastPermanentCast = null;
         Rules.SpellCast(g, a.Seat, copy, a.X);
         Rules.Cast(g, copy, from);
+        Rules.ManaSpentOn(g, copy, from, plan.Payment);
         return CastAction.Said(from, copy, plan, a.X);
     }
 }

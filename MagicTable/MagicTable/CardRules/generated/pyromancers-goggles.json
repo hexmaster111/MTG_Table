@@ -12,6 +12,36 @@
     "type": "Legendary Artifact",
     "produces": "R",
     "manaCost": "{5}",
+    "abilities": [
+      {
+        "kind": "triggered",
+        "text": "When that mana is spent to cast a red instant or sorcery spell, copy that spell and you may choose new targets for the copy.",
+        "effects": [
+          {
+            "effect": "copySpell",
+            "slot": -1,
+            "event": true
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "manaSpent",
+          "others": true,
+          "filter": {
+            "types": [
+              "instant",
+              "sorcery"
+            ],
+            "noneOf": [],
+            "colors": "R",
+            "notColors": "",
+            "anyType": true
+          },
+          "whose": "you"
+        }
+      }
+    ],
     "colors": "",
     "manaValue": 5
   }

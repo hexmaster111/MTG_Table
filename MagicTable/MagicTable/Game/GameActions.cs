@@ -1431,6 +1431,7 @@ public record CastAction(int CardId, int X = 0, bool Suspend = false, int Kicks 
             Rules.SpellCast(g, Seat, card, X);
             if (replicate) for (var k = 0; k < Kicks; k++) Rules.SpellCast(g, Seat, card, X);
             Rules.Cast(g, card, p);
+            Rules.ManaSpentOn(g, card, p, plan.Payment);
         }
         else
         {
@@ -1443,6 +1444,7 @@ public record CastAction(int CardId, int X = 0, bool Suspend = false, int Kicks 
                 g.Played = new PlayedCards(Seat, [card.Clone()], ++g.RevealCount, "cast");
                 g.LastPermanentCast = CardId;
                 Rules.Cast(g, card, p);
+                Rules.ManaSpentOn(g, card, p, plan.Payment);
                 // Replicate: the copies of a permanent spell are tokens.
                 if (replicate)
                     for (var k = 0; k < Kicks && g.TryFind(CardId) is { Zone: Zone.Battlefield }; k++)

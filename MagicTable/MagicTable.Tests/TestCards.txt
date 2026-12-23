@@ -517,3 +517,7 @@ Stoke the Flames
 Life from the Loam
 Faithless Looting
 Teferi's Puzzle Box
+Path of Ancestry
+Pyromancer's Goggles
+Elvish Mystic
+Woodland Changeling

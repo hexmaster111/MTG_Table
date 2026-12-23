@@ -127,6 +127,10 @@ public static class CardCoverage
             return info.Abilities.Any(a => a.Kind == AbilityKind.Spell && a.Text.StartsWith(sac.Groups["s"].Value, StringComparison.OrdinalIgnoreCase));
         // Mana.
         if (line.Contains("Spend this mana only")) return info.SpendOnly != null && !line.Contains("can't be countered");
+        // Path of Ancestry: the mana, and a trigger made of the rest (AbilityGaps says if that isn't supported).
+        if (Regex.Match(line, @"^(?<mana>\{T\}: Add [^.]+\.) (?<when>When that mana is spent to cast .+)$") is { Success: true } spent)
+            return ExactMana.Any(r => r.IsMatch(spent.Groups["mana"].Value))
+                && info.Abilities.Any(a => a.Trigger?.Event == TriggerEvent.ManaSpent && a.Text == spent.Groups["when"].Value);
         return ExactMana.Any(r => r.IsMatch(line));
     }
 }
