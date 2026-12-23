@@ -59,7 +59,21 @@
       {
         "kind": "static",
         "text": "You may cast creature spells of the chosen type from the top of your library.",
-        "effects": [],
+        "effects": [
+          {
+            "effect": "castFromTop",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "chosenType": true
+          }
+        ],
+        "supported": true,
         "choices": []
       }
     ],

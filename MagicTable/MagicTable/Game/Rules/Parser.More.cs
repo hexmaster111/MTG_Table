@@ -8,6 +8,38 @@ public static partial class Parser
 {
     private const string Kw = "flying|reach|deathtouch|trample|haste|vigilance|lifelink|defender|menace|first strike|double strike|hexproof|indestructible";
 
+    /// <summary>"You may play lands and cast creature spells from the top of your library", with either part alone, "of the
+    /// chosen type" (Realmwalker) and "You may look at the top card of your library any time, and" before it; null if it
+    /// isn't that or part of it isn't understood. "artifact spells and colorless spells" are an effect each.</summary>
+    private static Effect[]? FromTop(string s)
+    {
+        var m = Regex.Match(s, @"^(?:(?<look>You may look at the top card of your library any time), and you|You) may (?:play (?<l>(?:\w+ )?lands))?(?<both> and )?(?:cast (?:(?<f>[\w ,-]+?) )?spells(?<type> of the chosen type)?(?<with> with [\w ]+)?)? from the top of your library$");
+        var cast = Regex.IsMatch(s, @"\bcast\b");
+        if (!m.Success || m.Groups["both"].Success != (m.Groups["l"].Success && cast)) return null;
+        List<Effect> effects = [];
+        if (m.Groups["look"].Success) effects.Add(new LookTopEffect());
+        if (m.Groups["l"].Success)
+        {
+            if (CardFilter.Parse(m.Groups["l"].Value) is not { Loose: false } lands) return null;
+            effects.Add(new CastFromTopEffect(null) { Lands = lands });
+        }
+        if (cast)
+        {
+            var kinds = Regex.Split(m.Groups["f"].Value, " spells and ");
+            // "creature spells and artifact spells of the chosen type": which of them the rest is about isn't clear.
+            if (kinds.Length > 1 && (m.Groups["type"].Success || m.Groups["with"].Success)) return null;
+            foreach (var kind in kinds)
+            {
+                // "instant and sorcery spells", "Cleric, Rogue, Warrior, and Wizard spells": any of them.
+                if (Regex.IsMatch(kind, @"\band\b") && Regex.IsMatch(kind, @"\b(?:non\w*|colorless|multicolored|legendary|white|blue|black|red|green)\b")) return null;
+                var filter = (kind + m.Groups["with"].Value).Trim() is var phrase and not "" ? CardFilter.Parse(Regex.Replace(phrase, @"\band\b", "or")) : CardFilter.Any;
+                if (filter.Loose) return null;
+                effects.Add(new CastFromTopEffect(filter) { ChosenType = m.Groups["type"].Success });
+            }
+        }
+        return effects.ToArray();
+    }
+
     /// <summary>Static lines read before the ones in <see cref="Static"/>; null if none of these.</summary>
     private static Ability? StaticMore(string line, string s0, string self)
     {
@@ -33,8 +65,7 @@ public static partial class Parser
             });
         // Vivien, Monsters' Advocate.
         if (s0 == "You may look at the top card of your library any time") return S(new LookTopEffect());
-        if ((m = Regex.Match(s0, @"^You may cast (?<f>[\w ]+?) spells from the top of your library$")).Success && CardFilter.Parse(m.Groups["f"].Value) is { Loose: false } topf)
-            return S(new CastFromTopEffect(topf));
+        if (FromTop(s0) is { } fromTop) return S(fromTop);
         // Ravenous Slime.
         if (s0 == "If a creature an opponent controls would die, instead exile it and put a number of +1/+1 counters equal to that creature's power on this creature")
             return S(new DevourDeadEffect());

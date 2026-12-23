@@ -26,7 +26,30 @@
       {
         "kind": "static",
         "text": "You may cast artifact spells and colorless spells from the top of your library.",
-        "effects": [],
+        "effects": [
+          {
+            "effect": "castFromTop",
+            "filter": {
+              "types": [
+                "artifact"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            }
+          },
+          {
+            "effect": "castFromTop",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "colorless": true
+            }
+          }
+        ],
+        "supported": true,
         "choices": []
       },
       {

@@ -285,7 +285,7 @@ public record MoveAction(int CardId, Zone To, int? ToSeat = null, bool Bottom = 
         if (To == Zone.Battlefield)
         {
             if (fromZone == Zone.Battlefield && to != from) card.EnteredTurn = g.Turn; // new controller: summoning sick
-            if ((fromZone == Zone.Hand && !ByEffect || fromZone == Zone.Exile && card.PlayableTurn == g.Turn) && card.Info.FrontType.Contains("Land"))
+            if ((fromZone == Zone.Hand && !ByEffect || fromZone == Zone.Library && g.Casting == card.CardId || fromZone == Zone.Exile && card.PlayableTurn == g.Turn) && card.Info.FrontType.Contains("Land"))
             {
                 to.LandsPlayed++;
                 to.Stats.LandsPlayed++;
@@ -1418,6 +1418,8 @@ public record CastAction(int CardId, int X = 0, bool Suspend = false, int Kicks 
             if (card.Info.Flashback == null && Rules.GraveyardCastSource(g, Seat, card, true) is { } allowedBy)
                 g.Notes.Add(Strings.Get("log.rules.castFromGraveyard", new { source = allowedBy }));
         }
+        if (zone == Zone.Library && Rules.TopCastSource(p, card) is { } topBy)
+            g.Notes.Add(Strings.Get("log.rules.castFromTop", new { source = topBy }));
         if (Kicks > 0) g.Notes.Add(Strings.Get(replicate ? "log.rules.replicated" : buyback ? "log.rules.buyback" : squad > 0 ? "log.rules.squad" : Kicks == 1 ? "log.rules.kicked" : "log.rules.kickedTimes", new { n = Kicks }));
         if (Half == 1) g.Notes.Add(Strings.Get("log.rules.castHalf", new { half = HalfName(card, 1) }));
 

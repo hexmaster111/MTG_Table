@@ -954,6 +954,8 @@ internal static class TestCards
             "Exile target creature. Its controller manifests the top card of their library. (That player puts the top card of their library onto the battlefield face down as a 2/2 creature. If it's a creature card, it can be turned face up any time for its mana cost.)"),
         ["Realmbreaker, the Invasion Tree"] = Card("Realmbreaker, the Invasion Tree", "normal", "{3}", 3, "Legendary Artifact", "", null, null, null,
             "{2}, {T}: Target opponent mills three cards. Put a land card from their graveyard onto the battlefield tapped under your control. It gains \"If this land would leave the battlefield, exile it instead of putting it anywhere else.\"\n{10}, {T}, Sacrifice Realmbreaker: Search your library for any number of Praetor cards, put them onto the battlefield, then shuffle."),
+        ["Realmwalker"] = Card("Realmwalker", "normal", "{2}{G}", 3, "Creature — Shapeshifter", "G", "2", "3", null,
+            "Changeling (This card is every creature type.)\nAs this creature enters, choose a creature type.\nYou may look at the top card of your library any time.\nYou may cast creature spells of the chosen type from the top of your library."),
         ["Reaper of Sheoldred"] = Card("Reaper of Sheoldred", "normal", "{4}{B}", 5, "Creature — Phyrexian Horror", "B", "2", "5", null,
             "Infect (This creature deals damage to creatures in the form of -1/-1 counters and to players in the form of poison counters.)\nWhenever a source deals damage to this creature, that source's controller gets a poison counter."),
         ["Reaver Drone"] = Card("Reaver Drone", "normal", "{B}", 1, "Creature — Eldrazi Drone", "", "2", "1", null,

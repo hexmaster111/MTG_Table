@@ -453,9 +453,10 @@ function layoutHand(f = handFocus, animate = true) {
 
 // ---- Hints: what the rules engine suggests doing next (Game/Advisor.cs), as buttons ----
 
-// A card a hint is about: in my hand, command zone or exile, or a graveyard (flashback, Gisa and Geralf, Havengul Lich:
+// A card a hint is about: in my hand, command zone or exile, on top of my library (Realmwalker), or a graveyard (flashback, Gisa and Geralf, Havengul Lich:
 // anyone's graveyard).
 const hintCard = id => mine.hand.find(c => c.cardId === id) ?? mine.command.find(c => c.cardId === id) ?? mine.battlefield.find(c => c.cardId === id)
+    ?? (mine.topCard?.cardId === id ? mine.topCard : undefined)
     ?? game.players.flatMap(p => [...p.exile, ...p.graveyard]).find(c => c.cardId === id);
 /** One of my prepared creatures: "cast" is a copy of its prepare spell. */
 const castPrepared = c => !!c.prepare?.prepared && mine.battlefield.includes(c);
@@ -1271,7 +1272,7 @@ function cardViewHtml() {
 
     // In hand / command zone: why the rules won't let it be cast right now ("Play" still puts it out).
     const halves = (c.name ?? '').split(' // ');
-    const blocked = own && (sheet.zone === 'Hand' || sheet.zone === 'Command' || c.foretold) ? [
+    const blocked = own && (sheet.zone === 'Hand' || sheet.zone === 'Command' || sheet.zone === 'Library' || c.foretold) ? [
         c.castBlocked && `${c.splitBlocked !== undefined && c.split ? `<b>${esc(halves[0])}:</b> ` : ''}${esc(c.castBlocked)}`,
         !c.castBlocked && c.evoke?.blocked && esc(c.evoke.blocked),
         !c.castBlocked && c.morph?.blocked && esc(c.morph.blocked),

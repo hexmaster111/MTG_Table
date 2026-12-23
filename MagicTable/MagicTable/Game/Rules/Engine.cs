@@ -332,6 +332,25 @@ public static partial class Rules
     public static bool SeesTop(GamePlayer p) => StaticsOf<LookTopEffect>(p).Any(e => !e.Attached)
         || p.Battlefield.Any(c => c.AttachedTo != null && Abilities(c).SelectMany(a => a.Effects).Any(e => e is LookTopEffect { Attached: true }));
 
+    /// <summary>What lets <paramref name="p"/> cast (or, a land, play) <paramref name="card"/> from the top of their library
+    /// (<see cref="CastFromTopEffect"/>): its name, or null. Also null when it isn't the top card.</summary>
+    public static string? TopCastSource(GamePlayer p, GameCard card)
+    {
+        if (p.Library.Count == 0 || p.Library[0] != card) return null;
+        var land = card.Info.FrontType.Contains("Land") && !card.Info.IsSpell;
+        foreach (var s in p.Battlefield.Where(c => !c.FaceDown))
+        foreach (var e in Abilities(s).Where(a => a.Kind == AbilityKind.Static).SelectMany(a => a.Effects).OfType<CastFromTopEffect>())
+        {
+            if (e.ChosenType && (s.ChosenMode is not { } type || !HasSubtype(card, type))) continue;
+            if ((land ? e.Lands : e.Filter)?.Matches(card) == true) return s.Id.Name;
+        }
+        return null;
+    }
+
+    /// <summary>The top card of <paramref name="p"/>'s library when they may both see it and cast some cards from there.</summary>
+    public static GameCard? CastableTop(GamePlayer p) =>
+        p.Library.Count > 0 && SeesTop(p) && StaticsOf<CastFromTopEffect>(p).Any() ? p.Library[0] : null;
+
     public static IEnumerable<T> StaticsOf<T>(GamePlayer p) where T : Effect =>
         p.Battlefield.Where(c => !c.FaceDown).SelectMany(c => Abilities(c)).Concat(p.Emblems)
             .Where(a => a.Kind == AbilityKind.Static).SelectMany(a => a.Effects).OfType<T>();

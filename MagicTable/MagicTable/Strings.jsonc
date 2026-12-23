@@ -1906,6 +1906,7 @@
     // Havengul Lich
     "log.rules.graveyardCastOne": "{card} may be cast from its graveyard this turn",
     "log.rules.borrowed": "{card} has {from}'s activated abilities until end of turn",
+    "log.rules.castFromTop": "from the top of the library ({source})",
     "log.rules.castFromGraveyard": "cast from the graveyard ({source})",
     "log.rules.returned.one": "a card came back to the battlefield",
     "log.rules.returned.other": "{n} cards came back to the battlefield",
@@ -2211,6 +2212,7 @@
     // Cast: the card is already on the battlefield
     "error.cast.onBattlefield": "{card} is already on the battlefield",
     // Cast: someone else's hidden card
+    "error.cast.notFromTop": "Nothing lets you cast {card} from the top of your library. Use Play to put it out anyway.",
     "error.cast.notYours": "{card} isn't yours to cast",
     // Cast: X out of range
     "error.cast.x": "X must be 0 to 99",

@@ -25,7 +25,20 @@
       {
         "kind": "static",
         "text": "You may play lands from the top of your library.",
-        "effects": [],
+        "effects": [
+          {
+            "effect": "castFromTop",
+            "lands": {
+              "types": [
+                "land"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            }
+          }
+        ],
+        "supported": true,
         "choices": []
       },
       {

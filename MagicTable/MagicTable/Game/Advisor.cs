@@ -87,6 +87,9 @@ public static class Advisor
         foreach (var r in reminders) hints.Add(new Hint(r, Strings.Get($"hint.{r}"), []));
         var skipsDraw = Rules.SkipsDraw(p);
 
+        // Realmwalker: the top card of the library, when it may be cast from there.
+        (Zone, GameCard c)[] fromTop = Rules.CastableTop(p) is { } topCard ? [(Zone.Library, topCard)] : [];
+
         // One of each name: four Forests in hand are one "Play a land" button.
         var candidates = p.Hand.Select(c => (Zone.Hand, c)).Concat(p.Command.Select(c => (Zone.Command, c)))
             .Concat(p.Exile.Where(c => c.PlayableTurn == g.Turn && (c.PlayableSeat == 0 || c.PlayableSeat == p.Seat)).Select(c => (Zone.Exile, c))) // Wild Wasteland
@@ -97,7 +100,8 @@ public static class Advisor
             .Concat(g.Players.SelectMany(q => q.Graveyard)
                 .Where(c => !c.Info.FrontType.Contains("Land") && ((c.Info.Flashback != null || c.Info.Aftermath || c.Info.Escape != null) && p.Graveyard.Contains(c) || Rules.GraveyardCastSource(g, seat, c, false) != null))
                 .Select(c => (Zone.Graveyard, c)))
-            .DistinctBy(x => (x.c.Id.Name, x.Item1 is Zone.Graveyard or Zone.Exile ? x.Item1 : Zone.Hand));
+            .Concat(fromTop)
+            .DistinctBy(x => (x.c.Id.Name, x.Item1 is Zone.Graveyard or Zone.Exile or Zone.Library ? x.Item1 : Zone.Hand));
         List<int> lands = [], castable = [];
         foreach (var (zone, card) in candidates)
         {
@@ -109,7 +113,9 @@ public static class Advisor
             {
                 try
                 {
-                    var plan = CastAction.AsHalf(card, zone, half, () => CastAction.Check(g, seat, p, zone, card, 0));
+                    var plan = CastAction.AsHalf(card, zone, half, () => zone == Zone.Library && Rules.TopCastSource(p, card) == null
+                        ? null : CastAction.Check(g, seat, p, zone, card, 0));
+                    if (plan == null) continue;
                     (plan.Land ? lands : castable).Add(card.CardId);
                     break;
                 }
@@ -127,7 +133,7 @@ public static class Advisor
             catch (GameRuleException) { }
         }
         List<int> evokable = [];
-        foreach (var (zone, card) in p.Hand.Select(c => (Zone.Hand, c)).Concat(p.Command.Select(c => (Zone.Command, c))).Where(x => x.c.Info.Evoke != null).DistinctBy(x => x.c.Id.Name))
+        foreach (var (zone, card) in p.Hand.Select(c => (Zone.Hand, c)).Concat(p.Command.Select(c => (Zone.Command, c))).Concat(fromTop).Where(x => x.c.Info.Evoke != null).DistinctBy(x => (x.c.Id.Name, x.Item1 == Zone.Library)))
         {
             try
             {
@@ -137,7 +143,7 @@ public static class Advisor
             catch (GameRuleException) { }
         }
         List<int> morphs = [];
-        foreach (var (zone, card) in p.Hand.Select(c => (Zone.Hand, c)).Concat(p.Command.Select(c => (Zone.Command, c))).Where(x => x.c.Info.Morph != null).DistinctBy(x => x.c.Id.Name))
+        foreach (var (zone, card) in p.Hand.Select(c => (Zone.Hand, c)).Concat(p.Command.Select(c => (Zone.Command, c))).Concat(fromTop).Where(x => x.c.Info.Morph != null).DistinctBy(x => (x.c.Id.Name, x.Item1 == Zone.Library)))
         {
             try
             {

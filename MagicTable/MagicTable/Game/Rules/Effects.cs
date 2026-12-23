@@ -1700,8 +1700,15 @@ public record LookTopEffect : Effect
     public bool Attached { get; init; }
 }
 
-/// <summary>Static, Vivien: "You may cast creature spells from the top of your library" (<see cref="Filter"/>).</summary>
-public record CastFromTopEffect(CardFilter Filter) : Effect;
+/// <summary>Static, Vivien: "You may cast creature spells from the top of your library" (<see cref="Filter"/>; null: no
+/// spells, only <see cref="Lands"/>). Asked by <see cref="Rules.TopCastSource"/>.</summary>
+public record CastFromTopEffect(CardFilter? Filter) : Effect
+{
+    /// <summary>Realmwalker: "creature spells of the chosen type" (the card's <see cref="GameCard.ChosenMode"/>).</summary>
+    public bool ChosenType { get; init; }
+    /// <summary>"You may play lands from the top of your library": which ones.</summary>
+    public CardFilter? Lands { get; init; }
+}
 
 /// <summary>Nissa, Who Shakes the World: "Whenever you tap a Forest for mana, add an additional {G}"; Vernal Bloom
 /// (<see cref="AllPlayers"/>): "Whenever a Forest is tapped for mana, its controller adds an additional {G}". Counted by

@@ -49,7 +49,7 @@ public static class FaceDownCards
     {
         if (card.Real.Morph == null) throw new GameRuleException(Strings.Get("error.morph.none", new { card = card.Id.Name }));
         // Cast from there for a cost that is an alternative one already.
-        if (card.Foretold || zone == Zone.Graveyard && (card.EscapeExile > 0 || Rules.GraveyardCastSource(g, seat, card, false) == null))
+        if (card.Foretold || zone == Zone.Library && Rules.TopCastSource(g.Player(seat), card) == null || zone == Zone.Graveyard && (card.EscapeExile > 0 || Rules.GraveyardCastSource(g, seat, card, false) == null))
             throw new GameRuleException(Strings.Get("error.morph.notFromHere", new { card = card.Id.Name }));
     }
 

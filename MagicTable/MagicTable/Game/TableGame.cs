@@ -767,7 +767,7 @@ public static class TableGame
     /// <summary>Casting a card in its owner's hand or command zone for its evoke cost; null when it has none (or is somewhere else).</summary>
     private static EvokeView? EvokeOf(GameState g, GameCard c)
     {
-        if (c.Info.Evoke is not { } evoke || c.IsToken || g.TryFind(c.CardId) is not { Zone: Zone.Hand or Zone.Command } f) return null;
+        if (c.Info.Evoke is not { } evoke || c.IsToken || g.TryFind(c.CardId) is not { } f || !(f.Zone is Zone.Hand or Zone.Command || Rules.CastableTop(f.Player) == c)) return null;
         var view = new EvokeView(evoke.Text, evoke.Mana);
         try { return view with { PayWith = CastAction.Check(g, f.Player.Seat, f.Player, f.Zone, c, 0, evoke: true).Payment.Tapped.Select(t => t.CardId).ToArray() }; }
         catch (GameRuleException ex) { return view with { Blocked = ex.Message }; }
@@ -776,7 +776,7 @@ public static class TableGame
     /// <summary>Casting a card in its owner's hand or command zone face down; null when it has no morph (or is somewhere else).</summary>
     private static FaceUpView? MorphOf(GameState g, GameCard c)
     {
-        if (c.Info.Morph == null || c.IsToken || g.TryFind(c.CardId) is not { Zone: Zone.Hand or Zone.Command } f) return null;
+        if (c.Info.Morph == null || c.IsToken || g.TryFind(c.CardId) is not { } f || !(f.Zone is Zone.Hand or Zone.Command || Rules.CastableTop(f.Player) == c)) return null;
         var view = new FaceUpView(FaceDownCards.CastCost);
         try { return view with { PayWith = FaceDownCards.AsFaceDown(g, f.Card, () => CastAction.Check(g, f.Player.Seat, f.Player, f.Zone, f.Card, 0)).Payment.Tapped.Select(t => t.CardId).ToArray() }; }
         catch (GameRuleException ex) { return view with { Blocked = ex.Message }; }
@@ -837,17 +837,19 @@ public static class TableGame
 
     private sealed record CastCheck(string? Blocked, string? SplitBlocked, int[]? PayWith);
 
-    /// <summary>For the owner's phone: can a card in their hand / command zone be cast now, and with what mana.</summary>
+    /// <summary>For the owner's phone: can a card in their hand / command zone (or on top of their library) be cast now, and with what mana.</summary>
     private static CastCheck? CastCheckFor(GameState g, GameCard c, int? viewer, int? controller)
     {
-        if (controller != null || viewer != c.Owner || g.TryFind(c.CardId) is not { } f || c.IsToken || !(f.Zone is Zone.Hand or Zone.Command || c.Foretold)) return null;
+        if (controller != null || viewer != c.Owner || g.TryFind(c.CardId) is not { } f || c.IsToken || !(f.Zone is Zone.Hand or Zone.Command || c.Foretold || Rules.CastableTop(f.Player) == c)) return null;
         var p = f.Player;
         string? Try(int half, out int[]? payWith)
         {
             int[]? ids = null;
             try
             {
-                var plan = CastAction.AsHalf(c, f.Zone, half, () => CastAction.Check(g, p.Seat, p, f.Zone, c, 0));
+                var plan = CastAction.AsHalf(c, f.Zone, half, () => f.Zone == Zone.Library && Rules.TopCastSource(p, c) == null
+                    ? throw new GameRuleException(Strings.Get("error.cast.notFromTop", new { card = c.Id.Name }))
+                    : CastAction.Check(g, p.Seat, p, f.Zone, c, 0));
                 ids = plan.Payment.Tapped.Select(t => t.CardId).ToArray();
                 return null;
             }

@@ -21,7 +21,7 @@ public static class Evoking
     {
         if (card.Info.Evoke is not { } evoke) throw new GameRuleException(Strings.Get("error.evoke.none", new { card = card.Id.Name }));
         // Cast from there for a cost that is an alternative one already.
-        if (card.Foretold || zone == Zone.Graveyard && (card.Info.Flashback != null || card.EscapeExile > 0 || Rules.GraveyardCastSource(g, p.Seat, card, false) == null))
+        if (card.Foretold || zone == Zone.Library && Rules.TopCastSource(p, card) == null || zone == Zone.Graveyard && (card.Info.Flashback != null || card.EscapeExile > 0 || Rules.GraveyardCastSource(g, p.Seat, card, false) == null))
             throw new GameRuleException(Strings.Get("error.evoke.notFromHere", new { card = card.Id.Name }));
         if (p.Life < evoke.Life || evoke.Exile is { } pick && p.Hand.Count(c => c != card && pick.Filter.Matches(c)) < pick.Min)
             throw new GameRuleException(Strings.Get("error.evoke.cantPay", new { card = card.Id.Name, cost = evoke.Text }));
