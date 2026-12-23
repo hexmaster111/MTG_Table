@@ -14,6 +14,7 @@
     "type": "Creature — Elf Druid",
     "power": "0",
     "toughness": "2",
+    "produces": "?",
     "manaCost": "{1}{G}",
     "abilities": [
       {
@@ -32,6 +33,17 @@
       }
     ],
     "colors": "G",
-    "manaValue": 2
+    "manaValue": 2,
+    "manaFromLands": {
+      "lands": {
+        "types": [
+          "land"
+        ],
+        "noneOf": [],
+        "colors": "",
+        "notColors": ""
+      },
+      "anyType": true
+    }
   }
 }

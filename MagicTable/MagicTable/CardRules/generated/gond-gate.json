@@ -9,7 +9,7 @@
   },
   "rules": {
     "type": "Land — Gate",
-    "produces": "*",
+    "produces": "C",
     "abilities": [
       {
         "kind": "static",
@@ -18,6 +18,16 @@
         "choices": []
       }
     ],
-    "colors": ""
+    "colors": "",
+    "manaFromLands": {
+      "lands": {
+        "types": [
+          "Gate"
+        ],
+        "noneOf": [],
+        "colors": "",
+        "notColors": ""
+      }
+    }
   }
 }

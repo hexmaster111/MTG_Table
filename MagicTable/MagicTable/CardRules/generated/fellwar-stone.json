@@ -10,9 +10,20 @@
   },
   "rules": {
     "type": "Artifact",
-    "produces": "*",
+    "produces": "?",
     "manaCost": "{2}",
     "colors": "",
-    "manaValue": 2
+    "manaValue": 2,
+    "manaFromLands": {
+      "lands": {
+        "types": [
+          "land"
+        ],
+        "noneOf": [],
+        "colors": "",
+        "notColors": ""
+      },
+      "opponents": true
+    }
   }
 }

@@ -33,6 +33,8 @@ public static class CardCoverage
         // Any color, not just the commander's: the deck has no use for the others.
         new(@"^\{T\}: Add one mana of (?:any color|any color in your commander's color identity|the chosen color)\.$"),
         new(@"^\{T\}, Pay 1 life: Add \{\w\}\.$"),
+        // CardInfo.ManaFromLands (LandManaSource reads the same wordings).
+        new(@"^\{T\}(?:, Pay 1 life)?: Add one mana of any (?:color|type) that a (?:land|basic land|Gate) (?:you control|an opponent controls) could produce\.$"),
         new(@"^\{T\}: Add \{\w\}(?: or \{\w\})?\. This (?:land|artifact|creature) deals 1 damage to you\.$"),
         new(@"^\{T\}: Add \{\w\} for each \S+ counter on this \w+\.$"),
         new(@"^(?:\{T\}, )?Sacrifice this \w+: Add (?:\{\w\}|one mana of any color)\.$"),

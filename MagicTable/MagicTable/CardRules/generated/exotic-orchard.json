@@ -9,7 +9,18 @@
   },
   "rules": {
     "type": "Land",
-    "produces": "*",
-    "colors": ""
+    "produces": "?",
+    "colors": "",
+    "manaFromLands": {
+      "lands": {
+        "types": [
+          "land"
+        ],
+        "noneOf": [],
+        "colors": "",
+        "notColors": ""
+      },
+      "opponents": true
+    }
   }
 }

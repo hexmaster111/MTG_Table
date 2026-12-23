@@ -291,6 +291,9 @@ public sealed class GameCard
     /// <summary>Kodama of the East Tree: the card whose ability put it onto the battlefield (until it leaves).</summary>
     public int? PutBy;
     public string GrantedMana = "";
+    /// <summary>What <see cref="CardInfo.ManaFromLands"/> makes now (Exotic Orchard): WUBRGC letters, "" for nothing.
+    /// Worked out by Rules.RefreshGrants.</summary>
+    public string LandMana = "";
     /// <summary>Another card gives it devoid (Slivdrazi Monstrosity). Worked out by Rules.RefreshGrants.</summary>
     public bool GrantedDevoid;
 

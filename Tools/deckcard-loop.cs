@@ -84,7 +84,7 @@ for (var count = 0; count < max; count++)
     var all = ReadList();
     var rows = all.Where(r => !finished.Contains(r.Card)).ToList();
     Step($"{rows.Count} cards left to try; {all.Count - rows.Count} on the list were done in part or skipped before");
-    foreach (var r in rows.Take(5)) Console.WriteLine($"      next up: {r.Card} ({r.Decks} decks): {Clip(string.Join(" | ", r.Gaps), 100)}");
+    foreach (var r in rows.Take(Math.Min(5, max - count))) Console.WriteLine($"      next up: {r.Card} ({r.Decks} decks): {Clip(string.Join(" | ", r.Gaps), 100)}");
 
     var row = first != null ? all.FirstOrDefault(r => r.Card.Equals(first, StringComparison.OrdinalIgnoreCase)) : rows.FirstOrDefault();
     if (first != null && row == null)
@@ -100,7 +100,7 @@ for (var count = 0; count < max; count++)
     var n = Directory.GetFiles(Path.Combine(state, "logs"), "*.jsonl")
         .Select(f => int.TryParse(Path.GetFileNameWithoutExtension(f), out var k) ? k : 0).DefaultIfEmpty(0).Max() + 1;
     Console.WriteLine();
-    Console.WriteLine($"=== [{n}] {card} (in {decks} decks, {gaps.Length} gaps)");
+    Console.WriteLine($"=== card {count + 1}{(max == int.MaxValue ? "" : $" of {max}")}: {card} (in {decks} decks, {gaps.Length} gaps), transcript {n}");
     foreach (var g in gaps) Console.WriteLine($"    {Clip(g, 160)}");
 
     var prompt = template.Replace("{{CARD}}", card).Replace("{{DECKS}}", decks)
@@ -123,6 +123,7 @@ for (var count = 0; count < max; count++)
     switch (verdict)
     {
         case "DONE":
+            Step($"checking {card}: rebuilding the list, then tests and commit");
             if (!Rebuild(out var broken)) return 1;
             if (broken.Count > 0)
             {
@@ -172,7 +173,7 @@ for (var count = 0; count < max; count++)
             return 1;
     }
 }
-Step($"loop finished after {loopClock.Elapsed:hh\\:mm\\:ss}");
+Step($"loop finished{(max == int.MaxValue ? "" : $" (-n {max})")} after {loopClock.Elapsed:hh\\:mm\\:ss}");
 return 0;
 
 void Step(string s) => Console.WriteLine($"[{loopClock.Elapsed:hh\\:mm\\:ss}] -- {s}");

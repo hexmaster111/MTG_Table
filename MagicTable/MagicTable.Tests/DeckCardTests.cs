@@ -49,6 +49,10 @@ public class DeckCardTests
     [InlineData("Creature — Elf", "Evoke—Celebrate an opponent.", "! Evoke—Celebrate an opponent.")]
     [InlineData("Creature — Elf", "Made-up keyword", "! Made-up keyword")]
     [InlineData("Land", "{T}, Sacrifice a creature: Add {B}{B}.", "~ {T}, Sacrifice a creature: Add {B}{B}.")]
+    [InlineData("Creature — Elf", "{T}: Add one mana of any type that a land you control could produce. If this creature has a +1/+1 counter on it, add three mana of that type instead.",
+        "~ {T}: Add one mana of any type that a land you control could produce. If this creature has a +1/+1 counter on it, add three mana of that type instead.")]
+    [InlineData("Artifact", "{T}, Untap a tapped land an opponent controls: Add one mana of any type that land could produce.",
+        "! {T}, Untap a tapped land an opponent controls: Add one mana of any type that land could produce.")]
     [InlineData("Instant", "This spell costs {1} less to cast for each creature in your party.\nDraw a card.",
         "! This spell costs {1} less to cast for each creature in your party.")]
     [InlineData("Creature — Elf", "Flying\n—\nHaste", "! (back face) Haste")]

@@ -49,6 +49,7 @@ public static partial class Parser
         /// <summary>"Miracle {cost}".</summary>
         public string? Miracle { get; init; }
         public string LifeColors { get; init; } = "";
+        public LandManaSource? ManaFromLands { get; init; }
         public CardFilter? SpendOnly { get; init; }
         public string SpendOnlyMana { get; init; } = "";
         public bool SpendOnlyChosenType { get; init; }
@@ -87,6 +88,7 @@ public static partial class Parser
         var manaNoTap = false;
         string? miracle = null;
         var lifeColors = "";
+        LandManaSource? manaFromLands = null;
         CardFilter? spendOnly = null;
         var spendOnlyChosenType = false;
         string? spendOnlyForetell = null; // the mana it makes
@@ -383,6 +385,7 @@ public static partial class Parser
                 // Hashep Oasis: "{T}, Pay 1 life: Add {G}.": that color costs life.
                 if (Regex.Match(line, @"^\{T\}, Pay 1 life: Add \{(?<c>[WUBRG])\}\.?$") is { Success: true } pl)
                     lifeColors += pl.Groups["c"].Value;
+                manaFromLands ??= LandManaSource.Parse(line); // Exotic Orchard
                 // Everflowing Chalice: "{T}: Add {C} for each charge counter on this artifact."
                 if (Regex.Match(line, @"^\{T\}: Add \{[WUBRGC]\} for each (?<k>\S+) counter on ") is { Success: true } pc)
                     manaPerCounter = pc.Groups["k"].Value;
@@ -532,7 +535,7 @@ public static partial class Parser
         }
         return new Parsed(abilities.ToArray(), keywords.Where((k, i) => EachInstanceCounts.Contains(k) || keywords.IndexOf(k) == i).ToArray(), manaUnits, flashback, sacForMana)
         {
-            Suspend = suspend, Foretell = foretell, Evoke = evoke, Escape = escape is { Cost: not "" } ? escape : null, Kicker = kicker, ManaPerCounter = manaPerCounter, ManaWithoutTap = manaNoTap, Miracle = miracle, LifeColors = lifeColors,
+            Suspend = suspend, Foretell = foretell, Evoke = evoke, Escape = escape is { Cost: not "" } ? escape : null, Kicker = kicker, ManaPerCounter = manaPerCounter, ManaWithoutTap = manaNoTap, Miracle = miracle, LifeColors = lifeColors, ManaFromLands = manaFromLands,
             SpendOnly = spendOnly, SpendOnlyMana = spendOnly != null ? spendOnlyForetell ?? "*" : "", SpendOnlyChosenType = spendOnlyChosenType,
             SpendOnlyForetell = spendOnlyForetell != null,
             AffinityFor = affinityFor, FreeIfCommander = freeIfCommander, BeforeCombatDamage = beforeCombatDamage,

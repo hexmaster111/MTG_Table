@@ -491,3 +491,12 @@ Blightsteel Colossus
 Carrion Call
 Mulldrifter
 Grief
+Exotic Orchard
+Fellwar Stone
+Reflecting Pool
+Gond Gate
+Star Compass
+Horizon of Progress
+Urborg, Tomb of Yawgmoth
+Azorius Guildgate
+Wastes

@@ -480,7 +480,7 @@ public record TapAction(int CardId, bool? Tapped = null, string? Mana = null) : 
         card.Tapped = tapping;
         card.TappedFor = card.Tapped && Mana is { Length: 1 } m && "WUBRGC".Contains(m) ? m : null;
         // Shivan Reef: "{T}: Add {U} or {R}. This land deals 1 damage to you." (Hashep Oasis: pay 1 life).
-        var pain = card.TappedFor is { } tf && card.Info.LifeColors.Contains(tf) && g.TryFind(CardId) is { } pf ? pf.Player : null;
+        var pain = card.TappedFor is { } tf && ManaPayment.LifeColors(card).Contains(tf) && g.TryFind(CardId) is { } pf ? pf.Player : null;
         if (pain != null) pain.Life--;
         return pain != null
             ? Strings.Get("log.tappedFor", new { player = g.Name(Seat), card = Shown(card), mana = $"{{{card.TappedFor}}}" })

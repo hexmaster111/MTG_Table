@@ -108,6 +108,8 @@ public static partial class ManaPayment
             own = own.Contains('C') && c.Info.SpendOnlyMana == "*" ? "WUBRGC" : Merge(own, c.Info.SpendOnlyMana); // {C} stays a choice
         // Gemhide Sliver: "All Slivers have "{T}: Add one mana of any color."".
         if (c.GrantedMana != "") own = Merge(own, c.GrantedMana);
+        // Exotic Orchard. With {C} of its own (Gond Gate), that stays a choice.
+        if (c.LandMana != "") own = Letters(own + c.LandMana) is var made && made == "WUBRG" ? "*" : made;
         if (landTypes.Length == 0 || !c.Type.Contains("Land") || own == "*" || c.Info.ManaUnits != "") return own;
         var colors = own + string.Concat(landTypes.Select(t => BasicColor[t]));
         return string.Concat("WUBRGC".Where(colors.Contains));
@@ -115,6 +117,42 @@ public static partial class ManaPayment
 
     private static string Merge(string a, string b) =>
         a == "*" || b == "*" ? "*" : string.Concat("WUBRGC".Where((a + b).Contains));
+
+    /// <summary>"*" as its colors, each letter once, in order.</summary>
+    private static string Letters(string mana) => string.Concat("WUBRGC".Where(mana.Replace("*", "WUBRG").Contains));
+
+    /// <summary>What a land could produce, whether or not it's tapped or its costs can be paid; also mana that may be
+    /// spent only on some things (Cavern of Souls).</summary>
+    private static string CouldProduce(GameCard land, string[] landTypes) =>
+        (FixedUnits(land) == "" ? "" : Letters(Produces(land, landTypes) + land.Info.SpendOnlyMana))
+        + string.Concat(landTypes.Select(t => BasicColor[t]));
+
+    /// <summary>Work out <see cref="GameCard.LandMana"/> (all "" before). These lands may look at each other (Exotic
+    /// Orchard at an opponent's Reflecting Pool), so again until nothing is added; two that see only each other make nothing.</summary>
+    public static void RefreshLandMana(GameState g)
+    {
+        var sources = g.Players.SelectMany(p => p.Battlefield.Where(c => !c.FaceDown && c.Info.ManaFromLands != null)
+            .Select(c => (Player: p, Card: c, From: c.Info.ManaFromLands!))).ToList();
+        if (sources.Count == 0) return;
+        var landTypes = AllLandTypes(g);
+        for (var changed = true; changed;)
+        {
+            changed = false;
+            foreach (var (p, card, from) in sources)
+            {
+                var lands = g.Players.Where(q => from.Opponents ? q != p && !q.Lost : q == p).SelectMany(q => q.Battlefield)
+                    .Where(c => !c.FaceDown && c.Type.Contains("Land") && from.Lands.Matches(c, landTypes));
+                var mana = Letters(string.Concat(lands.Select(c => CouldProduce(c, landTypes))));
+                if (!from.AnyType) mana = mana.Replace("C", "");
+                if (mana == card.LandMana) continue;
+                card.LandMana = mana;
+                changed = true;
+            }
+        }
+    }
+
+    /// <summary>Colors that cost 1 life from <paramref name="c"/> (Hashep Oasis's {G}; all of Horizon of Progress's).</summary>
+    public static string LifeColors(GameCard c) => c.Info.LifeColors + (c.Info.ManaFromLands is { Life: true } ? c.LandMana : "");
 
     /// <summary>Whether <paramref name="source"/>'s restricted mana may pay for <paramref name="spell"/> ("Spend this
     /// mana only to cast a Sliver spell", "a creature spell of the chosen type").</summary>
@@ -187,7 +225,7 @@ public static partial class ManaPayment
     {
         var c = s.Card;
         var own = FixedUnits(c) is { } fixedUnits ? fixedUnits.Select(u => new Unit(c, u.ToString()))
-            : [new Unit(c, s.Makes ?? c.Info.Produces, c.Info.LifeColors)];
+            : [new Unit(c, s.Makes ?? c.Info.Produces, LifeColors(c))];
         return own.Concat(s.Extra.Select(u => new Unit(c, u.ToString())));
     }
 

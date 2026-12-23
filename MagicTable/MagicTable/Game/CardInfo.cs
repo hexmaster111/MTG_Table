@@ -7,7 +7,8 @@ namespace MagicTable.Game;
 /// </summary>
 /// <param name="Type">MTGJson type line ("" when unknown).</param>
 /// <param name="Power">Printed power, e.g. "3", "*", "1+*"; double-faced cards are "front // back". Null if none.</param>
-/// <param name="Produces">Mana it can tap for, WUBRG order plus C for colorless; "*" = any color; "" = none.</param>
+/// <param name="Produces">Mana it can tap for, WUBRG order plus C for colorless; "*" = any color; "?" = only
+/// known during the game (the chosen color, what other lands could produce); "" = none.</param>
 /// <param name="ManaCost">Front face's mana cost, "{2}{G}{G}"; null when it has none (lands) or it is unknown.</param>
 /// <param name="Flash">Can be cast on any player's turn: an instant, or it has flash.</param>
 public record CardInfo(string Type, string? Power = null, string? Toughness = null, string Produces = "",
@@ -65,6 +66,9 @@ public record CardInfo(string Type, string? Power = null, string? Toughness = nu
     /// <summary>Colors its mana costs 1 life for (Hashep Oasis: "{T}, Pay 1 life: Add {G}." → "G").</summary>
     public string LifeColors { get; init; } = "";
 
+    /// <summary>Exotic Orchard, Reflecting Pool: makes what some lands could produce (<see cref="GameCard.LandMana"/>).</summary>
+    public LandManaSource? ManaFromLands { get; init; }
+
     /// <summary>Sliver Hive: "{T}: Add one mana of any color. Spend this mana only to cast a Sliver spell.": the mana
     /// (<see cref="SpendOnlyMana"/>, "*") it makes only when paying for a spell matching <see cref="SpendOnly"/> (Cavern of
     /// Souls: a creature spell of the chosen type, <see cref="SpendOnlyChosenType"/>).</summary>
@@ -108,7 +112,7 @@ public record CardInfo(string Type, string? Power = null, string? Toughness = nu
         {
             Abilities = p.Abilities, Keywords = p.Keywords, ManaUnits = p.ManaUnits, Flashback = p.Flashback,
             StationCreature = Power != null ? p.StationCreature : 0,
-            SacrificeForMana = p.SacrificeForMana, Suspend = p.Suspend, Foretell = p.Foretell, Evoke = p.Evoke, Escape = p.Escape, Kicker = p.Kicker, ManaPerCounter = p.ManaPerCounter, ManaWithoutTap = p.ManaWithoutTap, Miracle = p.Miracle, LifeColors = p.LifeColors,
+            SacrificeForMana = p.SacrificeForMana, Suspend = p.Suspend, Foretell = p.Foretell, Evoke = p.Evoke, Escape = p.Escape, Kicker = p.Kicker, ManaPerCounter = p.ManaPerCounter, ManaWithoutTap = p.ManaWithoutTap, Miracle = p.Miracle, LifeColors = p.LifeColors, ManaFromLands = p.ManaFromLands,
             SpendOnly = p.SpendOnly, SpendOnlyMana = p.SpendOnlyMana, SpendOnlyChosenType = p.SpendOnlyChosenType, SpendOnlyForetell = p.SpendOnlyForetell,
             AffinityFor = p.AffinityFor, FreeIfCommander = p.FreeIfCommander, BeforeCombatDamage = p.BeforeCombatDamage,
         };
@@ -148,6 +152,11 @@ public record CardInfo(string Type, string? Power = null, string? Toughness = nu
             // Ashnod's Altar: "Sacrifice a creature: Add {C}{C}." isn't tapping it for mana: an activated ability (the
             // mana goes to the pool), not a source the mana bar or the automatic payment taps.
             text = string.Join("\n", text.Split('\n').Where(l => !Regex.IsMatch(l, @"^[^:{]*\bSacrifice an? (?!this\b)[^:]*: Add ")));
+            // Exotic Orchard: "any color that a land an opponent controls could produce": worked out during the game (ManaFromLands).
+            var printed = text.Split('\n');
+            var others = printed.Where(l => LandManaSource.Parse(l) == null).ToArray();
+            var fromLands = others.Length < printed.Length;
+            text = string.Join("\n", others);
             if (Regex.IsMatch(text, @"Add (one mana|.{0,20}mana) of any (one )?colou?r", RegexOptions.IgnoreCase)) return "*";
             // Heraldic Banner: "{T}: Add one mana of the chosen color." (the color is the card's, see ManaPayment.Produces).
             if (Regex.IsMatch(text, @"\{T\}: Add one mana of the chosen colou?r", RegexOptions.IgnoreCase)) return "?";
@@ -156,6 +165,7 @@ public record CardInfo(string Type, string? Power = null, string? Toughness = nu
             foreach (Match m in AddClause.Matches(text))
             foreach (Match s in Symbol.Matches(m.Groups[1].Value))
                 colors.Add(s.Groups[1].Value[0]);
+            if (fromLands && colors.Count == 0) return "?";
         }
         return string.Concat("WUBRGC".Where(colors.Contains));
     }
@@ -175,6 +185,22 @@ public record CardInfo(string Type, string? Power = null, string? Toughness = nu
         var v = back ? (parts.Length > 1 ? parts[1] : null) : parts[0];
         return string.IsNullOrEmpty(v) ? null : v;
     }
+}
+
+/// <summary>"{T}: Add one mana of any color that a land an opponent controls could produce."</summary>
+/// <param name="Lands">Which lands count ("land", "basic land", "Gate").</param>
+/// <param name="Opponents">Lands the opponents control; else its controller's own.</param>
+/// <param name="AnyType">"any type": {C} too, not only colors.</param>
+/// <param name="Life">Horizon of Progress: "{T}, Pay 1 life".</param>
+public sealed record LandManaSource(CardFilter Lands, bool Opponents, bool AnyType, bool Life)
+{
+    private static readonly Regex Line = new(
+        @"^\{T\}(?<life>, Pay 1 life)?: Add one mana of any (?<what>colou?r|type) that an? (?<lands>[\w ]+?) (?<who>you control|an opponent controls) could produce\.", RegexOptions.Compiled);
+
+    public static LandManaSource? Parse(string line) =>
+        Line.Match(line) is { Success: true } m && CardFilter.Parse(m.Groups["lands"].Value) is { Loose: false } lands
+            ? new LandManaSource(lands, m.Groups["who"].Value != "you control", m.Groups["what"].Value == "type", m.Groups["life"].Success)
+            : null;
 }
 
 /// <summary>Suspend N—{cost}: exiled from the hand with N time counters; one comes off each upkeep; cast free at 0.</summary>

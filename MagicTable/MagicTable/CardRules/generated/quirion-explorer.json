@@ -14,9 +14,20 @@
     "type": "Creature — Elf Druid Scout",
     "power": "1",
     "toughness": "1",
-    "produces": "*",
+    "produces": "?",
     "manaCost": "{1}{G}",
     "colors": "G",
-    "manaValue": 2
+    "manaValue": 2,
+    "manaFromLands": {
+      "lands": {
+        "types": [
+          "land"
+        ],
+        "noneOf": [],
+        "colors": "",
+        "notColors": ""
+      },
+      "opponents": true
+    }
   }
 }

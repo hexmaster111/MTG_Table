@@ -125,7 +125,9 @@ public static partial class Rules
                 }
             c.Granted = zone == Zone.Battlefield && c.TempAbilities.Count > 0 ? [.. granted ?? [], .. c.TempAbilities] : granted?.ToArray() ?? [];
             c.GrantedMana = mana;
+            c.LandMana = "";
         }
+        ManaPayment.RefreshLandMana(g);
         RefreshDevoid(g);
     }
 

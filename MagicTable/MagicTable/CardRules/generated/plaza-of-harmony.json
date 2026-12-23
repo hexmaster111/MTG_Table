@@ -44,6 +44,17 @@
         }
       }
     ],
-    "colors": ""
+    "colors": "",
+    "manaFromLands": {
+      "lands": {
+        "types": [
+          "Gate"
+        ],
+        "noneOf": [],
+        "colors": "",
+        "notColors": ""
+      },
+      "anyType": true
+    }
   }
 }
