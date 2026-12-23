@@ -76,6 +76,11 @@ public sealed class GameCard
     /// <summary>When it entered the battlefield, and when an effect last set or took away its creature types
     /// (<see cref="GameState.NextStamp"/>): the newer of two effects counts.</summary>
     public int Stamp, TypesSetAt;
+    /// <summary>When it was put into the graveyard (<see cref="GameState.NextStamp"/>): once it has left and come back, it
+    /// is another card.</summary>
+    public int GraveyardStamp;
+    /// <summary>It came there from the battlefield.</summary>
+    public bool GraveyardFromField;
     /// <summary>How much of <see cref="ExtraTypes"/> it had when it lost its creature types.</summary>
     public int TypesLostBefore;
     /// <summary>Its base power and toughness until end of turn (Mirror Entity); null: its own.</summary>
@@ -549,6 +554,8 @@ public sealed class GameState
     public int NextCardId = 1, NextZ = 1;
     /// <summary>The card a <see cref="CastAction"/> is putting onto the battlefield right now (not counted as put out by hand).</summary>
     public int? Casting;
+    /// <summary>The spell whose effects are being done right now: already in the graveyard, but not there by the rules.</summary>
+    public int? ResolvingSpell;
 
     /// <summary>The card most recently shown to everyone (center of the table), as it looked when shown.</summary>
     public RevealedCard? Revealed;
@@ -584,6 +591,9 @@ public sealed class GameState
     /// <summary>"Whenever one or more ...": the abilities (card, index) that have triggered in the action being applied:
     /// once for all the cards together (cleared by <see cref="Rules.Snapshot"/>).</summary>
     public HashSet<(int CardId, int Ability)> TriggeredTogether = [];
+    /// <summary>The <see cref="NextStamp"/> as the current action, or the effects of what is resolving, began: what left the
+    /// battlefield since then left it together.</summary>
+    public int TogetherSince;
 
     /// <summary>Spells put into a hand as they resolved, in this action (<see cref="Buybacks"/>): they waited in the graveyard,
     /// but went from the stack, so they didn't leave a graveyard.</summary>

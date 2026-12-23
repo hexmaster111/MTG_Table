@@ -630,3 +630,6 @@ Kitchen Finks
 Undying Evil
 Mikaeus, the Unhallowed
 Cauldron of Souls
+Grim Harvest
+Krovikan Rot
+Garza's Assassin

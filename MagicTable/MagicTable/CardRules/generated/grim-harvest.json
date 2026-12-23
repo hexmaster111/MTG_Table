@@ -45,6 +45,33 @@
             "max": 1
           }
         ]
+      },
+      {
+        "kind": "triggered",
+        "text": "Recover {2}{B}",
+        "effects": [
+          {
+            "effect": "recover",
+            "cost": "{2}{B}"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "dies",
+          "others": true,
+          "filter": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "ownerGraveyard": true
+        },
+        "optional": true,
+        "fromGraveyard": true
       }
     ],
     "keywords": [

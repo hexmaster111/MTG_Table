@@ -276,6 +276,7 @@ public record MoveAction(int CardId, Zone To, int? ToSeat = null, bool Bottom = 
             card.ForetoldLess = null;
         }
         var dest = to.Cards(To);
+        if (To == Zone.Graveyard) (card.GraveyardStamp, card.GraveyardFromField) = (g.NextStamp++, left);
 
         if (To == Zone.Command && !card.IsToken) card.IsCommander = true;
         if (To == Zone.Library && !Bottom) dest.Insert(0, card);

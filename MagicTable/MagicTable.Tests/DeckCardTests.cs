@@ -46,6 +46,8 @@ public class DeckCardTests
     [Theory]
     [InlineData("Creature — Elf", "Echo {2}{R}", "! Echo {2}{R}")]
     [InlineData("Creature — Elf", "Flying, banding", "! banding")]
+    [InlineData("Instant", "Draw a card.\nRecover—Discard a card.", "~ Recover—Discard a card.")]
+    [InlineData("Instant", "Draw a card.\nRecover {X}{B}", "! Recover {X}{B}")]
     [InlineData("Creature — Elf", "Vanishing—Discard a card.", "! Vanishing—Discard a card.")]
     [InlineData("Creature — Elf", "Fading X", "! Fading X")]
     [InlineData("Creature — Elf", "Cycling—Discard a card.", "! Cycling—Discard a card.")]

@@ -1836,6 +1836,11 @@
     "rules.cumulativeLife": "{n} life",
     "rules.cumulativeDo": "Pay",
     "rules.cumulativeSkip": "Sacrifice it",
+    // Recover: a creature died, and a card in the graveyard can be paid for
+    "rules.recover": "Recover: pay {cost} to return {card} to your hand, or exile it",
+    "rules.recoverHalfLife": "half your life, rounded up,",
+    "rules.recoverDo": "Pay",
+    "rules.recoverSkip": "Exile it",
     "rules.payOrElse": "Pay {cost}, or {player} gets {card}'s effect (skip to not pay)",
     // Ghostly Prison: asked of an attacking player for one attacker (skip: it goes back off the front line)
     "rules.attackTax": "Pay {cost} for {card} to attack ({by}); skip to take it out of combat",
@@ -2002,6 +2007,7 @@
     "log.rules.countdown": "{card}: {kind} counter removed ({n} left)",
     "log.rules.faded": "{card} was sacrificed (no {kind} counter left to remove)",
     "log.rules.cumulativeUnpaid": "{card} was sacrificed (cumulative upkeep not paid)",
+    "log.rules.recoverUnpaid": "{card} was exiled (recover not paid)",
     "log.rules.flipped": "coin flips: {won} won, {lost} lost",
     "log.rules.decayed": "{card} was sacrificed (decayed)",
     // Discarded a card

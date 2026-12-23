@@ -287,6 +287,13 @@ public static partial class Parser
                 line = line.Remove(cul.Index, cul.Length);
             }
 
+            if (Recover(line) is { } recover)
+            {
+                keywords.Add("recover");
+                abilities.Add(recover);
+                continue;
+            }
+
             if (Vanishing(line) is { } vanishing)
             {
                 keywords.Add(line.Split(' ')[0].ToLowerInvariant());

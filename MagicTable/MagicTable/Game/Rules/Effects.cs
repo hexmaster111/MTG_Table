@@ -334,6 +334,8 @@ public sealed class EffectContext
 [JsonDerivedType(typeof(CountdownEffect), "countdown")]
 [JsonDerivedType(typeof(CumulativePayEffect), "cumulativePay")]
 [JsonDerivedType(typeof(CumulativeDeclineEffect), "cumulativeDecline")]
+[JsonDerivedType(typeof(RecoverEffect), "recover")]
+[JsonDerivedType(typeof(RecoverDeclineEffect), "recoverDecline")]
 [JsonDerivedType(typeof(FlipCoinEffect), "flipCoin")]
 [JsonDerivedType(typeof(ConditionalEffect), "if")]
 [JsonDerivedType(typeof(ShuffleSelfEffect), "shuffleSelf")]

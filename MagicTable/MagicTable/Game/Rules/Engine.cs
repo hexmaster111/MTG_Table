@@ -877,6 +877,7 @@ public static partial class Rules
         if (IsChangeling(card)) controller.DiedTypes.Add("*"); // every creature type
         Fire(g, TriggerEvent.Dies, card, controller);
         ReturnsAfterDying(g, card, controller);
+        Recovers(g, card);
         Fire(g, TriggerEvent.LeavesBattlefield, card, controller);
     }
 
@@ -1297,6 +1298,7 @@ public static partial class Rules
     public static Before Snapshot(GameState g)
     {
         g.TriggeredTogether.Clear();
+        g.TogetherSince = g.NextStamp;
         g.FromStack.Clear();
         return new(
             g.Players.SelectMany(p => p.Battlefield).Where(c => !c.Tapped).Select(c => c.CardId).ToHashSet(),
@@ -1595,7 +1597,7 @@ public static partial class Rules
             var abilities = Abilities(s);
             for (var i = 0; i < abilities.Length; i++)
             {
-                if (abilities[i].Trigger is not { Others: true } t || !Is(t) || !ModeOk(s, abilities[i]) || !TypeOk(t, s)) continue;
+                if (abilities[i].FromGraveyard || abilities[i].Trigger is not { Others: true } t || !Is(t) || !ModeOk(s, abilities[i]) || !TypeOk(t, s)) continue;
                 // MacCready: "Whenever a creature ... attacks you".
                 if (t.AttacksYou && !(card.AttackTarget == p.Seat || card.AttackTarget == null && p != controller && g.Players.Count == 2)) continue;
                 // "attacks you" (not "or a planeswalker you control"): attacking their planeswalker doesn't count.
@@ -2173,7 +2175,11 @@ public static partial class Rules
         CrimeCheck(g, seat, ab, picked);
         var ctx = new EffectContext { G = g, Seat = seat, Source = source, Answers = picked, Seed = seed, X = x, EventCardId = eventCard, EventSeat = eventSeat,
             TriggerTurn = turn == 0 ? g.Turn : turn };
-        ctx.Run(ab.Effects);
+        g.TogetherSince = g.NextStamp;
+        var outer = g.ResolvingSpell;
+        if (ab.Kind == AbilityKind.Spell) g.ResolvingSpell = source.CardId;
+        try { ctx.Run(ab.Effects); }
+        finally { g.ResolvingSpell = outer; }
         resolved?.Invoke(); // not when it was countered above
         CheckDeaths(g, ctx.Touched);
         return targets;
