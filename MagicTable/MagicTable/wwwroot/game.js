@@ -69,7 +69,7 @@ const KEYWORDS = {
     flying: ['#7cc4f5', '🪽'], reach: ['#5fae4f', '🕸️'], deathtouch: ['#a05ad8', '☠️'], trample: ['#c98a3c', '🐘'],
     first: ['#f0d060', '⚔️'], double: ['#ff9a3c', '⚔️'], vigilance: ['#f4f1e4', '👁️'], lifelink: ['#f08cb4', '❤️'], infect: ['#8fbf2f', '☣️'],
     menace: ['#d8443a', '😈'], hexproof: ['#3fc2b8', '🛡️'], shroud: ['#8aa0b0', '🌫️'], indestructible: ['#c9ced6', '💎'],
-    haste: ['#ff6a3c', '⚡'], defender: ['#8a7c6a', '🧱'], intimidate: ['#5a4a7a', '👊'], skulk: ['#4a5a4a', '🐾'],
+    haste: ['#ff6a3c', '⚡'], defender: ['#8a7c6a', '🧱'], intimidate: ['#5a4a7a', '👊'], skulk: ['#4a5a4a', '🐾'], shadow: ['#3a3550', '👤'],
     protection: ['#e8d27a', '🔰'], goaded: ['#e0402a', '🎯'], prepared: ['#b48cff', '📖'],
     allTypes: ['#d46cd0', '🧬'], noTypes: ['#77757f', '🚫'],
 };

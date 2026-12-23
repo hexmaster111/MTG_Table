@@ -1153,6 +1153,12 @@ public static partial class Rules
             return Strings.Get("error.block.protection", new { card = name, what = prot, blocker = blocker.FaceDown ? Strings.Get("card.aFaceDown") : blocker.Id.Name });
         if (HasKeyword(g, attacker, "flying") && !HasKeyword(g, blocker, "flying") && !HasKeyword(g, blocker, "reach"))
             return Strings.Get("error.block.flying", new { card = name });
+        // Shadow: creatures with it and creatures without it can't block each other.
+        var shadow = HasKeyword(g, attacker, "shadow");
+        if (shadow && !HasKeyword(g, blocker, "shadow") && !BlocksShadow(g, blocker))
+            return Strings.Get("error.block.shadow", new { card = name });
+        if (!shadow && HasKeyword(g, blocker, "shadow"))
+            return Strings.Get("error.block.byShadow", new { card = blocker.FaceDown ? Strings.Get("card.aFaceDown") : blocker.Id.Name, attacker = name });
         // Skulk: not by creatures with greater power.
         if (HasKeyword(g, attacker, "skulk") && g.TryFind(blocker.CardId) is { } bf && g.TryFind(attacker.CardId) is { } af
             && (Power(g, bf.Player, blocker) ?? 0) > (Power(g, af.Player, attacker) ?? 0))
@@ -1165,6 +1171,14 @@ public static partial class Rules
         if (HasKeyword(g, attacker, "fear") && !blocker.Type.Contains("Artifact") && !blocker.Colors.Contains('B'))
             return Strings.Get("error.block.fear", new { card = name });
         return null;
+    }
+
+    /// <summary>"Can block creatures with shadow as though it had shadow": its own ability, or an Aura's on it.</summary>
+    private static bool BlocksShadow(GameState g, GameCard blocker)
+    {
+        bool Has(GameCard c, bool attached) => !c.FaceDown && Abilities(c).Any(a => a.Kind == AbilityKind.Static
+            && a.Effects.OfType<BlocksShadowEffect>().Any(e => e.Attached == attached));
+        return Has(blocker, false) || g.Players.SelectMany(p => p.Battlefield).Any(c => c.AttachedTo == blocker.CardId && Has(c, true));
     }
 
     /// <summary>Sacrifice: to its owner's graveyard, then "whenever an opponent sacrifices a creature" triggers.</summary>

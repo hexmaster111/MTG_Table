@@ -390,6 +390,7 @@ public sealed class EffectContext
 [JsonDerivedType(typeof(TargetTaxEffect), "targetTax")]
 [JsonDerivedType(typeof(BaseStatEffect), "baseStat")]
 [JsonDerivedType(typeof(EvasionEffect), "evasion")]
+[JsonDerivedType(typeof(BlocksShadowEffect), "blocksShadow")]
 [JsonDerivedType(typeof(TokenDoubleEffect), "tokenDouble")]
 [JsonDerivedType(typeof(CounterBoostEffect), "counterBoost")]
 [JsonDerivedType(typeof(LifeBoostEffect), "lifeBoost")]

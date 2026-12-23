@@ -97,6 +97,9 @@ public static partial class Parser
         if ((m = Regex.Match(s0, $@"^Creatures with power (?<cmp>less|greater) than {self}'s power can't block it$")).Success)
             return S(new EvasionEffect { ThanSelf = true, Less = m.Groups["cmp"].Value == "less" });
 
+        // Heartwood Dryad, Wall of Diffusion; Aetherflame Wall.
+        if (Regex.IsMatch(s0, $@"^{self} can block creatures with shadow as though (?:it had|they didn't have) shadow$")) return S(new BlocksShadowEffect(false));
+
         // ---- Doubling ----
         // Doubling Season, Parallel Lives, Anointed Procession.
         if ((m = Regex.Match(s0, @"^If one or more tokens would be created(?<yours> under your control)?, twice that many of those tokens are created instead$")).Success)
@@ -123,6 +126,7 @@ public static partial class Parser
                 {
                     "is goaded" => new GoadedAttachedEffect(), // Ghoulish Impetus
                     "can't attack you or planeswalkers you control" => new CantAttackYouEffect(), // the Vows
+                    "can block creatures with shadow as though they didn't have shadow" => new BlocksShadowEffect(true), // Aether Web
                     _ => new ByHandEffect($"{m.Groups["who"].Value} creature {part}."),
                 });
             return S([.. parts]);

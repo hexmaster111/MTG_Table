@@ -20,7 +20,7 @@ public static class CardCoverage
         "first strike", "double strike", "defender", "shroud", "forestwalk", "swampwalk", "islandwalk", "mountainwalk",
         "plainswalk", "intimidate", "fear", "skulk", "decayed", "devoid", "prowess", "infect", "changeling", "convoke",
         "exploit", "enlist", "training", "evolve", "ascend", "storm", "split second", "umbra armor", "totem armor", "flash",
-        "paradigm", "extort", "undaunted",
+        "paradigm", "extort", "undaunted", "shadow",
         "partner", // only about building the deck
     };
 

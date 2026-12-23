@@ -19,6 +19,10 @@ public record EvasionEffect : Effect
     public bool ThanSelf { get; init; }
 }
 
+/// <summary>Static, on the blocker: "This creature can block creatures with shadow as though it had shadow" (Heartwood Dryad),
+/// "... as though they didn't have shadow" (Aetherflame Wall). <see cref="Attached"/>: the enchanted creature can (Aether Web).</summary>
+public record BlocksShadowEffect(bool Attached) : Effect;
+
 /// <summary>Static: Doubling Season, Parallel Lives: twice as many tokens (<see cref="AnyPlayer"/>: whoever makes them).</summary>
 public record TokenDoubleEffect(bool AnyPlayer) : Effect;
 

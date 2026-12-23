@@ -118,7 +118,7 @@ public sealed record CardFilter(string[] Types, string[] NoneOf, string Colors, 
             withCounter = wc.Groups["k"].Success ? wc.Groups["k"].Value : "*";
             phrase = phrase.Remove(wc.Index, wc.Length);
         }
-        if (Regex.Match(phrase, @" without (?<kw>flying|reach|deathtouch|trample|haste|vigilance|lifelink|defender|menace)\b") is { Success: true } wk)
+        if (Regex.Match(phrase, @" without (?<kw>flying|reach|deathtouch|trample|haste|vigilance|lifelink|defender|menace|shadow)\b") is { Success: true } wk)
         {
             withoutKw = wk.Groups["kw"].Value;
             phrase = phrase.Remove(wk.Index, wk.Length);
@@ -131,7 +131,7 @@ public sealed record CardFilter(string[] Types, string[] NoneOf, string Colors, 
         var loose = Regex.IsMatch(StatPhrase.Replace(Regex.Replace(phrase, @"with mana value \d+ or (?:less|greater)", ""), ""), @"\b(with|without|named|that|who|if|except)\b");
         // Spider Food: "artifact, enchantment, or creature with flying": the keyword is for the creatures.
         string? creatureKeyword = null;
-        if (Regex.Match(phrase, @"\bcreatures?(?: cards?)? with (?<kw>flying|reach|deathtouch|trample|haste|vigilance|lifelink|defender|menace|decayed|infect|toxic)$") is { Success: true } ckw)
+        if (Regex.Match(phrase, @"\bcreatures?(?: cards?)? with (?<kw>flying|reach|deathtouch|trample|haste|vigilance|lifelink|defender|menace|decayed|infect|toxic|shadow)$") is { Success: true } ckw)
         {
             creatureKeyword = ckw.Groups["kw"].Value;
             phrase = phrase[..(ckw.Index + ckw.Value.IndexOf(" with", StringComparison.Ordinal))];

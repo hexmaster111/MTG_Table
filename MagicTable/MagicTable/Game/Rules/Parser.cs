@@ -610,6 +610,7 @@ public static partial class Parser
         "flying", "reach", "deathtouch", "trample", "haste", "vigilance", "lifelink", "menace", "hexproof", "indestructible",
         "first", "double", "defender", "shroud", "ward", "forestwalk", "swampwalk", "islandwalk", "mountainwalk", "plainswalk",
         "intimidate", "exploit", "enlist", "training", "skulk", "protection", "decayed", "devoid", "prowess", "infect", "extort",
+        "shadow",
     ];
 
     /// <summary>"flying and first strike", "deathtouch", "ward {1}" -> ["flying", "first"]; null if not all keywords.
