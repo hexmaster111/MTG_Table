@@ -96,6 +96,9 @@ public class DeckCardTests
     [InlineData("Artifact", "{X}: You may choose a creature card in your hand whose mana cost could be paid by some amount of, or all of, the mana you spent on {X}. If you do, you may cast that card face down as a 2/2 creature spell without paying its mana cost. Activate only as a sorcery.",
         "! {X}: You may choose a creature card in your hand whose mana cost could be paid by some amount of, or all of, the mana you spent on {X}. If you do, you may cast that card face down as a 2/2 creature spell without paying its mana cost. Activate only as a sorcery.")]
     [InlineData("Enchantment", "Whenever you cast an outlaw spell with three targets, copy that spell.", "! Whenever you cast an outlaw spell with three targets, copy that spell.")]
+    // A named token with more than keywords.
+    [InlineData("Creature — Elf", "When this creature enters, create Vecna, a legendary 8/8 black Zombie God creature token with indestructible and all triggered abilities of the exiled cards.",
+        "! When this creature enters, create Vecna, a legendary 8/8 black Zombie God creature token with indestructible and all triggered abilities of the exiled cards.")]
     [InlineData("Creature — Elf", "Flying\n—\nHaste", "! (back face) Haste")]
     public void Coverage_reports_text_the_parser_skips(string type, string text, string gap) =>
         Assert.Equal([gap], Gaps(type, text));

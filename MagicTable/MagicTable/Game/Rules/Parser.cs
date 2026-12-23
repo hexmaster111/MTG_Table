@@ -3275,6 +3275,15 @@ public static partial class Parser
         // Sliversmith: "Create a 1/1 colorless Sliver artifact creature token named Metallic Sliver."
         if ((m = Regex.Match(s, @"^create an? (?<pt>\d+/\d+) [\w -]+? token named (?<name>[A-Z][\w' -]+)$", I)).Success)
             return new TokenEffect(1, $"{m.Groups["pt"].Value} {m.Groups["name"].Value}", false);
+        // Jiang Yanggu: "create Mowu, a legendary 3/3 green Dog creature token"; Sophia: "... token with trample". "It" after
+        // this is the token. Only keywords: an ability in quotes stays by hand.
+        if ((m = Regex.Match(s, @"^create (?<name>(?-i:[A-Z])[\w',& -]*?), a legendary (?<pt>\d+/\d+) (?<desc>[\w' -]+? creature) token(?: with (?<with>.+))?$", I)).Success)
+        {
+            var kws = m.Groups["with"].Success ? KeywordList(m.Groups["with"].Value) : null;
+            if (Token(m.Groups["desc"].Value) == null || m.Groups["with"].Success && kws == null) return null;
+            st.LastMade = true;
+            return new TokenEffect(1, $"{m.Groups["pt"].Value} {m.Groups["name"].Value}", false) { Keywords = kws };
+        }
         if ((m = Regex.Match(s, @"^create (?<n>\w+) (?<tapped>tapped )?(?<desc>.+?) tokens?(?: with (?<with>.+?))?(?<att> that are tapped and attacking)?$", I)).Success
             && Number(m.Groups["n"].Value) is { } tn && Token(m.Groups["desc"].Value) is { } label)
             return new TokenEffect(tn, label, m.Groups["tapped"].Success || m.Groups["att"].Success)

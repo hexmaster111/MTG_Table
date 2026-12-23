@@ -36,10 +36,17 @@
         "text": "III — Create Avacyn, a legendary 8/8 white Angel creature token with flying, vigilance, and indestructible.",
         "effects": [
           {
-            "effect": "byHand",
-            "text": "Create Avacyn, a legendary 8/8 white Angel creature token with flying, vigilance, and indestructible."
+            "effect": "token",
+            "n": 1,
+            "label": "8/8 Avacyn",
+            "keywords": [
+              "flying",
+              "vigilance",
+              "indestructible"
+            ]
           }
         ],
+        "supported": true,
         "choices": [],
         "trigger": {
           "event": "chapter",

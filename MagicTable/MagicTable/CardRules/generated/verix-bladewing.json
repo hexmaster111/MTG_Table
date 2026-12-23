@@ -24,12 +24,17 @@
             "effect": "ifKicked",
             "then": [
               {
-                "effect": "byHand",
-                "text": "create Karox Bladewing, a legendary 4/4 red Dragon creature token with flying."
+                "effect": "token",
+                "n": 1,
+                "label": "4/4 Karox Bladewing",
+                "keywords": [
+                  "flying"
+                ]
               }
             ]
           }
         ],
+        "supported": true,
         "choices": [],
         "trigger": {
           "self": true

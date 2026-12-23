@@ -21,10 +21,15 @@
         "text": "When Sophia enters, create Tiny, a legendary 2/2 green Dog Detective creature token with trample.",
         "effects": [
           {
-            "effect": "byHand",
-            "text": "create Tiny, a legendary 2/2 green Dog Detective creature token with trample."
+            "effect": "token",
+            "n": 1,
+            "label": "2/2 Tiny",
+            "keywords": [
+              "trample"
+            ]
           }
         ],
+        "supported": true,
         "choices": [],
         "trigger": {
           "self": true

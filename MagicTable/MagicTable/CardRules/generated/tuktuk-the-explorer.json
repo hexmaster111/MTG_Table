@@ -21,10 +21,12 @@
         "text": "When Tuktuk the Explorer dies, create Tuktuk the Returned, a legendary 5/5 colorless Goblin Golem artifact creature token.",
         "effects": [
           {
-            "effect": "byHand",
-            "text": "create Tuktuk the Returned, a legendary 5/5 colorless Goblin Golem artifact creature token."
+            "effect": "token",
+            "n": 1,
+            "label": "5/5 Tuktuk the Returned"
           }
         ],
+        "supported": true,
         "choices": [],
         "trigger": {
           "event": "dies",

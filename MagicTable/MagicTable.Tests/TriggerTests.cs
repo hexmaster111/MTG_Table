@@ -313,4 +313,35 @@ public class TriggerTests
         Assert.Equal(4, t.Power(bears));
         Assert.False(bears.Tapped);
     }
+
+    [Fact]
+    public void JiangYanggu_MakesMowu_AndUntapsTokens()
+    {
+        var t = new TestGame(["Jiang Yanggu, Never Alone", "Grizzly Bears"]);
+        var bears = t.Play(t.A, "Grizzly Bears");
+        var jiang = t.Play(t.A, "Jiang Yanggu, Never Alone");
+        Assert.True(t.PendingFrom(jiang).Of.Supported);
+        t.Resolve(jiang);
+        var mowu = t.A.Battlefield.Single(c => c.IsToken);
+        Assert.Equal("Mowu", mowu.Id.Name);
+        Assert.Equal("Token Legendary Creature — Dog", mowu.Type);
+        Assert.Equal((3, 3), (t.Power(mowu), t.Toughness(mowu)));
+
+        mowu.Tapped = bears.Tapped = true;
+        Rules.TurnEvent(t.G, TriggerEvent.EndStep, 1);
+        t.Resolve(jiang);
+        Assert.False(mowu.Tapped);
+        Assert.True(bears.Tapped);
+    }
+
+    [Fact]
+    public void SophiaDoggedDetective_MakesTinyWithTrample()
+    {
+        var t = new TestGame(["Sophia, Dogged Detective"]);
+        t.Resolve(t.Play(t.A, "Sophia, Dogged Detective"));
+        var tiny = t.A.Battlefield.Single(c => c.IsToken);
+        Assert.Equal("Tiny", tiny.Id.Name);
+        Assert.Equal((2, 2), (t.Power(tiny), t.Toughness(tiny)));
+        Assert.Contains("trample", tiny.Info.Keywords);
+    }
 }
