@@ -987,7 +987,7 @@ public static partial class Rules
     public static string[] KeywordsOf(GameState g, GameCard c) =>
         c.Info.Keywords.Concat(c.TempKeywords).Concat(c.AnimatedKeywords).Concat(GrantedKeywords(g, c)).Distinct().Where(k => !LostKeyword(g, c, k)).ToArray();
 
-    /// <summary>How many instances of a keyword it has, for keywords that trigger once for each (prowess): every one
+    /// <summary>How many instances of a keyword it has, for keywords that trigger once for each (prowess, extort): every one
     /// printed, gained and given by another card.</summary>
     public static int KeywordCount(GameState g, GameCard c, string keyword) =>
         LostKeyword(g, c, keyword) ? 0 : c.Info.Keywords.Concat(c.TempKeywords).Concat(c.AnimatedKeywords).Concat(GrantedKeywords(g, c)).Count(k => k == keyword);
@@ -1192,6 +1192,7 @@ public static partial class Rules
         else caster.OtherSpellsThisTurn++;
         Fire(g, TriggerEvent.Cast, card, caster);
         Prowess(g, card, caster);
+        Extort(g, card, caster);
         // Vivien's −2: the next creature spell this turn finds one with lesser mana value.
         caster.NextCastSearches.RemoveAll(n => n.Turn != g.Turn);
         if (caster.NextCastSearches.FindIndex(n => n.Filter.Matches(card)) is >= 0 and var ni)
@@ -1248,6 +1249,20 @@ public static partial class Rules
     /// <summary>One ability for all of them, so a creature's waiting instances count as the same (<see cref="SameAs"/>).</summary>
     private static readonly Ability ProwessAbility =
         new(AbilityKind.Triggered, Strings.Get("rules.prowess"), [new PumpEffect(1, 1, new CardRef(Self: true))], true, []);
+
+    /// <summary>Extort: "Whenever you cast a spell, you may pay {W/B}. If you do, each opponent loses 1 life and you gain
+    /// that much life." Any spell, and on any permanent (Blind Obedience). Like <see cref="Prowess"/>, each instance
+    /// triggers separately and a permanent spell doesn't see itself being cast.</summary>
+    private static void Extort(GameState g, GameCard spell, GamePlayer caster)
+    {
+        foreach (var c in caster.Battlefield.Where(c => c != spell).ToList())
+            for (var n = KeywordCount(g, c, "extort"); n > 0; n--)
+                Custom(g, caster.Seat, c, ExtortAbility);
+    }
+
+    private static readonly Ability ExtortAbility =
+        new(AbilityKind.Triggered, Strings.Get("rules.extort"),
+            [new PayEffect("{W/B}"), new LifeEffect(Who.EachOpponent, -1), new GainEqualEffect(false)], true, [], Optional: true);
 
     /// <summary>The battlefield before an action: cards untapped, cards face down; the cards in each graveyard. See
     /// <see cref="AfterAction"/>.</summary>
@@ -1769,13 +1784,19 @@ public static partial class Rules
         var n = 1;
         foreach (var p in same.Skip(1))
         {
-            if (!g.Pending.Contains(p)) continue;
+            var at = g.Pending.IndexOf(p);
+            if (at < 0) continue;
             try
             {
                 Resolve(g, seat, p.Id, answers, skip, seed + n);
                 n++;
             }
-            catch (GameRuleException) { break; } // targets gone: the rest wait
+            catch (GameRuleException)
+            {
+                // Targets gone, or no mana left to pay (extort): it and the rest wait.
+                if (!g.Pending.Contains(p)) g.Pending.Insert(Math.Min(at, g.Pending.Count), p);
+                break;
+            }
         }
         return n == 1 ? log : Strings.Get("log.rules.times", new { text = log, n });
     }

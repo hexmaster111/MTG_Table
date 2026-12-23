@@ -579,3 +579,6 @@ Blood Artist
 Cosmic Intervention
 Flaying Tendrils
 Malicious Eclipse
+Crypt Ghast
+Pontiff of Blight
+Blind Obedience

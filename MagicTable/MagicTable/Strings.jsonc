@@ -423,6 +423,7 @@
     "rules.putFromHand": "You may put a {what} with mana value {n} or less from your hand onto the battlefield tapped and attacking",
     "rules.punisher": "{card} deals {n} damage to {target} unless you take it: resolve to take {n} damage yourself, skip to have {target} take it",
     "rules.prowess": "Prowess: +1/+1 until end of turn",
+    "rules.extort": "Extort: you may pay {W/B}. If you do, each opponent loses 1 life and you gain that much life",
     "rules.training": "Training: a +1/+1 counter if it attacks with another creature with greater power",
     "rules.vote": "{card}: vote (secretly) for up to one creature",
     "rules.voteFor": "a creature to vote for",

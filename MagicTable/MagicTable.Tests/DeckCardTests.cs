@@ -53,6 +53,7 @@ public class DeckCardTests
     [InlineData("Instant", "Kicker {2}\nBuyback {4}\nDraw a card.", "! Buyback {4}")]
     [InlineData("Creature — Elf", "Opponent dredge 4", "! Opponent dredge 4")]
     [InlineData("Creature — Elf", "Made-up keyword", "! Made-up keyword")]
+    [InlineData("Creature — Elf", "Extort {2}", "! Extort {2}")]
     [InlineData("Land", "{T}, Sacrifice a creature: Add {B}{B}. Spend this mana only to cast Elf spells.", "! {T}, Sacrifice a creature: Add {B}{B}. Spend this mana only to cast Elf spells.")]
     [InlineData("Land", "{T}, Sacrifice a creature, Exile a card you own: Add {B}{B}.", "! {T}, Sacrifice a creature, Exile a card you own: Add {B}{B}.")]
     [InlineData("Artifact", "{1}, {T}: Add {B}{G}. Spend this mana only to cast Elf spells.", "! {1}, {T}: Add {B}{G}. Spend this mana only to cast Elf spells.")]

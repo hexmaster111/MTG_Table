@@ -603,13 +603,13 @@ public static partial class Parser
     private static int Roman(string r) => r switch { "I" => 1, "II" => 2, "III" => 3, "IV" => 4, "V" => 5, "VI" => 6, "VII" => 7, _ => 0 };
 
     /// <summary>Keywords kept as often as they're printed ("Prowess, prowess"): each one triggers.</summary>
-    private static readonly HashSet<string> EachInstanceCounts = ["prowess"];
+    private static readonly HashSet<string> EachInstanceCounts = ["prowess", "extort"];
 
     private static readonly HashSet<string> KnownKeywords =
     [
         "flying", "reach", "deathtouch", "trample", "haste", "vigilance", "lifelink", "menace", "hexproof", "indestructible",
         "first", "double", "defender", "shroud", "ward", "forestwalk", "swampwalk", "islandwalk", "mountainwalk", "plainswalk",
-        "intimidate", "exploit", "enlist", "training", "skulk", "protection", "decayed", "devoid", "prowess", "infect",
+        "intimidate", "exploit", "enlist", "training", "skulk", "protection", "decayed", "devoid", "prowess", "infect", "extort",
     ];
 
     /// <summary>"flying and first strike", "deathtouch", "ward {1}" -> ["flying", "first"]; null if not all keywords.

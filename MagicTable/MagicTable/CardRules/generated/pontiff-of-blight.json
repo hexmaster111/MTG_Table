@@ -19,7 +19,24 @@
       {
         "kind": "static",
         "text": "Other creatures you control have extort.",
-        "effects": [],
+        "effects": [
+          {
+            "effect": "grantKeyword",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "other": true,
+            "keywords": [
+              "extort"
+            ]
+          }
+        ],
+        "supported": true,
         "choices": []
       }
     ],
