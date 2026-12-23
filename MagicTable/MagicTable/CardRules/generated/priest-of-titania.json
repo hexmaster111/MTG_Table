@@ -16,7 +16,51 @@
     "toughness": "1",
     "produces": "G",
     "manaCost": "{1}{G}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{T}: Add {G} for each Elf on the battlefield.",
+        "effects": [
+          {
+            "effect": "recountX",
+            "from": {
+              "yours": {
+                "types": [
+                  "Elf"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              },
+              "allPlayers": true
+            }
+          },
+          {
+            "effect": "addMana",
+            "units": "G",
+            "perX": true
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "tap": true
+        },
+        "xFrom": {
+          "yours": {
+            "types": [
+              "Elf"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "allPlayers": true
+        }
+      }
+    ],
     "colors": "G",
-    "manaValue": 2
+    "manaValue": 2,
+    "freeMana": ""
   }
 }

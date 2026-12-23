@@ -4,7 +4,8 @@ namespace MagicTable.Game;
 /// Mana abilities that cost mana (<see cref="Ability.PaidMana"/>): "{1}, {T}: Add {B}{G}." (the Signets, Darkwater
 /// Catacombs), "{B/G}, {T}: Add {B}{B}, {B}{G}, or {G}{G}." (Twilight Mire), "{2}, {T}: Add {B} for each Swamp you control."
 /// (Cabal Coffers); and ones that tap something else: "{T}, Tap an untapped creature you control: Add one mana of any
-/// color." (Holdout Settlement, Jaspera Sentinel). Used by hand they are activated abilities, whose mana goes to the pool. The automatic payment uses
+/// color." (Holdout Settlement, Jaspera Sentinel); and ones that cost only the tap but make a counted amount: "{T}: Add X mana
+/// of any one color, where X is the number of Allies you control." (Harabaz Druid). Used by hand they are activated abilities, whose mana goes to the pool. The automatic payment uses
 /// them when the other sources can't pay without: their costs are paid from those sources, or from each other's mana, and
 /// what they tap is something the payment doesn't tap for mana.
 /// </summary>
@@ -24,7 +25,7 @@ public static partial class ManaPayment
         public GameCard[] Helpers { get; init; } = [];
     }
 
-    /// <summary>The mana abilities of <paramref name="c"/> that cost mana, as they are now (Cabal Coffers counts Swamps).</summary>
+    /// <summary>The mana abilities of <paramref name="c"/> that are paid for or counted (<see cref="Ability.PaidMana"/>), as they are now (Cabal Coffers counts Swamps).</summary>
     public static PaidOption[] PaidOptions(GameState g, GamePlayer p, GameCard c)
     {
         if (c.FaceDown) return [];

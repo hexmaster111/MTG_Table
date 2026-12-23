@@ -39,9 +39,49 @@
         ],
         "supported": true,
         "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "{T}: Add {G} for each Elf you control.",
+        "effects": [
+          {
+            "effect": "recountX",
+            "from": {
+              "yours": {
+                "types": [
+                  "Elf"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              }
+            }
+          },
+          {
+            "effect": "addMana",
+            "units": "G",
+            "perX": true
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "tap": true
+        },
+        "xFrom": {
+          "yours": {
+            "types": [
+              "Elf"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          }
+        }
       }
     ],
     "colors": "G",
-    "manaValue": 3
+    "manaValue": 3,
+    "freeMana": ""
   }
 }

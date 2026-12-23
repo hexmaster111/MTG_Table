@@ -454,7 +454,9 @@ public static partial class Parser
                 }
                 // Golgari Signet, Darkwater Catacombs, Cabal Coffers: "{1}, {T}: Add {B}{G}.": an ability to use, and one the
                 // automatic payment can pay for. So is Holdout Settlement's "{T}, Tap an untapped creature you control: Add ...".
-                if (Regex.IsMatch(line, @"^(?:(?:\{[^}TQ]+\})+, \{T\}|\{T\}, Tap (?:an|two|three|four|five) untapped [^:,]+ you control): Add [^.]+\.$") && ActivatedSplit(line) is { } pms
+                // Harabaz Druid, Elvish Archdruid, Viridian Joiner: "{T}: Add X mana of any one color, where X is ...", "{T}: Add
+                // {G} for each Elf you control.", "{T}: Add an amount of {G} equal to ...": the same, for how much they make.
+                if (Regex.IsMatch(line, @"^(?:(?:\{[^}TQ]+\})+, \{T\}|\{T\}, Tap (?:an|two|three|four|five) untapped [^:,]+ you control): Add [^.]+\.$|^\{T\}: Add (?:X mana of any one colou?r, where X is|\{[WUBRGC]\} for each|an amount of \{[WUBRGC]\} equal to) [^.]+\.$") && ActivatedSplit(line) is { } pms
                     && Activated(line, pms.Cost, pms.Effect, self) is { PaidMana: not null } paidAbility)
                 {
                     abilities.Add(paidAbility);
@@ -931,6 +933,8 @@ public static partial class Parser
             effectText = effectText.Remove(nm.Index, nm.Length);
         }
         var (effects, all, ok, optional, x) = Effects(effectText, self, choices.Count, choices);
+        // Viridian Joiner, Kami of Whispered Hopes: "this creature's power": no trigger's card here, so its own.
+        if (x is { EventPower: true } && effectText.Contains("this creature's power")) x = new XCount { SelfPower = true };
         return new Ability(AbilityKind.Activated, line, effects, ok, all, cost, Optional: optional, XFrom: x)
             { OnlyIf = onlyIf, MaxPerTurn = maxPerTurn, FromGraveyard = effects.Any(e => e is ReturnSelfEffect or ReturnSelfToHandEffect) };
     }

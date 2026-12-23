@@ -486,12 +486,14 @@ public sealed record Ability(AbilityKind Kind, string Text, Effect[] Effects, bo
     public bool Secret { get; init; }
     public bool Searches => Effects.Any(e => e is SearchEffect);
     /// <summary>A mana ability that costs only mana and tapping the card ("{1}, {T}: Add {B}{G}."), or tapping it and other
-    /// permanents ("{T}, Tap an untapped creature you control: Add one mana of any color."): the mana it makes. The
+    /// permanents ("{T}, Tap an untapped creature you control: Add one mana of any color."); or one that costs only tapping it, for an amount counted
+    /// from the game ("{T}: Add X mana of any one color, where X is the number of Allies you control."): the mana it makes. The
     /// automatic payment uses these too (ManaPayment.PaidOptions).</summary>
     [JsonIgnore]
     public AddManaEffect? PaidMana =>
         this is { Kind: AbilityKind.Activated, Supported: true, OnlyIf: null, MaxPerTurn: 0, FromHand: false, FromGraveyard: false, Effects: [.. var before, AddManaEffect { PerCounter: null } made] }
-        && Cost is { Tap: true } && (Cost.Mana is { Length: > 0 } || Cost.TapOthers is { Filter.Loose: false, CrewPower: 0 }) && Cost.Mana?.Contains('X') != true
+        && Cost is { Tap: true } && (Cost.Mana is { Length: > 0 } || Cost.TapOthers is { Filter.Loose: false, CrewPower: 0 }
+            || Cost.TapOthers == null && made.PerX && XFrom is { FromCost: false, FromEvent: false }) && Cost.Mana?.Contains('X') != true
         && before.All(e => e is RecountXEffect) && Cost == new AbilityCost(Cost.Mana, true, 0, false, false, 0, TapOthers: Cost.TapOthers) ? made : null;
     /// <summary>An ability that taps the card only to add mana, whatever else it costs: <see cref="PaidMana"/>, and "{T},
     /// Sacrifice a creature: Add {B}{B}." (Phyrexian Tower).</summary>
