@@ -304,6 +304,8 @@ public sealed class GameCard
     /// gains life equal to its toughness").</summary>
     public int LastToughness;
     public int? LastController;
+    /// <summary>"undying" and "persist", those it had when it last left the battlefield.</summary>
+    public string[] LastReturns = [];
 
     /// <summary>Cards it exiled "until this leaves the battlefield" (Conclave Tribunal): they come back as it leaves.</summary>
     public List<int> UntilLeaves = [];

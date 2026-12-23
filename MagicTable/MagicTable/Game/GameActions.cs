@@ -231,6 +231,7 @@ public record MoveAction(int CardId, Zone To, int? ToSeat = null, bool Bottom = 
             card.LastController = from.Seat;
             card.LastCounters = new(card.Counters);
             card.LastChosenMode = card.ChosenMode;
+            card.LastReturns = Rules.ReturnsWhenDying(g, card);
             card.LastAttachments = g.AttachedTo(from, card).Select(a => a.CardId).ToArray();
         }
         if (To == Zone.Graveyard && fromZone != Zone.Graveyard && !card.IsToken && (card.Printed?.Info ?? card.Real).FrontType.Contains("Creature"))
@@ -567,13 +568,7 @@ public record CounterAction(int CardId, string Counter, int Delta) : GameAction
 
         var had = card.Counters.GetValueOrDefault(name);
         card.Counters[name] = had + Delta;
-        var opposite = name switch { "+1/+1" => "-1/-1", "-1/-1" => "+1/+1", _ => null };
-        if (opposite != null && card.Counters.GetValueOrDefault(opposite) > 0 && card.Counters[name] > 0)
-        {
-            var cancel = Math.Min(card.Counters[name], card.Counters[opposite]);
-            card.Counters[name] -= cancel;
-            card.Counters[opposite] -= cancel;
-        }
+        Rules.CancelCounters(card);
         foreach (var k in card.Counters.Where(kv => kv.Value <= 0 && kv.Key != "loyalty").Select(kv => kv.Key).ToList())
             card.Counters.Remove(k);
         Rules.CountersRemoved(g, card, name, had);

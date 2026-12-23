@@ -876,6 +876,7 @@ public static partial class Rules
         foreach (var t in Subtypes(card)) controller.DiedTypes.Add(t);
         if (IsChangeling(card)) controller.DiedTypes.Add("*"); // every creature type
         Fire(g, TriggerEvent.Dies, card, controller);
+        ReturnsAfterDying(g, card, controller);
         Fire(g, TriggerEvent.LeavesBattlefield, card, controller);
     }
 

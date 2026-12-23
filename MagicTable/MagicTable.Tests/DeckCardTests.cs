@@ -51,6 +51,7 @@ public class DeckCardTests
     [InlineData("Creature — Elf", "Cycling—Discard a card.", "! Cycling—Discard a card.")]
     [InlineData("Creature — Elf", "Shadow, banding", "! banding")]
     [InlineData("Creature — Elf", "Shadow {2}", "! Shadow {2}")]
+    [InlineData("Creature — Elf", "Undying {2}", "! Undying {2}")]
     [InlineData("Creature — Elf", "Evoke—Celebrate an opponent.", "! Evoke—Celebrate an opponent.")]
     [InlineData("Instant", "Draw a card.\nFlashback—{1}{R}, Behold three Elementals.", "! Flashback—{1}{R}, Behold three Elementals.")]
     [InlineData("Instant", "Draw a card.\nFlashback—{R}{R}, Discard X cards.", "! Flashback—{R}{R}, Discard X cards.")]

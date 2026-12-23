@@ -191,6 +191,7 @@ public sealed class EffectContext
 [JsonDerivedType(typeof(IfCastEffect), "ifCast")]
 [JsonDerivedType(typeof(GrantKeywordEffect), "grantKeyword")]
 [JsonDerivedType(typeof(GainKeywordsEffect), "gainKeywords")]
+[JsonDerivedType(typeof(ReturnDiedEffect), "returnDied")]
 [JsonDerivedType(typeof(NothingEffect), "nothing")]
 [JsonDerivedType(typeof(ChosenEffect), "chosen")]
 [JsonDerivedType(typeof(RevealHandEffect), "revealHand")]

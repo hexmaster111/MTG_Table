@@ -17,15 +17,32 @@
         "text": "{T}: Choose any number of target creatures. Each of those creatures gains persist until end of turn.",
         "effects": [
           {
-            "effect": "byHand",
-            "text": "Choose any number of target creatures."
-          },
-          {
-            "effect": "byHand",
-            "text": "Each of those creatures gains persist until end of turn."
+            "effect": "gainKeywords",
+            "who": {
+              "slot": 0
+            },
+            "keywords": [
+              "persist"
+            ]
           }
         ],
-        "choices": [],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "any number of target creatures",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "max": 99
+          }
+        ],
         "cost": {
           "tap": true
         }

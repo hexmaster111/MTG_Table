@@ -423,7 +423,7 @@ public static partial class Parser
             var may = Regex.IsMatch(text, @"^you may ", I);
             if (may) text = text[8..];
             var before = st.Choices.Count;
-            if ((FaceDownChunk(text, st) ?? ForetellChunk(text, st) ?? ExileInsteadChunk(text) ?? PilesChunk(text, st) ?? ChunkText(text, st)) is { } e) return (e, k, may);
+            if ((FaceDownChunk(text, st) ?? ForetellChunk(text, st) ?? ExileInsteadChunk(text) ?? PilesChunk(text, st) ?? EachChosenGainsChunk(text, st) ?? ChunkText(text, st)) is { } e) return (e, k, may);
             st.Choices.RemoveRange(before, st.Choices.Count - before);
         }
         return null;
