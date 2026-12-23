@@ -594,6 +594,9 @@ body.phone #game h2 { font-size: 1.05rem; }
 .cols-picker button:first-child { border-radius: 8px 0 0 8px; }
 .cols-picker button:last-child { border-radius: 0 8px 8px 0; }
 .cols-picker button.on { background: var(--gold); color: #222; border-color: var(--gold); font-weight: 600; }
+.hand-tools { display: flex; align-items: center; gap: .5rem; flex: none; }
+#hand-sort { padding: .35rem .7rem; white-space: nowrap; touch-action: manipulation; }
+#hand-sort.on { background: var(--gold); color: #222; border-color: var(--gold); font-weight: 600; }
 .hand .card { cursor: pointer; }
 #game-log { margin: 0; padding: 0; max-height: 14rem; overflow-y: auto; font-size: .9rem; }
 .sheet {
@@ -673,6 +676,7 @@ body.phone #game h2 { font-size: 1.05rem; }
     position: absolute; left: 0; right: 0; top: 0; z-index: 3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     background: #c4402f; color: #fff; font-size: .7rem; font-weight: 800; text-align: center; border-radius: 4px 4px 0 0;
 }
+.sheet .card .attack-to.block-to { background: #2f6db5; }
 
 /* Table: a player is looking at their library on their phone. */
 .zone.browsing .mini { outline: 2px solid #5b9be0; outline-offset: 1px; animation: browsing-pulse 1.6s ease-in-out infinite; }
@@ -1436,6 +1440,22 @@ html.couch #turn { font-size: 1.3rem; }
 @keyframes holding-glow { 50% { box-shadow: 0 0 1.6rem rgb(224 149 90 / .7); } }
 @media (prefers-reduced-motion: reduce) {
     .seat.phone-busy::after, .seat.holding, .zone.browsing .mini { animation: none; }
+}
+
+/* ---- Tablet layout for the hand (/seat/N on a tablet; seat.js applyLayout: html.hand-tablet) ----
+   The whole width is used: the hand, large, with the battlefield under it, and everything else in a column beside them
+   (under them when the tablet is held upright). On a phone the wrappers do nothing. */
+.game-cols, .game-side, .game-main { display: contents; }
+html.hand-tablet body.phone:has(#game:not([hidden])) { max-width: none; }
+html.hand-tablet .game-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; align-items: start; }
+html.hand-tablet :is(.game-side, .game-main) { display: flex; flex-direction: column; gap: .75rem; min-width: 0; }
+html.hand-tablet .bar-phases .phase { padding: .5rem 0; font-size: .9rem; }
+html.hand-tablet #game .options button { min-height: 2.9rem; }
+@media (orientation: landscape) {
+    /* Two side boxes in the right column, the second taking what height is left. */
+    html.hand-tablet .game-cols { grid-template-columns: minmax(0, 1fr) clamp(17rem, 28vw, 24rem); grid-template-rows: auto 1fr; }
+    html.hand-tablet .game-main { grid-column: 1; grid-row: 1 / 3; }
+    html.hand-tablet .game-side { grid-column: 2; }
 }
 
 /* ---- Phone: guided layout (seat.js applyLayout: html.guided, html[data-tab]) ---- */

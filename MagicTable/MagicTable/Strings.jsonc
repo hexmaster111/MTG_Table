@@ -557,6 +557,8 @@
     "batch.moved": "moved",
     // Selected cards attacked a player
     "batch.attacked": "attacked {name} with",
+    // Selected cards blocked an attacker (or several)
+    "batch.blocked": "blocked {name} with",
     // Selected cards were given to another player
     "batch.gaveControl": "gave {name} control of",
     // Selected cards were dropped on a zone
@@ -835,7 +837,6 @@
     "combat.dropOnWalker": "Drop an attacker here to attack {name}",
     "combat.blockName": "🛡 Block {name}",
     "combat.leave": "Leave combat (back to its spot)",
-    "combat.phoneBlockHelp": "To block, open one of your creatures (Battlefield below) and pick the attacker.",
     // Phone: the Attack sheet (Actions → Attack…), several creatures at once
     "attack.open": "⚔ Attack…",
     "attack.title": "Attack",
@@ -854,6 +855,25 @@
     // Shows / hides the picked opponent's battlefield on the Attack sheet
     "attack.peekShow": "👁 See {name}'s cards",
     "attack.peekHide": "Hide {name}'s cards",
+    // Phone: the Block sheet (Actions → Block…, or the Combat panel), several blockers at once
+    "block.open": "🛡 Block…",
+    "block.title": "Block",
+    "block.yourTurn": "It's your turn: the other players block.",
+    "block.noAttackers": "Nobody is attacking you.",
+    "block.who": "Block which attacker (tap to pick)",
+    "block.with": "With (tap to pick)",
+    "block.none": "No creatures that could block.",
+    "block.already": "Blocking (tap to pull back)",
+    "block.pullBack": "{name} → {target} ✕",
+    "block.go": "Block {name} with {n}",
+    // Creatures picked for more than one attacker: {who} "Hill Giant ×2, Serra Angel ×1"
+    "block.goMany": "Block with {n} ({who})",
+    "block.manyHelp": "Pick an attacker, tap creatures to block it, then pick the next attacker: one Block sends them all.",
+    "block.clear": "Pick none",
+    // On an attacker: how many creatures block it, counting the ones picked
+    "block.count": "🛡 {n}",
+    // Several attackers with the same name, told apart by number
+    "block.nth": "{name} #{n}",
     // Something was chosen for a card as it entered ("Spells of the chosen type cost 1 less")
     "card.chosenTitle": "Chosen: {chosen}",
     "card.chosenLine": "Chosen: {chosen}",
@@ -1146,6 +1166,8 @@
     "layout.toClassic": "Classic layout",
     // Game bar button: switch to the guided layout (tabs, next step card, quick actions)
     "layout.toGuided": "Guided layout",
+    // Game bar button on a tablet: switch to the tablet layout (the whole hand large, the rest beside it)
+    "layout.toTablet": "Tablet layout",
     // Icon on the layout button in the game bar
     "layout.icon": "▤",
     // Setup screen: which phone layout to use in the game
@@ -1154,6 +1176,8 @@
     "layout.guided": "Guided",
     // Setup screen choice: classic layout
     "layout.classic": "Classic",
+    // Setup screen choice, on a tablet only: tablet layout
+    "layout.tablet": "Tablet",
     // Bottom tab: next step, hand, quick actions
     "tab.play": "Play",
     // Bottom tab: battlefields and other open zones
@@ -1181,6 +1205,8 @@
     "browsing.pick": "Picking cards",
     // Phone has the Attack sheet open (shown on the table)
     "browsing.attack": "Planning an attack",
+    // Phone has the Block sheet open (shown on the table)
+    "browsing.block": "Choosing blockers",
     // Table: a player is responding to the spell on the stack, so it waits on them
     "table.holding": "Responding",
     // Log heading
@@ -1191,6 +1217,8 @@
     "log.showLess": "Show less",
     // Hand heading
     "hand.heading": "Hand",
+    // Button by the hand heading, on or off: sort the hand by card type (off: the order drawn)
+    "hand.sortByType": "By type",
     // Draw the opening hand
     "hand.openingHand": "Draw opening hand (7)",
     // Library heading

@@ -31,7 +31,7 @@
     <button id="ready" class="primary ready-button"></button>
     <!-- Guided (tabs, next step card, quick actions) or classic (one long page); remembered on this phone. -->
     <div class="layout-pick"><span data-t="layout.setupLabel"></span>
-        <div class="cols-picker"><button data-layout="guided" data-t="layout.guided"></button><button data-layout="classic" data-t="layout.classic"></button></div></div>
+        <div class="cols-picker"><button data-layout="guided" data-t="layout.guided"></button><button data-layout="classic" data-t="layout.classic"></button><button data-layout="tablet" data-t="layout.tablet"></button></div></div>
     <!-- The game that just ended (after New Game), and the table's records. -->
     <div class="options"><button id="last-stats" data-t="stats.button"></button></div>
 
@@ -89,6 +89,10 @@
         </div>
     </header>
 
+    <!-- Tablet layout: the hand and battlefield in a wide column (.game-main), the rest beside it (.game-side). On a
+         phone these wrappers aren't there (display: contents): one column, in this order. -->
+    <div class="game-cols">
+    <div class="game-side">
     <!-- Out of the game, or looking like it (no life left): say so, with the button to go out / come back. -->
     <section id="dead-section" class="panel dead-banner" data-tab="all" hidden></section>
 
@@ -118,10 +122,15 @@
         <div id="hints"></div>
     </section>
 
+    </div>
+    <div class="game-main">
     <section id="hand-section" class="panel" data-tab="play">
         <div class="row-between">
             <h2><span data-t="hand.heading"></span> <span id="hand-count" class="muted"></span></h2>
-            <div id="hand-cols"></div>
+            <div class="hand-tools">
+                <button id="hand-sort" data-hand-sort data-t="hand.sortByType"></button>
+                <div id="hand-cols"></div>
+            </div>
         </div>
         <div id="hand-start" class="options"></div>
         <div id="hand" class="hand"></div>
@@ -140,6 +149,8 @@
         </div>
         <div id="bf-view"></div>
     </section>
+    </div>
+    <div class="game-side">
 
     <section class="panel" data-tab="more">
         <h2><span data-t="library.heading"></span> <span id="lib-count" class="muted"></span></h2>
@@ -152,6 +163,7 @@
         <div id="dice-tray"></div>
         <div class="options">
             <button id="attack-open" data-t="attack.open"></button>
+            <button id="block-open" data-t="block.open"></button>
             <button id="pick-open" data-t="pick.open"></button>
             <button id="token-open" class="primary" data-t="tokens.create"></button>
             <button id="stats-open" data-t="stats.button"></button>
@@ -174,6 +186,8 @@
         <div class="row-between"><h2 data-t="log.heading"></h2><button id="log-more" class="small"></button></div>
         <ol id="game-log"></ol>
     </section>
+    </div>
+    </div>
 
     <!-- Guided layout, pinned to the bottom (the thumb's reach): what was just done with Undo, the actions used most
          on this phone, and the tabs. -->

@@ -352,7 +352,7 @@ public static class TableGame
     /// Not an action: not logged, not undone. Cleared when that phone disconnects.
     /// </summary>
     /// <param name="kind">"search", "top" (look at the top <paramref name="count"/>) or "scry"; "attack": the phone
-    /// opened its Attack sheet (a player tablet following the turn then shows the whole table); "choose" (targets or
+    /// opened its Attack sheet (a player tablet following the turn then shows the whole table); "block" (its Block sheet), "choose" (targets or
     /// options), "card" (a card from their hand open), "tokens" or "pick": what kind of thing the phone is busy with,
     /// shown on the table without saying which card.</param>
     public static string? SetBrowsing(int seat, string? kind, int count)
@@ -369,7 +369,7 @@ public static class TableGame
                 "top" => Strings.Get("browsing.top", new { n = Math.Clamp(count, 1, 100) }),
                 "scry" => Strings.Get("browsing.scry", new { n = Math.Clamp(count, 1, 100) }),
                 // What kind of thing the phone is busy with, never which card.
-                "attack" or "choose" or "card" or "tokens" or "pick" => Strings.Get($"browsing.{kind}"),
+                "attack" or "block" or "choose" or "card" or "tokens" or "pick" => Strings.Get($"browsing.{kind}"),
                 _ => throw new GameRuleException(Strings.Get("error.unknownKind")),
             };
             if (_browsing.GetValueOrDefault(seat) == text && _attackSheet.Contains(seat) == attack) return null;

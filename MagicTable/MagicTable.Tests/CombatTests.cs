@@ -42,6 +42,29 @@ public class CombatTests
         Assert.True(t.A.Life < 20);
     }
 
+    /// <summary>The phone's Block sheet sends its blocks as one batch, for several attackers.</summary>
+    [Fact]
+    public void BatchOfBlocks_EachBlocksItsAttacker_NoDamageGetsThrough()
+    {
+        var t = new TestGame(["Hill Giant", "Grizzly Bears", "Hornet Nest"], ["Hill Giant", "Grizzly Bears"]);
+        var blockers = new[] { "Hill Giant", "Grizzly Bears", "Hornet Nest" }.Select(n => t.Play(t.A, n)).ToArray();
+        var giant = t.Play(t.B, "Hill Giant");
+        var bears = t.Play(t.B, "Grizzly Bears");
+        t.TurnOf(2);
+        t.Attack(giant, t.A);
+        t.Attack(bears, t.A);
+        t.Do(1, new BatchAction([
+            new PlaceAction(blockers[0].CardId, 1 / 3.0, 0.16, Blocks: giant.CardId),
+            new PlaceAction(blockers[1].CardId, 2 / 3.0, 0.16, Blocks: giant.CardId),
+            new PlaceAction(blockers[2].CardId, 0.5, 0.16, Blocks: bears.CardId)]));
+
+        Assert.Equal([giant.CardId, giant.CardId, bears.CardId], blockers.Select(b => b.Blocking));
+        Assert.All(blockers, b => Assert.False(b.Tapped));
+        t.CombatDamage();
+        Assert.Equal(20, t.A.Life);
+        Assert.Equal(Zone.Graveyard, t.ZoneOf(giant));
+    }
+
     [Fact]
     public void HornetNest_MakesAnInsectPerDamage()
     {

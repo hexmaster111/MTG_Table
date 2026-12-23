@@ -119,6 +119,95 @@ public class AutoPlaceTests
         Assert.False(ring.InCombat);
     }
 
+    private static readonly string[] MixedDeck =
+        [.. Enumerable.Repeat("Grizzly Bears", 8), .. Enumerable.Repeat("Sol Ring", 5), .. Enumerable.Repeat("Hardened Scales", 5), "Jace Beleren", "Liliana, Dreadhorde General"];
+
+    /// <summary>Along the rows, front row first: creatures, other types, artifacts, enchantments.</summary>
+    private static void AssertInOrder(GamePlayer p, IReadOnlyList<GameCard> cards)
+    {
+        var top = cards.Min(c => c.Y);
+        var areas = cards.OrderBy(c => Math.Round((c.Y - top) / (0.22 * p.Zoom))).ThenBy(c => c.X).Select(GameState.AreaOf).ToList();
+        Assert.Equal(areas.Order(), areas);
+    }
+
+    [Theory]
+    [InlineData("Grizzly Bears", GameState.FieldArea.Creatures)]
+    [InlineData("Sol Ring", GameState.FieldArea.Artifacts)]
+    [InlineData("Hardened Scales", GameState.FieldArea.Enchantments)]
+    [InlineData("Jace Beleren", GameState.FieldArea.Others)]
+    public void EachType_HasItsPlaceInTheOrder(string name, GameState.FieldArea area)
+    {
+        var t = new TestGame([name]);
+        Assert.Equal(area, GameState.AreaOf(t.Play(t.A, name)));
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    [InlineData(4)]
+    [InlineData(5)]
+    [InlineData(6)]
+    public void TheSameKindsAreNextToEachOther_AndTheCardsAsBigAsIfAllOneKind(int seed)
+    {
+        var t = new TestGame(MixedDeck);
+        var same = new TestGame([.. Enumerable.Repeat("Grizzly Bears", MixedDeck.Length)]);
+        var order = MixedDeck.ToArray();
+        new Random(seed).Shuffle(order);
+        var placed = new List<GameCard>();
+        foreach (var name in order)
+        {
+            placed.Add(t.Play(t.A, name));
+            same.Play(same.A, "Grizzly Bears");
+            AssertInOrder(t.A, placed);
+            AssertSpreadOut(t.A, placed);
+            Assert.Equal(same.A.Zoom, t.A.Zoom, 6);
+        }
+    }
+
+    [Fact]
+    public void AFewCardsOfDifferentKinds_ShareOneRow()
+    {
+        var t = new TestGame(["Grizzly Bears", "Sol Ring", "Hardened Scales"]);
+        var scales = t.Play(t.A, "Hardened Scales");
+        var bears = t.Play(t.A, "Grizzly Bears");
+        var ring = t.Play(t.A, "Sol Ring");
+        Assert.Equal(bears.Y, ring.Y, 6);
+        Assert.Equal(ring.Y, scales.Y, 6);
+        Assert.True(bears.X < ring.X && ring.X < scales.X);
+    }
+
+    [Fact]
+    public void ACardMovedByHand_StaysThere_WhenTheOthersArePutInOrder()
+    {
+        var t = new TestGame(MixedDeck);
+        var rings = Enumerable.Range(0, 3).Select(_ => t.Play(t.A, "Sol Ring")).ToList();
+        // The player puts one under the others. Two more to compare with stay put relative to it: only the camera moves.
+        t.Do(1, new PlaceAction(rings[0].CardId, 0.5, 0.95));
+        var before = (rings[0].X, rings[0].Y);
+        var spots = rings.Skip(1).Select(r => (X: (r.X - before.X) / t.A.Zoom, Y: (r.Y - before.Y) / t.A.Zoom)).ToList();
+        var bear = t.Play(t.A, "Grizzly Bears");
+        (double X, double Y) FromRing(GameCard c) => ((c.X - rings[0].X) / t.A.Zoom, (c.Y - rings[0].Y) / t.A.Zoom);
+        // The bear is first in the row, or in front of it; a ring that kept its spot is where it was from the moved one.
+        Assert.Contains(rings.Skip(1), r => spots.Any(o => Math.Abs(o.X - FromRing(r).X) < 1e-6 && Math.Abs(o.Y - FromRing(r).Y) < 1e-6));
+        AssertInOrder(t.A, [bear, rings[1], rings[2]]);
+        Assert.True(rings[0].PlacedByHand);
+    }
+
+    [Fact]
+    public void AnAttackerWhoseSpotIsTraded_GoesBackToTheNewOne()
+    {
+        var t = new TestGame(MixedDeck);
+        var ring = t.Play(t.A, "Sol Ring");
+        t.Do(1, new PlaceAction(ring.CardId, 0.3, 0.16));
+        var bear = t.Play(t.A, "Grizzly Bears");
+        Assert.Equal((0.3, 0.16), (ring.X, ring.Y));
+        t.Do(1, new PlaceAction(ring.CardId, 0.5, 0.5, Home: true));
+        Assert.False(ring.PlacedByHand);
+        AssertInOrder(t.A, [ring, bear]);
+        AssertSpreadOut(t.A, [ring, bear]);
+    }
+
     [Fact]
     public void OutOfTheManaBar_GoesToAFreeSpot()
     {

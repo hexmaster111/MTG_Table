@@ -284,6 +284,7 @@ public record MoveAction(int CardId, Zone To, int? ToSeat = null, bool Bottom = 
             {
                 card.Docked = false;
                 (card.X, card.Y) = (Math.Clamp(x, 0, 1), Math.Clamp(y, 0, 1));
+                card.PlacedByHand = true;
             }
             else g.AutoPlace(to, card);
             g.BringToFront(card);
@@ -344,7 +345,7 @@ public record MoveAction(int CardId, Zone To, int? ToSeat = null, bool Bottom = 
 /// </summary>
 /// <param name="Blocks">An attacking card it was dropped on (stacked on): it blocks that one.</param>
 /// <param name="Home">Off the front line, back where it was before it went there (when known; else X / Y).</param>
-/// <param name="Auto">Out of the mana bar to a free spot in the card's own area of the field (GameState.FieldArea); X / Y unused.</param>
+/// <param name="Auto">Out of the mana bar to a free spot on the field, next to its own kind (GameState.FreeSpot); X / Y unused.</param>
 /// <param name="AttackWalker">A planeswalker another player controls: it attacks that instead of the player (on the front line).</param>
 public record PlaceAction(int CardId, double X, double Y, bool Docked = false, int? AttackTarget = null, int? Blocks = null, bool Home = false, bool Auto = false,
     int? AttackWalker = null) : GameAction
@@ -356,10 +357,17 @@ public record PlaceAction(int CardId, double X, double Y, bool Docked = false, i
         if (Auto && !Docked)
         {
             var (x, y) = g.FreeSpot(controller, card, null);
-            return (this with { Auto = false, X = x, Y = y }).Apply(g);
+            var log = (this with { Auto = false, X = x, Y = y }).Apply(g);
+            card.PlacedByHand = false;
+            return log;
         }
         if (Home && card.InCombat && (card.HomeDocked || card.HomeX != null))
-            return (this with { Home = false, Docked = card.HomeDocked, X = card.HomeX ?? X, Y = card.HomeY ?? Y }).Apply(g);
+        {
+            var byHand = card.PlacedByHand;
+            var log = (this with { Home = false, Docked = card.HomeDocked, X = card.HomeX ?? X, Y = card.HomeY ?? Y }).Apply(g);
+            card.PlacedByHand = byHand;
+            return log;
+        }
         var what = Shown(card);
         var actor = g.Name(Seat);
         var wasInCombat = card.InCombat;
@@ -383,7 +391,7 @@ public record PlaceAction(int CardId, double X, double Y, bool Docked = false, i
         // Onto the front line: remember where it came from, to go back there when the turn ends. Moved about off
         // the front line by hand: that is its place now.
         if (card.InCombat && !wasInCombat) (card.HomeX, card.HomeY, card.HomeDocked) = (fromX, fromY, wasDocked);
-        else if (!card.InCombat) (card.HomeX, card.HomeY, card.HomeDocked) = (null, null, false);
+        else if (!card.InCombat) (card.HomeX, card.HomeY, card.HomeDocked, card.PlacedByHand) = (null, null, false, true);
         var i = 0;
         foreach (var a in g.AttachedTo(controller, card).OrderBy(c => c.Z).Reverse().ToList()) g.TuckUnder(a, card, i++);
         if (AttackTarget is { } t && t != controller.Seat) g.Player(t);

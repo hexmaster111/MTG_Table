@@ -197,6 +197,10 @@ public sealed class GameCard
     public double? HomeX, HomeY;
     public bool HomeDocked;
 
+    /// <summary>A player dropped it where it is on the field: it stays there when new cards put the others in order
+    /// (<see cref="GameState.FreeSpot"/>).</summary>
+    public bool PlacedByHand;
+
     /// <summary>The color picked when it was tapped by hand for one of several colors ("W" of a Plains/Island dual);
     /// shown on the mana bar's tapped side. Cleared when it untaps.</summary>
     public string? TappedFor;
@@ -315,7 +319,7 @@ public sealed class GameCard
     {
         if (TrueInfo is { } real) (Info, TrueInfo) = (real, null);
         BecameBy = null;
-        Tapped = faceDown = Transformed = Docked = Crewed = HomeDocked = Monstrous = Prepared = Manifested = false;
+        Tapped = faceDown = Transformed = Docked = Crewed = HomeDocked = PlacedByHand = Monstrous = Prepared = Manifested = false;
         Animated = null;
         AnimatedForever = false;
         AnimatedKeywords = [];
@@ -598,15 +602,19 @@ public sealed class GameState
     // times the camera's zoom (GamePlayer.Zoom).
     private const double SpreadX = 0.1, SpreadY = 0.22;
 
-    /// <summary>Where a kind of card goes on its controller's field, when nobody dropped it somewhere (<see cref="FreeSpot"/>).</summary>
+    /// <summary>The kinds of cards on a field, in the order they are kept in: along the rows, front row first
+    /// (<see cref="FreeSpot"/>), so the same kinds are next to each other. Not places of their own: that would take
+    /// more rows, and smaller cards.</summary>
     public enum FieldArea
     {
-        /// <summary>Creatures (and vehicles and Spacecraft, which can become one): toward the front line, left to right.</summary>
+        /// <summary>Creatures (and vehicles and Spacecraft, which can become one).</summary>
         Creatures,
-        /// <summary>Artifacts, enchantments and other noncreature permanents: toward the player, left to right.</summary>
-        Support,
-        /// <summary>Planeswalkers and battles: toward the player, from the right, so they stay apart from the rest.</summary>
-        Walkers,
+        /// <summary>Planeswalkers, battles and anything else.</summary>
+        Others,
+        /// <summary>Artifacts that aren't creatures.</summary>
+        Artifacts,
+        /// <summary>Enchantments that aren't creatures or artifacts.</summary>
+        Enchantments,
     }
 
     public static FieldArea AreaOf(GameCard card)
@@ -614,13 +622,14 @@ public sealed class GameState
         var type = card.Type;
         // Face down (morph, manifest): a 2/2 creature whatever is on the other side.
         if (card.FaceDown || type.Contains("Creature") || type.Contains("Vehicle") || card.Info.StationCreature > 0) return FieldArea.Creatures;
-        if (type.Contains("Planeswalker") || type.Contains("Battle")) return FieldArea.Walkers;
-        return FieldArea.Support;
+        if (type.Contains("Artifact")) return FieldArea.Artifacts;
+        if (type.Contains("Enchantment")) return FieldArea.Enchantments;
+        return FieldArea.Others;
     }
 
     /// <summary>Somewhere sensible for a card arriving on the battlefield without a drop position: lands go in the
-    /// mana bar; everything else to the first free spot in its area of the field (<see cref="FieldArea"/>), so new
-    /// cards never land on top of each other and the same kinds of cards end up together.</summary>
+    /// mana bar; everything else to a free spot, next to its own kind (<see cref="FreeSpot"/>), so new cards never land on
+    /// top of each other.</summary>
     public void AutoPlace(GamePlayer controller, GameCard card)
     {
         if (card.IsLand)
@@ -651,17 +660,19 @@ public sealed class GameState
         AutoPlace(controller, token);
     }
 
-    /// <summary>Where a card arriving on <paramref name="controller"/>'s field without a drop position goes: the free
-    /// spot beside the cards already there that lets the camera stay closest (see <see cref="Frame"/>), so one card
-    /// fills the field, the next goes beside it, and a new row only starts once that shows the cards bigger than a
-    /// longer row would. Among equally good spots: beside <paramref name="near"/> (token copies), in a row that is
-    /// already there, creatures toward the front line and the rest toward the player, near the middle, then to the
-    /// right (to the left for planeswalkers). The camera moves to take the new card in right away, so the returned
-    /// spot is on the field as it is drawn now.</summary>
+    /// <summary>Where a card arriving on <paramref name="controller"/>'s field without a drop position goes. The field
+    /// grows by the free spot beside the cards already there that lets the camera stay closest (see <see cref="Frame"/>),
+    /// whatever kind of card it is: one card fills the field, the next goes beside it, and a new row only starts once
+    /// that shows the cards bigger than a longer row would. Among equally good spots: beside <paramref name="near"/>
+    /// (token copies), in a row that is already there, where the fewest cards have to move, creatures toward the front
+    /// line and the rest toward the player, near the middle, then to the right.
+    /// Then the cards are put in order over the spots (<see cref="InOrder"/>): the new card takes one next to its own
+    /// kind, and the card that was there makes room. The camera moves to take the new card in right away, so the
+    /// returned spot is on the field as it is drawn now.</summary>
     public (double X, double Y) FreeSpot(GamePlayer controller, GameCard card, GameCard? near)
     {
+        card.PlacedByHand = false;
         var points = Taken(controller, card);
-        var area = AreaOf(card);
         var z = controller.Zoom;
         var (dx, dy) = (SpreadX * z, SpreadY * z);
         bool Free((double X, double Y) s) => points.All(c => Math.Abs(c.X - s.X) >= dx - 1e-6 || Math.Abs(c.Y - s.Y) >= dy - 1e-6);
@@ -670,18 +681,75 @@ public sealed class GameState
             ? [(0.5, (AreaTop + AreaBottom) / 2)]
             : points.SelectMany(c => new[] { (c.X + dx, c.Y), (c.X - dx, c.Y), (c.X, c.Y - dy), (c.X, c.Y + dy) }).Where(Free).ToList();
         var middle = points.Count == 0 ? 0.5 : (points.Min(c => c.X) + points.Max(c => c.X)) / 2;
+        var piles = Piles(controller, card, dx, dy);
         var best = spots
             .OrderByDescending(s => Math.Round(Fit([.. points, s], z).Z, 4))
             .ThenBy(s => near == null ? 0 : Math.Abs(near.X - s.X) + Math.Abs(near.Y - s.Y))
             .ThenBy(s => points.Any(c => Math.Abs(c.Y - s.Y) < 1e-6) ? 0 : 1)
-            .ThenBy(s => area == FieldArea.Creatures ? s.Y : -s.Y)
+            .ThenBy(s => InOrder(piles, card, s, dy).Count)
+            .ThenBy(s => AreaOf(card) == FieldArea.Creatures ? s.Y : -s.Y)
             .ThenBy(s => Math.Round(Math.Abs(s.X - middle), 6))
-            .ThenBy(s => area == FieldArea.Walkers ? s.X : -s.X)
+            .ThenBy(s => -s.X)
             .First();
 
-        var (zoom, move) = Fit([.. points, best], z);
+        foreach (var (pile, to) in InOrder(piles, card, best, dy))
+        {
+            if (pile[0] == card)
+            {
+                best = to;
+                continue;
+            }
+            var from = Place(pile[0]);
+            foreach (var c in pile) Shift(controller, c, to.X - from.X, to.Y - from.Y);
+        }
+
+        var (zoom, move) = Fit([.. Taken(controller, card), best], z);
         Apply(controller, zoom, move, card);
         return Clamped(move(best));
+    }
+
+    /// <summary>The cards on <paramref name="p"/>'s field that may be moved to keep it in order (none a player put
+    /// somewhere), each with the tokens piled on it (<see cref="PlaceToken"/>), which move along.</summary>
+    private static List<List<GameCard>> Piles(GamePlayer p, GameCard skip, double dx, double dy)
+    {
+        List<List<GameCard>> piles = [];
+        foreach (var c in TakenBy(p, skip).Where(c => !c.PlacedByHand).OrderBy(c => c.CardId))
+        {
+            bool On(GameCard o) => o.IsToken && o.Id.Name == c.Id.Name
+                && Math.Abs(Place(o).X - Place(c).X) < dx - 1e-6 && Math.Abs(Place(o).Y - Place(c).Y) < dy - 1e-6;
+            if (c.IsToken && piles.FirstOrDefault(q => q.Any(On)) is { } pile) pile.Add(c);
+            else piles.Add([c]);
+        }
+        return piles;
+    }
+
+    /// <summary>What has to move, and where to, to have <paramref name="piles"/> and <paramref name="card"/> (at
+    /// <paramref name="spot"/>) in order of their kind (<see cref="FieldArea"/>) along the rows, front row first. They only
+    /// trade spots, so the cards take up the same room; those already among their own kind stay where they are.</summary>
+    private static List<(List<GameCard> Pile, (double X, double Y) To)> InOrder(List<List<GameCard>> piles, GameCard card, (double X, double Y) spot, double dy)
+    {
+        var all = piles.Select(p => (Pile: p, At: Place(p[0]), Area: AreaOf(p[0]))).Append((Pile: [card], At: spot, Area: AreaOf(card))).ToList();
+        var top = all.Min(c => c.At.Y);
+        all = [.. all.OrderBy(c => Math.Round((c.At.Y - top) / dy)).ThenBy(c => c.At.X)];
+        var wrong = all.Zip(all.Select(c => c.Area).Order(), (c, area) => (c.Pile, c.At, c.Area, Wanted: area)).Where(c => c.Area != c.Wanted).ToList();
+        // As many cards of a kind are out of place as there are spots for that kind with another in them.
+        return [.. wrong.OrderBy(c => c.Area).Zip(wrong.OrderBy(c => c.Wanted), (c, to) => (c.Pile, to.At))];
+    }
+
+    /// <summary>Move a card's place on the field, with what is attached to it.</summary>
+    private static void Shift(GamePlayer p, GameCard card, double dx, double dy)
+    {
+        if (!InFrame(card))
+        {
+            (card.HomeX, card.HomeY) = (card.HomeX + dx, card.HomeY + dy);
+            return;
+        }
+        void Move(GameCard c)
+        {
+            (c.X, c.Y) = (c.X + dx, c.Y + dy);
+            foreach (var a in p.Battlefield.Where(a => a.AttachedTo == c.CardId)) Move(a);
+        }
+        Move(card);
     }
 
     // ---- The camera over each battlefield (GamePlayer.Zoom) ----
@@ -703,12 +771,15 @@ public sealed class GameState
     /// <summary>In the camera's frame: on the field, not in the mana bar, attached to something or on the front line.</summary>
     private static bool InFrame(GameCard c) => !c.Docked && c.AttachedTo == null && c.Y > CombatLine;
 
-    /// <summary>The spots on <paramref name="p"/>'s field the camera frames, and new cards keep clear of: its cards'
-    /// (but <paramref name="skip"/>), and where those on the front line will go back to.</summary>
-    private static List<(double X, double Y)> Taken(GamePlayer p, GameCard? skip = null) =>
-        [.. p.Battlefield.Where(c => c != skip && InFrame(c)).Select(c => (c.X, c.Y)),
-            .. p.Battlefield.Where(c => c != skip && !c.Docked && c.AttachedTo == null && !InFrame(c) && c.HomeX != null && c.HomeY != null && !c.HomeDocked)
-                .Select(c => (c.HomeX!.Value, c.HomeY!.Value))];
+    /// <summary>The cards with a spot on <paramref name="p"/>'s field that the camera frames, and new cards keep clear of
+    /// (but <paramref name="skip"/>): those on it, and those on the front line that will go back to it.</summary>
+    private static IEnumerable<GameCard> TakenBy(GamePlayer p, GameCard? skip = null) =>
+        p.Battlefield.Where(c => c != skip && (InFrame(c) || !c.Docked && c.AttachedTo == null && c.HomeX != null && c.HomeY != null && !c.HomeDocked));
+
+    /// <summary>The spot of one of those cards: where it is, or will go back to.</summary>
+    private static (double X, double Y) Place(GameCard c) => InFrame(c) ? (c.X, c.Y) : (c.HomeX!.Value, c.HomeY!.Value);
+
+    private static List<(double X, double Y)> Taken(GamePlayer p, GameCard? skip = null) => [.. TakenBy(p, skip).Select(Place)];
 
     /// <summary>The cards whose coming and going moves the camera: the field's, front line included (attacking and
     /// coming back doesn't move it).</summary>

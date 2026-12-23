@@ -12,5 +12,7 @@ obj/
 .gap-loop/
 .card-loop/
 .keyword-loop/
-
+.deckcard-loop/
+generated/
 .todo-loop-logs/
+DeckCards.txt

@@ -1,0 +1,56 @@
+using System.Runtime.CompilerServices;
+
+namespace MagicTable.Tests;
+
+/// <summary>
+/// One test for each card in DeckCards.txt (cards of the saved decks): the game supports everything the card says
+/// (<see cref="CardCoverage"/>). Tools/deckcards.cs adds a card once it has no gaps, and lists the others in
+/// deck_card_gaps.tsv. The text comes from the card's file in CardRules/generated, so no card database is needed.
+/// This checks that every line is read and has rules, not that the rules play out right: the other tests do that.
+/// </summary>
+public class DeckCardTests
+{
+    private static string Here([CallerFilePath] string here = "") => Path.GetDirectoryName(here)!;
+
+    public static TheoryData<string> Cards() =>
+        new(File.ReadAllLines(Path.Combine(Here(), "DeckCards.txt")).Where(l => l.Trim() != ""));
+
+    [Theory]
+    [MemberData(nameof(Cards))]
+    public void Every_ability_is_supported(string card)
+    {
+        var path = Path.Combine(Here(), "../MagicTable/CardRules/generated", CardRulesFile.FileName(card));
+        Assert.True(File.Exists(path), $"{card} has no file in CardRules/generated: run Tools/deckcards.cs");
+        var saved = CardRulesFile.FromJson(File.ReadAllText(path)).Card;
+        Assert.Equal(card, saved.Name);
+        var gaps = CardCoverage.Gaps(saved.ToSummary());
+        Assert.True(gaps.Length == 0, $"{card} isn't fully supported:\n{string.Join("\n", gaps)}");
+    }
+
+    private static string[] Gaps(string card) => CardCoverage.Gaps(TestCards.Cards[card]);
+
+    private static string[] Gaps(string type, string text) =>
+        CardCoverage.Gaps(TestCards.Cards["Grizzly Bears"] with { Name = "Test Card", Type = type, Text = text });
+
+    [Fact]
+    public void Coverage_accepts_cards_that_are_fully_read()
+    {
+        Assert.Empty(Gaps("Grizzly Bears"));
+        Assert.Empty(Gaps("Serra Angel")); // keywords
+        Assert.Empty(Gaps("Forest")); // reminder text only
+        Assert.Empty(Gaps("Land", "{T}: Add {W}, {U}, or {B}."));
+        Assert.Empty(Gaps("Creature — Elf", "First strike, protection from red"));
+    }
+
+    /// <summary>Text the parser takes without a word, though the game does nothing with it.</summary>
+    [Theory]
+    [InlineData("Creature — Elf", "Echo {2}{R}", "! Echo {2}{R}")]
+    [InlineData("Creature — Elf", "Flying, shadow", "! shadow")]
+    [InlineData("Creature — Elf", "Made-up keyword", "! Made-up keyword")]
+    [InlineData("Land", "{T}, Sacrifice a creature: Add {B}{B}.", "~ {T}, Sacrifice a creature: Add {B}{B}.")]
+    [InlineData("Instant", "This spell costs {1} less to cast for each creature in your party.\nDraw a card.",
+        "! This spell costs {1} less to cast for each creature in your party.")]
+    [InlineData("Creature — Elf", "Flying\n—\nHaste", "! (back face) Haste")]
+    public void Coverage_reports_text_the_parser_skips(string type, string text, string gap) =>
+        Assert.Equal([gap], Gaps(type, text));
+}

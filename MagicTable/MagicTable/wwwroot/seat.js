@@ -1,7 +1,7 @@
 import { art, esc, getJson, installSteppers, pasteDeck, postJson, seatName, setHtml, t, th, thn, uploadMany, watchLobby } from '/common.js';
 import { loadDraft, openDeckBuilder } from '/deckbuilder.js';
 import { openTokenPicker } from '/tokenpicker.js';
-import { act, faceUpAction, foretellAction, actionButtons, askAbilityX, awardsHtml, recordsHtml, statsGridHtml, boostText, cardActions, cardArt, cardHtml, castAction, changeCounter, chooseOption, choiceShown, closeReveal, commanderDamage, commanderDamageBadges, commanderDamageHtml, commanderTax, commanderTaxBadges, commanderTaxHtml, goToPhase, libraryActions, looksDead, manaColors, manaGroups, manaCountersHtml, manaPipsHtml, pickMana, playerActions, preparedAction, preparedSpell, ptOf, quickCountersHtml, redo, setManaSources, splitStyle, phaseStrip, pipText, tapPick, tappedMana, undo, watchGame } from '/game.js';
+import { act, faceUpAction, foretellAction, actionButtons, askAbilityX, awardsHtml, recordsHtml, statsGridHtml, boostText, cardActions, cardArt, cardHtml, castAction, changeCounter, chooseOption, choiceShown, closeReveal, commanderDamage, commanderDamageBadges, commanderDamageHtml, commanderTax, commanderTaxBadges, commanderTaxHtml, goToPhase, groupByType, libraryActions, looksDead, manaColors, manaGroups, manaCountersHtml, manaPipsHtml, pickMana, playerActions, preparedAction, preparedSpell, ptOf, quickCountersHtml, redo, setManaSources, splitStyle, phaseStrip, pipText, tapPick, tappedMana, undo, watchGame } from '/game.js';
 import { DICE_TRAY_SELECTOR, diceTrayClick, diceTrayHtml, flingFromPhone } from '/dice.js';
 
 const $ = id => document.getElementById(id);
@@ -18,32 +18,70 @@ $('title').textContent = t('seat.default', { seat: seatIndex });
 
 // ---- Layout: guided (tabs, a big next step, the hand as a carousel, quick actions in thumb reach) or classic (one
 // long page). Remembered on this phone: one that has played here before keeps the classic page it knows, a new one
-// starts guided. Both draw the same sections and send the same actions; guided only rearranges and adds to them. ----
+// starts guided. Tablet: for holding the hand on a tablet, the whole hand in view in a wide column with the rest beside
+// it; only offered on a screen big enough, where it is what a new device starts with. All draw the same sections and
+// send the same actions; guided only rearranges and adds to them. ----
 
 const LAYOUT_KEY = 'phoneLayout';
+/** Both sides count, so turning a tablet changes nothing and a phone on its side isn't one. */
+const tabletSized = () => Math.min(innerWidth, innerHeight) >= 600;
 if (!localStorage.getItem(LAYOUT_KEY))
-    localStorage.setItem(LAYOUT_KEY, localStorage.getItem('cardColumns') || localStorage.getItem('name') ? 'classic' : 'guided');
-let guided = localStorage.getItem(LAYOUT_KEY) === 'guided';
+    localStorage.setItem(LAYOUT_KEY, tabletSized() ? 'tablet'
+        : localStorage.getItem('cardColumns') || localStorage.getItem('name') ? 'classic' : 'guided');
+const layouts = () => tabletSized() ? ['guided', 'classic', 'tablet'] : ['guided', 'classic'];
+/** The layout picked on this device; guided while its window is too small for the tablet one (split screen). */
+function savedLayout() {
+    const saved = localStorage.getItem(LAYOUT_KEY);
+    return layouts().includes(saved) ? saved : 'guided';
+}
+let layout = savedLayout();
+let guided = layout === 'guided';
 let tab = 'play'; // guided: which tab shows (play, board, more); sections say where they belong with data-tab
 
 function applyLayout() {
     const root = document.documentElement;
     root.classList.toggle('guided', guided);
+    root.classList.toggle('hand-tablet', layout === 'tablet');
     root.dataset.tab = tab;
-    for (const b of document.querySelectorAll('[data-layout]')) b.classList.toggle('on', (b.dataset.layout === 'guided') === guided);
+    for (const b of document.querySelectorAll('[data-layout]')) {
+        b.classList.toggle('on', b.dataset.layout === layout);
+        b.hidden = !layouts().includes(b.dataset.layout);
+    }
     for (const b of document.querySelectorAll('[data-tab-go]')) b.classList.toggle('on', b.dataset.tabGo === tab);
-    const title = t(guided ? 'layout.toClassic' : 'layout.toGuided');
+    const title = t({ guided: 'layout.toGuided', classic: 'layout.toClassic', tablet: 'layout.toTablet' }[nextLayout()]);
     $('layout-toggle').title = title;
     $('layout-toggle').setAttribute('aria-label', title);
 }
 
-function setLayout(on) {
-    guided = on;
-    localStorage.setItem(LAYOUT_KEY, on ? 'guided' : 'classic');
+/** The one the ▤ button switches to. */
+function nextLayout() {
+    const all = layouts();
+    return all[(all.indexOf(layout) + 1) % all.length];
+}
+
+function useLayout(name) {
+    layout = name;
+    guided = name === 'guided';
     tab = 'play';
     applyLayout();
+    loadColumns();
     render();
 }
+
+function setLayout(name) {
+    localStorage.setItem(LAYOUT_KEY, name);
+    useLayout(name);
+}
+
+// The window got too small for the tablet layout, or big enough again. Only its width changing counts: the on-screen
+// keyboard takes height away too, and that shouldn't switch the page while typing.
+let lastWidth = innerWidth;
+addEventListener('resize', () => {
+    if (innerWidth === lastWidth) return;
+    lastWidth = innerWidth;
+    if (savedLayout() !== layout) useLayout(savedLayout());
+    else applyLayout();
+});
 
 function setTab(name) {
     if (tab === name) return;
@@ -53,10 +91,10 @@ function setTab(name) {
 }
 
 applyLayout();
-$('layout-toggle').onclick = () => setLayout(!guided);
+$('layout-toggle').onclick = () => setLayout(nextLayout());
 document.querySelector('.layout-pick').onclick = e => {
     const b = e.target.closest('[data-layout]');
-    if (b) setLayout(b.dataset.layout === 'guided');
+    if (b) setLayout(b.dataset.layout);
 };
 
 // ---- Quick actions (guided): the actions this phone uses most, counted as they are used anywhere on the page.
@@ -81,6 +119,7 @@ const byUse = (list, prefix) => list.map((a, i) => ({ a, i, n: usage[prefix + a.
  * sure?" (discard hand, lose, concede) or only make sense once (opening hand). */
 const QUICK = {
     attack: { label: () => t('attack.open'), run: () => openAttack() },
+    block: { label: () => t('block.open'), run: () => openBlock() },
     token: { label: () => t('tokens.create'), run: () => openTokens() },
     pick: { label: () => t('pick.open'), run: () => openPick() },
     all: { label: () => t('library.search'), run: () => browse('all') },
@@ -93,14 +132,18 @@ for (const [list, ok] of [[libraryActions, () => true], [playerActions, a => a.i
     for (const a of list.filter(a => !NOT_QUICK.has(a.id)))
         QUICK[a.id] = { label: () => a.label, run: () => runAction(list, a.id), ok: () => ok(a) };
 
+/** In combat, attack and block aren't up to what this phone uses most: the one that is mine to do comes first. */
 function quickKeys() {
-    return Object.keys(QUICK).filter(k => QUICK[k].ok?.() ?? true)
+    const combat = inCombat(), mineToDo = combat ? combatQuick() : null;
+    const most = Object.keys(QUICK).filter(k => (QUICK[k].ok?.() ?? true) && !(combat && (k === 'attack' || k === 'block')))
         .map(k => [k, (usage[k] ?? 0) + (QUICK_SEED[k] ?? 0)])
-        .sort((a, b) => b[1] - a[1]).slice(0, QUICK_SLOTS).map(([k]) => k);
+        .sort((a, b) => b[1] - a[1]).map(([k]) => k);
+    return [...(mineToDo ? [mineToDo] : []), ...most].slice(0, QUICK_SLOTS);
 }
 
 function renderQuickBar() {
-    setHtml($('quick-bar'), quickKeys().map(k => `<button data-quick="${k}">${esc(QUICK[k].label())}</button>`).join('')
+    const lit = inCombat() ? combatQuick() : null;
+    setHtml($('quick-bar'), quickKeys().map(k => `<button data-quick="${k}"${k === lit ? ' class="primary"' : ''}>${esc(QUICK[k].label())}</button>`).join('')
         + `<button data-quick="more">${th('quick.more')}</button>`);
 }
 
@@ -285,16 +328,33 @@ function render() {
 const sleeve = () => me?.sleeveUuid;
 
 // Cards per row for the hand and library (1-4), remembered on this phone. Fewer columns = bigger, readable cards;
-// at 1-2 columns the full-size image is used so the rules text stays sharp.
-let columns = +localStorage.getItem('cardColumns') || 3;
-document.body.style.setProperty('--cols', columns);
+// at 1-2 columns the full-size image is used so the rules text stays sharp. The tablet layout has its own count (3-7).
+let columns;
+const columnsKey = () => layout === 'tablet' ? 'tabletColumns' : 'cardColumns';
+function loadColumns() {
+    columns = +localStorage.getItem(columnsKey()) || (layout === 'tablet' ? 4 : 3);
+    document.body.style.setProperty('--cols', columns);
+}
+loadColumns();
 
-const columnPicker = (value = columns, attr = 'data-cols') => `<div class="cols-picker" aria-label="${th('cols.label')}">${[1, 2, 3, 4].map(n =>
+const columnPicker = (value = columns, attr = 'data-cols') => `<div class="cols-picker" aria-label="${th('cols.label')}">${(layout === 'tablet' ? [3, 4, 5, 6, 7] : [1, 2, 3, 4]).map(n =>
     `<button ${attr}="${n}" class="${n === value ? 'on' : ''}">${n}</button>`).join('')}</div>`;
 
 /** `dim`: the cards not highlighted get faded (the guided hand, when some can be played). */
 const cardGrid = (cards, highlight = new Set(), { dim = false, large = columns <= 2 } = {}) => cards.map(c =>
     `<div class="card${highlight.has(c.cardId) ? ' castable' : dim ? ' dim' : ''}" data-card="${c.cardId}">${cardHtml(c, { large })}</div>`).join('');
+
+// The hand sorted by card type (creatures first, lands last; in the order drawn within a type), or all in the order
+// drawn: the button by the Hand heading, remembered on this phone. Sorted to start with.
+let handByType = localStorage.getItem('handSort') !== 'order';
+const sortedHand = () => handByType ? groupByType(mine.hand).flatMap(([, cards]) => cards) : [...mine.hand];
+
+function toggleHandSort() {
+    handByType = !handByType;
+    localStorage.setItem('handSort', handByType ? 'type' : 'order');
+    handFocus = 0;
+    render();
+}
 
 // ---- The guided hand: held like a hand of cards. Two in front, big; the rest fanned out behind them, peeking past the
 // edges. Swipe it sideways and it turns under the finger, then settles with two in front; tap a card behind to bring it
@@ -514,7 +574,7 @@ function runChoices(card, text, choices, submit, pendingId = null, back = null, 
 
 function setColumns(n) {
     columns = n;
-    localStorage.setItem('cardColumns', n);
+    localStorage.setItem(columnsKey(), n);
     document.body.style.setProperty('--cols', n);
     render();
 }
@@ -545,6 +605,8 @@ function renderGame() {
     $('g-redo').disabled = !game.canRedo;
 
     $('hand-count').textContent = `(${mine.hand.length})`;
+    $('hand-sort').classList.toggle('on', handByType);
+    $('hand-sort').setAttribute('aria-pressed', handByType);
     // Guided: how many cards the hand's fan holds in front; classic: cards per row.
     setHtml($('hand-cols'), guided ? columnPicker(handFront, 'data-hand-front') : columnPicker());
     renderDead();
@@ -575,12 +637,12 @@ function renderGame() {
     const lit = new Set(mine.hand.filter(c => playable.has(c.name)).map(c => c.cardId));
     if (guided) {
         // A carousel: what can be played first, the rest faded.
-        const hand = [...mine.hand].sort((a, b) => lit.has(b.cardId) - lit.has(a.cardId));
+        const hand = sortedHand().sort((a, b) => lit.has(b.cardId) - lit.has(a.cardId));
         setHtml($('hand'), cardGrid(hand, lit, { dim: lit.size > 0, large: handFront <= 2 }));
         layoutHand(handFocus, false);
         renderQuickBar();
     } else {
-        setHtml($('hand'), cardGrid(mine.hand, lit));
+        setHtml($('hand'), cardGrid(sortedHand(), lit, { large: columns <= 2 || layout === 'tablet' }));
         // Back from guided: no fan.
         $('hand').classList.remove('fan', 'settling');
         for (const c of $('hand').children) { c.style.transform = c.style.zIndex = c.style.filter = c.style.opacity = ''; c.classList.remove('front'); }
@@ -724,7 +786,7 @@ async function fetchLibrary() {
 const runAction = (list, id) => list.find(a => a.id === id)?.run(seatIndex);
 
 $('game').onclick = e => {
-    const el = e.target.closest('[data-stack-resolve],[data-stack-pass],[data-stack-respond],[data-stack-card],[data-roll-close],[data-reveal-open],[data-reveal-close],[data-back-in],[data-go-out],[data-not-dead],[data-mopen],[data-phase],[data-life],[data-card],[data-top-card],[data-action],[data-start],[data-browse],[data-cmd-dmg],[data-cmd-tax],[data-cols],[data-hand-front],[data-bf-seat],[data-bf-follow],[data-bf-zone],[data-bf-card],[data-bf-pick],[data-mgroup],[data-untap-mana],[data-hint],[data-hint-cast],[data-hint-foretell],[data-hint-go],[data-hint-all],[data-hint-skip],[data-hint-more],[data-mana-seg],[data-played-open],[data-quick],[data-tab-go],[data-toast-undo],' + DICE_TRAY_SELECTOR);
+    const el = e.target.closest('[data-stack-resolve],[data-stack-pass],[data-stack-respond],[data-stack-card],[data-roll-close],[data-reveal-open],[data-reveal-close],[data-back-in],[data-go-out],[data-not-dead],[data-mopen],[data-phase],[data-life],[data-card],[data-top-card],[data-action],[data-start],[data-browse],[data-cmd-dmg],[data-cmd-tax],[data-cols],[data-hand-sort],[data-hand-front],[data-bf-seat],[data-bf-follow],[data-bf-zone],[data-bf-card],[data-bf-pick],[data-mgroup],[data-untap-mana],[data-hint],[data-hint-cast],[data-hint-foretell],[data-hint-go],[data-hint-all],[data-hint-skip],[data-hint-more],[data-mana-seg],[data-played-open],[data-quick],[data-tab-go],[data-toast-undo],' + DICE_TRAY_SELECTOR);
     if (!el) return;
     if (el.dataset.quick) return el.dataset.quick === 'more' ? setTab('more') : QUICK[el.dataset.quick]?.run();
     if (el.dataset.tabGo) return setTab(el.dataset.tabGo);
@@ -755,6 +817,7 @@ $('game').onclick = e => {
     if (el.dataset.mopen) return openSheet({ type: 'card', cardId: +el.dataset.mopen, zone: 'Battlefield', seat: bfSeat });
     if (el.dataset.phase) return goToPhase(game, el.dataset.phase);
     if (el.dataset.cols) return setColumns(+el.dataset.cols);
+    if (el.dataset.handSort !== undefined) return toggleHandSort();
     if (el.dataset.handFront) return setHandFront(+el.dataset.handFront);
     if (el.dataset.manaSeg) return postJson(`/api/V1/game/seat/${seatIndex}/highlight`, { cardIds: [+el.dataset.manaSeg] });
     if (el.dataset.playedOpen !== undefined) return openSheet({ type: 'played' });
@@ -826,6 +889,7 @@ $('game').onclick = e => {
 
 $('pick-open').onclick = () => openPick();
 $('attack-open').onclick = () => openAttack();
+$('block-open').onclick = () => openBlock();
 
 $('token-open').onclick = () => openTokens();
 
@@ -852,9 +916,9 @@ function browse(kind) {
 }
 
 // Count what is used, wherever it was pressed (quick bar, More tab, a hint), for the quick actions.
-const QUICK_BUTTONS = { 'attack-open': 'attack', 'token-open': 'token', 'pick-open': 'pick', 'stats-open': 'stats' };
+const QUICK_BUTTONS = { 'attack-open': 'attack', 'block-open': 'block', 'token-open': 'token', 'pick-open': 'pick', 'stats-open': 'stats' };
 $('game').addEventListener('click', e => {
-    const el = e.target.closest('[data-quick],[data-action],[data-browse],[data-hint],#attack-open,#token-open,#pick-open,#stats-open');
+    const el = e.target.closest('[data-quick],[data-action],[data-browse],[data-hint],#attack-open,#block-open,#token-open,#pick-open,#stats-open');
     if (!el) return;
     const key = el.dataset.quick ?? el.dataset.action ?? el.dataset.browse ?? QUICK_BUTTONS[el.id]
         ?? { untap: 'untapAll', draw: 'draw', pass: 'nextTurn' }[el.dataset.hint];
@@ -893,6 +957,7 @@ async function openSheet(s) {
     else if (s.type === 'scry') setBrowsing('scry', s.n);
     else if (s.type === 'attack') setBrowsing('attack'); // a tablet following the turn switches to the whole table
     // The table shows what kind of thing this phone is busy with (never which card).
+    else if (s.type === 'block') setBrowsing('block');
     else if (s.type === 'choose') setBrowsing('choose');
     else if (s.type === 'pick') setBrowsing('pick');
     else if (s.type === 'card' && s.zone === 'Hand') setBrowsing('card');
@@ -1064,6 +1129,8 @@ function renderSheet() {
             <div class="card sheet-card">${cardHtml(r.card, { large: true })}</div>`;
     } else if (sheet.type === 'attack') {
         html = attackHtml();
+    } else if (sheet.type === 'block') {
+        html = blockHtml();
     } else if (sheet.type === 'pick') {
         // Cards picked that are gone now (someone else moved them) drop out.
         if (sheet.step === 'choose')
@@ -1394,10 +1461,11 @@ document.addEventListener('keydown', e => {
 });
 
 $('sheet').onclick = async e => {
-    const el = e.target.closest('[data-attack-one],[data-attack-walker-one],[data-block-one],[data-leave-combat],[data-attack-pick],[data-attack-target],[data-attack-walker],[data-attack-go],[data-attack-back],[data-attack-all],[data-attack-none],[data-attack-peek],[data-bf-card],[data-mopen],[data-close],[data-card],[data-action],[data-cols],[data-scry-move],[data-scry-shift],[data-scry-done],[data-shuffle-close],[data-show-all],[data-to-command],[data-counter],[data-pick-count],[data-pick-target],[data-pick-from],[data-pick-mode],[data-pick-to],[data-pick-go],[data-pick-back],[data-pick-card],[data-pick-done],[data-ability],[data-choose],[data-choose-clear],[data-choose-go],[data-choose-skip],[data-choose-more],[data-attached-open]');
+    const el = e.target.closest('[data-attack-one],[data-attack-walker-one],[data-block-one],[data-leave-combat],[data-attack-pick],[data-attack-target],[data-attack-walker],[data-attack-go],[data-attack-back],[data-attack-all],[data-attack-none],[data-attack-peek],[data-block-target],[data-block-pick],[data-block-none],[data-block-back],[data-block-go],[data-bf-card],[data-mopen],[data-close],[data-card],[data-action],[data-cols],[data-scry-move],[data-scry-shift],[data-scry-done],[data-shuffle-close],[data-show-all],[data-to-command],[data-counter],[data-pick-count],[data-pick-target],[data-pick-from],[data-pick-mode],[data-pick-to],[data-pick-go],[data-pick-back],[data-pick-card],[data-pick-done],[data-ability],[data-choose],[data-choose-clear],[data-choose-go],[data-choose-skip],[data-choose-more],[data-attached-open]');
     if (!el) return;
     if (sheet?.type === 'choose' && el.dataset.close === undefined && el.dataset.cols === undefined) return onChooseClick(el);
     if (sheet?.type === 'attack' && el.dataset.close === undefined) return onAttackClick(el);
+    if (sheet?.type === 'block' && el.dataset.close === undefined) return onBlockClick(el);
     if (el.dataset.attackOne) {
         const c = cardOnField(+sheet.cardId);
         return c && act(seatIndex, attackStep(c, attackPlace(c, +el.dataset.attackOne), game.players.find(p => p.seat === +el.dataset.attackOne)?.name ?? '')).then(closeSheet);
@@ -1475,6 +1543,17 @@ const leavePlace = c => ({ kind: 'place', cardId: c.cardId, x: c.x, y: 0.42, hom
 /** Attackers the active player has on the front line that could be blocked by me (attacking me, or no one picked). */
 const attackersAtMe = () => (game.players.find(p => p.seat === game.activeSeat)?.battlefield ?? [])
     .filter(a => a.inCombat && (a.attackTarget == null || a.attackTarget === seatIndex));
+
+/** The turn is in its combat phase, or there are attackers on the front line. */
+const inCombat = () => game.turnPhase === 'Combat' || !!game.combat;
+
+/** What I'd do in this combat (a QUICK key): attack on my turn; block on someone else's, unless their attackers are
+ * all going at other players; null when there's nothing for me to do. */
+function combatQuick() {
+    if (mine.lost) return null;
+    if (game.activeSeat === seatIndex) return 'attack';
+    return !game.combat || attackersAtMe().length ? 'block' : null;
+}
 
 /** On one of my creatures' sheet: attack each opponent, block each attacker, or leave the front line. */
 function combatButtonsHtml(c) {
@@ -1607,11 +1686,110 @@ async function onAttackClick(el) {
     renderSheet();
 }
 
-/** Combat on the phone too (the table's box covers the field): attacks, blocks, results; Deal damage on my turn. */
+// The Block sheet, the defender's side of the Attack sheet: pick an attacker, then tap creatures to block it. Each
+// creature remembers which attacker it was picked for, so one Block can stop several. Blocking doesn't tap. A block
+// that isn't allowed (flying, ...) is refused with the reason, and the picks stay to be changed.
+
+function openBlock() {
+    return openSheet({ type: 'block', picked: new Map(), target: null }); // picked: my card id -> attacker's card id
+}
+
+/** My creatures that aren't blocking yet (tapped ones are shown, but can't be picked). */
+const blockersReady = () => mine.battlefield.filter(c => isCreature(c) && c.attachedTo == null && c.blocking == null);
+
+/** An attacker's name (not escaped), numbered when several share it. */
+function attackerName(id, attackers = attackersAtMe()) {
+    const nameOf = a => a?.name ?? t('card.faceDownTitle');
+    const a = attackers.find(a => a.cardId === id) ?? anyOnField(id);
+    if (!a) return '?';
+    const same = attackers.filter(x => nameOf(x) === nameOf(a));
+    const i = same.indexOf(a);
+    return same.length > 1 && i >= 0 ? t('block.nth', { name: nameOf(a), n: i + 1 }) : nameOf(a);
+}
+
+function blockHtml() {
+    const s = sheet;
+    const myTurn = game.activeSeat === seatIndex;
+    const attackers = myTurn ? [] : attackersAtMe();
+    if (!attackers.some(a => a.cardId === s.target)) s.target = attackers[0]?.cardId ?? null;
+    const ready = blockersReady();
+    const blocking = myTurn ? [] : mine.battlefield.filter(c => c.blocking != null);
+    // Picks that can't block any more, or whose attacker has gone, drop out.
+    for (const [id, a] of [...s.picked])
+        if (!attackers.some(x => x.cardId === a) || !ready.some(c => c.cardId === id && !c.tapped)) s.picked.delete(id);
+    const picks = [...s.picked.values()];
+    const name = id => esc(attackerName(id, attackers));
+    const large = columns <= 2;
+    const attackerTile = a => {
+        const n = game.players.flatMap(p => p.battlefield).filter(c => c.blocking === a.cardId).length + picks.filter(id => id === a.cardId).length;
+        const label = [attackers.length > 1 ? name(a.cardId) : '', n ? th('block.count', { n }) : ''].filter(Boolean).join(' ');
+        return `<div class="card${a.cardId === s.target ? ' picked' : ''}" data-block-target="${a.cardId}">${
+            cardHtml(a, { large, stats: true, peek: true })}${label ? `<span class="attack-to">${label}</span>` : ''}</div>`;
+    };
+    const blockerTile = c => {
+        const a = s.picked.get(c.cardId);
+        return `<div class="card${a != null ? ' picked' : ''}${c.tapped ? ' is-tapped' : ''}" data-block-pick="${c.cardId}">${
+            cardHtml(c, { large, stats: true, peek: true })}${a != null && attackers.length > 1 ? `<span class="attack-to block-to">🛡 ${name(a)}</span>` : ''}</div>`;
+    };
+    // The button: "Block Hill Giant with 2", or "Block with 3 (Hill Giant ×2, Serra Angel ×1)" across several.
+    const by = new Map();
+    for (const a of picks) by.set(a, (by.get(a) ?? 0) + 1);
+    const goLabel = !attackers.length ? th('block.title')
+        : by.size <= 1 ? th('block.go', { name: name([...by.keys()][0] ?? s.target), n: picks.length })
+        : th('block.goMany', { n: picks.length, who: [...by].map(([a, k]) => `${name(a)} ×${k}`).join(t('list.comma')) });
+    return `<h2>${th('block.title')}</h2>
+        ${myTurn ? `<div class="cast-blocked">⚠ ${th('block.yourTurn')}</div>` : ''}
+        <div class="row-between"><h3>${th('block.who')}</h3>${columnPicker()}</div>
+        ${attackers.length ? `<div class="hand">${attackers.map(attackerTile).join('')}</div>`
+            : myTurn ? '' : `<div class="muted small">${th('block.noAttackers')}</div>`}
+        ${attackers.length > 1 ? `<div class="muted small">${th('block.manyHelp')}</div>` : ''}
+        <h3>${th('block.with')}</h3>
+        ${picks.length ? `<div class="options"><button data-block-none>${th('block.clear')}</button></div>` : ''}
+        ${ready.length ? `<div class="hand">${ready.map(blockerTile).join('')}</div>` : `<div class="muted small">${th('block.none')}</div>`}
+        ${blocking.length ? `<h3>${th('block.already')}</h3><div class="options">${blocking.map(c => `<button data-block-back="${c.cardId}">${
+            th('block.pullBack', { name: esc(c.name ?? t('card.faceDownTitle')), target: name(c.blocking) })}</button>`).join('')}</div>` : ''}
+        <div class="sheet-bar"><button data-close>${th('button.close')}</button>
+            <button class="primary" data-block-go ${picks.length ? '' : 'disabled'}>${goLabel}</button></div>`;
+}
+
+async function onBlockClick(el) {
+    const s = sheet, d = el.dataset;
+    if (d.cols) return setColumns(+d.cols);
+    if (d.blockTarget) s.target = +d.blockTarget;
+    else if (d.blockPick) {
+        const c = cardOnField(+d.blockPick);
+        if (!c || c.tapped) return;
+        // Picked for another attacker: over to this one. Picked for this one: off.
+        if (s.picked.get(c.cardId) === s.target) s.picked.delete(c.cardId);
+        else if (s.target != null) s.picked.set(c.cardId, s.target);
+    } else if (d.blockNone !== undefined) s.picked.clear();
+    else if (d.blockBack) {
+        const c = cardOnField(+d.blockBack);
+        if (c) await act(seatIndex, leavePlace(c));
+    } else if (d.blockGo !== undefined) {
+        const picks = [...s.picked].map(([id, a]) => ({ c: cardOnField(id), a })).filter(x => x.c);
+        if (!picks.length) return;
+        // Spread out along the front line, the ones on the same attacker side by side (in the order picked).
+        const targets = [...new Set(picks.map(x => x.a))];
+        const actions = targets.flatMap(a => picks.filter(x => x.a === a))
+            .map(({ c, a }, i) => ({ ...blockPlace(c, a), x: (i + 1) / (picks.length + 1) }));
+        const names = targets.map(a => attackerName(a)).join(t('list.comma'));
+        await act(seatIndex, { kind: 'batch', label: t('batch.blocked', { name: names }), actions });
+        s.picked.clear();
+    }
+    renderSheet();
+}
+
+/** Combat on the phone too (the table's box covers the field), from when the turn reaches combat: Attack… or Block…,
+ * whichever is mine to do; then attacks, blocks, results; Deal damage on my turn. */
 function renderCombatPanel() {
     const cb = game.combat;
-    $('combat-section').hidden = !cb;
-    if (!cb) return;
+    const quick = inCombat() ? combatQuick() : null;
+    $('combat-section').hidden = !cb && !quick;
+    if (!cb && !quick) return;
+    // Once creatures attack, dealing the damage is the main thing; Attack… is still there to send more.
+    const quickButton = quick ? `<button${cb && quick === 'attack' ? '' : ' class="primary"'} data-quick="${quick}">${esc(QUICK[quick].label())}</button>` : '';
+    if (!cb) return setHtml($('combat-section'), `<h2>${th('combat.heading')}</h2>${quickButton}`);
     const name = id => esc(anyOnField(id)?.name ?? '?');
     const who = seat => esc(game.players.find(p => p.seat === seat)?.name ?? '?');
     const all = cb.attacks.map(a => a.blockers.length
@@ -1630,12 +1808,11 @@ function renderCombatPanel() {
         ...Object.entries(cb.lifeGain).map(([seat, n]) => th('combat.gain', { player: who(+seat), n })),
         ...(cb.dies.length ? [`💀 ${cb.dies.map(name).join(t('list.comma'))}`] : []),
     ];
-    const canBlock = game.activeSeat !== seatIndex && attackersAtMe().length > 0;
     setHtml($('combat-section'), `<h2>${th('combat.heading')}</h2>
         ${lines.map(l => `<div class="small">${l}</div>`).join('')}
         ${results.length ? `<div class="combat-results">${results.map(r => `<div>${r}</div>`).join('')}</div>` : ''}
         ${(cb.problems ?? []).map(p => `<div class="combat-problem">⚠ ${esc(p)}</div>`).join('')}
-        ${canBlock ? `<div class="muted small">${th('combat.phoneBlockHelp')}</div>` : ''}
+        ${quickButton}
         ${game.activeSeat === seatIndex ? `<button class="primary" data-hint="combat"${cb.problems?.length ? ' disabled' : ''}>${th('combat.deal')}</button>` : ''}`);
 }
 
