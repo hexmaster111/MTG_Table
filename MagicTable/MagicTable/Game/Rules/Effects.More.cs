@@ -358,6 +358,45 @@ public record RevealUntilEffect(CardFilter Filter, Zone To, Zone RestTo) : Effec
     }
 }
 
+/// <summary>"Reveal cards from the top of your library until you reveal X land cards. Put those cards onto the battlefield
+/// and the rest on the bottom of your library in a random order." All of the library is revealed if it has fewer.</summary>
+/// <param name="RestTo">Library (the bottom, in a random order), Graveyard or Hand; not used with <see cref="Shuffle"/>.</param>
+public record RevealUntilManyEffect(CardFilter Filter, bool Tapped, Zone RestTo) : Effect
+{
+    /// <summary>"shuffle the rest of the revealed cards into your library", also when nothing was revealed.</summary>
+    public bool Shuffle { get; init; }
+    /// <summary>Kindred Summons: "X creature cards of the chosen type".</summary>
+    public OfChosenType? OfType { get; init; }
+    /// <summary>"where X is the number of creatures you control of that type": permanents of <see cref="OfType"/> that match
+    /// this. Null: the X of the spell or ability.</summary>
+    public CardFilter? PerOfType { get; init; }
+
+    public override void Apply(EffectContext x)
+    {
+        var ofType = OfChosenType.Test(OfType, x);
+        var n = PerOfType is { } per ? x.Me.Battlefield.Count(c => per.Matches(c) && ofType(c)) : x.X;
+        var lib = x.Me.Library;
+        List<GameCard> hits = [], rest = [];
+        foreach (var c in lib)
+        {
+            if (hits.Count >= n) break;
+            (Filter.Matches(c) && ofType(c) ? hits : rest).Add(c);
+        }
+        if (hits.Count + rest.Count > 0)
+            x.G.Notes.Add(Strings.Get("log.rules.revealedUntil", new { n = hits.Count + rest.Count, card = hits.Count > 0 ? string.Join(", ", hits.Select(c => c.Id.Name)) : "—" }));
+        // The rest is put away first: what enters may look at the library.
+        if (Shuffle || RestTo == Zone.Library)
+        {
+            foreach (var c in rest) lib.Remove(c);
+            var rng = new Random(x.Seed);
+            lib.AddRange(rest.OrderBy(_ => rng.Next()));
+        }
+        else foreach (var c in rest) x.Move(c, RestTo);
+        foreach (var c in hits) x.Move(c, Zone.Battlefield, Tapped, x.Seat);
+        if (Shuffle) GameState.Shuffle(lib, x.Seed);
+    }
+}
+
 /// <summary>"Reveal the top card of your library and put that card into your hand": X becomes its mana value
 /// ("You gain life equal to its mana value").</summary>
 public record RevealTopToHandEffect : Effect

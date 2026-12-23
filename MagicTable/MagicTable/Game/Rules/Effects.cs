@@ -434,6 +434,7 @@ public sealed class EffectContext
 [JsonDerivedType(typeof(AttackOnlyPoisonedEffect), "attackOnlyPoisoned")]
 [JsonDerivedType(typeof(WinEffect), "win")]
 [JsonDerivedType(typeof(RevealUntilEffect), "revealUntil")]
+[JsonDerivedType(typeof(RevealUntilManyEffect), "revealUntilMany")]
 [JsonDerivedType(typeof(RevealTopToHandEffect), "revealTopToHand")]
 [JsonDerivedType(typeof(GoadEffect), "goad")]
 [JsonDerivedType(typeof(AttackerTooEffect), "attackerToo")]

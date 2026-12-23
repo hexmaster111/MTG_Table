@@ -21,14 +21,28 @@
             "effect": "chosen"
           },
           {
-            "effect": "byHand",
-            "text": "Reveal cards from the top of your library until you reveal X creature cards of the chosen type, where X is the number of creatures you control of that type."
-          },
-          {
-            "effect": "byHand",
-            "text": "Put those cards onto the battlefield, then shuffle the rest of the revealed cards into your library."
+            "effect": "revealUntilMany",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "shuffle": true,
+            "ofType": {},
+            "perOfType": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            }
           }
         ],
+        "supported": true,
         "choices": [
           {
             "kind": "creatureType",

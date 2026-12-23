@@ -495,6 +495,25 @@ public static partial class Parser
         if ((m = Regex.Match(t, @"^reveal cards from the top of your library until you reveal an? (?<f>[\w ,-]+?) card\. Put that card (?<to>onto the battlefield|into your hand) and " + Rest + "$", I)).Success
             && CardFilter.Parse(m.Groups["f"].Value) is { Loose: false } rf)
             return [new RevealUntilEffect(rf, m.Groups["to"].Value.EndsWith("hand") ? Zone.Hand : Zone.Battlefield, RestZone(m.Groups["rest"].Value))];
+        // Open the Way, The Ring Goes South, Kindred Summons: "... until you reveal X land cards(, where X is ...). Put those
+        // land cards onto the battlefield tapped and the rest on the bottom of your library in a random order", "... until you
+        // reveal X creature cards of the chosen type, where X is the number of creatures you control of that type. Put those
+        // cards onto the battlefield, then shuffle the rest of the revealed cards into your library".
+        if ((m = Regex.Match(t, @"^reveal cards from the top of your library until you reveal X (?<f>[\w ,-]+?) cards(?<of> of the chosen type)?(?:, where X is (?:the number of (?<per>[\w -]+?) you control of that type|(?<x>[^.]+)))?\. "
+                + @"Put those (?:[\w ,-]+? )?cards onto the battlefield(?<tap> tapped)?(?: and|, then) (?:(?<shuffle>shuffle the rest(?: of the revealed cards)? into your library)|" + Rest + ")$", I)).Success
+            && CardFilter.Parse(m.Groups["f"].Value) is { Loose: false } xrf
+            && (!m.Groups["of"].Success && !m.Groups["per"].Success || m.Groups["of"].Success && st.ChosenType >= 0))
+        {
+            var many = new RevealUntilManyEffect(xrf, m.Groups["tap"].Success, RestZone(m.Groups["rest"].Value))
+            {
+                Shuffle = m.Groups["shuffle"].Success,
+                OfType = m.Groups["of"].Success ? new OfChosenType(st.ChosenType, false) : null,
+            };
+            if (m.Groups["per"].Success)
+                return CardFilter.Parse(m.Groups["per"].Value) is { Loose: false } per ? [many with { PerOfType = per }] : null;
+            if (!m.Groups["x"].Success) return [many];
+            return XOf(m.Groups["x"].Value) is { FromCost: false, FromEvent: false } xc ? [new RecountXEffect(xc), many] : null;
+        }
         // Treasure Hunt: "... until you reveal a nonland card, then put all cards revealed this way into your hand."
         if ((m = Regex.Match(t, @"^reveal cards from the top of your library until you reveal an? (?<f>[\w ,-]+?) card, then put all cards revealed this way into your hand$", I)).Success
             && CardFilter.Parse(m.Groups["f"].Value) is { Loose: false } tf)
