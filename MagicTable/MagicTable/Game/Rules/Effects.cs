@@ -309,6 +309,7 @@ public sealed class EffectContext
 [JsonDerivedType(typeof(RedirectSpellEffect), "redirectSpell")]
 [JsonDerivedType(typeof(IfControlEffect), "ifControl")]
 [JsonDerivedType(typeof(SelfBoostEffect), "selfBoost")]
+[JsonDerivedType(typeof(SharedTypeBoostEffect), "sharedTypeBoost")]
 [JsonDerivedType(typeof(IfTurnEffect), "ifTurn")]
 [JsonDerivedType(typeof(CountersOnCreatedEffect), "countersOnCreated")]
 [JsonDerivedType(typeof(PlayHiddenEffect), "playHidden")]
@@ -1328,6 +1329,11 @@ public record TokenExtraEffect(string Label, bool ThatMany) : Effect
 
 /// <summary>Static: "This creature gets +1/+1 for each other Squirrel on the battlefield" (Squirrel Mob).</summary>
 public record SelfBoostEffect(CardFilter Filter, int P, int T, bool Other, Whose Whose) : Effect;
+
+/// <summary>Static: "Each creature gets +1/+1 for each other creature on the battlefield that shares at least one creature
+/// type with it" (Coat of Arms); with <paramref name="Attached"/>, only the enchanted or equipped creature (Alpha Status,
+/// Stoneforge Masterwork). <paramref name="Whose"/>: the creatures counted, for this card's controller.</summary>
+public record SharedTypeBoostEffect(int P, int T, bool Attached, Whose Whose) : Effect;
 
 /// <summary>Something that happened this turn: "if a creature died this turn" (Fungal Rebirth, Deathreap Ritual), "if
 /// you've cast both a creature spell and a noncreature spell this turn" (Fae Offering), Cloakwood Hermit's "if a

@@ -2189,6 +2189,16 @@ public static partial class Rules
                 .Count(c => (!e.Other || c != card) && IsCreature(c) && e.Filter.Matches(c));
             if (n > 0) yield return (e.P * n, e.T * n, card);
         }
+        // Coat of Arms: "+1/+1 for each other creature on the battlefield that shares at least one creature type with it".
+        foreach (var p in g.Players)
+        foreach (var s in p.Battlefield)
+        foreach (var e in Abilities(s).Where(a => a.Kind == AbilityKind.Static).SelectMany(a => a.Effects).OfType<SharedTypeBoostEffect>())
+        {
+            if (e.Attached && s.AttachedTo != card.CardId) continue;
+            var n = g.Players.Where(q => IsWhose(e.Whose, q.Seat, p.Seat)).SelectMany(q => q.Battlefield)
+                .Count(c => c != card && IsCreature(c) && SharesCreatureType(c, card));
+            if (n > 0) yield return (e.P * n, e.T * n, s);
+        }
         // Wild Nacatl: "+1/+1 as long as you control a Mountain".
         foreach (var e in Abilities(card).Where(a => a.Kind == AbilityKind.Static).SelectMany(a => a.Effects).OfType<ControlBoostEffect>())
             if (controller.Battlefield.Any(e.Filter.Matches)) yield return (e.P, e.T, card);

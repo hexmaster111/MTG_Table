@@ -1387,6 +1387,11 @@ public static partial class Parser
             && CardFilter.Parse(zm.Groups["f"].Value) is { Loose: false } lgf && CardFilter.Parse(zm.Groups["po"].Value) is { Loose: false } lgpo)
             return new Ability(AbilityKind.Static, line, [new LordEffect(false, lgf, int.Parse(zm.Groups["p"].Value), int.Parse(zm.Groups["t"].Value))
                 { AllPlayers = true, PerOther = lgpo }], true, []);
+        // Coat of Arms: "Each creature gets +1/+1 for each other creature on the battlefield that shares at least one creature
+        // type with it"; Stoneforge Masterwork: "Equipped creature gets +1/+1 for each other creature you control that shares ...".
+        if ((zm = Regex.Match(s0, @"^(?<who>Each|Enchanted|Equipped) creature gets (?<p>[+-]\d+)/(?<t>[+-]\d+) for each other creature (?<where>on the battlefield|you control) that shares (?:a|at least one) creature type with it$")).Success)
+            return new Ability(AbilityKind.Static, line, [new SharedTypeBoostEffect(int.Parse(zm.Groups["p"].Value), int.Parse(zm.Groups["t"].Value),
+                zm.Groups["who"].Value != "Each", zm.Groups["where"].Value == "you control" ? Whose.You : Whose.Any)], true, []);
         // Shifting Sliver: "Slivers can't be blocked except by Slivers".
         if ((zm = Regex.Match(s0, @"^(?<a>[\w -]+?) can't be blocked except by (?<b>[\w -]+?)$")).Success && !Regex.IsMatch(zm.Groups["a"].Value, $"^{self}$")
             && CardFilter.Parse(zm.Groups["a"].Value) is { Loose: false, Types.Length: > 0 } boa && CardFilter.Parse(zm.Groups["b"].Value) is { Loose: false, Types.Length: > 0 } bob)

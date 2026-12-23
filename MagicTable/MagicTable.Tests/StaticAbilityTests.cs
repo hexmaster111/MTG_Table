@@ -222,4 +222,64 @@ public class StaticAbilityTests
         Assert.Equal("G", giant.Info.Colors);
         Assert.Equal(3, t.Toughness(giant));
     }
+
+    [Fact]
+    public void CoatOfArms_CountsOtherCreaturesSharingAType_OnBothSides()
+    {
+        var t = new TestGame(["Coat of Arms", "Llanowar Elves", "Goblin Matron", "Grizzly Bears"], ["Elvish Mystic", "Woodland Changeling", "Hill Giant"]);
+        var elves = t.Play(t.A, "Llanowar Elves"); // Elf Druid
+        var mystic = t.Play(t.B, "Elvish Mystic"); // Elf Druid: two types in common still count once
+        var bears = t.Play(t.A, "Grizzly Bears");
+        var coat = t.Play(t.A, "Coat of Arms");
+        Assert.Equal((2, 2), (t.Power(elves), t.Toughness(elves)));
+        Assert.Equal((2, 2), (t.Power(mystic), t.Toughness(mystic)));
+        Assert.Equal((2, 2), (t.Power(bears), t.Toughness(bears)));
+
+        // A changeling shares a type with each of them.
+        var changeling = t.Play(t.B, "Woodland Changeling");
+        Assert.Equal(3, t.Power(elves));
+        Assert.Equal(3, t.Power(bears));
+        Assert.Equal((2 + 3, 2 + 3), (t.Power(changeling), t.Toughness(changeling)));
+
+        // Not while it is face down: no creature types.
+        changeling.FaceDown = true;
+        Assert.Equal(2, t.Power(elves));
+        Assert.Equal(2, t.Power(bears));
+        changeling.FaceDown = false;
+
+        t.MoveTo(t.B, mystic, Zone.Graveyard);
+        Assert.Equal(2, t.Power(elves));
+        t.MoveTo(t.A, coat, Zone.Graveyard);
+        Assert.Equal(1, t.Power(elves));
+        Assert.Equal(2, t.Power(changeling));
+    }
+
+    [Fact]
+    public void CoatOfArms_CountsTokens()
+    {
+        var t = new TestGame(["Coat of Arms", "Goblin Wizardry", "Goblin Matron"]);
+        t.Play(t.A, "Coat of Arms");
+        var matron = t.Play(t.A, "Goblin Matron");
+        t.Resolve(t.CastSpell(t.A, "Goblin Wizardry")); // two 1/1 Goblin Wizards
+        Assert.Equal(1 + 2, t.Power(matron));
+        Assert.All(t.A.Battlefield.Where(c => c.IsToken), c => Assert.Equal(1 + 2, t.Power(c)));
+    }
+
+    [Fact]
+    public void AlphaStatus_And_StoneforgeMasterwork_BoostOnlyTheAttachedCreature()
+    {
+        var t = new TestGame(["Alpha Status", "Stoneforge Masterwork", "Llanowar Elves", "Woodland Changeling"], ["Elvish Mystic"]);
+        var elves = t.Play(t.A, "Llanowar Elves");
+        var changeling = t.Play(t.A, "Woodland Changeling");
+        t.Play(t.B, "Elvish Mystic");
+        var status = t.Play(t.A, "Alpha Status");
+        var masterwork = t.Play(t.A, "Stoneforge Masterwork");
+        status.AttachedTo = elves.CardId;
+        Assert.Equal((1 + 4, 1 + 4), (t.Power(elves), t.Toughness(elves))); // +2/+2 for each, an opponent's too
+        Assert.Equal(2, t.Power(changeling));
+        status.AttachedTo = null;
+        masterwork.AttachedTo = elves.CardId;
+        Assert.Equal((1 + 1, 1 + 1), (t.Power(elves), t.Toughness(elves))); // only those you control
+        Assert.Equal(2, t.Power(changeling));
+    }
 }

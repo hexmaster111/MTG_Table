@@ -15,7 +15,14 @@
       {
         "kind": "static",
         "text": "Each creature gets +1/+1 for each other creature on the battlefield that shares at least one creature type with it.",
-        "effects": [],
+        "effects": [
+          {
+            "effect": "sharedTypeBoost",
+            "p": 1,
+            "t": 1
+          }
+        ],
+        "supported": true,
         "choices": []
       }
     ],
