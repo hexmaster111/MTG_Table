@@ -64,7 +64,9 @@ public record CardView(
     EvokeView? Evoke = null, // its owner, in hand / command zone: casting it for its evoke cost
     FaceUpView? Morph = null, // its owner, in hand / command zone: casting it face down
     FlashbackView? Flashback = null, // graveyard: what casting it from there costs
-    string? TapsFor = null); // mana it makes for only tapping it, when some of Produces costs mana (Twilight Mire "C"; null: all of it)
+    string? TapsFor = null, // mana it makes for only tapping it, when some of Produces costs mana (Twilight Mire "C"; null: all of it)
+    // Its kicker is squad: a token copy as it enters for each time it is paid.
+    bool Squad = false);
 
 /// <summary>Casting a card for its evoke cost (Game/Rules/Evoke.cs): the cost as written, the mana in it ("" if none), why it
 /// can't be done now (null: it can), and the mana the game would tap.</summary>
@@ -758,7 +760,8 @@ public static class TableGame
             controller == null && viewer == c.Owner ? EvokeOf(g, c) : null,
             controller == null && viewer == c.Owner ? MorphOf(g, c) : null,
             controller == null && !hidden && c.Info.Flashback is { } fb && g.TryFind(c.CardId) is { Zone: Zone.Graveyard } ? new FlashbackView(c.Info.FlashbackExtra?.Text ?? fb, fb) : null,
-            hidden || c.Info.FreeMana == null ? null : ManaPayment.Produces(c, ManaPayment.AllLandTypes(g), free: true));
+            hidden || c.Info.FreeMana == null ? null : ManaPayment.Produces(c, ManaPayment.AllLandTypes(g), free: true),
+            !hidden && KickerShown(g, c, controller) is { Squad: true });
     }
 
     /// <summary>Casting a card in its owner's hand or command zone for its evoke cost; null when it has none (or is somewhere else).</summary>
@@ -865,13 +868,16 @@ public static class TableGame
     {
         if (Rules.KickerOf(g, c.Owner, c) is not { } k || g.Players.FirstOrDefault(p => p.Seat == c.Owner) is not { } p) return null;
         var baseCost = ManaPayment.Parse(Foretelling.CastCost(c) ?? c.Info.ManaCost ?? "", 0);
-        if (k.Extra != null && Rules.KickerExtraProblem(g, p, c, k) != null) return 0;
+        // How many times the part that isn't mana can be paid.
+        var most = k.Multi ? 20 : 1;
+        if (k.Extra != null) while (most > 0 && Rules.KickerExtraProblem(g, p, c, k, most) != null) most--;
+        if (most == 0) return 0;
         var kick = ManaPayment.Parse(k.Cost, 0);
-        if (kick.Generic + kick.Pips.Length == 0) return 1; // Chocobo Kick: no mana to pay for it
+        if (kick.Generic + kick.Pips.Length == 0) return most; // Chocobo Kick: no mana to pay for it
         var each = kick.Generic + kick.Pips.Length;
         var left = ManaPayment.Amount(ManaPayment.Sources(g, p, c, c)) - baseCost.Generic - baseCost.Pips.Length;
         var n = Math.Max(0, left / each);
-        return k.Multi ? Math.Min(n, 20) : Math.Min(n, 1);
+        return Math.Min(n, most);
     }
 
     // Exact units when a tap makes more than one mana: Sol Ring "CC", a Forest with Wild Growth "GG".

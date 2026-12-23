@@ -256,6 +256,7 @@
     "cast.askGift": "Promise an opponent a gift for {card}? ({cost})",
     "cast.askBuyback": "Pay buyback for {card}? (+{cost}, it returns to your hand as it resolves)",
     "cast.askKicks": "Kick {card} how many times? (+{cost} each)",
+    "cast.askSquad": "Pay squad for {card} how many times? (+{cost} each, a token copy for each)",
     "cast.askReplicate": "Replicate {card} how many times? (+{cost} each, a copy for each)",
     // Suspending a card from the hand (Mox Tantalite)
     "log.suspended": "{player} suspended {card} ({n} time counters)",
@@ -408,6 +409,14 @@
     "rules.kickerCost": "Kicker: {cost}",
     // The same for a buyback cost ("Buyback—Sacrifice a land")
     "rules.buybackCost": "Buyback: {cost}",
+    // The same for a squad cost ("Squad—Exile four cards from your graveyard")
+    "rules.squadCost": "Squad: {cost}",
+    // Squad's trigger as the creature enters
+    "rules.squad.one": "Squad: create a token that's a copy of this creature",
+    // Squad's trigger as the creature enters
+    "rules.squad.other": "Squad: create {n} tokens that are copies of this creature",
+    // A cost paid more than once, all of it picked together ("Discard a card, 2 times")
+    "rules.costTimes": "{cost}, {n} times",
     // The same for a flashback cost ("Flashback—Sacrifice three creatures")
     "rules.flashbackCost": "Flashback: {cost}",
     // Explore, a nonland card was revealed: the question that waits for the creature's controller
@@ -1890,6 +1899,11 @@
     "log.rules.countered": "{card} was countered",
     "log.rules.abilityCountered": "{card}'s ability was countered: {text}",
     "log.rules.cantBeCountered": "{card} can't be countered",
+    // Squad: paid as it is cast; the tokens as it enters; its other cost skipped
+    "log.rules.squad": "squad paid ×{n}",
+    "log.rules.squadMade.one": "squad: a token copy of {card}",
+    "log.rules.squadMade.other": "squad: {n} token copies of {card}",
+    "log.rules.squadForgone": "{card}'s squad cost wasn't paid",
     "log.rules.replicated": "replicated {n} times",
     "log.rules.afflict": "{card}'s afflict: {player} loses {n} life",
     "log.rules.cityBlessing": "{player} controls ten or more permanents and gets the city's blessing for the rest of the game",
@@ -2184,6 +2198,7 @@
     // Cast: kicked, but the kicker's other cost can't be paid ("Return a land you control to its owner's hand")
     "error.cast.afterCombatDamage": "{card} can only be cast before the combat damage step",
     "error.cast.kickerExtra": "Can't kick it: {cost}",
+    "error.cast.squadExtra": "Can't pay its squad cost that many times: {cost}",
     "error.cast.buybackExtra": "Can't pay its buyback: {cost}",
     "error.cast.flashbackExtra": "Can't pay {card}'s flashback cost: {cost}",
     // Resolving a spell before its buyback's or flashback's other cost was picked ("Buyback: Sacrifice a land")

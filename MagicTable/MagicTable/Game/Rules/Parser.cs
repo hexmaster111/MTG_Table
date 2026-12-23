@@ -379,6 +379,8 @@ public static partial class Parser
                 // Replicate: paid any number of times, a copy for each (CastAction).
                 if (Regex.Match(line, @"^Replicate (?<cost>(\{[^}]+\})+)$") is { Success: true } rk)
                     kicker = new KickerInfo(rk.Groups["cost"].Value, true) { Replicate = true };
+                // Squad: paid any number of times, a token copy for each as it enters (Squads).
+                if (SquadOf(line) is { } sq) kicker = sq;
                 // "Affinity for artifacts", "Affinity for Slivers": {1} less for each of those its caster controls.
                 if (Regex.Match(line, @"^Affinity for (?<what>[\w ]+?)\.?$") is { Success: true } af)
                     affinityFor = CardFilter.Parse(af.Groups["what"].Value);

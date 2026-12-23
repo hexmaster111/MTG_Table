@@ -360,6 +360,8 @@ public sealed class EffectContext
 [JsonDerivedType(typeof(ForetellGrantEffect), "foretellGrant")]
 [JsonDerivedType(typeof(ForetellRuleEffect), "foretellRule")]
 [JsonDerivedType(typeof(EvokeSacrificeEffect), "evokeSacrifice")]
+[JsonDerivedType(typeof(SquadEffect), "squad")]
+[JsonDerivedType(typeof(ForgoSquadEffect), "forgoSquad")]
 [JsonDerivedType(typeof(BecomeForetoldEffect), "becomeForetold")]
 [JsonDerivedType(typeof(CreatureTypesEffect), "creatureTypes")]
 [JsonDerivedType(typeof(BasePtEffect), "basePt")]

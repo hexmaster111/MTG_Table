@@ -251,4 +251,7 @@ public sealed record KickerInfo(string Cost, bool Multi)
 
     /// <summary>Buyback: paid, the card goes to its owner's hand as the spell resolves (<see cref="Buybacks"/>); it isn't "kicked".</summary>
     public bool Buyback { get; init; }
+
+    /// <summary>Squad: a token copy for each time it was paid, made when the creature enters (<see cref="Squads"/>); it isn't "kicked".</summary>
+    public bool Squad { get; init; }
 }

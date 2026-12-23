@@ -1070,11 +1070,11 @@ public static partial class Rules
             ? new KickerInfo(cost, true) { Replicate = true } : null);
 
     /// <summary>A kicker cost that isn't mana (Chocobo Kick: "Return a land you control to its owner's hand"): why
-    /// <paramref name="p"/> can't pay it now, or null.</summary>
-    public static string? KickerExtraProblem(GameState g, GamePlayer p, GameCard card, KickerInfo k) =>
-        k.ExtraPick is { } pick && p.Cards(pick.Zone).Count(c => c != card && !c.FaceDown && pick.Filter.Matches(c)) < pick.Min
-            || k.ExtraLife > 0 && p.Life < k.ExtraLife
-            ? Strings.Get(k.Buyback ? "error.cast.buybackExtra" : "error.cast.kickerExtra", new { cost = k.Extra }) : null;
+    /// <paramref name="p"/> can't pay it now (<paramref name="times"/> times), or null.</summary>
+    public static string? KickerExtraProblem(GameState g, GamePlayer p, GameCard card, KickerInfo k, int times = 1) =>
+        k.ExtraPick is { } pick && p.Cards(pick.Zone).Count(c => c != card && !c.FaceDown && pick.Filter.Matches(c)) < pick.Min * times
+            || k.ExtraLife > 0 && p.Life < k.ExtraLife * times
+            ? Strings.Get(k.Buyback ? "error.cast.buybackExtra" : k.Squad ? "error.cast.squadExtra" : "error.cast.kickerExtra", new { cost = k.Extra }) : null;
 
     /// <summary>Pays a kicker cost that isn't mana: the life now; the permanents to return or sacrifice are picked
     /// right away, before the spell resolves (it waits for that pick).</summary>
@@ -1090,12 +1090,12 @@ public static partial class Rules
         g.Notes.Add(Strings.Get("log.rules.gift", new { player = to.Name, gift, card = card.Id.Name }));
     }
 
-    public static void PayKickerExtra(GameState g, GamePlayer p, GameCard card, KickerInfo k)
+    public static void PayKickerExtra(GameState g, GamePlayer p, GameCard card, KickerInfo k, int times = 1)
     {
         if (k.ExtraLife > 0)
         {
-            p.Life -= k.ExtraLife;
-            g.Notes.Add(Strings.Get("log.rules.paidLife", new { player = p.Name, n = k.ExtraLife }));
+            p.Life -= k.ExtraLife * times;
+            g.Notes.Add(Strings.Get("log.rules.paidLife", new { player = p.Name, n = k.ExtraLife * times }));
         }
         // Gift: the opponent it's promised to (picked now when there's more than one); permanents give it now.
         if (k.Gift != null)
@@ -1108,10 +1108,18 @@ public static partial class Rules
             else if (!IsInstantOrSorcery(card)) GiveGift(g, p.Seat, card);
         }
         if (k.ExtraPick is not { } pick) return;
+        var cost = k.Extra;
+        // All the cards for a cost paid more than once (squad) are picked together.
+        if (times > 1)
+        {
+            cost = Strings.Get("rules.costTimes", new { cost, n = times });
+            pick = pick with { Min = pick.Min * times, Max = pick.Max * times, Prompt = Strings.Get("rules.costTimes", new { cost = pick.Prompt, n = times }) };
+        }
         Effect pay = k.ExtraReturn ? new MoveEffect(new CardRef(0), Zone.Hand)
-            : pick.Zone == Zone.Hand ? new DiscardChosenEffect(0) : new SacrificeEffect(new CardRef(0));
-        Custom(g, p.Seat, card, new Ability(AbilityKind.Triggered, Strings.Get(k.Buyback ? "rules.buybackCost" : "rules.kickerCost", new { cost = k.Extra }), [pay], true, [pick])
-            { OnSkip = k.Buyback ? [new ForgoBuybackEffect()] : null });
+            : pick.Zone == Zone.Hand ? new DiscardChosenEffect(0)
+            : pick.Zone == Zone.Graveyard ? new ExileFromGraveyardEffect(0) : new SacrificeEffect(new CardRef(0));
+        Custom(g, p.Seat, card, new Ability(AbilityKind.Triggered, Strings.Get(k.Buyback ? "rules.buybackCost" : k.Squad ? "rules.squadCost" : "rules.kickerCost", new { cost }), [pay], true, [pick])
+            { OnSkip = k.Buyback ? [new ForgoBuybackEffect()] : k.Squad ? [new ForgoSquadEffect()] : null });
     }
 
     /// <summary>Why <paramref name="blocker"/> can't block <paramref name="attacker"/>, or null: "can't be blocked this
@@ -1833,6 +1841,8 @@ public static partial class Rules
             throw new GameRuleException(Strings.Get("error.rules.buybackFirst", new { card = p.Name, cost = unpaid.Of.Text }));
         if (!skip && Flashbacks.Unpaid(g, p) is { } flashback)
             throw new GameRuleException(Strings.Get("error.rules.buybackFirst", new { card = p.Name, cost = flashback.Of.Text }));
+        if (!skip && Squads.Unpaid(g, p) is { } squad)
+            throw new GameRuleException(Strings.Get("error.rules.buybackFirst", new { card = p.Name, cost = squad.Of.Text }));
         var chooser = g.Name(seat);
         seat = p.Seat; // Imp's Mischief: picked by another player, still its controller's
         var ab = p.Of;
