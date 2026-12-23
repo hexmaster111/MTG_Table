@@ -28,11 +28,28 @@
         "text": "Remove a +1/+1 counter from this creature: Add one mana of any color.",
         "effects": [
           {
-            "effect": "byHand",
-            "text": "Add one mana of any color."
+            "effect": "addMana",
+            "units": "",
+            "colorSlot": 0
           }
         ],
-        "choices": [],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "color",
+            "prompt": "a color",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        ],
         "cost": {
           "removeCounters": 1,
           "counterKind": "+1/+1"

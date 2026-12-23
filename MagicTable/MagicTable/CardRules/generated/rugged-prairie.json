@@ -10,6 +10,51 @@
   "rules": {
     "type": "Land",
     "produces": "WRC",
-    "colors": ""
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{R/W}, {T}: Add {R}{R}, {R}{W}, or {W}{W}.",
+        "effects": [
+          {
+            "effect": "addMana",
+            "units": "",
+            "options": [
+              "RR",
+              "RW",
+              "WW"
+            ],
+            "optionSlot": 0
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "mode",
+            "prompt": "the mana to add",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1,
+            "labels": [
+              "{R}{R}",
+              "{R}{W}",
+              "{W}{W}"
+            ]
+          }
+        ],
+        "cost": {
+          "mana": "{R/W}",
+          "tap": true
+        }
+      }
+    ],
+    "colors": "",
+    "freeMana": "C"
   }
 }

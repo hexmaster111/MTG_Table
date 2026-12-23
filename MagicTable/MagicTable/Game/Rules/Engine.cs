@@ -1941,6 +1941,14 @@ public static partial class Rules
         if (ab.FromHand && cost.DiscardSelf) Cycled(g, seat, card);
 
         var targets = Run(g, seat, card, ab, picked, seed, x, null);
+        // Tapped for mana: Wild Growth on it adds its own.
+        if (ab.PaidMana != null)
+        {
+            var extra = ManaPayment.Extras(g).GetValueOrDefault(card.CardId, "");
+            p.Pool += extra;
+            // First-turn mana: the mana it cost was counted when that was made.
+            if (GameStats.IsFirstTurn(g, p)) p.Stats.FirstTurnMana += extra.Length - (ManaPayment.Parse(cost.Mana) is var c ? c.Generic + c.Pips.Length : 0);
+        }
         return Strings.Get("log.rules.activated", new { player = p.Name, card = card.Id.Name, text = Short(ab.Text), targets });
     }
 
@@ -2038,6 +2046,8 @@ public static partial class Rules
     {
         var p = g.Player(seat);
         var here = source != null && g.TryFind(source.CardId) is { Zone: Zone.Battlefield } sf ? sf : ((GamePlayer Player, Zone Zone, GameCard Card)?)null;
+        // Cabal Coffers with Urborg: every land is a Swamp.
+        var landTypes = new Lazy<string[]>(() => ManaPayment.AllLandTypes(g));
         var n = x.Life ? p.Life : x.Foretold ? p.Exile.Count(c => c.Foretold) + (x.Hand ? p.Hand.Count : 0) : x.Hand ? p.Hand.Count
             // ED-E, Yes Man: on it, or as it last was if it's gone.
             : x.SelfCounters is "*" ? (here != null ? here.Value.Card.Counters : source?.LastCounters)?.Values.Where(v => v > 0).Sum() ?? 0
@@ -2064,7 +2074,8 @@ public static partial class Rules
             : x.Devotion != ' ' ? p.Battlefield.Where(c => !c.FaceDown).Sum(c => Regex.Matches(c.Info.ManaCost ?? "", $@"\{{[^}}]*{x.Devotion}[^}}]*\}}").Count)
             : x.Yours is { } f ? (x.Graveyard
                     ? x.AllPlayers ? g.Players.SelectMany(q => q.Graveyard) : x.Opponents ? g.Players.Where(q => q.Seat != seat).SelectMany(q => q.Graveyard) : p.Graveyard
-                    : x.AllPlayers ? g.Players.SelectMany(q => q.Battlefield) : x.Opponents ? g.Players.Where(q => q.Seat != seat).SelectMany(q => q.Battlefield) : p.Battlefield).Count(f.Matches)
+                    : x.AllPlayers ? g.Players.SelectMany(q => q.Battlefield) : x.Opponents ? g.Players.Where(q => q.Seat != seat).SelectMany(q => q.Battlefield) : p.Battlefield)
+                .Count(c => f.Matches(c) || !x.Graveyard && c.Type.Contains("Land") && f.Tapped == null && landTypes.Value.Length > 0 && f.Matches(c, landTypes.Value))
             : 0;
         return x.Half ? n / 2 : n;
     }

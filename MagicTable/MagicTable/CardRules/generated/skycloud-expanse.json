@@ -10,6 +10,25 @@
   "rules": {
     "type": "Land",
     "produces": "WU",
-    "colors": ""
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{1}, {T}: Add {W}{U}.",
+        "effects": [
+          {
+            "effect": "addMana",
+            "units": "WU"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{1}",
+          "tap": true
+        }
+      }
+    ],
+    "colors": "",
+    "freeMana": ""
   }
 }

@@ -451,6 +451,12 @@ public sealed record Ability(AbilityKind Kind, string Text, Effect[] Effects, bo
     /// <summary>A secret vote: what was picked isn't said in the log.</summary>
     public bool Secret { get; init; }
     public bool Searches => Effects.Any(e => e is SearchEffect);
+    /// <summary>A mana ability that costs only mana and tapping the card ("{1}, {T}: Add {B}{G}."): the mana it makes. The
+    /// automatic payment uses these too (ManaPayment.PaidOptions).</summary>
+    [JsonIgnore]
+    public AddManaEffect? PaidMana =>
+        this is { Kind: AbilityKind.Activated, Supported: true, OnlyIf: null, FromHand: false, FromGraveyard: false, Effects: [.. var before, AddManaEffect { PerCounter: null } made] }
+        && Cost is { Mana: { Length: > 0 } mana, Tap: true } && !mana.Contains('X') && before.All(e => e is RecountXEffect) && Cost == new AbilityCost(mana, true, 0, false, false, 0) ? made : null;
     /// <summary>Its sentences the game can't do (<see cref="ByHandEffect"/>), while it does the others; null if none.</summary>
     [JsonIgnore]
     public string[]? ByHand => Supported && Effects.OfType<ByHandEffect>().Select(e => e.Text).ToArray() is { Length: > 0 } t ? t : null;

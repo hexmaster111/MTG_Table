@@ -49,6 +49,8 @@ public static partial class Parser
         /// <summary>"Miracle {cost}".</summary>
         public string? Miracle { get; init; }
         public string LifeColors { get; init; } = "";
+        /// <summary>The lines read into a <see cref="Ability.PaidMana"/> ability.</summary>
+        public string[] PaidManaLines { get; init; } = [];
         public LandManaSource? ManaFromLands { get; init; }
         public CardFilter? SpendOnly { get; init; }
         public string SpendOnlyMana { get; init; } = "";
@@ -89,6 +91,7 @@ public static partial class Parser
         string? miracle = null;
         var lifeColors = "";
         LandManaSource? manaFromLands = null;
+        List<string> paidMana = [];
         CardFilter? spendOnly = null;
         var spendOnlyChosenType = false;
         string? spendOnlyForetell = null; // the mana it makes
@@ -380,6 +383,15 @@ public static partial class Parser
             }
             if (Regex.IsMatch(line, @"^[^:]*\{T\}[^:]*: Add "))
             {
+                // Golgari Signet, Darkwater Catacombs, Cabal Coffers: "{1}, {T}: Add {B}{G}.": an ability to use, and one the
+                // automatic payment can pay for.
+                if (Regex.IsMatch(line, @"^(?:\{[^}TQ]+\})+, \{T\}: Add [^.]+\.$") && ActivatedSplit(line) is { } pms
+                    && Activated(line, pms.Cost, pms.Effect, self) is { PaidMana: not null } paidAbility)
+                {
+                    abilities.Add(paidAbility);
+                    paidMana.Add(line);
+                    continue;
+                }
                 if (Regex.Match(line, @"^\{T\}: Add ((?:\{[WUBRGC]\}){2,})\.$") is { Success: true } units)
                     manaUnits = string.Concat(Regex.Matches(units.Groups[1].Value, @"[WUBRGC]").Select(m => m.Value));
                 // Hashep Oasis: "{T}, Pay 1 life: Add {G}.": that color costs life.
@@ -535,7 +547,7 @@ public static partial class Parser
         }
         return new Parsed(abilities.ToArray(), keywords.Where((k, i) => EachInstanceCounts.Contains(k) || keywords.IndexOf(k) == i).ToArray(), manaUnits, flashback, sacForMana)
         {
-            Suspend = suspend, Foretell = foretell, Evoke = evoke, Escape = escape is { Cost: not "" } ? escape : null, Kicker = kicker, ManaPerCounter = manaPerCounter, ManaWithoutTap = manaNoTap, Miracle = miracle, LifeColors = lifeColors, ManaFromLands = manaFromLands,
+            Suspend = suspend, Foretell = foretell, Evoke = evoke, Escape = escape is { Cost: not "" } ? escape : null, Kicker = kicker, ManaPerCounter = manaPerCounter, ManaWithoutTap = manaNoTap, Miracle = miracle, LifeColors = lifeColors, ManaFromLands = manaFromLands, PaidManaLines = paidMana.ToArray(),
             SpendOnly = spendOnly, SpendOnlyMana = spendOnly != null ? spendOnlyForetell ?? "*" : "", SpendOnlyChosenType = spendOnlyChosenType,
             SpendOnlyForetell = spendOnlyForetell != null,
             AffinityFor = affinityFor, FreeIfCommander = freeIfCommander, BeforeCombatDamage = beforeCombatDamage,
@@ -2832,6 +2844,16 @@ public static partial class Parser
         // The Eternity Elevator: "add X mana of any one color".
         if (Regex.IsMatch(s, @"^add X mana of any one colou?r$", I))
             return new AddManaEffect("") { PerX = true, ColorSlot = st.Add(new ChoiceSpec(ChoiceKind.Color, "a color", CardFilter.Any, Zone.Battlefield, Whose.You, 1, 1)) };
+        // Prismatic Lens: "add one mana of any color".
+        if (Regex.IsMatch(s, @"^add one mana of any colou?r$", I))
+            return new AddManaEffect("") { ColorSlot = st.Add(new ChoiceSpec(ChoiceKind.Color, "a color", CardFilter.Any, Zone.Battlefield, Whose.You, 1, 1)) };
+        // Castle Sengir: "add {U} or {R}"; Twilight Mire: "add {B}{B}, {B}{G}, or {G}{G}".
+        if ((m = Regex.Match(s, @"^add (?<o>(?:\{[WUBRGC]\})+)(?:, (?<o>(?:\{[WUBRGC]\})+))*,? or (?<o>(?:\{[WUBRGC]\})+)$", I)).Success)
+        {
+            var options = m.Groups["o"].Captures.Select(c => c.Value).ToArray();
+            var slot = st.Add(new ChoiceSpec(ChoiceKind.Mode, "the mana to add", CardFilter.Any, Zone.Battlefield, Whose.You, 1, 1) { Labels = options });
+            return new AddManaEffect("") { Options = options.Select(o => string.Concat(o.Where(char.IsLetter))).ToArray(), OptionSlot = slot };
+        }
         // Black Market: "add {B} for each charge counter on this enchantment"; Rose: "add {R}".
         if ((m = Regex.Match(s, $@"^add (?<m>(?:\{{[WUBRGC]\}})+)(?: for each (?<k>\S+) counter on {self})?$", I)).Success)
             return new AddManaEffect(string.Concat(Regex.Matches(m.Groups["m"].Value, "[WUBRGC]").Select(x => x.Value)), m.Groups["k"].Success ? m.Groups["k"].Value : null);

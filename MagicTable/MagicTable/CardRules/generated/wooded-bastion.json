@@ -10,6 +10,51 @@
   "rules": {
     "type": "Land",
     "produces": "WGC",
-    "colors": ""
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{G/W}, {T}: Add {G}{G}, {G}{W}, or {W}{W}.",
+        "effects": [
+          {
+            "effect": "addMana",
+            "units": "",
+            "options": [
+              "GG",
+              "GW",
+              "WW"
+            ],
+            "optionSlot": 0
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "mode",
+            "prompt": "the mana to add",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1,
+            "labels": [
+              "{G}{G}",
+              "{G}{W}",
+              "{W}{W}"
+            ]
+          }
+        ],
+        "cost": {
+          "mana": "{G/W}",
+          "tap": true
+        }
+      }
+    ],
+    "colors": "",
+    "freeMana": "C"
   }
 }

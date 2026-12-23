@@ -16,7 +16,50 @@
     "toughness": "4",
     "produces": "B",
     "manaCost": "{4}{B}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{2}, {T}: Add {B} for each Swamp you control.",
+        "effects": [
+          {
+            "effect": "recountX",
+            "from": {
+              "yours": {
+                "types": [
+                  "Swamp"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              }
+            }
+          },
+          {
+            "effect": "addMana",
+            "units": "B",
+            "perX": true
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{2}",
+          "tap": true
+        },
+        "xFrom": {
+          "yours": {
+            "types": [
+              "Swamp"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          }
+        }
+      }
+    ],
     "colors": "B",
-    "manaValue": 5
+    "manaValue": 5,
+    "freeMana": ""
   }
 }

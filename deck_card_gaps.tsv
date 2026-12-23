@@ -1,4 +1,3 @@
-2	Golgari Signet	~ {1}, {T}: Add {B}{G}.
 2	Grim Haruspex	! Morph {B}
 2	Holdout Settlement	~ {T}, Tap an untapped creature you control: Add one mana of any color.
 2	Jaspera Sentinel	~ {T}, Tap an untapped creature you control: Add one mana of any color.
@@ -8,11 +7,8 @@
 1	Amoeboid Changeling	! {T}: Target creature loses all creature types until end of turn.
 1	Arcane Adaptation	! Creatures you control are the chosen type in addition to their other types. The same is true for creature spells you control and creature cards you own that aren't on the battlefield.
 1	Azorius Guildmage	! {2}{U}: Counter target activated ability.
-1	Azorius Signet	~ {1}, {T}: Add {W}{U}.
 1	Bloodline Pretender	! Whenever another creature you control of the chosen type enters, put a +1/+1 counter on this creature.
 1	Bruse Tarl, Roving Rancher	! Whenever Bruse Tarl enters or attacks, exile the top card of your library. If it's a land card, create a 2/2 white Ox creature token. Otherwise, you may cast it until the end of your next turn.
-1	Cabal Coffers	~ {2}, {T}: Add {B} for each Swamp you control.
-1	Cabal Stronghold	~ {3}, {T}: Add {B} for each basic Swamp you control.
 1	Capsize	! Buyback {3}
 1	Cavern of Souls	! and that spell can't be countered
 1	Chameleon Colossus	! {2}{G}{G}: This creature gets +X/+X until end of turn, where X is its power.
@@ -22,12 +18,9 @@
 1	Cosmic Intervention	! If a permanent you control would be put into a graveyard from the battlefield this turn, exile it instead. Return it to the battlefield under its owner's control at the beginning of the next end step.
 1	Crypt Ghast	! Extort
 1	Curtains' Call	! Undaunted
-1	Darkwater Catacombs	~ {1}, {T}: Add {U}{B}.
 1	Dauthi Voidwalker	! Shadow
 1	Deep Analysis	! Flashback—{1}{U}, Pay 3 life.
 1	Deep Forest Hermit	! Vanishing 3
-1	Desolate Mire	~ {1}, {T}: Add {W}{B}.
-1	Dimir Signet	~ {1}, {T}: Add {U}{B}.
 1	Double Down	! Whenever you cast an outlaw spell, copy that spell.
 1	Dread Return	! Flashback—Sacrifice three creatures.
 1	Edge of Autumn	! Cycling—Sacrifice a land.
@@ -40,7 +33,6 @@
 1	Golgari Grave-Troll	! Dredge 6
 1	Golgari Thug	! Dredge 4
 1	Grim Harvest	! Recover {2}{B}
-1	Gruul Signet	~ {1}, {T}: Add {R}{G}.
 1	Harabaz Druid	~ {T}: Add X mana of any one color, where X is the number of Allies you control.
 1	Harvest Season	! Search your library for up to X basic land cards, where X is the number of tapped creatures you control, put those cards onto the battlefield tapped, then shuffle.
 1	Illusionary Mask	! {X}: You may choose a creature card in your hand whose mana cost could be paid by some amount of, or all of, the mana you spent on {X}. If you do, you may cast that card face down as a 2/2 creature spell without paying its mana cost. If the creature that spell becomes as it resolves has not been turned face up and would assign or deal damage, be dealt damage, or become tapped, instead it's turned face up and assigns or deals damage, is dealt damage, or becomes tapped. Activate only as a sorcery.
@@ -58,13 +50,10 @@
 1	Mirror Entity	! {X}: Until end of turn, creatures you control have base power and toughness X/X and gain all creature types.
 1	Moritte of the Frost	! You may have Moritte enter as a copy of a permanent you control, except it's legendary and snow in addition to its other types and, if it's a creature, it enters with two additional +1/+1 counters on it and has changeling.
 1	Morophon, the Boundless	! Spells of the chosen type you cast cost {W}{U}{B}{R}{G} less to cast. This effect reduces only the amount of colored mana you pay.
-1	Mossfire Valley	~ {1}, {T}: Add {R}{G}.
 1	Nameless Inversion	! Target creature gets +3/-3 and loses all creature types until end of turn.
-1	Overflowing Basin	~ {1}, {T}: Add {G}{U}.
 1	Overseer of Vault 76	! At the beginning of combat on your turn, you may remove three quest counters from among permanents you control. When you do, put a +1/+1 counter on each creature you control and they gain vigilance until end of turn.
 1	Powder Ganger	! Squad {2}
 1	Raise the Palisade	~ Return all creatures that aren't of the chosen type to their owners' hands.
-1	Rakdos Signet	~ {1}, {T}: Add {B}{R}.
 1	Raven Familiar	! Echo {2}{U}
 1	Realmbreaker, the Invasion Tree	! {2}, {T}: Target opponent mills three cards. Put a land card from their graveyard onto the battlefield tapped under your control. It gains "If this land would leave the battlefield, exile it instead of putting it anywhere else."
 1	Realmwalker	! You may cast creature spells of the chosen type from the top of your library.
@@ -73,17 +62,13 @@
 1	Rukarumel, Biologist	! Slivers you control and nontoken creatures you control are the chosen type in addition to their other creature types. The same is true for creature spells you control and creature cards you own that aren't on the battlefield.
 1	Ruthless Radrat	! Squad—Exile four cards from your graveyard.
 1	Securitron Squadron	! Squad {3}
-1	Selesnya Signet	~ {1}, {T}: Add {G}{W}.
-1	Shadowblood Ridge	~ {1}, {T}: Add {B}{R}.
 1	Shambling Shell	! Dredge 3
 1	Shapesharer	! {2}{U}: Target Shapeshifter becomes a copy of target creature until your next turn.
 1	Shields of Velis Vel	! Creatures target player controls get +0/+1 and gain all creature types until end of turn.
-1	Simic Signet	~ {1}, {T}: Add {G}{U}.
 1	Sophia, Dogged Detective	! When Sophia enters, create Tiny, a legendary 2/2 green Dog Detective creature token with trample.
 1	Spoils of Adventure	! This spell costs {1} less to cast for each creature in your party.
 1	Stick Together	! Each player chooses a party from among creatures they control, then sacrifices the rest.
 1	Stinkweed Imp	! Dredge 5
-1	Sungrass Prairie	~ {1}, {T}: Add {G}{W}.
 1	Tainted Field	~ {T}: Add {W} or {B}. Activate only if you control a Swamp.
 1	Tainted Peak	~ {T}: Add {B} or {R}. Activate only if you control a Swamp.
 1	Tainted Wood	~ {T}: Add {B} or {G}. Activate only if you control a Swamp.
@@ -95,7 +80,6 @@
 1	The World Tree	! As long as you control six or more lands, lands you control have "{T}: Add one mana of any color."
 1	Thrill-Kill Disciple	! Squad—{1}, Discard a card.
 1	Toxic Deluge	! As an additional cost to cast this spell, pay X life.
-1	Twilight Mire	~ {B/G}, {T}: Add {B}{B}, {B}{G}, or {G}{G}.
 1	Unsettled Mariner	! Whenever you or a permanent you control becomes the target of a spell or ability an opponent controls, counter that spell or ability unless its controller pays {1}.
 1	Wake the Dead	! Cast this spell only during combat on an opponent's turn.
 1	Wasteland Raider	! Squad {2}

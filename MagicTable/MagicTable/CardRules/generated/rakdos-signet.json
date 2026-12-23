@@ -12,7 +12,26 @@
     "type": "Artifact",
     "produces": "BR",
     "manaCost": "{2}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{1}, {T}: Add {B}{R}.",
+        "effects": [
+          {
+            "effect": "addMana",
+            "units": "BR"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{1}",
+          "tap": true
+        }
+      }
+    ],
     "colors": "",
-    "manaValue": 2
+    "manaValue": 2,
+    "freeMana": ""
   }
 }

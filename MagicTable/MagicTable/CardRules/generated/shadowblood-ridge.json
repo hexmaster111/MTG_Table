@@ -10,6 +10,25 @@
   "rules": {
     "type": "Land",
     "produces": "BR",
-    "colors": ""
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{1}, {T}: Add {B}{R}.",
+        "effects": [
+          {
+            "effect": "addMana",
+            "units": "BR"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{1}",
+          "tap": true
+        }
+      }
+    ],
+    "colors": "",
+    "freeMana": ""
   }
 }

@@ -10,6 +10,51 @@
   "rules": {
     "type": "Land",
     "produces": "URC",
-    "colors": ""
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{U/R}, {T}: Add {U}{U}, {U}{R}, or {R}{R}.",
+        "effects": [
+          {
+            "effect": "addMana",
+            "units": "",
+            "options": [
+              "UU",
+              "UR",
+              "RR"
+            ],
+            "optionSlot": 0
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "mode",
+            "prompt": "the mana to add",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1,
+            "labels": [
+              "{U}{U}",
+              "{U}{R}",
+              "{R}{R}"
+            ]
+          }
+        ],
+        "cost": {
+          "mana": "{U/R}",
+          "tap": true
+        }
+      }
+    ],
+    "colors": "",
+    "freeMana": "C"
   }
 }

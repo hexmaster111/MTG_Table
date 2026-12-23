@@ -49,6 +49,8 @@ public class DeckCardTests
     [InlineData("Creature — Elf", "Evoke—Celebrate an opponent.", "! Evoke—Celebrate an opponent.")]
     [InlineData("Creature — Elf", "Made-up keyword", "! Made-up keyword")]
     [InlineData("Land", "{T}, Sacrifice a creature: Add {B}{B}.", "~ {T}, Sacrifice a creature: Add {B}{B}.")]
+    [InlineData("Artifact", "{1}, {T}: Add {B}{G}. Spend this mana only to cast Elf spells.", "! {1}, {T}: Add {B}{G}. Spend this mana only to cast Elf spells.")]
+    [InlineData("Artifact", "{1}, {T}, Discard a card: Add {B}{G}.", "~ {1}, {T}, Discard a card: Add {B}{G}.")]
     [InlineData("Creature — Elf", "{T}: Add one mana of any type that a land you control could produce. If this creature has a +1/+1 counter on it, add three mana of that type instead.",
         "~ {T}: Add one mana of any type that a land you control could produce. If this creature has a +1/+1 counter on it, add three mana of that type instead.")]
     [InlineData("Artifact", "{T}, Untap a tapped land an opponent controls: Add one mana of any type that land could produce.",

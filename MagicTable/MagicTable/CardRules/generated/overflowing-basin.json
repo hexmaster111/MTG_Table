@@ -10,6 +10,25 @@
   "rules": {
     "type": "Land",
     "produces": "UG",
-    "colors": ""
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{1}, {T}: Add {G}{U}.",
+        "effects": [
+          {
+            "effect": "addMana",
+            "units": "GU"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{1}",
+          "tap": true
+        }
+      }
+    ],
+    "colors": "",
+    "freeMana": ""
   }
 }

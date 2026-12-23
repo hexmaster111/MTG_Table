@@ -2148,10 +2148,15 @@ public record AddManaEffect(string Units, string? PerCounter = null) : Effect
     public bool PerX { get; init; }
     /// <summary>The Eternity Elevator: "X mana of any one color": the color picked in this choice, instead of <see cref="Units"/>.</summary>
     public int ColorSlot { get; init; } = -1;
+    /// <summary>Twilight Mire: "{B}{B}, {B}{G}, or {G}{G}" (["BB", "BG", "GG"]): the one picked in <see cref="OptionSlot"/>,
+    /// instead of <see cref="Units"/>.</summary>
+    public string[]? Options { get; init; }
+    public int OptionSlot { get; init; } = -1;
 
     public override void Apply(EffectContext x)
     {
-        var units = ColorSlot < 0 ? Units : x.Slot(ColorSlot) is [>= 1 and <= 5 and var color, ..] ? "WUBRG"[color - 1].ToString() : "";
+        var units = Options != null ? x.Slot(OptionSlot) is [>= 1 and var picked, ..] && picked <= Options.Length ? Options[picked - 1] : ""
+            : ColorSlot < 0 ? Units : x.Slot(ColorSlot) is [>= 1 and <= 5 and var color, ..] ? "WUBRG"[color - 1].ToString() : "";
         if (units == "") return;
         var times = PerX ? x.X : PerCounter is { } k ? (x.G.TryFind(x.Source.CardId) is { Zone: Zone.Battlefield } f ? f.Card.Counters.GetValueOrDefault(k) : 0) : 1;
         if (times <= 0) return;

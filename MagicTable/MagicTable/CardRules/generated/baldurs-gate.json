@@ -10,6 +10,67 @@
   "rules": {
     "type": "Legendary Land — Gate",
     "produces": "*",
-    "colors": ""
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{2}, {T}: Add X mana of any one color, where X is the number of other Gates you control.",
+        "effects": [
+          {
+            "effect": "recountX",
+            "from": {
+              "yours": {
+                "types": [
+                  "Gate"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              },
+              "other": true
+            }
+          },
+          {
+            "effect": "addMana",
+            "units": "",
+            "perX": true,
+            "colorSlot": 0
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "color",
+            "prompt": "a color",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "mana": "{2}",
+          "tap": true
+        },
+        "xFrom": {
+          "yours": {
+            "types": [
+              "Gate"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "other": true
+        }
+      }
+    ],
+    "colors": "",
+    "freeMana": "C"
   }
 }

@@ -21,8 +21,51 @@
         ],
         "supported": true,
         "choices": []
+      },
+      {
+        "kind": "activated",
+        "text": "{2}, {T}: Add {B} for each black creature card in your graveyard.",
+        "effects": [
+          {
+            "effect": "recountX",
+            "from": {
+              "yours": {
+                "types": [
+                  "creature"
+                ],
+                "noneOf": [],
+                "colors": "B",
+                "notColors": ""
+              },
+              "graveyard": true
+            }
+          },
+          {
+            "effect": "addMana",
+            "units": "B",
+            "perX": true
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "cost": {
+          "mana": "{2}",
+          "tap": true
+        },
+        "xFrom": {
+          "yours": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "B",
+            "notColors": ""
+          },
+          "graveyard": true
+        }
       }
     ],
-    "colors": ""
+    "colors": "",
+    "freeMana": "B"
   }
 }

@@ -90,7 +90,9 @@ public record CumulativePayEffect(CumulativeUpkeepEffect Of, int N) : Effect
             var sources = ManaPayment.Sources(x.G, x.Me).OrderBy(s => ManaPayment.MakesAny(s, wanted) ? 0 : 1).ToList();
             var pay = ManaPayment.Pay(Rules.AnyColor(x.G, x.Me, ManaPayment.Parse(cost)), sources, x.Me.Life - life)
                 ?? throw new GameRuleException(Strings.Get("error.rules.mana", new { cost }));
-            x.SpentOn = sources.Where(s => pay.Tapped.Contains(s.Card) && ManaPayment.MakesAny(s, wanted)).Sum(s => ManaPayment.MadeBy(x.G, s.Card));
+            x.SpentOn = sources.Where(s => pay.Tapped.Contains(s.Card))
+                .Sum(s => pay.Paid.TryGetValue(s.Card.CardId, out var made) ? made.Units.Count(u => u == "*" || u.Any(wanted.Contains))
+                    : ManaPayment.MakesAny(s, wanted) ? ManaPayment.MadeBy(x.G, s.Card) : 0);
             x.SpentOn = Math.Min(x.SpentOn, ManaPayment.Parse(cost) is var c ? c.Generic + c.Pips.Length : 0);
             ManaPayment.TapFor(x.G, x.Seat, pay);
         }

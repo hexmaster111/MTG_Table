@@ -290,7 +290,7 @@ export function cardActions(card, zone) {
 /** The colors a card on the battlefield can be tapped for, when it is a choice: ['W', 'U'] for a dual land, all five for
  * "any color"; [] when it makes one kind (or none). */
 export function manaColors(card) {
-    const p = card.produces ?? '';
+    const p = card.tapsFor ?? card.produces ?? ''; // mana that costs mana (Golgari Signet) is an ability
     if (card.manaUnits && !card.manaUnits.includes(',') ) return [];
     const colors = p === '*' ? ['W', 'U', 'B', 'R', 'G'] : [...p];
     return colors.length > 1 ? colors : [];

@@ -60,7 +60,8 @@ public record CardView(
     FaceUpView? FaceUp = null, // battlefield, face down, for its controller: turning it face up by paying for it
     bool Foretold = false, // exile: foretold (face down); its owner sees its foretell cost as ManaCost
     ForetellView? Foretell = null, // its owner, in hand: foretelling it
-    EvokeView? Evoke = null); // its owner, in hand / command zone: casting it for its evoke cost
+    EvokeView? Evoke = null, // its owner, in hand / command zone: casting it for its evoke cost
+    string? TapsFor = null); // mana it makes for only tapping it, when some of Produces costs mana (Twilight Mire "C"; null: all of it)
 
 /// <summary>Casting a card for its evoke cost (Game/Rules/Evoke.cs): the cost as written, the mana in it ("" if none), why it
 /// can't be done now (null: it can), and the mana the game would tap.</summary>
@@ -676,7 +677,8 @@ public static class TableGame
             {
                 var makes = ManaPayment.Produces(c, landTypes);
                 var own = ManaPayment.FixedUnits(c) is { } fixedUnits ? fixedUnits.Select(u => u.ToString())
-                    : [makes.Length == 1 || makes == "*" ? makes : "multi"];
+                    // Golgari Signet: one more than it costs.
+                    : Enumerable.Repeat(makes.Length == 1 || makes == "*" ? makes : "multi", ManaPayment.PaidNet(g, p, c) ?? 1);
                 var sick = Rules.Sick(g, p, c) && !c.Info.ManaWithoutTap;
                 return own.Concat(extras.GetValueOrDefault(c.CardId, "").Select(u => u.ToString()))
                     .Select(u => new ManaView(c.CardId, c.Id.Name, u, c.Tapped, sick, u == "multi" ? makes : ""));
@@ -745,7 +747,8 @@ public static class TableGame
             controller is { } pc && !hidden ? PreparedOf(g, c, viewer, pc) : null,
             controller is { } fc && !hidden ? FaceUpOf(g, c, fc) : null,
             c.Foretold, controller == null && viewer == c.Owner ? ForetellOf(g, c) : null,
-            controller == null && viewer == c.Owner ? EvokeOf(g, c) : null);
+            controller == null && viewer == c.Owner ? EvokeOf(g, c) : null,
+            hidden || c.Info.FreeMana == null ? null : ManaPayment.Produces(c, ManaPayment.AllLandTypes(g), free: true));
     }
 
     /// <summary>Casting a card in its owner's hand or command zone for its evoke cost; null when it has none (or is somewhere else).</summary>
@@ -853,9 +856,12 @@ public static class TableGame
     {
         var extra = ManaPayment.Extras(g).GetValueOrDefault(c.CardId, "");
         var units = ManaPayment.FixedUnits(c);
+        var makes = ManaPayment.Produces(c, ManaPayment.AllLandTypes(g));
+        // Knotvine Mystic ("{1}, {T}: Add {R}{G}{W}."), Cabal Coffers: what it makes more than it costs, a block each.
+        if (units == null && g.TryFind(c.CardId) is { Zone: Zone.Battlefield } f && ManaPayment.PaidNet(g, f.Player, c) is > 1 and var net)
+            return makes.Length > 1 ? string.Join(",", Enumerable.Repeat(makes, net).Concat(extra.Select(u => u.ToString()))) : new string(makes[0], net) + extra;
         if (extra == "") return units ?? "";
         // A land that makes one of several colors, plus Wild Growth: "GC,G" (one block per unit, the first a choice).
-        var makes = ManaPayment.Produces(c, ManaPayment.AllLandTypes(g));
         if (units == null && makes.Length > 1 && makes != "*") return string.Join(",", [makes, ..extra.Select(u => u.ToString())]);
         return (units ?? makes) + extra;
     }

@@ -34,6 +34,11 @@ public record CardInfo(string Type, string? Power = null, string? Toughness = nu
     /// <summary>Exact mana one tap makes, when more than one ("CC" Sol Ring, "RG" Gruul Turf); "" otherwise.</summary>
     public string ManaUnits { get; init; } = "";
 
+    /// <summary>What it makes for only tapping it, when some of <see cref="Produces"/> has a mana cost: "C" for "{T}: Add {C}."
+    /// and "{B/G}, {T}: Add {B}{B}, {B}{G}, or {G}{G}.", "" for Golgari Signet. Null: all of it. The mana that costs mana
+    /// comes from an activated ability (<see cref="Ability.PaidMana"/>).</summary>
+    public string? FreeMana { get; init; }
+
     /// <summary>Flashback mana cost, if it has one.</summary>
     public string? Flashback { get; init; }
 
@@ -112,6 +117,8 @@ public record CardInfo(string Type, string? Power = null, string? Toughness = nu
         {
             Abilities = p.Abilities, Keywords = p.Keywords, ManaUnits = p.ManaUnits, Flashback = p.Flashback,
             StationCreature = Power != null ? p.StationCreature : 0,
+            FreeMana = p.PaidManaLines.Length == 0 ? null
+                : ManaOf(FrontType, string.Join("\n", (text ?? "").Split('\n').Where(l => !p.PaidManaLines.Contains(Parser.StripReminder(l).Trim())))),
             SacrificeForMana = p.SacrificeForMana, Suspend = p.Suspend, Foretell = p.Foretell, Evoke = p.Evoke, Escape = p.Escape, Kicker = p.Kicker, ManaPerCounter = p.ManaPerCounter, ManaWithoutTap = p.ManaWithoutTap, Miracle = p.Miracle, LifeColors = p.LifeColors, ManaFromLands = p.ManaFromLands,
             SpendOnly = p.SpendOnly, SpendOnlyMana = p.SpendOnlyMana, SpendOnlyChosenType = p.SpendOnlyChosenType, SpendOnlyForetell = p.SpendOnlyForetell,
             AffinityFor = p.AffinityFor, FreeIfCommander = p.FreeIfCommander, BeforeCombatDamage = p.BeforeCombatDamage,

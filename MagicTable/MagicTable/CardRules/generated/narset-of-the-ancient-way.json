@@ -22,15 +22,41 @@
             "delta": 2
           },
           {
-            "effect": "byHand",
-            "text": "Add {U}, {R}, or {W}."
+            "effect": "addMana",
+            "units": "",
+            "options": [
+              "U",
+              "R",
+              "W"
+            ],
+            "optionSlot": 0
           },
           {
             "effect": "byHand",
             "text": "Spend this mana only to cast a noncreature spell."
           }
         ],
-        "choices": [],
+        "choices": [
+          {
+            "kind": "mode",
+            "prompt": "the mana to add",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1,
+            "labels": [
+              "{U}",
+              "{R}",
+              "{W}"
+            ]
+          }
+        ],
         "cost": {
           "loyalty": 1,
           "counterKind": "loyalty"

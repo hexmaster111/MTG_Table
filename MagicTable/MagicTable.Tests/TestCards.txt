@@ -500,3 +500,10 @@ Horizon of Progress
 Urborg, Tomb of Yawgmoth
 Azorius Guildgate
 Wastes
+Golgari Signet
+Rakdos Signet
+Darkwater Catacombs
+Twilight Mire
+Cabal Coffers
+Prismatic Lens
+Knotvine Mystic
