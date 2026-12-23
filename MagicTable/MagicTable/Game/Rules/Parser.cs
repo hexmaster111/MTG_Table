@@ -1856,6 +1856,10 @@ public static partial class Parser
                 sentence = $"{sxm.Groups["s"].Value}, {(sxn.Groups["r"].Success ? "reveal them, " : "")}put them {sxn.Groups["d"].Value}, then shuffle{sxm.Groups["x"].Value}";
                 raw += sents[++si];
             }
+            // Harvest Season, Boundless Realms: the same in one sentence, "..., where X is ..., put those cards onto the battlefield
+            // tapped, then shuffle": the X moved to the end, where it is read.
+            else if (Regex.Match(sentence, @"^(?<s>search your library for up to X .+? cards?)(?<x>, where X is [^,]+), (?<r>reveal (?:them|those cards), )?put (?:them|those cards) (?<d>[^,]+), then shuffle$", I) is { Success: true } sxo)
+                sentence = $"{sxo.Groups["s"].Value}, {(sxo.Groups["r"].Success ? "reveal them, " : "")}put them {sxo.Groups["d"].Value}, then shuffle{sxo.Groups["x"].Value}";
             // Ezuri's Predation: "For each creature your opponents control, create ... Each of those tokens fights a
             // different one of those creatures."
             if (Regex.IsMatch(sentence, @"^Each of those tokens fights a different one of those creatures$", I)

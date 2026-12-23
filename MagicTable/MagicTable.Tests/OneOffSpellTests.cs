@@ -299,4 +299,48 @@ public class OneOffSpellTests
         Assert.Equal(Zone.Battlefield, t.ZoneOf(bears));
         Assert.Equal(delayed + 1, t.G.Delayed.Count);
     }
+
+    [Fact]
+    public void HarvestSeason_SearchesABasicForEachTappedCreatureYouControl()
+    {
+        var t = new TestGame(["Harvest Season", "Grizzly Bears", "Llanowar Elves", "Garza's Assassin"], ["Grizzly Bears"]);
+        t.Play(t.A, "Grizzly Bears").Tapped = true;
+        t.Play(t.A, "Llanowar Elves").Tapped = true;
+        t.Play(t.A, "Garza's Assassin"); // untapped: not counted
+        t.Play(t.B, "Grizzly Bears").Tapped = true; // not yours
+        t.Lands(t.A, "Forest");
+        t.A.Battlefield.Single(c => c.IsLand).Tapped = true; // not a creature
+        var spell = t.CastSpell(t.A, "Harvest Season");
+        Assert.True(t.PendingFrom(spell).Of.Supported);
+        var basics = t.A.Library.Where(c => c.IsLand).Take(3).ToArray();
+        Assert.Throws<GameRuleException>(() => t.Resolve(spell, TestGame.Pick(basics)));
+        t.Resolve(spell, TestGame.Pick(basics[..2]));
+        Assert.All(basics[..2], c => Assert.Equal(Zone.Battlefield, t.ZoneOf(c)));
+        Assert.All(basics[..2], c => Assert.True(c.Tapped));
+        Assert.Equal(Zone.Library, t.ZoneOf(basics[2]));
+    }
+
+    [Fact]
+    public void HarvestSeason_FindsNothingWithoutTappedCreatures()
+    {
+        var t = new TestGame(["Harvest Season", "Grizzly Bears"]);
+        t.Play(t.A, "Grizzly Bears");
+        var spell = t.CastSpell(t.A, "Harvest Season");
+        var basic = t.A.Library.First(c => c.IsLand);
+        Assert.Throws<GameRuleException>(() => t.Resolve(spell, TestGame.Pick(basic)));
+    }
+
+    [Fact]
+    public void BoundlessRealms_DoublesYourLands()
+    {
+        var t = new TestGame(["Boundless Realms"]);
+        t.Lands(t.A, "Forest", "Forest");
+        var spell = t.CastSpell(t.A, "Boundless Realms");
+        Assert.True(t.PendingFrom(spell).Of.Supported);
+        var basics = t.A.Library.Where(c => c.IsLand).Take(3).ToArray();
+        Assert.Throws<GameRuleException>(() => t.Resolve(spell, TestGame.Pick(basics)));
+        t.Resolve(spell, TestGame.Pick(basics[..2]));
+        Assert.All(basics[..2], c => Assert.True(c.Tapped));
+        Assert.Equal(4, t.A.Battlefield.Count(c => c.IsLand));
+    }
 }
