@@ -461,6 +461,11 @@ public sealed record Ability(AbilityKind Kind, string Text, Effect[] Effects, bo
         this is { Kind: AbilityKind.Activated, Supported: true, OnlyIf: null, FromHand: false, FromGraveyard: false, Effects: [.. var before, AddManaEffect { PerCounter: null } made] }
         && Cost is { Tap: true } && (Cost.Mana is { Length: > 0 } || Cost.TapOthers is { Filter.Loose: false, CrewPower: 0 }) && Cost.Mana?.Contains('X') != true
         && before.All(e => e is RecountXEffect) && Cost == new AbilityCost(Cost.Mana, true, 0, false, false, 0, TapOthers: Cost.TapOthers) ? made : null;
+    /// <summary>An ability that taps the card only to add mana, whatever else it costs: <see cref="PaidMana"/>, and "{T},
+    /// Sacrifice a creature: Add {B}{B}." (Phyrexian Tower).</summary>
+    [JsonIgnore]
+    public bool TapsForMana => PaidMana != null
+        || this is { Kind: AbilityKind.Activated, Cost.Tap: true, Effects: [.. var first, AddManaEffect] } && first.All(e => e is RecountXEffect);
     /// <summary>Its sentences the game can't do (<see cref="ByHandEffect"/>), while it does the others; null if none.</summary>
     [JsonIgnore]
     public string[]? ByHand => Supported && Effects.OfType<ByHandEffect>().Select(e => e.Text).ToArray() is { Length: > 0 } t ? t : null;

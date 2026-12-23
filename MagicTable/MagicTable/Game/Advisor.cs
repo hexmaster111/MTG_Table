@@ -179,7 +179,7 @@ public static class Advisor
             {
                 var ab = abilities[i];
                 if (ab is not { Kind: AbilityKind.Activated, Supported: true, FromHand: false, FromGraveyard: false }) continue;
-                if (ab.PaidMana != null) continue;
+                if (ab.TapsForMana) continue;
                 if (!ab.Searches && ab.Cost is not ({ Tap: true } or { TapHost: true })) continue;
                 if (Rules.Blocked(g, seat, c, i) != null) continue;
                 var views = Rules.Views(g, seat, ab, c);

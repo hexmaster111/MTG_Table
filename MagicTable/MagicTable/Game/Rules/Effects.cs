@@ -2175,17 +2175,29 @@ public record AddManaEffect(string Units, string? PerCounter = null) : Effect
     public bool PerX { get; init; }
     /// <summary>The Eternity Elevator: "X mana of any one color": the color picked in this choice, instead of <see cref="Units"/>.</summary>
     public int ColorSlot { get; init; } = -1;
+    /// <summary>"three mana of any one color": this many of it.</summary>
+    public int Times { get; init; } = 1;
+    /// <summary>The Golden Throne: "three mana in any combination of colors": one mana of the color picked in each of these
+    /// choices, instead of <see cref="Units"/>.</summary>
+    public int[]? ColorSlots { get; init; }
     /// <summary>Twilight Mire: "{B}{B}, {B}{G}, or {G}{G}" (["BB", "BG", "GG"]): the one picked in <see cref="OptionSlot"/>,
     /// instead of <see cref="Units"/>.</summary>
     public string[]? Options { get; init; }
     public int OptionSlot { get; init; } = -1;
 
+    /// <summary>Every color (or C) it could make.</summary>
+    [JsonIgnore]
+    public string Colors => Options != null ? string.Concat(Options) : ColorSlot >= 0 || ColorSlots != null ? "WUBRG" : Units;
+
+    private static string ColorPicked(EffectContext x, int slot) =>
+        x.Slot(slot) is [>= 1 and <= 5 and var color, ..] ? "WUBRG"[color - 1].ToString() : "";
+
     public override void Apply(EffectContext x)
     {
-        var units = Options != null ? x.Slot(OptionSlot) is [>= 1 and var picked, ..] && picked <= Options.Length ? Options[picked - 1] : ""
-            : ColorSlot < 0 ? Units : x.Slot(ColorSlot) is [>= 1 and <= 5 and var color, ..] ? "WUBRG"[color - 1].ToString() : "";
+        var units = ColorSlots != null ? string.Concat(ColorSlots.Select(s => ColorPicked(x, s))) : Options != null ? x.Slot(OptionSlot) is [>= 1 and var picked, ..] && picked <= Options.Length ? Options[picked - 1] : ""
+            : ColorSlot < 0 ? Units : ColorPicked(x, ColorSlot);
         if (units == "") return;
-        var times = PerX ? x.X : PerCounter is { } k ? (x.G.TryFind(x.Source.CardId) is { Zone: Zone.Battlefield } f ? f.Card.Counters.GetValueOrDefault(k) : 0) : 1;
+        var times = PerX ? x.X : PerCounter is { } k ? (x.G.TryFind(x.Source.CardId) is { Zone: Zone.Battlefield } f ? f.Card.Counters.GetValueOrDefault(k) : 0) : Times;
         if (times <= 0) return;
         var add = string.Concat(Enumerable.Repeat(units, times));
         x.Me.Pool += add;

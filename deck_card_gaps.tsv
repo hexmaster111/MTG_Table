@@ -1,4 +1,3 @@
-2	Phyrexian Tower	~ {T}, Sacrifice a creature: Add {B}{B}.
 1	Amoeboid Changeling	! {T}: Target creature loses all creature types until end of turn.
 1	Arcane Adaptation	! Creatures you control are the chosen type in addition to their other types. The same is true for creature spells you control and creature cards you own that aren't on the battlefield.
 1	Azorius Guildmage	! {2}{U}: Counter target activated ability.
@@ -67,7 +66,6 @@
 1	Temple of the False God	~ {T}: Add {C}{C}. Activate only if you control five or more lands.
 1	Temur Sabertooth	! {1}{G}: You may return another creature you control to its owner's hand. If you do, this creature gains indestructible until end of turn.
 1	Terminus	! Put all creatures on the bottom of their owners' libraries.
-1	The Golden Throne	! A Thousand Souls Die Every Day — {T}, Sacrifice a creature: Add three mana in any combination of colors.
 1	The World Tree	! As long as you control six or more lands, lands you control have "{T}: Add one mana of any color."
 1	Thrill-Kill Disciple	! Squad—{1}, Discard a card.
 1	Toxic Deluge	! As an additional cost to cast this spell, pay X life.

@@ -25,7 +25,7 @@ public static class CardCoverage
     };
 
     /// <summary>Tap abilities the mana bar and the automatic payment do exactly. Other mana lines are taken as "one mana
-    /// of its colors", without their cost, condition or amount ("{T}, Sacrifice a creature: Add {B}{B}").</summary>
+    /// of its colors", without their cost, condition or amount ("{T}: Add three mana of any one color").</summary>
     private static readonly Regex[] ExactMana =
     [
         new(@"^\{T\}: Add \{\w\}(?:(?:, \{\w\})*,? or \{\w\})?\.$"), // "Add {W}, {U}, or {B}."

@@ -521,3 +521,6 @@ Path of Ancestry
 Pyromancer's Goggles
 Elvish Mystic
 Woodland Changeling
+Phyrexian Tower
+Priest of Yawgmoth
+Orcish Lumberjack

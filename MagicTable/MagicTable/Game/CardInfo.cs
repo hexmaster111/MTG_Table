@@ -161,9 +161,10 @@ public record CardInfo(string Type, string? Power = null, string? Toughness = nu
             // an activated ability, its mana goes to the pool.
             text = Regex.Replace(text, @"^\d+\+ \| [\s\S]*", "", RegexOptions.Multiline);
             text = string.Join("\n", text.Split('\n').Where(l => !l.Contains("Spend this mana only")));
-            // Ashnod's Altar: "Sacrifice a creature: Add {C}{C}." isn't tapping it for mana: an activated ability (the
+            // Ashnod's Altar: "Sacrifice a creature: Add {C}{C}.", Phyrexian Tower: "{T}, Sacrifice a creature: Add {B}{B}."
+            // isn't just tapping it for mana: an activated ability (the
             // mana goes to the pool), not a source the mana bar or the automatic payment taps.
-            text = string.Join("\n", text.Split('\n').Where(l => !Regex.IsMatch(l, @"^[^:{]*\bSacrifice an? (?!this\b)[^:]*: Add ")));
+            text = string.Join("\n", text.Split('\n').Where(l => !Regex.IsMatch(l, @"^[^:]*\bSacrifice (?:an?|another|two|three|five|X) (?!this\b)[^:]*: Add ")));
             // Exotic Orchard: "any color that a land an opponent controls could produce": worked out during the game (ManaFromLands).
             var printed = text.Split('\n');
             var others = printed.Where(l => LandManaSource.Parse(l) == null).ToArray();

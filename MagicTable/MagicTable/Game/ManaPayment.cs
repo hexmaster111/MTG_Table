@@ -132,7 +132,10 @@ public static partial class ManaPayment
     /// <summary>What a land could produce, whether or not it's tapped or its costs can be paid; also mana that may be
     /// spent only on some things (Cavern of Souls).</summary>
     private static string CouldProduce(GameCard land, string[] landTypes) =>
-        (FixedUnits(land) == "" ? "" : Letters(Produces(land, landTypes) + land.Info.SpendOnlyMana))
+        (FixedUnits(land) == "" ? "" : Letters(Produces(land, landTypes) + land.Info.SpendOnlyMana
+            // Phyrexian Tower's {B}, whether or not there is a creature to sacrifice.
+            + string.Concat(Rules.Abilities(land).Where(a => a is { Kind: AbilityKind.Activated, Supported: true, Cost.Sacrifice: not null })
+                .SelectMany(a => a.Effects).OfType<AddManaEffect>().Select(e => e.Colors))))
         + string.Concat(landTypes.Select(t => BasicColor[t]));
 
     /// <summary>Work out <see cref="GameCard.LandMana"/> (all "" before). These lands may look at each other (Exotic

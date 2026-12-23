@@ -9,7 +9,7 @@
   },
   "rules": {
     "type": "Land",
-    "produces": "*",
+    "produces": "C",
     "abilities": [
       {
         "kind": "activated",
@@ -26,6 +26,74 @@
         "cost": {
           "mana": "{4}",
           "tap": true
+        }
+      },
+      {
+        "kind": "activated",
+        "text": "{T}, Sacrifice X Goats: Add X mana of any one color. You gain X life.",
+        "effects": [
+          {
+            "effect": "addMana",
+            "units": "",
+            "perX": true,
+            "colorSlot": 1
+          },
+          {
+            "effect": "life",
+            "delta": 1,
+            "perX": true
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "Goats to sacrifice (X)",
+            "filter": {
+              "types": [
+                "Goat"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "max": 99
+          },
+          {
+            "kind": "color",
+            "prompt": "a color",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "tap": true,
+          "sacrifice": {
+            "kind": "card",
+            "prompt": "Goats to sacrifice (X)",
+            "filter": {
+              "types": [
+                "Goat"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "max": 99
+          },
+          "sacrificeX": true
         }
       }
     ],

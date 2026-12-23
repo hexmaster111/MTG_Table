@@ -1896,6 +1896,9 @@ public static partial class Rules
             if (ab.Choices[i] is { CrewPower: > 0 } crew && CrewPowerOf(g, picked[i]) < crew.CrewPower)
                 throw new GameRuleException(Strings.Get("error.rules.crewPower", new { n = crew.CrewPower, card = card.Id.Name }));
 
+        // Tapped for mana: Wild Growth on it adds its own. As it is now: it may be sacrificed for the cost itself.
+        var extra = ab.TapsForMana ? ManaPayment.Extras(g).GetValueOrDefault(card.CardId, "") : "";
+
         // Pay.
         if (cost.Tap) card.Tapped = true;
         if (cost.TapHost && card.AttachedTo is { } hostId) g.Find(hostId).Card.Tapped = true;
@@ -1966,10 +1969,8 @@ public static partial class Rules
         if (ab.FromHand && cost.DiscardSelf) Cycled(g, seat, card);
 
         var targets = Run(g, seat, card, ab, picked, seed, x, null);
-        // Tapped for mana: Wild Growth on it adds its own.
-        if (ab.PaidMana != null)
+        if (ab.TapsForMana)
         {
-            var extra = ManaPayment.Extras(g).GetValueOrDefault(card.CardId, "");
             p.Pool += extra;
             // First-turn mana: the mana it cost was counted when that was made.
             if (GameStats.IsFirstTurn(g, p)) p.Stats.FirstTurnMana += extra.Length - (ManaPayment.Parse(cost.Mana) is var c ? c.Generic + c.Pips.Length : 0);

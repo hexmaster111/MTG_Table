@@ -396,6 +396,14 @@ public static partial class Parser
             }
             if (Regex.IsMatch(line, @"^[^:]*\{T\}[^:]*: Add "))
             {
+                // Phyrexian Tower: "{T}, Sacrifice a creature: Add {B}{B}.": an ability to use, whose mana goes to the pool. The
+                // automatic payment never does this by itself (CardInfo.ManaOf leaves the line out).
+                if (Regex.Match(line, @"^(?:[A-Z0-9][\w'!,. -]{0,40} — )?(?<a>[^:""—]*\bSacrifice (?:an?|another|two|three|five|X) (?!this\b)[^:""]*: Add .+)$") is { Success: true } sacMana
+                    && !line.Contains("Spend this mana only") && ActivatedSplit(sacMana.Groups["a"].Value) is { } sms)
+                {
+                    abilities.Add(Activated(sacMana.Groups["a"].Value, sms.Cost, sms.Effect, self));
+                    continue;
+                }
                 // Golgari Signet, Darkwater Catacombs, Cabal Coffers: "{1}, {T}: Add {B}{G}.": an ability to use, and one the
                 // automatic payment can pay for. So is Holdout Settlement's "{T}, Tap an untapped creature you control: Add ...".
                 if (Regex.IsMatch(line, @"^(?:(?:\{[^}TQ]+\})+, \{T\}|\{T\}, Tap (?:an|two|three|four|five) untapped [^:,]+ you control): Add [^.]+\.$") && ActivatedSplit(line) is { } pms
@@ -2872,6 +2880,25 @@ public static partial class Parser
         // Prismatic Lens: "add one mana of any color".
         if (Regex.IsMatch(s, @"^add one mana of any colou?r$", I))
             return new AddManaEffect("") { ColorSlot = st.Add(new ChoiceSpec(ChoiceKind.Color, "a color", CardFilter.Any, Zone.Battlefield, Whose.You, 1, 1)) };
+        // "{T}, Sacrifice an artifact: Add three mana of any one color.".
+        if ((m = Regex.Match(s, @"^add (?<n>two|three|four|five) mana of any one colou?r$", I)).Success)
+            return new AddManaEffect("") { Times = Number(m.Groups["n"].Value.ToLowerInvariant())!.Value, ColorSlot = st.Add(new ChoiceSpec(ChoiceKind.Color, "a color", CardFilter.Any, Zone.Battlefield, Whose.You, 1, 1)) };
+        // The Golden Throne: "add three mana in any combination of colors": a color picked for each.
+        if ((m = Regex.Match(s, @"^add (?<n>two|three|four|five) mana in any combination of colou?rs$", I)).Success)
+            return new AddManaEffect("")
+            {
+                ColorSlots = Enumerable.Range(1, Number(m.Groups["n"].Value.ToLowerInvariant())!.Value)
+                    .Select(i => st.Add(new ChoiceSpec(ChoiceKind.Color, $"a color (mana {i})", CardFilter.Any, Zone.Battlefield, Whose.You, 1, 1))).ToArray(),
+            };
+        // Orcish Lumberjack: "add three mana in any combination of {R} and/or {G}": {R}{R}{R}, {R}{R}{G}, ...
+        if ((m = Regex.Match(s, @"^add (?<n>two|three|four|five) mana in any combination of \{(?<a>[WUBRGC])\} and/or \{(?<b>[WUBRGC])\}$", I)).Success)
+        {
+            var n = Number(m.Groups["n"].Value.ToLowerInvariant())!.Value;
+            var mixes = Enumerable.Range(0, n + 1).Select(k => new string(m.Groups["a"].Value[0], n - k) + new string(m.Groups["b"].Value[0], k)).ToArray();
+            var slot = st.Add(new ChoiceSpec(ChoiceKind.Mode, "the mana to add", CardFilter.Any, Zone.Battlefield, Whose.You, 1, 1)
+                { Labels = mixes.Select(o => string.Concat(o.Select(c => $"{{{c}}}"))).ToArray() });
+            return new AddManaEffect("") { Options = mixes, OptionSlot = slot };
+        }
         // Castle Sengir: "add {U} or {R}"; Twilight Mire: "add {B}{B}, {B}{G}, or {G}{G}".
         if ((m = Regex.Match(s, @"^add (?<o>(?:\{[WUBRGC]\})+)(?:, (?<o>(?:\{[WUBRGC]\})+))*,? or (?<o>(?:\{[WUBRGC]\})+)$", I)).Success)
         {

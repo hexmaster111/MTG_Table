@@ -82,6 +82,8 @@ public static partial class ManaPayment
     /// <summary>The mana an effect makes, a color or a choice of colors for each: usually one way, else each of its choices.</summary>
     private static IEnumerable<string[]> UnitChoices(AddManaEffect made, int times)
     {
+        if (made.ColorSlots is { } slots) return [Enumerable.Repeat("*", slots.Length * times).ToArray()];
+        times *= made.Times;
         // "X mana of any one color": all the same.
         if (made.ColorSlot >= 0) return times == 1 ? [["*"]] : "WUBRG".Select(c => Enumerable.Repeat(c.ToString(), times).ToArray());
         if (made.Options is not { } options)
