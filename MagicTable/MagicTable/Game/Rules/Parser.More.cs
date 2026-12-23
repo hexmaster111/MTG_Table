@@ -245,6 +245,9 @@ public static partial class Parser
             return new KeepOneOfEachEffect(m.Groups["who"].Value.Equals("player", StringComparison.OrdinalIgnoreCase) ? Who.EachPlayer : Who.EachOpponent,
                 m.Groups["all"].Success ? KeepOneOfEachEffect.PermanentTypes : ["artifact", "creature", "enchantment", m.Groups["last"].Value.ToLowerInvariant()],
                 m.Groups["nonland"].Success);
+        // Stick Together: "Each player chooses a party from among creatures they control, then sacrifices the rest".
+        if ((m = Regex.Match(s, @"^each (?<who>player|opponent) chooses a party from among (?:the )?creatures they control,? (?:and|then) sacrifices the rest$", I)).Success)
+            return new KeepPartyEffect(m.Groups["who"].Value.Equals("player", StringComparison.OrdinalIgnoreCase) ? Who.EachPlayer : Who.EachOpponent);
         // Breach the Multiverse: "Then each creature you control becomes a Phyrexian in addition to its other types."
         if ((m = Regex.Match(s, @"^each (?<f>creature|artifact|permanent) you control becomes an? (?<t>[A-Z]\w+) in addition to its other types$", I)).Success)
             return new AddTypesAllEffect(CardFilter.Parse(m.Groups["f"].Value.ToLowerInvariant()), m.Groups["t"].Value);

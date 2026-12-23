@@ -17,10 +17,11 @@
         "text": "Each player chooses a party from among creatures they control, then sacrifices the rest.",
         "effects": [
           {
-            "effect": "byHand",
-            "text": "Each player chooses a party from among creatures they control, then sacrifices the rest."
+            "effect": "keepParty",
+            "who": "eachPlayer"
           }
         ],
+        "supported": true,
         "choices": []
       }
     ],

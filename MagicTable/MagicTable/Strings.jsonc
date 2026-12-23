@@ -367,6 +367,8 @@
     // Liliana, Dreadhorde General / Cataclysm: keep one permanent of each type, sacrifice the rest
     "rules.keepOneOfEach": "Choose a permanent of each type to keep; sacrifice the rest",
     "rules.keepOne": "{type} to keep",
+    // Stick Together: keep up to one each of Cleric, Rogue, Warrior and Wizard
+    "rules.keepParty": "Choose a party to keep (up to one each of Cleric, Rogue, Warrior, and Wizard); sacrifice your other creatures",
     "rules.search": "Search your library for {what}",
     "rules.cardFromHand": "{what} card from {name}'s hand",
     // Breach the Multiverse: a card from each player's graveyard

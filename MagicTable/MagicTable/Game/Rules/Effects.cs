@@ -287,6 +287,7 @@ public sealed class EffectContext
 [JsonDerivedType(typeof(LoseInsteadEffect), "loseInstead")]
 [JsonDerivedType(typeof(KeepOneOfEachEffect), "keepOneOfEach")]
 [JsonDerivedType(typeof(SacrificeUnchosenEffect), "sacrificeUnchosen")]
+[JsonDerivedType(typeof(KeepPartyEffect), "keepParty")]
 [JsonDerivedType(typeof(GraveyardPerPlayerEffect), "graveyardPerPlayer")]
 [JsonDerivedType(typeof(GraveyardPickEffect), "graveyardPick")]
 [JsonDerivedType(typeof(AddTypesAllEffect), "addTypesAll")]
@@ -1561,14 +1562,38 @@ public record KeepOneOfEachEffect(Who Who, string[] Types, bool NonlandOnly = fa
     }
 }
 
-/// <summary>The rest of <see cref="KeepOneOfEachEffect"/>: every permanent its controller has that wasn't picked in
-/// any of the choices is sacrificed.</summary>
-public record SacrificeUnchosenEffect(bool NonlandOnly) : Effect
+/// <summary>Stick Together: "Each player chooses a party from among creatures they control, then sacrifices the rest": a
+/// waiting entry for each player with creatures, with one "up to one" choice for each party role they have a creature for.
+/// A creature of several roles can be picked for any of them.</summary>
+public record KeepPartyEffect(Who Who) : Effect
 {
     public override void Apply(EffectContext x)
     {
+        foreach (var p in x.Players(Who, -1).ToList())
+        {
+            if (p.Lost || !p.Battlefield.Any(Rules.IsCreature)) continue;
+            var choices = Rules.PartyTypes.Select(t => (type: t, f: CardFilter.Parse(t + " creature")))
+                .Where(t => p.Battlefield.Any(t.f.Matches))
+                .Select(t => new ChoiceSpec(ChoiceKind.Card, Strings.Get("rules.keepOne", new { t.type }), t.f, Zone.Battlefield, Whose.You, 0, 1))
+                .ToArray();
+            var ab = new Ability(AbilityKind.Triggered, Strings.Get("rules.keepParty"), [new SacrificeUnchosenEffect(false) { CreaturesOnly = true }], true, choices);
+            x.G.Pending.Add(new PendingTrigger(x.G.NextPendingId++, p.Seat, x.Source.CardId, x.Source.Id.Name, x.Source.Info, -1, null, Custom: ab));
+            x.G.Triggered.Add(x.Source.Id.Name);
+        }
+    }
+}
+
+/// <summary>The rest of <see cref="KeepOneOfEachEffect"/> and <see cref="KeepPartyEffect"/>: every permanent its controller
+/// has that wasn't picked in any of the choices is sacrificed.</summary>
+public record SacrificeUnchosenEffect(bool NonlandOnly) : Effect
+{
+    /// <summary>Only creatures are sacrificed.</summary>
+    public bool CreaturesOnly { get; init; }
+
+    public override void Apply(EffectContext x)
+    {
         var keep = x.Answers.SelectMany(a => a ?? []).ToHashSet();
-        foreach (var c in x.Me.Battlefield.Where(c => !keep.Contains(c.CardId) && !(NonlandOnly && c.Type.Contains("Land"))).ToList())
+        foreach (var c in x.Me.Battlefield.Where(c => !keep.Contains(c.CardId) && !(NonlandOnly && c.Type.Contains("Land")) && (!CreaturesOnly || Rules.IsCreature(c))).ToList())
             Rules.Sacrifice(x.G, x.Me.Seat, c);
     }
 }

@@ -634,7 +634,7 @@ public static partial class Rules
         return n;
     }
 
-    private static readonly string[] PartyTypes = ["Cleric", "Rogue", "Warrior", "Wizard"];
+    public static readonly string[] PartyTypes = ["Cleric", "Rogue", "Warrior", "Wizard"];
 
     /// <summary>How many creatures are in a player's party: up to one each of Cleric, Rogue, Warrior and Wizard. One that is
     /// several of those (a changeling) counts as only one, whichever makes the party largest.</summary>

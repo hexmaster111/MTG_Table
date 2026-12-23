@@ -1144,6 +1144,8 @@ internal static class TestCards
             "Flying\n{2}: This creature gets +1/+0 until end of turn.\n{X}: Destroy each nonland permanent with mana value X whose controller was dealt combat damage by this creature this turn. Activate only once each turn."),
         ["Stensian Sanguinist // Exsanguinate"] = Card("Stensian Sanguinist // Exsanguinate", "prepare", "{1}{B} // {X}{B}{B}", 2, "Creature — Vampire Cleric // Sorcery", "B", "2 // ", "2 // ", null,
             "Whenever you attack, target creature gains deathtouch until end of turn. Whenever that creature deals combat damage to a player this combat, this creature becomes prepared. (While it's prepared, you may cast a copy of its spell. Doing so unprepares it.)\n—\nEach opponent loses X life. You gain life equal to the life lost this way."),
+        ["Stick Together"] = Card("Stick Together", "normal", "{3}{W}{W}", 5, "Sorcery", "W", null, null, null,
+            "Each player chooses a party from among creatures they control, then sacrifices the rest. (To choose a party, choose up to one each of Cleric, Rogue, Warrior, and Wizard.)"),
         ["Stifle"] = Card("Stifle", "normal", "{U}", 1, "Instant", "U", null, null, null,
             "Counter target activated or triggered ability. (Mana abilities can't be targeted.)"),
         ["Stinging Study"] = Card("Stinging Study", "normal", "{4}{B}", 5, "Instant", "B", null, null, null,
