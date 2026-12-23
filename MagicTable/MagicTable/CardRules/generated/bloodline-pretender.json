@@ -48,8 +48,31 @@
       {
         "kind": "triggered",
         "text": "Whenever another creature you control of the chosen type enters, put a +1/+1 counter on this creature.",
-        "effects": [],
-        "choices": []
+        "effects": [
+          {
+            "effect": "counter",
+            "n": 1,
+            "kind": "+1/+1",
+            "who": {
+              "self": true
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "others": true,
+          "filter": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you",
+          "chosenType": true
+        }
       }
     ],
     "keywords": [

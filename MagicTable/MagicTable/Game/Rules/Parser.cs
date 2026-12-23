@@ -1177,6 +1177,13 @@ public static partial class Parser
     private static TriggerSpec? TriggerOf(string when, string self)
     {
         Match m;
+        // Bloodline Pretender: "Whenever another creature you control of the chosen type enters"; Door of Destinies:
+        // "Whenever you cast a spell of the chosen type". Read without it, for what Rules.Fire sets off.
+        if ((m = Regex.Match(when, @"^(?<a>When(?:ever)? .+?) of the chosen type(?<b> .+)?$")).Success)
+            return TriggerOf(m.Groups["a"].Value + m.Groups["b"].Value, self) is
+                { Others: true, Host: false, Filter: not null, OneOrMore: false, Event: TriggerEvent.Enters or TriggerEvent.Dies or TriggerEvent.Attacks
+                    or TriggerEvent.LeavesBattlefield or TriggerEvent.Sacrificed or TriggerEvent.BecomesTapped or TriggerEvent.Cast } ct
+                ? ct with { ChosenType = true } : null;
         // Path of Ancestry, Pyromancer's Goggles: the mana this card's own {T} ability made (Rules.ManaSpentOn).
         if ((m = Regex.Match(when, @"^When that mana is spent to cast an? (?<f>.+?) spell(?<share> that shares a creature type with your commander)?$")).Success)
             return CardFilter.Parse(m.Groups["f"].Value) is { Loose: false } msf
@@ -1251,12 +1258,13 @@ public static partial class Parser
             return CardFilter.Parse(m.Groups["f"].Value) is { Loose: false } sf
                 ? new(TriggerEvent.Cast, false, true, sf, m.Groups["who"].Value switch { "you" => Whose.You, "a player" => Whose.Any, _ => Whose.Opponents }) : null;
         // "Whenever a land you control enters" (landfall), "Whenever another creature you control dies", "Whenever a creature dies".
-        if ((m = Regex.Match(when, @"^Whenever (?<another>another |a |an )(?<filter>.+?)(?: (?<ctl>you control|an opponent controls|you don't control))?(?<with> with [\w ]+?)? (?<what>enters|dies|attacks|leaves the battlefield)$")).Success)
+        if ((m = Regex.Match(when, @"^Whenever (?<another>another |a |an )(?<filter>.+?)(?: (?<ctl>you control|an opponent controls|you don't control))?(?<with> with [\w ]+?)? (?<what>enters or attacks|enters|dies|attacks|leaves the battlefield)$")).Success)
         {
             var whose = m.Groups["ctl"].Value switch { "you control" => Whose.You, "" => Whose.Any, _ => Whose.Opponents };
             var another = m.Groups["another"].Value == "another ";
             var filter = CardFilter.Parse(m.Groups["filter"].Value + m.Groups["with"].Value);
-            return filter.Loose ? null : new(Event(m.Groups["what"].Value), !another, true, filter, whose);
+            return filter.Loose ? null : new(Event(m.Groups["what"].Value), !another, true, filter, whose,
+                AlsoAttacks: m.Groups["what"].Value == "enters or attacks");
         }
         // Legate Lanius: "Whenever an opponent sacrifices a creature"; "Whenever you sacrifice another permanent".
         if ((m = Regex.Match(when, @"^Whenever (?<who>an opponent sacrifices|you sacrifice|a player sacrifices) (?<another>another |a |an )(?<filter>.+)$")).Success)

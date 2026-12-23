@@ -44,8 +44,30 @@
       {
         "kind": "triggered",
         "text": "Whenever you cast a spell of the chosen type, put a charge counter on this artifact.",
-        "effects": [],
-        "choices": []
+        "effects": [
+          {
+            "effect": "counter",
+            "n": 1,
+            "kind": "charge",
+            "who": {
+              "self": true
+            }
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "cast",
+          "others": true,
+          "filter": {
+            "types": [],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you",
+          "chosenType": true
+        }
       },
       {
         "kind": "static",

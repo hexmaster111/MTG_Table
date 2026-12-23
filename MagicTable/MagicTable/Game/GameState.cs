@@ -152,6 +152,8 @@ public sealed class GameCard
     /// <summary>Counters and attachments as it last left the battlefield (Yes Man's quest counters, Skullclamp).</summary>
     public SortedDictionary<string, int> LastCounters = new();
     public int[] LastAttachments = [];
+    /// <summary><see cref="ChosenMode"/> as it last left the battlefield (Species Specialist dying itself).</summary>
+    public string? LastChosenMode;
     /// <summary>Creatures tapped to help cast it (convoke).</summary>
     public int[] Convoked = [];
     /// <summary>Cards exiled with it (Chrome Mox, Panoptic Mirror).</summary>

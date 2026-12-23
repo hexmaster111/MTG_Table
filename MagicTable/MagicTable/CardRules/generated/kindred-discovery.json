@@ -44,8 +44,29 @@
       {
         "kind": "triggered",
         "text": "Whenever a creature you control of the chosen type enters or attacks, draw a card.",
-        "effects": [],
-        "choices": []
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "self": true,
+          "others": true,
+          "filter": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you",
+          "alsoAttacks": true,
+          "chosenType": true
+        }
       }
     ],
     "colors": "U",

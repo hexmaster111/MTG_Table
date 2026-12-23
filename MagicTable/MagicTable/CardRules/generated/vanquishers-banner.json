@@ -66,8 +66,28 @@
       {
         "kind": "triggered",
         "text": "Whenever you cast a creature spell of the chosen type, draw a card.",
-        "effects": [],
-        "choices": []
+        "effects": [
+          {
+            "effect": "draw",
+            "n": 1
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "cast",
+          "others": true,
+          "filter": {
+            "types": [
+              "creature"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          },
+          "whose": "you",
+          "chosenType": true
+        }
       }
     ],
     "colors": "",

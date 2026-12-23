@@ -1506,6 +1506,10 @@ public static partial class Rules
             ? Matches(g, f with { MinManaValue = null }, card)
               && card.Info.ManaValue + card.CastX * ManaPayment.Parse(card.Info.ManaCost ?? "", 0).XCount >= min
             : Matches(g, f, card);
+        // "of the chosen type": nothing is until one is chosen. Its own leaving: the type it had chosen.
+        bool TypeOk(TriggerSpec t, GameCard s) => !t.ChosenType
+            || (s.ChosenMode ?? (s == card && ev is (TriggerEvent.Dies or TriggerEvent.LeavesBattlefield or TriggerEvent.Sacrificed) ? s.LastChosenMode : null)) is { } type
+                && HasSubtype(card, type);
 
         RefreshGrants(g);
         // "that player" (Massacre Wurm: "Whenever a creature an opponent controls dies, that player loses 2 life"): the
@@ -1521,7 +1525,7 @@ public static partial class Rules
             if (own[i].Effects is [IfKickedEffect] && card.Kicked <= 0) continue;
             if (own[i].Effects is [IfCastEffect] && !WasCastBy(g, card, controller.Seat)) continue;
             // "a creature an opponent controls": never itself.
-            if (own[i].Trigger is { Self: true } t && Is(t) && (!t.Others || t.Filter is not { } sf || Matches(g, sf, card)) && !(t.Others && t.Whose == Whose.Opponents) && ModeOk(card, own[i])
+            if (own[i].Trigger is { Self: true } t && Is(t) && (!t.Others || t.Filter is not { } sf || Matches(g, sf, card)) && !(t.Others && t.Whose == Whose.Opponents) && ModeOk(card, own[i]) && TypeOk(t, card)
                 && !Already(t, card, i))
                 Queue(g, controller.Seat, card, i, card.CardId, x, eventSeat: eventSeat);
         }
@@ -1534,7 +1538,7 @@ public static partial class Rules
             var abilities = Abilities(s);
             for (var i = 0; i < abilities.Length; i++)
             {
-                if (abilities[i].Trigger is not { Others: true } t || !Is(t) || !ModeOk(s, abilities[i])) continue;
+                if (abilities[i].Trigger is not { Others: true } t || !Is(t) || !ModeOk(s, abilities[i]) || !TypeOk(t, s)) continue;
                 // MacCready: "Whenever a creature ... attacks you".
                 if (t.AttacksYou && !(card.AttackTarget == p.Seat || card.AttackTarget == null && p != controller && g.Players.Count == 2)) continue;
                 // "attacks you" (not "or a planeswalker you control"): attacking their planeswalker doesn't count.

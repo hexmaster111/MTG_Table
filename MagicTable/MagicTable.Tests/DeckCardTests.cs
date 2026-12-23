@@ -64,6 +64,8 @@ public class DeckCardTests
     [InlineData("Instant", "This spell costs {1} less to cast for each creature in your party.\nDraw a card.",
         "! This spell costs {1} less to cast for each creature in your party.")]
     [InlineData("Land", "{T}: Add {G}. When that mana is spent to activate an ability, scry 1.", "~ {T}: Add {G}. When that mana is spent to activate an ability, scry 1.")]
+    [InlineData("Creature — Elf", "Whenever one or more creatures you control of the chosen type deal combat damage to a player, draw a card.",
+        "! Whenever one or more creatures you control of the chosen type deal combat damage to a player, draw a card.")]
     [InlineData("Creature — Elf", "Flying\n—\nHaste", "! (back face) Haste")]
     public void Coverage_reports_text_the_parser_skips(string type, string text, string gap) =>
         Assert.Equal([gap], Gaps(type, text));

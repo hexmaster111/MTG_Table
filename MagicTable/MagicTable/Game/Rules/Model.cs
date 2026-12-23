@@ -434,6 +434,9 @@ public sealed record TriggerSpec(TriggerEvent Event, bool Self, bool Others = fa
     /// <summary>Balduvian Fallen: "for each {B} or {R} spent this way" (<see cref="TriggerEvent.UpkeepPaid"/>): the
     /// colors ("BR") whose mana is counted as X.</summary>
     public string SpentColors { get; init; } = "";
+    /// <summary>Bloodline Pretender: "Whenever another creature you control of the chosen type enters": only a card of
+    /// the type chosen for this one (<see cref="GameCard.ChosenMode"/>).</summary>
+    public bool ChosenType { get; init; }
     /// <summary>A Class's "When this Class becomes level N" (<see cref="TriggerEvent.LevelUp"/>): the level.</summary>
     public int? Level { get; init; }
 }

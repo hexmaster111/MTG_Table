@@ -216,6 +216,7 @@ public record MoveAction(int CardId, Zone To, int? ToSeat = null, bool Bottom = 
             card.LastToughness = Rules.Toughness(g, from, card, false) ?? 0;
             card.LastController = from.Seat;
             card.LastCounters = new(card.Counters);
+            card.LastChosenMode = card.ChosenMode;
             card.LastAttachments = g.AttachedTo(from, card).Select(a => a.CardId).ToArray();
         }
         if (To == Zone.Graveyard && fromZone != Zone.Graveyard && !card.IsToken && card.Real.FrontType.Contains("Creature"))
