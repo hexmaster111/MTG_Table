@@ -20,8 +20,18 @@
             "effect": "chosen"
           },
           {
-            "effect": "byHand",
-            "text": "Return all creatures that aren't of the chosen type to their owners' hands."
+            "effect": "bounceAll",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "ofType": {
+              "not": true
+            }
           }
         ],
         "supported": true,

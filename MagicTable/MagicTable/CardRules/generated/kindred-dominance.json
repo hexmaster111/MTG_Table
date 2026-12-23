@@ -20,8 +20,18 @@
             "effect": "chosen"
           },
           {
-            "effect": "byHand",
-            "text": "Destroy all creatures that aren't of the chosen type."
+            "effect": "destroyAll",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "ofType": {
+              "not": true
+            }
           }
         ],
         "supported": true,

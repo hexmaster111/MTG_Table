@@ -2989,6 +2989,14 @@ public static partial class Parser
             return new ChosenEffect(st.ChosenType = st.Add(new ChoiceSpec(ChoiceKind.CreatureType, "a creature type", CardFilter.Any, Zone.Battlefield, Whose.Any, 1, 1)));
         if ((m = Regex.Match(s, @"^creatures that (?<not>aren't|are) of the chosen type get (?<p>[+-]\d+)/(?<t>[+-]\d+) until end of turn$", I)).Success && st.ChosenType >= 0)
             return new TypePumpEffect(st.ChosenType, m.Groups["not"].Value == "aren't", int.Parse(m.Groups["p"].Value), int.Parse(m.Groups["t"].Value));
+        // Kindred Dominance, Raise the Palisade.
+        if ((m = Regex.Match(s, @"^(?<verb>destroy|return) all creatures (?:that (?<not>aren't|are) )?of the chosen type(?<hand> to their owners' hands)?$", I)).Success
+            && st.ChosenType >= 0 && m.Groups["verb"].Value.Equals("return", StringComparison.OrdinalIgnoreCase) == m.Groups["hand"].Success)
+        {
+            var ofType = new OfChosenType(st.ChosenType, m.Groups["not"].Value.Equals("aren't", StringComparison.OrdinalIgnoreCase));
+            return m.Groups["hand"].Success ? new BounceAllEffect(CardFilter.Parse("creatures"), Whose.Any) { OfType = ofType }
+                : new DestroyAllEffect(CardFilter.Parse("creatures"), Whose.Any) { OfType = ofType };
+        }
         // Grimoire of the Dead; Zombie Apocalypse.
         if ((m = Regex.Match(s, @"^put all (?<f>[\w -]+?) cards from all graveyards onto the battlefield under your control$", I)).Success
             && CardFilter.Parse(m.Groups["f"].Value) is { Loose: false } mrf)

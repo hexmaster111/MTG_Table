@@ -237,9 +237,13 @@ public record DiscardHandEffect(Who Who, int Slot = -1) : Effect
 /// <summary>"Return all nonland permanents to their owners' hands" (Evacuation, Cyclonic Rift overloaded).</summary>
 public record BounceAllEffect(CardFilter Filter, Whose Whose) : Effect
 {
+    /// <summary>Raise the Palisade: "that aren't of the chosen type".</summary>
+    public OfChosenType? OfType { get; init; }
+
     public override void Apply(EffectContext x)
     {
-        foreach (var c in x.G.Players.Where(p => Rules.IsWhose(Whose, p.Seat, x.Seat)).SelectMany(p => p.Battlefield).Where(Filter.Matches).ToList())
+        var ofType = OfChosenType.Test(OfType, x);
+        foreach (var c in x.G.Players.Where(p => Rules.IsWhose(Whose, p.Seat, x.Seat)).SelectMany(p => p.Battlefield).Where(c => Filter.Matches(c) && ofType(c)).ToList())
             new MoveAction(c.CardId, Zone.Hand) { Seat = x.Seat }.Apply(x.G);
     }
 }

@@ -804,13 +804,16 @@ public record DestroyAllEffect(CardFilter Filter, Whose Whose) : Effect
     public int ManaValueX { get; init; }
     /// <summary>Steel Hellkite: "whose controller was dealt combat damage by this creature this turn".</summary>
     public bool HitBySelf { get; init; }
+    /// <summary>Kindred Dominance: "that aren't of the chosen type".</summary>
+    public OfChosenType? OfType { get; init; }
 
     public override void Apply(EffectContext x)
     {
+        var ofType = OfChosenType.Test(OfType, x);
         var all = x.G.Players.Where(p => Rules.IsWhose(Whose, p.Seat, x.Seat))
             .Where(p => !HitBySelf || x.Source.HitSeatsTurn == x.G.Turn && x.Source.HitSeats.Contains(p.Seat)).SelectMany(p => p.Battlefield)
             .Where(c => ManaValueX switch { 1 => c.Info.ManaValue == x.X, 2 => c.Info.ManaValue <= x.X, _ => true })
-            .Where(c => c != x.Source && Filter.Matches(c) && (Exile || !Rules.HasKeyword(x.G, c, "indestructible"))
+            .Where(c => c != x.Source && Filter.Matches(c) && ofType(c) && (Exile || !Rules.HasKeyword(x.G, c, "indestructible"))
                         && !(ExceptCreated && x.Created.Contains(c)) && c.CardId != Except).ToList();
         foreach (var c in all)
             if (x.G.TryFind(c.CardId) is { Zone: Zone.Battlefield })
@@ -2203,6 +2206,19 @@ public record PayLifeAsEntersEffect(int Slot) : Effect
         var n = Math.Clamp(id - 1, 0, Math.Max(0, p.Life - 1));
         f.Card.PaidLife = n;
         p.Life -= n;
+    }
+}
+
+/// <summary>"[all creatures] that are / aren't (<paramref name="Not"/>) of the chosen type": the type picked in a slot of
+/// the same spell or ability.</summary>
+public record OfChosenType(int Slot, bool Not)
+{
+    /// <summary>What a card has to pass: everything does without a type in the text, nothing does if none was chosen.</summary>
+    public static Func<GameCard, bool> Test(OfChosenType? of, EffectContext x)
+    {
+        if (of == null) return _ => true;
+        if (x.Slot(of.Slot) is not [var id, ..] || Rules.CreatureTypeName(x.G, x.Seat, id) is not { } type) return _ => false;
+        return c => Rules.HasSubtype(c, type) != of.Not;
     }
 }
 
