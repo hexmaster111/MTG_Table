@@ -240,4 +240,98 @@ public class PreconGapTests
         Assert.Equal(3, Quests(overseer));
         Assert.False(bears.Counters.ContainsKey("+1/+1"));
     }
+
+    /// <summary>The player's library is these cards, the first on top.</summary>
+    private static void Library(TestGame t, GamePlayer p, params string[] names)
+    {
+        var cards = names.Select(n => t.Unused(p, n)).ToList();
+        p.Library.Clear();
+        p.Library.AddRange(cards);
+    }
+
+    [Fact]
+    public void Realmbreaker_MillsThenPicksALandFromThatGraveyard_ExiledWhenItLeaves()
+    {
+        var t = new TestGame(["Realmbreaker, the Invasion Tree", "Plains", "Plains", "Swamp"], ["Island", "Forest", "Grizzly Bears", "Hill Giant"]);
+        t.Lands(t.A, "Plains", "Plains");
+        var tree = t.Play(t.A, "Realmbreaker, the Invasion Tree");
+        var mine = t.ToGraveyard(t.A, "Swamp");
+        var old = t.ToGraveyard(t.B, "Forest");
+        Library(t, t.B, "Island", "Grizzly Bears", "Hill Giant", "Swamp");
+        var top = t.B.Library.Take(3).ToList();
+        t.Activate(tree, "{2}, {T}", TestGame.PlayerChoice(t.B));
+        Assert.All(top, c => Assert.Equal(Zone.Graveyard, t.ZoneOf(c)));
+
+        var pick = t.PendingFrom(tree);
+        Assert.Equal(t.A.Seat, pick.Seat);
+        Assert.False(pick.Of.Optional);
+        Assert.Throws<GameRuleException>(() => t.Resolve(pick, TestGame.Pick(mine))); // not their graveyard
+        Assert.Throws<GameRuleException>(() => t.Resolve(pick, TestGame.Pick(t.Card(t.B, "Grizzly Bears")))); // not a land
+        var island = t.Card(t.B, "Island"); // milled just now
+        t.Resolve(pick, TestGame.Pick(island));
+        Assert.Contains(island, t.A.Battlefield);
+        Assert.True(island.Tapped);
+        Assert.Equal(Zone.Graveyard, t.ZoneOf(old));
+
+        t.MoveTo(t.A, island, Zone.Hand);
+        Assert.Contains(island, t.B.Exile);
+    }
+
+    [Fact]
+    public void Realmbreaker_WithNoLandInTheirGraveyard_OnlyMills()
+    {
+        var t = new TestGame(["Realmbreaker, the Invasion Tree", "Plains", "Plains"], ["Grizzly Bears", "Hill Giant"]);
+        t.Lands(t.A, "Plains", "Plains");
+        var tree = t.Play(t.A, "Realmbreaker, the Invasion Tree");
+        Library(t, t.B, "Grizzly Bears", "Hill Giant");
+        t.Activate(tree, "{2}, {T}", TestGame.PlayerChoice(t.B));
+        Assert.Equal(2, t.B.Graveyard.Count);
+        Assert.Null(t.MaybePendingFrom(tree));
+    }
+
+    [Fact]
+    public void GraspingTentacles_ThePickMayBeDeclined_TheMillingNot()
+    {
+        var t = new TestGame(["Grasping Tentacles"], ["Sol Ring", "Hill Giant"]);
+        Library(t, t.B, "Sol Ring", "Hill Giant");
+        var spell = t.CastSpell(t.A, "Grasping Tentacles");
+        Assert.False(t.PendingFrom(spell).Of.Optional);
+        t.Resolve(spell, TestGame.PlayerChoice(t.B));
+        Assert.Equal(2, t.B.Graveyard.Count);
+        t.Skip(t.PendingFrom(spell));
+        Assert.Equal(2, t.B.Graveyard.Count);
+        Assert.Empty(t.G.Pending);
+    }
+
+    [Fact]
+    public void ExtractFromDarkness_PicksFromAnyGraveyard()
+    {
+        var t = new TestGame(["Extract from Darkness", "Hill Giant"], ["Grizzly Bears"]);
+        var spell = t.CastSpell(t.A, "Extract from Darkness");
+        Library(t, t.A, "Hill Giant");
+        Library(t, t.B, "Grizzly Bears");
+        t.Resolve(spell);
+        var bears = t.Card(t.B, "Grizzly Bears");
+        Assert.Equal(Zone.Graveyard, t.ZoneOf(t.Card(t.A, "Hill Giant")));
+        t.Resolve(t.PendingFrom(spell), TestGame.Pick(bears));
+        Assert.Contains(bears, t.A.Battlefield);
+        Assert.False(bears.Tapped);
+        t.MoveTo(t.A, bears, Zone.Graveyard); // nothing says to exile it
+        Assert.Contains(bears, t.B.Graveyard);
+    }
+
+    [Fact]
+    public void GethThaneOfContracts_TheReturnedCreatureIsExiledWhenItLeaves()
+    {
+        var t = new TestGame(["Geth, Thane of Contracts", "Hill Giant", "Swamp", "Swamp", "Swamp"]);
+        t.AllLands(t.A);
+        var geth = t.Play(t.A, "Geth, Thane of Contracts");
+        var giant = t.ToGraveyard(t.A, "Hill Giant");
+        t.TurnOf(t.A.Seat);
+        t.G.Phase = TurnPhase.Main1;
+        t.Activate(geth, "{1}{B}{B}", TestGame.Pick(giant));
+        Assert.Contains(giant, t.A.Battlefield);
+        t.MoveTo(t.A, giant, Zone.Graveyard);
+        Assert.Contains(giant, t.A.Exile);
+    }
 }

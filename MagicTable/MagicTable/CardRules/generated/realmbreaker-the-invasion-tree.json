@@ -23,14 +23,22 @@
             "slot": 0
           },
           {
-            "effect": "byHand",
-            "text": "Put a land card from their graveyard onto the battlefield tapped under your control."
-          },
-          {
-            "effect": "byHand",
-            "text": "It gains \"If this land would leave the battlefield, exile it instead of putting it anywhere else.\"."
+            "effect": "graveyardPick",
+            "who": "target",
+            "filter": {
+              "types": [
+                "land"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "what": "a land card",
+            "tapped": true,
+            "exileIfLeaves": true
           }
         ],
+        "supported": true,
         "choices": [
           {
             "kind": "player",

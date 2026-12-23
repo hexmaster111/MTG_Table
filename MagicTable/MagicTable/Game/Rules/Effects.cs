@@ -287,6 +287,7 @@ public sealed class EffectContext
 [JsonDerivedType(typeof(KeepOneOfEachEffect), "keepOneOfEach")]
 [JsonDerivedType(typeof(SacrificeUnchosenEffect), "sacrificeUnchosen")]
 [JsonDerivedType(typeof(GraveyardPerPlayerEffect), "graveyardPerPlayer")]
+[JsonDerivedType(typeof(GraveyardPickEffect), "graveyardPick")]
 [JsonDerivedType(typeof(AddTypesAllEffect), "addTypesAll")]
 [JsonDerivedType(typeof(AddCreatureTypeEffect), "addCreatureType")]
 [JsonDerivedType(typeof(AnyColorSpendEffect), "anyColorSpend")]
@@ -2052,6 +2053,35 @@ public record PickDestroyedEffect(CardFilter Filter) : Effect
     }
 }
 
+/// <summary>Realmbreaker: "Target opponent mills three cards. Put a land card from their graveyard onto the battlefield
+/// tapped under your control": not a target, so it is picked after the milling: a waiting entry for the controller with
+/// the matching cards in the graveyards of <see cref="Who"/> (Extract from Darkness: "from a graveyard", every player's).</summary>
+/// <param name="What">The card, as written ("a land card").</param>
+/// <param name="May">"You may put ..." (Grasping Tentacles).</param>
+public record GraveyardPickEffect(Who Who, int Slot, CardFilter Filter, string What, bool Tapped, bool May) : Effect
+{
+    /// <summary>"It gains "If this land would leave the battlefield, exile it instead of putting it anywhere else.""</summary>
+    public bool ExileIfLeaves { get; init; }
+    public string AddTypes { get; init; } = "";
+    public string AddColors { get; init; } = "";
+
+    public override void Apply(EffectContext x)
+    {
+        var ids = x.Players(Who, Slot).Where(p => !p.Lost).SelectMany(p => p.Graveyard).Where(Filter.Matches).Select(c => c.CardId).ToArray();
+        if (ids.Length == 0)
+        {
+            x.G.Notes.Add(Strings.Get("log.rules.nothingInGraveyards"));
+            return;
+        }
+        var choice = new ChoiceSpec(ChoiceKind.Card, Strings.Get("rules.graveyardPick", new { what = What }), Filter, Zone.Graveyard, Whose.Any, 1, 1) { OnlyIds = ids };
+        List<Effect> then = [new ReturnChosenEffect(0) { Tapped = Tapped, AddTypes = AddTypes, AddColors = AddColors }];
+        if (ExileIfLeaves) then.Add(new ExileIfLeavesEffect(0));
+        var ab = new Ability(AbilityKind.Triggered, Strings.Get("rules.putFromGraveyard", new { what = What }), then.ToArray(), true, [choice], Optional: May);
+        x.G.Pending.Add(new PendingTrigger(x.G.NextPendingId++, x.Seat, x.Source.CardId, x.Source.Id.Name, x.Source.Info, -1, null, Custom: ab));
+        x.G.Triggered.Add(x.Source.Id.Name);
+    }
+}
+
 /// <summary>Breach the Multiverse: "For each player, choose a creature or planeswalker card in that player's graveyard.
 /// Put those cards onto the battlefield under your control." Picked after what came before (the milling): a waiting
 /// entry for the caster with a choice per player whose graveyard has one.</summary>
@@ -2093,6 +2123,7 @@ public record AddTypesAllEffect(CardFilter Filter, string Types) : Effect
 /// <summary>The graveyard cards picked (choice <see cref="Slot"/>) come onto the battlefield under the ability's controller.</summary>
 public record ReturnChosenEffect(int Slot) : Effect
 {
+    public bool Tapped { get; init; }
     public string AddTypes { get; init; } = "";
     public string AddColors { get; init; } = "";
 
@@ -2101,7 +2132,7 @@ public record ReturnChosenEffect(int Slot) : Effect
         foreach (var id in x.Slot(Slot))
             if (x.G.TryFind(id) is { Zone: Zone.Graveyard } f)
             {
-                x.Move(f.Card, Zone.Battlefield, toSeat: x.Seat);
+                x.Move(f.Card, Zone.Battlefield, Tapped, x.Seat);
                 Rules.AddTypes(x.G, f.Card, AddTypes, AddColors);
             }
     }

@@ -2178,6 +2178,16 @@ public static partial class Parser
                 sentence = tm.Groups["rest"].Value;
             }
             turnCond ??= trailingCond;
+            // Realmbreaker: "Put a land card from their graveyard onto the battlefield tapped under your control"; Grasping
+            // Tentacles: "You may put ... from that player's graveyard"; Extract from Darkness: "Then you put ... from a graveyard".
+            if (Regex.Match(sentence, @"^(?:Then )?(?:you (?<may>may )?)?put (?<what>an? (?<f>[\w ,-]+?) card) from (?<gy>their|that player's|a) graveyard onto the battlefield(?<t> tapped)? under your control$", I) is { Success: true } gpk
+                && CardFilter.Parse(gpk.Groups["f"].Value) is { Loose: false } gpkf
+                && (gpk.Groups["gy"].Value == "a" ? (Who.EachPlayer, -1) : st.LastPlayer >= 0 ? (Who.Target, st.LastPlayer) : ((Who Who, int Slot)?)null) is { } gpkw)
+            {
+                effects.Add(new GraveyardPickEffect(gpkw.Who, gpkw.Slot, gpkf, gpk.Groups["what"].Value, gpk.Groups["t"].Success, gpk.Groups["may"].Success));
+                st.LastCard = -1; // "it" is the card picked later; and only the pick is a "may"
+                continue;
+            }
             if (Regex.IsMatch(sentence, @"^you may ", RegexOptions.IgnoreCase)) optional = true;
             // Hissing Iguanar: "you may have this creature deal 1 damage ...".
             if (Regex.IsMatch(sentence, @"^you may have ", I)) sentence = Regex.Replace(sentence[13..], $@"^({self}|it) deal ", "$1 deals ", I);
@@ -2274,9 +2284,13 @@ public static partial class Parser
                 effects.Add(new DelayedExileEffect(tokens ? -1 : st.LastCard, tokens, raw.Trim()) { OrLeaves = dxm.Groups["leave"].Success });
                 continue;
             }
-            if (Regex.IsMatch(sentence, @"^If it would leave the battlefield, exile it instead of putting it anywhere else$", I) && st.LastCard >= 0)
+            // Whip of Erebos: "If it would leave the battlefield, ..."; Gruesome Encore: "If that creature would ..."; Geth,
+            // Thane of Contracts: "It gains "If this creature would ..."".
+            if (Regex.IsMatch(sentence, @"^(?:If (?:it|that creature|the creature) would leave the battlefield, exile it instead of putting it anywhere else|It gains ""If this (?:land|creature|artifact|enchantment|permanent) would leave the battlefield, exile it instead of putting it anywhere else\.?"")$", I)
+                && (effects.LastOrDefault() is GraveyardPickEffect || st.LastCard >= 0))
             {
-                effects.Add(new ExileIfLeavesEffect(st.LastCard));
+                if (effects.LastOrDefault() is GraveyardPickEffect gpl) effects[^1] = gpl with { ExileIfLeaves = true };
+                else effects.Add(new ExileIfLeavesEffect(st.LastCard));
                 continue;
             }
             // Come Back Wrong: "Destroy target creature. If a creature card is put into a graveyard this way, return it to the
@@ -3363,6 +3377,7 @@ public static partial class Parser
         PickDestroyedEffect p => p with { AddTypes = type, AddColors = colors },
         ReturnChosenEffect r => r with { AddTypes = type, AddColors = colors },
         GraveyardPerPlayerEffect gp => gp with { AddTypes = type, AddColors = colors },
+        GraveyardPickEffect gk => gk with { AddTypes = type, AddColors = colors },
         DelayedEffect { Then: [ReturnEventEffect re] } d => d with { Then = [re with { AddTypes = type, AddColors = colors }] },
         _ => null,
     };

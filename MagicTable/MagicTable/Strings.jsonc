@@ -396,6 +396,9 @@
     "choice.Mode": "Choose {what}",
     // Phyrexian Processor: one option per amount of life
     "choice.lifeAmount": "{n} life",
+    // Realmbreaker, Grasping Tentacles: picked after the milling
+    "rules.graveyardPick": "{what} from the graveyard",
+    "rules.putFromGraveyard": "Put {what} from the graveyard onto the battlefield under your control",
     // Necromantic Selection: picked after the destroying
     "rules.destroyedCard": "a creature card destroyed this way",
     "rules.returnDestroyed": "Return a creature card destroyed this way to the battlefield under your control",
