@@ -61,6 +61,8 @@ public class DeckCardTests
     [InlineData("Artifact", "{1}, {T}, Discard a card: Add {B}{G}.", "~ {1}, {T}, Discard a card: Add {B}{G}.")]
     [InlineData("Creature — Elf", "{T}: Add one mana of any type that a land you control could produce. If this creature has a +1/+1 counter on it, add three mana of that type instead.",
         "~ {T}: Add one mana of any type that a land you control could produce. If this creature has a +1/+1 counter on it, add three mana of that type instead.")]
+    [InlineData("Land", "{T}, Pay 2 life: Add {C}. If that mana is spent on an instant or sorcery spell, that spell can't be countered.",
+        "~ {T}, Pay 2 life: Add {C}. If that mana is spent on an instant or sorcery spell, that spell can't be countered.")]
     [InlineData("Artifact", "{T}, Untap a tapped land an opponent controls: Add one mana of any type that land could produce.",
         "! {T}, Untap a tapped land an opponent controls: Add one mana of any type that land could produce.")]
     [InlineData("Instant", "This spell costs {1} less to cast for each creature in your party.\nDraw a card.",

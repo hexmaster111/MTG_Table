@@ -59,6 +59,7 @@ public static partial class Parser
         public CardFilter? SpendOnly { get; init; }
         public string SpendOnlyMana { get; init; } = "";
         public bool SpendOnlyChosenType { get; init; }
+        public bool SpendOnlyUncounterable { get; init; }
         public bool SpendOnlyForetell { get; init; }
         public CardFilter? AffinityFor { get; init; }
         public bool FreeIfCommander { get; init; }
@@ -100,6 +101,7 @@ public static partial class Parser
         List<string> paidMana = [];
         CardFilter? spendOnly = null;
         var spendOnlyChosenType = false;
+        var spendOnlyUncounterable = false;
         string? spendOnlyForetell = null; // the mana it makes
         CardFilter? affinityFor = null;
         var freeIfCommander = false;
@@ -368,11 +370,12 @@ public static partial class Parser
 
             // Sliver Hive: "{T}: Add one mana of any color. Spend this mana only to cast a Sliver spell."; Cavern of
             // Souls: "... a creature spell of the chosen type, and that spell can't be countered."
-            if (Regex.Match(line, @"^\{T\}(?<life>, Pay 1 life)?: Add one mana of any colou?r\. Spend this mana only to cast an? (?:(?<what>spell with devoid)|(?<what>.+?) spell(?<chosen> of the chosen type)?)(?:, and that spell can't be countered)?\.?$") is { Success: true } so
+            if (Regex.Match(line, @"^\{T\}(?<life>, Pay 1 life)?: Add one mana of any colou?r\. Spend this mana only to cast an? (?:(?<what>spell with devoid)|(?<what>.+?) spell(?<chosen> of the chosen type)?)(?<sure>, and that spell can't be countered)?\.?$") is { Success: true } so
                 && CardFilter.Parse(so.Groups["what"].Value) is { Loose: false } sof)
             {
                 spendOnly = sof;
                 spendOnlyChosenType = so.Groups["chosen"].Success;
+                spendOnlyUncounterable = so.Groups["sure"].Success;
                 if (so.Groups["life"].Success) lifeColors += "WUBRG"; // Corrupted Crossroads: "a spell with devoid"
                 continue;
             }
@@ -581,7 +584,7 @@ public static partial class Parser
         return new Parsed(abilities.ToArray(), keywords.Where((k, i) => EachInstanceCounts.Contains(k) || keywords.IndexOf(k) == i).ToArray(), manaUnits, flashback, sacForMana)
         {
             Suspend = suspend, Foretell = foretell, Evoke = evoke, Morph = morph, Escape = escape is { Cost: not "" } ? escape : null, Kicker = kicker, ManaPerCounter = manaPerCounter, ManaWithoutTap = manaNoTap, Miracle = miracle, Dredge = dredge, LifeColors = lifeColors, ManaFromLands = manaFromLands, PaidManaLines = paidMana.ToArray(),
-            SpendOnly = spendOnly, SpendOnlyMana = spendOnly != null ? spendOnlyForetell ?? "*" : "", SpendOnlyChosenType = spendOnlyChosenType,
+            SpendOnly = spendOnly, SpendOnlyMana = spendOnly != null ? spendOnlyForetell ?? "*" : "", SpendOnlyChosenType = spendOnlyChosenType, SpendOnlyUncounterable = spendOnlyUncounterable,
             SpendOnlyForetell = spendOnlyForetell != null,
             AffinityFor = affinityFor, FreeIfCommander = freeIfCommander, BeforeCombatDamage = beforeCombatDamage,
             StationCreature = stations.Count > 0 ? StationCreatureAt(text, stations.Max(s => s.N)) : 0,

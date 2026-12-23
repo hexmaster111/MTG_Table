@@ -559,3 +559,6 @@ Clockwork Percussionist
 Capsize
 Constant Mists
 Forbid
+Delighted Halfling
+Thought-Knot Seer
+Isamaru, Hound of Konda

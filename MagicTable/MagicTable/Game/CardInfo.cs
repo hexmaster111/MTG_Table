@@ -85,6 +85,8 @@ public record CardInfo(string Type, string? Power = null, string? Toughness = nu
     public CardFilter? SpendOnly { get; init; }
     public string SpendOnlyMana { get; init; } = "";
     public bool SpendOnlyChosenType { get; init; }
+    /// <summary>"..., and that spell can't be countered" (Cavern of Souls, Delighted Halfling).</summary>
+    public bool SpendOnlyUncounterable { get; init; }
     /// <summary>Karfell Harbinger: that mana may also be spent to foretell a card.</summary>
     public bool SpendOnlyForetell { get; init; }
 
@@ -125,7 +127,7 @@ public record CardInfo(string Type, string? Power = null, string? Toughness = nu
             FreeMana = p.PaidManaLines.Length == 0 ? null
                 : ManaOf(FrontType, string.Join("\n", (text ?? "").Split('\n').Where(l => !p.PaidManaLines.Contains(Parser.StripReminder(l).Trim())))),
             SacrificeForMana = p.SacrificeForMana, Suspend = p.Suspend, Foretell = p.Foretell, Evoke = p.Evoke, Morph = p.Morph, Escape = p.Escape, Kicker = p.Kicker, ManaPerCounter = p.ManaPerCounter, ManaWithoutTap = p.ManaWithoutTap, Miracle = p.Miracle, Dredge = p.Dredge, LifeColors = p.LifeColors, ManaFromLands = p.ManaFromLands,
-            SpendOnly = p.SpendOnly, SpendOnlyMana = p.SpendOnlyMana, SpendOnlyChosenType = p.SpendOnlyChosenType, SpendOnlyForetell = p.SpendOnlyForetell,
+            SpendOnly = p.SpendOnly, SpendOnlyMana = p.SpendOnlyMana, SpendOnlyChosenType = p.SpendOnlyChosenType, SpendOnlyForetell = p.SpendOnlyForetell, SpendOnlyUncounterable = p.SpendOnlyUncounterable,
             AffinityFor = p.AffinityFor, FreeIfCommander = p.FreeIfCommander, BeforeCombatDamage = p.BeforeCombatDamage,
         };
     }

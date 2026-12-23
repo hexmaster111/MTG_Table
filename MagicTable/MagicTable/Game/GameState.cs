@@ -299,6 +299,8 @@ public sealed class GameCard
     public int Kicked;
     /// <summary>Wear Down: the opponent the gift was promised to.</summary>
     public int GiftSeat;
+    /// <summary>Cast with mana that makes it a spell that can't be countered (Cavern of Souls), until it changes zones or is cast again.</summary>
+    public bool UncounterableCast;
     /// <summary>Turn it was last cast from a hand ("When this creature enters, if you cast it from your hand").</summary>
     public int CastFromHandTurn;
     /// <summary>Turn it was last cast from a graveyard ("Whenever you cast a spell from your graveyard").</summary>

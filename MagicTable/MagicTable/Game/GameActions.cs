@@ -198,6 +198,7 @@ public record MoveAction(int CardId, Zone To, int? ToSeat = null, bool Bottom = 
             return exiled;
         }
         var wasHidden = !IsPublic(fromZone) || fromZone == Zone.Battlefield && card.FaceDown || card.Foretold;
+        if (fromZone != To) card.UncounterableCast = false;
         var actor = g.Name(Seat);
         // From a hand to its owner's graveyard: a discard, however it was done.
         if (fromZone == Zone.Hand && To == Zone.Graveyard) Rules.Discarded(g, from.Seat);

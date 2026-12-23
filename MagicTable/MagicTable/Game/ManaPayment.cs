@@ -31,6 +31,9 @@ public static partial class ManaPayment
         public IReadOnlyDictionary<int, PaidOption> Paid { get; init; } = new Dictionary<int, PaidOption>();
         /// <summary>Tapped too, as the cost of those abilities, not for mana ("Tap an untapped creature you control").</summary>
         public GameCard[] Helpers { get; init; } = [];
+        /// <summary>The tapped cards whose mana that only some spells may be paid with went to this one (<see cref="Source.ForSpell"/>):
+        /// not a {C} of theirs, nor what an aura on them added.</summary>
+        public GameCard[] ForSpell { get; init; } = [];
     }
 
     [GeneratedRegex(@"\{([^}]+)\}")]
@@ -179,6 +182,8 @@ public static partial class ManaPayment
         public string? Open { get; init; }
         /// <summary>Its mana abilities that cost mana.</summary>
         public PaidOption[] Paid { get; init; } = [];
+        /// <summary>Its restricted mana may be spent on the spell being cast (<see cref="SpendsOn"/>).</summary>
+        public bool ForSpell { get; init; }
     }
 
     /// <summary>Untapped cards that can be tapped for mana, best to tap first.</summary>
@@ -198,7 +203,8 @@ public static partial class ManaPayment
         return pool.Concat(p.Battlefield
             .Where(c => c != except && !c.Tapped && !c.FaceDown && (c.Info.ManaWithoutTap || !Rules.Sick(g, p, c)))
             .Select(c => new Source(c, extra.GetValueOrDefault(c.CardId, ""), Produces(c, landTypes, spell, foretelling, free: true))
-                { Open = Produces(c, landTypes, free: true), Paid = UsableOptions(g, p, c, except) })
+                { Open = Produces(c, landTypes, free: true), Paid = UsableOptions(g, p, c, except),
+                    ForSpell = c.Info.SpendOnlyMana != "" && !foretelling && spell != null && SpendsOn(c, spell) })
             .Where(s => s.Makes != "" && FixedUnits(s.Card) != "" || s.Paid.Length > 0)
             .OrderBy(s => Tier(s.Card))
             .ThenByDescending(s => s.Extra.Length) // Wild Growth land: most mana per tap
@@ -218,7 +224,7 @@ public static partial class ManaPayment
     /// One that makes mana only by an ability with a cost (Jaspera Sentinel) can convoke instead.</summary>
     public static List<Source> WithConvoke(GameState g, GamePlayer p, List<Source> sources) =>
         sources.Where(s => !OnlyPaid(s)).Concat(p.Battlefield.Where(c => Rules.IsCreature(c) && !c.Tapped && !c.FaceDown && sources.All(s => s.Card != c || OnlyPaid(s)))
-            .Select(c => (sources.FirstOrDefault(s => s.Card == c) ?? new Source(c)) with { Makes = c.Colors is { Length: > 0 } col ? col : "C", Open = "" })).ToList();
+            .Select(c => (sources.FirstOrDefault(s => s.Card == c) ?? new Source(c)) with { Makes = c.Colors is { Length: > 0 } col ? col : "C", Open = "", ForSpell = false })).ToList();
 
     private static bool OnlyPaid(Source s) => s.Makes == "" && s.Paid.Length > 0 && Rules.IsCreature(s.Card);
 
@@ -242,7 +248,11 @@ public static partial class ManaPayment
     /// <param name="LifeFor">Colors that cost 1 life from it (Hashep Oasis's {G}).</param>
     /// <param name="Open">The choice when it pays for a mana ability; "" if it can't (<see cref="Source.Open"/>).</param>
     /// <param name="From">The mana ability it comes from, by its place among the ones paid for; -1: a card only tapped.</param>
-    private sealed record Unit(GameCard Card, string Colors, string LifeFor = "", string Open = "", int From = -1);
+    private sealed record Unit(GameCard Card, string Colors, string LifeFor = "", string Open = "", int From = -1)
+    {
+        /// <summary>Its colored mana is restricted, and may be spent on the spell (<see cref="Source.ForSpell"/>).</summary>
+        public bool ForSpell { get; init; }
+    }
 
     // Sol Ring makes {C}{C}, Gruul Turf {R}{G}: one unit each. Others: one unit of their choice of colors.
     private static IEnumerable<Unit> UnitsOf(Source s)
@@ -251,7 +261,7 @@ public static partial class ManaPayment
         var makes = s.Makes ?? c.Info.Produces;
         if (makes == "") return []; // only mana that has to be paid for
         var own = FixedUnits(c) is { } fixedUnits ? fixedUnits.Select(u => new Unit(c, u.ToString(), "", s.Open == "" ? "" : u.ToString()))
-            : [new Unit(c, makes, LifeColors(c), s.Open ?? makes)];
+            : [new Unit(c, makes, LifeColors(c), s.Open ?? makes) { ForSpell = s.ForSpell }];
         return own.Concat(s.Extra.Select(u => new Unit(c, u.ToString(), "", u.ToString())));
     }
 

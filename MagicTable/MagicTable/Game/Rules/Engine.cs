@@ -1043,9 +1043,10 @@ public static partial class Rules
             .SelectMany(s => Abilities(s).Where(a => a.Kind == AbilityKind.Static).SelectMany(a => a.Effects)).OfType<FlashGrantEffect>()
             .Any(e => e.Filter.Matches(card));
 
-    /// <summary>Root Sliver: "This spell can't be countered", "Sliver spells can't be countered".</summary>
+    /// <summary>Root Sliver: "This spell can't be countered", "Sliver spells can't be countered"; or cast with Cavern of Souls's mana.</summary>
     public static bool Uncounterable(GameState g, GameCard card) =>
-        card.Info.Abilities.Where(a => a.Kind == AbilityKind.Static).SelectMany(a => a.Effects).OfType<UncounterableEffect>().Any(e => e.Filter == null)
+        card.UncounterableCast
+        || card.Info.Abilities.Where(a => a.Kind == AbilityKind.Static).SelectMany(a => a.Effects).OfType<UncounterableEffect>().Any(e => e.Filter == null)
         || g.Players.SelectMany(p => p.Battlefield).Where(s => !s.FaceDown)
             .SelectMany(s => Abilities(s).Where(a => a.Kind == AbilityKind.Static).SelectMany(a => a.Effects)).OfType<UncounterableEffect>()
             .Any(e => e.Filter?.Matches(card) == true);
@@ -1199,9 +1200,12 @@ public static partial class Rules
     }
 
     /// <summary>A spell was cast with <paramref name="payment"/>: "When that mana is spent to cast a creature spell that
-    /// shares a creature type with your commander, scry 1" of each source tapped for it (Path of Ancestry).</summary>
+    /// shares a creature type with your commander, scry 1" of each source tapped for it (Path of Ancestry); "that spell can't be
+    /// countered" (Cavern of Souls). After the spell has moved to where it waits.</summary>
     public static void ManaSpentOn(GameState g, GameCard spell, GamePlayer caster, ManaPayment.Payment payment)
     {
+        spell.UncounterableCast = payment.ForSpell.Any(c => c.Info.SpendOnlyUncounterable);
+        if (spell.UncounterableCast) g.Notes.Add(Strings.Get("log.rules.cantBeCountered", new { card = Shown(spell) }));
         foreach (var source in payment.Tapped.Where(c => c.CardId > ManaPayment.PoolId))
         {
             var abilities = Abilities(source);
@@ -1596,6 +1600,7 @@ public static partial class Rules
     /// <summary>A spell was cast: its effects wait for the caster to pick targets and resolve it.</summary>
     public static void SpellCast(GameState g, int seat, GameCard card, int x, bool buyback = false)
     {
+        card.UncounterableCast = false; // until ManaSpentOn, if it is paid for
         var i = Array.FindIndex(card.Info.Abilities, a => a.Kind == AbilityKind.Spell);
         if (i < 0) return;
         // Storm: a copy for each spell cast before it this turn (counted before this one is).

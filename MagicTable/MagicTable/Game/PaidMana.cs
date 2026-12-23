@@ -155,6 +155,7 @@ public static partial class ManaPayment
         var pips = costs.SelectMany((c, i) => c.Pips.Select(p => (Pip: p, For: i)))
             .OrderBy(p => units.Count(u => p.Pip.Colors.Any(c => Makes(u, c, p.For != spell)))).ToArray();
         var used = new bool[units.Count];
+        var forSpell = new bool[units.Count]; // restricted mana paying for one of the spell's symbols
         var generic = costs.Select(c => c.Generic).ToArray();
         var feeds = new int[paid.Count, paid.Count]; // [a, b]: how much of a's mana pays for b
         var left = steps;
@@ -176,6 +177,7 @@ public static partial class ManaPayment
             var spare = Enumerable.Range(0, units.Count).Where(k => !used[k] && units[k].From < 0)
                 .OrderBy(k => tapped.Contains(units[k].Card) ? 0 : 1).ThenBy(k => spareHelpers && helps[k].Contains('1') ? 1 : 0).ThenBy(k => k).ToList();
             var floating = 0; // made by the abilities used so far, not yet spent
+            var last = new List<int>(); // what paid for the last cost
             bool Spend(int need, bool open)
             {
                 var float0 = Math.Min(floating, need);
@@ -183,6 +185,7 @@ public static partial class ManaPayment
                 if (float0 + picked.Count < need) return false;
                 floating -= float0;
                 spare.RemoveAll(picked.Contains);
+                last = picked;
                 tapped.UnionWith(picked.Select(k => units[k].Card));
                 return true;
             }
@@ -202,7 +205,9 @@ public static partial class ManaPayment
             if (AssignHelpers(paid.Select(a => a.Option).ToArray(), tapped) is not { } helpers) return null;
             // In the order of the sources, the paid ones last.
             return new Payment(units.Where(u => u.From < 0).Select(u => u.Card).Where(tapped.Contains).Concat(paid.Select(a => a.Source.Card)).Distinct().ToArray(), lifePaid)
-                { Paid = paid.ToDictionary(a => a.Source.Card.CardId, a => a.Option), Helpers = helpers };
+                { Paid = paid.ToDictionary(a => a.Source.Card.CardId, a => a.Option), Helpers = helpers,
+                    // For generic mana it is always the restricted mana: it can do more than the {C}.
+                    ForSpell = Enumerable.Range(0, units.Count).Where(k => forSpell[k] || last.Contains(k) && units[k].ForSpell).Select(k => units[k].Card).Distinct().ToArray() };
         }
 
         Payment? Go(int i, int lifePaid)
@@ -225,10 +230,11 @@ public static partial class ManaPayment
                     if (open && u.From >= 0 && Reaches(to, u.From)) continue;
                     if (!tried.Add((u.Colors, u.LifeFor, u.Open, u.From, u.Card.Type.Contains("Snow"), helps[k]))) continue;
                     used[k] = true;
+                    forSpell[k] = !open && u.ForSpell && pip.Colors.Any(c => c != 'C' && Makes(u, c));
                     if (open && u.From >= 0) feeds[u.From, to]++;
                     var r = Go(i + 1, lifePaid + (withLife ? 1 : 0));
                     if (open && u.From >= 0) feeds[u.From, to]--;
-                    used[k] = false;
+                    used[k] = forSpell[k] = false;
                     if (r != null) return r;
                 }
             }
