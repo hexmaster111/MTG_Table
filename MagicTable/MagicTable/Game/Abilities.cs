@@ -82,7 +82,8 @@ public record SearchAbility(string Text, bool Reveal, bool Tapped, bool Basic, s
             .Select(t => t.Value).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
 
     /// <summary>Whether this card has the type and name searched for.</summary>
-    public bool Finds(GameCard card) => Finds(card.Info.FrontType) && (Name == null || card.Id.Name.Split(" // ")[0] == Name);
+    public bool Finds(GameCard card) =>
+        (Finds(card.FrontType) || !Basic && Rules.IsChangeling(card) && Types.Any(CardFilter.IsCreatureType)) && (Name == null || card.Id.Name.Split(" // ")[0] == Name);
 
     /// <summary>Whether a card with this type line can be found.</summary>
     public bool Finds(string type) =>

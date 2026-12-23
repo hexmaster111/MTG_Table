@@ -14,6 +14,7 @@ public static partial class Parser
         Match m;
         Ability S(params Effect[] e) => new(AbilityKind.Static, line, e, true, []);
 
+        if (TypesStatic(line, s0, self) is { } types) return types;
         if (InfectStatic(line, s0, self) is { } infect) return infect;
         if (ExploreStatic(line, s0) is { } explore) return explore;
         if (ForetellStatic(line, s0) is { } foretell) return foretell;

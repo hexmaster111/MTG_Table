@@ -742,7 +742,7 @@ public static class TableGame
             c.Tapped && !hidden ? c.TappedFor : null,
             !hidden && KickerShown(g, c, controller) is { Replicate: true },
             controller != null && !hidden ? [.. Rules.KeywordsOf(g, c), .. Rules.Goaders(g, c).Count > 0 ? ["goaded"] : Array.Empty<string>(), .. c.Prepared ? ["prepared"] : Array.Empty<string>(),
-                .. c.AllCreatureTypes is { } all ? [all ? "allTypes" : "noTypes"] : Array.Empty<string>()] : null,
+                .. (c.StaticTypes.Every && Rules.IsCreature(c) ? true : c.AllCreatureTypes) is { } all ? [all ? "allTypes" : "noTypes"] : Array.Empty<string>()] : null,
             controller != null && c.InCombat ? Rules.AttackedWalker(g, c)?.CardId : null,
             hidden ? null : KickerShown(g, c, controller)?.Extra,
             !hidden && KickerShown(g, c, controller) is { Gift: not null },

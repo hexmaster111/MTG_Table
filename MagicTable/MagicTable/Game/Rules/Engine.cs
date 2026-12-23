@@ -96,6 +96,7 @@ public static partial class Rules
     public static void RefreshGrants(GameState g)
     {
         RefreshBecomes(g);
+        RefreshTypes(g);
         var grants = g.Players.SelectMany(p => p.Battlefield.Where(s => !s.FaceDown && !s.Transformed)
             .SelectMany(s => Leveled(s, s.Info.Abilities).Where(a => a.Kind == AbilityKind.Static).SelectMany(a => a.Effects).OfType<GrantAbilityEffect>()
                 .Select(e => (Player: p, Source: s, Grant: e)))).ToList();
@@ -162,6 +163,7 @@ public static partial class Rules
             var real = c.Real;
             (c.TrueInfo, c.Info, c.BecameBy) = (real, e.Become(real), aura.CardId);
             c.AllCreatureTypes = null;
+            c.TypesSetAt = aura.Stamp;
             c.BasePt = null;
             c.TempKeywords.Clear();
             g.Notes.Add(e.Land ? Strings.Get("log.rules.becomesLand", new { card = c.Id.Name, aura = aura.Id.Name, types = e.Subtypes })
@@ -175,8 +177,9 @@ public static partial class Rules
     public static void AddTypes(GameState g, GameCard c, string types, string colors)
     {
         if (g.TryFind(c.CardId) is not { Zone: Zone.Battlefield }) return;
-        // Printed or added types only: one that is every creature type for now keeps this one afterwards.
-        if (types != "" && !Subtypes(c).Contains(types.Trim())) c.ExtraTypes += ((c.Info.Type + c.ExtraTypes).Contains('—') ? " " : " — ") + types.Trim();
+        // Printed or added types only: one that is every creature type for now, or has this one from another card
+        // (GameCard.StaticTypes), keeps this one afterwards.
+        if (types != "" && !SubtypesIn(c.OwnType).Contains(types.Trim())) c.ExtraTypes += ((c.Info.Type + c.ExtraTypes).Contains('—') ? " " : " — ") + types.Trim();
         foreach (var col in colors) if (!(c.Info.Colors ?? "").Contains(col) && !c.ExtraColors.Contains(col)) c.ExtraColors += col;
     }
 
@@ -185,8 +188,8 @@ public static partial class Rules
             || c.Type.IndexOf('—') is var dash and >= 0 && c.Type[(dash + 1)..].Split(" // ")[0].Split(' ').Contains(type);
 
     /// <summary>Changeling (printed, or "gains all creature types"): it is every creature type.</summary>
-    public static bool IsChangeling(GameCard c) => c.AllCreatureTypes ??
-        (c.Info.Keywords.Contains("changeling") || c.TempKeywords.Contains("changeling") || c.AnimatedKeywords.Contains("changeling"));
+    public static bool IsChangeling(GameCard c) => c.StaticTypes.Every && IsCreature(c) || (c.AllCreatureTypes ??
+        !c.StaticTypes.Replaced && (c.Info.Keywords.Contains("changeling") || c.TempKeywords.Contains("changeling") || c.AnimatedKeywords.Contains("changeling")));
 
     /// <summary>Creature types to choose from ("Choose a creature type"): those of the cards in the game the chooser can
     /// see, the ones on their battlefield first.</summary>
@@ -236,12 +239,12 @@ public static partial class Rules
         }
         if (f.Player.Seat != seat) return null;
         foreach (var (filter, turn, source) in p.GraveyardCasts)
-            if (turn == g.Turn && filter.Matches(card.Info, false)) return source;
+            if (turn == g.Turn && filter.Matches(card)) return source;
         if (g.ActiveSeat != seat) return null;
         foreach (var s in p.Battlefield)
         foreach (var e in Abilities(s).Where(a => a.Kind == AbilityKind.Static).SelectMany(a => a.Effects).OfType<GraveyardCastStaticEffect>())
         {
-            if (!e.Filter.Matches(card.Info, false) || s.OnceTurns.GetValueOrDefault(-1) == g.Turn) continue;
+            if (!e.Filter.Matches(card) || s.OnceTurns.GetValueOrDefault(-1) == g.Turn) continue;
             if (use) s.OnceTurns[-1] = g.Turn;
             return s.Id.Name;
         }
@@ -552,13 +555,13 @@ public static partial class Rules
             // Sage of the Beyond: a foretold card, a commander, flashback...
             if (e.NotFromHand && p.Hand.Contains(card)) continue;
             var f = e.ChosenType ? s.ChosenMode is { } t ? CardFilter.Parse(t) : null : e.Filter;
-            if (f != null && f.Matches(card.Info, false)) n += e.N;
+            if (f != null && f.Matches(card)) n += e.N;
         }
         foreach (var e in card.Info.Abilities.Where(a => a.Kind == AbilityKind.Static).SelectMany(a => a.Effects).OfType<SelfCostReduceEffect>())
             if (g.Players.Sum(q => q.Graveyard.Count(e.Filter.Matches)) >= e.Min) n += e.N;
         // Affinity for Slivers counts Slivers; Mycosynth Golem's grant (and an unreadable one) counts artifacts.
         if (card.Info.AffinityFor is { } aff) n += p.Battlefield.Count(c => !c.FaceDown && aff.Matches(c));
-        else if (card.Info.Keywords.Contains("affinity") || StaticsOf<AffinityGrantEffect>(p).Any(e => e.Filter.Matches(card.Info, false)))
+        else if (card.Info.Keywords.Contains("affinity") || StaticsOf<AffinityGrantEffect>(p).Any(e => e.Filter.Matches(card)))
             n += p.Battlefield.Count(c => c.Type.Contains("Artifact"));
         return n;
     }
@@ -709,6 +712,7 @@ public static partial class Rules
     public static void Entered(GameState g, GameCard card, GamePlayer controller)
     {
         card.EnteredTurn = g.Turn;
+        card.Stamp = g.NextStamp++;
         var landTypes = ManaPayment.AllLandTypes(g);
         foreach (var e in Abilities(card).Where(a => a.Kind == AbilityKind.Static).SelectMany(a => a.Effects))
         {
@@ -1030,14 +1034,14 @@ public static partial class Rules
     public static bool HasFlash(GameState g, GameCard card) => card.Info.Flash
         || g.Players.SelectMany(p => p.Battlefield).Where(s => !s.FaceDown)
             .SelectMany(s => Abilities(s).Where(a => a.Kind == AbilityKind.Static).SelectMany(a => a.Effects)).OfType<FlashGrantEffect>()
-            .Any(e => e.Filter.Matches(card.Info, card.IsToken));
+            .Any(e => e.Filter.Matches(card));
 
     /// <summary>Root Sliver: "This spell can't be countered", "Sliver spells can't be countered".</summary>
     public static bool Uncounterable(GameState g, GameCard card) =>
         card.Info.Abilities.Where(a => a.Kind == AbilityKind.Static).SelectMany(a => a.Effects).OfType<UncounterableEffect>().Any(e => e.Filter == null)
         || g.Players.SelectMany(p => p.Battlefield).Where(s => !s.FaceDown)
             .SelectMany(s => Abilities(s).Where(a => a.Kind == AbilityKind.Static).SelectMany(a => a.Effects)).OfType<UncounterableEffect>()
-            .Any(e => e.Filter?.Matches(card.Info, card.IsToken) == true);
+            .Any(e => e.Filter?.Matches(card) == true);
 
     /// <summary>Hatchery Sliver: its kicker, or the replicate a card on the battlefield gives it ("Each Sliver spell you
     /// cast has replicate. The replicate cost is equal to its mana cost.").</summary>
@@ -1045,7 +1049,7 @@ public static partial class Rules
         card.Info.Kicker ?? (card.Info.ManaCost is { Length: > 0 } cost && !card.Info.FrontType.Contains("Land")
             && g.Players.FirstOrDefault(p => p.Seat == seat) is { } p
             && p.Battlefield.Where(s => !s.FaceDown).SelectMany(s => Abilities(s).Where(a => a.Kind == AbilityKind.Static).SelectMany(a => a.Effects))
-                .OfType<ReplicateGrantEffect>().Any(e => e.Filter.Matches(card.Info, card.IsToken))
+                .OfType<ReplicateGrantEffect>().Any(e => e.Filter.Matches(card))
             ? new KickerInfo(cost, true) { Replicate = true } : null);
 
     /// <summary>A kicker cost that isn't mana (Chocobo Kick: "Return a land you control to its owner's hand"): why
@@ -1173,7 +1177,7 @@ public static partial class Rules
         Prowess(g, card, caster);
         // Vivien's −2: the next creature spell this turn finds one with lesser mana value.
         caster.NextCastSearches.RemoveAll(n => n.Turn != g.Turn);
-        if (caster.NextCastSearches.FindIndex(n => n.Filter.Matches(card.Info, card.IsToken)) is >= 0 and var ni)
+        if (caster.NextCastSearches.FindIndex(n => n.Filter.Matches(card)) is >= 0 and var ni)
         {
             var (_, filter, sourceId) = caster.NextCastSearches[ni];
             caster.NextCastSearches.RemoveAt(ni);
@@ -1203,7 +1207,8 @@ public static partial class Rules
     /// <summary>Whether the two have a creature type in common. A face-down card has none of its own.</summary>
     public static bool SharesCreatureType(GameCard a, GameCard b)
     {
-        if (a.FaceDown && a.AllCreatureTypes != true || b.FaceDown && b.AllCreatureTypes != true) return false;
+        static bool Blank(GameCard c) => c.FaceDown && c.AllCreatureTypes != true && c.StaticTypes is { Every: false, Added: [] };
+        if (Blank(a) || Blank(b)) return false;
         if (IsChangeling(a) && IsChangeling(b)) return true;
         static IEnumerable<string> Types(GameCard c) => c.Type.IndexOf('—') is var dash and >= 0
             ? c.Type[(dash + 1)..].Split(" // ")[0].Split(' ').Where(CardFilter.IsCreatureType) : [];
@@ -1397,8 +1402,10 @@ public static partial class Rules
     }
 
     /// <summary>Its creature types and other subtypes ("Human", "Soldier").</summary>
-    public static IEnumerable<string> Subtypes(GameCard c) =>
-        c.Type.Split('—', 2) is [_, var sub] ? sub.Split(' ', StringSplitOptions.RemoveEmptyEntries).Where(w => w != "//") : [];
+    public static IEnumerable<string> Subtypes(GameCard c) => SubtypesIn(c.Type);
+
+    private static IEnumerable<string> SubtypesIn(string type) =>
+        type.Split('—', 2) is [_, var sub] ? sub.Split(' ', StringSplitOptions.RemoveEmptyEntries).Where(w => w != "//") : [];
 
     /// <summary>A die was rolled by <paramref name="seat"/> (Mr. House: "Whenever you roll a 4 or higher").</summary>
     public static void Rolled(GameState g, int seat, int roll)
@@ -1618,7 +1625,7 @@ public static partial class Rules
                     .DistinctBy(t => t.SourceCardId)
                     .Select(t => new OptionView(t.SourceCardId, t.Name + (t.Seat != seat ? Strings.Get("choice.whose", new { name = g.Name(t.Seat) }) : "")))
                     // A permanent spell just cast is already on the battlefield: still counterable right after.
-                    .Concat(g.LastPermanentCast is { } lp && lp != source.CardId && g.TryFind(lp) is { Zone: Zone.Battlefield } lf && spec.Filter.Matches(lf.Card.Info, false)
+                    .Concat(g.LastPermanentCast is { } lp && lp != source.CardId && g.TryFind(lp) is { Zone: Zone.Battlefield } lf && spec.Filter.Matches(lf.Card)
                         ? [new OptionView(lp, (lf.Player.Seat != seat ? Shown(lf.Card) : lf.Card.Id.Name) + (lf.Player.Seat != seat ? Strings.Get("choice.whose", new { name = lf.Player.Name }) : ""))] : [])
                     .ToList();
             case ChoiceKind.CreatureType:

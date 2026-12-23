@@ -206,6 +206,7 @@ public record MoveAction(int CardId, Zone To, int? ToSeat = null, bool Bottom = 
         var wasCreature = left && Rules.IsCreature(card);
         var leftFaceDown = left && card.FaceDown;
         var leftTypes = left ? card.AllCreatureTypes : null;
+        var leftStatic = left ? card.StaticTypes : null;
         // Rules that follow it leaving: auras on it go to the graveyard; leaving Animate Dead sacrifices its creature.
         var fallOff = left ? Rules.AurasOn(g, card) : [];
         int? sacrificeHost = left && card.AttachedTo is { } hostId && Rules.SacrificesHost(card) ? hostId : null;
@@ -296,6 +297,7 @@ public record MoveAction(int CardId, Zone To, int? ToSeat = null, bool Bottom = 
             // What looks at it leaving sees it as it was: face down.
             card.LeftFaceDown = leftFaceDown;
             card.AllCreatureTypes = leftTypes; // and with the creature types it had
+            card.StaticTypes = card.LeftTypes = leftStatic!;
             if (To == Zone.Graveyard && wasCreature)
             {
                 card.DiedAsCreature = !Rules.IsCreature(card);
@@ -306,6 +308,8 @@ public record MoveAction(int CardId, Zone To, int? ToSeat = null, bool Bottom = 
             if (To == Zone.Graveyard) Rules.Graveyarded(g, card, from);
             card.LeftFaceDown = false;
             card.AllCreatureTypes = null;
+            card.LeftTypes = null;
+            Rules.RefreshTypes(g);
             Rules.AfterLeaving(g, Seat, card, fallOff, sacrificeHost);
             Rules.ControlEnds(g, card.CardId);
         }
@@ -763,6 +767,8 @@ public record CopyAction(int CardId) : GameAction
         copy.Counters.Clear();
         copy.Boosts.Clear();
         copy.AllCreatureTypes = null;
+        copy.TypesSetAt = 0;
+        copy.Stamp = g.NextStamp++;
         copy.BasePt = null;
         copy.AttachedTo = copy.AttackTarget = null;
         if (!copy.Docked) (copy.X, copy.Y) = g.FreeSpot(controller, copy, card);

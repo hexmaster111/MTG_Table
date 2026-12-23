@@ -279,6 +279,7 @@ public sealed class EffectContext
 [JsonDerivedType(typeof(SacrificeUnchosenEffect), "sacrificeUnchosen")]
 [JsonDerivedType(typeof(GraveyardPerPlayerEffect), "graveyardPerPlayer")]
 [JsonDerivedType(typeof(AddTypesAllEffect), "addTypesAll")]
+[JsonDerivedType(typeof(AddCreatureTypeEffect), "addCreatureType")]
 [JsonDerivedType(typeof(AnyColorSpendEffect), "anyColorSpend")]
 [JsonDerivedType(typeof(FreeColorlessEffect), "freeColorless")]
 [JsonDerivedType(typeof(CostReduceEffect), "costReduce")]
@@ -708,7 +709,7 @@ public record RevealTopSortEffect(CardFilter Filter, Zone IfTo, bool Tapped, Zon
     public override void Apply(EffectContext x)
     {
         if (x.Me.Library.FirstOrDefault() is not { } top) return;
-        var yes = Filter.Matches(top.Info, false);
+        var yes = Filter.Matches(top);
         x.G.Notes.Add(Strings.Get("log.rules.revealedTop", new { card = top.Id.Name }));
         var to = yes ? IfTo : ElseTo;
         new MoveAction(top.CardId, to, to == Zone.Battlefield ? x.Seat : null, Bottom: to == Zone.Library, Tapped: yes && Tapped) { Seat = x.Seat }.Apply(x.G);
@@ -1546,7 +1547,7 @@ public record ConditionalEffect(int Slot, CardFilter Filter, Effect[] Then) : Ef
     public override void Apply(EffectContext x)
     {
         var cards = (x.Answers.ElementAtOrDefault(Slot) ?? []).Select(id => x.G.TryFind(id)?.Card).OfType<GameCard>();
-        if (cards.Any(c => Filter.Matches(c.Info, c.IsToken)))
+        if (cards.Any(c => Filter.Matches(c)))
             x.Run(Then);
     }
 }
@@ -1621,7 +1622,7 @@ public record ReturnImprintedEffect(CardFilter Filter, string[] Keywords) : Effe
     public override void Apply(EffectContext x)
     {
         foreach (var id in x.Source.Imprinted.ToList())
-            if (x.G.TryFind(id) is { Zone: Zone.Exile } f && Filter.Matches(f.Card.Info, false))
+            if (x.G.TryFind(id) is { Zone: Zone.Exile } f && Filter.Matches(f.Card))
             {
                 x.Source.Imprinted.Remove(id);
                 x.Move(f.Card, Zone.Battlefield, toSeat: x.Seat);

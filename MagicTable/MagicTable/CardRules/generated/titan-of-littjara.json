@@ -48,7 +48,15 @@
       {
         "kind": "static",
         "text": "This creature is the chosen type in addition to its other types.",
-        "effects": [],
+        "effects": [
+          {
+            "effect": "addCreatureType",
+            "filters": [],
+            "given": "chosen",
+            "self": true
+          }
+        ],
+        "supported": true,
         "choices": []
       },
       {

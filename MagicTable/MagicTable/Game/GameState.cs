@@ -50,7 +50,12 @@ public sealed class GameCard
     /// <summary><see cref="Type"/> without the back face's.</summary>
     public string FrontType => TypeLine(Info.FrontType);
 
-    private string TypeLine(string printed)
+    private string TypeLine(string printed) => StaticTypes.On(OwnTypeLine(printed));
+
+    /// <summary><see cref="Type"/> without what <see cref="StaticTypes"/> does to it.</summary>
+    public string OwnType => OwnTypeLine(Info.Type);
+
+    private string OwnTypeLine(string printed)
     {
         if (AllCreatureTypes != false) return printed + ExtraTypes + TempTypes;
         var before = Math.Min(TypesLostBefore, ExtraTypes.Length);
@@ -63,6 +68,14 @@ public sealed class GameCard
     /// <summary>Until end of turn, it has every creature type (true: "gains all creature types") or none (false: "loses
     /// all creature types", but for those it was given since). Null: what is printed. See <see cref="CreatureTypesEffect"/>.</summary>
     public bool? AllCreatureTypes;
+    /// <summary>Creature types other cards give it, in any zone (Arcane Adaptation). Worked out by Rules.RefreshTypes.</summary>
+    public StaticTypes StaticTypes = StaticTypes.None;
+    /// <summary>The <see cref="StaticTypes"/> it left the battlefield with: set only while what looks at it leaving
+    /// ("whenever an Elf dies") is looked for.</summary>
+    public StaticTypes? LeftTypes;
+    /// <summary>When it entered the battlefield, and when an effect last set or took away its creature types
+    /// (<see cref="GameState.NextStamp"/>): the newer of two effects counts.</summary>
+    public int Stamp, TypesSetAt;
     /// <summary>How much of <see cref="ExtraTypes"/> it had when it lost its creature types.</summary>
     public int TypesLostBefore;
     /// <summary>Its base power and toughness until end of turn (Mirror Entity); null: its own.</summary>
@@ -348,6 +361,7 @@ public sealed class GameCard
         Animated = null;
         AnimatedForever = false;
         AllCreatureTypes = null;
+        TypesSetAt = 0;
         BasePt = null;
         AnimatedKeywords = [];
         HomeX = HomeY = null;
@@ -555,6 +569,8 @@ public sealed class GameState
     public Dictionary<int, Dictionary<int, int>> Votes = [];
     public int NextVoteId = 1;
     public int NextPendingId = 1;
+    /// <summary>For <see cref="GameCard.Stamp"/>.</summary>
+    public int NextStamp = 1;
 
     /// <summary>Said by the action being applied, for its log line: cards whose abilities triggered, other notes
     /// ("Grizzly Bears died"). TableGame adds them to the line and clears them.</summary>

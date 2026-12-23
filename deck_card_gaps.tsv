@@ -1,4 +1,3 @@
-1	Arcane Adaptation	! Creatures you control are the chosen type in addition to their other types. The same is true for creature spells you control and creature cards you own that aren't on the battlefield.
 1	Azorius Guildmage	! {2}{U}: Counter target activated ability.
 1	Bloodline Pretender	! Whenever another creature you control of the chosen type enters, put a +1/+1 counter on this creature.
 1	Bruse Tarl, Roving Rancher	! Whenever Bruse Tarl enters or attacks, exile the top card of your library. If it's a land card, create a 2/2 white Ox creature token. Otherwise, you may cast it until the end of your next turn.
@@ -36,7 +35,6 @@
 1	Kirri, Talented Sprout	! At the beginning of each of your postcombat main phases, return target Plant, Treefolk, or land card from your graveyard to your hand.
 1	Leafkin Druid	~ {T}: Add {G}. If you control four or more creatures, add {G}{G} instead.
 1	Looter il-Kor	! Shadow
-1	Maskwood Nexus	! Creatures you control are every creature type. The same is true for creature spells you control and creature cards you own that aren't on the battlefield.
 1	Massacre	! If an opponent controls a Plains and you control a Swamp, you may cast this spell without paying its mana cost.
 1	Moritte of the Frost	! You may have Moritte enter as a copy of a permanent you control, except it's legendary and snow in addition to its other types and, if it's a creature, it enters with two additional +1/+1 counters on it and has changeling.
 1	Morophon, the Boundless	! Spells of the chosen type you cast cost {W}{U}{B}{R}{G} less to cast. This effect reduces only the amount of colored mana you pay.
@@ -48,7 +46,6 @@
 1	Realmwalker	! You may cast creature spells of the chosen type from the top of your library.
 1	Rin and Seri, Inseparable	~ Rin and Seri deals damage to any target equal to the number of Dogs you control.
 1	Rubinia Soulsinger	! You may choose not to untap Rubinia Soulsinger during your untap step.
-1	Rukarumel, Biologist	! Slivers you control and nontoken creatures you control are the chosen type in addition to their other creature types. The same is true for creature spells you control and creature cards you own that aren't on the battlefield.
 1	Ruthless Radrat	! Squad—Exile four cards from your graveyard.
 1	Securitron Squadron	! Squad {3}
 1	Shapesharer	! {2}{U}: Target Shapeshifter becomes a copy of target creature until your next turn.

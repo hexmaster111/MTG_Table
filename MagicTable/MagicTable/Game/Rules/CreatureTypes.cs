@@ -16,9 +16,11 @@ public record CreatureTypesEffect(CardRef Who, bool All) : Effect
         {
             c.AllCreatureTypes = All;
             c.TypesLostBefore = c.ExtraTypes.Length;
+            c.TypesSetAt = x.G.NextStamp++;
             var name = c.FaceDown ? Strings.Get("card.aFaceDown") : c.Id.Name;
             x.G.Notes.Add(Strings.Get(All ? "log.rules.allCreatureTypes" : "log.rules.noCreatureTypes", new { card = name }));
         }
+        Rules.RefreshTypes(x.G);
     }
 }
 

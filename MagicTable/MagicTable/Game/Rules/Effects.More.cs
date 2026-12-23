@@ -324,7 +324,7 @@ public record RevealUntilEffect(CardFilter Filter, Zone To, Zone RestTo) : Effec
     public override void Apply(EffectContext x)
     {
         var lib = x.Me.Library;
-        var i = lib.FindIndex(c => Filter.Matches(c.Info, false));
+        var i = lib.FindIndex(c => Filter.Matches(c));
         var revealed = (i < 0 ? lib : lib.Take(i + 1)).ToList();
         var hit = i >= 0 ? lib[i] : null;
         x.G.Notes.Add(Strings.Get("log.rules.revealedUntil", new { n = revealed.Count, card = hit?.Id.Name ?? "—" }));
@@ -499,7 +499,7 @@ public record RevealTopSplitEffect(int N, CardFilter Filter, Zone MatchTo, Zone 
         x.G.Notes.Add(Strings.Get("log.rules.revealedTop", new { card = string.Join(Strings.Get("list.comma"), top.Select(c => c.Id.Name)) }));
         foreach (var c in top)
         {
-            var to = Filter.Matches(c.Info, false) ? MatchTo : RestTo;
+            var to = Filter.Matches(c) ? MatchTo : RestTo;
             if (to == Zone.Graveyard) x.Milled.Add(c);
             new MoveAction(c.CardId, to, Bottom: to == Zone.Library) { Seat = x.Seat }.Apply(x.G);
         }
@@ -544,7 +544,7 @@ public record BecomeFrogEffect(CardRef? Card, int PlayerSlot = -1) : Effect
             c.Info = new CardInfo(type, P.ToString(), T.ToString()) { Colors = Colors ?? real.Colors, ManaValue = real.ManaValue };
             c.TempKeywords.Clear();
             c.BasePt = null;
-            if (Subtype != null) c.AllCreatureTypes = null;
+            if (Subtype != null) (c.AllCreatureTypes, c.TypesSetAt) = (null, x.G.NextStamp++);
             if (Colors != null) c.ExtraColors = "";
             x.G.Notes.Add(Strings.Get("log.rules.loseAbilities", new { card = c.Id.Name, pt = $"{P}/{T}", what = Subtype ?? Strings.Get("log.rules.creatureWord") }));
         }

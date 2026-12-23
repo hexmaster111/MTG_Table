@@ -168,7 +168,7 @@ public static partial class ManaPayment
     /// <summary>Whether <paramref name="source"/>'s restricted mana may pay for <paramref name="spell"/> ("Spend this
     /// mana only to cast a Sliver spell", "a creature spell of the chosen type").</summary>
     public static bool SpendsOn(GameCard source, GameCard spell) =>
-        source.Info.SpendOnly is { } f && f.Matches(spell.Info, spell.IsToken)
+        source.Info.SpendOnly is { } f && f.Matches(spell)
         && (!source.Info.SpendOnlyChosenType || source.ChosenMode is { } t && Rules.HasSubtype(spell, t));
 
     /// <summary>A card to tap for mana, what it makes (<see cref="Produces"/>), and what auras on it add (Wild Growth "G").</summary>
