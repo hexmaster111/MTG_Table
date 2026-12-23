@@ -60,6 +60,7 @@
       "dredge"
     ],
     "colors": "G",
-    "manaValue": 5
+    "manaValue": 5,
+    "dredge": 6
   }
 }

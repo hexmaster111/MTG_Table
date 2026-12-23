@@ -33,6 +33,38 @@ public sealed class EffectContext
     public readonly List<GameCard> Created = []; // tokens made so far ("that token")
     /// <summary>"If you do": the thing before wasn't done, so the rest isn't either.</summary>
     public bool Stopped;
+    /// <summary>Not null: a question was asked in the middle (dredge instead of drawing), and these effects wait for its
+    /// answer (<see cref="Rules.Resume"/>).</summary>
+    public List<Effect>? Held;
+
+    /// <summary>Do these one after the other, up to one that stops the rest or makes it wait.</summary>
+    public void Run(IReadOnlyList<Effect> effects)
+    {
+        for (var i = 0; i < effects.Count; i++)
+        {
+            effects[i].Apply(this);
+            if (Held != null)
+            {
+                Held.AddRange(effects.Skip(i + 1));
+                return;
+            }
+            if (!Stopped) continue;
+            // Only this ability's own effects are stopped, not the one it is a part of.
+            foreach (var r in effects.Skip(i + 1).OfType<ResumeEffect>()) r.Apply(this);
+            return;
+        }
+    }
+
+    /// <summary>Do these in a context of their own (another player's, another card's); when they have to wait, so does this one.</summary>
+    public void RunIn(EffectContext own, IReadOnlyList<Effect> effects)
+    {
+        own.Run(effects);
+        Touched.UnionWith(own.Touched);
+        if (own.Held == null) return;
+        own.Held.Add(new ResumeEffect(this));
+        Held = [];
+    }
+
     /// <summary>"you gain life equal to the life lost this way" (Gray Merchant), "... the damage dealt this way".</summary>
     public int LifeLost, DamageDealt;
     /// <summary>"If at least one Zombie card is milled this way" (Liliana).</summary>
@@ -296,6 +328,12 @@ public sealed class EffectContext
 [JsonDerivedType(typeof(PrepareEffect), "prepare")]
 [JsonDerivedType(typeof(ExploreEffect), "explore")]
 [JsonDerivedType(typeof(ExploreNextEffect), "exploreNext")]
+[JsonDerivedType(typeof(ConniveAskEffect), "conniveAsk")]
+[JsonDerivedType(typeof(DrawsEffect), "draws")]
+[JsonDerivedType(typeof(DrawStepEffect), "drawStep")]
+[JsonDerivedType(typeof(DredgeEffect), "dredge")]
+[JsonDerivedType(typeof(InContextEffect), "inContext")]
+[JsonDerivedType(typeof(ResumeEffect), "resume")]
 [JsonDerivedType(typeof(ExploreReplaceEffect), "exploreReplace")]
 [JsonDerivedType(typeof(ManifestEffect), "manifest")]
 [JsonDerivedType(typeof(ManifestDreadEffect), "manifestDread")]
@@ -411,14 +449,7 @@ public record DrawEffect(Who Who, int N, int Slot = -1) : Effect
     public override void Apply(EffectContext x)
     {
         var n = N < 0 ? x.X : N;
-        foreach (var p in x.Players(Who, Slot))
-        {
-            var take = Math.Min(n, p.Library.Count);
-            var drawn = p.Library.Take(take).ToList();
-            p.Hand.AddRange(drawn);
-            p.Library.RemoveRange(0, take);
-            Rules.Drew(x.G, p.Seat, drawn);
-        }
+        Rules.Draw(x, x.Players(Who, Slot).Select(p => new Draws(p.Seat, n)).ToArray());
     }
 }
 
@@ -1042,7 +1073,7 @@ public record IfCastEffect(Effect[] Then) : Effect
 {
     public override void Apply(EffectContext x)
     {
-        foreach (var e in Then) e.Apply(x);
+        x.Run(Then);
     }
 }
 
@@ -1052,7 +1083,7 @@ public record IfKickedEffect(Effect[] Then) : Effect
     public override void Apply(EffectContext x)
     {
         if (x.Source.Kicked <= 0) return;
-        foreach (var e in Then) e.Apply(x);
+        x.Run(Then);
     }
 }
 
@@ -1273,7 +1304,7 @@ public record IfControlEffect(CardFilter Filter, int N, Effect[] Then, Effect[] 
 {
     public override void Apply(EffectContext x)
     {
-        foreach (var e in x.Me.Battlefield.Count(Filter.Matches) >= N ? Then : Else) e.Apply(x);
+        x.Run(x.Me.Battlefield.Count(Filter.Matches) >= N ? Then : Else);
     }
 }
 
@@ -1323,11 +1354,7 @@ public record IfTurnEffect(string Condition, Effect[] Then) : Effect
             x.G.Notes.Add(Strings.Get("log.rules.notSo." + Condition.Split(':')[0], new { type = Condition.Split(':').Last() }));
             return;
         }
-        foreach (var e in Then)
-        {
-            e.Apply(x);
-            if (x.Stopped) break;
-        }
+        x.Run(Then);
     }
 }
 
@@ -1516,7 +1543,7 @@ public record ConditionalEffect(int Slot, CardFilter Filter, Effect[] Then) : Ef
     {
         var cards = (x.Answers.ElementAtOrDefault(Slot) ?? []).Select(id => x.G.TryFind(id)?.Card).OfType<GameCard>();
         if (cards.Any(c => Filter.Matches(c.Info, c.IsToken)))
-            foreach (var e in Then) e.Apply(x);
+            x.Run(Then);
     }
 }
 
@@ -1704,7 +1731,7 @@ public record IfMoreEffect(CardFilter Filter, Effect[] Then) : Effect
             x.G.Notes.Add(Strings.Get("log.rules.notMore"));
             return;
         }
-        foreach (var e in Then) e.Apply(x);
+        x.Run(Then);
     }
 }
 
@@ -1825,7 +1852,7 @@ public record IfMilledEffect(CardFilter Filter, Effect[] Then) : Effect
             x.G.Notes.Add(Strings.Get("log.rules.notSo.milled"));
             return;
         }
-        foreach (var e in Then) e.Apply(x);
+        x.Run(Then);
     }
 }
 
@@ -2193,6 +2220,7 @@ public record ModesEffect(int Slot, Effect[][] Modes) : Effect
     {
         var times = new Dictionary<int, int>();
         var source = x.G.TryFind(x.Source.CardId)?.Card ?? x.Source;
+        var picked = new List<Effect>();
         foreach (var m in x.Slot(Slot).Order())
         {
             if (OncePerTurn)
@@ -2203,12 +2231,9 @@ public record ModesEffect(int Slot, Effect[][] Modes) : Effect
             var k = times[m] = times.GetValueOrDefault(m) + 1;
             var at = PerCopy > 0 ? (k - 1) * PerCopy + m : m;
             if (m >= 1 && (PerCopy == 0 || m <= PerCopy) && at <= Modes.Length)
-                foreach (var e in Modes[at - 1])
-                {
-                    e.Apply(x);
-                    if (x.Stopped) return;
-                }
+                picked.AddRange(Modes[at - 1]);
         }
+        x.Run(picked);
     }
 }
 
@@ -2236,7 +2261,7 @@ public record IfAttackersEffect(int Min, Effect[] Then, string? MoreThanCounters
             x.G.Notes.Add(Strings.Get("log.rules.notSo.attackers", new { n = need, now = attacking }));
             return;
         }
-        foreach (var e in Then) e.Apply(x);
+        x.Run(Then);
     }
 }
 
@@ -2250,7 +2275,7 @@ public record IfEnlistedEffect(Effect[] Then) : Effect
             x.G.Notes.Add(Strings.Get("log.rules.notSo.enlisted"));
             return;
         }
-        foreach (var e in Then) e.Apply(x);
+        x.Run(Then);
     }
 }
 
@@ -2260,7 +2285,7 @@ public record IfEventPowerEffect(int Min, Effect[] Then) : Effect
     public override void Apply(EffectContext x)
     {
         if (x.EventCardId is not { } id || x.G.TryFind(id) is not { Zone: Zone.Battlefield } f || (Rules.Power(x.G, f.Player, f.Card) ?? 0) < Min) return;
-        foreach (var e in Then) e.Apply(x);
+        x.Run(Then);
     }
 }
 
@@ -2273,7 +2298,7 @@ public record IfXAtLeastEffect(int Min, Effect[] Then) : Effect
 
     public override void Apply(EffectContext x)
     {
-        foreach (var e in x.X < Min ? Else ?? [] : Then) e.Apply(x);
+        x.Run(x.X < Min ? Else ?? [] : Then);
     }
 }
 
@@ -2413,7 +2438,7 @@ public record UnlessPaysEffect(string Cost, Effect[] Else) : Effect
         var seat = x.EventCardId is { } e && x.G.TryFind(e) is { } f ? f.Card.Owner : x.EventSeat ?? -1;
         if (seat < 0 || seat == x.Seat)
         {
-            foreach (var el in Else) el.Apply(x);
+            x.Run(Else);
             return;
         }
         var text = Strings.Get("rules.payOrElse", new { cost = Cost, card = x.Source.Id.Name, player = x.G.Name(x.Seat) });
@@ -2429,8 +2454,7 @@ public record AsSeatEffect(int Seat, Effect[] Inner) : Effect
     public override void Apply(EffectContext x)
     {
         var y = new EffectContext { G = x.G, Seat = Seat, Source = x.Source, Answers = x.Answers, Seed = x.Seed, X = x.X, EventCardId = x.EventCardId, EventSeat = x.EventSeat, TriggerTurn = x.TriggerTurn };
-        foreach (var e in Inner) e.Apply(y);
-        x.Touched.UnionWith(y.Touched);
+        x.RunIn(y, Inner);
     }
 }
 
@@ -2460,7 +2484,7 @@ public record IfControlAtMostEffect(CardFilter Filter, int N, Effect[] Then) : E
 {
     public override void Apply(EffectContext x)
     {
-        if (x.Me.Battlefield.Count(Filter.Matches) <= N) foreach (var e in Then) e.Apply(x);
+        if (x.Me.Battlefield.Count(Filter.Matches) <= N) x.Run(Then);
         else x.G.Notes.Add(Strings.Get("log.rules.notSo.controlAtMost", new { n = N }));
     }
 }
@@ -2648,7 +2672,7 @@ public record CastVoteEffect(int VoteId, int Slot, int Voters) : Effect
             votes.Select(kv => $"{x.G.Name(kv.Key)}: {(kv.Value != 0 && x.G.TryFind(kv.Value) is { } f ? f.Card.Id.Name : Strings.Get("log.rules.noVote"))}")) }));
         if (counts.Count == 0)
         {
-            foreach (var p in x.G.Players) new DrawEffect(Who.You, 1).Apply(new EffectContext { G = x.G, Seat = p.Seat, Source = x.Source, Answers = [] });
+            new DrawEffect(Who.EachPlayer, 1).Apply(x);
             x.G.Notes.Add(Strings.Get("log.rules.allDraw"));
             return;
         }
@@ -2758,14 +2782,20 @@ public record ConniveEffect : Effect
 {
     public override void Apply(EffectContext x)
     {
-        foreach (var id in x.Source.Convoked)
-        {
-            if (x.G.TryFind(id) is not { Zone: Zone.Battlefield } f) continue;
-            new DrawEffect(Who.You, 1).Apply(x);
-            var pick = new ChoiceSpec(ChoiceKind.Card, Strings.Get("rules.cardToDiscard"), CardFilter.Any, Zone.Hand, Whose.You, 1, 1);
-            Rules.Custom(x.G, x.Seat, f.Card, new Ability(AbilityKind.Triggered, Strings.Get("rules.connive", new { card = f.Card.Id.Name }),
-                [new ConniveDiscardEffect(id, 0)], true, [pick]));
-        }
+        x.Run(x.Source.Convoked.Where(id => x.G.TryFind(id) is { Zone: Zone.Battlefield })
+            .SelectMany(id => new Effect[] { new DrawEffect(Who.You, 1), new ConniveAskEffect(id) }).ToArray());
+    }
+}
+
+/// <summary>The second half of a connive, after the draw: which card to discard. Made in play.</summary>
+public record ConniveAskEffect(int CardId) : Effect
+{
+    public override void Apply(EffectContext x)
+    {
+        if (x.G.TryFind(CardId) is not { Zone: Zone.Battlefield } f) return;
+        var pick = new ChoiceSpec(ChoiceKind.Card, Strings.Get("rules.cardToDiscard"), CardFilter.Any, Zone.Hand, Whose.You, 1, 1);
+        Rules.Custom(x.G, x.Seat, f.Card, new Ability(AbilityKind.Triggered, Strings.Get("rules.connive", new { card = f.Card.Id.Name }),
+            [new ConniveDiscardEffect(CardId, 0)], true, [pick]));
     }
 }
 
@@ -3036,7 +3066,7 @@ public record IfTurnElseEffect(string Condition, Effect[] Then, Effect[] Else) :
 {
     public override void Apply(EffectContext x)
     {
-        foreach (var e in new IfTurnEffect(Condition, []).Holds(x.G, x.Seat) ? Then : Else) e.Apply(x);
+        x.Run(new IfTurnEffect(Condition, []).Holds(x.G, x.Seat) ? Then : Else);
     }
 }
 

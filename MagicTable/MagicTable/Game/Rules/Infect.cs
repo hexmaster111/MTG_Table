@@ -111,11 +111,7 @@ public record IfKeywordEffect(CardRef Who, string Keyword, Effect[] Then) : Effe
     public override void Apply(EffectContext x)
     {
         if (!x.Cards(Who).Any(c => Rules.HasKeyword(x.G, c, Keyword))) return;
-        foreach (var e in Then)
-        {
-            e.Apply(x);
-            if (x.Stopped) return;
-        }
+        x.Run(Then);
     }
 }
 

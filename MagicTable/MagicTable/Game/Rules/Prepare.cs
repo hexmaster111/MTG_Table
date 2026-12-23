@@ -95,11 +95,7 @@ public record IfPowerEffect(CardRef Who, int Min, Effect[] Then) : Effect
             x.G.Notes.Add(Strings.Get(Exactly ? "log.rules.notSo.powerExactly" : "log.rules.notSo.power", new { n = Min }));
             return;
         }
-        foreach (var e in Then)
-        {
-            e.Apply(x);
-            if (x.Stopped) return;
-        }
+        x.Run(Then);
     }
 }
 
@@ -121,7 +117,6 @@ public record ForSourceEffect(int CardId, Effect[] Then) : Effect
         if (x.G.TryFind(CardId) is not { Zone: Zone.Battlefield } f) return;
         var inner = new EffectContext { G = x.G, Seat = f.Player.Seat, Source = f.Card, Answers = [], Seed = x.Seed, X = x.X,
             EventCardId = x.EventCardId, EventSeat = x.EventSeat, TriggerTurn = x.TriggerTurn };
-        foreach (var e in Then) e.Apply(inner);
-        x.Touched.UnionWith(inner.Touched);
+        x.RunIn(inner, Then);
     }
 }

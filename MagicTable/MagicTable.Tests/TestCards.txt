@@ -514,3 +514,6 @@ Holdout Settlement
 Jaspera Sentinel
 Citanul Stalwart
 Stoke the Flames
+Life from the Loam
+Faithless Looting
+Teferi's Puzzle Box

@@ -47,7 +47,7 @@ public record AllEffect(Effect[] Effects) : Effect
 {
     public override void Apply(EffectContext x)
     {
-        foreach (var e in Effects) e.Apply(x);
+        x.Run(Effects);
     }
 }
 
@@ -406,11 +406,7 @@ public record IfStateEffect(StateCond Cond, Effect[] Then) : Effect
             if (Cond.Kind is not ("foretold" or "castFromExile")) x.G.Notes.Add(Strings.Get("log.rules.conditionGone", new { card = x.Source.Id.Name }));
             return;
         }
-        foreach (var e in Then)
-        {
-            e.Apply(x);
-            if (x.Stopped) return;
-        }
+        x.Run(Then);
     }
 }
 
@@ -577,6 +573,7 @@ public record ShuffleIntoLibraryEffect(CardRef What, bool RevealPermanent = fals
 {
     public override void Apply(EffectContext x)
     {
+        var draws = new List<Draws>();
         foreach (var c in x.Cards(What).ToList())
         {
             var owner = x.G.Player(c.Owner);
@@ -588,15 +585,9 @@ public record ShuffleIntoLibraryEffect(CardRef What, bool RevealPermanent = fals
                 if (!top.Info.FrontType.Contains("Instant") && !top.Info.FrontType.Contains("Sorcery"))
                     new MoveAction(top.CardId, Zone.Battlefield, owner.Seat) { Seat = x.Seat, ByEffect = true }.Apply(x.G);
             }
-            if (Draw > 0)
-            {
-                var take = Math.Min(Draw, owner.Library.Count);
-                var drawn = owner.Library.Take(take).ToList();
-                owner.Hand.AddRange(drawn);
-                owner.Library.RemoveRange(0, take);
-                Rules.Drew(x.G, owner.Seat, drawn);
-            }
+            draws.Add(new Draws(owner.Seat, Draw));
         }
+        Rules.Draw(x, draws.ToArray());
     }
 }
 

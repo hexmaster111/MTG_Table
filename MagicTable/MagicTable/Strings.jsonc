@@ -348,6 +348,10 @@
     "rules.miracle": "Miracle {cost}: reveal it and cast it for its miracle cost",
     "choice.miracleX": "X",
     "choice.xIs": "X = {x}",
+    // Dredge: the waiting entry in place of a card drawn, each card in it, and what is picked
+    "rules.dredge": "Draw a card, or dredge instead: {cards}",
+    "rules.dredgeCard": "{card} ({n})",
+    "rules.dredgeWhat": "a card to dredge (none: draw)",
     // A commander went to the command zone as it died / was exiled: its owner may leave it there instead
     "rules.commanderStayGraveyard": "{card} went to the command zone. Put it in your graveyard instead?",
     "rules.commanderStayExile": "{card} went to the command zone. Leave it in exile instead?",
@@ -1608,6 +1612,7 @@
     "into.zone": "into {whose} {zone}",
     // Drew cards
     "log.drew": "{player} drew {cards}",
+    "log.mayDredge": "{player} may dredge instead of drawing",
     // A token left the battlefield
     "log.removedToken": "{player} removed {card} (token)",
     // A card moved on the battlefield
@@ -1684,6 +1689,7 @@
     "log.rules.exploreLand": "{creature} explores: {card} is a land and goes into the hand",
     "log.rules.exploreNonland": "{creature} explores: {card} is revealed, a +1/+1 counter",
     "log.rules.exploreNothing": "{creature} explores with an empty library: a +1/+1 counter",
+    "log.rules.dredged": "{player} dredges {card}, milling {cards}",
     "log.rules.exploreGraveyard": "{card} goes into the graveyard",
     "log.rules.dreadOther": "{card} goes into the graveyard",
     "log.rules.turnedFaceUp": "{card} is turned face up",

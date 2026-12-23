@@ -50,6 +50,8 @@ public static partial class Parser
         public bool ManaWithoutTap { get; init; }
         /// <summary>"Miracle {cost}".</summary>
         public string? Miracle { get; init; }
+        /// <summary>"Dredge N".</summary>
+        public int Dredge { get; init; }
         public string LifeColors { get; init; } = "";
         /// <summary>The lines read into a <see cref="Ability.PaidMana"/> ability.</summary>
         public string[] PaidManaLines { get; init; } = [];
@@ -92,6 +94,7 @@ public static partial class Parser
         string? manaPerCounter = null;
         var manaNoTap = false;
         string? miracle = null;
+        var dredge = 0;
         var lifeColors = "";
         LandManaSource? manaFromLands = null;
         List<string> paidMana = [];
@@ -308,6 +311,7 @@ public static partial class Parser
                 foreach (var k in kw) keywords.Add(k);
                 if (Regex.Match(line, @"^Flashback (?<cost>(\{[^}]+\})+)$") is { Success: true } fb) flashback = fb.Groups["cost"].Value;
                 if (Regex.Match(line, @"^Miracle (?<cost>(\{[^}]+\})+)") is { Success: true } mir) miracle = mir.Groups["cost"].Value;
+                if (Regex.Match(line, @"^Dredge (?<n>\d+)$") is { Success: true } dr) dredge = int.Parse(dr.Groups["n"].Value);
                 if (Regex.Match(line, @"^Hideaway (?<n>\d+)$") is { Success: true } hw)
                 {
                     var n = int.Parse(hw.Groups["n"].Value);
@@ -556,7 +560,7 @@ public static partial class Parser
         }
         return new Parsed(abilities.ToArray(), keywords.Where((k, i) => EachInstanceCounts.Contains(k) || keywords.IndexOf(k) == i).ToArray(), manaUnits, flashback, sacForMana)
         {
-            Suspend = suspend, Foretell = foretell, Evoke = evoke, Morph = morph, Escape = escape is { Cost: not "" } ? escape : null, Kicker = kicker, ManaPerCounter = manaPerCounter, ManaWithoutTap = manaNoTap, Miracle = miracle, LifeColors = lifeColors, ManaFromLands = manaFromLands, PaidManaLines = paidMana.ToArray(),
+            Suspend = suspend, Foretell = foretell, Evoke = evoke, Morph = morph, Escape = escape is { Cost: not "" } ? escape : null, Kicker = kicker, ManaPerCounter = manaPerCounter, ManaWithoutTap = manaNoTap, Miracle = miracle, Dredge = dredge, LifeColors = lifeColors, ManaFromLands = manaFromLands, PaidManaLines = paidMana.ToArray(),
             SpendOnly = spendOnly, SpendOnlyMana = spendOnly != null ? spendOnlyForetell ?? "*" : "", SpendOnlyChosenType = spendOnlyChosenType,
             SpendOnlyForetell = spendOnlyForetell != null,
             AffinityFor = affinityFor, FreeIfCommander = freeIfCommander, BeforeCombatDamage = beforeCombatDamage,

@@ -99,16 +99,12 @@ public record CumulativePayEffect(CumulativeUpkeepEffect Of, int N) : Effect
         x.Me.Life -= life;
         // Each age counter's own choices; without any, or with all of them in one, it is done in one go.
         var each = Of.Pay ?? [];
-        if (picks.Length == 0) foreach (var e in each) Times(e, N).Apply(x);
-        else if (Of.Together) foreach (var e in each) e.Apply(x);
+        if (picks.Length == 0) x.Run(each.Select(e => Times(e, N)).ToArray());
+        else if (Of.Together) x.Run(each);
         else
-            for (var i = 0; i < N; i++)
-            {
-                var y = new EffectContext { G = x.G, Seat = x.Seat, Source = x.Source, Seed = x.Seed + i, TriggerTurn = x.TriggerTurn,
-                    Answers = Only != null ? [Only] : x.Answers.Skip(i * picks.Length).Take(picks.Length).ToArray() };
-                foreach (var e in each) e.Apply(y);
-                x.Touched.UnionWith(y.Touched);
-            }
+            x.Run(Enumerable.Range(0, N).Select(i => new InContextEffect(
+                new EffectContext { G = x.G, Seat = x.Seat, Source = x.Source, Seed = x.Seed + i, TriggerTurn = x.TriggerTurn,
+                    Answers = Only != null ? [Only] : x.Answers.Skip(i * picks.Length).Take(picks.Length).ToArray() }, each)).ToArray());
         Rules.UpkeepPaid(x.G, x.Seat, f.Card, x.SpentOn);
     }
 

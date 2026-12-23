@@ -58,6 +58,7 @@
       "dredge"
     ],
     "colors": "B",
-    "manaValue": 3
+    "manaValue": 3,
+    "dredge": 2
   }
 }

@@ -89,18 +89,18 @@ public record DrawAction(int Count = 1) : GameAction
         var n = Number(Count);
         if (p.Library.Count == 0) throw new GameRuleException(Strings.Get("error.libraryEmpty"));
         n = Math.Min(n, p.Library.Count);
-        var drawn = p.Library.Take(n).ToList();
-        p.Hand.AddRange(drawn);
-        p.Library.RemoveRange(0, n);
         var first = p.Draws == 0;
         p.Draws += n;
-        Rules.Drew(g, Seat, drawn);
-        var log = Strings.Get("log.drew", new { player = p.Name, cards = Strings.Plural("log.cards", n) });
+        var x = new EffectContext { G = g, Seat = Seat, Source = p.Library[0], Answers = [] };
+        Rules.Draw(x, new Draws(Seat, n));
+        // Dredge: nothing is drawn before that is answered.
+        var log = Strings.Get(x.Held != null ? "log.mayDredge" : "log.drew", new { player = p.Name, cards = Strings.Plural("log.cards", n) });
         // The turn's first draw is the draw step's: "At the beginning of each player's draw step" (Teferi's Puzzle Box).
         if (first && Seat == g.ActiveSeat)
         {
             Rules.ToPhase(g, TurnPhase.Draw);
-            Rules.DrawStep(g, Seat);
+            if (x.Held != null) x.Held.Add(new DrawStepEffect(g.Turn));
+            else Rules.DrawStep(g, Seat);
         }
         return log;
     }
@@ -657,6 +657,8 @@ public record NextTurnAction : GameAction
         Rules.ToPhase(g, TurnPhase.End);
         // What the player whose turn ends left waiting: they had their turn to do it (or did it by hand). What their
         // end step brought stays, to be done after.
+        var endStep = g.Pending.Where(t => !g.WaitingBeforeEndStep.Contains(t.Id)).Select(t => t.Id).ToHashSet();
+        Rules.DeclineDredges(g, g.ActiveSeat, t => !endStep.Contains(t.Id));
         var left = g.Pending.RemoveAll(t => t.Seat == g.ActiveSeat && g.WaitingBeforeEndStep.Contains(t.Id));
         if (left > 0) g.Notes.Add(Strings.Plural("log.rules.dropped", left));
         g.Played = null;
@@ -1558,6 +1560,7 @@ public record LoseAction(int? Target = null, bool Lost = true, bool Concede = fa
         {
             // Nobody attacks a player who isn't there; what they had waiting goes away.
             foreach (var c in g.Players.SelectMany(q => q.Battlefield).Where(c => c.AttackTarget == p.Seat)) c.AttackTarget = null;
+            Rules.DeclineDredges(g, p.Seat, _ => true);
             g.Pending.RemoveAll(t => (t.Chooser ?? t.Seat) == p.Seat);
             Leave(g, p);
         }

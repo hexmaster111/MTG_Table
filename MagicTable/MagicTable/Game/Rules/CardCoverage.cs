@@ -112,6 +112,7 @@ public static class CardCoverage
         if (info.Abilities.Any(a => a.Text.Equals(line, StringComparison.OrdinalIgnoreCase))) return true; // "backup 1, backup 1"
         if (Is(@"^Flashback\b")) return info.Flashback != null;
         if (Is(@"^Miracle\b")) return info.Miracle != null;
+        if (Is(@"^Dredge \d+$")) return info.Dredge > 0;
         if (Is(@"^Foretell\b")) return info.Foretell != null;
         if (Is(@"^Evoke\b")) return info.Evoke != null;
         if (Is(@"^(?:Mega)?morph\b")) return info.Morph != null;

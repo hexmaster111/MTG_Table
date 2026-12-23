@@ -70,6 +70,8 @@ public record CardInfo(string Type, string? Power = null, string? Toughness = nu
     public bool ManaWithoutTap { get; init; }
     /// <summary>"Miracle {cost}": cast for this as it is drawn, when it is the first card its owner drew this turn.</summary>
     public string? Miracle { get; init; }
+    /// <summary>"Dredge N": may be returned from the graveyard instead of drawing, milling N (Rules.Draw). 0: no dredge.</summary>
+    public int Dredge { get; init; }
 
     /// <summary>Colors its mana costs 1 life for (Hashep Oasis: "{T}, Pay 1 life: Add {G}." → "G").</summary>
     public string LifeColors { get; init; } = "";
@@ -122,7 +124,7 @@ public record CardInfo(string Type, string? Power = null, string? Toughness = nu
             StationCreature = Power != null ? p.StationCreature : 0,
             FreeMana = p.PaidManaLines.Length == 0 ? null
                 : ManaOf(FrontType, string.Join("\n", (text ?? "").Split('\n').Where(l => !p.PaidManaLines.Contains(Parser.StripReminder(l).Trim())))),
-            SacrificeForMana = p.SacrificeForMana, Suspend = p.Suspend, Foretell = p.Foretell, Evoke = p.Evoke, Morph = p.Morph, Escape = p.Escape, Kicker = p.Kicker, ManaPerCounter = p.ManaPerCounter, ManaWithoutTap = p.ManaWithoutTap, Miracle = p.Miracle, LifeColors = p.LifeColors, ManaFromLands = p.ManaFromLands,
+            SacrificeForMana = p.SacrificeForMana, Suspend = p.Suspend, Foretell = p.Foretell, Evoke = p.Evoke, Morph = p.Morph, Escape = p.Escape, Kicker = p.Kicker, ManaPerCounter = p.ManaPerCounter, ManaWithoutTap = p.ManaWithoutTap, Miracle = p.Miracle, Dredge = p.Dredge, LifeColors = p.LifeColors, ManaFromLands = p.ManaFromLands,
             SpendOnly = p.SpendOnly, SpendOnlyMana = p.SpendOnlyMana, SpendOnlyChosenType = p.SpendOnlyChosenType, SpendOnlyForetell = p.SpendOnlyForetell,
             AffinityFor = p.AffinityFor, FreeIfCommander = p.FreeIfCommander, BeforeCombatDamage = p.BeforeCombatDamage,
         };

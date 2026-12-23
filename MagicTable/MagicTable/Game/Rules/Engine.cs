@@ -1734,7 +1734,7 @@ public static partial class Rules
         {
             g.Pending.Remove(p);
             var sx = new EffectContext { G = g, Seat = seat, Source = source, Answers = [], Seed = seed, X = p.X, TriggerTurn = p.Turn };
-            foreach (var e in onSkip) e.Apply(sx);
+            sx.Run(onSkip);
             CheckDeaths(g, sx.Touched);
             return Strings.Get("log.rules.declined", new { player = name, card = p.Name, text = Short(ab.Text) });
         }
@@ -2033,11 +2033,7 @@ public static partial class Rules
         CrimeCheck(g, seat, ab, picked);
         var ctx = new EffectContext { G = g, Seat = seat, Source = source, Answers = picked, Seed = seed, X = x, EventCardId = eventCard, EventSeat = eventSeat,
             TriggerTurn = turn == 0 ? g.Turn : turn };
-        foreach (var e in ab.Effects)
-        {
-            e.Apply(ctx);
-            if (ctx.Stopped) break;
-        }
+        ctx.Run(ab.Effects);
         CheckDeaths(g, ctx.Touched);
         return names.Count == 0 ? "" : Strings.Get("log.rules.targets", new { names = string.Join(Strings.Get("list.comma"), names) });
     }

@@ -144,11 +144,7 @@ public record IfStateElseEffect(StateCond Cond, Effect[] Then, Effect[] Else) : 
 {
     public override void Apply(EffectContext x)
     {
-        foreach (var e in Cond.Holds(x.G, x.Seat, x.Source) ? Then : Else)
-        {
-            e.Apply(x);
-            if (x.Stopped) return;
-        }
+        x.Run(Cond.Holds(x.G, x.Seat, x.Source) ? Then : Else);
     }
 }
 
