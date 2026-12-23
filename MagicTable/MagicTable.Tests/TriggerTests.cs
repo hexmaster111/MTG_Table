@@ -40,6 +40,46 @@ public class TriggerTests
         Assert.Empty(t.G.Pending);
     }
 
+    [Fact]
+    public void EdgeOfAutumn_CyclesBySacrificingALand()
+    {
+        var t = new TestGame(["Edge of Autumn", "Grizzly Bears"]);
+        t.Lands(t.A, "Forest", "Plains");
+        var bears = t.Play(t.A, "Grizzly Bears");
+        var edge = t.ToHand(t.A, "Edge of Autumn");
+        var plains = t.A.Battlefield.First(c => c.Id.Name == "Plains");
+        var hand = t.A.Hand.Count;
+        Assert.Throws<GameRuleException>(() => t.Activate(edge, "Cycling", TestGame.Pick(bears))); // not a land
+        Assert.Throws<GameRuleException>(() => t.Activate(edge, "Cycling", TestGame.Pick())); // has to be paid
+
+        t.Activate(edge, "Cycling", TestGame.Pick(plains));
+        Assert.Equal(Zone.Graveyard, t.ZoneOf(plains));
+        Assert.Equal(Zone.Graveyard, t.ZoneOf(edge));
+        Assert.Equal(hand, t.A.Hand.Count); // itself for the card drawn
+        Assert.False(Assert.Single(t.A.Battlefield, c => c.Id.Name == "Forest").Tapped); // no mana
+    }
+
+    [Fact]
+    public void EdgeOfAutumn_CannotBeCycledWithoutALand()
+    {
+        var t = new TestGame(["Edge of Autumn"]);
+        var edge = t.ToHand(t.A, "Edge of Autumn");
+        Assert.Throws<GameRuleException>(() => t.Activate(edge, "Cycling", TestGame.Pick()));
+        Assert.Equal(Zone.Hand, t.ZoneOf(edge));
+    }
+
+    [Fact]
+    public void StreetWraith_CyclesForLife()
+    {
+        var t = new TestGame(["Street Wraith"]);
+        var wraith = t.ToHand(t.A, "Street Wraith");
+        var hand = t.A.Hand.Count;
+        t.Activate(wraith, "Cycling");
+        Assert.Equal(18, t.A.Life);
+        Assert.Equal(Zone.Graveyard, t.ZoneOf(wraith));
+        Assert.Equal(hand, t.A.Hand.Count);
+    }
+
     // ---- Tapped, drawn ----
 
     [Fact]

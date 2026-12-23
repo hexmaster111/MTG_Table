@@ -1018,6 +1018,8 @@ internal static class TestCards
             "Convoke (Your creatures can help cast this spell. Each creature you tap while casting this spell pays for {1} or one mana of that creature's color.)\nStoke the Flames deals 4 damage to any target."),
         ["Stoneforge Masterwork"] = Card("Stoneforge Masterwork", "normal", "{1}", 1, "Artifact — Equipment", "", null, null, null,
             "Equipped creature gets +1/+1 for each other creature you control that shares a creature type with it.\nEquip {2}"),
+        ["Street Wraith"] = Card("Street Wraith", "normal", "{3}{B}{B}", 5, "Creature — Wraith", "B", "3", "4", null,
+            "Swampwalk (This creature can't be blocked as long as defending player controls a Swamp.)\nCycling—Pay 2 life. (Pay 2 life, Discard this card: Draw a card.)"),
         ["Subterranean Schooner"] = Card("Subterranean Schooner", "normal", "{1}{U}", 2, "Artifact — Vehicle", "U", "3", "4", null,
             "Whenever this Vehicle attacks, target creature that crewed it this turn explores. (Reveal the top card of your library. Put that card into your hand if it's a land. Otherwise, put a +1/+1 counter on that creature, then put the card back or put it into your graveyard.)\nCrew 1"),
         ["Sudden Spoiling"] = Card("Sudden Spoiling", "normal", "{1}{B}{B}", 3, "Instant", "B", null, null, null,

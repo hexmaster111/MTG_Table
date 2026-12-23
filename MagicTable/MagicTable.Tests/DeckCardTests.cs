@@ -48,6 +48,7 @@ public class DeckCardTests
     [InlineData("Creature — Elf", "Flying, banding", "! banding")]
     [InlineData("Creature — Elf", "Vanishing—Discard a card.", "! Vanishing—Discard a card.")]
     [InlineData("Creature — Elf", "Fading X", "! Fading X")]
+    [InlineData("Creature — Elf", "Cycling—Discard a card.", "! Cycling—Discard a card.")]
     [InlineData("Creature — Elf", "Shadow, banding", "! banding")]
     [InlineData("Creature — Elf", "Shadow {2}", "! Shadow {2}")]
     [InlineData("Creature — Elf", "Evoke—Celebrate an opponent.", "! Evoke—Celebrate an opponent.")]

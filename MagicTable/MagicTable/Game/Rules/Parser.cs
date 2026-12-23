@@ -294,6 +294,15 @@ public static partial class Parser
                 continue;
             }
 
+            // Edge of Autumn, Street Wraith: "Cycling—Sacrifice a land.", "Cycling—Pay 2 life."
+            if (Regex.Match(line, @"^(?<kind>(?:Basic )?\w*)cycling—(?<cost>.+?)\.?$", RegexOptions.IgnoreCase) is { Success: true } cyc
+                && CyclingFor(line, cyc.Groups["kind"].Value.Trim(), cyc.Groups["cost"].Value, self) is { } cycling)
+            {
+                keywords.Add((cyc.Groups["kind"].Value.Split(' ')[^1] + "cycling").ToLowerInvariant());
+                abilities.Add(cycling);
+                continue;
+            }
+
             // Keyword lines: "Flying, deathtouch", "Equip {1}", "Flashback {G}", "Cycling {2}".
             var kw = KeywordLine(line);
             if (kw != null)
@@ -856,17 +865,31 @@ public static partial class Parser
             Trigger: new TriggerSpec(TriggerEvent.Enters, true), Optional: true);
     }
 
-    private static Ability Cycling(string line, string kind, string cost)
+    /// <summary>"Cycling—Sacrifice a land.": a cost that isn't only mana. Null if it has a part other than mana, life
+    /// and sacrificing permanents.</summary>
+    private static Ability? CyclingFor(string line, string kind, string costText, string self)
     {
-        var c = new AbilityCost(cost, false, 0, false, true, 0);
-        if (kind == "") return new Ability(AbilityKind.Activated, line, [new DrawEffect(Who.You, 1)], true, [], c, FromHand: true);
+        var choices = new List<ChoiceSpec>();
+        if (Cost(costText, self, choices) is not { } cost || cost.Sacrifice is { Filter.Loose: true }) return null;
+        // Nothing but those three: the rest is about a permanent, or could pick the cycled card itself.
+        if (cost != new AbilityCost(cost.Mana, false, cost.Life, false, false, 0, cost.Sacrifice)) return null;
+        return Cycling(line, kind, cost with { DiscardSelf = true }, choices);
+    }
+
+    private static Ability Cycling(string line, string kind, string mana) =>
+        Cycling(line, kind, new AbilityCost(mana, false, 0, false, true, 0), []);
+
+    /// <param name="costChoices">What the cost has the player pick: these come before the search.</param>
+    private static Ability Cycling(string line, string kind, AbilityCost c, List<ChoiceSpec> costChoices)
+    {
+        if (kind == "") return new Ability(AbilityKind.Activated, line, [new DrawEffect(Who.You, 1)], true, costChoices.ToArray(), c, FromHand: true);
         // Typecycling: "Swampcycling", "Basic landcycling", "Forestcycling".
         var what = kind.Equals("basic land", StringComparison.OrdinalIgnoreCase) ? "a basic land" : $"a {kind}";
         var basic = kind.StartsWith("Basic", StringComparison.OrdinalIgnoreCase);
         var search = new SearchAbility(what, Reveal: true, Tapped: false, Basic: basic,
             Types: [basic ? "Land" : CardFilter.Singular(kind)], Count: 1, To: Zone.Hand);
         var choice = new ChoiceSpec(ChoiceKind.Library, what, CardFilter.Any, Zone.Library, Whose.You, 0, 1, Search: search);
-        return new Ability(AbilityKind.Activated, line, [new SearchEffect(search, 0)], true, [choice], c, FromHand: true);
+        return new Ability(AbilityKind.Activated, line, [new SearchEffect(search, costChoices.Count)], true, [.. costChoices, choice], c, FromHand: true);
     }
 
     private static Ability Activated(string line, string costText, string effectText, string self)
