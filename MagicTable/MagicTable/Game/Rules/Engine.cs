@@ -729,6 +729,7 @@ public static partial class Rules
         var from = f.Player.Seat;
         if (from != seat) new MoveAction(c.CardId, Zone.Battlefield, seat) { Seat = seat }.Apply(g);
         c.ControlReturnSeat = c.ControlReturnSeat != 0 ? c.ControlReturnSeat : from;
+        c.ControlWhileTapped = c.ControlWhoeverHasIt = false;
         if (forever) (c.ControlUntilGone, c.ControlUntilTurn, c.ControlReturnSeat) = (null, 0, 0);
         else if (whileSource != null) c.ControlUntilGone = whileSource;
         else c.ControlUntilTurn = g.Turn;
@@ -741,7 +742,7 @@ public static partial class Rules
     {
         foreach (var c in g.Players.SelectMany(p => p.Battlefield).Where(c => c.ControlUntilGone == gone).ToList())
         {
-            if (byWhom != null && g.TryFind(c.CardId)?.Player.Seat != byWhom) continue;
+            if (byWhom != null && (c.ControlWhoeverHasIt || g.TryFind(c.CardId)?.Player.Seat != byWhom)) continue;
             ReturnControl(g, c);
         }
     }
@@ -750,6 +751,7 @@ public static partial class Rules
     {
         var back = c.ControlReturnSeat;
         (c.ControlUntilGone, c.ControlUntilTurn, c.ControlReturnSeat) = (null, 0, 0);
+        c.ControlWhileTapped = c.ControlWhoeverHasIt = false;
         if (back == 0 || g.TryFind(c.CardId) is not { Zone: Zone.Battlefield } f || f.Player.Seat == back) return;
         new MoveAction(c.CardId, Zone.Battlefield, back) { Seat = f.Player.Seat }.Apply(g);
         g.Notes.Add(Strings.Get("log.rules.controlBack", new { card = c.Id.Name, player = g.Name(back) }));
@@ -1391,6 +1393,10 @@ public static partial class Rules
         }
         // Turned up with no toughness (a Hydra with X counters).
         if (g.Unmasked.Count > 0) CheckDeaths(g, g.Unmasked);
+        // Rubinia Soulsinger untapped, however it happened: what she took goes back.
+        foreach (var c in g.Players.SelectMany(p => p.Battlefield).Where(c => c.ControlWhileTapped && c.ControlUntilGone is { } a
+                     && g.TryFind(a) is not { Zone: Zone.Battlefield, Card.Tapped: true }).ToList())
+            ReturnControl(g, c);
         // Confiscate: its controller controls what it's attached to, and gives it back when it isn't any more.
         foreach (var c in g.Players.SelectMany(p => p.Battlefield).Where(c => c.ControlUntilGone is { } a && g.TryFind(a) is { Zone: Zone.Battlefield } af
                      && Abilities(af.Card).Any(x => x.Kind == AbilityKind.Static && x.Effects.Any(e => e is ControlEnchantedEffect)) && af.Card.AttachedTo != c.CardId).ToList())

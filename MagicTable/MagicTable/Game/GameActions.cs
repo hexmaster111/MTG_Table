@@ -528,10 +528,15 @@ public record UntapAllAction : GameAction
     public override string Apply(GameState g)
     {
         var p = g.Player(Seat);
-        var n = p.Battlefield.Count(c => c.Tapped);
-        if (n == 0) throw new GameRuleException(Strings.Get("error.nothingTapped"));
-        foreach (var c in p.Battlefield) c.Tapped = false;
+        var tapped = p.Battlefield.Where(c => c.Tapped).ToList();
+        if (tapped.Count == 0) throw new GameRuleException(Strings.Get("error.nothingTapped"));
+        // "You may choose not to untap": asked about, and tapped until the answer is yes.
+        var asked = tapped.Where(c => Rules.AsksToUntap(g, p, c)).ToList();
+        foreach (var c in asked) Rules.AskToUntap(g, p, c);
+        foreach (var c in tapped.Except(asked)) c.Tapped = false;
         p.UntappedAll = true;
+        var n = tapped.Count - asked.Count;
+        if (n == 0) return Strings.Get("log.untapAsked", new { player = p.Name });
         return Strings.Get("log.untappedAll", new { player = p.Name, permanents = Strings.Plural("log.permanents", n) });
     }
 }

@@ -1932,6 +1932,9 @@
     "log.rules.encore": "a copy of {card} with haste must attack {player} this turn",
     "log.rules.diffusionPaid": "{player} pays {cost} for {source} (targeting {card})",
     "log.rules.diffusionCountered": "{source}: countered, {player} couldn't pay {cost} (targeting {card})",
+    "rules.mayUntap": "Untap {card}? (It may stay tapped.)",
+    "rules.mayUntapDo": "Untap",
+    "rules.mayUntapSkip": "Keep tapped",
     "rules.payToUntap": "Pay {n} life to untap {card}?",
     "rules.encore": "Encore {cost}: a hasty token copy attacks each opponent; sacrifice them at the next end step",
     "rules.encoreSacrifice": "Sacrifice the encore copies of {card}",
@@ -2072,6 +2075,7 @@
     // Untapped a card
     "log.untapped": "{player} untapped {card}",
     // Untapped everything
+    "log.untapAsked": "{player} is choosing what to untap",
     "log.untappedAll": "{player} untapped {permanents}",
     // Transformed a double-faced card
     "log.transformed": "{player} transformed {card}",

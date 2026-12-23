@@ -998,6 +998,8 @@ internal static class TestCards
             "Whenever this creature or another Cleric dies, create a 2/2 black Zombie creature token."),
         ["Rowan Kenrith"] = Card("Rowan Kenrith", "normal", "{4}{R}{R}", 6, "Legendary Planeswalker — Rowan", "R", null, null, "4",
             "[+2]: During target player's next turn, each creature that player controls attacks if able.\n[−2]: Rowan Kenrith deals 3 damage to each tapped creature target player controls.\n[−8]: Target player gets an emblem with \"Whenever you activate an ability that isn't a mana ability, copy it. You may choose new targets for the copy.\"\nPartner with Will Kenrith\nRowan Kenrith can be your commander."),
+        ["Rubinia Soulsinger"] = Card("Rubinia Soulsinger", "normal", "{2}{G}{W}{U}", 5, "Legendary Creature — Faerie", "WUG", "2", "3", null,
+            "You may choose not to untap Rubinia Soulsinger during your untap step.\n{T}: Gain control of target creature for as long as you control Rubinia Soulsinger and Rubinia Soulsinger remains tapped."),
         ["Ruination Guide"] = Card("Ruination Guide", "normal", "{2}{U}", 3, "Creature — Eldrazi Drone", "", "3", "2", null,
             "Devoid (This card has no color.)\nIngest (Whenever this creature deals combat damage to a player, that player exiles the top card of their library.)\nOther colorless creatures you control get +1/+0."),
         ["Rukarumel, Biologist"] = Card("Rukarumel, Biologist", "normal", "{W}{U}{B}{R}{G}", 5, "Legendary Creature — Human Wizard", "WUBRG", "3", "3", null,

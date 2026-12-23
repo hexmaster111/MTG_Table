@@ -67,6 +67,8 @@ public class DeckCardTests
     [InlineData("Creature — Elf", "Squad—Celebrate an opponent.", "! Squad—Celebrate an opponent.")]
     [InlineData("Creature — Elf", "Kicker {1}\nSquad—{1}, Discard a card at random.", "! Squad—{1}, Discard a card at random.")]
     [InlineData("Creature — Elf", "Opponent dredge 4", "! Opponent dredge 4")]
+    [InlineData("Creature — Elf", "You may choose not to untap this creature during your untap step. If you do, put a pause counter on it, then you lose 1 life for each pause counter on it.",
+        "! You may choose not to untap this creature during your untap step. If you do, put a pause counter on it, then you lose 1 life for each pause counter on it.")]
     [InlineData("Creature — Elf", "Made-up keyword", "! Made-up keyword")]
     [InlineData("Creature — Elf", "Extort {2}", "! Extort {2}")]
     [InlineData("Instant", "If you control two or more green permanents that share an artist, you may cast this spell without paying its mana cost.\nDraw a card.",

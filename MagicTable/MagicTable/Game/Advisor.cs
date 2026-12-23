@@ -70,9 +70,11 @@ public static class Advisor
                 DoText = ab.Effects is [CommanderStayEffect cs] ? Strings.Get($"rules.commanderStayDo.{cs.To}")
                     : ab.Effects is [CumulativePayEffect] ? Strings.Get("rules.cumulativeDo")
                     : ab.Effects is [RecoverEffect] ? Strings.Get("rules.recoverDo")
-                    : ab.Effects is [EchoEffect] ? Strings.Get("rules.echoDo") : null,
+                    : ab.Effects is [EchoEffect] ? Strings.Get("rules.echoDo")
+                    : Rules.IsUntapQuestion(t) ? Strings.Get("rules.mayUntapDo") : null,
                 SkipText = ab.Effects is [CommanderStayEffect] ? Strings.Get("rules.commanderStaySkip")
                     : ab.Effects is [CumulativePayEffect] ? Strings.Get("rules.cumulativeSkip")
+                    : Rules.IsUntapQuestion(t) ? Strings.Get("rules.mayUntapSkip")
                     : ab.Effects is [RecoverEffect] ? Strings.Get("rules.recoverSkip")
                     : ab.Effects is [EchoEffect] ? Strings.Get("rules.echoSkip") : null,
             });

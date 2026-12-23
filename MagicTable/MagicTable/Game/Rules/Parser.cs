@@ -3138,8 +3138,12 @@ public static partial class Parser
         // Kellogg: "gain control of target creature for as long as you control Kellogg".
         if ((m = Regex.Match(s, $@"^gain control of (?<t>target .+?) (?:for as long as you control {self}|until end of turn)$", I)).Success)
             return Target(m.Groups["t"].Value, st) is { } gct2 ? new GainControlEffect(gct2, s.Contains("as long as")) : null;
+        // Rubinia Soulsinger: "... for as long as you control Rubinia Soulsinger and Rubinia Soulsinger remains tapped";
+        // Vedalken Shackles: "... for as long as this artifact remains tapped".
+        if ((m = Regex.Match(s, $@"^gain control of (?<t>target .+?) for as long as (?<c>you control {self} and )?{self} remains tapped$", I)).Success)
+            return Target(m.Groups["t"].Value, st) is { } gct4 ? new GainControlEffect(gct4, true) { WhileTapped = true, WhoeverHasIt = !m.Groups["c"].Success } : null;
         // Sliver Overlord: "Gain control of target Sliver" (for good).
-        if ((m = Regex.Match(s, @"^gain control of (?<t>target [\w -]+)$", I)).Success)
+        if (!s.Contains("for as long as") && (m = Regex.Match(s, @"^gain control of (?<t>target [\w -]+)$", I)).Success)
             return Target(m.Groups["t"].Value, st) is { } gct3 ? new GainControlEffect(gct3, false) { Forever = true } : null;
         // Yes Man: "Target opponent gains control of Yes Man".
         if ((m = Regex.Match(s, $@"^(?<who>target opponent|target player) gains control of {self}$", I)).Success && WhoOf(m.Groups["who"].Value, st) is { } gcw)

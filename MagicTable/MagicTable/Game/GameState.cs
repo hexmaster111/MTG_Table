@@ -184,6 +184,11 @@ public sealed class GameCard
     /// changes control (Kellogg), or at the end of <see cref="ControlUntilTurn"/> (The Nipton Lottery).</summary>
     public int? ControlUntilGone;
     public int ControlUntilTurn, ControlReturnSeat;
+    /// <summary>With <see cref="ControlUntilGone"/>: also back when that card is untapped (Rubinia Soulsinger).</summary>
+    public bool ControlWhileTapped;
+    /// <summary>With <see cref="ControlUntilGone"/>: it doesn't matter who controls that card (Vedalken Shackles: "for as
+    /// long as this artifact remains tapped").</summary>
+    public bool ControlWhoeverHasIt;
     /// <summary>Counters and attachments as it last left the battlefield (Yes Man's quest counters, Skullclamp).</summary>
     public SortedDictionary<string, int> LastCounters = new();
     public int[] LastAttachments = [];
@@ -449,6 +454,7 @@ public sealed class GameCard
         Borrowed = null;
         ControlUntilGone = null;
         ControlUntilTurn = ControlReturnSeat = 0;
+        ControlWhileTapped = ControlWhoeverHasIt = false;
         EnchantedSeat = null;
         UnblockableTurn = UnblockableUntil = 0;
         Counters.Clear();

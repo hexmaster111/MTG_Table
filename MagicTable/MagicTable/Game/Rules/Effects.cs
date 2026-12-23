@@ -245,6 +245,7 @@ public sealed class EffectContext
 [JsonDerivedType(typeof(DamagePlayerEffect), "damagePlayer")]
 [JsonDerivedType(typeof(MoveCounterEffect), "moveCounter")]
 [JsonDerivedType(typeof(GainControlEffect), "gainControl")]
+[JsonDerivedType(typeof(MayStayTappedEffect), "mayStayTapped")]
 [JsonDerivedType(typeof(RegenerateEffect), "regenerate")]
 [JsonDerivedType(typeof(SetXManaValueEffect), "setXManaValue")]
 [JsonDerivedType(typeof(SetXSacrificedEffect), "setXSacrificed")]
@@ -2568,6 +2569,7 @@ public record OwnersRegainEffect : Effect
             new MoveAction(c.CardId, Zone.Battlefield, c.Owner) { Seat = x.Seat }.Apply(x.G);
             c.ControlReturnSeat = 0;
             c.ControlUntilGone = null;
+            c.ControlWhileTapped = c.ControlWhoeverHasIt = false;
             x.G.Notes.Add(Strings.Get("log.rules.gainedControl", new { player = x.G.Name(c.Owner), card = c.Id.Name }));
         }
     }
@@ -2746,10 +2748,21 @@ public record GainControlEffect(int Slot, bool WhileSource) : Effect
 {
     /// <summary>Sliver Overlord: "Gain control of target Sliver" (for good).</summary>
     public bool Forever { get; init; }
+    /// <summary>With <see cref="WhileSource"/>. Rubinia Soulsinger: "for as long as you control Rubinia Soulsinger and
+    /// Rubinia Soulsinger remains tapped".</summary>
+    public bool WhileTapped { get; init; }
+    /// <summary>With <see cref="WhileTapped"/>. Vedalken Shackles: only "for as long as this artifact remains tapped".</summary>
+    public bool WhoeverHasIt { get; init; }
 
     public override void Apply(EffectContext x)
     {
-        foreach (var c in x.Cards(new CardRef(Slot)).ToList()) Rules.TakeControl(x.G, x.Seat, c, WhileSource ? x.Source.CardId : null, Forever);
+        // Over before it began: untapped, gone or someone else's already.
+        if (WhileTapped && (x.G.TryFind(x.Source.CardId) is not { Zone: Zone.Battlefield, Card.Tapped: true } f || !WhoeverHasIt && f.Player.Seat != x.Seat)) return;
+        foreach (var c in x.Cards(new CardRef(Slot)).ToList())
+        {
+            Rules.TakeControl(x.G, x.Seat, c, WhileSource ? x.Source.CardId : null, Forever);
+            if (WhileTapped) (c.ControlWhileTapped, c.ControlWhoeverHasIt) = (true, WhoeverHasIt);
+        }
     }
 }
 

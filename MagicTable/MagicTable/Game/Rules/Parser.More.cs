@@ -108,6 +108,8 @@ public static partial class Parser
             return new Ability(AbilityKind.Triggered, line, [new ChooseColorEffect(0)], true,
                 [new ChoiceSpec(ChoiceKind.Color, "a color", CardFilter.Any, Zone.Battlefield, Whose.You, 1, 1)], Trigger: new TriggerSpec(TriggerEvent.Enters, true));
 
+        if (Regex.IsMatch(s0, $@"^You may choose not to untap {self} during your untap step$")) return S(new MayStayTappedEffect());
+
         // ---- Entering ----
         if (Regex.IsMatch(s0, $@"^{self} enters prepared$")) return S(new EntersPreparedEffect());
         // Hydras: "This creature enters with X +1/+1 counters on it."
