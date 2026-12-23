@@ -385,9 +385,14 @@ export function choiceShown(ch, allPicks) {
 }
 
 /** The picks of choice `ch` after tapping the button for options `ids` (the same label: tap again for the next copy;
- * all picked, tap again to drop them). A mode that can be picked again (a Confluence) is added each tap. */
+ * all picked, tap again to drop them). One that can be picked again (a Confluence's mode, a card with counters to
+ * remove) is added each tap, up to its `times`. */
 export function tapPick(ch, picks, ids) {
-    if (ch.repeat) return picks.length >= ch.max ? [...picks.slice(1), ids[0]] : [...picks, ids[0]];
+    if (ch.repeat) {
+        const kept = picks.length >= ch.max ? picks.slice(1) : picks;
+        const again = ids.find(id => kept.filter(p => p === id).length < (ch.options.find(o => o.id === id)?.times ?? Infinity));
+        return again == null ? picks : [...kept, again];
+    }
     const next = ids.find(id => !picks.includes(id));
     if (ch.max === 1) return picks.includes(ids[0]) && ids.length === 1 ? [] : [next ?? ids[0]];
     if (next == null) return picks.filter(id => !ids.includes(id));

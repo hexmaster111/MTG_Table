@@ -864,25 +864,30 @@ public record SacrificeEffect(CardRef What, bool StopIfNone = false) : Effect
     }
 }
 
-/// <summary>"Remove three quest counters from among permanents you control": this card's first, then the others'.
+/// <summary>"Remove three quest counters from among permanents you control": the ones picked in <paramref name="Slot"/>
+/// (a card once for each counter), and if that's too few the rest from the picked cards, then this card, then the others.
 /// Can't be done without enough.</summary>
-public record RemoveCountersAmongEffect(int N, string Kind) : Effect
+public record RemoveCountersAmongEffect(int N, string Kind, CardFilter Filter, int Slot) : Effect
 {
     public override void Apply(EffectContext x)
     {
-        var cards = x.Me.Battlefield.OrderBy(c => c.CardId == x.Source.CardId ? 0 : 1).Where(c => c.Counters.GetValueOrDefault(Kind) > 0).ToList();
+        var picks = x.Slot(Slot);
+        var cards = x.Me.Battlefield.Where(c => Filter.Matches(c) && c.Counters.GetValueOrDefault(Kind) > 0)
+            .OrderBy(c => picks.Contains(c.CardId) ? 0 : c.CardId == x.Source.CardId ? 1 : 2).ToList();
         if (cards.Sum(c => c.Counters[Kind]) < N)
             throw new GameRuleException(Strings.Get("error.rules.counters", new { card = x.Source.Id.Name, kind = Kind }));
-        var left = N;
-        foreach (var c in cards)
+        var takes = cards.Select(c => picks.Count(id => id == c.CardId)).ToArray();
+        var left = N - takes.Sum();
+        foreach (var (c, picked) in cards.Zip(takes))
         {
             var had = c.Counters[Kind];
-            var take = Math.Min(left, had);
+            var more = Math.Min(left, had - picked);
+            var take = picked + more;
+            if (take == 0) continue;
             c.Counters[Kind] -= take;
             if (c.Counters[Kind] == 0) c.Counters.Remove(Kind);
             Rules.CountersRemoved(x.G, c, Kind, had);
-            left -= take;
-            if (left == 0) break;
+            left -= more;
         }
     }
 }

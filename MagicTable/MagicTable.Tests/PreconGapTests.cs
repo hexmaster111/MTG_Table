@@ -159,4 +159,85 @@ public class PreconGapTests
         t.Cast(t.A, "Curtains' Call");
         Assert.Equal(4, t.A.Battlefield.Count(c => c.Tapped));
     }
+
+    /// <summary>Overseer with quest counters on it and on another permanent, its combat trigger waiting.</summary>
+    private static (TestGame T, GameCard Overseer, GameCard Bears, GameCard Theirs) Vault76(int onOverseer, int onBears)
+    {
+        var t = new TestGame(["Overseer of Vault 76", "Grizzly Bears"], ["Hill Giant"]);
+        var overseer = t.Play(t.A, "Overseer of Vault 76");
+        var bears = t.Play(t.A, "Grizzly Bears");
+        var theirs = t.Play(t.B, "Hill Giant");
+        t.G.Pending.Clear();
+        if (onOverseer > 0) overseer.Counters["quest"] = onOverseer;
+        if (onBears > 0) bears.Counters["quest"] = onBears;
+        theirs.Counters["quest"] = 5;
+        Rules.TurnEvent(t.G, TriggerEvent.BeginCombat, 1);
+        return (t, overseer, bears, theirs);
+    }
+
+    private static int Quests(GameCard c) => c.Counters.GetValueOrDefault("quest");
+
+    [Fact]
+    public void OverseerOfVault76_GetsAQuestCounterForItselfAndSmallCreatures()
+    {
+        var t = new TestGame(["Overseer of Vault 76", "Grizzly Bears", "Serra Angel"]);
+        var overseer = t.Play(t.A, "Overseer of Vault 76");
+        t.Resolve(overseer);
+        t.Play(t.A, "Serra Angel");
+        Assert.Null(t.MaybePendingFrom(overseer));
+        t.Play(t.A, "Grizzly Bears");
+        t.Resolve(overseer);
+        Assert.Equal(2, Quests(overseer));
+    }
+
+    [Fact]
+    public void OverseerOfVault76_RemovesThePickedCounters_AndYourCreaturesGrowWithVigilance()
+    {
+        var (t, overseer, bears, theirs) = Vault76(2, 2);
+        var trigger = t.PendingFrom(overseer);
+        Assert.True(trigger.Of.Supported);
+        Assert.True(trigger.Of.Optional);
+        var view = Rules.Views(t.G, 1, trigger.Of, overseer).Single();
+        Assert.True(view.Repeat);
+        Assert.Equal([(overseer.CardId, 2), (bears.CardId, 2)], view.Options.Select(o => (o.Id, o.Times ?? 0)));
+        t.Resolve(trigger, TestGame.Pick(bears, overseer, bears));
+        Assert.Equal((1, 0, 5), (Quests(overseer), Quests(bears), Quests(theirs)));
+        foreach (var c in new[] { overseer, bears })
+        {
+            Assert.Equal(1, c.Counters["+1/+1"]);
+            Assert.True(Rules.HasKeyword(t.G, c, "vigilance"));
+        }
+        Assert.False(theirs.Counters.ContainsKey("+1/+1"));
+        Assert.False(Rules.HasKeyword(t.G, theirs, "vigilance"));
+    }
+
+    [Fact]
+    public void OverseerOfVault76_CountersNotPicked_ComeFromThePickedCardsThenItself()
+    {
+        var (t, overseer, bears, _) = Vault76(3, 2);
+        t.Resolve(overseer, TestGame.Pick(bears));
+        Assert.Equal((2, 0), (Quests(overseer), Quests(bears)));
+        (t, overseer, bears, _) = Vault76(3, 2);
+        t.Resolve(overseer);
+        Assert.Equal((0, 2), (Quests(overseer), Quests(bears)));
+    }
+
+    [Fact]
+    public void OverseerOfVault76_NeedsThreeCounters_AndNoMoreThanACardHas()
+    {
+        var (t, overseer, bears, _) = Vault76(1, 1);
+        Assert.Throws<GameRuleException>(() => t.Resolve(overseer));
+        Assert.False(bears.Counters.ContainsKey("+1/+1"));
+        (t, overseer, bears, _) = Vault76(3, 1);
+        Assert.Throws<GameRuleException>(() => t.Resolve(overseer, TestGame.Pick(bears, bears)));
+    }
+
+    [Fact]
+    public void OverseerOfVault76_MayBeDeclined()
+    {
+        var (t, overseer, bears, _) = Vault76(3, 0);
+        t.Skip(t.PendingFrom(overseer));
+        Assert.Equal(3, Quests(overseer));
+        Assert.False(bears.Counters.ContainsKey("+1/+1"));
+    }
 }

@@ -40,7 +40,7 @@ public sealed record PendingTrigger(int Id, int Seat, int SourceCardId, string N
 public record ChoiceView(string Kind, string Prompt, int Min, int Max, OptionView[] Options)
 {
     public int CrewPower { get; init; }
-    /// <summary>Modes: the same one can be picked more than once (the Confluences).</summary>
+    /// <summary>The same one can be picked more than once: modes (the Confluences), a card for each counter on it.</summary>
     public bool Repeat { get; init; }
     /// <summary>A mode's targets: shown only once that mode is picked.</summary>
     public ModeLink? ForMode { get; init; }
@@ -55,6 +55,8 @@ public record OptionView(int Id, string Label)
 {
     /// <summary>Crew: the creature's power.</summary>
     public int? Power { get; init; }
+    /// <summary>In a choice with <see cref="ChoiceView.Repeat"/>: how many times it can be picked (null: any).</summary>
+    public int? Times { get; init; }
     /// <summary>The card's art (search, scry, targets), so the phone can show it; null for players, modes, face-down cards.</summary>
     public string? ArtUuid { get; init; }
 
@@ -1764,13 +1766,15 @@ public static partial class Rules
                                     && (zone != Zone.Battlefield || Targetable(c, p))
                                     && (spec.OnlyIds == null || spec.OnlyIds.Contains(c.CardId))
                                     && !(spec.WithCounters && c.Counters.Values.All(v => v <= 0))
+                                    && !(spec.CounterKind is { } kind && c.Counters.GetValueOrDefault(kind) <= 0)
                                     && !(spec.EnteredThisTurn && c.EnteredTurn != g.Turn)
                                     && !(spec.AttackedThisTurn && c.AttackedTurn != g.Turn)
                                     && !(spec.CrewedSource && !(source.CrewedByTurn == g.Turn && source.CrewedBy.Contains(c.CardId)))
                                     && !(spec.Enlistable && (c.InCombat || Sick(g, p, c)))
                                     && !(spec.PaidWithX && !FaceDownCards.CanMask(c))
                                     && !(spec.Imprinted && !source.Imprinted.Contains(c.CardId)))
-                        .Select(c => OptionView.Of(c, Label(c, p))))
+                        .Select(c => spec.CounterKind is { } kind && c.Counters[kind] is var has
+                            ? OptionView.Of(c, $"{Label(c, p)} ({has})") with { Times = has } : OptionView.Of(c, Label(c, p))))
                     .Concat(spec.PlayersWithCounters ? players.Where(p => !p.Lost && p.Counters.Values.Any(v => v > 0)).Select(p => new OptionView(-p.Seat, p.Name)) : [])
                     .ToList();
         }
@@ -1780,7 +1784,7 @@ public static partial class Rules
         ab.Choices.Select(c => new ChoiceView(c.Kind.ToString(), Strings.Get($"choice.{c.Kind}", new { what = c.Prompt }),
             MinOf(c, source), MaxOf(g, seat, c, source), Options(g, seat, c, source).Select(o => c.CrewPower > 0 || c.ShowStationPower ? CrewOption(g, o, c.CrewPower > 0) : o).ToArray())
             {
-                CrewPower = c.CrewPower, Repeat = c.Repeat,
+                CrewPower = c.CrewPower, Repeat = c.Repeat || c.CounterKind != null,
                 ForMode = c.ForMode > 0 ? new ModeLink(c.ModeSlot, c.ForMode, c.ForCopy) : null,
             }).ToArray();
 
@@ -1810,11 +1814,12 @@ public static partial class Rules
         {
             var spec = ab.Choices[i];
             var picked = (i < answers.Length ? answers[i] : []).ToArray();
-            if (!spec.Repeat) picked = picked.Distinct().ToArray();
+            if (spec is { Repeat: false, CounterKind: null }) picked = picked.Distinct().ToArray();
             // A mode's targets: none if that mode wasn't picked (or not that many times).
             if (spec.ForMode > 0 && spec.ModeSlot < i && result[spec.ModeSlot].Count(m => m == spec.ForMode) <= spec.ForCopy) picked = [];
-            var options = Options(g, seat, spec, source).Select(o => o.Id).ToHashSet();
-            if (picked.Any(id => !options.Contains(id)))
+            var views = Options(g, seat, spec, source);
+            var options = views.Select(o => o.Id).ToHashSet();
+            if (picked.Any(id => !options.Contains(id)) || views.Any(o => o.Times is { } times && picked.Count(id => id == o.Id) > times))
                 throw new GameRuleException(Strings.Get("error.rules.badChoice", new { what = spec.Prompt }));
             var max = MaxOf(g, seat, spec, source);
             if (picked.Length > max) throw new GameRuleException(Strings.Get("error.rules.tooMany", new { what = spec.Prompt, n = max }));
@@ -2207,7 +2212,7 @@ public static partial class Rules
                 continue;
             }
             // Gone already (sacrificed to pay for it: said separately).
-            names.AddRange(picked[i].Select(id => id < 0 ? g.Name(-id) : g.TryFind(id)?.Card is { } c ? Shown(c) : null).OfType<string>());
+            names.AddRange(picked[i].Distinct().Select(id => id < 0 ? g.Name(-id) : g.TryFind(id)?.Card is { } c ? Shown(c) : null).OfType<string>());
         }
         return names.Count == 0 ? "" : Strings.Get("log.rules.targets", new { names = string.Join(Strings.Get("list.comma"), names) });
     }

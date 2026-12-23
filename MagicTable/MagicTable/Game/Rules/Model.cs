@@ -293,6 +293,9 @@ public sealed record ChoiceSpec(ChoiceKind Kind, string Prompt, CardFilter Filte
 {
     /// <summary>Only cards with a counter on them (Fain: "Remove a counter from a creature you control").</summary>
     public bool WithCounters { get; init; }
+    /// <summary>Counters of this kind, on the cards matching: each pick is one of them, so a card can be picked as many
+    /// times as it has (Overseer of Vault 76: "remove three quest counters from among permanents you control").</summary>
+    public string? CounterKind { get; init; }
     /// <summary>Ability choices: which waiting abilities.</summary>
     public AbilityTarget? Abilities { get; init; }
     /// <summary>Proliferate: players with counters (poison, energy) too.</summary>

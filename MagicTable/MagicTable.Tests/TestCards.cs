@@ -842,6 +842,8 @@ internal static class TestCards
             "When this creature enters, search your library for up to X Plains cards, where X is the number of players who control more lands than you. Reveal those cards, put them into your hand, then shuffle."),
         ["Ornithopter"] = Card("Ornithopter", "normal", "{0}", 0, "Artifact Creature — Thopter", "", "0", "2", null,
             "Flying"),
+        ["Overseer of Vault 76"] = Card("Overseer of Vault 76", "normal", "{2}{W}", 3, "Legendary Creature — Human Advisor", "W", "3", "3", null,
+            "First Contact — Whenever Overseer of Vault 76 or another creature you control with power 3 or less enters, put a quest counter on Overseer of Vault 76.\nAt the beginning of combat on your turn, you may remove three quest counters from among permanents you control. When you do, put a +1/+1 counter on each creature you control and they gain vigilance until end of turn."),
         ["Overwhelming Instinct"] = Card("Overwhelming Instinct", "normal", "{2}{G}", 3, "Enchantment", "G", null, null, null,
             "Whenever you attack with three or more creatures, draw a card."),
         ["Overwhelming Intellect"] = Card("Overwhelming Intellect", "normal", "{4}{U}{U}", 6, "Instant", "U", null, null, null,

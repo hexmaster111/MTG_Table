@@ -670,3 +670,4 @@ Ragemonger
 Boros Reckoner
 Hungering Hydra
 Felhide Petrifier
+Overseer of Vault 76

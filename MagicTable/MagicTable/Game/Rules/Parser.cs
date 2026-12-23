@@ -2792,6 +2792,10 @@ public static partial class Parser
         }
         if (TypesAndBase(s, st) is { } tab) return tab;
         if (Clause(s, st) is { } one) return [one];
+        // Overseer of Vault 76: "put a +1/+1 counter on each creature you control and they gain vigilance until end of turn".
+        if (Regex.Match(s, @"^(?<put>put (?:an?|\w+) \S+ counters? on (?<who>each (?!of )[^,]+?)),? and (?:they|those creatures) gain (?<kw>[\w ,-]+?) until end of turn$", I) is { Success: true } pag
+            && KeywordList(pag.Groups["kw"].Value) is { } pagKws && CardRefOf(pag.Groups["who"].Value, st) is { Group: not null } pagWho)
+            return Clause(pag.Groups["put"].Value, st) is CounterEffect put ? [put, new GainKeywordsEffect(pagWho, pagKws)] : null;
         // Merfolk Cave-Diver: "this creature gets +1/+0 until end of turn and can't be blocked this turn".
         if (Regex.Match(s, @"^(?<get>(?<who>.+?) gets? \S+ until end of turn) and can't be blocked this turn$", I) is { Success: true } gub)
             return Clause(gub.Groups["get"].Value, st) is { } get
@@ -3171,8 +3175,13 @@ public static partial class Parser
             return new ScryEffect(n, surveil, slot);
         }
         if ((m = Regex.Match(s, @"^pay (?<cost>(\{[^}]+\})+)$", I)).Success) return new PayEffect(m.Groups["cost"].Value);
-        if ((m = Regex.Match(s, @"^remove (?<n>\w+) (?<kind>\S+) counters from among permanents you control$", I)).Success && Number(m.Groups["n"].Value) is { } rn && rn > 0)
-            return new RemoveCountersAmongEffect(rn, m.Groups["kind"].Value);
+        if ((m = Regex.Match(s, @"^remove (?<n>\w+) (?<kind>\S+) counters from among (?<f>[\w ]+) you control$", I)).Success && Number(m.Groups["n"].Value) is { } rn && rn > 0
+            && CardFilter.Parse(m.Groups["f"].Value) is { Loose: false } rcaf)
+        {
+            var kind = m.Groups["kind"].Value;
+            return new RemoveCountersAmongEffect(rn, kind, rcaf, st.Add(new ChoiceSpec(ChoiceKind.Card,
+                $"{kind} counters to remove (any you don't pick are picked for you)", rcaf, Zone.Battlefield, Whose.You, 0, rn) { CounterKind = kind }));
+        }
         if ((m = Regex.Match(s, @"^(?<who>you|target player|target opponent|each player|each opponent) loses? all (?<kind>\w+) counters$", I)).Success
             && WhoOf(m.Groups["who"].Value, st) is { } lw)
             return new PlayerCountersGoneEffect(lw.Who, m.Groups["kind"].Value, lw.Slot);
