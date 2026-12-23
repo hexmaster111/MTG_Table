@@ -36,6 +36,20 @@
       }
     ],
     "colors": "R",
-    "manaValue": 9
+    "manaValue": 9,
+    "costLess": {
+      "n": 1,
+      "per": {
+        "yours": {
+          "types": [
+            "creature"
+          ],
+          "noneOf": [],
+          "colors": "",
+          "notColors": ""
+        },
+        "allPlayers": true
+      }
+    }
   }
 }

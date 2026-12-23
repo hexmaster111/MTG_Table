@@ -68,6 +68,7 @@ public static partial class Parser
         public bool FreeIfCommander { get; init; }
         public FreeIfLands? FreeIfLands { get; init; }
         public bool BeforeCombatDamage { get; init; }
+        public CostLessPer? CostLess { get; init; }
         public int StationCreature { get; init; }
     }
 
@@ -110,6 +111,7 @@ public static partial class Parser
         var spendOnlyUncounterable = false;
         string? spendOnlyForetell = null; // the mana it makes
         CardFilter? affinityFor = null;
+        CostLessPer? costLess = null;
         var freeIfCommander = false;
         FreeIfLands? freeIfLands = null;
         var beforeCombatDamage = false;
@@ -578,6 +580,12 @@ public static partial class Parser
                 beforeCombatDamage = true;
                 continue;
             }
+            // Spoils of Adventure: "This spell costs {1} less to cast for each creature in your party."
+            if (costLess == null && CostLessOf(line) is { } cl)
+            {
+                costLess = cl;
+                continue;
+            }
             if (isSpell)
             {
                 // Sacrifice, Fling: "As an additional cost to cast this spell, sacrifice a creature." When the spell
@@ -647,7 +655,7 @@ public static partial class Parser
             FlashbackExtra = flashbackExtra, Suspend = suspend, Foretell = foretell, Evoke = evoke, Morph = morph, Escape = escape is { Cost: not "" } ? escape : null, Kicker = kicker, ManaPerCounter = manaPerCounter, ManaInstead = manaInstead, ManaWithoutTap = manaNoTap, Miracle = miracle, Dredge = dredge, LifeColors = lifeColors, ManaFromLands = manaFromLands, PaidManaLines = paidMana.ToArray(),
             SpendOnly = spendOnly, SpendOnlyMana = spendOnly != null ? spendOnlyForetell ?? "*" : "", SpendOnlyChosenType = spendOnlyChosenType, SpendOnlyUncounterable = spendOnlyUncounterable,
             SpendOnlyForetell = spendOnlyForetell != null,
-            AffinityFor = affinityFor, FreeIfCommander = freeIfCommander, FreeIfLands = freeIfLands, BeforeCombatDamage = beforeCombatDamage,
+            AffinityFor = affinityFor, FreeIfCommander = freeIfCommander, FreeIfLands = freeIfLands, BeforeCombatDamage = beforeCombatDamage, CostLess = costLess,
             StationCreature = stations.Count > 0 ? StationCreatureAt(text, stations.Max(s => s.N)) : 0,
         };
     }
@@ -2668,6 +2676,14 @@ public static partial class Parser
         : !who.Equals("it", I2) || st.LastCard >= 0 || st.LastMade || st.LastHost ? null
         : st.EventCard ? new XCount(EventPower: true) : new XCount { SelfPower = true };
 
+    /// <summary>"This spell costs {1} less to cast for each creature in your party." Null if what it counts isn't read, or is
+    /// something only known once the card is on the battlefield or an ability resolves.</summary>
+    internal static CostLessPer? CostLessOf(string line) =>
+        Regex.Match(line, @"^This spell costs \{(?<n>\d+)\} less to cast for each (?<per>[^.]+)\.?$") is { Success: true } m
+        && (XOf("the number of " + Plural(m.Groups["per"].Value)) ?? XOf("the number of " + m.Groups["per"].Value)) is
+            { FromCost: false, FromEvent: false, SelfCounters: null, Kicks: false, PaidLife: false, SelfPower: false } per
+            ? new CostLessPer(int.Parse(m.Groups["n"].Value), per) : null;
+
     /// <summary>"the number of creatures you control", "your life total", "the number of cards in your hand", "half ...".</summary>
     private static XCount? XOf(string text)
     {
@@ -2679,6 +2695,7 @@ public static partial class Parser
         if (Regex.IsMatch(text, @"^(its|that card's|that spell's|that creature's|that permanent's) mana value$")) return new XCount { EventManaValue = true };
         if (Regex.IsMatch(text, @"^the number of poison counters? your opponents have$")) return new XCount { OpponentPoison = true };
         if (Regex.IsMatch(text, @"^the number of opponents you have$")) return new XCount { OpponentCount = true };
+        if (text == "the number of creatures in your party") return new XCount { Party = true };
         if (text == "the number of creatures attacking you") return new XCount { AttackingYou = true };
         if (Regex.IsMatch(text, @"^the greatest power among creatures you control$")) return new XCount { GreatestPower = true };
         if (Regex.IsMatch(text, @"^the greatest mana value among permanents you control$")) return new XCount { GreatestManaValue = true };

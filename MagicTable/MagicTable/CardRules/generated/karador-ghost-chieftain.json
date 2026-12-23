@@ -18,12 +18,6 @@
     "abilities": [
       {
         "kind": "static",
-        "text": "This spell costs {1} less to cast for each creature card in your graveyard.",
-        "effects": [],
-        "choices": []
-      },
-      {
-        "kind": "static",
         "text": "Once during each of your turns, you may cast a creature spell from your graveyard.",
         "effects": [
           {
@@ -43,6 +37,20 @@
       }
     ],
     "colors": "WBG",
-    "manaValue": 8
+    "manaValue": 8,
+    "costLess": {
+      "n": 1,
+      "per": {
+        "yours": {
+          "types": [
+            "creature"
+          ],
+          "noneOf": [],
+          "colors": "",
+          "notColors": ""
+        },
+        "graveyard": true
+      }
+    }
   }
 }

@@ -31,6 +31,12 @@
       }
     ],
     "colors": "WU",
-    "manaValue": 6
+    "manaValue": 6,
+    "costLess": {
+      "n": 1,
+      "per": {
+        "party": true
+      }
+    }
   }
 }

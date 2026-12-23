@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using MagicTable.API;
 using MagicTable.Cards;
@@ -101,6 +102,9 @@ public static class CardCoverage
             : info.Abilities.Any(a => a.Text == line || a.Text == bare || a.Text.Contains("• " + line));
     }
 
+    /// <summary>As JSON: a filter's arrays aren't equal by value.</summary>
+    private static bool Same(CostLessPer? a, CostLessPer b) => JsonSerializer.Serialize(a) == JsonSerializer.Serialize(b);
+
     /// <summary>Lines the parser reads into something other than an ability.</summary>
     private static bool Explained(CardInfo info, string line)
     {
@@ -122,6 +126,7 @@ public static class CardCoverage
         if (Is(@"^Buyback(?: \{|—)")) return info.Kicker is { Buyback: true };
         if (Is(@"^Squad(?: \{|—)")) return info.Kicker is { Squad: true };
         if (Is(@"^Affinity for\b")) return info.AffinityFor is { Loose: false };
+        if (Parser.CostLessOf(line) is { } costLess) return Same(info.CostLess, costLess);
         // How it may be cast.
         if (Is(@"^If you control a commander, you may cast this spell without paying its mana cost\.$")) return info.FreeIfCommander;
         if (FreeIfLands.Parse(line) is { } freeLands) return info.FreeIfLands == freeLands;

@@ -17,12 +17,6 @@
     "manaCost": "{10}{G}",
     "abilities": [
       {
-        "kind": "static",
-        "text": "This spell costs {1} less to cast for each creature your opponents control.",
-        "effects": [],
-        "choices": []
-      },
-      {
         "kind": "triggered",
         "text": "When this creature enters, put a +1/+1 counter on each other creature you control.",
         "effects": [
@@ -51,6 +45,20 @@
       }
     ],
     "colors": "G",
-    "manaValue": 11
+    "manaValue": 11,
+    "costLess": {
+      "n": 1,
+      "per": {
+        "yours": {
+          "types": [
+            "creature"
+          ],
+          "noneOf": [],
+          "colors": "",
+          "notColors": ""
+        },
+        "opponents": true
+      }
+    }
   }
 }

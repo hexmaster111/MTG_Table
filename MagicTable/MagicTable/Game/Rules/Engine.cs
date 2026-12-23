@@ -628,7 +628,25 @@ public static partial class Rules
             n += p.Battlefield.Count(c => c.Type.Contains("Artifact"));
         // Undaunted: {1} less for each opponent still in the game.
         if (card.Info.Keywords.Contains("undaunted")) n += g.Players.Count(q => q != p && !q.Lost);
+        // "{1} less to cast for each creature in your party". A card cast from the graveyard has left it by then.
+        if (card.Info.CostLess is { } less && !card.FaceDown)
+            n += less.N * (CountX(g, p.Seat, less.Per, card) - (less.Per is { Graveyard: true, Yours: { } gf } && p.Graveyard.Contains(card) && gf.Matches(card) ? 1 : 0));
         return n;
+    }
+
+    private static readonly string[] PartyTypes = ["Cleric", "Rogue", "Warrior", "Wizard"];
+
+    /// <summary>How many creatures are in a player's party: up to one each of Cleric, Rogue, Warrior and Wizard. One that is
+    /// several of those (a changeling) counts as only one, whichever makes the party largest.</summary>
+    public static int PartySize(GamePlayer p)
+    {
+        var roles = p.Battlefield.Where(c => !c.FaceDown && IsCreature(c))
+            .Select(c => Enumerable.Range(0, PartyTypes.Length).Where(i => HasSubtype(c, PartyTypes[i])).ToArray()).Where(r => r.Length > 0);
+        // The sets of roles (as bits) that the creatures so far can fill.
+        HashSet<int> filled = [0];
+        foreach (var creature in roles)
+            filled.UnionWith(filled.SelectMany(f => creature.Select(i => f | 1 << i)).ToList());
+        return filled.Max(f => System.Numerics.BitOperations.PopCount((uint)f));
     }
 
     /// <summary>The permanent that lets this spell be cast for free now, if any (Darksteel Monolith, or the one its own condition asks for).</summary>
@@ -2289,6 +2307,7 @@ public static partial class Rules
             : x.Other && x.Yours is { } of ? p.Battlefield.Count(c => c.CardId != source?.CardId && of.Matches(c))
             : x.DiedYours ? (p.DiedCountTurn == g.Turn ? p.DiedCount : 0)
             : x.OpponentPoison ? g.Players.Where(q => q.Seat != seat && !q.Lost).Sum(q => q.Counters.GetValueOrDefault("poison"))
+            : x.Party ? PartySize(p)
             : x.OpponentCount ? g.Players.Count(q => q.Seat != seat && !q.Lost)
             : x.AttackingYou ? g.Players.Where(q => q.Seat != seat).Sum(q => q.Battlefield.Count(c => c.InCombat && IsCreature(c) && q.Seat == g.ActiveSeat
                 && AttackedSeat(g, c, q) == seat && AttackedWalker(g, c) == null))

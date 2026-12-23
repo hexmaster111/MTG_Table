@@ -104,6 +104,8 @@ public record CardInfo(string Type, string? Power = null, string? Toughness = nu
     public FreeIfLands? FreeIfLands { get; init; }
     /// <summary>Berserk: "Cast this spell only before the combat damage step."</summary>
     public bool BeforeCombatDamage { get; init; }
+    /// <summary>Spoils of Adventure: "This spell costs {1} less to cast for each creature in your party."</summary>
+    public CostLessPer? CostLess { get; init; }
 
     /// <summary>Split card (Find // Finality): the second half, cast instead of the first (<see cref="CastAction.Half"/>).
     /// Its own type, cost and rules. Null for other cards.</summary>
@@ -136,7 +138,7 @@ public record CardInfo(string Type, string? Power = null, string? Toughness = nu
                 : ManaOf(FrontType, string.Join("\n", (text ?? "").Split('\n').Where(l => !p.PaidManaLines.Contains(Parser.StripReminder(l).Trim())))),
             SacrificeForMana = p.SacrificeForMana, Suspend = p.Suspend, Foretell = p.Foretell, Evoke = p.Evoke, Morph = p.Morph, Escape = p.Escape, Kicker = p.Kicker, ManaPerCounter = p.ManaPerCounter, ManaInstead = p.ManaInstead, ManaWithoutTap = p.ManaWithoutTap, Miracle = p.Miracle, Dredge = p.Dredge, LifeColors = p.LifeColors, ManaFromLands = p.ManaFromLands,
             SpendOnly = p.SpendOnly, SpendOnlyMana = p.SpendOnlyMana, SpendOnlyChosenType = p.SpendOnlyChosenType, SpendOnlyForetell = p.SpendOnlyForetell, SpendOnlyUncounterable = p.SpendOnlyUncounterable,
-            AffinityFor = p.AffinityFor, FreeIfCommander = p.FreeIfCommander, FreeIfLands = p.FreeIfLands, BeforeCombatDamage = p.BeforeCombatDamage,
+            AffinityFor = p.AffinityFor, FreeIfCommander = p.FreeIfCommander, FreeIfLands = p.FreeIfLands, BeforeCombatDamage = p.BeforeCombatDamage, CostLess = p.CostLess,
         };
     }
 

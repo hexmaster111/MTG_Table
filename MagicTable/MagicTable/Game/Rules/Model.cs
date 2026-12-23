@@ -516,6 +516,9 @@ public sealed record Ability(AbilityKind Kind, string Text, Effect[] Effects, bo
     public bool OnceIfDone { get; init; }
 }
 
+/// <summary>"This spell costs {1} less to cast for each creature in your party": <see cref="N"/> generic mana less for each.</summary>
+public sealed record CostLessPer(int N, XCount Per);
+
 /// <summary>An X worked out from the game: cards matching <see cref="Yours"/> you control, your life total, cards in hand.</summary>
 /// <param name="EventPower">"where X is this creature's power" on a dies trigger: its power as it last was.</param>
 /// <param name="AllPlayers">"on the battlefield": everyone's, not only yours.</param>
@@ -553,6 +556,8 @@ public sealed record XCount(CardFilter? Yours = null, bool Life = false, bool Ha
     public bool EventManaValue { get; init; }
     /// <summary>Arachnogenesis: "the number of creatures attacking you".</summary>
     public bool AttackingYou { get; init; }
+    /// <summary>"the number of creatures in your party" (<see cref="Rules.PartySize"/>).</summary>
+    public bool Party { get; init; }
     /// <summary>"the number of opponents you have".</summary>
     public bool OpponentCount { get; init; }
     /// <summary>Phyrexian Swarmlord: "the number of poison counters your opponents have".</summary>

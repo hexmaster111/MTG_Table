@@ -37,6 +37,8 @@ public class DeckCardTests
     {
         Assert.Empty(Gaps("Grizzly Bears"));
         Assert.Empty(Gaps("Serra Angel")); // keywords
+        Assert.Empty(Gaps("Spoils of Adventure"));
+        Assert.Empty(Gaps("Blasphemous Act"));
         Assert.Empty(Gaps("Forest")); // reminder text only
         Assert.Empty(Gaps("Land", "{T}: Add {W}, {U}, or {B}."));
         Assert.Empty(Gaps("Creature — Elf", "First strike, protection from red"));
@@ -92,8 +94,13 @@ public class DeckCardTests
         "~ {T}, Pay 2 life: Add {C}. If that mana is spent on an instant or sorcery spell, that spell can't be countered.")]
     [InlineData("Artifact", "{T}, Untap a tapped land an opponent controls: Add one mana of any type that land could produce.",
         "! {T}, Untap a tapped land an opponent controls: Add one mana of any type that land could produce.")]
-    [InlineData("Instant", "This spell costs {1} less to cast for each creature in your party.\nDraw a card.",
-        "! This spell costs {1} less to cast for each creature in your party.")]
+    [InlineData("Instant", "This spell costs {1} less to cast for each creature you attacked with this turn.\nDraw a card.",
+        "! This spell costs {1} less to cast for each creature you attacked with this turn.")]
+    // Only one of them is counted.
+    [InlineData("Creature — Elf", "This spell costs {1} less to cast for each creature in your party.\nThis spell costs {1} less to cast for each creature on the battlefield.",
+        "! This spell costs {1} less to cast for each creature on the battlefield.")]
+    [InlineData("Instant", "This spell costs {G} less to cast for each creature in your party.\nDraw a card.",
+        "! This spell costs {G} less to cast for each creature in your party.")]
     [InlineData("Land", "{T}: Add {G}. When that mana is spent to activate an ability, scry 1.", "~ {T}: Add {G}. When that mana is spent to activate an ability, scry 1.")]
     [InlineData("Creature — Elf", "Whenever one or more creatures you control of the chosen type deal combat damage to a player, draw a card.",
         "! Whenever one or more creatures you control of the chosen type deal combat damage to a player, draw a card.")]
