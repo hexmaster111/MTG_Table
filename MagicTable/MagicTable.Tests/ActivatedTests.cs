@@ -213,4 +213,62 @@ public class ActivatedTests
         Assert.Equal(1, bears.Counters.GetValueOrDefault("+1/+1"));
         Assert.Equal(0, bears.Counters.GetValueOrDefault("loyalty"));
     }
+
+    [Fact]
+    public void ChameleonColossus_DoublesItsPower_EachTime()
+    {
+        var t = new TestGame(["Chameleon Colossus", "Grizzly Bears"]);
+        t.AllLands(t.A);
+        var colossus = t.Play(t.A, "Chameleon Colossus");
+        var bears = t.Play(t.A, "Grizzly Bears");
+        Assert.True(Rules.Abilities(colossus).Single(a => a.Text.Contains("+X/+X")).Supported);
+        t.Activate(colossus, "{2}{G}{G}");
+        Assert.Equal((8, 8), (t.Power(colossus), t.Toughness(colossus)));
+        t.UntapAll();
+        // X is its power as the ability resolves: the first boost counts.
+        t.Activate(colossus, "{2}{G}{G}");
+        Assert.Equal((16, 16), (t.Power(colossus), t.Toughness(colossus)));
+        t.Do(t.A.Seat, new NextTurnAction());
+        Assert.Equal((4, 4), (t.Power(colossus), t.Toughness(colossus)));
+        Assert.Equal(2, t.Power(bears));
+    }
+
+    [Fact]
+    public void FeralAnimist_DoublesPowerOnly_CountingCounters()
+    {
+        var t = new TestGame(["Feral Animist"]);
+        t.AllLands(t.A);
+        var animist = t.Play(t.A, "Feral Animist");
+        animist.Counters["+1/+1"] = 1;
+        var (p, tough) = (t.Power(animist), t.Toughness(animist));
+        t.Activate(animist, "{3}");
+        Assert.Equal((2 * p, tough), (t.Power(animist), t.Toughness(animist)));
+    }
+
+    [Fact]
+    public void NantukoMentor_UsesTheTargetsPower()
+    {
+        var t = new TestGame(["Nantuko Mentor", "Hill Giant"]);
+        t.AllLands(t.A);
+        var mentor = t.Play(t.A, "Nantuko Mentor");
+        var giant = t.Play(t.A, "Hill Giant");
+        t.Activate(mentor, "{2}{G}", TestGame.Pick(giant));
+        Assert.Equal((6, 6), (t.Power(giant), t.Toughness(giant)));
+        Assert.Equal(1, t.Power(mentor));
+    }
+
+    [Fact]
+    public void Arahbo_AttackingCatGetsItsOwnPower_NotArahbos()
+    {
+        // The Colossus is every creature type, so it is a Cat.
+        var t = new TestGame(["Arahbo, Roar of the World", "Chameleon Colossus"]);
+        t.AllLands(t.A);
+        var arahbo = t.Play(t.A, "Arahbo, Roar of the World");
+        var colossus = t.Play(t.A, "Chameleon Colossus");
+        t.Attack(colossus, t.B);
+        t.Resolve(t.G.Pending.Single(p => p.Of.Text.Contains("you may pay {1}{G}{W}")));
+        Assert.Equal((8, 8), (t.Power(colossus), t.Toughness(colossus)));
+        Assert.True(Rules.HasKeyword(t.G, colossus, "trample"));
+        Assert.Equal(5, t.Power(arahbo));
+    }
 }

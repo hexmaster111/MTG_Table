@@ -72,10 +72,18 @@
             "cost": "{1}{G}{W}"
           },
           {
-            "effect": "byHand",
-            "text": "If you do, it gains trample and gets +X/+X until end of turn, where X is its power."
+            "effect": "pump",
+            "who": {
+              "event": true
+            },
+            "xp": 1,
+            "xt": 1,
+            "keywords": [
+              "trample"
+            ]
           }
         ],
+        "supported": true,
         "choices": [],
         "trigger": {
           "event": "attacks",
@@ -90,7 +98,10 @@
           },
           "whose": "you"
         },
-        "optional": true
+        "optional": true,
+        "xFrom": {
+          "eventPower": true
+        }
       }
     ],
     "colors": "WG",

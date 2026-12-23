@@ -2196,12 +2196,21 @@ public static partial class Parser
             }
             // Berserk: "Target creature gains trample and gets +X/+0 until end of turn, where X is its power": the
             // power of the creature this sentence targets, as it resolves.
-            else if (Regex.Match(sentence, @", where X is its power$", I) is { Success: true } wxp && st.Choices.Count is var before0
+            // Nantuko Mentor: "target creature gets +X/+X until end of turn, where X is that creature's power".
+            else if (Regex.Match(sentence, st.EventCard ? @", where X is its power$" : @", where X is (?:its|that creature's) power$", I) is { Success: true } wxp && st.Choices.Count is var before0
                 && Sentence(sentence[..wxp.Index], st) is { } xpe && st.Choices.Count > before0 && st.LastCard >= before0)
             {
                 effects.Add(new SetXPowerEffect(st.LastCard));
                 effects.AddRange(xpe);
                 continue;
+            }
+            // Chameleon Colossus: "This creature gets +X/+X until end of turn, where X is its power"; Arahbo: "it gains
+            // trample and gets +X/+X until end of turn, where X is its power", of the creature that attacked.
+            else if (Regex.Match(sentence, @"^(?<who>.+?) (?:gains? [\w ,-]+? and )?gets? \+X/\+[X0] .*(?<x>, where X is its power)$", I) is { Success: true } wsp
+                && PowerOfSubject(wsp.Groups["who"].Value, st) is { } spx)
+            {
+                xFrom = sentenceX = spx;
+                sentence = sentence[..wsp.Groups["x"].Index];
             }
             else if (Regex.Match(sentence, @", where X is (?<x>.+)$", I) is { Success: true } wx)
             {
@@ -2520,6 +2529,13 @@ public static partial class Parser
         }
         return null;
     }
+
+    /// <summary>"its power" in "this creature gets +X/+X, where X is its power": of the card itself, or of the one that set
+    /// off the trigger when "it" means that. Null if the subject is another card.</summary>
+    private static XCount? PowerOfSubject(string who, State st) =>
+        Regex.IsMatch(who, $@"^(?:{st.Self})$", I) ? new XCount { SelfPower = true }
+        : !who.Equals("it", I2) || st.LastCard >= 0 || st.LastMade || st.LastHost ? null
+        : st.EventCard ? new XCount(EventPower: true) : new XCount { SelfPower = true };
 
     /// <summary>"the number of creatures you control", "your life total", "the number of cards in your hand", "half ...".</summary>
     private static XCount? XOf(string text)

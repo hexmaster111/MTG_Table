@@ -562,3 +562,7 @@ Forbid
 Delighted Halfling
 Thought-Knot Seer
 Isamaru, Hound of Konda
+Chameleon Colossus
+Nantuko Mentor
+Feral Animist
+Arahbo, Roar of the World
