@@ -1771,7 +1771,7 @@ function renderStack() {
     const one = cls => `<div class="stack-one ${cls}"><b>📚 ${th('stack.heading', { n: st.length })}</b>
         ${st.map(s => `<div class="stack-item${s.top ? ' top' : ''}">
             ${s.card ? `<div class="card">${cardHtml(s.card, { sleeveUuid: sleeveOf(s.card.owner) })}</div>` : ''}
-            <div><b>${esc(s.name)}</b> <span class="muted">${th('stack.by', { name: esc(playerName(s.seat)) })}</span>
+            <div><b>${esc(s.name)}</b> <span class="muted">${th(s.ability ? 'stack.abilityBy' : 'stack.by', { name: esc(playerName(s.seat)) })}</span>${s.ability ? `<div class="small">${esc(s.text)}</div>` : ''}
             ${s.top ? status(s) + buttons(s) : ''}</div></div>`).join('')}</div>`;
     setHtml(box, one('far') + one('near'));
 }

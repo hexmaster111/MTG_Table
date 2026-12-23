@@ -58,12 +58,12 @@ public static class Advisor
             // Graft: "Graft 1" alone doesn't say what it would do; name the creature that entered.
             var text = ab.Effects is [IfStateEffect { Then: [GraftMoveEffect] }] && t.EventCardId is { } ge && g.TryFind(ge) is { } gf
                 ? Strings.Get("hint.graft", new { source = t.Name, card = gf.Card.FaceDown ? Strings.Get("card.aFaceDown") : gf.Card.Id.Name, player = gf.Player.Name })
-                : Rules.Short(ab.Text);
+                : Rules.Short(ab.Text) + t.Activated?.Targets;
             hints.Add(new Hint("trigger", text, [t.SourceCardId], t.Id, t.Ability,
                 ab.Supported ? Rules.Views(g, t.Seat, ab, source) : [], ab.Supported, ab.Optional, t.Name, same.Count)
             {
                 ByHand = ab.ByHand,
-                Blocked = Rules.IsOnStack(t) && Rules.StackTop(g) is { } top && top.SourceCardId != t.SourceCardId
+                Blocked = Rules.Above(g, t) is { } top
                     ? Strings.Get("error.stack.notTop", new { card = t.Name, top = top.Name }) : null,
                 // A commander that went to the command zone: "Graveyard" / "Exile" or "Command zone", not "Do it" / "Skip".
                 DoText = ab.Effects is [CommanderStayEffect cs] ? Strings.Get($"rules.commanderStayDo.{cs.To}")
@@ -185,7 +185,7 @@ public static class Advisor
                 var views = Rules.Views(g, seat, ab, c);
                 if (ab.Searches && views.Where(v => v.Kind == nameof(ChoiceKind.Library)).All(v => v.Options.Length == 0)) continue;
                 // Nothing to target.
-                if (views.Any(v => v.Kind is nameof(ChoiceKind.Card) or nameof(ChoiceKind.Player) or nameof(ChoiceKind.AnyTarget) or nameof(ChoiceKind.Spell)
+                if (views.Any(v => v.Kind is nameof(ChoiceKind.Card) or nameof(ChoiceKind.Player) or nameof(ChoiceKind.AnyTarget) or nameof(ChoiceKind.Spell) or nameof(ChoiceKind.Ability)
                     && v.Options.Length < v.Min)) continue;
                 hints.Add(new Hint("ability", Rules.Short(ab.Text), [c.CardId], Ability: i, Choices: views, Card: c.Id.Name) { ByHand = ab.ByHand });
                 if (ab.Searches) searches++;

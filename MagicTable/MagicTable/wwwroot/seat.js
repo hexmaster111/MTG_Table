@@ -1870,7 +1870,7 @@ function renderStackPanel() {
         } else controls = `<div class="small muted">${th('stack.under')}</div>`;
         return `<div class="stack-item${s.top ? ' top' : ''}">
             ${s.card ? `<div class="card" data-stack-card="${s.card.cardId}">${cardHtml(s.card)}</div>` : ''}
-            <div class="stack-body"><b>${esc(s.name)}</b> <span class="muted small">${th('stack.by', { name: who(s.seat) })}</span>
+            <div class="stack-body"><b>${esc(s.name)}</b> <span class="muted small">${th(s.ability ? 'stack.abilityBy' : 'stack.by', { name: who(s.seat) })}</span>
                 ${s.top ? ` <span class="badge">${th('stack.next')}</span>` : ''}
                 <div class="small">${esc(s.text)}</div>${controls}</div></div>`;
     };

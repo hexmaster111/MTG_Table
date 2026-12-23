@@ -2579,6 +2579,8 @@ public static partial class Parser
         public bool SpellEvent;
         public int LastPlayer = -1, ChosenType = -1;
         public int LastCard { get; set { field = value; LastMade = false; } } = -1;
+        /// <summary>The ability countered just before ("Its controller draws a card").</summary>
+        public int LastAbility = -1;
         /// <summary>"it" / "that creature" / "those creatures" is what was just manifested (<see cref="CardRef.Created"/>).</summary>
         public bool LastMade;
         /// <summary>"it" is the enchanted creature, said just before.</summary>
@@ -2796,6 +2798,7 @@ public static partial class Parser
         // Havengul Lich: "You may cast target creature card in a graveyard this turn".
         if ((m = Regex.Match(s, @"^cast (?<what>target .+? card in (?:a|your|an opponent's) graveyard) this turn$", I)).Success)
             return Target(m.Groups["what"].Value, st) is { } gct ? new CastTargetFromGraveyardEffect(gct, false) : null;
+        if (CounterAbilityClause(s, st) is { } counterAbility) return counterAbility;
         // Undermine, Sinister Sabotage: a spell waiting to resolve.
         // Overwhelming Intellect: "Counter target creature spell".
         if ((m = Regex.Match(s, @"^counter target (?:(?<f>[\w ]+?) )?spell$", I)).Success)
@@ -3166,6 +3169,7 @@ public static partial class Parser
                     who.EndsWith("opponent") ? Whose.Opponents : Whose.Any, 1, 1));
                 st.LastPlayer = slot;
                 return (Who.Target, slot);
+            case "its controller" when st.LastAbility > st.LastCard: return (Who.ControllerOf, st.LastAbility);
             case "its controller": return st.LastCard >= 0 ? (Who.ControllerOf, st.LastCard) : st.EventCard ? (Who.EventController, -1) : null;
             case "that player": return st.LastPlayer >= 0 ? (Who.Target, st.LastPlayer) : (Who.EventPlayer, -1);
             case "the chosen player": return st.LastPlayer >= 0 ? (Who.Target, st.LastPlayer) : null;

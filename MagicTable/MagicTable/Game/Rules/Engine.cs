@@ -21,7 +21,11 @@ public sealed record PendingTrigger(int Id, int Seat, int SourceCardId, string N
     /// <summary>An ability the card had from another card (<see cref="GameCard.Granted"/>) as it triggered.</summary>
     public Ability? Extra { get; init; }
 
-    public Ability Of => ForEventSeat(Custom ?? Extra ?? Info.Abilities[Ability]);
+    /// <summary>An activated ability on the stack; null for triggers and spells.</summary>
+    public ActivatedAbility? Activated { get; init; }
+
+    // An activated one: its choices were made as it was activated.
+    public Ability Of => Activated is { } on ? on.Ability with { Choices = [] } : ForEventSeat(Custom ?? Extra ?? Info.Abilities[Ability]);
 
     /// <summary>"target planeswalker that player controls": the player who set it off.</summary>
     private Ability ForEventSeat(Ability a) => EventSeat is { } es && a.Choices.Any(c => c.EventPlayer)
@@ -838,7 +842,7 @@ public static partial class Rules
         for (var i = 0; i < ab.Choices.Length && !crime; i++)
         {
             if (!ab.Choices[i].Prompt.Contains("target", StringComparison.OrdinalIgnoreCase)) continue;
-            crime = picked[i].Any(id => id < 0 ? -id != seat : g.TryFind(id) is { } f && f.Player.Seat != seat);
+            crime = picked[i].Any(id => id < 0 ? -id != seat : AbilityTarget.Find(g, id) is { } at ? at.Seat != seat : g.TryFind(id) is { } f && f.Player.Seat != seat);
         }
         if (!crime) return;
         foreach (var c in g.Player(seat).Battlefield.ToList())
@@ -1628,6 +1632,8 @@ public static partial class Rules
                     .Concat(g.LastPermanentCast is { } lp && lp != source.CardId && g.TryFind(lp) is { Zone: Zone.Battlefield } lf && spec.Filter.Matches(lf.Card)
                         ? [new OptionView(lp, (lf.Player.Seat != seat ? Shown(lf.Card) : lf.Card.Id.Name) + (lf.Player.Seat != seat ? Strings.Get("choice.whose", new { name = lf.Player.Name }) : ""))] : [])
                     .ToList();
+            case ChoiceKind.Ability:
+                return AbilityOptions(g, seat, spec, source).ToList();
             case ChoiceKind.CreatureType:
                 return CreatureTypes(g, seat).Select(t => new OptionView(CreatureTypeId(t), t)).ToList();
             case ChoiceKind.Color:
@@ -1719,13 +1725,18 @@ public static partial class Rules
 
     /// <summary>The same trigger waiting more than once (Blood Artist with fifteen Squirrels dying): all of them with
     /// the same choices, as far as they still fit. One log line.</summary>
-    /// <summary>A cast spell waiting to resolve (not a trigger, nor a waiting entry of its own).</summary>
-    public static bool IsOnStack(PendingTrigger t) => t.Custom == null && t.Of.Kind == AbilityKind.Spell;
+    /// <summary>A cast spell or an activated ability waiting to resolve (not a trigger, nor a waiting entry of its own).</summary>
+    public static bool IsOnStack(PendingTrigger t) => t.Activated != null || t.Custom == null && t.Of.Kind == AbilityKind.Spell;
 
-    /// <summary>The spells waiting to resolve, top (cast last) first.</summary>
+    /// <summary>The spells and activated abilities waiting to resolve, top (cast last) first.</summary>
     public static IEnumerable<PendingTrigger> Stack(GameState g) => g.Pending.Where(IsOnStack).Reverse();
 
-    /// <summary>The spell that resolves next, or null.</summary>
+    /// <summary>What has to resolve before <paramref name="t"/>: the top of the stack, if it isn't itself (or the same spell).</summary>
+    public static PendingTrigger? Above(GameState g, PendingTrigger t) =>
+        IsOnStack(t) && StackTop(g) is { } top && top != t
+        && (top.SourceCardId != t.SourceCardId || top.Activated != null || t.Activated != null) ? top : null;
+
+    /// <summary>The spell or activated ability that resolves next, or null.</summary>
     public static PendingTrigger? StackTop(GameState g) => g.Pending.LastOrDefault(IsOnStack);
 
     public static string ResolveAll(GameState g, int seat, int pendingId, int[][]? answers, bool skip, int seed)
@@ -1749,7 +1760,7 @@ public static partial class Rules
 
     /// <summary>Waiting triggers that are the same as <paramref name="t"/>: same card, same ability (itself first).</summary>
     public static IEnumerable<PendingTrigger> SameAs(GameState g, PendingTrigger t) =>
-        g.Pending.Where(p => p.Seat == t.Seat && p.SourceCardId == t.SourceCardId && p.Ability == t.Ability && ReferenceEquals(p.Custom, t.Custom) || p == t);
+        t.Activated != null ? [t] : g.Pending.Where(p => p.Activated == null && p.Seat == t.Seat && p.SourceCardId == t.SourceCardId && p.Ability == t.Ability && ReferenceEquals(p.Custom, t.Custom) || p == t);
 
     public static string Resolve(GameState g, int seat, int pendingId, int[][]? answers, bool skip, int seed)
     {
@@ -1757,7 +1768,7 @@ public static partial class Rules
         if ((p.Chooser ?? p.Seat) != seat) throw new GameRuleException(Strings.Get("error.rules.notYours", new { card = p.Name }));
         // The stack: the spell cast last resolves first (a counterspell before what it counters). Skipping (done by
         // hand, countered by hand) is still allowed for any of them.
-        if (!skip && StackTop(g) is { } top && IsOnStack(p) && top.SourceCardId != p.SourceCardId)
+        if (!skip && Above(g, p) is { } top)
             throw new GameRuleException(Strings.Get("error.stack.notTop", new { card = p.Name, top = top.Name }));
         var chooser = g.Name(seat);
         seat = p.Seat; // Imp's Mischief: picked by another player, still its controller's
@@ -1779,6 +1790,7 @@ public static partial class Rules
             SagaDone(g, p.SourceCardId);
             return Strings.Get(ab.Supported ? "log.rules.skipped" : "log.rules.byHand", new { player = name, card = p.Name });
         }
+        if (p.Activated is { } activated) return ResolveActivated(g, p, activated, seed);
         var picked = CheckAnswers(g, seat, ab, source, answers);
         // Marshal's Anthem: "up to X target creature cards".
         for (var i = 0; i < ab.Choices.Length; i++)
@@ -1847,7 +1859,7 @@ public static partial class Rules
             throw new GameRuleException(Strings.Get("error.rules.onlyIfControl", new { what = "another " + otherWhat }));
         switch (ab.OnlyIf)
         {
-            case "sorcery" when g.ActiveSeat != seat || g.Pending.Any(t => t.Custom == null && t.Of.Kind == AbilityKind.Spell):
+            case "sorcery" when g.ActiveSeat != seat || g.Pending.Any(IsOnStack):
                 throw new GameRuleException(Strings.Get("error.rules.sorcery", new { card = card.Id.Name }));
             case "yourTurn" when g.ActiveSeat != seat:
                 throw new GameRuleException(Strings.Get("error.rules.yourTurn", new { card = card.Id.Name }));
@@ -1978,6 +1990,7 @@ public static partial class Rules
         else if (cost.DiscardSelf) ToGraveyard(card.CardId);
         if (ab.FromHand && cost.DiscardSelf) Cycled(g, seat, card);
 
+        if (CouldBeCountered(g, seat, ab, card)) return PutOnStack(g, seat, card, index, ab, picked, x);
         var targets = Run(g, seat, card, ab, picked, seed, x, null);
         if (ab.TapsForMana)
         {
@@ -2032,10 +2045,9 @@ public static partial class Rules
         return null;
     }
 
-    /// <summary>Run the effects; returns the " → targets" part of the log.</summary>
-    private static string Run(GameState g, int seat, GameCard source, Ability ab, int[][] picked, int seed, int x, int? eventCard, int? eventSeat = null, int turn = 0)
+    /// <summary>The " → targets" part of the log: what was picked, by name (empty when nothing was).</summary>
+    private static string TargetsText(GameState g, int seat, GameCard source, Ability ab, int[][] picked)
     {
-        // Names before anything moves.
         var names = new List<string>();
         for (var i = 0; i < ab.Choices.Length; i++)
         {
@@ -2045,7 +2057,7 @@ public static partial class Rules
                 if (picked[i].Length > 0) names.Add(Strings.Plural("log.cards", picked[i].Length));
                 continue;
             }
-            if (ab.Choices[i].Kind is ChoiceKind.CreatureType or ChoiceKind.Color or ChoiceKind.Mode)
+            if (ab.Choices[i].Kind is ChoiceKind.CreatureType or ChoiceKind.Color or ChoiceKind.Mode or ChoiceKind.Ability)
             {
                 var opts = Options(g, seat, ab.Choices[i], source);
                 names.AddRange(picked[i].Select(id => opts.FirstOrDefault(o => o.Id == id)?.Label).OfType<string>());
@@ -2054,6 +2066,13 @@ public static partial class Rules
             // Gone already (sacrificed to pay for it: said separately).
             names.AddRange(picked[i].Select(id => id < 0 ? g.Name(-id) : g.TryFind(id)?.Card is { } c ? Shown(c) : null).OfType<string>());
         }
+        return names.Count == 0 ? "" : Strings.Get("log.rules.targets", new { names = string.Join(Strings.Get("list.comma"), names) });
+    }
+
+    /// <summary>Run the effects; returns the " → targets" part of the log.</summary>
+    private static string Run(GameState g, int seat, GameCard source, Ability ab, int[][] picked, int seed, int x, int? eventCard, int? eventSeat = null, int turn = 0)
+    {
+        var targets = TargetsText(g, seat, source, ab, picked); // before anything moves
         // Diffusion Sliver: targeting an opponent's Sliver costs {2} more, or it is countered.
         if (TargetTax(g, seat, ab, picked) is { } countered) return countered;
         // Clown Car: "roll X six-sided dice" as it enters: the X it was cast with.
@@ -2071,7 +2090,7 @@ public static partial class Rules
             TriggerTurn = turn == 0 ? g.Turn : turn };
         ctx.Run(ab.Effects);
         CheckDeaths(g, ctx.Touched);
-        return names.Count == 0 ? "" : Strings.Get("log.rules.targets", new { names = string.Join(Strings.Get("list.comma"), names) });
+        return targets;
     }
 
     public static int CountX(GameState g, int seat, XCount x, GameCard? source = null)

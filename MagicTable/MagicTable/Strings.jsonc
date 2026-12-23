@@ -302,8 +302,9 @@
     // The stack panel (phone and table)
     "stack.heading": "The stack ({n})",
     "stack.by": "cast by {name}",
+    "stack.abilityBy": "ability used by {name}",
     "stack.next": "Resolves next",
-    "stack.under": "Waits under the spell above it",
+    "stack.under": "Waits under what is above it",
     "stack.waitingOn": "Waiting for {names} to pass",
     "stack.allPassed": "Everyone passed: resolve it",
     "stack.noResponse": "Nobody responded: resolve it",
@@ -314,18 +315,18 @@
     "stack.pass": "Let it resolve",
     "stack.youPassed": "You let it resolve",
     "stack.respond": "✋ Wait, I want to respond",
-    "stack.youResponding": "You're responding: cast an instant (or a flash card) from your hand, it goes on top. Or let it resolve.",
+    "stack.youResponding": "You're responding: cast an instant (or a flash card) from your hand or use an ability, it goes on top. Or let it resolve.",
     "stack.respondHelp": "It resolves in {s}s unless you want to respond.",
-    "stack.respondHelpLate": "Its caster can resolve it now unless you want to respond.",
+    "stack.respondHelpLate": "Its player can resolve it now unless you want to respond.",
     // The table: a button for each other player
     "stack.tableRespond": "✋ {name}",
     "stack.tableAllow": "✓ {name}: let it resolve",
     "stack.tableHelp": "Tap your name to respond",
     "error.cast.stackNotEmpty": "{top} is still on the stack: only instants and flash cards can be cast until it resolves ({card} after that)",
     "error.cast.splitSecond": "{top} has split second: no other spells can be cast until it resolves ({card} after that)",
-    "error.stack.passNotTop": "That spell isn't on top of the stack any more",
-    "error.stack.passOwn": "It's your own spell: resolve it when nobody wants to respond",
-    "error.stack.notTop": "{top} was cast after {card}, so it resolves first (the stack: last in, first out)",
+    "error.stack.passNotTop": "That isn't on top of the stack any more",
+    "error.stack.passOwn": "It's your own: resolve it when nobody wants to respond",
+    "error.stack.notTop": "{top} was cast or used after {card}, so it resolves first (the stack: last in, first out)",
     // The same button when it opens a menu first (targets to pick, mana to pay with)
     "hint.doMenu": "Choose… ▸",
     "hint.skip": "Skip",
@@ -385,6 +386,9 @@
     "rules.discardOrLand.other": "Discard {n} cards, or one land card",
     "choice.Top": "Choose {what}",
     "choice.Spell": "Choose {what} (one waiting to resolve)",
+    "choice.Ability": "Choose {what} (one waiting to resolve)",
+    // An ability waiting to resolve, to pick for "counter target activated ability"
+    "choice.abilityOf": "{card}: {text}",
     "choice.CreatureType": "Choose {what}",
     "choice.Color": "Choose {what}",
     "choice.Mode": "Choose {what}",
@@ -1641,7 +1645,11 @@
     "log.rules.resolved": "{player} resolved {card}: {text}{targets}",
     // Rules engine: an activated ability was used
     "log.rules.activated": "{player} used {card}: {text}{targets}",
-    // Part of the two above: what was chosen
+    // ... and waits on the stack, because another player could counter it
+    "log.rules.activatedWaits": "{player} uses {card}: {text}{targets} (on the stack)",
+    // It resolves, but everything it targeted is gone
+    "log.rules.targetsGone": "{player}'s {card} ability does nothing, its target is gone: {text}",
+    // Part of these: what was chosen
     "log.rules.targets": " → {names}",
     // A trigger or spell was skipped
     "log.rules.skipped": "{player} skipped {card}'s ability",
@@ -1847,6 +1855,7 @@
     // Grave Betrayal: {card} comes back at the next end step
     "log.rules.delayed": "{card} returns at the beginning of the next end step",
     "log.rules.countered": "{card} was countered",
+    "log.rules.abilityCountered": "{card}'s ability was countered: {text}",
     "log.rules.cantBeCountered": "{card} can't be countered",
     "log.rules.replicated": "replicated {n} times",
     "log.rules.afflict": "{card}'s afflict: {player} loses {n} life",

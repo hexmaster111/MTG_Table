@@ -20,7 +20,7 @@ public enum TriggerEvent { Enters, Dies, Attacks, LeavesBattlefield, Upkeep, End
     MainPhase, BeginCombat, Monstrous, Graveyarded, PlayerAttacked, LevelUp, LeavesGraveyard, UpkeepPaid, UpkeepUnpaid, CoinWon, CoinLost, ManifestsDread, Explores, Foretells, ManaSpent }
 
 [JsonConverter(typeof(JsonStringEnumConverter<ChoiceKind>))]
-public enum ChoiceKind { Card, Player, AnyTarget, Library, Top, Spell, CreatureType, Color, Mode }
+public enum ChoiceKind { Card, Player, AnyTarget, Library, Top, Spell, CreatureType, Color, Mode, Ability }
 
 /// <summary>Which cards a phrase means: "nonartifact, nonblack creature", "Zombie creature", "basic land", "creature
 /// card with mana value 3 or less". <see cref="Types"/>: all of them must be in the type line, or any one when the
@@ -283,6 +283,8 @@ public sealed record ChoiceSpec(ChoiceKind Kind, string Prompt, CardFilter Filte
 {
     /// <summary>Only cards with a counter on them (Fain: "Remove a counter from a creature you control").</summary>
     public bool WithCounters { get; init; }
+    /// <summary>Ability choices: which waiting abilities.</summary>
+    public AbilityTarget? Abilities { get; init; }
     /// <summary>Proliferate: players with counters (poison, energy) too.</summary>
     public bool PlayersWithCounters { get; init; }
     /// <summary>Library choices: graveyard cards too (The Hunger Tide Rises: "your library and/or graveyard").</summary>

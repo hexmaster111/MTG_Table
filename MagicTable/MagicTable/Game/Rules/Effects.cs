@@ -33,6 +33,7 @@ public sealed class EffectContext
     public int TriggerTurn; // the turn a trigger triggered in (see PendingTrigger.Turn)
     public readonly HashSet<int> Touched = []; // cards hurt, checked for dying afterwards
     public readonly List<GameCard> Created = []; // tokens made so far ("that token")
+    public readonly Dictionary<int, int> CounteredAbilities = []; // option id -> its controller's seat ("its controller")
     /// <summary>"If you do": the thing before wasn't done, so the rest isn't either.</summary>
     public bool Stopped;
     /// <summary>Not null: a question was asked in the middle (dredge instead of drawing), and these effects wait for its
@@ -100,7 +101,7 @@ public sealed class EffectContext
         Who.EachPlayer => G.Players,
         Who.Target => Slot(slot).Where(id => id < 0).Select(id => G.Player(-id)),
         // "that creature's controller" when it has just been destroyed: as it last was (Unlicensed Disintegration).
-        Who.ControllerOf => Slot(slot).Where(id => id > 0).Select(id => G.TryFind(id) is { } f
+        Who.ControllerOf => Slot(slot).Where(id => id > 0).Select(id => CounteredAbilities.TryGetValue(id, out var abilitySeat) ? G.Player(abilitySeat) : G.TryFind(id) is { } f
             ? f.Zone == Zone.Battlefield || f.Card.LastController is not { } last ? f.Player : G.Player(last)
             : G.GoneTokens.GetValueOrDefault(id)?.LastController is { } gone ? G.Player(gone) : null).OfType<GamePlayer>(),
         // MacCready: "its controller" (of the creature that attacked).
@@ -2045,7 +2046,8 @@ public record ReturnEventEffect(int Counters) : Effect
     }
 }
 
-/// <summary>"Counter target spell": the spell picked (one waiting to resolve) doesn't; it stays in the graveyard.</summary>
+/// <summary>"Counter target spell": the spell picked (one waiting to resolve) doesn't; it stays in the graveyard. An
+/// ability picked (<see cref="AbilityTarget"/>) is just gone.</summary>
 public record CounterSpellEffect(int Slot) : Effect
 {
     /// <summary>Hinder: "put that card on your choice of the top or bottom of its owner's library instead": the mode
@@ -2058,6 +2060,12 @@ public record CounterSpellEffect(int Slot) : Effect
     {
         foreach (var id in x.Slot(Slot))
         {
+            if (AbilityTarget.Find(x.G, id) is { } ability)
+            {
+                x.CounteredAbilities[id] = ability.Seat;
+                Rules.CounterAbility(x.G, ability);
+                continue;
+            }
             // Root Sliver: "Sliver spells can't be countered".
             if (x.G.TryFind(id) is { } uf && Rules.Uncounterable(x.G, uf.Card))
             {

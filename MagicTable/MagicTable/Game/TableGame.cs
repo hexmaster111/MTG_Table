@@ -160,14 +160,14 @@ public record GameSnapshot(
     int[]? AttackSheet = null, // seats whose phone has the Attack sheet open (TableGame.SetBrowsing "attack")
     IReadOnlyDictionary<int, string>? BrowsingKind = null); // SeatIndex -> the kind behind Browsing ("search", "card", ...)
 
-/// <summary>A spell on the stack. <paramref name="Passed"/>: the other players (not its caster) who said they let it
+/// <summary>A spell or activated ability (<paramref name="Ability"/>) on the stack. <paramref name="Passed"/>: the other players (not its caster) who said they let it
 /// resolve; <paramref name="Responding"/>: those who said "wait, I want to respond" (it can't resolve until they let it
 /// or their response goes on top); <paramref name="Waiting"/>: those who said neither. Only the top one can resolve.</summary>
 /// <param name="WaitMs">The top one: how long until its caster may resolve it without the waiting players passing
 /// (<see cref="TableGame.StackGrace"/> after it went on top), 0 once that's over.</param>
 /// <param name="CanResolve">The top one, nobody responding, and everyone passed or the grace time is over.</param>
 public record StackView(int PendingId, int Seat, string Name, CardView? Card, string Text, bool Top, int[] Passed, int[] Waiting,
-    int[] Responding, int WaitMs, bool CanResolve);
+    int[] Responding, int WaitMs, bool CanResolve, bool Ability = false);
 
 /// <summary>The latest dice roll or coin flip (Sides 2), for the table's dice animation.</summary>
 /// <param name="Open">Still out on the table (nobody has put it away): a table opened now shows it too.</param>
@@ -455,9 +455,9 @@ public static class TableGame
             var waiting = others.Where(s => !passed.Contains(s) && !responding.Contains(s)).ToArray();
             var resp = others.Where(responding.Contains).ToArray();
             var top = i == 0;
-            return new StackView(t.Id, t.Seat, t.Name, g.TryFind(t.SourceCardId) is { } f ? View(g, f.Card, viewer) : null, Rules.Short(t.Of.Text), top,
+            return new StackView(t.Id, t.Seat, t.Name, g.TryFind(t.SourceCardId) is { } f ? View(g, f.Card, viewer) : null, Rules.Short(t.Of.Text) + t.Activated?.Targets, top,
                 others.Where(passed.Contains).ToArray(), waiting, resp, top && waiting.Length > 0 ? waitMs : 0,
-                top && resp.Length == 0 && (waiting.Length == 0 || waitMs == 0));
+                top && resp.Length == 0 && (waiting.Length == 0 || waitMs == 0), t.Activated != null);
         }).ToArray();
     }
 
