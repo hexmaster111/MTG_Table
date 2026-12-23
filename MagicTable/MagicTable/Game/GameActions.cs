@@ -1343,6 +1343,8 @@ public record CastAction(int CardId, int X = 0, bool Suspend = false, int Kicks 
             return new Plan(pay, 0, false, true);
         }
         var flashback = zone == Zone.Graveyard && card.Info.Flashback != null;
+        var flashbackExtra = flashback ? card.Info.FlashbackExtra : null;
+        if (flashbackExtra != null) Flashbacks.Check(g, p, card, flashbackExtra);
         var escape = Escapes(g, seat, from, zone, card);
         if (escape && from.Graveyard.Count(c => c != card) < card.Info.Escape!.Exile)
             throw new GameRuleException(Strings.Get("error.cast.escapeCards", new { card = name, n = card.Info.Escape.Exile }));
@@ -1371,7 +1373,7 @@ public record CastAction(int CardId, int X = 0, bool Suspend = false, int Kicks 
             return new Plan(new ManaPayment.Payment([], 0), 0, false) { FreeBy = monolith.CardId };
         var sources = ManaPayment.Sources(g, p, card, card);
         if (card.Info.Keywords.Contains("convoke")) sources = ManaPayment.WithConvoke(g, p, sources);
-        var payment = ManaPayment.Pay(cost, ManaPayment.Only(sources, only), p.Life - (evoked?.Life ?? 0))
+        var payment = ManaPayment.Pay(cost, ManaPayment.Only(sources, only), p.Life - (evoked?.Life ?? 0) - (flashbackExtra?.Life ?? 0))
             ?? throw new GameRuleException(only != null ? Strings.Get("error.cast.pickedCantPay", new { card = name }) : Strings.Get("error.cast.cantAfford", new
             {
                 card = name,
@@ -1430,6 +1432,7 @@ public record CastAction(int CardId, int X = 0, bool Suspend = false, int Kicks 
             g.Notes.Add(Strings.Get("log.rules.evoked", new { cost = card.Info.Evoke!.Text }));
             Evoking.PayExtra(g, Seat, card, card.Info.Evoke);
         }
+        if (zone == Zone.Graveyard && card.Info is { Flashback: not null, FlashbackExtra: { } flashbackExtra }) Flashbacks.Pay(g, Seat, card, flashbackExtra);
         if (Kicks > 0 && !replicate && Rules.KickerOf(g, Seat, card) is { Extra: not null } xk) Rules.PayKickerExtra(g, p, card, xk);
         // Escape (Desdemona): exiling other cards from the graveyard is part of the cost.
         // Escape (Woe Strider): its own escape cost, the same way.

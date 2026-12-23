@@ -536,7 +536,7 @@ function hintsHtml(hints, offset = 0) {
             : h.kind === 'morph' ? h.cardIds.map(hintCard).filter(c => c?.morph).map(c =>
             `<button data-hint-morph="${c.cardId}">${esc(c.name)}</button>`).join('')
             : h.cardIds.map(hintCard).filter(Boolean).map(c => castPrepared(c) ? preparedSpell(c) : c).map(c =>
-            `<button class="primary" data-hint-cast="${c.cardId}">${esc(c.name)}${c.manaCost ? ` <span class="small">${esc(c.manaCost)}</span>` : ''}</button>`).join('');
+            `<button class="primary" data-hint-cast="${c.cardId}">${esc(c.name)}${c.flashback || c.manaCost ? ` <span class="small">${esc(c.flashback?.cost ?? c.manaCost)}</span>` : ''}</button>`).join('');
         const button = { mulligan: 'hint.mulliganDo', untap: 'action.untapAll', draw: 'action.draw', pass: 'game.nextTurn', combat: 'hint.combatDeal' }[h.kind];
         // Untap and draw: the start of the turn, easy to forget; they stand out.
         const urgent = h.kind === 'untap' || h.kind === 'draw' ? ' reminder' : '';

@@ -1831,6 +1831,8 @@ public static partial class Rules
             throw new GameRuleException(Strings.Get("error.stack.notTop", new { card = p.Name, top = top.Name }));
         if (!skip && Buybacks.Unpaid(g, p) is { } unpaid)
             throw new GameRuleException(Strings.Get("error.rules.buybackFirst", new { card = p.Name, cost = unpaid.Of.Text }));
+        if (!skip && Flashbacks.Unpaid(g, p) is { } flashback)
+            throw new GameRuleException(Strings.Get("error.rules.buybackFirst", new { card = p.Name, cost = flashback.Of.Text }));
         var chooser = g.Name(seat);
         seat = p.Seat; // Imp's Mischief: picked by another player, still its controller's
         var ab = p.Of;

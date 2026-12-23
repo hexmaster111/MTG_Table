@@ -50,6 +50,26 @@
       "flashback"
     ],
     "colors": "B",
-    "manaValue": 4
+    "manaValue": 4,
+    "flashback": "",
+    "flashbackExtra": {
+      "text": "Sacrifice three creatures",
+      "pick": {
+        "kind": "card",
+        "prompt": "sacrifice three creatures",
+        "filter": {
+          "types": [
+            "creature"
+          ],
+          "noneOf": [],
+          "colors": "",
+          "notColors": ""
+        },
+        "zone": "battlefield",
+        "whose": "you",
+        "min": 3,
+        "max": 3
+      }
+    }
   }
 }

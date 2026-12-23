@@ -65,7 +65,7 @@ public static class Advisor
                 ByHand = ab.ByHand,
                 Blocked = Rules.Above(g, t) is { } top
                     ? Strings.Get("error.stack.notTop", new { card = t.Name, top = top.Name })
-                    : Buybacks.Unpaid(g, t) is { } unpaid ? Strings.Get("error.rules.buybackFirst", new { card = t.Name, cost = unpaid.Of.Text }) : null,
+                    : (Buybacks.Unpaid(g, t) ?? Flashbacks.Unpaid(g, t)) is { } unpaid ? Strings.Get("error.rules.buybackFirst", new { card = t.Name, cost = unpaid.Of.Text }) : null,
                 // A commander that went to the command zone: "Graveyard" / "Exile" or "Command zone", not "Do it" / "Skip".
                 DoText = ab.Effects is [CommanderStayEffect cs] ? Strings.Get($"rules.commanderStayDo.{cs.To}")
                     : ab.Effects is [CumulativePayEffect] ? Strings.Get("rules.cumulativeDo") : null,

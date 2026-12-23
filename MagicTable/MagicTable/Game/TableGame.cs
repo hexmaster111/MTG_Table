@@ -63,11 +63,15 @@ public record CardView(
     ForetellView? Foretell = null, // its owner, in hand: foretelling it
     EvokeView? Evoke = null, // its owner, in hand / command zone: casting it for its evoke cost
     FaceUpView? Morph = null, // its owner, in hand / command zone: casting it face down
+    FlashbackView? Flashback = null, // graveyard: what casting it from there costs
     string? TapsFor = null); // mana it makes for only tapping it, when some of Produces costs mana (Twilight Mire "C"; null: all of it)
 
 /// <summary>Casting a card for its evoke cost (Game/Rules/Evoke.cs): the cost as written, the mana in it ("" if none), why it
 /// can't be done now (null: it can), and the mana the game would tap.</summary>
 public record EvokeView(string Cost, string Mana, string? Blocked = null, int[]? PayWith = null);
+
+/// <summary>A flashback cost: as written ("{1}{U}, Pay 3 life"), and the mana in it ("" if none).</summary>
+public record FlashbackView(string Cost, string Mana);
 
 /// <summary>Foretelling a card from the hand (Game/Rules/Foretell.cs): what that costs, why it can't be done now (null: it
 /// can), and the mana the game would tap.</summary>
@@ -753,6 +757,7 @@ public static class TableGame
             c.Foretold, controller == null && viewer == c.Owner ? ForetellOf(g, c) : null,
             controller == null && viewer == c.Owner ? EvokeOf(g, c) : null,
             controller == null && viewer == c.Owner ? MorphOf(g, c) : null,
+            controller == null && !hidden && c.Info.Flashback is { } fb && g.TryFind(c.CardId) is { Zone: Zone.Graveyard } ? new FlashbackView(c.Info.FlashbackExtra?.Text ?? fb, fb) : null,
             hidden || c.Info.FreeMana == null ? null : ManaPayment.Produces(c, ManaPayment.AllLandTypes(g), free: true));
     }
 

@@ -589,3 +589,8 @@ Heartwood Dryad
 Aetherflame Wall
 Aether Web
 Shadowstorm
+Deep Analysis
+Dread Return
+Battle Screech
+Lava Dart
+Twinned Vision

@@ -408,6 +408,8 @@
     "rules.kickerCost": "Kicker: {cost}",
     // The same for a buyback cost ("Buyback—Sacrifice a land")
     "rules.buybackCost": "Buyback: {cost}",
+    // The same for a flashback cost ("Flashback—Sacrifice three creatures")
+    "rules.flashbackCost": "Flashback: {cost}",
     // Explore, a nonland card was revealed: the question that waits for the creature's controller
     "rules.explore": "{creature} explores: put {card} back on top of your library or into your graveyard",
     "rules.exploreWhere": "where {card} goes",
@@ -1906,6 +1908,8 @@
     "log.rules.fellOff": "{card} fell off {host} (protection from {what})",
     // Evoke: cast for another cost ({cost} may be words: "Exile a green card from your hand"), then sacrificed as it enters
     "action.evoke": "Evoke {cost}",
+    // Casting a card from the graveyard for its flashback cost ({cost} may have words: "{1}{U}, Pay 3 life")
+    "action.flashback": "Flashback {cost}",
     "hint.evoke": "You can evoke (it's sacrificed when it enters):",
     "error.evoke.none": "{card} doesn't have evoke",
     "error.evoke.notFromHere": "{card} can't be cast for its evoke cost from there",
@@ -2162,7 +2166,8 @@
     "error.cast.afterCombatDamage": "{card} can only be cast before the combat damage step",
     "error.cast.kickerExtra": "Can't kick it: {cost}",
     "error.cast.buybackExtra": "Can't pay its buyback: {cost}",
-    // Resolving a spell before its buyback's other cost was picked ("Buyback: Sacrifice a land")
+    "error.cast.flashbackExtra": "Can't pay {card}'s flashback cost: {cost}",
+    // Resolving a spell before its buyback's or flashback's other cost was picked ("Buyback: Sacrifice a land")
     "error.rules.buybackFirst": "First pay for {card} ({cost})",
     // Cast: a land on someone else's turn
     "error.cast.landNotYourTurn": "Lands can only be played on your own turn. Use Play to put it out anyway.",

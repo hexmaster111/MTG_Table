@@ -41,6 +41,8 @@ public static partial class Parser
         /// <summary>"Foretell {cost}".</summary>
         public string? Foretell { get; init; }
         public EscapeInfo? Escape { get; init; }
+        /// <summary>"Flashback—{1}{U}, Pay 3 life" (its mana is <see cref="Flashback"/>).</summary>
+        public FlashbackExtra? FlashbackExtra { get; init; }
         /// <summary>"Evoke {cost}".</summary>
         public EvokeInfo? Evoke { get; init; }
         /// <summary>"Morph {cost}", "Megamorph {cost}".</summary>
@@ -76,6 +78,7 @@ public static partial class Parser
         List<string> keywords = [];
         string manaUnits = "";
         string? flashback = null;
+        FlashbackExtra? flashbackExtra = null;
         var sacForMana = false;
         if (string.IsNullOrWhiteSpace(text)) return new Parsed([], [], "", null, false);
 
@@ -215,6 +218,12 @@ public static partial class Parser
             {
                 keywords.Add("evoke");
                 evoke = evo;
+                continue;
+            }
+            if (FlashbackExtraOf(line) is { } fbx)
+            {
+                keywords.Add("flashback");
+                (flashback, flashbackExtra) = fbx;
                 continue;
             }
             if (MorphOf(line) is { } mor)
@@ -590,7 +599,7 @@ public static partial class Parser
         }
         return new Parsed(abilities.ToArray(), keywords.Where((k, i) => EachInstanceCounts.Contains(k) || keywords.IndexOf(k) == i).ToArray(), manaUnits, flashback, sacForMana)
         {
-            Suspend = suspend, Foretell = foretell, Evoke = evoke, Morph = morph, Escape = escape is { Cost: not "" } ? escape : null, Kicker = kicker, ManaPerCounter = manaPerCounter, ManaWithoutTap = manaNoTap, Miracle = miracle, Dredge = dredge, LifeColors = lifeColors, ManaFromLands = manaFromLands, PaidManaLines = paidMana.ToArray(),
+            FlashbackExtra = flashbackExtra, Suspend = suspend, Foretell = foretell, Evoke = evoke, Morph = morph, Escape = escape is { Cost: not "" } ? escape : null, Kicker = kicker, ManaPerCounter = manaPerCounter, ManaWithoutTap = manaNoTap, Miracle = miracle, Dredge = dredge, LifeColors = lifeColors, ManaFromLands = manaFromLands, PaidManaLines = paidMana.ToArray(),
             SpendOnly = spendOnly, SpendOnlyMana = spendOnly != null ? spendOnlyForetell ?? "*" : "", SpendOnlyChosenType = spendOnlyChosenType, SpendOnlyUncounterable = spendOnlyUncounterable,
             SpendOnlyForetell = spendOnlyForetell != null,
             AffinityFor = affinityFor, FreeIfCommander = freeIfCommander, BeforeCombatDamage = beforeCombatDamage,

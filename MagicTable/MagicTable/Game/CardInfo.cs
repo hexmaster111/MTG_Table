@@ -39,8 +39,11 @@ public record CardInfo(string Type, string? Power = null, string? Toughness = nu
     /// comes from an activated ability (<see cref="Ability.PaidMana"/>).</summary>
     public string? FreeMana { get; init; }
 
-    /// <summary>Flashback mana cost, if it has one.</summary>
+    /// <summary>Flashback mana cost, if it has one ("" when it is all something else: <see cref="FlashbackExtra"/>).</summary>
     public string? Flashback { get; init; }
+
+    /// <summary>"Flashback—{1}{U}, Pay 3 life": the flashback cost that isn't only mana (<see cref="Flashbacks"/>).</summary>
+    public FlashbackExtra? FlashbackExtra { get; init; }
 
     /// <summary>"Suspend 3—{0}": time counters and the cost to suspend it from the hand.</summary>
     public SuspendInfo? Suspend { get; init; }
@@ -122,7 +125,7 @@ public record CardInfo(string Type, string? Power = null, string? Toughness = nu
         var p = Parser.Parse(name, FrontType, text);
         return this with
         {
-            Abilities = p.Abilities, Keywords = p.Keywords, ManaUnits = p.ManaUnits, Flashback = p.Flashback,
+            Abilities = p.Abilities, Keywords = p.Keywords, ManaUnits = p.ManaUnits, Flashback = p.Flashback, FlashbackExtra = p.FlashbackExtra,
             StationCreature = Power != null ? p.StationCreature : 0,
             FreeMana = p.PaidManaLines.Length == 0 ? null
                 : ManaOf(FrontType, string.Join("\n", (text ?? "").Split('\n').Where(l => !p.PaidManaLines.Contains(Parser.StripReminder(l).Trim())))),

@@ -468,6 +468,8 @@ public sealed record Ability(AbilityKind Kind, string Text, Effect[] Effects, bo
     public int Station { get; init; }
     /// <summary>Done when it is skipped instead (Craig Boone: the creature takes the damage if its controller doesn't).</summary>
     public Effect[]? OnSkip { get; init; }
+    /// <summary>A waiting pick that pays for casting its source: the spell can't resolve before it (<see cref="Flashbacks.Unpaid"/>).</summary>
+    public bool SpellCost { get; init; }
     /// <summary>A secret vote: what was picked isn't said in the log.</summary>
     public bool Secret { get; init; }
     public bool Searches => Effects.Any(e => e is SearchEffect);

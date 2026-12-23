@@ -42,10 +42,14 @@
       }
     ],
     "keywords": [
-      "flashback",
-      "pay"
+      "flashback"
     ],
     "colors": "U",
-    "manaValue": 4
+    "manaValue": 4,
+    "flashback": "{1}{U}",
+    "flashbackExtra": {
+      "text": "{1}{U}, Pay 3 life",
+      "life": 3
+    }
   }
 }

@@ -508,6 +508,9 @@ export function castAction(card, { payCost = false, half, evoke = false, faceDow
         const h = halvesOf(card)[half];
         card = { ...card, name: h.name, manaCost: h.cost, maxX: half ? null : card.maxX, kicker: half ? null : card.kicker };
     }
+    // In a graveyard: cast for its flashback cost.
+    const flashback = card.flashback?.cost;
+    if (flashback) card = { ...card, manaCost: card.flashback.mana, suspend: null };
     const land = isLand(card);
     // No mana cost but suspend (Mox Tantalite): casting it from the hand is suspending it.
     if (!land && !card.manaCost && card.suspend != null) return suspendAction(card);
@@ -518,6 +521,7 @@ export function castAction(card, { payCost = false, half, evoke = false, faceDow
         label: card.split ? `${t('action.castHalf', { half: card.name })}${card.manaCost ? ` ${card.manaCost}` : ''}`
             : land ? t('action.playLand')
             : free ? t('action.castFree', { source: card.freeBy })
+            : flashback ? t('action.flashback', { cost: flashback })
             : payCost ? t('action.castPaying', { cost: card.manaCost ?? '' })
             : `${t('action.cast')}${card.manaCost ? ` ${card.manaCost}` : ''}`,
         run: async seat => {
