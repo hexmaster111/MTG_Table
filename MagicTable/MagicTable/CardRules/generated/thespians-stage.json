@@ -16,11 +16,34 @@
         "text": "{2}, {T}: This land becomes a copy of target land, except it has this ability.",
         "effects": [
           {
-            "effect": "byHand",
-            "text": "This land becomes a copy of target land, except it has this ability."
+            "effect": "becomeCopy",
+            "who": {
+              "self": true
+            },
+            "of": {
+              "slot": 0
+            },
+            "keepsAbility": true
           }
         ],
-        "choices": [],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target land",
+            "filter": {
+              "types": [
+                "land"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
         "cost": {
           "mana": "{2}",
           "tap": true

@@ -729,6 +729,7 @@ public record NextTurnAction : GameAction
             var n = 0;
             foreach (var a in g.AttachedTo(p, c).OrderBy(a => a.Z).Reverse().ToList()) g.TuckUnder(a, c, n++);
         }
+        Rules.EndCopies(g, l => l.EndOfTurn);
         // The next player still in the game (everyone out: the next one anyway).
         var seats = g.Players.Select(p => p.Seat).ToList();
         var i = seats.IndexOf(g.ActiveSeat);
@@ -745,6 +746,9 @@ public record NextTurnAction : GameAction
             c.GoadedBy.Remove(g.ActiveSeat);
             if (c.UnblockableUntil == g.ActiveSeat) c.UnblockableUntil = 0;
         }
+        // Shapesharer: a copy "until your next turn"; that of a player who is out ends when their turn would have come.
+        var begun = Enumerable.Range(1, seats.Count).Select(k => seats[(i + k) % seats.Count]).TakeWhile(s => s != g.ActiveSeat).Append(g.ActiveSeat).ToHashSet();
+        Rules.EndCopies(g, l => begun.Contains(l.Seat));
         // Bruse Tarl: "you may cast it until the end of your next turn": this turn too, the last one if it is theirs.
         foreach (var c in g.Players.SelectMany(p => p.Exile).Where(c => c.PlayableNextTurnOf != 0))
         {
@@ -795,6 +799,7 @@ public record CopyAction(int CardId) : GameAction
         copy.CardId = g.NextCardId++;
         copy.IsToken = true;
         copy.Printed = null;
+        copy.CopyLayers.Clear(); // what it is now, for good
         copy.IsCommander = false;
         copy.TimesCast = 0;
         copy.Tapped = copy.Prepared = copy.Masked = false;

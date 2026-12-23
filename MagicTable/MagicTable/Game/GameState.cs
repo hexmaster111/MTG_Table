@@ -145,17 +145,53 @@ public sealed class GameCard
     /// copied card's until it leaves the battlefield. Null for a token, which is gone then anyway.</summary>
     public PrintedCard? Printed;
 
-    /// <summary>It becomes a copy of <paramref name="of"/> as printed (not its counters, or what effects do to it).</summary>
-    public void BecomeCopy(GameCard of, CopyException[] except)
+    /// <summary>While a copy effect that ends is on it (<see cref="BecomeCopyEffect"/>): what it was before the first of
+    /// those, then what each made it, oldest first. Else empty.</summary>
+    public List<CopyLayer> CopyLayers = [];
+
+    /// <summary>What a copy of it is: what it really is, with the keywords a token was made with.</summary>
+    private CardInfo Copiable => IsToken && AnimatedKeywords.Length > 0 && !(AnimatedForever && Animated != null)
+        ? Real with { Keywords = [.. Real.Keywords.Union(AnimatedKeywords)] } : Real;
+
+    /// <summary>It becomes a copy of <paramref name="of"/> as printed (not its counters, or what effects do to it), until
+    /// the end of the turn, the next turn of <paramref name="seat"/>, or for good.</summary>
+    public void BecomeCopy(GameCard of, CopyException[] except, CopyUntil until = CopyUntil.Forever, int seat = 0)
     {
-        if (!IsToken) Printed ??= new PrintedCard(Id, Real);
         // A face-down card is a nameless 2/2: what it really is isn't given away.
-        var info = of.FaceDown ? CardInfo.FaceDown : of.Real;
+        var info = of.FaceDown ? CardInfo.FaceDown : of.Copiable;
         foreach (var e in except) info = e.On(info);
+        if (until == CopyUntil.Forever) CopyLayers.Clear();
+        else if (CopyLayers.Count == 0) CopyLayers.Add(new CopyLayer(Id, Copiable, Transformed, Printed));
+        // The keywords a token was made with are part of what it was.
+        if (IsToken && !(AnimatedForever && Animated != null)) AnimatedKeywords = [];
+        if (!IsToken) Printed ??= new PrintedCard(Id, Real);
         if (!of.FaceDown) (Id, Transformed) = (of.Id, of.Transformed);
-        if (of.IsToken && !of.FaceDown) AnimatedKeywords = of.AnimatedForever && of.Animated != null ? [] : of.AnimatedKeywords;
-        if (TrueInfo != null) TrueInfo = info;
-        else Info = info;
+        SetReal(info);
+        if (until != CopyUntil.Forever)
+            CopyLayers.Add(new CopyLayer(Id, info, Transformed, Printed, until == CopyUntil.EndOfTurn, until == CopyUntil.YourNextTurn ? seat : 0));
+    }
+
+    /// <summary>The copy effects for which <paramref name="ends"/> is true end. True if it is something else now.</summary>
+    public bool EndCopies(Func<CopyLayer, bool> ends)
+    {
+        if (CopyLayers.Count == 0) return false;
+        var top = CopyLayers[^1];
+        CopyLayers.RemoveAll(l => (l.EndOfTurn || l.Seat != 0) && ends(l));
+        var now = CopyLayers[^1];
+        if (CopyLayers.Count == 1) CopyLayers.Clear();
+        if (ReferenceEquals(now, top)) return false;
+        (Id, Transformed, Printed) = (now.Id, now.Transformed, now.Printed);
+        SetReal(now.Info);
+        return true;
+    }
+
+    /// <summary>What it really is, under what an effect makes of it (Turn to Frog); its abilities are others now.</summary>
+    private void SetReal(CardInfo real)
+    {
+        if (TrueInfo != null) TrueInfo = real;
+        else Info = real;
+        OnceTurns.Clear();
+        Activations.Clear();
     }
 
     /// <summary>Lignify, Darksteel Mutation: the aura that makes <see cref="Info"/> what it is (with <see cref="TrueInfo"/>
@@ -410,6 +446,7 @@ public sealed class GameCard
         c.Boosts = [..Boosts];
         c.ModesUsed = [..ModesUsed];
         c.TempKeywords = [..TempKeywords];
+        c.CopyLayers = [..CopyLayers];
         c.GoadedBy = [..GoadedBy];
         c.BlockedBy = [..BlockedBy];
         c.CrewedBy = [..CrewedBy];
@@ -426,6 +463,7 @@ public sealed class GameCard
     {
         if (TrueInfo is { } real) (Info, TrueInfo) = (real, null);
         if (Printed is { } printed) (Id, Info, Printed) = (printed.Id, printed.Info, null);
+        CopyLayers.Clear();
         BecameBy = null;
         Tapped = faceDown = Transformed = Docked = Crewed = HomeDocked = PlacedByHand = Monstrous = Prepared = Manifested = Masked = UnmaskedByTapping = Evoked = false;
         Animated = null;

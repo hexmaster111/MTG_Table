@@ -348,6 +348,7 @@ public sealed class EffectContext
 [JsonDerivedType(typeof(EntersPreparedEffect), "entersPrepared")]
 [JsonDerivedType(typeof(EntersAsCopyEffect), "entersAsCopy")]
 [JsonDerivedType(typeof(EnterAsCopyOfEffect), "enterAsCopyOf")]
+[JsonDerivedType(typeof(BecomeCopyEffect), "becomeCopy")]
 [JsonDerivedType(typeof(EnterAsItIsEffect), "enterAsItIs")]
 [JsonDerivedType(typeof(PrepareEffect), "prepare")]
 [JsonDerivedType(typeof(ExploreEffect), "explore")]

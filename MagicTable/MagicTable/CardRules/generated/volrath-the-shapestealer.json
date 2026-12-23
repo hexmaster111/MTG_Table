@@ -57,11 +57,42 @@
         "text": "{1}: Until your next turn, Volrath becomes a copy of target creature with a counter on it, except it's 7/5 and it has this ability.",
         "effects": [
           {
-            "effect": "byHand",
-            "text": "Until your next turn, Volrath becomes a copy of target creature with a counter on it, except it's 7/5 and it has this ability."
+            "effect": "becomeCopy",
+            "who": {
+              "self": true
+            },
+            "of": {
+              "slot": 0
+            },
+            "until": "yourNextTurn",
+            "except": [
+              {
+                "power": "7",
+                "toughness": "5"
+              }
+            ],
+            "keepsAbility": true
           }
         ],
-        "choices": [],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature with a counter on it",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "withCounter": "*"
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
         "cost": {
           "mana": "{1}"
         }

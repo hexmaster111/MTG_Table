@@ -183,6 +183,7 @@ public static class GameApi
             IfControlAtMostEffect ca => ca.Then, IfPowerEffect pw => pw.Then, WatchCombatDamageEffect wc => wc.Then, UnlessPaysEffect up => up.Else, AsSeatEffect a => a.Inner, PlayerMayEffect pm => pm.Then.Effects,
             EndureEffect en => [en.Spirit], CumulativeUpkeepEffect cu => cu.Pay ?? [], EchoEffect eo => eo.Pay ?? [],
             GrantAbilityEffect ga => ga.Granted.SelectMany(a => a.Effects).ToArray(),
+            BecomeCopyEffect bc => bc.Except.SelectMany(e => e.Abilities).SelectMany(a => a.Effects).ToArray(),
             EntersAsCopyEffect ec => ec.Except.SelectMany(e => e.Abilities).SelectMany(a => a.Effects).ToArray(),
             _ => [],
         };

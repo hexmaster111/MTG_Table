@@ -184,6 +184,7 @@ public static partial class Parser
     {
         if (FaceDownClause(s, st) is { } faceDown) return faceDown;
         if (ExploreClause(s, st) is { } explore) return explore;
+        if (BecomesCopyClause(s, st) is { } becomesCopy) return becomesCopy;
         Match m;
         var self = st.Self;
         int N(string w) => w.Equals("X", StringComparison.OrdinalIgnoreCase) ? -1 : Number(w) ?? 1;

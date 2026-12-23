@@ -1947,6 +1947,10 @@
     "log.rules.prevented": "damage to {card} was prevented (a +1/+1 counter came off)",
     "log.rules.protected": "damage to {card} was prevented (protection from {what})",
     // Clone, Copy Enchantment
+    "log.rules.becomesCopy.Forever": "{card} becomes a copy of {copied}",
+    "log.rules.becomesCopy.EndOfTurn": "{card} becomes a copy of {copied} until end of turn",
+    "log.rules.becomesCopy.YourNextTurn": "{card} becomes a copy of {copied} until {player}'s next turn",
+    "log.rules.copyEnds": "{card} is no longer a copy: it's {now} again",
     "log.rules.entersAsCopy": "{card} enters as a copy of {copied}",
     "log.rules.becomes": "{card} is a {power}/{toughness} {types} with no other abilities while {aura} is attached",
     "log.rules.becomesLand": "{card} is a colorless {types} land with no other abilities while {aura} is attached",

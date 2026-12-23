@@ -17,11 +17,38 @@
         "text": "{2}: This artifact becomes a copy of target artifact, creature, enchantment, or land until end of turn.",
         "effects": [
           {
-            "effect": "byHand",
-            "text": "This artifact becomes a copy of target artifact, creature, enchantment, or land until end of turn."
+            "effect": "becomeCopy",
+            "who": {
+              "self": true
+            },
+            "of": {
+              "slot": 0
+            },
+            "until": "endOfTurn"
           }
         ],
-        "choices": [],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target artifact, creature, enchantment, or land",
+            "filter": {
+              "types": [
+                "artifact",
+                "creature",
+                "enchantment",
+                "land"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "anyType": true
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
         "cost": {
           "mana": "{2}"
         }

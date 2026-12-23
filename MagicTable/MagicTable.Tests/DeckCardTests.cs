@@ -109,6 +109,8 @@ public class DeckCardTests
     // A named token with more than keywords.
     [InlineData("Creature — Elf", "When this creature enters, create Vecna, a legendary 8/8 black Zombie God creature token with indestructible and all triggered abilities of the exiled cards.",
         "! When this creature enters, create Vecna, a legendary 8/8 black Zombie God creature token with indestructible and all triggered abilities of the exiled cards.")]
+    // A copy with another name.
+    [InlineData("Creature — Elf", "{1}: This creature becomes a copy of target creature, except its name is Lazav and it has this ability.", "! {1}: This creature becomes a copy of target creature, except its name is Lazav and it has this ability.")]
     [InlineData("Creature — Elf", "Flying\n—\nHaste", "! (back face) Haste")]
     public void Coverage_reports_text_the_parser_skips(string type, string text, string gap) =>
         Assert.Equal([gap], Gaps(type, text));
