@@ -1100,7 +1100,7 @@ public static partial class Parser
                 return new Ability(AbilityKind.Triggered, line, keep, true, keepChoices, Trigger: trigger) { OnSkip = [new SacrificeSelfEffect()] };
         }
         var (effects, choices, ok, optional, x) = Effects(effect, self, 0, [], eventCard: trigger.AboutCard || trigger.ToCreature,
-            spellEvent: trigger is { Event: TriggerEvent.Cast or TriggerEvent.ManaSpent, Self: false, Filter: { } tf } && OnlyInstantSorcery(tf));
+            spellEvent: trigger.Event is TriggerEvent.Cast or TriggerEvent.ManaSpent);
         return new Ability(AbilityKind.Triggered, line, effects, ok, choices, Trigger: trigger, Optional: optional, XFrom: x) { OncePerTurn = once, OnceIfDone = onceDone };
     }
 
@@ -2653,7 +2653,7 @@ public static partial class Parser
         public readonly string Self = self;
         public readonly List<ChoiceSpec> Choices = choices;
         public readonly bool EventCard = eventCard;
-        /// <summary>"that spell" is the instant or sorcery spell that set off a cast trigger.</summary>
+        /// <summary>"that spell" is the spell that set off a cast trigger.</summary>
         public bool SpellEvent;
         public int LastPlayer = -1, ChosenType = -1;
         public int LastCard { get; set { field = value; LastMade = false; } } = -1;
@@ -2923,7 +2923,7 @@ public static partial class Parser
                 m.Groups["you"].Success ? Whose.You : Whose.Any, 1, 1));
             return new CopySpellEffect(slot, m.Groups["twice"].Success ? 2 : 1) { ThenReturn = m.Groups["ret"].Success };
         }
-        // Swarm Intelligence: "Whenever you cast an instant or sorcery spell, you may copy that spell".
+        // Swarm Intelligence: "Whenever you cast an instant or sorcery spell, you may copy that spell"; Double Down: any spell.
         if (Regex.IsMatch(s, @"^copy (?:that spell|it)(?: and you may choose new targets for the copy)?$", I) && st.SpellEvent) return new CopySpellEffect(-1) { Event = true };
         // Crippling Fear, Distant Melody.
         if (Regex.IsMatch(s, @"^choose a creature type$", I))

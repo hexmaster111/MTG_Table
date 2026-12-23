@@ -15,8 +15,27 @@
       {
         "kind": "triggered",
         "text": "Whenever you cast an outlaw spell, copy that spell.",
-        "effects": [],
-        "choices": []
+        "effects": [
+          {
+            "effect": "copySpell",
+            "slot": -1,
+            "event": true
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "cast",
+          "others": true,
+          "filter": {
+            "types": [],
+            "noneOf": [],
+            "colors": "",
+            "notColors": "",
+            "outlaw": true
+          },
+          "whose": "you"
+        }
       }
     ],
     "colors": "U",

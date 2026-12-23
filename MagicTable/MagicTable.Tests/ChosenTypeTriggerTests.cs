@@ -18,11 +18,8 @@ public class ChosenTypeTriggerTests
     [InlineData("Species Specialist")]
     [InlineData("Vanquisher's Banner")]
     [InlineData("Roots of Life")]
+    [InlineData("Reflections of Littjara")]
     public void IsSupported(string name) => Assert.Empty(CardCoverage.Gaps(TestCards.Cards[name]));
-
-    /// <summary>Copies of permanent spells aren't made.</summary>
-    [Fact]
-    public void CopyingAnySpell_IsStillAGap() => Assert.NotEmpty(CardCoverage.Gaps(TestCards.Cards["Reflections of Littjara"]));
 
     [Fact]
     public void BloodlinePretender_GrowsForAnotherCreatureOfTheTypeYouControl()

@@ -326,6 +326,8 @@ public sealed class GameCard
     public int CastFromExileTurn, CastForetoldTurn;
     /// <summary>On the battlefield, cast for its evoke cost (<see cref="Evoking"/>), until it leaves.</summary>
     public bool Evoked;
+    /// <summary>The permanent spell it was when last cast, for copies of it; null when it was cast as an instant or sorcery.</summary>
+    public PermanentSpell? CastAs;
     /// <summary>Turn it was last cast, and by whom ("When this creature enters, if you cast it").</summary>
     public int CastTurn, CastSeat;
     /// <summary>Turn it "can't be blocked this turn" (Rogue's Passage).</summary>

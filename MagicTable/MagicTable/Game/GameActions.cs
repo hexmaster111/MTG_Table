@@ -1416,6 +1416,7 @@ public record CastAction(int CardId, int X = 0, bool Suspend = false, int Kicks 
         if (Half == 1) g.Notes.Add(Strings.Get("log.rules.castHalf", new { half = HalfName(card, 1) }));
 
         card.CastX = X;
+        card.CastAs = card.Info.IsSpell || plan.Land ? null : new PermanentSpell(card.Id, card.Real, X, card.Kicked, FaceDown, Evoke);
         card.CastFromHandTurn = zone == Zone.Hand ? g.Turn : 0;
         (card.CastTurn, card.CastSeat) = (g.Turn, Seat);
         card.CastFromGraveyardTurn = zone == Zone.Graveyard ? g.Turn : 0;

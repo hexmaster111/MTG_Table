@@ -1952,6 +1952,7 @@ public record CastSelfFromGraveyardEffect : Effect
     {
         if (x.G.TryFind(x.Source.CardId) is not { Zone: Zone.Graveyard } f) return;
         var c = f.Card;
+        c.CastAs = new PermanentSpell(c.Id, c.Real);
         x.Move(c, Zone.Battlefield, toSeat: x.Seat);
         x.G.Played = new PlayedCards(x.Seat, [c.Clone()], ++x.G.RevealCount, "cast");
         Rules.Cast(x.G, c, x.Me);

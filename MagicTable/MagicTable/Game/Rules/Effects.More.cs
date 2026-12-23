@@ -186,7 +186,7 @@ public record CopyTokenEffect(CardRef What, int N = 1) : Effect
 /// <summary>Twincast: "Copy target instant or sorcery spell. You may choose new targets for the copy." The copy waits
 /// like a cast spell, controlled by this ability's controller; its targets are picked as it resolves, so new targets
 /// come for free. <see cref="Event"/>: the spell that set off the trigger ("Whenever you cast an instant or sorcery
-/// spell, copy that spell").</summary>
+/// spell, copy that spell"). A copy of a permanent spell is a token (<see cref="PermanentSpell"/>).</summary>
 public record CopySpellEffect(int Slot, int N = 1) : Effect
 {
     public bool Event { get; init; }
@@ -199,7 +199,13 @@ public record CopySpellEffect(int Slot, int N = 1) : Effect
         foreach (var id in ids)
         {
             var spell = x.G.Pending.FirstOrDefault(t => t.SourceCardId == id && t.Custom == null && t.Of.Kind == AbilityKind.Spell);
-            if (spell == null) continue;
+            if (spell == null)
+            {
+                // A permanent spell doesn't wait: the card is on the battlefield already, or has even left it again.
+                if (Event && x.G.TryFind(id) is { Card.CastAs: { } cast })
+                    for (var i = 0; i < N; i++) cast.Copy(x);
+                continue;
+            }
             for (var i = 0; i < N; i++)
                 x.G.Pending.Add(spell with { Id = x.G.NextPendingId++, Seat = x.Seat, Chooser = null, Buyback = false });
             x.G.Notes.Add(Strings.Get("log.rules.spellCopied", new { player = x.Me.Name, card = spell.Name }));

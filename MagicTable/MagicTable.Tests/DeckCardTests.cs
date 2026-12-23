@@ -81,6 +81,7 @@ public class DeckCardTests
     // Cast there and then, for nothing: not a permission that lasts.
     [InlineData("Creature — Elf", "When this creature enters, exile the top card of your library. If it's a land card, create a 2/2 white Ox creature token. Otherwise, you may cast it without paying its mana cost.",
         "! When this creature enters, exile the top card of your library. If it's a land card, create a 2/2 white Ox creature token. Otherwise, you may cast it without paying its mana cost.")]
+    [InlineData("Enchantment", "Whenever you cast an outlaw spell with three targets, copy that spell.", "! Whenever you cast an outlaw spell with three targets, copy that spell.")]
     [InlineData("Creature — Elf", "Flying\n—\nHaste", "! (back face) Haste")]
     public void Coverage_reports_text_the_parser_skips(string type, string text, string gap) =>
         Assert.Equal([gap], Gaps(type, text));

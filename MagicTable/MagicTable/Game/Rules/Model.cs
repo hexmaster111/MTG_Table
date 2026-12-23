@@ -79,6 +79,9 @@ public sealed record CardFilter(string[] Types, string[] NoneOf, string Colors, 
     public bool Colorless { get; init; }
     /// <summary>"multicolored permanent": two or more colors.</summary>
     public bool Multicolored { get; init; }
+    /// <summary>"outlaw spell", "outlaw creature": one of <see cref="Outlaws"/>.</summary>
+    public bool Outlaw { get; init; }
+    private static readonly string[] Outlaws = ["Assassin", "Mercenary", "Pirate", "Rogue", "Warlock"];
     /// <summary>"face-down creature" (true), "face-up creature" (false).</summary>
     public bool? FaceDown { get; init; }
     /// <summary>"spell with devoid".</summary>
@@ -142,7 +145,7 @@ public sealed record CardFilter(string[] Types, string[] NoneOf, string Colors, 
         var anyType = Regex.IsMatch(phrase, @"\bor\b");
         List<string> any = [], none = [];
         string colors = "", notColors = "";
-        bool basic = false, nonToken = false, token = false, attacking = false, commander = false, modified = false, colorless = false, multicolored = false;
+        bool basic = false, nonToken = false, token = false, attacking = false, commander = false, modified = false, colorless = false, multicolored = false, outlaw = false;
         bool? tapped = null, faceDown = null;
         foreach (var raw in Regex.Split(phrase, @"[\s,]+").Where(w => w != ""))
         {
@@ -153,6 +156,10 @@ public sealed record CardFilter(string[] Types, string[] NoneOf, string Colors, 
             if (Skip.Contains(lower) || lower == "") continue;
             if (lower == "attacking") attacking = true;
             else if (lower == "modified") modified = true;
+            // "Rogue or outlaw": five more to choose from; "outlaw creature": one of them, and a creature.
+            else if (lower is "outlaw" or "outlaws" && anyType) any.AddRange(Outlaws);
+            else if (lower is "outlaw" or "outlaws") outlaw = true;
+            else if (lower is "non-outlaw" or "nonoutlaw") none.AddRange(Outlaws);
             else if (lower is "tapped" or "untapped") tapped = lower == "tapped";
             else if (lower is "face-down" or "face-up") faceDown = lower == "face-down";
             else if (lower is "commander" or "commanders") commander = true;
@@ -181,7 +188,7 @@ public sealed record CardFilter(string[] Types, string[] NoneOf, string Colors, 
         }
         return new CardFilter(any.Distinct().ToArray(), none.Distinct().ToArray(), colors, notColors, basic, nonToken, token, maxMv, anyType, loose)
         {
-            MinManaValue = minMv, CreatureKeyword = creatureKeyword, Attacking = attacking, NoAbilities = noAbilities, Commander = commander, Modified = modified, Tapped = tapped, FaceDown = faceDown, Colorless = colorless, Multicolored = multicolored,
+            Outlaw = outlaw, MinManaValue = minMv, CreatureKeyword = creatureKeyword, Attacking = attacking, NoAbilities = noAbilities, Commander = commander, Modified = modified, Tapped = tapped, FaceDown = faceDown, Colorless = colorless, Multicolored = multicolored,
             Stat = stat.Success ? stat.Groups["stat"].Value : null,
             StatN = stat.Success ? int.Parse(stat.Groups["n"].Value) : 0,
             StatLess = stat.Success && stat.Groups["cmp"].Value == "less",
@@ -251,6 +258,7 @@ public sealed record CardFilter(string[] Types, string[] NoneOf, string Colors, 
         if (NonToken && isToken || Token && !isToken) return false;
         if (Basic && !Has("Basic")) return false;
         if (Types.Length > 0 && !(AnyType ? Types.Any(Has) : Types.All(Has))) return false;
+        if (Outlaw && !Outlaws.Any(Has)) return false;
         if (NoneOf.Any(Has)) return false;
         // Colors unknown (tokens typed by name): don't rule it out.
         if (Foretell && info.Foretell == null) return false;
