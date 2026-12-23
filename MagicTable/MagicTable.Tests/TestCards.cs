@@ -1232,6 +1232,8 @@ internal static class TestCards
             "The Ring tempts you. Then reveal cards from the top of your library until you reveal X land cards, where X is the number of legendary creatures you control. Put those land cards onto the battlefield tapped and the rest on the bottom of your library in a random order."),
         ["The Sibsig Ceremony"] = Card("The Sibsig Ceremony", "normal", "{B}{B}{B}", 3, "Legendary Enchantment", "B", null, null, null,
             "Creature spells you cast cost {2} less to cast.\nWhenever a creature you control enters, if you cast it, destroy that creature, then create a 2/2 black Zombie Druid creature token."),
+        ["The World Tree"] = Card("The World Tree", "normal", "", 0, "Land", "", null, null, null,
+            "This land enters tapped.\n{T}: Add {G}.\nAs long as you control six or more lands, lands you control have \"{T}: Add one mana of any color.\"\n{W}{W}{U}{U}{B}{B}{R}{R}{G}{G}, {T}, Sacrifice this land: Search your library for any number of God cards, put them onto the battlefield, then shuffle."),
         ["Thespian's Stage"] = Card("Thespian's Stage", "normal", "", 0, "Land", "", null, null, null,
             "{T}: Add {C}.\n{2}, {T}: This land becomes a copy of target land, except it has this ability."),
         ["Thick-Skinned Goblin"] = Card("Thick-Skinned Goblin", "normal", "{1}{R}", 2, "Creature — Goblin Shaman", "R", "2", "1", null,

@@ -108,6 +108,7 @@ public static partial class Rules
         RefreshTypes(g);
         var grants = g.Players.SelectMany(p => p.Battlefield.Where(s => !s.FaceDown && !s.Transformed)
             .SelectMany(s => Leveled(s, s.Info.Abilities).Where(a => a.Kind == AbilityKind.Static).SelectMany(a => a.Effects).OfType<GrantAbilityEffect>()
+                .Where(e => e.Condition is not { } cond || Holds(g, p, cond, s))
                 .Select(e => (Player: p, Source: s, Grant: e)))).ToList();
         foreach (var p in g.Players)
         foreach (var zone in new[] { Zone.Battlefield, Zone.Graveyard, Zone.Hand, Zone.Exile, Zone.Library, Zone.Command })

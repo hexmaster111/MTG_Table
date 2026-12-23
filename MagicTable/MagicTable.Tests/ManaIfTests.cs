@@ -86,6 +86,38 @@ public class ManaIfTests
         Assert.True(CanPay(t, t.A, "{C}{C}{W}"));
     }
 
+    /// <summary>"As long as you control six or more lands, lands you control have "{T}: Add one mana of any color."".</summary>
+    [Fact]
+    public void TheWorldTree_SixLandsTapForAnyColor()
+    {
+        var t = new TestGame(["The World Tree", "Plains", "Plains", "Plains", "Plains", "Plains", "Grizzly Bears", "Counterspell"], ["Mountain"]);
+        var tree = t.Play(t.A, "The World Tree");
+        t.UntapAll(); // it enters tapped
+        var plains = Enumerable.Range(0, 4).Select(_ => t.Play(t.A, "Plains")).ToList();
+        var bears = t.Play(t.A, "Grizzly Bears");
+        var mountain = t.Play(t.B, "Mountain"); // not yours: doesn't count, and gets nothing
+        Assert.Equal("G", Makes(t, tree));
+        Assert.Equal("W", Makes(t, plains[0]));
+        Assert.False(CanPay(t, t.A, "{U}"));
+
+        var sixth = t.Play(t.A, "Plains"); // the Tree counts itself
+        Assert.Equal("*", Makes(t, tree));
+        Assert.Equal("*", Makes(t, sixth));
+        Assert.Equal("", Makes(t, bears));
+        Assert.Equal("R", Makes(t, mountain));
+        Assert.Equal(6, Mana(t, t.A));
+        Assert.True(CanPay(t, t.A, "{W}{U}{B}{R}{G}{U}"));
+        t.ToHand(t.A, "Counterspell");
+        t.Cast(t.A, "Counterspell"); // {U}{U}
+        Assert.Equal(4, Mana(t, t.A));
+        Assert.True(CanPay(t, t.A, "{B}{B}")); // tapped lands are still controlled
+
+        t.MoveTo(t.A, sixth, Zone.Graveyard);
+        Assert.Equal("G", Makes(t, tree));
+        Assert.Equal("W", Makes(t, plains[0]));
+        Assert.False(CanPay(t, t.A, "{U}"));
+    }
+
     [Fact]
     public void NimbusMaze_EachColorHasItsOwnCondition()
     {

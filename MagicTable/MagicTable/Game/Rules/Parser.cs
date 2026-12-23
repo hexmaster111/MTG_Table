@@ -710,6 +710,13 @@ public static partial class Parser
     /// those cards have the ability too (<see cref="GrantAbilityEffect"/>). Null if the line isn't one of these.</summary>
     private static Ability? GrantLine(string line)
     {
+        // The World Tree: "As long as you control six or more lands, lands you control have "{T}: Add one mana of any color."".
+        if (Regex.Match(line, @"^As long as (?<c>[^"",]+), (?<rest>[^""]+ ha(?:ve|s) ""[^""]+""\.?)$") is { Success: true } when)
+        {
+            var rest = when.Groups["rest"].Value;
+            return Condition(when.Groups["c"].Value) is { } cond && GrantLine(char.ToUpperInvariant(rest[0]) + rest[1..]) is { Supported: true, Effects: [GrantAbilityEffect e] } a
+                ? a with { Text = line, Effects = [e with { Condition = cond }] } : null;
+        }
         var m = Regex.Match(line, @"^(?:All (?<all>[\w -]+?)|(?<yours>[\w -]+?) you control|Each (?<each>[\w -]+?) you control with a counter on it|(?:Enchanted|Equipped) (?<att>creature|land|permanent|artifact)) ha(?:ve|s) ""(?<inner>[^""]+)""\.?$");
         if (!m.Success) return null;
         var attached = m.Groups["att"].Success;

@@ -1180,6 +1180,8 @@ public record GrantAbilityEffect(CardFilter Filter, bool AllPlayers, Ability[] G
     public bool Attached { get; init; }
     /// <summary>Rishkar: "Each creature you control with a counter on it has ...".</summary>
     public bool WithCounters { get; init; }
+    /// <summary>The World Tree: "As long as you control six or more lands, ...": only while this holds for the controller.</summary>
+    public StaticCondition? Condition { get; init; }
 }
 
 /// <summary>Diffusion Sliver: "Whenever a Sliver creature you control becomes the target of a spell or ability an
