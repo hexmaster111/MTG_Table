@@ -52,6 +52,8 @@ public class DeckCardTests
     [InlineData("Creature — Elf", "Made-up keyword", "! Made-up keyword")]
     [InlineData("Land", "{T}, Sacrifice a creature: Add {B}{B}.", "~ {T}, Sacrifice a creature: Add {B}{B}.")]
     [InlineData("Artifact", "{1}, {T}: Add {B}{G}. Spend this mana only to cast Elf spells.", "! {1}, {T}: Add {B}{G}. Spend this mana only to cast Elf spells.")]
+    [InlineData("Land", "{T}, Pay 2 life, Tap X untapped tokens you control: Add X mana in any combination of colors.", "! {T}, Pay 2 life, Tap X untapped tokens you control: Add X mana in any combination of colors.")]
+    [InlineData("Land", "{T}, Tap an untapped creature you control: Add one mana of any color. Spend this mana only to cast Elf spells.", "! {T}, Tap an untapped creature you control: Add one mana of any color. Spend this mana only to cast Elf spells.")]
     [InlineData("Artifact", "{1}, {T}, Discard a card: Add {B}{G}.", "~ {1}, {T}, Discard a card: Add {B}{G}.")]
     [InlineData("Creature — Elf", "{T}: Add one mana of any type that a land you control could produce. If this creature has a +1/+1 counter on it, add three mana of that type instead.",
         "~ {T}: Add one mana of any type that a land you control could produce. If this creature has a +1/+1 counter on it, add three mana of that type instead.")]

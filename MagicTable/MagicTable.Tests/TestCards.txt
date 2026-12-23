@@ -510,3 +510,7 @@ Knotvine Mystic
 Grim Haruspex
 Ainok Survivalist
 Zoetic Cavern
+Holdout Settlement
+Jaspera Sentinel
+Citanul Stalwart
+Stoke the Flames

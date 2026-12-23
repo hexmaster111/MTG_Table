@@ -1650,6 +1650,7 @@
     "log.rules.noLoyalty": "{card} has no loyalty left and goes to the graveyard",
     // Squirrels and other tokens
     "log.rules.sacrificedCost": "sacrificed {cards}",
+    "log.rules.tappedCost": "also tapped {cards} for mana",
     "log.rules.randomToBattlefield": "{card} (at random) onto the battlefield",
     "log.rules.randomToHand": "{card} (at random) into their hand",
     "log.rules.toBottom.one": "1 card to the bottom",

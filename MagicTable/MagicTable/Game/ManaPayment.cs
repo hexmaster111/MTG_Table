@@ -29,6 +29,8 @@ public static partial class ManaPayment
     {
         /// <summary>The tapped cards (by id) whose mana was paid for, and the ability used (Golgari Signet).</summary>
         public IReadOnlyDictionary<int, PaidOption> Paid { get; init; } = new Dictionary<int, PaidOption>();
+        /// <summary>Tapped too, as the cost of those abilities, not for mana ("Tap an untapped creature you control").</summary>
+        public GameCard[] Helpers { get; init; } = [];
     }
 
     [GeneratedRegex(@"\{([^}]+)\}")]
@@ -193,7 +195,7 @@ public static partial class ManaPayment
         return pool.Concat(p.Battlefield
             .Where(c => c != except && !c.Tapped && !c.FaceDown && (c.Info.ManaWithoutTap || !Rules.Sick(g, p, c)))
             .Select(c => new Source(c, extra.GetValueOrDefault(c.CardId, ""), Produces(c, landTypes, spell, foretelling, free: true))
-                { Open = Produces(c, landTypes, free: true), Paid = PaidOptions(g, p, c) })
+                { Open = Produces(c, landTypes, free: true), Paid = UsableOptions(g, p, c, except) })
             .Where(s => s.Makes != "" && FixedUnits(s.Card) != "" || s.Paid.Length > 0)
             .OrderBy(s => Tier(s.Card))
             .ThenByDescending(s => s.Extra.Length) // Wild Growth land: most mana per tap
@@ -209,10 +211,13 @@ public static partial class ManaPayment
     /// <summary>Card ids at or below this are mana in the pool (<see cref="Sources"/>).</summary>
     public const int PoolId = -1000;
 
-    /// <summary>Convoke: untapped creatures can pay too, each for {1} or one mana of its color. After the other sources.</summary>
+    /// <summary>Convoke: untapped creatures can pay too, each for {1} or one mana of its color. After the other sources.
+    /// One that makes mana only by an ability with a cost (Jaspera Sentinel) can convoke instead.</summary>
     public static List<Source> WithConvoke(GameState g, GamePlayer p, List<Source> sources) =>
-        sources.Concat(p.Battlefield.Where(c => Rules.IsCreature(c) && !c.Tapped && !c.FaceDown && sources.All(s => s.Card != c))
-            .Select(c => new Source(c, "", c.Colors is { Length: > 0 } col ? col : "C") { Open = "" })).ToList();
+        sources.Where(s => !OnlyPaid(s)).Concat(p.Battlefield.Where(c => Rules.IsCreature(c) && !c.Tapped && !c.FaceDown && sources.All(s => s.Card != c || OnlyPaid(s)))
+            .Select(c => (sources.FirstOrDefault(s => s.Card == c) ?? new Source(c)) with { Makes = c.Colors is { Length: > 0 } col ? col : "C", Open = "" })).ToList();
+
+    private static bool OnlyPaid(Source s) => s.Makes == "" && s.Paid.Length > 0 && Rules.IsCreature(s.Card);
 
     // Lands first; then artifacts and other permanents; creatures, then things sacrificed for mana (Treasure) last.
     // Lands that do something else too (Rogue's Passage, Field of Ruin) after the plain ones.
@@ -259,11 +264,19 @@ public static partial class ManaPayment
         var all = sources.ToList();
         var total = all.Sum(s => UnitsOf(s).Count());
         // Signets: each adds what it makes more than it costs, if the rest can pay for it.
+        // The ones that tap a creature: if there is one that isn't counted for its own mana.
+        var busy = all.Where(s => UnitsOf(s).Any()).Select(s => s.Card).ToHashSet();
         foreach (var (s, o) in all.Where(s => s.Paid.Length > 0)
-                     .Select(s => (Source: s, Best: s.Paid.MaxBy(o => o.Net)!)).OrderBy(x => x.Best.Total))
+                     .Select(s => (Source: s, Best: s.Paid.MaxBy(o => o.Net)!)).OrderBy(x => x.Best.Total).ThenBy(x => x.Best.TapCount))
         {
             var own = UnitsOf(s).Count();
-            if (total - own >= o.Total) total = Math.Max(total, total - own + o.Net + s.Extra.Length);
+            if (total - own < o.Total || o.Net + s.Extra.Length <= own || own == 0 && busy.Contains(s.Card)) continue;
+            // Rather something that couldn't make mana itself.
+            var helpers = o.Helpers.Where(h => !busy.Contains(h)).OrderBy(h => all.Any(a => a.Card == h) ? 1 : 0).Take(o.TapCount).ToList();
+            if (helpers.Count < o.TapCount) continue;
+            busy.UnionWith(helpers);
+            busy.Add(s.Card);
+            total += o.Net + s.Extra.Length - own;
         }
         return total;
     }
@@ -301,6 +314,13 @@ public static partial class ManaPayment
             if (c.Info.SacrificeForMana && g.TryFind(c.CardId) is { Zone: Zone.Battlefield } f)
                 Rules.Sacrifice(g, f.Player.Seat, c);
         }
+        foreach (var c in payment.Helpers)
+        {
+            c.Tapped = true;
+            c.TappedFor = null;
+        }
+        if (payment.Helpers.Length > 0)
+            g.Notes.Add(Strings.Get("log.rules.tappedCost", new { cards = string.Join(Strings.Get("list.comma"), payment.Helpers.Select(Rules.Shown)) }));
         p.Life -= payment.Life;
     }
 }

@@ -3,8 +3,10 @@ namespace MagicTable.Game;
 /// <summary>
 /// Mana abilities that cost mana (<see cref="Ability.PaidMana"/>): "{1}, {T}: Add {B}{G}." (the Signets, Darkwater
 /// Catacombs), "{B/G}, {T}: Add {B}{B}, {B}{G}, or {G}{G}." (Twilight Mire), "{2}, {T}: Add {B} for each Swamp you control."
-/// (Cabal Coffers). Used by hand they are activated abilities, whose mana goes to the pool. The automatic payment uses
-/// them when the other sources can't pay without: their costs are paid from those sources, or from each other's mana.
+/// (Cabal Coffers); and ones that tap something else: "{T}, Tap an untapped creature you control: Add one mana of any
+/// color." (Holdout Settlement, Jaspera Sentinel). Used by hand they are activated abilities, whose mana goes to the pool. The automatic payment uses
+/// them when the other sources can't pay without: their costs are paid from those sources, or from each other's mana, and
+/// what they tap is something the payment doesn't tap for mana.
 /// </summary>
 public static partial class ManaPayment
 {
@@ -16,6 +18,10 @@ public static partial class ManaPayment
         public int Total => Cost.Generic + Cost.Pips.Length;
         /// <summary>How much more it makes than it costs (negative: less).</summary>
         public int Net => Units.Length - Total;
+        /// <summary>How many other permanents it taps ("Tap an untapped creature you control"), and the ones it could, best
+        /// to tap first. They needn't have been there since the turn began.</summary>
+        public int TapCount { get; init; }
+        public GameCard[] Helpers { get; init; } = [];
     }
 
     /// <summary>The mana abilities of <paramref name="c"/> that cost mana, as they are now (Cabal Coffers counts Swamps).</summary>
@@ -29,9 +35,48 @@ public static partial class ManaPayment
             var times = !made.PerX ? 1 : ab.XFrom is { } x ? Rules.CountX(g, p.Seat, x, c) : 0;
             if (times <= 0) continue;
             var cost = Rules.AnyColor(g, p, Parse(ab.Cost!.Mana));
-            options.AddRange(UnitChoices(made, times).Select(units => new PaidOption(cost, units)));
+            var tap = ab.Cost.TapOthers;
+            var helpers = tap == null ? [] : HelpersFor(g, p, tap, c);
+            options.AddRange(UnitChoices(made, times).Select(units => new PaidOption(cost, units) { TapCount = tap?.Min ?? 0, Helpers = helpers }));
         }
         return options.ToArray();
+    }
+
+    /// <summary>What could be tapped for <paramref name="tap"/>, the least missed first: what is already in combat, then what
+    /// came this turn, and what makes mana itself last; the weakest of them first.</summary>
+    private static GameCard[] HelpersFor(GameState g, GamePlayer p, ChoiceSpec tap, GameCard source) =>
+        Rules.Options(g, p.Seat, tap, source).Select(o => g.Find(o.Id).Card)
+            .OrderBy(c => c.InCombat ? 0 : 1)
+            .ThenBy(c => c.Info.Produces != "" || c.GrantedMana != "" || c.IsLand ? 1 : 0)
+            .ThenBy(c => Rules.Sick(g, p, c) ? 0 : 1)
+            .ThenBy(c => Rules.IsCreature(c) ? Rules.Power(g, p, c) ?? 0 : 0)
+            .ThenBy(c => c.CardId).ToArray();
+
+    /// <summary>The abilities of <paramref name="c"/> that have enough to tap, other than <paramref name="except"/>.</summary>
+    private static PaidOption[] UsableOptions(GameState g, GamePlayer p, GameCard c, GameCard? except) =>
+        PaidOptions(g, p, c).Select(o => except != null && o.Helpers.Contains(except) ? o with { Helpers = o.Helpers.Where(h => h != except).ToArray() } : o)
+            .Where(o => o.Helpers.Length >= o.TapCount).ToArray();
+
+    /// <summary>What each of the abilities taps, none of it twice and nothing in <paramref name="tapped"/>; null if there
+    /// isn't enough.</summary>
+    private static GameCard[]? AssignHelpers(IReadOnlyList<PaidOption> options, HashSet<GameCard> tapped)
+    {
+        var slots = options.SelectMany(o => Enumerable.Repeat(o.Helpers, o.TapCount)).ToArray();
+        var taken = new Dictionary<GameCard, int>(); // card: the slot it is for
+        bool Assign(int slot, HashSet<GameCard> seen)
+        {
+            foreach (var h in slots[slot])
+            {
+                if (tapped.Contains(h) || !seen.Add(h)) continue;
+                if (taken.TryGetValue(h, out var other) && !Assign(other, seen)) continue;
+                taken[h] = slot;
+                return true;
+            }
+            return false;
+        }
+        for (var i = 0; i < slots.Length; i++)
+            if (!Assign(i, [])) return null;
+        return taken.Keys.ToArray();
     }
 
     /// <summary>The mana an effect makes, a color or a choice of colors for each: usually one way, else each of its choices.</summary>
@@ -64,7 +109,7 @@ public static partial class ManaPayment
         var paid = sources.Where(s => s.Paid.Length > 0).ToArray();
         if (paid.Length == 0) return null;
         // Two of the same Signet: using only the second is no different from using only the first.
-        var kinds = paid.Select(s => string.Join(";", s.Paid.Select(o => $"{o.Cost.Generic}+{string.Join(",", o.Cost.Pips.Select(p => p.ToString()))}>{string.Join(",", o.Units)}"))
+        var kinds = paid.Select(s => string.Join(";", s.Paid.Select(o => $"{o.Cost.Generic}+{string.Join(",", o.Cost.Pips.Select(p => p.ToString()))}>{string.Join(",", o.Units)}/{o.TapCount}:{string.Join(",", o.Helpers.Select(h => h.CardId))}"))
             + $"|{s.Makes}|{s.Open}|{s.Extra}|{FixedUnits(s.Card)}|{LifeColors(s.Card)}|{s.Card.Type.Contains("Snow")}").ToArray();
         var steps = SearchSteps;
         var used = new List<(Source, PaidOption)>();
@@ -112,15 +157,22 @@ public static partial class ManaPayment
         var feeds = new int[paid.Count, paid.Count]; // [a, b]: how much of a's mana pays for b
         var left = steps;
 
+        // Which of the abilities could tap each unit's card: a creature that makes mana may be needed for that instead.
+        var helping = paid.Any(a => a.Option.TapCount > 0);
+        var helps = units.Select(u => !helping ? "" : string.Concat(paid.Select(a => a.Option.Helpers.Contains(u.Card) ? '1' : '0'))).ToArray();
+
         bool Reaches(int a, int b) => a == b || Enumerable.Range(0, paid.Count).Any(k => feeds[a, k] > 0 && Reaches(k, b));
 
         // All the symbols are paid: the generic mana. Null if there isn't enough of it.
-        Payment? Finish(int lifePaid)
+        Payment? Finish(int lifePaid) => FinishWith(lifePaid, false) ?? (helping ? FinishWith(lifePaid, true) : null);
+
+        // spareHelpers: pay with what the abilities could tap only when there is nothing else.
+        Payment? FinishWith(int lifePaid, bool spareHelpers)
         {
             var tapped = Enumerable.Range(0, units.Count).Where(k => used[k]).Select(k => units[k].Card).Concat(paid.Select(a => a.Source.Card)).ToHashSet();
             // Spare mana from cards already being tapped first, then the next best sources.
             var spare = Enumerable.Range(0, units.Count).Where(k => !used[k] && units[k].From < 0)
-                .OrderBy(k => tapped.Contains(units[k].Card) ? 0 : 1).ThenBy(k => k).ToList();
+                .OrderBy(k => tapped.Contains(units[k].Card) ? 0 : 1).ThenBy(k => spareHelpers && helps[k].Contains('1') ? 1 : 0).ThenBy(k => k).ToList();
             var floating = 0; // made by the abilities used so far, not yet spent
             bool Spend(int need, bool open)
             {
@@ -145,9 +197,10 @@ public static partial class ManaPayment
                 waiting.Remove(ready[next]);
             }
             if (!Spend(generic[spell], false)) return null;
+            if (AssignHelpers(paid.Select(a => a.Option).ToArray(), tapped) is not { } helpers) return null;
             // In the order of the sources, the paid ones last.
             return new Payment(units.Where(u => u.From < 0).Select(u => u.Card).Where(tapped.Contains).Concat(paid.Select(a => a.Source.Card)).Distinct().ToArray(), lifePaid)
-                { Paid = paid.ToDictionary(a => a.Source.Card.CardId, a => a.Option) };
+                { Paid = paid.ToDictionary(a => a.Source.Card.CardId, a => a.Option), Helpers = helpers };
         }
 
         Payment? Go(int i, int lifePaid)
@@ -160,7 +213,7 @@ public static partial class ManaPayment
             foreach (var withLife in new[] { false, true })
             {
                 // One of several alike (three Forests) is as good as the others.
-                var tried = new HashSet<(string, string, string, int, bool)>();
+                var tried = new HashSet<(string, string, string, int, bool, string)>();
                 for (var k = 0; k < units.Count; k++)
                 {
                     if (used[k]) continue;
@@ -168,7 +221,7 @@ public static partial class ManaPayment
                     var free = pip.Colors.Any(c => Makes(u, c, open) && !u.LifeFor.Contains(c));
                     if (withLife ? free || !pip.Colors.Any(c => Makes(u, c, open)) || life - lifePaid <= 1 : !free) continue;
                     if (open && u.From >= 0 && Reaches(to, u.From)) continue;
-                    if (!tried.Add((u.Colors, u.LifeFor, u.Open, u.From, u.Card.Type.Contains("Snow")))) continue;
+                    if (!tried.Add((u.Colors, u.LifeFor, u.Open, u.From, u.Card.Type.Contains("Snow"), helps[k]))) continue;
                     used[k] = true;
                     if (open && u.From >= 0) feeds[u.From, to]++;
                     var r = Go(i + 1, lifePaid + (withLife ? 1 : 0));

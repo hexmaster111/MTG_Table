@@ -35,7 +35,7 @@ public record CardInfo(string Type, string? Power = null, string? Toughness = nu
     public string ManaUnits { get; init; } = "";
 
     /// <summary>What it makes for only tapping it, when some of <see cref="Produces"/> has a mana cost: "C" for "{T}: Add {C}."
-    /// and "{B/G}, {T}: Add {B}{B}, {B}{G}, or {G}{G}.", "" for Golgari Signet. Null: all of it. The mana that costs mana
+    /// and "{B/G}, {T}: Add {B}{B}, {B}{G}, or {G}{G}.", "" for Golgari Signet. Null: all of it. The mana that costs mana (or tapping a creature: Holdout Settlement)
     /// comes from an activated ability (<see cref="Ability.PaidMana"/>).</summary>
     public string? FreeMana { get; init; }
 

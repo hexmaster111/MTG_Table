@@ -393,8 +393,8 @@ public static partial class Parser
             if (Regex.IsMatch(line, @"^[^:]*\{T\}[^:]*: Add "))
             {
                 // Golgari Signet, Darkwater Catacombs, Cabal Coffers: "{1}, {T}: Add {B}{G}.": an ability to use, and one the
-                // automatic payment can pay for.
-                if (Regex.IsMatch(line, @"^(?:\{[^}TQ]+\})+, \{T\}: Add [^.]+\.$") && ActivatedSplit(line) is { } pms
+                // automatic payment can pay for. So is Holdout Settlement's "{T}, Tap an untapped creature you control: Add ...".
+                if (Regex.IsMatch(line, @"^(?:(?:\{[^}TQ]+\})+, \{T\}|\{T\}, Tap (?:an|two|three|four|five) untapped [^:,]+ you control): Add [^.]+\.$") && ActivatedSplit(line) is { } pms
                     && Activated(line, pms.Cost, pms.Effect, self) is { PaidMana: not null } paidAbility)
                 {
                     abilities.Add(paidAbility);

@@ -16,10 +16,80 @@
     "toughness": "2",
     "produces": "*",
     "manaCost": "{G}",
+    "abilities": [
+      {
+        "kind": "activated",
+        "text": "{T}, Tap an untapped creature you control: Add one mana of any color.",
+        "effects": [
+          {
+            "effect": "addMana",
+            "units": "",
+            "colorSlot": 1
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "untapped creature to tap",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1,
+            "other": true,
+            "untapped": true
+          },
+          {
+            "kind": "color",
+            "prompt": "a color",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        ],
+        "cost": {
+          "tap": true,
+          "tapOthers": {
+            "kind": "card",
+            "prompt": "untapped creature to tap",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "min": 1,
+            "max": 1,
+            "other": true,
+            "untapped": true
+          }
+        }
+      }
+    ],
     "keywords": [
       "reach"
     ],
     "colors": "G",
-    "manaValue": 1
+    "manaValue": 1,
+    "freeMana": ""
   }
 }
