@@ -29,8 +29,8 @@ public static class GameApi
             TableGame.Library(seatIndex) is { } cards ? Results.Ok(cards) : Results.NotFound());
 
         // Which mana the game would tap for a cast with this X / kicks (the phone's mana picker starts from it).
-        app.MapGet("/api/V1/game/seat/{seatIndex:int}/pay", (int seatIndex, int cardId, int? x, int? kicks, int? half, bool? payCost) =>
-            TableGame.PayFor(seatIndex, cardId, x ?? 0, kicks ?? 0, half ?? 0, payCost ?? false) is { } r ? Results.Ok(r) : Results.NotFound());
+        app.MapGet("/api/V1/game/seat/{seatIndex:int}/pay", (int seatIndex, int cardId, int? x, int? kicks, int? half, bool? payCost, bool? evoke) =>
+            TableGame.PayFor(seatIndex, cardId, x ?? 0, kicks ?? 0, half ?? 0, payCost ?? false, evoke ?? false) is { } r ? Results.Ok(r) : Results.NotFound());
 
         app.MapGet("/api/V1/game/seat/{seatIndex:int}/commanders", (int seatIndex) =>
             TableGame.CommanderCandidates(seatIndex) is { } cards ? Results.Ok(cards) : Results.NotFound());

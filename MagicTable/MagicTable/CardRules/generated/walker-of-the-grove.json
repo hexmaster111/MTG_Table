@@ -38,6 +38,10 @@
       "evoke"
     ],
     "colors": "G",
-    "manaValue": 8
+    "manaValue": 8,
+    "evoke": {
+      "text": "{4}{G}",
+      "mana": "{4}{G}"
+    }
   }
 }

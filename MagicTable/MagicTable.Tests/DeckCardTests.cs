@@ -46,6 +46,7 @@ public class DeckCardTests
     [Theory]
     [InlineData("Creature — Elf", "Echo {2}{R}", "! Echo {2}{R}")]
     [InlineData("Creature — Elf", "Flying, shadow", "! shadow")]
+    [InlineData("Creature — Elf", "Evoke—Celebrate an opponent.", "! Evoke—Celebrate an opponent.")]
     [InlineData("Creature — Elf", "Made-up keyword", "! Made-up keyword")]
     [InlineData("Land", "{T}, Sacrifice a creature: Add {B}{B}.", "~ {T}, Sacrifice a creature: Add {B}{B}.")]
     [InlineData("Instant", "This spell costs {1} less to cast for each creature in your party.\nDraw a card.",

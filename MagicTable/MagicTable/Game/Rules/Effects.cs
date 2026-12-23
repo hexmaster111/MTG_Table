@@ -305,6 +305,7 @@ public sealed class EffectContext
 [JsonDerivedType(typeof(TurnFaceUpEffect), "turnFaceUp")]
 [JsonDerivedType(typeof(ForetellGrantEffect), "foretellGrant")]
 [JsonDerivedType(typeof(ForetellRuleEffect), "foretellRule")]
+[JsonDerivedType(typeof(EvokeSacrificeEffect), "evokeSacrifice")]
 [JsonDerivedType(typeof(BecomeForetoldEffect), "becomeForetold")]
 [JsonDerivedType(typeof(ForetellFromHandEffect), "foretellFromHand")]
 [JsonDerivedType(typeof(IfStateElseEffect), "ifStateElse")]

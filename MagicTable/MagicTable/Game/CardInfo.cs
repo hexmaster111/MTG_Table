@@ -42,6 +42,9 @@ public record CardInfo(string Type, string? Power = null, string? Toughness = nu
     /// <summary>"Foretell {1}{U}": what it costs to cast from exile once foretold (<see cref="Foretelling"/>).</summary>
     public string? Foretell { get; init; }
 
+    /// <summary>"Evoke {1}{B}": another cost to cast it for; then it is sacrificed when it enters (<see cref="Evoking"/>).</summary>
+    public EvokeInfo? Evoke { get; init; }
+
     /// <summary>"Escape—{cost}, Exile N other cards from your graveyard": castable from the graveyard that way.</summary>
     public EscapeInfo? Escape { get; init; }
 
@@ -105,7 +108,7 @@ public record CardInfo(string Type, string? Power = null, string? Toughness = nu
         {
             Abilities = p.Abilities, Keywords = p.Keywords, ManaUnits = p.ManaUnits, Flashback = p.Flashback,
             StationCreature = Power != null ? p.StationCreature : 0,
-            SacrificeForMana = p.SacrificeForMana, Suspend = p.Suspend, Foretell = p.Foretell, Escape = p.Escape, Kicker = p.Kicker, ManaPerCounter = p.ManaPerCounter, ManaWithoutTap = p.ManaWithoutTap, Miracle = p.Miracle, LifeColors = p.LifeColors,
+            SacrificeForMana = p.SacrificeForMana, Suspend = p.Suspend, Foretell = p.Foretell, Evoke = p.Evoke, Escape = p.Escape, Kicker = p.Kicker, ManaPerCounter = p.ManaPerCounter, ManaWithoutTap = p.ManaWithoutTap, Miracle = p.Miracle, LifeColors = p.LifeColors,
             SpendOnly = p.SpendOnly, SpendOnlyMana = p.SpendOnlyMana, SpendOnlyChosenType = p.SpendOnlyChosenType, SpendOnlyForetell = p.SpendOnlyForetell,
             AffinityFor = p.AffinityFor, FreeIfCommander = p.FreeIfCommander, BeforeCombatDamage = p.BeforeCombatDamage,
         };

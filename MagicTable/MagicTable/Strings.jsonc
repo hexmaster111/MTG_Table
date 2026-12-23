@@ -1866,6 +1866,15 @@
     "log.rules.loseAbilities": "{card} is a {pt} {what} with no abilities until end of turn",
     "log.rules.creatureWord": "creature",
     "log.rules.fellOff": "{card} fell off {host} (protection from {what})",
+    // Evoke: cast for another cost ({cost} may be words: "Exile a green card from your hand"), then sacrificed as it enters
+    "action.evoke": "Evoke {cost}",
+    "hint.evoke": "You can evoke (it's sacrificed when it enters):",
+    "error.evoke.none": "{card} doesn't have evoke",
+    "error.evoke.notFromHere": "{card} can't be cast for its evoke cost from there",
+    "error.evoke.cantPay": "Can't pay {card}'s evoke cost: {cost}",
+    "log.rules.evoked": "evoked ({cost})",
+    "rules.evokeCost": "Evoke: {cost}",
+    "rules.evokeSacrifice": "Evoke: sacrifice this creature",
     // Foretell: exiled face down from the hand, cast on a later turn (the card isn't named)
     "log.foretold": "{player} foretold a card",
     "action.foretell": "Foretell {cost}",

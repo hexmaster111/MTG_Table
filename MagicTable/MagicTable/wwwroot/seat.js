@@ -1,7 +1,7 @@
 import { art, esc, getJson, installSteppers, pasteDeck, postJson, seatName, setHtml, t, th, thn, uploadMany, watchLobby } from '/common.js';
 import { loadDraft, openDeckBuilder } from '/deckbuilder.js';
 import { openTokenPicker } from '/tokenpicker.js';
-import { act, faceUpAction, foretellAction, actionButtons, askAbilityX, awardsHtml, recordsHtml, statsGridHtml, boostText, cardActions, cardArt, cardHtml, castAction, changeCounter, chooseOption, choiceShown, closeReveal, commanderDamage, commanderDamageBadges, commanderDamageHtml, commanderTax, commanderTaxBadges, commanderTaxHtml, goToPhase, groupByType, libraryActions, looksDead, manaColors, manaGroups, manaCountersHtml, manaPipsHtml, pickMana, playerActions, preparedAction, preparedSpell, ptOf, quickCountersHtml, redo, setManaSources, splitStyle, phaseStrip, pipText, tapPick, tappedMana, undo, watchGame } from '/game.js';
+import { act, evokeAction, faceUpAction, foretellAction, actionButtons, askAbilityX, awardsHtml, recordsHtml, statsGridHtml, boostText, cardActions, cardArt, cardHtml, castAction, changeCounter, chooseOption, choiceShown, closeReveal, commanderDamage, commanderDamageBadges, commanderDamageHtml, commanderTax, commanderTaxBadges, commanderTaxHtml, goToPhase, groupByType, libraryActions, looksDead, manaColors, manaGroups, manaCountersHtml, manaPipsHtml, pickMana, playerActions, preparedAction, preparedSpell, ptOf, quickCountersHtml, redo, setManaSources, splitStyle, phaseStrip, pipText, tapPick, tappedMana, undo, watchGame } from '/game.js';
 import { DICE_TRAY_SELECTOR, diceTrayClick, diceTrayHtml, flingFromPhone } from '/dice.js';
 
 const $ = id => document.getElementById(id);
@@ -531,6 +531,8 @@ function hintsHtml(hints, offset = 0) {
         // Foretelling: what that costs is in the text, not the card's own cost.
         const cards = h.kind === 'foretell' ? h.cardIds.map(hintCard).filter(Boolean).map(c =>
             `<button data-hint-foretell="${c.cardId}">${esc(c.name)}</button>`).join('')
+            : h.kind === 'evoke' ? h.cardIds.map(hintCard).filter(c => c?.evoke).map(c =>
+            `<button data-hint-evoke="${c.cardId}">${esc(c.name)} <span class="small">${esc(c.evoke.cost)}</span></button>`).join('')
             : h.cardIds.map(hintCard).filter(Boolean).map(c => castPrepared(c) ? preparedSpell(c) : c).map(c =>
             `<button class="primary" data-hint-cast="${c.cardId}">${esc(c.name)}${c.manaCost ? ` <span class="small">${esc(c.manaCost)}</span>` : ''}</button>`).join('');
         const button = { mulligan: 'hint.mulliganDo', untap: 'action.untapAll', draw: 'action.draw', pass: 'game.nextTurn', combat: 'hint.combatDeal' }[h.kind];
@@ -786,7 +788,7 @@ async function fetchLibrary() {
 const runAction = (list, id) => list.find(a => a.id === id)?.run(seatIndex);
 
 $('game').onclick = e => {
-    const el = e.target.closest('[data-stack-resolve],[data-stack-pass],[data-stack-respond],[data-stack-card],[data-roll-close],[data-reveal-open],[data-reveal-close],[data-back-in],[data-go-out],[data-not-dead],[data-mopen],[data-phase],[data-life],[data-card],[data-top-card],[data-action],[data-start],[data-browse],[data-cmd-dmg],[data-cmd-tax],[data-cols],[data-hand-sort],[data-hand-front],[data-bf-seat],[data-bf-follow],[data-bf-zone],[data-bf-card],[data-bf-pick],[data-mgroup],[data-untap-mana],[data-hint],[data-hint-cast],[data-hint-foretell],[data-hint-go],[data-hint-all],[data-hint-skip],[data-hint-more],[data-mana-seg],[data-played-open],[data-quick],[data-tab-go],[data-toast-undo],' + DICE_TRAY_SELECTOR);
+    const el = e.target.closest('[data-stack-resolve],[data-stack-pass],[data-stack-respond],[data-stack-card],[data-roll-close],[data-reveal-open],[data-reveal-close],[data-back-in],[data-go-out],[data-not-dead],[data-mopen],[data-phase],[data-life],[data-card],[data-top-card],[data-action],[data-start],[data-browse],[data-cmd-dmg],[data-cmd-tax],[data-cols],[data-hand-sort],[data-hand-front],[data-bf-seat],[data-bf-follow],[data-bf-zone],[data-bf-card],[data-bf-pick],[data-mgroup],[data-untap-mana],[data-hint],[data-hint-cast],[data-hint-foretell],[data-hint-evoke],[data-hint-go],[data-hint-all],[data-hint-skip],[data-hint-more],[data-mana-seg],[data-played-open],[data-quick],[data-tab-go],[data-toast-undo],' + DICE_TRAY_SELECTOR);
     if (!el) return;
     if (el.dataset.quick) return el.dataset.quick === 'more' ? setTab('more') : QUICK[el.dataset.quick]?.run();
     if (el.dataset.tabGo) return setTab(el.dataset.tabGo);
@@ -827,6 +829,10 @@ $('game').onclick = e => {
     if (el.dataset.hintSkip) return act(seatIndex, { kind: 'resolve', pendingId: +el.dataset.hintSkip, skip: true, ...(el.dataset.all ? { all: true } : {}) });
     if (el.dataset.hint === 'mulligan') return act(seatIndex, { kind: 'mulligan', count: 7 });
     if (el.dataset.hint) return act(seatIndex, { kind: { untap: 'untapAll', draw: 'draw', pass: 'nextTurn', combat: 'combatDamage' }[el.dataset.hint] });
+    if (el.dataset.hintEvoke) {
+        const c = hintCard(+el.dataset.hintEvoke);
+        return c?.evoke && evokeAction(c).run(seatIndex);
+    }
     if (el.dataset.hintForetell) {
         const c = hintCard(+el.dataset.hintForetell);
         return c?.foretell && foretellAction(c).run(seatIndex);
@@ -1223,12 +1229,12 @@ const CV_FAN = 2; // cards shown either side of the one looked at, like the rest
 
 // An icon for each of a card's moves (by action id; the colors one gets its pip).
 const CV_ICONS = {
-    cast: '✨', castHalf: '✨', castPaying: '💰', castPayingHalf: '💰', castPrepared: '📖', prepare: '📖', suspend: '⏳', foretell: '🔮', play: '▶', playTapped: '⤵', playFaceDown: '🂠',
+    cast: '✨', castHalf: '✨', castPaying: '💰', castPayingHalf: '💰', castPrepared: '📖', prepare: '📖', suspend: '⏳', foretell: '🔮', evoke: '🍂', play: '▶', playTapped: '⤵', playFaceDown: '🂠',
     tap: '↷', transform: '🔄', faceDown: '🂠', turnFaceUp: '🔓', dock: '⛲', undock: '⛲', copy: '🧬', reveal: '👁', detach: '⛓', remove: '🗑',
     taxUp: '👑', taxDown: '👑', toHand: '✋', toGraveyard: '🪦', toExile: '🌀', toCommand: '👑', toGraveyardKeep: '🪦',
     toExileKeep: '🌀', toLibraryTop: '⤒', toLibraryBottom: '⤓',
 };
-const cvGroup = a => /^(to[A-Z]|remove$)/.test(a.id) ? 'move' : /^(cast|play|suspend|foretell|tapFor|turnFaceUp)/.test(a.id) ? 'play' : 'more';
+const cvGroup = a => /^(to[A-Z]|remove$)/.test(a.id) ? 'move' : /^(cast|play|suspend|foretell|evoke|tapFor|turnFaceUp)/.test(a.id) ? 'play' : 'more';
 
 /** Mana symbols in an action's label ("Cast {1}{G}") as colored pips. */
 const pips = html => html.replace(/\{([WUBRGC]|\d+|X)\}/g, (_, k) =>
@@ -1252,7 +1258,7 @@ function cardViewHtml() {
     // The main move, big at the bottom: cast it (or "Play" when the rules won't let it be cast), tap / untap it.
     const castable = !c.castBlocked;
     const primary = onField ? actions.find(a => a.id === 'tap')
-        : actions.find(a => castable && /^cast/.test(a.id) && a.id !== 'castPaying') ?? actions.find(a => a.id === 'foretell' && !c.foretell.blocked)
+        : actions.find(a => castable && /^cast/.test(a.id) && a.id !== 'castPaying') ?? actions.find(a => a.id === 'evoke' && !c.evoke.blocked) ?? actions.find(a => a.id === 'foretell' && !c.foretell.blocked)
             ?? actions.find(a => a.id === 'play' || a.id === 'suspend');
     const rest = actions.filter(a => a !== primary);
     const groups = ['play', 'move', 'more'].map(g => [g, rest.filter(a => cvGroup(a) === g)]).filter(([, list]) => list.length);
@@ -1261,6 +1267,7 @@ function cardViewHtml() {
     const halves = (c.name ?? '').split(' // ');
     const blocked = own && (sheet.zone === 'Hand' || sheet.zone === 'Command' || c.foretold) ? [
         c.castBlocked && `${c.splitBlocked !== undefined && c.split ? `<b>${esc(halves[0])}:</b> ` : ''}${esc(c.castBlocked)}`,
+        !c.castBlocked && c.evoke?.blocked && esc(c.evoke.blocked),
         c.foretell?.blocked && esc(c.foretell.blocked),
         c.split && c.splitBlocked && `<b>${esc(halves[1] ?? '')}:</b> ${esc(c.splitBlocked)}`,
     ].filter(Boolean) : own && onField && c.prepare?.prepared && c.prepare.blocked ? [`<b>${esc(c.prepare.name)}:</b> ${esc(c.prepare.blocked)}`] : [];

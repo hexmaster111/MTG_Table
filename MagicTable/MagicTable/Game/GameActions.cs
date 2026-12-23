@@ -1211,7 +1211,8 @@ public record RemoveBoostAction(int CardId, int Index) : GameAction
 /// on the battlefield: 1 casts a copy of its prepare spell (<see cref="Preparing"/>).</param>
 /// <param name="Sources">The mana sources (card ids; mana pool entries too) the player picked to pay with; null: the
 /// game picks (<see cref="ManaPayment"/>).</param>
-public record CastAction(int CardId, int X = 0, bool Suspend = false, int Kicks = 0, bool PayCost = false, int Half = 0, int[]? Sources = null) : GameAction
+/// <param name="Evoke">Cast it for its evoke cost (<see cref="Evoking"/>).</param>
+public record CastAction(int CardId, int X = 0, bool Suspend = false, int Kicks = 0, bool PayCost = false, int Half = 0, int[]? Sources = null, bool Evoke = false) : GameAction
 {
     /// <summary>Cast for its miracle cost as it was drawn (<see cref="MiracleCastEffect"/>): at any time.</summary>
     public bool Miracle { get; init; }
@@ -1257,7 +1258,7 @@ public record CastAction(int CardId, int X = 0, bool Suspend = false, int Kicks 
         zone == Zone.Hand && card.Info.Suspend != null && (asked || card.Info.ManaCost == null);
 
     /// <summary>How <paramref name="seat"/> can cast <paramref name="card"/>, or throws why they can't.</summary>
-    public static Plan Check(GameState g, int seat, GamePlayer from, Zone zone, GameCard card, int x, bool suspend = false, int kicks = 0, bool payCost = false, int[]? only = null, bool miracle = false)
+    public static Plan Check(GameState g, int seat, GamePlayer from, Zone zone, GameCard card, int x, bool suspend = false, int kicks = 0, bool payCost = false, int[]? only = null, bool miracle = false, bool evoke = false)
     {
         var p = g.Player(seat);
         var name = card.Id.Name;
@@ -1287,7 +1288,7 @@ public record CastAction(int CardId, int X = 0, bool Suspend = false, int Kicks 
         // Berserk: "Cast this spell only before the combat damage step."
         if (card.Info.BeforeCombatDamage && (g.CombatDoneTurn == g.Turn || g.Phase > TurnPhase.Combat))
             throw new GameRuleException(Strings.Get("error.cast.afterCombatDamage", new { card = name }));
-        if (Suspends(card, zone, suspend))
+        if (!evoke && Suspends(card, zone, suspend))
         {
             var sc = card.Info.Suspend!;
             var pay = ManaPayment.Pay(ManaPayment.Parse(sc.Cost), ManaPayment.Only(ManaPayment.Sources(g, p, card), only), p.Life)
@@ -1299,7 +1300,8 @@ public record CastAction(int CardId, int X = 0, bool Suspend = false, int Kicks 
         var escape = Escapes(g, seat, from, zone, card);
         if (escape && from.Graveyard.Count(c => c != card) < card.Info.Escape!.Exile)
             throw new GameRuleException(Strings.Get("error.cast.escapeCards", new { card = name, n = card.Info.Escape.Exile }));
-        var manaCost = miracle && zone == Zone.Hand && card.Info.Miracle is { } mc ? mc : flashback ? card.Info.Flashback : escape ? card.Info.Escape!.Cost
+        var evoked = evoke ? Evoking.Check(g, p, zone, card) : null;
+        var manaCost = evoked != null ? evoked.Mana : miracle && zone == Zone.Hand && card.Info.Miracle is { } mc ? mc : flashback ? card.Info.Flashback : escape ? card.Info.Escape!.Cost
             : zone == Zone.Exile && card.Foretold ? Foretelling.CastCost(card) : card.Info.ManaCost;
         if (manaCost == null) throw new GameRuleException(Strings.Get("error.cast.noCost", new { card = name }));
 
@@ -1314,16 +1316,16 @@ public record CastAction(int CardId, int X = 0, bool Suspend = false, int Kicks 
         // Stolen Strategy: "you may spend mana as though it were mana of any color to cast those spells".
         if (zone == Zone.Exile && card.PlayableAnyColor && card.PlayableTurn == g.Turn) cost = cost with { Generic = cost.Generic + cost.Pips.Length, Pips = [] };
         // Dauthi Voidwalker: "You may play it this turn without paying its mana cost".
-        if (zone == Zone.Exile && card.PlayableFree && card.PlayableTurn == g.Turn && card.PlayableSeat == seat && kicks == 0) cost = ManaPayment.Parse("", x);
+        if (zone == Zone.Exile && card.PlayableFree && card.PlayableTurn == g.Turn && card.PlayableSeat == seat && kicks == 0 && !evoke) cost = ManaPayment.Parse("", x);
         cost = Rules.AnyColor(g, p, cost);
         // Foundry Inspector, Cloud Key, affinity: less generic mana.
         if (Rules.CostReduction(g, p, card) is var less and > 0) cost = cost with { Generic = Math.Max(0, cost.Generic - less) };
         // Darksteel Monolith: a colorless spell from the hand for {0}, once each turn.
-        if (!payCost && tax == 0 && kicks == 0 && Rules.FreeCastBy(g, p, card, zone) is { } monolith)
+        if (!payCost && !evoke && tax == 0 && kicks == 0 && Rules.FreeCastBy(g, p, card, zone) is { } monolith)
             return new Plan(new ManaPayment.Payment([], 0), 0, false) { FreeBy = monolith.CardId };
         var sources = ManaPayment.Sources(g, p, card, card);
         if (card.Info.Keywords.Contains("convoke")) sources = ManaPayment.WithConvoke(g, p, sources);
-        var payment = ManaPayment.Pay(cost, ManaPayment.Only(sources, only), p.Life)
+        var payment = ManaPayment.Pay(cost, ManaPayment.Only(sources, only), p.Life - (evoked?.Life ?? 0))
             ?? throw new GameRuleException(only != null ? Strings.Get("error.cast.pickedCantPay", new { card = name }) : Strings.Get("error.cast.cantAfford", new
             {
                 card = name,
@@ -1344,7 +1346,7 @@ public record CastAction(int CardId, int X = 0, bool Suspend = false, int Kicks 
     private string ApplyHalf(GameState g)
     {
         var (from, zone, card) = g.Find(CardId);
-        var plan = Check(g, Seat, from, zone, card, X, Suspend, Kicks, PayCost, Sources, Miracle);
+        var plan = Check(g, Seat, from, zone, card, X, Suspend, Kicks, PayCost, Sources, Miracle, Evoke);
         var escaped = Escapes(g, Seat, from, zone, card);
         var p = g.Player(Seat);
         if (Seat == g.ActiveSeat && !Rules.HasFlash(g, card) && !Miracle) Rules.MainPhase(g);
@@ -1375,6 +1377,11 @@ public record CastAction(int CardId, int X = 0, bool Suspend = false, int Kicks 
         }
         card.Convoked = card.Info.Keywords.Contains("convoke") ? plan.Payment.Tapped.Where(c => c.CardId > 0 && Rules.IsCreature(c) && !c.Info.Produces.Any()).Select(c => c.CardId).ToArray() : [];
         ManaPayment.TapFor(g, Seat, plan.Payment);
+        if (Evoke)
+        {
+            g.Notes.Add(Strings.Get("log.rules.evoked", new { cost = card.Info.Evoke!.Text }));
+            Evoking.PayExtra(g, Seat, card, card.Info.Evoke);
+        }
         if (Kicks > 0 && !replicate && Rules.KickerOf(g, Seat, card) is { Extra: not null } xk) Rules.PayKickerExtra(g, p, card, xk);
         // Escape (Desdemona): exiling other cards from the graveyard is part of the cost.
         // Escape (Woe Strider): its own escape cost, the same way.
@@ -1424,6 +1431,7 @@ public record CastAction(int CardId, int X = 0, bool Suspend = false, int Kicks 
             g.Casting = CardId;
             try { new MoveAction(CardId, Zone.Battlefield, ToSeat: Seat) { Seat = Seat }.Apply(g); }
             finally { g.Casting = null; }
+            if (Evoke) Evoking.Entered(g, Seat, card);
             if (!plan.Land)
             {
                 g.Played = new PlayedCards(Seat, [card.Clone()], ++g.RevealCount, "cast");

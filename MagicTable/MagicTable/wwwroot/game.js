@@ -251,6 +251,7 @@ export function cardActions(card, zone) {
         if (zone !== 'Sideboard' && !card.token && card.freeBy) list.push(castAction(card, { payCost: true }));
         // A card with a mana cost and suspend: suspending it is the other choice.
         if (zone === 'Hand' && card.manaCost && card.suspend != null) list.push(suspendAction(card));
+        if (card.evoke) list.push(evokeAction(card));
         if (card.foretell) list.push(foretellAction(card));
         list.push(
             { id: 'play', label: t('action.play'), run: move('Battlefield') },
@@ -307,6 +308,15 @@ export function suspendAction(card) {
         id: 'suspend',
         label: `${t('action.suspend')} ${card.suspend}`,
         run: seat => act(seat, { kind: 'cast', cardId: card.cardId, suspend: true }),
+    };
+}
+
+/** Cast a card for its evoke cost: it is sacrificed when it enters. */
+export function evokeAction(card) {
+    const { cost, mana, payWith } = card.evoke;
+    return {
+        ...castAction({ ...card, manaCost: mana, payWith: mana || card.commanderTax ? payWith : null, freeBy: null, maxKicks: null, suspend: null }, { evoke: true }),
+        id: 'evoke', label: t('action.evoke', { cost }),
     };
 }
 
@@ -471,7 +481,7 @@ export function pickMana(title, cost, payWith) {
     });
 }
 
-export function castAction(card, { payCost = false, half } = {}) {
+export function castAction(card, { payCost = false, half, evoke = false } = {}) {
     // A split card with no half picked yet (the hand's "cast" hint): ask which.
     if (card.split && half == null) return {
         id: 'cast', label: t('action.cast'),
@@ -521,14 +531,14 @@ export function castAction(card, { payCost = false, half } = {}) {
                 // card.payWith is for X = 0 and no kicks: ask the game what it would tap for this many (replicate).
                 let payWith = card.payWith;
                 if (payWith && (x || kicks)) {
-                    const q = new URLSearchParams({ cardId: card.cardId, x, kicks, ...(half ? { half } : {}), ...(payCost ? { payCost: true } : {}) });
+                    const q = new URLSearchParams({ cardId: card.cardId, x, kicks, ...(half ? { half } : {}), ...(payCost ? { payCost: true } : {}), ...(evoke ? { evoke: true } : {}) });
                     const r = await fetch(`/api/V1/game/seat/${seat}/pay?${q}`).then(r => r.ok ? r.json() : null).catch(() => null);
                     payWith = r?.payWith ?? null; // can't pay: let the cast report why
                 }
                 sources = await pickMana(t('pay.title', { card: card.name }), cost, payWith);
                 if (sources === null) return;
             }
-            return act(seat, { kind: 'cast', cardId: card.cardId, x, kicks, ...(payCost ? { payCost: true } : {}), ...(half ? { half } : {}), ...(sources ? { sources } : {}) });
+            return act(seat, { kind: 'cast', cardId: card.cardId, x, kicks, ...(payCost ? { payCost: true } : {}), ...(half ? { half } : {}), ...(evoke ? { evoke: true } : {}), ...(sources ? { sources } : {}) });
         },
     };
 }

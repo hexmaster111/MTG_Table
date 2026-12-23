@@ -41,6 +41,8 @@ public static partial class Parser
         /// <summary>"Foretell {cost}".</summary>
         public string? Foretell { get; init; }
         public EscapeInfo? Escape { get; init; }
+        /// <summary>"Evoke {cost}".</summary>
+        public EvokeInfo? Evoke { get; init; }
         public KickerInfo? Kicker { get; init; }
         public string? ManaPerCounter { get; init; }
         public bool ManaWithoutTap { get; init; }
@@ -77,6 +79,7 @@ public static partial class Parser
         SuspendInfo? suspend = null;
         string? foretell = null;
         EscapeInfo? escape = null;
+        EvokeInfo? evoke = null;
         List<string>? spellModes = null; // a modal spell's bullets ("Choose one or more —")
         KickerInfo? kicker = null;
         List<(int Index, int N, int Keywords)> backups = []; // Backup N: each one's ability, and the keywords before it
@@ -195,6 +198,12 @@ public static partial class Parser
                 continue;
             }
 
+            if (EvokeOf(line) is { } evo)
+            {
+                keywords.Add("evoke");
+                evoke = evo;
+                continue;
+            }
             // Escape: "Escape—{3}{B}{B}, Exile four other cards from your graveyard": cast from the graveyard for that cost.
             if (Regex.Match(line, @"^Escape—(?<cost>(?:\{[^}]+\})+), Exile (?<n>\w+) other cards from your graveyard\.?$") is { Success: true } esc
                 && Number(esc.Groups["n"].Value) is { } escN)
@@ -523,7 +532,7 @@ public static partial class Parser
         }
         return new Parsed(abilities.ToArray(), keywords.Where((k, i) => EachInstanceCounts.Contains(k) || keywords.IndexOf(k) == i).ToArray(), manaUnits, flashback, sacForMana)
         {
-            Suspend = suspend, Foretell = foretell, Escape = escape is { Cost: not "" } ? escape : null, Kicker = kicker, ManaPerCounter = manaPerCounter, ManaWithoutTap = manaNoTap, Miracle = miracle, LifeColors = lifeColors,
+            Suspend = suspend, Foretell = foretell, Evoke = evoke, Escape = escape is { Cost: not "" } ? escape : null, Kicker = kicker, ManaPerCounter = manaPerCounter, ManaWithoutTap = manaNoTap, Miracle = miracle, LifeColors = lifeColors,
             SpendOnly = spendOnly, SpendOnlyMana = spendOnly != null ? spendOnlyForetell ?? "*" : "", SpendOnlyChosenType = spendOnlyChosenType,
             SpendOnlyForetell = spendOnlyForetell != null,
             AffinityFor = affinityFor, FreeIfCommander = freeIfCommander, BeforeCombatDamage = beforeCombatDamage,

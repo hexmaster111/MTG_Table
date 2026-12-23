@@ -267,6 +267,8 @@ public sealed class GameCard
     public int CastFromGraveyardTurn;
     /// <summary>Turn it was last cast from exile ("If this spell was cast from exile"), and cast foretold ("If this spell was foretold").</summary>
     public int CastFromExileTurn, CastForetoldTurn;
+    /// <summary>On the battlefield, cast for its evoke cost (<see cref="Evoking"/>), until it leaves.</summary>
+    public bool Evoked;
     /// <summary>Turn it was last cast, and by whom ("When this creature enters, if you cast it").</summary>
     public int CastTurn, CastSeat;
     /// <summary>Turn it "can't be blocked this turn" (Rogue's Passage).</summary>
@@ -319,7 +321,7 @@ public sealed class GameCard
     {
         if (TrueInfo is { } real) (Info, TrueInfo) = (real, null);
         BecameBy = null;
-        Tapped = faceDown = Transformed = Docked = Crewed = HomeDocked = PlacedByHand = Monstrous = Prepared = Manifested = false;
+        Tapped = faceDown = Transformed = Docked = Crewed = HomeDocked = PlacedByHand = Monstrous = Prepared = Manifested = Evoked = false;
         Animated = null;
         AnimatedForever = false;
         AnimatedKeywords = [];

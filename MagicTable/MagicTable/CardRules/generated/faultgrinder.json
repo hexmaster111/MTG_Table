@@ -57,6 +57,10 @@
       "evoke"
     ],
     "colors": "R",
-    "manaValue": 7
+    "manaValue": 7,
+    "evoke": {
+      "text": "{4}{R}",
+      "mana": "{4}{R}"
+    }
   }
 }

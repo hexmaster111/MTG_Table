@@ -121,6 +121,16 @@ public static class Advisor
             }
             catch (GameRuleException) { }
         }
+        List<int> evokable = [];
+        foreach (var (zone, card) in p.Hand.Select(c => (Zone.Hand, c)).Concat(p.Command.Select(c => (Zone.Command, c))).Where(x => x.c.Info.Evoke != null).DistinctBy(x => x.c.Id.Name))
+        {
+            try
+            {
+                CastAction.Check(g, seat, p, zone, card, 0, evoke: true);
+                evokable.Add(card.CardId);
+            }
+            catch (GameRuleException) { }
+        }
         // Prepared creatures: a copy of their prepare spell.
         foreach (var c in p.Battlefield.Where(c => c.Prepared).DistinctBy(c => c.Id.Name))
         {
@@ -143,6 +153,7 @@ public static class Advisor
         }
         if (lands.Count > 0) hints.Add(new Hint("land", Strings.Get("hint.land"), lands.ToArray()));
         if (castable.Count > 0) hints.Add(new Hint("cast", Strings.Get("hint.cast"), castable.ToArray()));
+        if (evokable.Count > 0) hints.Add(new Hint("evoke", Strings.Get("hint.evoke"), evokable.ToArray()));
         if (foretellable.Count > 0) hints.Add(new Hint("foretell", Strings.Get("hint.foretell", new { cost = Foretelling.Cost(g, p) }), foretellable.ToArray()));
 
         // Fetch lands and the like (searching abilities that have something to find), and tap abilities ("{T}: ..."):

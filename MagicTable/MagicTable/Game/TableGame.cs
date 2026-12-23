@@ -59,7 +59,12 @@ public record CardView(
     PreparedView? Prepare = null, // battlefield: its prepare spell, castable (a copy) while it is prepared
     FaceUpView? FaceUp = null, // battlefield, face down, for its controller: turning it face up by paying for it
     bool Foretold = false, // exile: foretold (face down); its owner sees its foretell cost as ManaCost
-    ForetellView? Foretell = null); // its owner, in hand: foretelling it
+    ForetellView? Foretell = null, // its owner, in hand: foretelling it
+    EvokeView? Evoke = null); // its owner, in hand / command zone: casting it for its evoke cost
+
+/// <summary>Casting a card for its evoke cost (Game/Rules/Evoke.cs): the cost as written, the mana in it ("" if none), why it
+/// can't be done now (null: it can), and the mana the game would tap.</summary>
+public record EvokeView(string Cost, string Mana, string? Blocked = null, int[]? PayWith = null);
 
 /// <summary>Foretelling a card from the hand (Game/Rules/Foretell.cs): what that costs, why it can't be done now (null: it
 /// can), and the mana the game would tap.</summary>
@@ -544,7 +549,7 @@ public static class TableGame
 
     /// <summary>The mana sources the game would tap to cast a card with this X and kicker / replicate count (the
     /// card's own <c>payWith</c> is for X = 0 and no kicks), or why it can't be paid. Null: no such card for that seat.</summary>
-    public static PayPreview? PayFor(int seat, int cardId, int x, int kicks, int half, bool payCost)
+    public static PayPreview? PayFor(int seat, int cardId, int x, int kicks, int half, bool payCost, bool evoke = false)
     {
         lock (Gate)
         {
@@ -553,7 +558,7 @@ public static class TableGame
             {
                 var plan = half == 1 && f.Card.Info.PrepareSpell != null
                     ? Preparing.Check(g, seat, f.Player, f.Zone, f.Card, x, kicks, payCost).Plan
-                    : CastAction.AsHalf(f.Card, f.Zone, half, () => CastAction.Check(g, seat, f.Player, f.Zone, f.Card, x, false, kicks, payCost));
+                    : CastAction.AsHalf(f.Card, f.Zone, half, () => CastAction.Check(g, seat, f.Player, f.Zone, f.Card, x, false, kicks, payCost, evoke: evoke));
                 return new PayPreview(plan.Payment.Tapped.Select(t => t.CardId).ToArray(), null);
             }
             catch (GameRuleException ex) { return new PayPreview(null, ex.Message); }
@@ -739,7 +744,17 @@ public static class TableGame
             !hidden && KickerShown(g, c, controller) is { Gift: not null },
             controller is { } pc && !hidden ? PreparedOf(g, c, viewer, pc) : null,
             controller is { } fc && !hidden ? FaceUpOf(g, c, fc) : null,
-            c.Foretold, controller == null && viewer == c.Owner ? ForetellOf(g, c) : null);
+            c.Foretold, controller == null && viewer == c.Owner ? ForetellOf(g, c) : null,
+            controller == null && viewer == c.Owner ? EvokeOf(g, c) : null);
+    }
+
+    /// <summary>Casting a card in its owner's hand or command zone for its evoke cost; null when it has none (or is somewhere else).</summary>
+    private static EvokeView? EvokeOf(GameState g, GameCard c)
+    {
+        if (c.Info.Evoke is not { } evoke || c.IsToken || g.TryFind(c.CardId) is not { Zone: Zone.Hand or Zone.Command } f) return null;
+        var view = new EvokeView(evoke.Text, evoke.Mana);
+        try { return view with { PayWith = CastAction.Check(g, f.Player.Seat, f.Player, f.Zone, c, 0, evoke: true).Payment.Tapped.Select(t => t.CardId).ToArray() }; }
+        catch (GameRuleException ex) { return view with { Blocked = ex.Message }; }
     }
 
     /// <summary>Foretelling a card in its owner's hand; null when it has no foretell (or is somewhere else).</summary>
