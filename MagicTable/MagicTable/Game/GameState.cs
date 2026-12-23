@@ -123,6 +123,23 @@ public sealed class GameCard
     /// <summary>Turn to Frog: what it really is, while <see cref="Info"/> is a 1/1 blue Frog with no abilities (until end
     /// of turn, or until it leaves the battlefield).</summary>
     public CardInfo? TrueInfo;
+    /// <summary>It is a copy of another card (Clone): what it is itself. <see cref="Id"/> and <see cref="Info"/> are the
+    /// copied card's until it leaves the battlefield. Null for a token, which is gone then anyway.</summary>
+    public PrintedCard? Printed;
+
+    /// <summary>It becomes a copy of <paramref name="of"/> as printed (not its counters, or what effects do to it).</summary>
+    public void BecomeCopy(GameCard of, CopyException[] except)
+    {
+        if (!IsToken) Printed ??= new PrintedCard(Id, Real);
+        // A face-down card is a nameless 2/2: what it really is isn't given away.
+        var info = of.FaceDown ? CardInfo.FaceDown : of.Real;
+        foreach (var e in except) info = e.On(info);
+        if (!of.FaceDown) (Id, Transformed) = (of.Id, of.Transformed);
+        if (of.IsToken && !of.FaceDown) AnimatedKeywords = of.AnimatedForever && of.Animated != null ? [] : of.AnimatedKeywords;
+        if (TrueInfo != null) TrueInfo = info;
+        else Info = info;
+    }
+
     /// <summary>Lignify, Darksteel Mutation: the aura that makes <see cref="Info"/> what it is (with <see cref="TrueInfo"/>
     /// what it really is), while it's attached (Rules.RefreshBecomes).</summary>
     public int? BecameBy;
@@ -363,6 +380,7 @@ public sealed class GameCard
     public void ResetBattlefieldState()
     {
         if (TrueInfo is { } real) (Info, TrueInfo) = (real, null);
+        if (Printed is { } printed) (Id, Info, Printed) = (printed.Id, printed.Info, null);
         BecameBy = null;
         Tapped = faceDown = Transformed = Docked = Crewed = HomeDocked = PlacedByHand = Monstrous = Prepared = Manifested = Evoked = false;
         Animated = null;

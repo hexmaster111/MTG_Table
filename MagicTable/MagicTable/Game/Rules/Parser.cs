@@ -248,6 +248,13 @@ public static partial class Parser
                 continue;
             }
 
+            // Clone, Copy Enchantment.
+            if (EntersAsCopy(line, self) is { } asCopy)
+            {
+                abilities.Add(asCopy);
+                continue;
+            }
+
             // Partner with: the partner is fetched when this enters.
             if (Regex.Match(line, @"^Partner with (?<name>[^.:]+)$") is { Success: true } pw)
             {

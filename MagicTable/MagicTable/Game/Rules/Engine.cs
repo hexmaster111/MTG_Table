@@ -716,10 +716,19 @@ public static partial class Rules
     // ---- Events ----
 
     /// <summary>A card arrived on the battlefield: "enters tapped", counters it enters with, loyalty, then triggers.</summary>
-    public static void Entered(GameState g, GameCard card, GamePlayer controller)
+    /// <param name="asItIs">What it may enter as a copy of (<see cref="EntersAsCopyEffect"/>) has been asked. Until it is
+    /// answered, none of this is done.</param>
+    public static void Entered(GameState g, GameCard card, GamePlayer controller, bool asItIs = false)
     {
-        card.EnteredTurn = g.Turn;
-        card.Stamp = g.NextStamp++;
+        if (!asItIs)
+        {
+            card.EnteredTurn = g.Turn;
+            card.Stamp = g.NextStamp++;
+            if (AskWhatToCopy(g, card, controller)) return;
+        }
+        // First: Spark Double enters with an additional one.
+        if (card.Info.Loyalty is { } loyalty && int.TryParse(loyalty, out var l) && !card.Counters.ContainsKey("loyalty"))
+            card.Counters["loyalty"] = l;
         var landTypes = ManaPayment.AllLandTypes(g);
         foreach (var e in Abilities(card).Where(a => a.Kind == AbilityKind.Static).SelectMany(a => a.Effects))
         {
@@ -754,8 +763,6 @@ public static partial class Rules
             }
         }
         if (card.Tapped) g.Notes.Add(Strings.Get("log.rules.enteredTapped", new { card = card.FaceDown ? Strings.Get("card.aFaceDown") : card.Id.Name }));
-        if (card.Info.Loyalty is { } loyalty && int.TryParse(loyalty, out var l) && !card.Counters.ContainsKey("loyalty"))
-            card.Counters["loyalty"] = l;
         if (IsCreature(card))
         {
             if (controller.EnteredCountTurn != g.Turn) (controller.EnteredCount, controller.EnteredCountTurn) = (0, g.Turn);

@@ -19,7 +19,49 @@
       {
         "kind": "static",
         "text": "You may have Moritte enter as a copy of a permanent you control, except it's legendary and snow in addition to its other types and, if it's a creature, it enters with two additional +1/+1 counters on it and has changeling.",
-        "effects": [],
+        "effects": [
+          {
+            "effect": "entersAsCopy",
+            "what": {
+              "kind": "card",
+              "prompt": "a permanent you control",
+              "filter": {
+                "types": [],
+                "noneOf": [
+                  "Instant",
+                  "Sorcery"
+                ],
+                "colors": "",
+                "notColors": ""
+              },
+              "zone": "battlefield",
+              "whose": "you",
+              "min": 1,
+              "max": 1,
+              "other": true
+            },
+            "except": [
+              {
+                "types": [
+                  "Legendary",
+                  "Snow"
+                ]
+              },
+              {
+                "if": "Creature",
+                "counters": 2,
+                "counterKind": "+1/+1"
+              },
+              {
+                "if": "Creature",
+                "keywords": [
+                  "changeling"
+                ]
+              }
+            ]
+          }
+        ],
+        "supported": true,
         "choices": []
       }
     ],

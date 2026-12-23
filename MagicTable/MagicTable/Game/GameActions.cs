@@ -208,6 +208,7 @@ public record MoveAction(int CardId, Zone To, int? ToSeat = null, bool Bottom = 
         var leftFaceDown = left && card.FaceDown;
         var leftTypes = left ? card.AllCreatureTypes : null;
         var leftStatic = left ? card.StaticTypes : null;
+        var leftCopy = left && card.Printed != null ? new PrintedCard(card.Id, card.Real) : null;
         // Rules that follow it leaving: auras on it go to the graveyard; leaving Animate Dead sacrifices its creature.
         var fallOff = left ? Rules.AurasOn(g, card) : [];
         int? sacrificeHost = left && card.AttachedTo is { } hostId && Rules.SacrificesHost(card) ? hostId : null;
@@ -220,7 +221,7 @@ public record MoveAction(int CardId, Zone To, int? ToSeat = null, bool Bottom = 
             card.LastChosenMode = card.ChosenMode;
             card.LastAttachments = g.AttachedTo(from, card).Select(a => a.CardId).ToArray();
         }
-        if (To == Zone.Graveyard && fromZone != Zone.Graveyard && !card.IsToken && card.Real.FrontType.Contains("Creature"))
+        if (To == Zone.Graveyard && fromZone != Zone.Graveyard && !card.IsToken && (card.Printed?.Info ?? card.Real).FrontType.Contains("Creature"))
             g.Player(card.Owner).CreatureToGraveyardTurn = g.Turn;
         if (left)
         {
@@ -300,6 +301,8 @@ public record MoveAction(int CardId, Zone To, int? ToSeat = null, bool Bottom = 
         if (left)
         {
             // What looks at it leaving sees it as it was: face down.
+            var printed = new PrintedCard(card.Id, card.Info);
+            if (leftCopy != null) (card.Id, card.Info) = (leftCopy.Id, leftCopy.Info); // as the copy it was (Clone)
             card.LeftFaceDown = leftFaceDown;
             card.AllCreatureTypes = leftTypes; // and with the creature types it had
             card.StaticTypes = card.LeftTypes = leftStatic!;
@@ -312,6 +315,7 @@ public record MoveAction(int CardId, Zone To, int? ToSeat = null, bool Bottom = 
             else Rules.Left(g, card, from);
             if (To == Zone.Graveyard) Rules.Graveyarded(g, card, from);
             card.LeftFaceDown = false;
+            if (leftCopy != null) (card.Id, card.Info) = (printed.Id, printed.Info);
             card.AllCreatureTypes = null;
             card.LeftTypes = null;
             Rules.RefreshTypes(g);
@@ -772,6 +776,7 @@ public record CopyAction(int CardId) : GameAction
         var copy = card.Clone();
         copy.CardId = g.NextCardId++;
         copy.IsToken = true;
+        copy.Printed = null;
         copy.IsCommander = false;
         copy.TimesCast = 0;
         copy.Tapped = copy.Prepared = false;

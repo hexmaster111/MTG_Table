@@ -19,7 +19,46 @@
       {
         "kind": "static",
         "text": "You may have this creature enter as a copy of a creature or planeswalker you control, except it enters with an additional +1/+1 counter on it if it's a creature, it enters with an additional loyalty counter on it if it's a planeswalker, and it isn't legendary.",
-        "effects": [],
+        "effects": [
+          {
+            "effect": "entersAsCopy",
+            "what": {
+              "kind": "card",
+              "prompt": "a creature or planeswalker you control",
+              "filter": {
+                "types": [
+                  "creature",
+                  "planeswalker"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": "",
+                "anyType": true
+              },
+              "zone": "battlefield",
+              "whose": "you",
+              "min": 1,
+              "max": 1,
+              "other": true
+            },
+            "except": [
+              {
+                "if": "Creature",
+                "counters": 1,
+                "counterKind": "+1/+1"
+              },
+              {
+                "if": "Planeswalker",
+                "counters": 1,
+                "counterKind": "loyalty"
+              },
+              {
+                "notLegendary": true
+              }
+            ]
+          }
+        ],
+        "supported": true,
         "choices": []
       }
     ],
