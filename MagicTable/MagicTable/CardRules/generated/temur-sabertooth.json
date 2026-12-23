@@ -21,8 +21,12 @@
         "text": "{1}{G}: You may return another creature you control to its owner's hand. If you do, this creature gains indestructible until end of turn.",
         "effects": [
           {
-            "effect": "byHand",
-            "text": "You may return another creature you control to its owner's hand."
+            "effect": "move",
+            "what": {
+              "slot": 0
+            },
+            "to": "hand",
+            "need": 1
           },
           {
             "effect": "gainKeywords",
@@ -34,7 +38,25 @@
             ]
           }
         ],
-        "choices": [],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "another creature you control",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "max": 1,
+            "other": true
+          }
+        ],
         "cost": {
           "mana": "{1}{G}"
         },

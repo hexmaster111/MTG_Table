@@ -960,6 +960,10 @@ public static partial class Parser
             effectText = effectText.Remove(nm.Index, nm.Length);
         }
         var (effects, all, ok, optional, x) = Effects(effectText, self, choices.Count, choices);
+        // Temur Sabertooth: "You may return ... If you do, ...": activating can't be skipped like a trigger, so the pick may be left empty.
+        if (optional)
+            foreach (var mv in effects.OfType<MoveEffect>().Where(e => e.Need == 1))
+                all[mv.What.Slot] = all[mv.What.Slot] with { Min = 0 };
         // Viridian Joiner, Kami of Whispered Hopes: "this creature's power": no trigger's card here, so its own.
         if (x is { EventPower: true } && effectText.Contains("this creature's power")) x = new XCount { SelfPower = true };
         return new Ability(AbilityKind.Activated, line, effects, ok, all, cost, Optional: optional, XFrom: x)
@@ -2147,6 +2151,11 @@ public static partial class Parser
             if (sentence.StartsWith("If you do, ", StringComparison.OrdinalIgnoreCase) && effects.LastOrDefault() is MoveEffect { What.Slot: var ns and >= 0 } nmv
                 && ns < choices.Count && choices[ns] is { Min: > 1, Zone: Zone.Graveyard } nch && nch.Min == nch.Max)
                 effects[^1] = nmv with { Need = nch.Min };
+            // Temur Sabertooth: "You may return another creature you control to its owner's hand. If you do, ...": nothing
+            // returned, nothing more.
+            if (Regex.IsMatch(sentence, @"^(?:If|When) you do, ", I) && si > 0 && Regex.IsMatch(sents[si - 1].Trim(), @"^you may return an?(?:other)? ", I)
+                && effects.LastOrDefault() is MoveEffect { To: Zone.Hand, What.Slot: var rs and >= 0 } rmv && rs < choices.Count && choices[rs] is { Min: 1, Max: 1 })
+                effects[^1] = rmv with { Need = 1 };
             sentence = Regex.Replace(sentence, @"^(Then|When you do,|When they do,|If you do,) ", "", RegexOptions.IgnoreCase);
             // Keeper of the Accord: "if that player controls more lands than you, ..." around the rest.
             CardFilter? more = null;
@@ -3503,7 +3512,7 @@ public static partial class Parser
         var upToX = n < 0;
         if (upToX) n = 99;
         // Not targeted and not "a ... you control": "all creatures" etc. are groups, not choices.
-        if (!m.Groups["target"].Success && !m.Groups["n"].Success) return null;
+        if (!m.Groups["target"].Success && !m.Groups["n"].Success && !m.Groups["another"].Success) return null;
 
         if (Regex.IsMatch(rest, @"^(player|opponent)( or planeswalker)?$", I))
             return st.LastPlayer = st.Add(new ChoiceSpec(ChoiceKind.Player, phrase, CardFilter.Any, Zone.Battlefield,

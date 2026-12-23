@@ -589,7 +589,7 @@ public record MoveEffect(CardRef What, Zone To, bool Tapped = false, bool Destro
     /// <summary>Exile "until this leaves the battlefield" (Conclave Tribunal): nothing if this has already left.</summary>
     public bool UntilLeaves { get; init; }
     /// <summary>Emeritus of Ideation: "you may exile eight cards from your graveyard. If you do, ...": with fewer than
-    /// this many picked none are moved, and what follows isn't done.</summary>
+    /// this many picked none are moved, and what follows isn't done. Temur Sabertooth: "you may return ... If you do, ...": 1.</summary>
     public int Need { get; init; }
     /// <summary>Essence Reliquary: "... and all Auras you control attached to it": these go to the same zone.</summary>
     public AttachedAuras? WithAuras { get; init; }

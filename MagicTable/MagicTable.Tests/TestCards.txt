@@ -695,3 +695,5 @@ Temple of the False God
 Nimbus Maze
 Mox Opal
 Whisperer of the Wilds
+Temur Sabertooth
+Stockpiling Celebrant

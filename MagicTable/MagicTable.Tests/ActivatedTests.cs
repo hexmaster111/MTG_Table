@@ -448,4 +448,61 @@ public class ActivatedTests
         t.Resolve(t.Play(t.A, "Foundry Champion"), TestGame.PlayerChoice(t.B));
         Assert.Equal(life - 2, t.B.Life);
     }
+
+    [Fact]
+    public void TemurSabertooth_IsIndestructibleOnlyIfACreatureWasReturned()
+    {
+        var t = new TestGame(["Temur Sabertooth", "Grizzly Bears"], ["Hill Giant"]);
+        t.AllLands(t.A);
+        var cat = t.Play(t.A, "Temur Sabertooth");
+        var bears = t.Play(t.A, "Grizzly Bears");
+        var giant = t.Play(t.B, "Hill Giant");
+        Assert.True(Rules.Abilities(cat).Single().Supported);
+
+        // Neither itself nor someone else's creature.
+        Assert.Throws<GameRuleException>(() => t.Activate(cat, "{1}{G}", TestGame.Pick(cat)));
+        Assert.Throws<GameRuleException>(() => t.Activate(cat, "{1}{G}", TestGame.Pick(giant)));
+
+        // "You may": nothing returned, nothing gained.
+        t.Activate(cat, "{1}{G}", TestGame.Pick());
+        Assert.Equal(Zone.Battlefield, t.ZoneOf(bears));
+        Assert.False(Rules.HasKeyword(t.G, cat, "indestructible"));
+
+        t.UntapAll();
+        t.Activate(cat, "{1}{G}", TestGame.Pick(bears));
+        Assert.Equal(Zone.Hand, t.ZoneOf(bears));
+        Assert.Equal(Zone.Battlefield, t.ZoneOf(cat));
+        Assert.True(Rules.HasKeyword(t.G, cat, "indestructible"));
+
+        // Alone it can still be activated, for nothing; and it's only until end of turn.
+        t.Do(t.A.Seat, new NextTurnAction());
+        Assert.False(Rules.HasKeyword(t.G, cat, "indestructible"));
+        t.UntapAll();
+        t.Activate(cat, "{1}{G}");
+        Assert.False(Rules.HasKeyword(t.G, cat, "indestructible"));
+    }
+
+    [Fact]
+    public void StockpilingCelebrant_ScriesOnlyIfAPermanentWasReturned()
+    {
+        var t = new TestGame(["Stockpiling Celebrant", "Grizzly Bears"]);
+        var ability = Rules.Abilities(t.Card(t.A, "Stockpiling Celebrant")).Single(a => a.Text.Contains("you may return"));
+        Assert.True(ability.Supported);
+        Assert.Equal(1, Assert.IsType<MoveEffect>(ability.Effects[0]).Need);
+        // A trigger is skipped instead: its pick isn't left empty.
+        Assert.Equal(1, ability.Choices[0].Min);
+        var bears = t.Play(t.A, "Grizzly Bears");
+        var celebrant = t.Play(t.A, "Stockpiling Celebrant");
+        var top = t.A.Library[0];
+        t.Resolve(celebrant, TestGame.Pick(bears), TestGame.Pick(top));
+        Assert.Equal(Zone.Hand, t.ZoneOf(bears));
+        Assert.Equal(top, t.A.Library[^1]);
+
+        // Nothing else to return: no scry, whatever is picked for it.
+        t.MoveTo(t.A, celebrant, Zone.Hand);
+        t.Play(t.A, "Stockpiling Celebrant");
+        top = t.A.Library[0];
+        t.Resolve(celebrant, TestGame.Pick(), TestGame.Pick(top));
+        Assert.Equal(top, t.A.Library[0]);
+    }
 }
