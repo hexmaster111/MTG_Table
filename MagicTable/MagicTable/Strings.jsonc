@@ -358,9 +358,11 @@
     // A commander went to the command zone as it died / was exiled: its owner may leave it there instead
     "rules.commanderStayGraveyard": "{card} went to the command zone. Put it in your graveyard instead?",
     "rules.commanderStayExile": "{card} went to the command zone. Leave it in exile instead?",
+    "rules.commanderStayLibrary": "{card} went to the command zone. Put it on the bottom of your library instead?",
     // Its buttons: leave it in the graveyard / exile, or keep it in the command zone
     "rules.commanderStayDo.Graveyard": "Graveyard",
     "rules.commanderStayDo.Exile": "Exile",
+    "rules.commanderStayDo.Library": "Bottom of library",
     "rules.commanderStaySkip": "Command zone",
     // An ability made for each player by "each player sacrifices a creature of their choice"
     "rules.sacrifice": "Sacrifice {what}",

@@ -17,10 +17,18 @@
         "text": "Put all creatures on the bottom of their owners' libraries.",
         "effects": [
           {
-            "effect": "byHand",
-            "text": "Put all creatures on the bottom of their owners' libraries."
+            "effect": "tuckAll",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            }
           }
         ],
+        "supported": true,
         "choices": []
       }
     ],

@@ -248,6 +248,27 @@ public record BounceAllEffect(CardFilter Filter, Whose Whose) : Effect
     }
 }
 
+/// <summary>"Put all creatures on the bottom of their owners' libraries" (Terminus, Hallowed Burial). A commander goes to the
+/// command zone, unless its owner has it put on the bottom too (rule 903.9b).</summary>
+public record TuckAllEffect(CardFilter Filter, Whose Whose) : Effect
+{
+    public override void Apply(EffectContext x)
+    {
+        foreach (var c in x.G.Players.Where(p => Rules.IsWhose(Whose, p.Seat, x.Seat)).SelectMany(p => p.Battlefield).Where(c => Filter.Matches(c)).ToList())
+        {
+            // Gone already, as another one left (a creature that Animate Dead held).
+            if (x.G.TryFind(c.CardId) is not { Zone: Zone.Battlefield }) continue;
+            var commander = c is { IsCommander: true, IsToken: false } && x.G.Setup.Format == Lobby.GameFormat.Commander;
+            new MoveAction(c.CardId, commander ? Zone.Command : Zone.Library, Bottom: true) { Seat = x.Seat }.Apply(x.G);
+            // Something may have sent it elsewhere (Whip of Erebos: exile).
+            if (!commander || x.G.TryFind(c.CardId) is not { Zone: Zone.Command }) continue;
+            x.G.Notes.Add(Strings.Get("log.rules.toCommandZone", new { card = c.Id.Name }));
+            Rules.Custom(x.G, c.Owner, c, new Ability(AbilityKind.Triggered, Strings.Get("rules.commanderStayLibrary", new { card = c.Id.Name }),
+                [new CommanderStayEffect(Zone.Library)], true, [], Optional: true));
+        }
+    }
+}
+
 /// <summary>"Return this card from your graveyard to your hand" (an ability used from the graveyard).</summary>
 public record ReturnSelfToHandEffect : Effect
 {
@@ -976,14 +997,14 @@ public record BackupEffect(int Slot, int N, string[] Keywords, Ability[] Abiliti
     }
 }
 
-/// <summary>A commander that died or was exiled went to the command zone: its owner puts it back in the graveyard / exile
-/// instead (and it stays there).</summary>
+/// <summary>A commander that died, was exiled or was put on the bottom of the library went to the command zone: its owner puts
+/// it in the graveyard / exile / on the bottom instead (and it stays there).</summary>
 public record CommanderStayEffect(Zone To) : Effect
 {
     public override void Apply(EffectContext x)
     {
         if (x.G.TryFind(x.Source.CardId) is not { Zone: Zone.Command } f) return;
-        new MoveAction(f.Card.CardId, To, KeepCommander: true) { Seat = x.Seat, ByEffect = true }.Apply(x.G);
+        new MoveAction(f.Card.CardId, To, Bottom: To == Zone.Library, KeepCommander: true) { Seat = x.Seat, ByEffect = true }.Apply(x.G);
         x.G.Notes.Add(Strings.Get("log.rules.commanderStayed", new { card = f.Card.Id.Name, zone = Strings.Get($"zone.{To}") }));
     }
 }

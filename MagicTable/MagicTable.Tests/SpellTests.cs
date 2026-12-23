@@ -1,3 +1,5 @@
+using MagicTable.Lobby;
+
 namespace MagicTable.Tests;
 
 /// <summary>Instants and sorceries: counterspells, conditions, X from the game, split cards.</summary>
@@ -251,6 +253,42 @@ public class SpellTests
         (giant.RegenShields, giant.RegenTurn) = (1, t.G.Turn);
         t.Resolve(t.CastSpell(t.A, "Terror"), TestGame.Pick(giant));
         Assert.Equal(Zone.Graveyard, t.ZoneOf(giant));
+    }
+
+    [Fact]
+    public void Terminus_PutsAllCreaturesOnTheBottomOfTheirOwnersLibraries()
+    {
+        var t = new TestGame(["Terminus", "Grizzly Bears", "Sol Ring"], ["Hill Giant", "Serra Angel", "Grizzly Bears"]);
+        var bears = t.Play(t.A, "Grizzly Bears");
+        var ring = t.Play(t.A, "Sol Ring");
+        var giant = t.Play(t.B, "Hill Giant");
+        var angel = t.Play(t.B, "Serra Angel");
+        t.Do(t.A.Seat, new MoveAction(angel.CardId, Zone.Battlefield, t.A.Seat)); // stolen: still goes to B's library
+        var token = t.Play(t.B, "Grizzly Bears");
+        token.IsToken = true;
+        t.Resolve(t.CastSpell(t.A, "Terminus"));
+        Assert.Same(bears, t.A.Library[^1]);
+        Assert.Equivalent(new[] { giant.CardId, angel.CardId }, t.B.Library.TakeLast(2).Select(c => c.CardId));
+        Assert.Equal(Zone.Battlefield, t.ZoneOf(ring));
+        Assert.Null(t.G.TryFind(token.CardId));
+        Assert.Empty(t.B.Battlefield);
+    }
+
+    [Fact]
+    public void Terminus_ACommanderGoesToTheCommandZone_UnlessItsOwnerPutsItOnTheBottom()
+    {
+        var t = new TestGame(["Terminus"], ["Hill Giant", "Serra Angel"]);
+        t.G.Setup = t.G.Setup with { Format = GameFormat.Commander };
+        var giant = t.Play(t.B, "Hill Giant");
+        var angel = t.Play(t.B, "Serra Angel");
+        giant.IsCommander = angel.IsCommander = true;
+        t.Resolve(t.CastSpell(t.A, "Terminus"));
+        Assert.Equal(Zone.Command, t.ZoneOf(giant));
+        Assert.Equal(t.B.Seat, t.PendingFrom(giant).Seat);
+        t.Skip(t.PendingFrom(giant));
+        t.Resolve(t.PendingFrom(angel));
+        Assert.Equal(Zone.Command, t.ZoneOf(giant));
+        Assert.Same(angel, t.B.Library[^1]);
     }
 
     [Fact]

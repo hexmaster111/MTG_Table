@@ -365,6 +365,10 @@ public static partial class Parser
         if ((m = Regex.Match(s, @"^return all (?<f>[\w ,-]+?)(?: (?<ctl>you don't control|your opponents control|you control))? to (?:their owners'|its owner's) hands?$", I)).Success
             && CardFilter.Parse(m.Groups["f"].Value) is { Loose: false } bf)
             return new BounceAllEffect(bf, m.Groups["ctl"].Value switch { "you control" => Whose.You, "" => Whose.Any, _ => Whose.Opponents });
+        // Terminus, Hallowed Burial.
+        if ((m = Regex.Match(s, @"^put all (?<f>[\w ,-]+?)(?: (?<ctl>you don't control|your opponents control|you control))? on the bottom of their owners' libraries$", I)).Success
+            && CardFilter.Parse(m.Groups["f"].Value) is { Loose: false } tf)
+            return new TuckAllEffect(tf, m.Groups["ctl"].Value switch { "you control" => Whose.You, "" => Whose.Any, _ => Whose.Opponents });
         if ((m = Regex.Match(s, @"^destroy each (?<rest>.+)$", I)).Success) return Clause("destroy all " + m.Groups["rest"].Value, st);
         if ((m = Regex.Match(s, @"^(?<v>tap|untap) (?<what>(?:all|each) .+)$", I)).Success && CardRefOf(m.Groups["what"].Value, st) is { Group: not null } tg)
             return new TapEffect(tg, m.Groups["v"].Value.Equals("tap", StringComparison.OrdinalIgnoreCase));

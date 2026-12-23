@@ -423,6 +423,7 @@ public sealed class EffectContext
 [JsonDerivedType(typeof(CopyTokenEffect), "copyToken")]
 [JsonDerivedType(typeof(DiscardHandEffect), "discardHand")]
 [JsonDerivedType(typeof(BounceAllEffect), "bounceAll")]
+[JsonDerivedType(typeof(TuckAllEffect), "tuckAll")]
 [JsonDerivedType(typeof(ReturnSelfToHandEffect), "returnSelfToHand")]
 [JsonDerivedType(typeof(DoubleCountersEffect), "doubleCounters")]
 [JsonDerivedType(typeof(DoublePowerEffect), "doublePower")]
