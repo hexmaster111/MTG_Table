@@ -62,6 +62,8 @@ public class DeckCardTests
     [InlineData("Creature — Elf", "Evoke—Celebrate an opponent.", "! Evoke—Celebrate an opponent.")]
     [InlineData("Instant", "Draw a card.\nFlashback—{1}{R}, Behold three Elementals.", "! Flashback—{1}{R}, Behold three Elementals.")]
     [InlineData("Instant", "Draw a card.\nFlashback—{R}{R}, Discard X cards.", "! Flashback—{R}{R}, Discard X cards.")]
+    [InlineData("Sorcery", "As an additional cost to cast this spell, pay 5 life or pay {2}.\nDraw a card.", "! As an additional cost to cast this spell, pay 5 life or pay {2}.")]
+    [InlineData("Sorcery", "As an additional cost to cast this spell, pay X life or X speed.\nDraw a card.", "! As an additional cost to cast this spell, pay X life or X speed.")]
     [InlineData("Creature — Elf", "Morph—Discard a card.", "! Morph—Discard a card.")]
     [InlineData("Creature — Elf", "Morph {X}{B}{B}", "! Morph {X}{B}{B}")]
     [InlineData("Instant", "Buyback—Pay 3 life, Discard a card at random.\nDraw a card.", "~ Buyback—Pay 3 life, Discard a card at random.")]

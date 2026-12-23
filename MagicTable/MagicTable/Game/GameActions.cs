@@ -1257,7 +1257,7 @@ public record RemoveBoostAction(int CardId, int Index) : GameAction
 /// count the cast. Refused, with the reason, when it can't be done (no mana, not your turn...); "Play" still puts any
 /// card out by hand.
 /// </summary>
-/// <param name="X">The value of {X} in the cost.</param>
+/// <param name="X">The value of {X} in the cost, and of "pay X life" (<see cref="SpellLife"/>).</param>
 /// <param name="Suspend">Suspend it instead of casting it (cards with no mana cost, like Mox Tantalite, always are).</param>
 /// <param name="Kicks">Times its kicker or buyback cost is paid too (0 or 1; multikicker, replicate and squad any).</param>
 /// <param name="PayCost">Pay its mana cost even when Darksteel Monolith could make it free (keeping that for later).</param>
@@ -1375,6 +1375,9 @@ public record CastAction(int CardId, int X = 0, bool Suspend = false, int Kicks 
         if (kicks > 0) manaCost += string.Concat(Enumerable.Repeat(kicker!.Cost, kicks));
         // Chocobo Kick: "Kicker—Return a land you control to its owner's hand": there must be one to return.
         if (kicks > 0 && Rules.KickerExtraProblem(g, p, card, kicker!, kicks) is { } extraProblem) throw new GameRuleException(extraProblem);
+        // Toxic Deluge: "As an additional cost to cast this spell, pay X life."
+        var otherLife = (evoked?.Life ?? 0) + (flashbackExtra?.Life ?? 0);
+        var lifeCost = SpellLife.Check(p, card, x, otherLife + (kicker?.ExtraLife ?? 0) * kicks);
         var tax = zone == Zone.Command && card.IsCommander ? card.TimesCast * CommanderTaxAction.PerCast : 0;
         // Morophon: less colored mana.
         var cost = Rules.ReduceColored(p, card, ManaPayment.Parse(manaCost, x).Plus(tax));
@@ -1390,7 +1393,7 @@ public record CastAction(int CardId, int X = 0, bool Suspend = false, int Kicks 
             return new Plan(new ManaPayment.Payment([], 0), 0, false) { FreeBy = monolith.CardId };
         var sources = ManaPayment.Sources(g, p, card, card);
         if (card.Info.Keywords.Contains("convoke")) sources = ManaPayment.WithConvoke(g, p, sources);
-        var payment = ManaPayment.Pay(cost, ManaPayment.Only(sources, only), p.Life - (evoked?.Life ?? 0) - (flashbackExtra?.Life ?? 0))
+        var payment = ManaPayment.Pay(cost, ManaPayment.Only(sources, only), p.Life - otherLife - lifeCost)
             ?? throw new GameRuleException(only != null ? Strings.Get("error.cast.pickedCantPay", new { card = name }) : Strings.Get("error.cast.cantAfford", new
             {
                 card = name,
@@ -1448,6 +1451,7 @@ public record CastAction(int CardId, int X = 0, bool Suspend = false, int Kicks 
         }
         card.Convoked = card.Info.Keywords.Contains("convoke") ? plan.Payment.Tapped.Where(c => c.CardId > 0 && Rules.IsCreature(c) && !c.Info.Produces.Any()).Select(c => c.CardId).ToArray() : [];
         ManaPayment.TapFor(g, Seat, plan.Payment);
+        if (!plan.Suspended && !Masked) SpellLife.Pay(g, Seat, card, X);
         if (Evoke)
         {
             g.Notes.Add(Strings.Get("log.rules.evoked", new { cost = card.Info.Evoke!.Text }));
@@ -1533,7 +1537,7 @@ public record CastAction(int CardId, int X = 0, bool Suspend = false, int Kicks 
         return Strings.Get("log.cast", new
         {
             player = p.Name, card = Shown(card),
-            x = card.Info.ManaCost?.Contains("{X}") == true || card.CastForetoldTurn > 0 && card.Info.Foretell?.Contains("{X}") == true ? Strings.Get("cast.withX", new { x = castX }) : "",
+            x = card.Info.ManaCost?.Contains("{X}") == true || card.Info.LifeCost is { X: true } || card.CastForetoldTurn > 0 && card.Info.Foretell?.Contains("{X}") == true ? Strings.Get("cast.withX", new { x = castX }) : "",
             paid = paid == "" ? "" : Strings.Get("log.cast.tapping", new { sources = paid }),
             life = plan.Payment.Life > 0 ? Strings.Get("log.cast.life", new { life = plan.Payment.Life }) : "",
             tax = plan.Tax > 0 ? Strings.Get("cast.plusTax", new { tax = plan.Tax }) : "",

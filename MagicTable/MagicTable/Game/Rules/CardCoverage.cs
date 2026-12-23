@@ -131,6 +131,7 @@ public static class CardCoverage
         if (Is(@"^If you control a commander, you may cast this spell without paying its mana cost\.$")) return info.FreeIfCommander;
         if (FreeIfLands.Parse(line) is { } freeLands) return info.FreeIfLands == freeLands;
         if (Is(@"^Cast this spell only before the combat damage step\.$")) return info.BeforeCombatDamage;
+        if (SpellLifeCost.Parse(line) is { } lifeCost) return info.LifeCost == lifeCost;
         if (Regex.Match(line, @"^As an additional cost to cast this spell, (?<s>sacrifice an? [\w ]+\.)$") is { Success: true } sac)
             return info.Abilities.Any(a => a.Kind == AbilityKind.Spell && a.Text.StartsWith(sac.Groups["s"].Value, StringComparison.OrdinalIgnoreCase));
         // Mana.

@@ -37,6 +37,9 @@
       }
     ],
     "colors": "B",
-    "manaValue": 3
+    "manaValue": 3,
+    "lifeCost": {
+      "x": true
+    }
   }
 }

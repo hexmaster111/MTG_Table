@@ -250,6 +250,8 @@
     "action.playLand": "Play land",
     // Asked when casting a spell with {X} in its cost
     "cast.askX": "What is X for {card}?",
+    // The same, for a spell that costs X life (Toxic Deluge)
+    "cast.askXLife": "Pay how much life for {card}? (this is X)",
     // Which half of a split card to cast (Find // Finality)
     "cast.askHalf": "Cast which half of {card}?",
     "cast.askKick": "Kick {card}? (+{cost})",
@@ -264,6 +266,7 @@
     "played.suspended": "{name} suspended {cards}",
     // Under the X dropdown
     "cast.xMax": "Your untapped mana pays for X up to {max}.",
+    "cast.xMaxLife": "You can pay up to {max}.",
     // The X value, after a cost ("{X}{R} with X = 3")
     "cast.withX": " with X = {x}",
     // Commander tax added to a cost
@@ -351,6 +354,7 @@
     "rules.miracle": "Miracle {cost}: reveal it and cast it for its miracle cost",
     "choice.miracleX": "X",
     "choice.xIs": "X = {x}",
+    "choice.payLifeX": "life to pay (X)",
     // Dredge: the waiting entry in place of a card drawn, each card in it, and what is picked
     "rules.dredge": "Draw a card, or dredge instead: {cards}",
     "rules.dredgeCard": "{card} ({n})",
@@ -426,6 +430,7 @@
     "rules.costTimes": "{cost}, {n} times",
     // The same for a flashback cost ("Flashback—Sacrifice three creatures")
     "rules.flashbackCost": "Flashback: {cost}",
+    "rules.payLifeX": "Pay X life",
     // Explore, a nonland card was revealed: the question that waits for the creature's controller
     "rules.explore": "{creature} explores: put {card} back on top of your library or into your graveyard",
     "rules.exploreWhere": "where {card} goes",
@@ -2234,6 +2239,7 @@
     "error.cast.kickerExtra": "Can't kick it: {cost}",
     "error.cast.squadExtra": "Can't pay its squad cost that many times: {cost}",
     "error.cast.buybackExtra": "Can't pay its buyback: {cost}",
+    "error.cast.life": "{card} costs {n} life, and you have {life}",
     "error.cast.flashbackExtra": "Can't pay {card}'s flashback cost: {cost}",
     // Resolving a spell before its buyback's or flashback's other cost was picked ("Buyback: Sacrifice a land")
     "error.rules.buybackFirst": "First pay for {card} ({cost})",

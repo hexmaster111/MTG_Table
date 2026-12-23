@@ -426,14 +426,15 @@ export async function askAbilityX(ab, card) {
  * Ask for a number from 0 to `max` in a small dialog with a dropdown (the biggest preselected): X for a spell, the
  * most the untapped mana pays for. Resolves to the number, or null if cancelled.
  */
-export function chooseNumber(title, max) {
+/** Asks for a number up to `max`, starting at `start`. help: the text key saying where `max` comes from. */
+export function chooseNumber(title, max, { start = max, help = 'cast.xMax' } = {}) {
     return new Promise(resolve => {
         const dlg = document.createElement('dialog');
         dlg.className = 'number-dialog';
-        const top = Math.max(0, max);
+        const top = Math.max(0, max), first = Math.min(top, Math.max(0, start));
         dlg.innerHTML = `<form method="dialog"><h3>${esc(title)}</h3>
-            <select name="n">${Array.from({ length: top + 1 }, (_, i) => `<option value="${i}"${i === top ? ' selected' : ''}>${i}</option>`).join('')}</select>
-            <div class="muted small">${th('cast.xMax', { max: top })}</div>
+            <select name="n">${Array.from({ length: top + 1 }, (_, i) => `<option value="${i}"${i === first ? ' selected' : ''}>${i}</option>`).join('')}</select>
+            <div class="muted small">${th(help, { max: top })}</div>
             <div class="options"><button value="cancel">${th('button.cancel')}</button><button value="ok" class="primary">${th('button.ok')}</button></div></form>`;
         document.body.append(dlg);
         dlg.addEventListener('close', () => {
@@ -511,7 +512,7 @@ export function castAction(card, { payCost = false, half, evoke = false, faceDow
     };
     if (card.split) {
         const h = halvesOf(card)[half];
-        card = { ...card, name: h.name, manaCost: h.cost, maxX: half ? null : card.maxX, kicker: half ? null : card.kicker };
+        card = { ...card, name: h.name, manaCost: h.cost, maxX: half ? null : card.maxX, payLife: half ? null : card.payLife, kicker: half ? null : card.kicker };
     }
     // In a graveyard: cast for its flashback cost.
     const flashback = card.flashback?.cost;
@@ -531,8 +532,12 @@ export function castAction(card, { payCost = false, half, evoke = false, faceDow
             : `${t('action.cast')}${card.manaCost ? ` ${card.manaCost}` : ''}`,
         run: async seat => {
             let x = 0;
-            if (card.manaCost?.includes('{X}')) {
-                const answer = await chooseNumber(t('cast.askX', { card: card.name }), card.maxX ?? 10);
+            // "Pay X life" (Toxic Deluge) starts at 0: paying all of it would lose the game.
+            const lifeX = card.payLife === 'X' && !faceDown;
+            if (lifeX || card.manaCost?.includes('{X}')) {
+                const answer = lifeX
+                    ? await chooseNumber(t('cast.askXLife', { card: card.name }), card.maxX ?? 10, { start: 0, help: 'cast.xMaxLife' })
+                    : await chooseNumber(t('cast.askX', { card: card.name }), card.maxX ?? 10);
                 if (answer === null) return;
                 x = answer;
             }

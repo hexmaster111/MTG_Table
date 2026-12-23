@@ -37,7 +37,7 @@ public record CardView(
     AbilityView[]? Abilities, // activated abilities, for its controller's phone (battlefield) or owner (hand)
     bool Sick, // a creature with summoning sickness (can't attack or tap yet)
     int? Blocking, // a blocker: the attacking card it is stacked on
-    int? MaxX, // a card with {X} its owner could cast: the biggest X their untapped mana pays for
+    int? MaxX, // a card with {X} its owner could cast: the biggest X their untapped mana (or life: PayLife) pays for
     string? Suspend, // "{0}" for "Suspend 3—{0}": its suspend cost (hidden cards: null)
     string? Kicker = null, // "{4}": its kicker cost (hidden cards: null)
     bool Multikicker = false,
@@ -66,7 +66,9 @@ public record CardView(
     FlashbackView? Flashback = null, // graveyard: what casting it from there costs
     string? TapsFor = null, // mana it makes for only tapping it, when some of Produces costs mana (Twilight Mire "C"; null: all of it)
     // Its kicker is squad: a token copy as it enters for each time it is paid.
-    bool Squad = false);
+    bool Squad = false,
+    // Casting it costs life too: "X" (picked as it is cast, up to MaxX) or how much.
+    string? PayLife = null);
 
 /// <summary>Casting a card for its evoke cost (Game/Rules/Evoke.cs): the cost as written, the mana in it ("" if none), why it
 /// can't be done now (null: it can), and the mana the game would tap.</summary>
@@ -761,7 +763,8 @@ public static class TableGame
             controller == null && viewer == c.Owner ? MorphOf(g, c) : null,
             controller == null && !hidden && c.Info.Flashback is { } fb && g.TryFind(c.CardId) is { Zone: Zone.Graveyard } ? new FlashbackView(c.Info.FlashbackExtra?.Text ?? fb, fb) : null,
             hidden || c.Info.FreeMana == null ? null : ManaPayment.Produces(c, ManaPayment.AllLandTypes(g), free: true),
-            !hidden && KickerShown(g, c, controller) is { Squad: true });
+            !hidden && KickerShown(g, c, controller) is { Squad: true },
+            hidden || c.Info.LifeCost is not { } life ? null : life.X ? "X" : life.Life.ToString());
     }
 
     /// <summary>Casting a card in its owner's hand or command zone for its evoke cost; null when it has none (or is somewhere else).</summary>
@@ -899,11 +902,14 @@ public static class TableGame
 
     private static int? MaxX(GameState g, GameCard c)
     {
-        if ((Foretelling.CastCost(c) ?? c.Info.ManaCost) is not { } mc || !mc.Contains("{X}") || g.Players.FirstOrDefault(p => p.Seat == c.Owner) is not { } p) return null;
+        if ((Foretelling.CastCost(c) ?? c.Info.ManaCost) is not { } mc || !(mc.Contains("{X}") || c.Info.LifeCost is { X: true }) || g.Players.FirstOrDefault(p => p.Seat == c.Owner) is not { } p) return null;
+        // "Pay X life": as much as they have.
+        var most = c.Info.LifeCost is { X: true } ? Math.Clamp(p.Life, 0, 99) : 99;
+        if (!mc.Contains("{X}")) return most;
         var tax = c.IsCommander ? c.TimesCast * CommanderTaxAction.PerCast : 0;
         var available = ManaPayment.Amount(ManaPayment.Sources(g, p, c, c));
         var x = 0;
-        while (x < 99 && Rules.ReducedTotal(g, p, c, ManaPayment.Parse(mc, x + 1).Plus(tax)) <= available) x++;
+        while (x < most && Rules.ReducedTotal(g, p, c, ManaPayment.Parse(mc, x + 1).Plus(tax)) <= available) x++;
         return x;
     }
 

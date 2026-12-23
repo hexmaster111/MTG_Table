@@ -46,6 +46,7 @@ public static class Preparing
         copy.CastFromExileTurn = g.Turn;
         (copy.CastTurn, copy.CastSeat) = (g.Turn, a.Seat);
         ManaPayment.TapFor(g, a.Seat, plan.Payment);
+        SpellLife.Pay(g, a.Seat, copy, a.X);
         Set(g, card, false);
         // It's in no zone: what looks at the spell cast ("that spell's mana value") finds it here.
         g.GoneTokens[copy.CardId] = copy;

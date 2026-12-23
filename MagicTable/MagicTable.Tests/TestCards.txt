@@ -698,3 +698,8 @@ Whisperer of the Wilds
 Temur Sabertooth
 Stockpiling Celebrant
 The World Tree
+Toxic Deluge
+Hatred
+Withering Boon
+Fumarole
+Bond of Agony

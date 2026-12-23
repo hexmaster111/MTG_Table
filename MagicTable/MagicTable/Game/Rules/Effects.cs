@@ -227,6 +227,7 @@ public sealed class EffectContext
 [JsonDerivedType(typeof(CounterSpellEffect), "counterSpell")]
 [JsonDerivedType(typeof(ChooseColorEffect), "chooseColor")]
 [JsonDerivedType(typeof(PayLifeAsEntersEffect), "payLifeAsEnters")]
+[JsonDerivedType(typeof(PaySpellLifeEffect), "paySpellLife")]
 [JsonDerivedType(typeof(TypePumpEffect), "typePump")]
 [JsonDerivedType(typeof(DrawPerTypeEffect), "drawPerType")]
 [JsonDerivedType(typeof(TokenForEffect), "tokenFor")]
@@ -1850,7 +1851,7 @@ public record CastFreeEffect : Effect
         if (c.Info.IsSpell)
         {
             x.Move(c, Zone.Graveyard);
-            Rules.SpellCast(x.G, x.Seat, c, 0);
+            SpellLife.CastFree(x.G, x.Seat, c);
         }
         else
         {
@@ -1900,7 +1901,7 @@ public record PlayHiddenEffect(int MinAttackers = 0) : Effect
         if (c.Info.IsSpell)
         {
             x.Move(c, Zone.Graveyard);
-            Rules.SpellCast(x.G, x.Seat, c, 0);
+            SpellLife.CastFree(x.G, x.Seat, c);
         }
         else x.Move(c, Zone.Battlefield, toSeat: x.Seat);
         x.G.Played = new PlayedCards(x.Seat, [c.Clone()], ++x.G.RevealCount, "cast");
@@ -2954,8 +2955,9 @@ public record ExileOnePerGraveyardEffect(int Slot) : Effect
         foreach (var f in cards) x.Move(f.Card, Zone.Exile);
         if (cards.Count < 2) return;
         var pick = cards[new Random(x.Seed).Next(cards.Count)].Card;
+        if (pick.Info.LifeCost is { } life && life.For(0) > x.Me.Life) return; // may be cast: not without the life it costs
         x.G.Notes.Add(Strings.Get("log.rules.copyCast", new { card = pick.Id.Name }));
-        Rules.SpellCast(x.G, x.Seat, pick, 0);
+        SpellLife.CastFree(x.G, x.Seat, pick);
     }
 }
 
@@ -3241,7 +3243,7 @@ public record CastCopyEffect(int Slot) : Effect
             if (x.G.TryFind(id) is { Zone: Zone.Exile } f)
             {
                 x.G.Notes.Add(Strings.Get("log.rules.copyCast", new { card = f.Card.Id.Name }));
-                Rules.SpellCast(x.G, x.Seat, f.Card, 0);
+                SpellLife.CastFree(x.G, x.Seat, f.Card);
             }
     }
 }

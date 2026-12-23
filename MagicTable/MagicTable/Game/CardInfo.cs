@@ -108,6 +108,8 @@ public record CardInfo(string Type, string? Power = null, string? Toughness = nu
     public FreeIfLands? FreeIfLands { get; init; }
     /// <summary>Berserk: "Cast this spell only before the combat damage step."</summary>
     public bool BeforeCombatDamage { get; init; }
+    /// <summary>Toxic Deluge: "As an additional cost to cast this spell, pay X life." (<see cref="SpellLife"/>).</summary>
+    public SpellLifeCost? LifeCost { get; init; }
     /// <summary>Spoils of Adventure: "This spell costs {1} less to cast for each creature in your party."</summary>
     public CostLessPer? CostLess { get; init; }
 
@@ -142,7 +144,7 @@ public record CardInfo(string Type, string? Power = null, string? Toughness = nu
                 : ManaOf(FrontType, string.Join("\n", (text ?? "").Split('\n').Where(l => !p.PaidManaLines.Contains(Parser.StripReminder(l).Trim())))),
             SacrificeForMana = p.SacrificeForMana, Suspend = p.Suspend, Foretell = p.Foretell, Evoke = p.Evoke, Morph = p.Morph, Escape = p.Escape, Kicker = p.Kicker, ManaPerCounter = p.ManaPerCounter, ManaInstead = p.ManaInstead, ManaIf = p.ManaIf, ManaWithoutTap = p.ManaWithoutTap, Miracle = p.Miracle, Dredge = p.Dredge, LifeColors = p.LifeColors, ManaFromLands = p.ManaFromLands,
             SpendOnly = p.SpendOnly, SpendOnlyMana = p.SpendOnlyMana, SpendOnlyChosenType = p.SpendOnlyChosenType, SpendOnlyForetell = p.SpendOnlyForetell, SpendOnlyUncounterable = p.SpendOnlyUncounterable,
-            AffinityFor = p.AffinityFor, FreeIfCommander = p.FreeIfCommander, FreeIfLands = p.FreeIfLands, BeforeCombatDamage = p.BeforeCombatDamage, CostLess = p.CostLess,
+            AffinityFor = p.AffinityFor, FreeIfCommander = p.FreeIfCommander, FreeIfLands = p.FreeIfLands, BeforeCombatDamage = p.BeforeCombatDamage, LifeCost = p.LifeCost, CostLess = p.CostLess,
         };
     }
 
