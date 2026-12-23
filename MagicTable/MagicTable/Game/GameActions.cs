@@ -293,6 +293,9 @@ public record MoveAction(int CardId, Zone To, int? ToSeat = null, bool Bottom = 
             g.BringToFront(card);
             if (fromZone != Zone.Battlefield) Rules.Entered(g, card, to);
         }
+        // Exiled again later, it is another card: what let it be played is over.
+        if (fromZone == Zone.Exile && To != Zone.Exile)
+            (card.PlayableTurn, card.PlayableNextTurnOf, card.PlayableSeat, card.PlayableAnyColor, card.PlayableFree) = (0, 0, 0, false, false);
         if (left)
         {
             // What looks at it leaving sees it as it was: face down.
@@ -718,6 +721,12 @@ public record NextTurnAction : GameAction
         {
             c.GoadedBy.Remove(g.ActiveSeat);
             if (c.UnblockableUntil == g.ActiveSeat) c.UnblockableUntil = 0;
+        }
+        // Bruse Tarl: "you may cast it until the end of your next turn": this turn too, the last one if it is theirs.
+        foreach (var c in g.Players.SelectMany(p => p.Exile).Where(c => c.PlayableNextTurnOf != 0))
+        {
+            c.PlayableTurn = g.Turn;
+            if (c.PlayableNextTurnOf == g.ActiveSeat) c.PlayableNextTurnOf = 0;
         }
         g.Player(g.ActiveSeat).Stats.Turns++;
         Rules.TurnEvent(g, TriggerEvent.Upkeep, g.ActiveSeat);

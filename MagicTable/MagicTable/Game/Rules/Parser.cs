@@ -1818,6 +1818,21 @@ public static partial class Parser
                 effects[^1] = et with { Playable = true };
                 continue;
             }
+            // Reckless Impulse: "Until the end of your next turn, you may play those cards."
+            if (effects.LastOrDefault() is ExileTopEffect { Playable: false } && MayPlayExiled(sentence) is { } mayPlay)
+            {
+                effects.Add(mayPlay);
+                continue;
+            }
+            // Bruse Tarl: "If it's a land card, create a 2/2 white Ox creature token. Otherwise, you may cast it until the
+            // end of your next turn."
+            if (effects.LastOrDefault() is ExileTopEffect { N: 1, Playable: false }
+                && IfExiled(sentence, si + 1 < sents.Count ? sents[si + 1] : "", st) is { } ife)
+            {
+                effects.Add(ife.Effect);
+                if (ife.Otherwise) si++;
+                continue;
+            }
             // Tragic Slip: "That creature gets -13/-13 until end of turn instead if a creature died this turn."
             if (Regex.Match(sentence, @"^That creature gets (?<p>[+-]\d+)/(?<t>[+-]\d+) until end of turn instead if (?<c>.+?) this turn$", I) is { Success: true } tsm
                 && TurnCondition(tsm.Groups["c"].Value) is { } tsc && effects.LastOrDefault() is PumpEffect tsp)
@@ -2600,6 +2615,33 @@ public static partial class Parser
             Choices.Add(c);
             return Choices.Count - 1;
         }
+    }
+
+    /// <summary>"you may cast it until the end of your next turn", "Until end of turn, you may play that card", of what an
+    /// <see cref="ExileTopEffect"/> exiled. Without a duration it would be cast there and then: not read.</summary>
+    private static MayPlayExiledEffect? MayPlayExiled(string s)
+    {
+        const string until = "until (?<d>the end of your next turn|end of turn)";
+        var m = Regex.Match(s, $@"^{until}, you may (?<v>play|cast) (?:that card|those cards|it|them)$", I);
+        if (!m.Success) m = Regex.Match(s, $@"^you may (?<v>play|cast) (?:that card|those cards|it|them) (?:this turn|{until})$", I);
+        return m.Success ? new(m.Groups["d"].Value.EndsWith("next turn", I2), m.Groups["v"].Value.Equals("cast", I2)) : null;
+    }
+
+    /// <summary>"If it's a land card, ...", with <paramref name="next"/> if that is its "Otherwise, ..."; null if any of it
+    /// isn't read, or says something else about the exiled card, or needs a choice (asked before the card is known).</summary>
+    private static (IfExiledEffect Effect, bool Otherwise)? IfExiled(string s, string next, State st)
+    {
+        if (Regex.Match(s, @"^If it's an? (?<f>[\w ]+?) card, (?<then>.+)$", I) is not { Success: true } m
+            || CardFilter.Parse(m.Groups["f"].Value) is not { Loose: false } filter) return null;
+        var before = st.Choices.Count;
+        Effect[]? Part(string t) => MayPlayExiled(t) is { } play ? [play]
+            : Regex.IsMatch(t, @"\b(?:it|its|that card|that card's|you may)\b", I) ? null : Sentence(t, st)?.ToArray();
+        var otherwise = Regex.Match(next.Trim().TrimEnd('.'), @"^Otherwise, (?<else>.+)$", I);
+        var then = Part(m.Groups["then"].Value);
+        var other = otherwise.Success ? Part(otherwise.Groups["else"].Value) : [];
+        if (then != null && other != null && st.Choices.Count == before) return (new IfExiledEffect(filter, then, other), otherwise.Success);
+        st.Choices.RemoveRange(before, st.Choices.Count - before);
+        return null;
     }
 
     private static List<Effect>? Sentence(string s, State st)

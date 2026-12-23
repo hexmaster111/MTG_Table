@@ -277,6 +277,9 @@ public sealed class GameCard
 
     /// <summary>In exile: may be played until the end of this turn (Wild Wasteland); 0 = no.</summary>
     public int PlayableTurn;
+    /// <summary>"... until the end of your next turn" (Bruse Tarl): that player's seat, until their next turn begins;
+    /// <see cref="PlayableTurn"/> moves along with the turns until then (NextTurnAction). 0 = no.</summary>
+    public int PlayableNextTurnOf;
 
     /// <summary>Power when it last left the battlefield (Nested Shambler: "where X is this creature's power").</summary>
     public int LastPower;

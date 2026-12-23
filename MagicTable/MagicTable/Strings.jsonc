@@ -1938,6 +1938,8 @@
     "log.rules.lifeBecame": "{player}'s life became {life}",
     // Wild Wasteland
     "log.rules.exiledTop": "exiled {cards}",
+    "log.rules.mayPlayNextTurn": "{player} may play {cards} until the end of their next turn",
+    "log.rules.mayPlayThisTurn": "{player} may play {cards} this turn",
     // An aura put into the graveyard because what it enchanted left the battlefield
     "log.rules.auraFell": "{card} went to the graveyard ({host} left)",
     // Animate Dead left the battlefield, so the creature it brought back is sacrificed

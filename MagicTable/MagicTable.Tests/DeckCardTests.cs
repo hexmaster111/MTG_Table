@@ -66,6 +66,9 @@ public class DeckCardTests
     [InlineData("Land", "{T}: Add {G}. When that mana is spent to activate an ability, scry 1.", "~ {T}: Add {G}. When that mana is spent to activate an ability, scry 1.")]
     [InlineData("Creature — Elf", "Whenever one or more creatures you control of the chosen type deal combat damage to a player, draw a card.",
         "! Whenever one or more creatures you control of the chosen type deal combat damage to a player, draw a card.")]
+    // Cast there and then, for nothing: not a permission that lasts.
+    [InlineData("Creature — Elf", "When this creature enters, exile the top card of your library. If it's a land card, create a 2/2 white Ox creature token. Otherwise, you may cast it without paying its mana cost.",
+        "! When this creature enters, exile the top card of your library. If it's a land card, create a 2/2 white Ox creature token. Otherwise, you may cast it without paying its mana cost.")]
     [InlineData("Creature — Elf", "Flying\n—\nHaste", "! (back face) Haste")]
     public void Coverage_reports_text_the_parser_skips(string type, string text, string gap) =>
         Assert.Equal([gap], Gaps(type, text));

@@ -72,6 +72,8 @@ public sealed class EffectContext
     public int LifeLost, DamageDealt;
     /// <summary>"If at least one Zombie card is milled this way" (Liliana).</summary>
     public readonly List<GameCard> Milled = [];
+    /// <summary>What <see cref="ExileTopEffect"/> exiled ("If it's a land card, ...", "you may play those cards ...").</summary>
+    public readonly List<GameCard> ExiledTop = [];
     /// <summary>"a creature card put into a graveyard this way" (Necromantic Selection).</summary>
     public readonly List<int> Destroyed = [];
     /// <summary>Dice rolled so far (Luck Bobblehead: "for each even result").</summary>
@@ -196,6 +198,8 @@ public sealed class EffectContext
 [JsonDerivedType(typeof(DiscardEffect), "discard")]
 [JsonDerivedType(typeof(GainEqualEffect), "gainEqual")]
 [JsonDerivedType(typeof(IfMilledEffect), "ifMilled")]
+[JsonDerivedType(typeof(IfExiledEffect), "ifExiled")]
+[JsonDerivedType(typeof(MayPlayExiledEffect), "mayPlayExiled")]
 [JsonDerivedType(typeof(GraveyardCastEffect), "graveyardCast")]
 [JsonDerivedType(typeof(GraveyardCastStaticEffect), "graveyardCastStatic")]
 [JsonDerivedType(typeof(CastTargetFromGraveyardEffect), "castTargetFromGraveyard")]
@@ -1836,9 +1840,38 @@ public record ExileTopEffect(int N, bool Playable = false) : Effect
         {
             x.Move(c, Zone.Exile);
             if (Playable) c.PlayableTurn = x.G.Turn;
+            x.ExiledTop.Add(c);
         }
         if (cards.Count > 0) x.G.Played = new PlayedCards(x.Seat, cards.Select(c => c.Clone()).ToArray(), ++x.G.RevealCount, "exiled");
         x.G.Notes.Add(Strings.Get("log.rules.exiledTop", new { cards = string.Join(Strings.Get("list.comma"), cards.Select(c => c.Id.Name)) }));
+    }
+}
+
+/// <summary>After <see cref="ExileTopEffect"/>: "you may play those cards until the end of your next turn", "you may cast
+/// it this turn". <see cref="CastOnly"/>: "cast", so lands stay where they are.</summary>
+public record MayPlayExiledEffect(bool NextTurn, bool CastOnly) : Effect
+{
+    public override void Apply(EffectContext x)
+    {
+        var cards = x.ExiledTop.Where(c => x.G.TryFind(c.CardId) is { Zone: Zone.Exile } && !(CastOnly && c.Info.FrontType.Contains("Land") && !c.Info.IsSpell)).ToList();
+        if (cards.Count == 0) return;
+        foreach (var c in cards)
+        {
+            (c.PlayableTurn, c.PlayableSeat) = (x.G.Turn, x.Seat);
+            if (NextTurn) c.PlayableNextTurnOf = x.Seat;
+        }
+        x.G.Notes.Add(Strings.Get(NextTurn ? "log.rules.mayPlayNextTurn" : "log.rules.mayPlayThisTurn",
+            new { player = x.Me.Name, cards = string.Join(Strings.Get("list.comma"), cards.Select(c => c.Id.Name)) }));
+    }
+}
+
+/// <summary>Bruse Tarl, after <see cref="ExileTopEffect"/>: "If it's a land card, create a 2/2 white Ox creature token.
+/// Otherwise, you may cast it until the end of your next turn." Neither, if there was no card to exile.</summary>
+public record IfExiledEffect(CardFilter Filter, Effect[] Then, Effect[] Else) : Effect
+{
+    public override void Apply(EffectContext x)
+    {
+        if (x.ExiledTop.LastOrDefault() is { } c) x.Run(Filter.Matches(c) ? Then : Else);
     }
 }
 

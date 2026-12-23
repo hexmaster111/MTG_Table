@@ -24,7 +24,7 @@
             "effect": "grantKeyword",
             "filter": {
               "types": [
-                "Oxen"
+                "Ox"
               ],
               "noneOf": [],
               "colors": "",
@@ -47,14 +47,32 @@
             "n": 1
           },
           {
-            "effect": "byHand",
-            "text": "If it's a land card, create a 2/2 white Ox creature token."
-          },
-          {
-            "effect": "byHand",
-            "text": "Otherwise, you may cast it until the end of your next turn."
+            "effect": "ifExiled",
+            "filter": {
+              "types": [
+                "land"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "then": [
+              {
+                "effect": "token",
+                "n": 1,
+                "label": "2/2 Ox"
+              }
+            ],
+            "else": [
+              {
+                "effect": "mayPlayExiled",
+                "nextTurn": true,
+                "castOnly": true
+              }
+            ]
           }
         ],
+        "supported": true,
         "choices": [],
         "trigger": {
           "self": true,
