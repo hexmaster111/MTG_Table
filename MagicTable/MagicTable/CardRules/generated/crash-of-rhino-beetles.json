@@ -19,7 +19,27 @@
       {
         "kind": "static",
         "text": "This creature gets +10/+10 as long as you control ten or more lands.",
-        "effects": [],
+        "effects": [
+          {
+            "effect": "statBoost",
+            "who": "self",
+            "p": 10,
+            "t": 10,
+            "condition": {
+              "kind": "control",
+              "n": 10,
+              "filter": {
+                "types": [
+                  "land"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              }
+            }
+          }
+        ],
+        "supported": true,
         "choices": []
       }
     ],

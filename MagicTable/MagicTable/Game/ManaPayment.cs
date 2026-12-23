@@ -235,10 +235,10 @@ public static partial class ManaPayment
         : c.Type.Contains("Creature") ? 2 : 1;
 
     /// <summary>Exact mana one tap makes, when that's fixed: "CC" Sol Ring; Everflowing Chalice a {C} per charge
-    /// counter ("" with none). Null: one mana of its colors.</summary>
+    /// counter ("" with none); "GG" Leafkin Druid with four creatures. Null: one mana of its colors.</summary>
     public static string? FixedUnits(GameCard c) =>
         c.Info.ManaPerCounter is { } kind ? new string(c.Info.Produces is [var m, ..] && m != '*' ? m : 'C', Math.Max(0, c.Counters.GetValueOrDefault(kind)))
-        : c.Info.ManaUnits != "" ? c.Info.ManaUnits : null;
+        : c.InsteadUnits != "" ? c.InsteadUnits : c.Info.ManaUnits != "" ? c.Info.ManaUnits : null;
 
     /// <summary>How much mana one tap of <paramref name="c"/> makes, with what auras and the like add (<see cref="Extras"/>).</summary>
     public static int MadeBy(GameState g, GameCard c) =>

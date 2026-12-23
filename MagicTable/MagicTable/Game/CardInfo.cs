@@ -82,6 +82,9 @@ public record CardInfo(string Type, string? Power = null, string? Toughness = nu
     /// <summary>Exotic Orchard, Reflecting Pool: makes what some lands could produce (<see cref="GameCard.LandMana"/>).</summary>
     public LandManaSource? ManaFromLands { get; init; }
 
+    /// <summary>Leafkin Druid, Urza's Tower: makes more under a condition (<see cref="GameCard.InsteadUnits"/>).</summary>
+    public ManaInstead? ManaInstead { get; init; }
+
     /// <summary>Sliver Hive: "{T}: Add one mana of any color. Spend this mana only to cast a Sliver spell.": the mana
     /// (<see cref="SpendOnlyMana"/>, "*") it makes only when paying for a spell matching <see cref="SpendOnly"/> (Cavern of
     /// Souls: a creature spell of the chosen type, <see cref="SpendOnlyChosenType"/>).</summary>
@@ -129,7 +132,7 @@ public record CardInfo(string Type, string? Power = null, string? Toughness = nu
             StationCreature = Power != null ? p.StationCreature : 0,
             FreeMana = p.PaidManaLines.Length == 0 ? null
                 : ManaOf(FrontType, string.Join("\n", (text ?? "").Split('\n').Where(l => !p.PaidManaLines.Contains(Parser.StripReminder(l).Trim())))),
-            SacrificeForMana = p.SacrificeForMana, Suspend = p.Suspend, Foretell = p.Foretell, Evoke = p.Evoke, Morph = p.Morph, Escape = p.Escape, Kicker = p.Kicker, ManaPerCounter = p.ManaPerCounter, ManaWithoutTap = p.ManaWithoutTap, Miracle = p.Miracle, Dredge = p.Dredge, LifeColors = p.LifeColors, ManaFromLands = p.ManaFromLands,
+            SacrificeForMana = p.SacrificeForMana, Suspend = p.Suspend, Foretell = p.Foretell, Evoke = p.Evoke, Morph = p.Morph, Escape = p.Escape, Kicker = p.Kicker, ManaPerCounter = p.ManaPerCounter, ManaInstead = p.ManaInstead, ManaWithoutTap = p.ManaWithoutTap, Miracle = p.Miracle, Dredge = p.Dredge, LifeColors = p.LifeColors, ManaFromLands = p.ManaFromLands,
             SpendOnly = p.SpendOnly, SpendOnlyMana = p.SpendOnlyMana, SpendOnlyChosenType = p.SpendOnlyChosenType, SpendOnlyForetell = p.SpendOnlyForetell, SpendOnlyUncounterable = p.SpendOnlyUncounterable,
             AffinityFor = p.AffinityFor, FreeIfCommander = p.FreeIfCommander, BeforeCombatDamage = p.BeforeCombatDamage,
         };
@@ -218,6 +221,20 @@ public sealed record LandManaSource(CardFilter Lands, bool Opponents, bool AnyTy
     public static LandManaSource? Parse(string line) =>
         Line.Match(line) is { Success: true } m && CardFilter.Parse(m.Groups["lands"].Value) is { Loose: false } lands
             ? new LandManaSource(lands, m.Groups["who"].Value != "you control", m.Groups["what"].Value == "type", m.Groups["life"].Success)
+            : null;
+}
+
+/// <summary>"{T}: Add {G}. If you control four or more creatures, add {G}{G} instead."</summary>
+/// <param name="Units">What it makes while <paramref name="Condition"/> holds ("GG").</param>
+public sealed record ManaInstead(string Units, StaticCondition Condition)
+{
+    // The same color both ways (not River of Tears), so what it can make doesn't depend on the condition, only how much.
+    private static readonly Regex Line = new(
+        @"^\{T\}: Add \{(?<c>[WUBRGC])\}\. If (?<if>[^.,]+), add (?<units>(?:\{\k<c>\})+) instead\.$", RegexOptions.Compiled);
+
+    public static ManaInstead? Parse(string line) =>
+        Line.Match(line) is { Success: true } m && Parser.Condition(m.Groups["if"].Value) is { } condition
+            ? new ManaInstead(new string(m.Groups["c"].Value[0], m.Groups["units"].Length / 3), condition)
             : null;
 }
 

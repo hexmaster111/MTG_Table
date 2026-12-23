@@ -78,6 +78,8 @@ public class DeckCardTests
         "~ {T}: Add X mana of any one color, where X is the greatest toughness among other creatures you control.")]
     [InlineData("Creature — Elf", "{T}: Add X {G} or X {W}, where X is the number of other creatures you control.",
         "! {T}: Add X {G} or X {W}, where X is the number of other creatures you control.")]
+    [InlineData("Land", "{T}: Add {U}. If you played a land this turn, add {B} instead.", "~ {T}: Add {U}. If you played a land this turn, add {B} instead.")]
+    [InlineData("Land", "{T}: Add {C}. If you control creatures named Mine Worker and Power Plant Worker, add {C}{C}{C} instead.", "~ {T}: Add {C}. If you control creatures named Mine Worker and Power Plant Worker, add {C}{C}{C} instead.")]
     [InlineData("Artifact", "{1}, {T}, Discard a card: Add {B}{G}.", "~ {1}, {T}, Discard a card: Add {B}{G}.")]
     [InlineData("Creature — Elf", "{T}: Add one mana of any type that a land you control could produce. If this creature has a +1/+1 counter on it, add three mana of that type instead.",
         "~ {T}: Add one mana of any type that a land you control could produce. If this creature has a +1/+1 counter on it, add three mana of that type instead.")]

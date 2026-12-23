@@ -17,6 +17,21 @@
     "produces": "G",
     "manaCost": "{1}{G}",
     "colors": "G",
-    "manaValue": 2
+    "manaValue": 2,
+    "manaInstead": {
+      "units": "GG",
+      "condition": {
+        "kind": "control",
+        "n": 4,
+        "filter": {
+          "types": [
+            "creature"
+          ],
+          "noneOf": [],
+          "colors": "",
+          "notColors": ""
+        }
+      }
+    }
   }
 }

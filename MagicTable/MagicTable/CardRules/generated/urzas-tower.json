@@ -10,6 +10,33 @@
   "rules": {
     "type": "Land — Urza's Tower",
     "produces": "C",
-    "colors": ""
+    "colors": "",
+    "manaInstead": {
+      "units": "CCC",
+      "condition": {
+        "kind": "control",
+        "filter": {
+          "types": [
+            "Urza's",
+            "Mine"
+          ],
+          "noneOf": [],
+          "colors": "",
+          "notColors": ""
+        },
+        "and": {
+          "kind": "control",
+          "filter": {
+            "types": [
+              "Urza's",
+              "Power-Plant"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          }
+        }
+      }
+    }
   }
 }

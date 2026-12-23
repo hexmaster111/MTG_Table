@@ -134,9 +134,14 @@ public static partial class Rules
             c.Granted = zone == Zone.Battlefield && c.TempAbilities.Count > 0 ? [.. granted ?? [], .. c.TempAbilities] : granted?.ToArray() ?? [];
             c.GrantedMana = mana;
             c.LandMana = "";
+            c.InsteadUnits = "";
         }
         ManaPayment.RefreshLandMana(g);
         RefreshDevoid(g);
+        // Last: the condition may count what the rest of this changes.
+        foreach (var p in g.Players)
+        foreach (var c in p.Battlefield)
+            if (!c.FaceDown && c.Info.ManaInstead is { } instead && Holds(g, p, instead.Condition, c)) c.InsteadUnits = instead.Units;
     }
 
     /// <summary>Which permanents another card gives devoid (<see cref="GameCard.GrantedDevoid"/>). Kept on the card because
@@ -2327,11 +2332,11 @@ public static partial class Rules
     private static readonly Regex CounterPt = new(@"^([+-]\d+)/([+-]\d+)$");
 
     /// <summary>Whether a static ability's condition holds for its controller <paramref name="p"/>.</summary>
-    public static bool Holds(GameState g, GamePlayer p, StaticCondition c, GameCard? source = null) => c.Kind switch
+    public static bool Holds(GameState g, GamePlayer p, StaticCondition c, GameCard? source = null) => (c.And == null || Holds(g, p, c.And, source)) && c.Kind switch
     {
         "graveyard" => p.Graveyard.Count >= c.N,
         "commander" => p.Battlefield.Any(x => x.IsCommander && x.Owner == p.Seat),
-        "control" => c.Filter is { } f && p.Battlefield.Any(x => (!c.Other || x != source) && f.Matches(x)),
+        "control" => c.Filter is { } f && p.Battlefield.Count(x => (!c.Other || x != source) && f.Matches(x)) >= Math.Max(1, c.N),
         "blessing" => p.CityBlessing,
         "opponentPoison" => MostOpponentPoison(g, p.Seat) >= c.N,
         "selfCreature" => source != null && IsCreature(source),

@@ -58,6 +58,7 @@ public static partial class Parser
         /// <summary>The lines read into a <see cref="Ability.PaidMana"/> ability.</summary>
         public string[] PaidManaLines { get; init; } = [];
         public LandManaSource? ManaFromLands { get; init; }
+        public ManaInstead? ManaInstead { get; init; }
         public CardFilter? SpendOnly { get; init; }
         public string SpendOnlyMana { get; init; } = "";
         public bool SpendOnlyChosenType { get; init; }
@@ -101,6 +102,7 @@ public static partial class Parser
         var dredge = 0;
         var lifeColors = "";
         LandManaSource? manaFromLands = null;
+        ManaInstead? manaInstead = null;
         List<string> paidMana = [];
         CardFilter? spendOnly = null;
         var spendOnlyChosenType = false;
@@ -484,6 +486,8 @@ public static partial class Parser
                 if (Regex.Match(line, @"^\{T\}, Pay 1 life: Add \{(?<c>[WUBRG])\}\.?$") is { Success: true } pl)
                     lifeColors += pl.Groups["c"].Value;
                 manaFromLands ??= LandManaSource.Parse(line); // Exotic Orchard
+                // Leafkin Druid. Only as the card's one mana ability: it says how much every tap of the card makes.
+                if (Regex.Matches(text, @": Add ").Count == 1) manaInstead = ManaInstead.Parse(line);
                 // Everflowing Chalice: "{T}: Add {C} for each charge counter on this artifact."
                 if (Regex.Match(line, @"^\{T\}: Add \{[WUBRGC]\} for each (?<k>\S+) counter on ") is { Success: true } pc)
                     manaPerCounter = pc.Groups["k"].Value;
@@ -633,7 +637,7 @@ public static partial class Parser
         }
         return new Parsed(abilities.ToArray(), keywords.Where((k, i) => EachInstanceCounts.Contains(k) || keywords.IndexOf(k) == i).ToArray(), manaUnits, flashback, sacForMana)
         {
-            FlashbackExtra = flashbackExtra, Suspend = suspend, Foretell = foretell, Evoke = evoke, Morph = morph, Escape = escape is { Cost: not "" } ? escape : null, Kicker = kicker, ManaPerCounter = manaPerCounter, ManaWithoutTap = manaNoTap, Miracle = miracle, Dredge = dredge, LifeColors = lifeColors, ManaFromLands = manaFromLands, PaidManaLines = paidMana.ToArray(),
+            FlashbackExtra = flashbackExtra, Suspend = suspend, Foretell = foretell, Evoke = evoke, Morph = morph, Escape = escape is { Cost: not "" } ? escape : null, Kicker = kicker, ManaPerCounter = manaPerCounter, ManaInstead = manaInstead, ManaWithoutTap = manaNoTap, Miracle = miracle, Dredge = dredge, LifeColors = lifeColors, ManaFromLands = manaFromLands, PaidManaLines = paidMana.ToArray(),
             SpendOnly = spendOnly, SpendOnlyMana = spendOnly != null ? spendOnlyForetell ?? "*" : "", SpendOnlyChosenType = spendOnlyChosenType, SpendOnlyUncounterable = spendOnlyUncounterable,
             SpendOnlyForetell = spendOnlyForetell != null,
             AffinityFor = affinityFor, FreeIfCommander = freeIfCommander, BeforeCombatDamage = beforeCombatDamage,
@@ -1634,6 +1638,31 @@ public static partial class Parser
         return a;
     }
 
+    /// <summary>What a static ability, or how much mana a card makes, may depend on ("you control your commander"). Null: not understood.</summary>
+    internal static StaticCondition? Condition(string c)
+    {
+        if (Regex.Match(c, @"^there are (?<n>\w+) or more cards in your graveyard$") is { Success: true } g && Number(g.Groups["n"].Value) is { } gn)
+            return new StaticCondition("graveyard", gn);
+        if (c == "you control your commander") return new StaticCondition("commander");
+        if (c is "this permanent is a creature" or "it's a creature") return new StaticCondition("selfCreature");
+        if (Regex.IsMatch(c, @"^(?:this (?:permanent|artifact|Spacecraft)|it) isn't a creature$")) return new StaticCondition("selfNotCreature");
+        if (Regex.Match(c, OpponentPoisoned) is { Success: true } op) return new StaticCondition("opponentPoison", op.Groups["n"].Success ? Number(op.Groups["n"].Value) ?? 1 : 1);
+        if (c == "you have the city's blessing") return new StaticCondition("blessing");
+        if (Regex.Match(c, @"^you control (?:an?|(?<other>another)) (?<f>[\w ]+)$") is { Success: true } cm && CardFilter.Parse(cm.Groups["f"].Value) is { Loose: false } cf)
+            return new StaticCondition("control", Filter: cf) { Other = cm.Groups["other"].Success };
+        // "four or more creatures"
+        if (Regex.Match(c, @"^you control (?<n>\w+) or more (?<f>[\w ]+)$") is { Success: true } many && Number(many.Groups["n"].Value) is { } mn
+            && CardFilter.Parse(many.Groups["f"].Value) is { Loose: false } mf)
+            return new StaticCondition("control", mn, mf);
+        // "an Urza's Mine and an Urza's Tower": both words (Processing Plant is an Ulamog's Power-Plant).
+        if (Regex.Match(c, @"^you control an Urza's (?<a>Mine|Tower|Power-Plant) and an Urza's (?<b>Mine|Tower|Power-Plant)$") is { Success: true } both)
+        {
+            static StaticCondition Urzas(string type) => new("control", Filter: CardFilter.Any with { Types = ["Urza's", type] });
+            return Urzas(both.Groups["a"].Value) with { And = Urzas(both.Groups["b"].Value) };
+        }
+        return null;
+    }
+
     /// <summary>Statics read as parts: who ("this creature", enchanted / equipped creature, "other Zombies you control"),
     /// a +P/+T and keywords, "for each ...", "as long as ..." (before or after); or "can't attack / block".</summary>
     private static Effect[]? StaticParts(string s, string self)
@@ -1698,20 +1727,6 @@ public static partial class Parser
             else return null;
         }
         return effects.Count > 0 ? effects.ToArray() : null;
-
-        static StaticCondition? Condition(string c)
-        {
-            if (Regex.Match(c, @"^there are (?<n>\w+) or more cards in your graveyard$") is { Success: true } g && Number(g.Groups["n"].Value) is { } gn)
-                return new StaticCondition("graveyard", gn);
-            if (c == "you control your commander") return new StaticCondition("commander");
-            if (c is "this permanent is a creature" or "it's a creature") return new StaticCondition("selfCreature");
-            if (Regex.IsMatch(c, @"^(?:this (?:permanent|artifact|Spacecraft)|it) isn't a creature$")) return new StaticCondition("selfNotCreature");
-            if (Regex.Match(c, OpponentPoisoned) is { Success: true } op) return new StaticCondition("opponentPoison", op.Groups["n"].Success ? Number(op.Groups["n"].Value) ?? 1 : 1);
-            if (c == "you have the city's blessing") return new StaticCondition("blessing");
-            if (Regex.Match(c, @"^you control (?:an?|(?<other>another)) (?<f>[\w ]+)$") is { Success: true } cm && CardFilter.Parse(cm.Groups["f"].Value) is { Loose: false } cf)
-                return new StaticCondition("control", Filter: cf) { Other = cm.Groups["other"].Success };
-            return null;
-        }
 
         static StaticCount? Count(string per) => per switch
         {

@@ -19,7 +19,34 @@
       {
         "kind": "static",
         "text": "Creatures you control get +3/+0 as long as you control three or more artifacts.",
-        "effects": [],
+        "effects": [
+          {
+            "effect": "statBoost",
+            "who": "group",
+            "p": 3,
+            "filter": {
+              "types": [
+                "Creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "condition": {
+              "kind": "control",
+              "n": 3,
+              "filter": {
+                "types": [
+                  "artifact"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              }
+            }
+          }
+        ],
+        "supported": true,
         "choices": []
       }
     ],

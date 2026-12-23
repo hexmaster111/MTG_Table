@@ -761,11 +761,13 @@ public record RevealTopSortEffect(CardFilter Filter, Zone IfTo, bool Tapped, Zon
 
 /// <summary>A condition a static ability holds under ("as long as you control your commander").</summary>
 /// <param name="Kind">"graveyard" (N or more cards in your graveyard), "commander" (you control your commander),
-/// "control" (you control a card matching <see cref="Filter"/>), "selfCreature" (the card itself is a creature).</param>
+/// "control" (you control a card matching <see cref="Filter"/>, or N or more of them), "selfCreature" (the card itself is a creature).</param>
 public sealed record StaticCondition(string Kind, int N = 0, CardFilter? Filter = null)
 {
     /// <summary>"control": not counting the card the ability is on ("another colorless creature").</summary>
     public bool Other { get; init; }
+    /// <summary>This has to hold too ("an Urza's Mine and an Urza's Tower").</summary>
+    public StaticCondition? And { get; init; }
 }
 
 /// <summary>What a static bonus is multiplied by ("for each card in your hand").</summary>

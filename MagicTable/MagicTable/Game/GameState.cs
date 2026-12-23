@@ -387,6 +387,9 @@ public sealed class GameCard
     /// <summary>What <see cref="CardInfo.ManaFromLands"/> makes now (Exotic Orchard): WUBRGC letters, "" for nothing.
     /// Worked out by Rules.RefreshGrants.</summary>
     public string LandMana = "";
+    /// <summary>What <see cref="CardInfo.ManaInstead"/> makes now ("GG" Leafkin Druid); "" while its condition doesn't
+    /// hold. Worked out by Rules.RefreshGrants.</summary>
+    public string InsteadUnits = "";
     /// <summary>Another card gives it devoid (Slivdrazi Monstrosity). Worked out by Rules.RefreshGrants.</summary>
     public bool GrantedDevoid;
 
