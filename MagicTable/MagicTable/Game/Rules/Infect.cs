@@ -20,6 +20,7 @@ public static partial class Rules
     public static bool HurtPlayer(GameState g, GameCard source, GamePlayer p, int n)
     {
         if (n <= 0) return false;
+        Unmask(g, source);
         if (!PoisonsPlayer(g, source, p, p.Life))
         {
             p.Life -= n;
@@ -34,6 +35,7 @@ public static partial class Rules
     public static void HurtCard(GameState g, GameCard source, GameCard c, int n)
     {
         if (n <= 0) return;
+        Unmask(g, source);
         if (c.Type.Contains("Planeswalker")) LoseLoyalty(c, n);
         else if (HasKeyword(g, source, "infect")) PutMinusCounters(g, c, n, g.TryFind(source.CardId)?.Player.Seat);
         else c.Boosts.Add(new Boost(0, -n, null, Damage: true));

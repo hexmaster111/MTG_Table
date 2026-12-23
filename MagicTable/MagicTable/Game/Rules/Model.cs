@@ -318,6 +318,9 @@ public sealed record ChoiceSpec(ChoiceKind Kind, string Prompt, CardFilter Filte
     public bool MaxIsX { get; init; }
     /// <summary>Jötun Grunt: "two cards from a single graveyard": all of them from the same one.</summary>
     public bool OneGraveyard { get; init; }
+    /// <summary>Illusionary Mask: a creature card whose mana cost the mana spent on the ability's {X} could pay. Checked as
+    /// it is activated (<see cref="FaceDownCards.MaskPayment"/>). The others don't see which card it is.</summary>
+    public bool PaidWithX { get; init; }
     /// <summary>Panoptic Mirror: only cards exiled with the source.</summary>
     public bool Imprinted { get; init; }
     /// <summary>Enlist: a creature that isn't attacking and isn't summoning sick.</summary>

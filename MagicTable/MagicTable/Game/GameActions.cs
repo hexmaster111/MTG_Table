@@ -455,6 +455,8 @@ public record PlaceAction(int CardId, double X, double Y, bool Docked = false, i
         {
             if (Rules.Sick(g, controller, card)) g.Notes.Add(Strings.Get("log.rules.sickAttack", new { card = card.Id.Name }));
             if (Rules.Cants(g, card).Any(e => e.Attack)) g.Notes.Add(Strings.Get("log.rules.cantAttack", new { card = card.Id.Name }));
+            // Attacking taps it (the pages send that after this): face up by the time "whenever this attacks" is looked for.
+            if (!card.Tapped && !Rules.HasKeyword(g, card, "vigilance") && Rules.Unmask(g, card)) what = Shown(card);
             Rules.ToPhase(g, TurnPhase.Combat);
             Rules.AttackTax(g, card, controller);
             controller.AttackersThisTurn++;
@@ -789,7 +791,7 @@ public record CopyAction(int CardId) : GameAction
         copy.Printed = null;
         copy.IsCommander = false;
         copy.TimesCast = 0;
-        copy.Tapped = copy.Prepared = false;
+        copy.Tapped = copy.Prepared = copy.Masked = false;
         copy.Counters.Clear();
         copy.Boosts.Clear();
         copy.AllCreatureTypes = null;
@@ -1259,6 +1261,11 @@ public record CastAction(int CardId, int X = 0, bool Suspend = false, int Kicks 
     /// <summary>Cast for its miracle cost as it was drawn (<see cref="MiracleCastEffect"/>): at any time.</summary>
     public bool Miracle { get; init; }
 
+    /// <summary>With <see cref="FaceDown"/>: cast by Illusionary Mask's ability as it resolves (<see cref="CastMaskedEffect"/>):
+    /// without paying anything, morph or not. Never from a player's own request.</summary>
+    [JsonIgnore]
+    public bool Masked { get; init; }
+
     /// <summary>Run <paramref name="body"/> with <paramref name="card"/> as the half being cast (its info swapped in
     /// for the time, so cost, type, flash and the spell's effects are that half's), or throws why that half can't be
     /// cast from <paramref name="zone"/>.</summary>
@@ -1393,7 +1400,7 @@ public record CastAction(int CardId, int X = 0, bool Suspend = false, int Kicks 
     private string ApplyHalf(GameState g)
     {
         var (from, zone, card) = g.Find(CardId);
-        var plan = Check(g, Seat, from, zone, card, X, Suspend, Kicks, PayCost, Sources, Miracle, Evoke);
+        var plan = Masked ? new Plan(new ManaPayment.Payment([], 0), 0, false) : Check(g, Seat, from, zone, card, X, Suspend, Kicks, PayCost, Sources, Miracle, Evoke);
         var escaped = Escapes(g, Seat, from, zone, card);
         var p = g.Player(Seat);
         if (Seat == g.ActiveSeat && !Rules.HasFlash(g, card) && !Miracle) Rules.MainPhase(g);

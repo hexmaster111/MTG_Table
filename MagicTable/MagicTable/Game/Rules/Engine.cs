@@ -278,7 +278,9 @@ public static partial class Rules
             return true;
         }
         if (Shielded(g, c)) return true;
-        if (Abilities(c).Where(a => a.Kind == AbilityKind.Static).SelectMany(a => a.Effects).OfType<PreventDamageEffect>().FirstOrDefault() is not { } prevents) return false;
+        if (Abilities(c).Where(a => a.Kind == AbilityKind.Static).SelectMany(a => a.Effects).OfType<PreventDamageEffect>().FirstOrDefault() is not { } prevents)
+            // Not prevented: a masked creature is turned face up first, and may prevent it itself (protection).
+            return n > 0 && Unmask(g, c) && PreventDamage(g, c, source, n, amount);
         if (prevents.MinusCounters) PutMinusCounters(g, c, Math.Max(n, amount), g.TryFind(c.CardId)?.Player.Seat);
         else if (c.Counters.GetValueOrDefault("+1/+1") > 0 && g.TryFind(c.CardId) is { Zone: Zone.Battlefield } f)
             new CounterAction(c.CardId, "+1/+1", -1) { Seat = f.Player.Seat }.Apply(g);
@@ -1300,6 +1302,7 @@ public static partial class Rules
         g.TriggeredTogether.Clear();
         g.TogetherSince = g.NextStamp;
         g.FromStack.Clear();
+        g.Unmasked.Clear();
         return new(
             g.Players.SelectMany(p => p.Battlefield).Where(c => !c.Tapped).Select(c => c.CardId).ToHashSet(),
             g.Players.SelectMany(p => p.Battlefield).Where(c => c.FaceDown).Select(c => c.CardId).ToHashSet(),
@@ -1315,6 +1318,11 @@ public static partial class Rules
         // Life lost, however it went (damage, paying it, the life buttons): for the end screen.
         foreach (var p in g.Players)
             if (before.Life?.GetValueOrDefault(p.Seat, p.Life) is { } was && p.Life < was) p.Stats.LifeLost += was - p.Life;
+        foreach (var c in g.Players.SelectMany(p => p.Battlefield).Where(c => c.UnmaskedByTapping).ToList())
+        {
+            c.UnmaskedByTapping = false;
+            TurnedUpUnmasked(g, c);
+        }
         RefreshGrants(g);
         foreach (var p in g.Players)
             if (before.Graveyards?.GetValueOrDefault(p.Seat) is { Count: > 0 } was && was.Any(id => !g.FromStack.Contains(id) && !p.Graveyard.Any(c => c.CardId == id)))
@@ -1323,8 +1331,10 @@ public static partial class Rules
         foreach (var c in p.Battlefield.ToList())
         {
             if (c.Tapped && before.Untapped.Contains(c.CardId)) Fire(g, TriggerEvent.BecomesTapped, c, p);
-            if (!c.FaceDown && before.FaceDown.Contains(c.CardId)) Fire(g, TriggerEvent.TurnedFaceUp, c, p);
+            if (!c.FaceDown && before.FaceDown.Contains(c.CardId) && !g.Unmasked.Contains(c.CardId)) Fire(g, TriggerEvent.TurnedFaceUp, c, p);
         }
+        // Turned up with no toughness (a Hydra with X counters).
+        if (g.Unmasked.Count > 0) CheckDeaths(g, g.Unmasked);
         // Confiscate: its controller controls what it's attached to, and gives it back when it isn't any more.
         foreach (var c in g.Players.SelectMany(p => p.Battlefield).Where(c => c.ControlUntilGone is { } a && g.TryFind(a) is { Zone: Zone.Battlefield } af
                      && Abilities(af.Card).Any(x => x.Kind == AbilityKind.Static && x.Effects.Any(e => e is ControlEnchantedEffect)) && af.Card.AttachedTo != c.CardId).ToList())
@@ -1718,6 +1728,7 @@ public static partial class Rules
                                     && !(spec.AttackedThisTurn && c.AttackedTurn != g.Turn)
                                     && !(spec.CrewedSource && !(source.CrewedByTurn == g.Turn && source.CrewedBy.Contains(c.CardId)))
                                     && !(spec.Enlistable && (c.InCombat || Sick(g, p, c)))
+                                    && !(spec.PaidWithX && !FaceDownCards.CanMask(c))
                                     && !(spec.Imprinted && !source.Imprinted.Contains(c.CardId)))
                         .Select(c => OptionView.Of(c, Label(c, p))))
                     .Concat(spec.PlayersWithCounters ? players.Where(p => !p.Lost && p.Counters.Values.Any(v => v > 0)).Select(p => new OptionView(-p.Seat, p.Name)) : [])
@@ -1998,6 +2009,11 @@ public static partial class Rules
         var picked = CheckAnswers(g, seat, ab, card, answers);
         var cost = ab.Cost!;
         var p = g.Player(seat);
+        // Illusionary Mask: the mana for X is what the picked card's cost needs, and any other for the rest.
+        for (var i = 0; i < ab.Choices.Length; i++)
+            if (ab.Choices[i].PaidWithX && picked[i] is [var maskedId, ..] && g.Find(maskedId).Card is var toMask)
+                payment = FaceDownCards.MaskPayment(g, p, card, toMask, Math.Max(0, xValue), sources)
+                    ?? throw new GameRuleException(Strings.Get("error.rules.maskCost", new { card = toMask.Id.Name, cost = toMask.Info.ManaCost, x = Math.Max(0, xValue) }));
         for (var i = 0; i < ab.Choices.Length; i++)
             if (ab.Choices[i] is { CrewPower: > 0 } crew && CrewPowerOf(g, picked[i]) < crew.CrewPower)
                 throw new GameRuleException(Strings.Get("error.rules.crewPower", new { n = crew.CrewPower, card = card.Id.Name }));
@@ -2138,7 +2154,7 @@ public static partial class Rules
         var names = new List<string>();
         for (var i = 0; i < ab.Choices.Length; i++)
         {
-            if (ab.Choices[i].Kind == ChoiceKind.Top ||
+            if (ab.Choices[i].Kind == ChoiceKind.Top || ab.Choices[i].PaidWithX ||
                 ab.Choices[i].Kind == ChoiceKind.Library && !(ab.Choices[i].Search is { } s && (s.Reveal || s.To != Zone.Hand)))
             {
                 if (picked[i].Length > 0) names.Add(Strings.Plural("log.cards", picked[i].Length));

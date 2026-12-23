@@ -17,19 +17,28 @@
         "text": "{X}: You may choose a creature card in your hand whose mana cost could be paid by some amount of, or all of, the mana you spent on {X}. If you do, you may cast that card face down as a 2/2 creature spell without paying its mana cost. If the creature that spell becomes as it resolves has not been turned face up and would assign or deal damage, be dealt damage, or become tapped, instead it's turned face up and assigns or deals damage, is dealt damage, or becomes tapped. Activate only as a sorcery.",
         "effects": [
           {
-            "effect": "byHand",
-            "text": "You may choose a creature card in your hand whose mana cost could be paid by some amount of, or all of, the mana you spent on {X}."
-          },
-          {
-            "effect": "byHand",
-            "text": "If you do, you may cast that card face down as a 2/2 creature spell without paying its mana cost."
-          },
-          {
-            "effect": "byHand",
-            "text": "If the creature that spell becomes as it resolves has not been turned face up and would assign or deal damage, be dealt damage, or become tapped, instead it's turned face up and assigns or deals damage, is dealt damage, or becomes tapped."
+            "effect": "castMasked"
           }
         ],
-        "choices": [],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "a creature card in your hand that the mana for X could pay for (cast face down)",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "hand",
+            "whose": "you",
+            "max": 1,
+            "paidWithX": true
+          }
+        ],
         "cost": {
           "mana": "{X}"
         },

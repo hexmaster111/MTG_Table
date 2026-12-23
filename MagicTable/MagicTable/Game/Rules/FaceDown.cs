@@ -7,7 +7,8 @@ namespace MagicTable.Game;
 // (counters, "enchanted creature has flying") works as usual. Manifesting puts one there (GameCard.Manifested): it can be
 // turned face up at any time for its mana cost if it's a creature card. A card with morph can be cast face down for {3} (a
 // CastAction with FaceDown set) and turned face up for its morph cost. Other ways of getting there (disguise, cloak) only
-// need their own cost in FaceDownCards.CostsOf.
+// need their own cost in FaceDownCards.CostsOf. Illusionary Mask casts any creature card face down (CastMaskedEffect), and
+// what it becomes is turned face up when it would deal damage, be dealt damage or become tapped (GameCard.Masked, Rules.Unmask).
 
 /// <summary>"Morph {1}{U}"; <paramref name="Mega"/>: megamorph, which also puts a +1/+1 counter on it as it is turned face up.</summary>
 public sealed record MorphInfo(string Cost, bool Mega = false);
@@ -61,6 +62,25 @@ public static class FaceDownCards
         var p = f.Player;
         return ManaPayment.Pay(Rules.AnyColor(g, p, ManaPayment.Parse(cost, 0)), ManaPayment.Only(ManaPayment.Sources(g, p, card), sources), p.Life)
             ?? throw new GameRuleException(Strings.Get(sources != null ? "error.rules.pickedMana" : "error.rules.mana", new { cost }));
+    }
+
+    /// <summary>A creature card with a mana cost, that Illusionary Mask could cast (for enough X).</summary>
+    public static bool CanMask(GameCard c) => c.Real.FrontType.Contains("Creature") && c.Real.ManaCost is { Length: > 0 };
+
+    /// <summary>{X} paid so that some of the mana, or all of it, could pay <paramref name="creature"/>'s mana cost (an X in it
+    /// is 0, and no life for Phyrexian symbols); null if that can't be done.</summary>
+    public static ManaPayment.Payment? MaskPayment(GameState g, GamePlayer p, GameCard mask, GameCard creature, int x, int[]? sources = null)
+    {
+        var cost = ManaPayment.Parse(creature.Real.ManaCost, 0);
+        var from = ManaPayment.Only(ManaPayment.Sources(g, p, mask), sources);
+        // {2/W}: with a {W}, or with two of any.
+        List<(int Generic, ManaPayment.Pip[] Pips)> ways = [(cost.Generic, [])];
+        foreach (var pip in cost.Pips)
+            ways = ways.SelectMany(w => pip.OrGeneric > 0
+                ? new[] { (w.Generic, (ManaPayment.Pip[])[.. w.Pips, new(pip.Colors)]), (w.Generic + pip.OrGeneric, w.Pips) }
+                : [(w.Generic, [.. w.Pips, new(pip.Colors)])]).ToList();
+        return ways.Where(w => w.Generic + w.Pips.Length <= x)
+            .Select(w => ManaPayment.Pay(new ManaPayment.Cost(x - w.Pips.Length, w.Pips, 0), from, 0)).FirstOrDefault(pay => pay != null);
     }
 
     /// <summary>An effect turns it face up. An instant or sorcery card stays face down: it is only shown (rule 701.40g).</summary>
@@ -204,6 +224,24 @@ public record ManifestChosenEffect(int Slot, int? RestSlot = null) : Effect
     }
 }
 
+/// <summary>Illusionary Mask: the creature card picked from the hand (choice <see cref="Slot"/>; none: it isn't used) is cast
+/// face down without paying its mana cost, and becomes a <see cref="GameCard.Masked"/> creature.</summary>
+public record CastMaskedEffect(int Slot) : Effect
+{
+    public override void Apply(EffectContext x)
+    {
+        if (x.Slot(Slot).FirstOrDefault() is not (> 0 and var id) || x.G.TryFind(id) is not { Zone: Zone.Hand } f || f.Player.Seat != x.Seat) return;
+        var c = f.Card;
+        if (FaceDownCards.AsFaceDown(x.G, c, () => Rules.WardOfBones(x.G, x.Me, c)) != null)
+        {
+            x.G.Notes.Add(Strings.Get("log.rules.maskedCant", new { player = x.Me.Name }));
+            return;
+        }
+        x.G.Notes.Add(new CastAction(id, FaceDown: true) { Seat = x.Seat, Masked = true }.Apply(x.G));
+        if (x.G.TryFind(id) is { Zone: Zone.Battlefield } && c.FaceDown) c.Masked = true;
+    }
+}
+
 /// <summary>Cards exiled in a face-down pile, shuffled and manifested: all creature cards in the graveyard of the player
 /// in <see cref="GraveyardSlot"/> (Ghastly Conscription), or this creature and the top card of your library (Jeskai
 /// Infiltrator).</summary>
@@ -261,6 +299,24 @@ public record EventCardToHandEffect : Effect
 
 public static partial class Rules
 {
+    /// <summary><paramref name="c"/> would assign or deal damage, be dealt damage or become tapped: if it was cast with
+    /// Illusionary Mask and is still face down, it's turned face up first. True if it was.</summary>
+    public static bool Unmask(GameState g, GameCard c)
+    {
+        if (g.TryFind(c.CardId) is not { Zone: Zone.Battlefield } || !c.Unmask()) return false;
+        TurnedUpUnmasked(g, c);
+        return true;
+    }
+
+    /// <summary>Its "when this creature is turned face up" triggers now: it may be gone by the end of the action.</summary>
+    private static void TurnedUpUnmasked(GameState g, GameCard c)
+    {
+        g.Unmasked.Add(c.CardId);
+        g.Notes.Add(Strings.Get("log.rules.turnedFaceUp", new { card = c.Id.Name }));
+        RefreshGrants(g);
+        if (g.TryFind(c.CardId) is { Zone: Zone.Battlefield } f) Fire(g, TriggerEvent.TurnedFaceUp, c, f.Player);
+    }
+
     /// <summary>"Whenever you manifest dread": <paramref name="other"/> is the card that went into the graveyard.</summary>
     public static void ManifestedDread(GameState g, int seat, GameCard? other)
     {
@@ -305,6 +361,13 @@ public static partial class Parser
         // Jeskai Infiltrator.
         if (Regex.IsMatch(t, @"^exile it and the top card of your library in a face-down pile, shuffle that pile, then manifest those cards$", I) && st.LastCard < 0)
             return [new ManifestPileEffect()];
+        // Illusionary Mask ("you may" is read already).
+        if (Regex.IsMatch(t, @"^choose a creature card in your hand whose mana cost could be paid by some amount of, or all of, the mana you spent on \{X\}\. "
+                + @"if you do, you may cast that card face down as a 2/2 creature spell without paying its mana cost\. "
+                + @"if the creature that spell becomes as it resolves has not been turned face up and would assign or deal damage, be dealt damage, or become tapped, "
+                + @"instead it's turned face up and assigns or deals damage, is dealt damage, or becomes tapped$", I))
+            return [new CastMaskedEffect(st.Add(new ChoiceSpec(ChoiceKind.Card, "a creature card in your hand that the mana for X could pay for (cast face down)",
+                CardFilter.Parse("creature"), Zone.Hand, Whose.You, 0, 1) { PaidWithX = true }))];
         // Write into Being.
         if (Regex.IsMatch(t, @"^look at the top two cards of your library\. manifest one of those cards, then put the other on the top or bottom of your library$", I))
         {

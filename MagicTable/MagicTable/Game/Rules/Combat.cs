@@ -37,18 +37,23 @@ public sealed record CombatPlan(CombatAttack[] Attacks, Dictionary<int, int> Dam
     public List<(int Source, int Seat)> WalkerHits { get; init; } = [];
     /// <summary>Vigor: damage to another creature prevented, that many +1/+1 counters instead (card → how much, and the Vigor).</summary>
     public Dictionary<int, (int N, int Vigor)> Vigor { get; init; } = [];
+    /// <summary>Creatures that assign combat damage, whether or not it's prevented (<see cref="GameCard.Masked"/>).</summary>
+    public HashSet<int> Assigning { get; init; } = [];
 }
 
 public static class Combat
 {
 
     /// <summary>The combat as it stands, or null when nobody attacks (or damage was already dealt this turn).</summary>
-    public static CombatPlan? Plan(GameState g)
+    /// <param name="turnedUp">Creatures turned face up by this combat damage (<see cref="GameCard.Masked"/>): whatever they
+    /// are now, they had no first or double strike as it began, so they strike once, with the others.</param>
+    public static CombatPlan? Plan(GameState g, IReadOnlySet<int>? turnedUp = null)
     {
         if (g.CombatDoneTurn == g.Turn) return null;
         bool Has(GameCard c, string keyword) => Rules.HasKeyword(g, c, keyword);
-        bool FirstStrike(GameCard c) => Has(c, "first") || Has(c, "double");
-        bool RegularStrike(GameCard c) => !Has(c, "first") || Has(c, "double");
+        bool Late(GameCard c) => turnedUp?.Contains(c.CardId) == true;
+        bool FirstStrike(GameCard c) => !Late(c) && (Has(c, "first") || Has(c, "double"));
+        bool RegularStrike(GameCard c) => Late(c) || !Has(c, "first") || Has(c, "double");
         var active = g.Player(g.ActiveSeat);
         var attackers = active.Battlefield.Where(c => c.InCombat && Rules.IsCreature(c)).OrderBy(c => c.X).ToList();
         if (attackers.Count == 0) return null;
@@ -83,6 +88,8 @@ public static class Combat
         var playerHits = new List<(int, int)>();
         var dealt = new List<(int, int?, int, int)>();
         var vigor = new Dictionary<int, (int N, int Vigor)>();
+        var assigning = new HashSet<int>();
+        void Assigns(GameCard c) { if (Rules.Power(g, controllerOf[c.CardId], c) - minusBefore.GetValueOrDefault(c.CardId) > 0) assigning.Add(c.CardId); }
         void Hit(GameCard source, GameCard to, int n)
         {
             if (n <= 0) return;
@@ -157,8 +164,10 @@ public static class Combat
                 {
                     var left = Power(a);
                     var alive = blockers.Where(b => !dies.Contains(b.CardId)).ToList();
+                    var free = blockers.Count == 0 && !LeftBlocked(a) || AsUnblocked(a);
+                    if (!free && alive.Count > 0 || (free || Has(a, "trample")) && a.AttackTarget != null && (a.AttackWalker == null || Rules.AttackedWalker(g, a) != null)) Assigns(a);
                     // Ruxa: creatures with no abilities assign their damage as though they weren't blocked.
-                    if (blockers.Count == 0 && !LeftBlocked(a) || AsUnblocked(a)) HitDefender(a, left);
+                    if (free) HitDefender(a, left);
                     else if (alive.Count == 0)
                     {
                         if (Has(a, "trample")) HitDefender(a, left);
@@ -178,7 +187,11 @@ public static class Combat
                         if (left > 0 && Has(a, "trample")) HitDefender(a, left);
                     }
                 }
-                foreach (var b in blockers.Where(Deals)) Hit(b, a, Power(b));
+                foreach (var b in blockers.Where(Deals))
+                {
+                    Assigns(b);
+                    Hit(b, a, Power(b));
+                }
             }
             // Deaths after each damage step: first strikers kill before the others hit back.
             foreach (var id in damage.Keys.Union(deathtouched).ToList())
@@ -200,7 +213,7 @@ public static class Combat
                 canUnblock.Contains(x.A.CardId), AsUnblocked(x.A), Rules.AttackedWalker(g, x.A)?.CardId,
                 x.A.AttackWalker != null && Rules.AttackedWalker(g, x.A) == null)).ToArray(),
             damage, dies, players, gain, commander, problems)
-            { Minus = minus, PlayerPoison = poison, PreventedAmount = preventedAmount, Prevented = prevented, Hits = hits, PlayerHits = playerHits, Dealt = dealt, WalkerDamage = walkerDamage, WalkerHits = walkerHits, Vigor = vigor };
+            { Minus = minus, PlayerPoison = poison, PreventedAmount = preventedAmount, Prevented = prevented, Hits = hits, PlayerHits = playerHits, Dealt = dealt, WalkerDamage = walkerDamage, WalkerHits = walkerHits, Vigor = vigor, Assigning = assigning };
     }
 }
 
@@ -213,6 +226,20 @@ public record CombatDamageAction : GameAction
         if (Seat != g.ActiveSeat) throw new GameRuleException(Strings.Get("error.combat.notYourTurn"));
         var plan = Combat.Plan(g) ?? throw new GameRuleException(Strings.Get("error.combat.none"));
         if (plan.Problems.Length > 0) throw new GameRuleException(plan.Problems[0]);
+        // Masked creatures that would assign damage or be dealt some are turned face up first; what they are then may
+        // change who else is dealt damage.
+        var turnedUp = new HashSet<int>();
+        while (g.Players.SelectMany(p => p.Battlefield).Where(c => c is { Masked: true, FaceDown: true }
+                   && (plan.Assigning.Contains(c.CardId) || plan.Damage.ContainsKey(c.CardId) || plan.Dealt.Any(d => d.Card == c.CardId))).ToList() is { Count: > 0 } masked)
+        {
+            foreach (var c in masked)
+            {
+                Rules.Unmask(g, c);
+                turnedUp.Add(c.CardId);
+            }
+            if (Combat.Plan(g, turnedUp) is not { } again) break;
+            plan = again;
+        }
         Rules.ToPhase(g, TurnPhase.Combat);
         g.CombatDoneTurn = g.Turn;
         // Face-down creatures that die are face up by the time their damage is looked at: they dealt it with no abilities.

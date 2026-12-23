@@ -92,6 +92,9 @@ public class DeckCardTests
     // Cast there and then, for nothing: not a permission that lasts.
     [InlineData("Creature — Elf", "When this creature enters, exile the top card of your library. If it's a land card, create a 2/2 white Ox creature token. Otherwise, you may cast it without paying its mana cost.",
         "! When this creature enters, exile the top card of your library. If it's a land card, create a 2/2 white Ox creature token. Otherwise, you may cast it without paying its mana cost.")]
+    // Without what turns it face up, it isn't Illusionary Mask's.
+    [InlineData("Artifact", "{X}: You may choose a creature card in your hand whose mana cost could be paid by some amount of, or all of, the mana you spent on {X}. If you do, you may cast that card face down as a 2/2 creature spell without paying its mana cost. Activate only as a sorcery.",
+        "! {X}: You may choose a creature card in your hand whose mana cost could be paid by some amount of, or all of, the mana you spent on {X}. If you do, you may cast that card face down as a 2/2 creature spell without paying its mana cost. Activate only as a sorcery.")]
     [InlineData("Enchantment", "Whenever you cast an outlaw spell with three targets, copy that spell.", "! Whenever you cast an outlaw spell with three targets, copy that spell.")]
     [InlineData("Creature — Elf", "Flying\n—\nHaste", "! (back face) Haste")]
     public void Coverage_reports_text_the_parser_skips(string type, string text, string gap) =>

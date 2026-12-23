@@ -1738,6 +1738,8 @@
     "log.rules.exploreGraveyard": "{card} goes into the graveyard",
     "log.rules.dreadOther": "{card} goes into the graveyard",
     "log.rules.turnedFaceUp": "{card} is turned face up",
+    // Illusionary Mask can't cast the picked card (Ward of Bones); which card isn't said
+    "log.rules.maskedCant": "{player} can't cast another creature spell now",
     "log.rules.staysFaceDown": "{card} is revealed and stays face down",
     "log.rules.returnedToHand": "{card} goes back to the hand",
     "log.rules.prepared": "{card} is prepared",
@@ -2264,6 +2266,7 @@
     "error.rules.life": "You need {life} life for that",
     "error.rules.counters": "{card} hasn't enough {kind} counters",
     "error.rules.loyaltyTurn": "Loyalty abilities only on your turn",
+    "error.rules.maskCost": "Your mana can't pay {cost} for {card} with X = {x}",
     "error.rules.mana": "Not enough untapped mana to pay {cost}",
     "error.rules.pickedMana": "The mana you picked doesn't pay {cost}",
     // Crew N: the creatures that could crew are too weak

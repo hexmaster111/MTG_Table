@@ -43,6 +43,19 @@ public sealed class GameCard
     /// <summary>Put onto the battlefield face down by manifesting it: it can be turned face up for its mana cost if it's a
     /// creature card (<see cref="FaceDownCards"/>). Until it is turned face up or leaves.</summary>
     public bool Manifested;
+    /// <summary>Cast face down with Illusionary Mask (<see cref="CastMaskedEffect"/>): when it would assign or deal damage, be
+    /// dealt damage or become tapped, it is turned face up first. Until it is turned face up or leaves.</summary>
+    public bool Masked;
+    /// <summary>Tapping it turned it face up, and the log doesn't say so yet (Rules.AfterAction does).</summary>
+    public bool UnmaskedByTapping;
+
+    /// <summary>Turn it face up if it's <see cref="Masked"/>. True if it was. In the rules: <see cref="Rules.Unmask"/>.</summary>
+    public bool Unmask()
+    {
+        if (!Masked || !FaceDown) return false;
+        FaceDown = Manifested = false; // Masked too
+        return true;
+    }
     /// <summary>It left the battlefield face down: set only while what looks at it leaving ("whenever a face-down creature
     /// dies") is looked for, when it is face up in another zone already.</summary>
     public bool LeftFaceDown;
@@ -207,7 +220,18 @@ public sealed class GameCard
     public int TimesCast; // commanders: casts from the command zone so far; each adds {2} to the next (commander tax)
 
     // Only meaningful on the battlefield; reset when the card leaves it.
-    public bool Tapped, Transformed;
+    /// <summary>Becoming tapped turns a <see cref="Masked"/> creature face up.</summary>
+    public bool Tapped
+    {
+        get => tapped;
+        set
+        {
+            if (value && !tapped && Unmask()) UnmaskedByTapping = true;
+            tapped = value;
+        }
+    }
+    private bool tapped;
+    public bool Transformed;
     /// <summary>A 2/2 creature with nothing else to it (<see cref="CardInfo.FaceDown"/>). Turning face down starts without
     /// keywords gained until end of turn; it can gain others after that.</summary>
     public bool FaceDown
@@ -216,6 +240,7 @@ public sealed class GameCard
         set
         {
             if (value && !faceDown) TempKeywords.Clear();
+            if (!value) Masked = false;
             faceDown = value;
         }
     }
@@ -394,7 +419,7 @@ public sealed class GameCard
         if (TrueInfo is { } real) (Info, TrueInfo) = (real, null);
         if (Printed is { } printed) (Id, Info, Printed) = (printed.Id, printed.Info, null);
         BecameBy = null;
-        Tapped = faceDown = Transformed = Docked = Crewed = HomeDocked = PlacedByHand = Monstrous = Prepared = Manifested = Evoked = false;
+        Tapped = faceDown = Transformed = Docked = Crewed = HomeDocked = PlacedByHand = Monstrous = Prepared = Manifested = Masked = UnmaskedByTapping = Evoked = false;
         Animated = null;
         AnimatedForever = false;
         AllCreatureTypes = null;
@@ -598,6 +623,9 @@ public sealed class GameState
     /// <summary>Spells put into a hand as they resolved, in this action (<see cref="Buybacks"/>): they waited in the graveyard,
     /// but went from the stack, so they didn't leave a graveyard.</summary>
     public HashSet<int> FromStack = [];
+
+    /// <summary>Creatures turned face up in this action by what they were cast with (<see cref="GameCard.Masked"/>).</summary>
+    public HashSet<int> Unmasked = [];
 
     /// <summary>The last spell cast, when it was a permanent (it goes straight onto the battlefield): a counterspell
     /// cast right after it can still counter it (Overwhelming Intellect). Null after any other spell.</summary>

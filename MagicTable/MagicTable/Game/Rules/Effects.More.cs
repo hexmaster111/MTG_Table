@@ -306,6 +306,9 @@ public record FightEffect(CardRef A, CardRef B) : Effect
     {
         if (a == b || x.G.TryFind(a.CardId) is not { Zone: Zone.Battlefield } fa || x.G.TryFind(b.CardId) is not { Zone: Zone.Battlefield } fb) return;
         var (pa, pb) = (Math.Max(0, Rules.Power(x.G, fa.Player, a) ?? 0), Math.Max(0, Rules.Power(x.G, fb.Player, b) ?? 0));
+        // Masked creatures that would deal damage are face up as they do, with their own power.
+        if (pa > 0 && Rules.Unmask(x.G, a)) pa = Math.Max(0, Rules.Power(x.G, fa.Player, a) ?? 0);
+        if (!oneSided && pb > 0 && Rules.Unmask(x.G, b)) pb = Math.Max(0, Rules.Power(x.G, fb.Player, b) ?? 0);
         if (twice) pa *= 2;
         Hurt(b, pa, a);
         if (!oneSided) Hurt(a, pb, b);

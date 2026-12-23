@@ -358,6 +358,7 @@ public sealed class EffectContext
 [JsonDerivedType(typeof(ManifestDreadEffect), "manifestDread")]
 [JsonDerivedType(typeof(ManifestDreadByEffect), "manifestDreadBy")]
 [JsonDerivedType(typeof(ManifestChosenEffect), "manifestChosen")]
+[JsonDerivedType(typeof(CastMaskedEffect), "castMasked")]
 [JsonDerivedType(typeof(ManifestPileEffect), "manifestPile")]
 [JsonDerivedType(typeof(TurnFaceUpEffect), "turnFaceUp")]
 [JsonDerivedType(typeof(ForetellGrantEffect), "foretellGrant")]
