@@ -5,21 +5,58 @@ namespace MagicTable.Game;
 // Face-down permanents. A card on the battlefield with GameCard.FaceDown is a 2/2 creature with no name, colors, mana cost
 // or abilities (GameCard.Info gives CardInfo.FaceDown; GameCard.Real what is on the other side); what other cards give it
 // (counters, "enchanted creature has flying") works as usual. Manifesting puts one there (GameCard.Manifested): it can be
-// turned face up at any time for its mana cost if it's a creature card. Other ways of getting there (morph, disguise,
-// cloak) only need their own cost in FaceDownCards.CostOf.
+// turned face up at any time for its mana cost if it's a creature card. A card with morph can be cast face down for {3} (a
+// CastAction with FaceDown set) and turned face up for its morph cost. Other ways of getting there (disguise, cloak) only
+// need their own cost in FaceDownCards.CostsOf.
+
+/// <summary>"Morph {1}{U}"; <paramref name="Mega"/>: megamorph, which also puts a +1/+1 counter on it as it is turned face up.</summary>
+public sealed record MorphInfo(string Cost, bool Mega = false);
+
+/// <summary>A way to turn a face-down permanent face up: what it costs, and whether that is its megamorph cost.</summary>
+public sealed record FaceUpCost(string Mana, bool Mega = false);
 
 public static class FaceDownCards
 {
-    /// <summary>What turning <paramref name="c"/> face up costs, or null when it can't be done by paying (it isn't face
-    /// down, or it is a manifested card that isn't a creature card or has no mana cost).</summary>
-    public static string? CostOf(GameCard c) =>
-        c is { FaceDown: true, Manifested: true } && c.Real.FrontType.Contains("Creature") && c.Real.ManaCost is { Length: > 0 } cost ? cost : null;
+    /// <summary>What casting a card face down costs.</summary>
+    public const string CastCost = "{3}";
+
+    /// <summary>What turning <paramref name="c"/> face up can be paid with: its morph cost, however it got face down, and
+    /// the mana cost of a manifested creature card. Empty when it can't be done by paying.</summary>
+    public static FaceUpCost[] CostsOf(GameCard c)
+    {
+        if (!c.FaceDown) return [];
+        List<FaceUpCost> costs = [];
+        if (c.Real.Morph is { } morph) costs.Add(new(morph.Cost, morph.Mega));
+        if (c.Manifested && c.Real.FrontType.Contains("Creature") && c.Real.ManaCost is { Length: > 0 } cost) costs.Add(new(cost));
+        return costs.Distinct().ToArray();
+    }
+
+    /// <summary>The first of <see cref="CostsOf"/>, or null.</summary>
+    public static string? CostOf(GameCard c) => CostsOf(c).FirstOrDefault()?.Mana;
+
+    /// <summary>Run <paramref name="body"/> with <paramref name="card"/> face down, as it is while it's cast that way: what
+    /// looks at the spell (its timing, cost reductions, mana with conditions) sees a colorless 2/2 creature.</summary>
+    public static T AsFaceDown<T>(GameState g, GameCard card, Func<T> body)
+    {
+        card.FaceDown = true;
+        try { return body(); }
+        finally { if (g.TryFind(card.CardId) is not { Zone: Zone.Battlefield }) card.FaceDown = false; }
+    }
+
+    /// <summary>Throws why <paramref name="card"/> can't be cast face down from <paramref name="zone"/> (its mana and timing aside).</summary>
+    public static void CheckCast(GameState g, int seat, Zone zone, GameCard card)
+    {
+        if (card.Real.Morph == null) throw new GameRuleException(Strings.Get("error.morph.none", new { card = card.Id.Name }));
+        // Cast from there for a cost that is an alternative one already.
+        if (card.Foretold || zone == Zone.Graveyard && (card.EscapeExile > 0 || Rules.GraveyardCastSource(g, seat, card, false) == null))
+            throw new GameRuleException(Strings.Get("error.morph.notFromHere", new { card = card.Id.Name }));
+    }
 
     /// <summary>The mana <paramref name="seat"/> would pay to turn <paramref name="card"/> face up, or throws why it can't.
     /// It's a special action: at any time, also with split second on the stack. An X in the cost is 0.</summary>
-    public static ManaPayment.Payment Check(GameState g, int seat, GameCard card, int[]? sources = null)
+    public static ManaPayment.Payment Check(GameState g, int seat, GameCard card, int[]? sources = null, int option = 0)
     {
-        if (g.TryFind(card.CardId) is not { Zone: Zone.Battlefield } f || f.Player.Seat != seat || CostOf(card) is not { } cost)
+        if (g.TryFind(card.CardId) is not { Zone: Zone.Battlefield } f || f.Player.Seat != seat || CostsOf(card).ElementAtOrDefault(option)?.Mana is not { } cost)
             throw new GameRuleException(Strings.Get("error.cantTurnFaceUp"));
         var p = f.Player;
         return ManaPayment.Pay(Rules.AnyColor(g, p, ManaPayment.Parse(cost, 0)), ManaPayment.Only(ManaPayment.Sources(g, p, card), sources), p.Life)
@@ -56,19 +93,27 @@ public static class FaceDownCards
     }
 }
 
-/// <summary>Turn a manifested creature card face up, paying its mana cost.</summary>
-public record TurnFaceUpAction(int CardId, int[]? Sources = null) : GameAction
+/// <summary>Turn a face-down card face up, paying its morph cost or (a manifested creature card) its mana cost.</summary>
+/// <param name="Option">Which of <see cref="FaceDownCards.CostsOf"/> is paid.</param>
+public record TurnFaceUpAction(int CardId, int[]? Sources = null, int Option = 0) : GameAction
 {
     public override string Apply(GameState g)
     {
         var card = g.FindOnBattlefield(CardId);
-        var payment = FaceDownCards.Check(g, Seat, card, Sources);
-        var cost = FaceDownCards.CostOf(card);
+        var payment = FaceDownCards.Check(g, Seat, card, Sources, Option);
+        var cost = FaceDownCards.CostsOf(card)[Option];
         ManaPayment.TapFor(g, Seat, payment);
         card.FaceDown = card.Manifested = false;
+        if (cost.Mega)
+        {
+            var p = g.Player(Seat);
+            var made = Rules.CountersMade(g, p, 1, "+1/+1", Seat);
+            new CounterAction(card.CardId, "+1/+1", made) { Seat = Seat }.Apply(g);
+            Rules.CountersPut(g, card, p, made);
+        }
         // Damage it survived as a 2/2 may be too much now.
         if (card.Boosts.Count > 0) Rules.CheckDeaths(g, [card.CardId]);
-        return Strings.Get("log.turnedFaceUpFor", new { player = g.Name(Seat), card = card.Id.Name, cost });
+        return Strings.Get("log.turnedFaceUpFor", new { player = g.Name(Seat), card = card.Id.Name, cost = cost.Mana });
     }
 }
 
@@ -230,6 +275,12 @@ public static partial class Rules
 
 public static partial class Parser
 {
+    /// <summary>"Morph {1}{U}", "Megamorph {4}{G}". Not the costs with {X} (what it was is used later) or without mana
+    /// ("Morph—Discard a card."): the game can't take those.</summary>
+    private static MorphInfo? MorphOf(string line) =>
+        Regex.Match(line, @"^(?<kind>Morph|Megamorph) (?<cost>(?:\{[^}X]+\})+)$") is { Success: true } m
+            ? new(m.Groups["cost"].Value, m.Groups["kind"].Value == "Megamorph") : null;
+
     private const string MadeOnes = @"^(?:it|that creature|them|those creatures|each of (?:them|those creatures))$";
 
     private static TriggerSpec? FaceDownTrigger(string when, string self)

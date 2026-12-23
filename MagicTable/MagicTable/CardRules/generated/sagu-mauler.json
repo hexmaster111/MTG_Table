@@ -21,6 +21,9 @@
       "morph"
     ],
     "colors": "UG",
-    "manaValue": 6
+    "manaValue": 6,
+    "morph": {
+      "cost": "{3}{G}{U}"
+    }
   }
 }

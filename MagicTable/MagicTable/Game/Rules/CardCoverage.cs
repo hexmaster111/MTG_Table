@@ -114,6 +114,7 @@ public static class CardCoverage
         if (Is(@"^Miracle\b")) return info.Miracle != null;
         if (Is(@"^Foretell\b")) return info.Foretell != null;
         if (Is(@"^Evoke\b")) return info.Evoke != null;
+        if (Is(@"^(?:Mega)?morph\b")) return info.Morph != null;
         if (Is(@"^Suspend\b")) return info.Suspend != null;
         if (Is(@"^Escape—")) return info.Escape != null;
         if (Is(@"^(?:Kicker|Multikicker|Replicate|Gift)\b")) return info.Kicker != null;

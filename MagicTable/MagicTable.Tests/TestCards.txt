@@ -507,3 +507,6 @@ Twilight Mire
 Cabal Coffers
 Prismatic Lens
 Knotvine Mystic
+Grim Haruspex
+Ainok Survivalist
+Zoetic Cavern

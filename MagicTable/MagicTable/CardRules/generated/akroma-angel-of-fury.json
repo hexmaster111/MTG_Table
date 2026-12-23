@@ -54,6 +54,9 @@
       "morph"
     ],
     "colors": "R",
-    "manaValue": 8
+    "manaValue": 8,
+    "morph": {
+      "cost": "{3}{R}{R}{R}"
+    }
   }
 }

@@ -51,6 +51,9 @@ public record CardInfo(string Type, string? Power = null, string? Toughness = nu
     /// <summary>"Evoke {1}{B}": another cost to cast it for; then it is sacrificed when it enters (<see cref="Evoking"/>).</summary>
     public EvokeInfo? Evoke { get; init; }
 
+    /// <summary>"Morph {1}{U}": it can be cast face down for {3}, and turned face up for this (<see cref="FaceDownCards"/>).</summary>
+    public MorphInfo? Morph { get; init; }
+
     /// <summary>"Escape—{cost}, Exile N other cards from your graveyard": castable from the graveyard that way.</summary>
     public EscapeInfo? Escape { get; init; }
 
@@ -119,7 +122,7 @@ public record CardInfo(string Type, string? Power = null, string? Toughness = nu
             StationCreature = Power != null ? p.StationCreature : 0,
             FreeMana = p.PaidManaLines.Length == 0 ? null
                 : ManaOf(FrontType, string.Join("\n", (text ?? "").Split('\n').Where(l => !p.PaidManaLines.Contains(Parser.StripReminder(l).Trim())))),
-            SacrificeForMana = p.SacrificeForMana, Suspend = p.Suspend, Foretell = p.Foretell, Evoke = p.Evoke, Escape = p.Escape, Kicker = p.Kicker, ManaPerCounter = p.ManaPerCounter, ManaWithoutTap = p.ManaWithoutTap, Miracle = p.Miracle, LifeColors = p.LifeColors, ManaFromLands = p.ManaFromLands,
+            SacrificeForMana = p.SacrificeForMana, Suspend = p.Suspend, Foretell = p.Foretell, Evoke = p.Evoke, Morph = p.Morph, Escape = p.Escape, Kicker = p.Kicker, ManaPerCounter = p.ManaPerCounter, ManaWithoutTap = p.ManaWithoutTap, Miracle = p.Miracle, LifeColors = p.LifeColors, ManaFromLands = p.ManaFromLands,
             SpendOnly = p.SpendOnly, SpendOnlyMana = p.SpendOnlyMana, SpendOnlyChosenType = p.SpendOnlyChosenType, SpendOnlyForetell = p.SpendOnlyForetell,
             AffinityFor = p.AffinityFor, FreeIfCommander = p.FreeIfCommander, BeforeCombatDamage = p.BeforeCombatDamage,
         };

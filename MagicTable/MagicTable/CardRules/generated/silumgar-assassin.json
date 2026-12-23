@@ -73,6 +73,10 @@
       "megamorph"
     ],
     "colors": "B",
-    "manaValue": 2
+    "manaValue": 2,
+    "morph": {
+      "cost": "{2}{B}",
+      "mega": true
+    }
   }
 }

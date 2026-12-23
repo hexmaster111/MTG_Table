@@ -131,6 +131,16 @@ public static class Advisor
             }
             catch (GameRuleException) { }
         }
+        List<int> morphs = [];
+        foreach (var (zone, card) in p.Hand.Select(c => (Zone.Hand, c)).Concat(p.Command.Select(c => (Zone.Command, c))).Where(x => x.c.Info.Morph != null).DistinctBy(x => x.c.Id.Name))
+        {
+            try
+            {
+                FaceDownCards.AsFaceDown(g, card, () => CastAction.Check(g, seat, p, zone, card, 0));
+                morphs.Add(card.CardId);
+            }
+            catch (GameRuleException) { }
+        }
         // Prepared creatures: a copy of their prepare spell.
         foreach (var c in p.Battlefield.Where(c => c.Prepared).DistinctBy(c => c.Id.Name))
         {
@@ -142,18 +152,21 @@ public static class Advisor
             catch (GameRuleException) { }
         }
         // Face-down cards that can be turned face up: only what their controller could pay for now.
-        foreach (var c in p.Battlefield.Where(c => FaceDownCards.CostOf(c) != null))
+        foreach (var c in p.Battlefield)
+        foreach (var (i, cost) in FaceDownCards.CostsOf(c).Index())
         {
             try
             {
-                FaceDownCards.Check(g, seat, c);
-                hints.Add(new Hint("faceUp", Strings.Get("hint.faceUp", new { card = c.Id.Name, cost = FaceDownCards.CostOf(c) }), [c.CardId], Card: c.Id.Name));
+                FaceDownCards.Check(g, seat, c, option: i);
+                hints.Add(new Hint("faceUp", Strings.Get("hint.faceUp", new { card = c.Id.Name, cost = cost.Mana }), [c.CardId], Card: c.Id.Name));
+                break; // one hint a card: its button does the first that can be paid
             }
             catch (GameRuleException) { }
         }
         if (lands.Count > 0) hints.Add(new Hint("land", Strings.Get("hint.land"), lands.ToArray()));
         if (castable.Count > 0) hints.Add(new Hint("cast", Strings.Get("hint.cast"), castable.ToArray()));
         if (evokable.Count > 0) hints.Add(new Hint("evoke", Strings.Get("hint.evoke"), evokable.ToArray()));
+        if (morphs.Count > 0) hints.Add(new Hint("morph", Strings.Get("hint.morph", new { cost = FaceDownCards.CastCost }), morphs.ToArray()));
         if (foretellable.Count > 0) hints.Add(new Hint("foretell", Strings.Get("hint.foretell", new { cost = Foretelling.Cost(g, p) }), foretellable.ToArray()));
 
         // Fetch lands and the like (searching abilities that have something to find), and tap abilities ("{T}: ..."):

@@ -13,6 +13,9 @@
     "keywords": [
       "morph"
     ],
-    "colors": ""
+    "colors": "",
+    "morph": {
+      "cost": "{2}"
+    }
   }
 }

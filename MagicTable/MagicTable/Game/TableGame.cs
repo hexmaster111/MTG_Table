@@ -57,10 +57,11 @@ public record CardView(
     string? KickerExtra = null, // its kicker's cost that isn't mana ("Return a land you control to its owner's hand"; hidden cards: null)
     bool Gift = false, // the kicker is a gift ("Gift a card": KickerExtra), asked as a promise
     PreparedView? Prepare = null, // battlefield: its prepare spell, castable (a copy) while it is prepared
-    FaceUpView? FaceUp = null, // battlefield, face down, for its controller: turning it face up by paying for it
+    FaceUpView[]? FaceUp = null, // battlefield, face down, for its controller: the ways to turn it face up by paying for it
     bool Foretold = false, // exile: foretold (face down); its owner sees its foretell cost as ManaCost
     ForetellView? Foretell = null, // its owner, in hand: foretelling it
     EvokeView? Evoke = null, // its owner, in hand / command zone: casting it for its evoke cost
+    FaceUpView? Morph = null, // its owner, in hand / command zone: casting it face down
     string? TapsFor = null); // mana it makes for only tapping it, when some of Produces costs mana (Twilight Mire "C"; null: all of it)
 
 /// <summary>Casting a card for its evoke cost (Game/Rules/Evoke.cs): the cost as written, the mana in it ("" if none), why it
@@ -71,8 +72,8 @@ public record EvokeView(string Cost, string Mana, string? Blocked = null, int[]?
 /// can), and the mana the game would tap.</summary>
 public record ForetellView(string Cost, string? Blocked = null, int[]? PayWith = null);
 
-/// <summary>Turning a face-down permanent face up (Game/Rules/FaceDown.cs): what it costs, why it can't be paid now
-/// (null: it can), and the mana the game would tap.</summary>
+/// <summary>Turning a face-down permanent face up, or casting a card with morph face down (Game/Rules/FaceDown.cs): what it
+/// costs, why it can't be done now (null: it can), and the mana the game would tap.</summary>
 public record FaceUpView(string Cost, string? Blocked = null, int[]? PayWith = null);
 
 /// <summary>A creature's prepare spell (Game/Rules/Preparing). For its controller's phone, while prepared:
@@ -748,6 +749,7 @@ public static class TableGame
             controller is { } fc && !hidden ? FaceUpOf(g, c, fc) : null,
             c.Foretold, controller == null && viewer == c.Owner ? ForetellOf(g, c) : null,
             controller == null && viewer == c.Owner ? EvokeOf(g, c) : null,
+            controller == null && viewer == c.Owner ? MorphOf(g, c) : null,
             hidden || c.Info.FreeMana == null ? null : ManaPayment.Produces(c, ManaPayment.AllLandTypes(g), free: true));
     }
 
@@ -760,6 +762,15 @@ public static class TableGame
         catch (GameRuleException ex) { return view with { Blocked = ex.Message }; }
     }
 
+    /// <summary>Casting a card in its owner's hand or command zone face down; null when it has no morph (or is somewhere else).</summary>
+    private static FaceUpView? MorphOf(GameState g, GameCard c)
+    {
+        if (c.Info.Morph == null || c.IsToken || g.TryFind(c.CardId) is not { Zone: Zone.Hand or Zone.Command } f) return null;
+        var view = new FaceUpView(FaceDownCards.CastCost);
+        try { return view with { PayWith = FaceDownCards.AsFaceDown(g, f.Card, () => CastAction.Check(g, f.Player.Seat, f.Player, f.Zone, f.Card, 0)).Payment.Tapped.Select(t => t.CardId).ToArray() }; }
+        catch (GameRuleException ex) { return view with { Blocked = ex.Message }; }
+    }
+
     /// <summary>Foretelling a card in its owner's hand; null when it has no foretell (or is somewhere else).</summary>
     private static ForetellView? ForetellOf(GameState g, GameCard c)
     {
@@ -769,11 +780,15 @@ public static class TableGame
         catch (GameRuleException ex) { return view with { Blocked = ex.Message }; }
     }
 
-    private static FaceUpView? FaceUpOf(GameState g, GameCard c, int controller)
+    /// <summary>In the order of <see cref="FaceDownCards.CostsOf"/>; null when there is none.</summary>
+    private static FaceUpView[]? FaceUpOf(GameState g, GameCard c, int controller)
     {
-        if (FaceDownCards.CostOf(c) is not { } cost) return null;
-        try { return new FaceUpView(cost, PayWith: FaceDownCards.Check(g, controller, c).Tapped.Select(t => t.CardId).ToArray()); }
-        catch (GameRuleException ex) { return new FaceUpView(cost, ex.Message); }
+        var views = FaceDownCards.CostsOf(c).Select((cost, i) =>
+        {
+            try { return new FaceUpView(cost.Mana, PayWith: FaceDownCards.Check(g, controller, c, option: i).Tapped.Select(t => t.CardId).ToArray()); }
+            catch (GameRuleException ex) { return new FaceUpView(cost.Mana, ex.Message); }
+        }).ToArray();
+        return views.Length > 0 ? views : null;
     }
 
     private static PreparedView? PreparedOf(GameState g, GameCard c, int? viewer, int controller)

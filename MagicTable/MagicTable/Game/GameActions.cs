@@ -1212,7 +1212,8 @@ public record RemoveBoostAction(int CardId, int Index) : GameAction
 /// <param name="Sources">The mana sources (card ids; mana pool entries too) the player picked to pay with; null: the
 /// game picks (<see cref="ManaPayment"/>).</param>
 /// <param name="Evoke">Cast it for its evoke cost (<see cref="Evoking"/>).</param>
-public record CastAction(int CardId, int X = 0, bool Suspend = false, int Kicks = 0, bool PayCost = false, int Half = 0, int[]? Sources = null, bool Evoke = false) : GameAction
+/// <param name="FaceDown">Cast it face down for {3} (morph, <see cref="FaceDownCards"/>).</param>
+public record CastAction(int CardId, int X = 0, bool Suspend = false, int Kicks = 0, bool PayCost = false, int Half = 0, int[]? Sources = null, bool Evoke = false, bool FaceDown = false) : GameAction
 {
     /// <summary>Cast for its miracle cost as it was drawn (<see cref="MiracleCastEffect"/>): at any time.</summary>
     public bool Miracle { get; init; }
@@ -1257,7 +1258,8 @@ public record CastAction(int CardId, int X = 0, bool Suspend = false, int Kicks 
     public static bool Suspends(GameCard card, Zone zone, bool asked) =>
         zone == Zone.Hand && card.Info.Suspend != null && (asked || card.Info.ManaCost == null);
 
-    /// <summary>How <paramref name="seat"/> can cast <paramref name="card"/>, or throws why they can't.</summary>
+    /// <summary>How <paramref name="seat"/> can cast <paramref name="card"/>, or throws why they can't. A card that is
+    /// <see cref="GameCard.FaceDown"/> (<see cref="FaceDownCards.AsFaceDown"/>) is cast that way, for {3}.</summary>
     public static Plan Check(GameState g, int seat, GamePlayer from, Zone zone, GameCard card, int x, bool suspend = false, int kicks = 0, bool payCost = false, int[]? only = null, bool miracle = false, bool evoke = false)
     {
         var p = g.Player(seat);
@@ -1268,6 +1270,7 @@ public record CastAction(int CardId, int X = 0, bool Suspend = false, int Kicks 
         if (x is < 0 or > 99) throw new GameRuleException(Strings.Get("error.cast.x"));
         var yourTurn = g.ActiveSeat == seat;
 
+        if (card.FaceDown) FaceDownCards.CheckCast(g, seat, zone, card);
         // A foretold card: only its owner, on a later turn than it was foretold, for its foretell cost.
         if (zone == Zone.Exile && card.Foretold) Foretelling.CheckCast(g, seat, card);
         if (Rules.WardOfBones(g, p, card) is { } warded) throw new GameRuleException(warded);
@@ -1301,7 +1304,7 @@ public record CastAction(int CardId, int X = 0, bool Suspend = false, int Kicks 
         if (escape && from.Graveyard.Count(c => c != card) < card.Info.Escape!.Exile)
             throw new GameRuleException(Strings.Get("error.cast.escapeCards", new { card = name, n = card.Info.Escape.Exile }));
         var evoked = evoke ? Evoking.Check(g, p, zone, card) : null;
-        var manaCost = evoked != null ? evoked.Mana : miracle && zone == Zone.Hand && card.Info.Miracle is { } mc ? mc : flashback ? card.Info.Flashback : escape ? card.Info.Escape!.Cost
+        var manaCost = card.FaceDown ? FaceDownCards.CastCost : evoked != null ? evoked.Mana : miracle && zone == Zone.Hand && card.Info.Miracle is { } mc ? mc : flashback ? card.Info.Flashback : escape ? card.Info.Escape!.Cost
             : zone == Zone.Exile && card.Foretold ? Foretelling.CastCost(card) : card.Info.ManaCost;
         if (manaCost == null) throw new GameRuleException(Strings.Get("error.cast.noCost", new { card = name }));
 
@@ -1316,12 +1319,12 @@ public record CastAction(int CardId, int X = 0, bool Suspend = false, int Kicks 
         // Stolen Strategy: "you may spend mana as though it were mana of any color to cast those spells".
         if (zone == Zone.Exile && card.PlayableAnyColor && card.PlayableTurn == g.Turn) cost = cost with { Generic = cost.Generic + cost.Pips.Length, Pips = [] };
         // Dauthi Voidwalker: "You may play it this turn without paying its mana cost".
-        if (zone == Zone.Exile && card.PlayableFree && card.PlayableTurn == g.Turn && card.PlayableSeat == seat && kicks == 0 && !evoke) cost = ManaPayment.Parse("", x);
+        if (zone == Zone.Exile && card.PlayableFree && card.PlayableTurn == g.Turn && card.PlayableSeat == seat && kicks == 0 && !evoke && !card.FaceDown) cost = ManaPayment.Parse("", x);
         cost = Rules.AnyColor(g, p, cost);
         // Foundry Inspector, Cloud Key, affinity: less generic mana.
         if (Rules.CostReduction(g, p, card) is var less and > 0) cost = cost with { Generic = Math.Max(0, cost.Generic - less) };
         // Darksteel Monolith: a colorless spell from the hand for {0}, once each turn.
-        if (!payCost && !evoke && tax == 0 && kicks == 0 && Rules.FreeCastBy(g, p, card, zone) is { } monolith)
+        if (!payCost && !evoke && !card.FaceDown && tax == 0 && kicks == 0 && Rules.FreeCastBy(g, p, card, zone) is { } monolith)
             return new Plan(new ManaPayment.Payment([], 0), 0, false) { FreeBy = monolith.CardId };
         var sources = ManaPayment.Sources(g, p, card, card);
         if (card.Info.Keywords.Contains("convoke")) sources = ManaPayment.WithConvoke(g, p, sources);
@@ -1340,6 +1343,7 @@ public record CastAction(int CardId, int X = 0, bool Suspend = false, int Kicks 
     {
         var (_, zone, card) = g.Find(CardId);
         if (Half == 1 && card.Info.PrepareSpell != null) return Preparing.Cast(g, this);
+        if (FaceDown) return FaceDownCards.AsFaceDown(g, card, () => ApplyHalf(g));
         return AsHalf(card, zone, Half, () => ApplyHalf(g));
     }
 
@@ -1429,7 +1433,7 @@ public record CastAction(int CardId, int X = 0, bool Suspend = false, int Kicks 
         else
         {
             g.Casting = CardId;
-            try { new MoveAction(CardId, Zone.Battlefield, ToSeat: Seat) { Seat = Seat }.Apply(g); }
+            try { new MoveAction(CardId, Zone.Battlefield, ToSeat: Seat, FaceDown: FaceDown) { Seat = Seat }.Apply(g); }
             finally { g.Casting = null; }
             if (Evoke) Evoking.Entered(g, Seat, card);
             if (!plan.Land)
@@ -1457,7 +1461,7 @@ public record CastAction(int CardId, int X = 0, bool Suspend = false, int Kicks 
         var paid = string.Join(Strings.Get("list.comma"), tapped);
         return Strings.Get("log.cast", new
         {
-            player = p.Name, card = card.Id.Name,
+            player = p.Name, card = Shown(card),
             x = card.Info.ManaCost?.Contains("{X}") == true || card.CastForetoldTurn > 0 && card.Info.Foretell?.Contains("{X}") == true ? Strings.Get("cast.withX", new { x = castX }) : "",
             paid = paid == "" ? "" : Strings.Get("log.cast.tapping", new { sources = paid }),
             life = plan.Payment.Life > 0 ? Strings.Get("log.cast.life", new { life = plan.Payment.Life }) : "",

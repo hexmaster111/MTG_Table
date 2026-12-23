@@ -20,6 +20,8 @@ internal static class TestCards
             "Return six target nonland permanents to their owners' hands."),
         ["Aether Snap"] = Card("Aether Snap", "normal", "{3}{B}{B}", 5, "Sorcery", "B", null, null, null,
             "Remove all counters from all permanents and exile all tokens."),
+        ["Ainok Survivalist"] = Card("Ainok Survivalist", "normal", "{1}{G}", 2, "Creature — Dog Shaman", "G", "2", "1", null,
+            "Megamorph {1}{G} (You may cast this card face down as a 2/2 creature for {3}. Turn it face up any time for its megamorph cost and put a +1/+1 counter on it.)\nWhen this creature is turned face up, destroy target artifact or enchantment an opponent controls."),
         ["Alhammarret's Archive"] = Card("Alhammarret's Archive", "normal", "{5}", 5, "Legendary Artifact", "", null, null, null,
             "If you would gain life, you gain twice that much life instead.\nIf you would draw a card except the first one you draw in each of your draw steps, draw two cards instead."),
         ["All Is Dust"] = Card("All Is Dust", "normal", "{7}", 7, "Kindred Sorcery — Eldrazi", "", null, null, null,
@@ -392,6 +394,8 @@ internal static class TestCards
             "Flash (You may cast this spell any time you could cast an instant.)\nReach\nWhen this creature enters, creatures target player controls get +2/+2 until end of turn. Untap them."),
         ["Grief"] = Card("Grief", "normal", "{2}{B}{B}", 4, "Creature — Elemental Incarnation", "B", "3", "2", null,
             "Menace\nWhen this creature enters, target opponent reveals their hand. You choose a nonland card from it. That player discards that card.\nEvoke—Exile a black card from your hand."),
+        ["Grim Haruspex"] = Card("Grim Haruspex", "normal", "{2}{B}", 3, "Creature — Human Wizard", "B", "3", "2", null,
+            "Morph {B} (You may cast this card face down as a 2/2 creature for {3}. Turn it face up any time for its morph cost.)\nWhenever another nontoken creature you control dies, draw a card."),
         ["Grizzly Bears"] = Card("Grizzly Bears", "normal", "{1}{G}", 2, "Creature — Bear", "G", "2", "2", null,
             ""),
         ["Growing Dread"] = Card("Growing Dread", "normal", "{G}{U}", 2, "Enchantment", "UG", null, null, null,
@@ -1024,6 +1028,8 @@ internal static class TestCards
             "Look at the top two cards of your library. Manifest one of those cards, then put the other on the top or bottom of your library. (To manifest a card, put it onto the battlefield face down as a 2/2 creature. Turn it face up any time for its mana cost if it's a creature card.)"),
         ["Yavimaya Bloomsage // Channel"] = Card("Yavimaya Bloomsage // Channel", "prepare", "{2}{G} // {G}{G}", 3, "Creature — Dryad Druid // Sorcery", "G", "2 // ", "2 // ", null,
             "At the beginning of your end step, put a +1/+1 counter on target creature you control. Then if that creature has power 7 or greater, this creature becomes prepared. (While it's prepared, you may cast a copy of its spell. Doing so unprepares it.)\n—\nUntil end of turn, any time you could activate a mana ability, you may pay 1 life. If you do, add {C}."),
+        ["Zoetic Cavern"] = Card("Zoetic Cavern", "normal", "", 0, "Land", "", null, null, null,
+            "{T}: Add {C}.\nMorph {2} (You may cast this card face down as a 2/2 creature for {3}. Turn it face up any time for its morph cost.)"),
     };
 
     /// <summary>Tokens by the label the parser gives them ("1/1 Insect").</summary>

@@ -47,6 +47,8 @@ public class DeckCardTests
     [InlineData("Creature — Elf", "Echo {2}{R}", "! Echo {2}{R}")]
     [InlineData("Creature — Elf", "Flying, shadow", "! shadow")]
     [InlineData("Creature — Elf", "Evoke—Celebrate an opponent.", "! Evoke—Celebrate an opponent.")]
+    [InlineData("Creature — Elf", "Morph—Discard a card.", "! Morph—Discard a card.")]
+    [InlineData("Creature — Elf", "Morph {X}{B}{B}", "! Morph {X}{B}{B}")]
     [InlineData("Creature — Elf", "Made-up keyword", "! Made-up keyword")]
     [InlineData("Land", "{T}, Sacrifice a creature: Add {B}{B}.", "~ {T}, Sacrifice a creature: Add {B}{B}.")]
     [InlineData("Artifact", "{1}, {T}: Add {B}{G}. Spend this mana only to cast Elf spells.", "! {1}, {T}: Add {B}{G}. Spend this mana only to cast Elf spells.")]

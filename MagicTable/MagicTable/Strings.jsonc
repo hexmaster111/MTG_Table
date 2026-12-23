@@ -1875,6 +1875,11 @@
     "log.rules.evoked": "evoked ({cost})",
     "rules.evokeCost": "Evoke: {cost}",
     "rules.evokeSacrifice": "Evoke: sacrifice this creature",
+    // Morph: cast face down as a 2/2 creature
+    "action.castFaceDown": "Cast face down {cost}",
+    "hint.morph": "You can cast face down for {cost}:",
+    "error.morph.none": "{card} doesn't have morph",
+    "error.morph.notFromHere": "{card} can't be cast face down from there",
     // Foretell: exiled face down from the hand, cast on a later turn (the card isn't named)
     "log.foretold": "{player} foretold a card",
     "action.foretell": "Foretell {cost}",

@@ -221,7 +221,7 @@ export function cardActions(card, zone) {
 
     if (zone === 'Battlefield') {
         if (card.prepare?.prepared) list.push(preparedAction(card));
-        if (card.faceUp) list.push(faceUpAction(card));
+        card.faceUp?.forEach((_, i) => list.push(faceUpAction(card, i)));
         list.push(
             { id: 'tap', label: t(card.tapped ? 'action.untap' : 'action.tap'), run: seat => act(seat, { kind: 'tap', cardId: id }) },
             // A land or rock that makes one of several colors: tap it for the one wanted, so the mana bar adds it up right.
@@ -252,6 +252,7 @@ export function cardActions(card, zone) {
         // A card with a mana cost and suspend: suspending it is the other choice.
         if (zone === 'Hand' && card.manaCost && card.suspend != null) list.push(suspendAction(card));
         if (card.evoke) list.push(evokeAction(card));
+        if (card.morph) list.push(morphAction(card));
         if (card.foretell) list.push(foretellAction(card));
         list.push(
             { id: 'play', label: t('action.play'), run: move('Battlefield') },
@@ -320,6 +321,15 @@ export function evokeAction(card) {
     };
 }
 
+/** Cast a card with morph face down, as a 2/2 creature. */
+export function morphAction(card) {
+    const { cost, payWith } = card.morph;
+    return {
+        ...castAction({ ...card, type: 'Creature', manaCost: cost, payWith, freeBy: null, kicker: null, kickerExtra: null, suspend: null }, { faceDown: true }),
+        id: 'castFaceDown', label: t('action.castFaceDown', { cost }),
+    };
+}
+
 /** Foretell a card from the hand: pay {2}, exile it face down to cast on a later turn. */
 export function foretellAction(card) {
     const { cost, payWith } = card.foretell;
@@ -344,12 +354,13 @@ export function preparedAction(card) {
     return { ...castAction(spell, { half: 1 }), id: 'castPrepared', label: `${t('action.castPrepared', { spell: spell.name })}${spell.manaCost ? ` ${spell.manaCost}` : ''}` };
 }
 
-/** Turn a manifested creature card face up, paying its mana cost. */
-export function faceUpAction(card) {
+/** Turn a face-down card face up, paying its morph cost or (manifested) its mana cost: `option` of card.faceUp, by
+    default the first that can be paid now. */
+export function faceUpAction(card, option = Math.max(0, card.faceUp.findIndex(f => !f.blocked))) {
     return {
-        id: 'turnFaceUp',
-        label: t('action.turnFaceUp', { cost: card.faceUp.cost }),
-        run: seat => act(seat, { kind: 'turnFaceUp', cardId: card.cardId }),
+        id: option ? `turnFaceUp${option}` : 'turnFaceUp',
+        label: t('action.turnFaceUp', { cost: card.faceUp[option].cost }),
+        run: seat => act(seat, { kind: 'turnFaceUp', cardId: card.cardId, option }),
     };
 }
 
@@ -481,7 +492,7 @@ export function pickMana(title, cost, payWith) {
     });
 }
 
-export function castAction(card, { payCost = false, half, evoke = false } = {}) {
+export function castAction(card, { payCost = false, half, evoke = false, faceDown = false } = {}) {
     // A split card with no half picked yet (the hand's "cast" hint): ask which.
     if (card.split && half == null) return {
         id: 'cast', label: t('action.cast'),
@@ -538,7 +549,7 @@ export function castAction(card, { payCost = false, half, evoke = false } = {}) 
                 sources = await pickMana(t('pay.title', { card: card.name }), cost, payWith);
                 if (sources === null) return;
             }
-            return act(seat, { kind: 'cast', cardId: card.cardId, x, kicks, ...(payCost ? { payCost: true } : {}), ...(half ? { half } : {}), ...(evoke ? { evoke: true } : {}), ...(sources ? { sources } : {}) });
+            return act(seat, { kind: 'cast', cardId: card.cardId, x, kicks, ...(payCost ? { payCost: true } : {}), ...(half ? { half } : {}), ...(evoke ? { evoke: true } : {}), ...(faceDown ? { faceDown: true } : {}), ...(sources ? { sources } : {}) });
         },
     };
 }

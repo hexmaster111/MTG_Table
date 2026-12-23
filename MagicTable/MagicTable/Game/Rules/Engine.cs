@@ -1177,7 +1177,7 @@ public static partial class Rules
             var mv = (int)card.Info.ManaValue;
             var search = new SearchAbility(Strings.Get("rules.lesserMv", new { n = mv }), false, false, false, [.. filter.Types], 1, Zone.Battlefield) { MaxManaValue = mv - 1 };
             var source = g.TryFind(sourceId)?.Card ?? card;
-            Custom(g, caster.Seat, source, new Ability(AbilityKind.Triggered, Strings.Get("rules.nextCastSearch", new { card = card.Id.Name }),
+            Custom(g, caster.Seat, source, new Ability(AbilityKind.Triggered, Strings.Get("rules.nextCastSearch", new { card = Shown(card) }),
                 [new SearchEffect(search, 0)], true, [new ChoiceSpec(ChoiceKind.Library, search.Text, CardFilter.Any, Zone.Library, Whose.You, 0, 1, Search: search)]));
         }
     }
@@ -1591,7 +1591,7 @@ public static partial class Rules
                     .Select(t => new OptionView(t.SourceCardId, t.Name + (t.Seat != seat ? Strings.Get("choice.whose", new { name = g.Name(t.Seat) }) : "")))
                     // A permanent spell just cast is already on the battlefield: still counterable right after.
                     .Concat(g.LastPermanentCast is { } lp && lp != source.CardId && g.TryFind(lp) is { Zone: Zone.Battlefield } lf && spec.Filter.Matches(lf.Card.Info, false)
-                        ? [new OptionView(lp, lf.Card.Id.Name + (lf.Player.Seat != seat ? Strings.Get("choice.whose", new { name = lf.Player.Name }) : ""))] : [])
+                        ? [new OptionView(lp, (lf.Player.Seat != seat ? Shown(lf.Card) : lf.Card.Id.Name) + (lf.Player.Seat != seat ? Strings.Get("choice.whose", new { name = lf.Player.Name }) : ""))] : [])
                     .ToList();
             case ChoiceKind.CreatureType:
                 return CreatureTypes(g, seat).Select(t => new OptionView(CreatureTypeId(t), t)).ToList();
