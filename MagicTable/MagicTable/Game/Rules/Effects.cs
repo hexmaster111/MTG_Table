@@ -251,6 +251,8 @@ public sealed class EffectContext
 [JsonDerivedType(typeof(OwnersRegainEffect), "ownersRegain")]
 [JsonDerivedType(typeof(AttachToEventEffect), "attachToEvent")]
 [JsonDerivedType(typeof(PopulateEffect), "populate")]
+[JsonDerivedType(typeof(PopulateTimesEffect), "populateTimes")]
+[JsonDerivedType(typeof(PopulateNextEffect), "populateNext")]
 [JsonDerivedType(typeof(UnlessPaysEffect), "unlessPays")]
 [JsonDerivedType(typeof(AttackTaxEffect), "attackTax")]
 [JsonDerivedType(typeof(LeaveCombatEffect), "leaveCombat")]
@@ -2513,12 +2515,49 @@ public record AttachToEventEffect : Effect
 /// <summary>Populate: a token that's a copy of the creature token picked in <see cref="Slot"/>.</summary>
 public record PopulateEffect(int Slot) : Effect
 {
+    public static ChoiceSpec Choice => new(ChoiceKind.Card, "a creature token to copy", CardFilter.Parse("creature token"), Zone.Battlefield, Whose.You, 1, 1);
+
     public override void Apply(EffectContext x)
     {
         foreach (var id in x.Slot(Slot))
             if (x.G.TryFind(id) is { Zone: Zone.Battlefield } f)
                 new CopyAction(id) { Seat = x.Seat }.Apply(x.G);
     }
+}
+
+/// <summary>"Populate X times" (<see cref="Times"/> −1), "populate twice". One after the other, since each may copy
+/// another token, also one just made.</summary>
+public record PopulateTimesEffect(int Times) : Effect
+{
+    public override void Apply(EffectContext x)
+    {
+        var n = Times < 0 ? x.X : Times;
+        Next(x, 1, n);
+    }
+
+    /// <summary>Populates number <paramref name="at"/> to <paramref name="of"/>: at once if the player's creature tokens
+    /// are all the same, else the first of them is asked, as a waiting entry of its own.</summary>
+    public static void Next(EffectContext x, int at, int of)
+    {
+        for (; at <= of; at++)
+        {
+            var tokens = Rules.Options(x.G, x.Seat, PopulateEffect.Choice, x.Source).Select(o => x.G.TryFind(o.Id)?.Card).OfType<GameCard>().ToList();
+            if (tokens.Count == 0) return;
+            if (tokens.Any(c => !ReferenceEquals(c.Info, tokens[0].Info) || c.Id.Name != tokens[0].Id.Name || c.FaceDown))
+            {
+                Rules.Custom(x.G, x.Seat, x.Source, new Ability(AbilityKind.Triggered, Strings.Get("rules.populate", new { n = at, of }),
+                    [new PopulateEffect(0), new PopulateNextEffect(at + 1, of)], true, [PopulateEffect.Choice]));
+                return;
+            }
+            x.G.Notes.Add(new CopyAction(tokens[0].CardId) { Seat = x.Seat }.Apply(x.G));
+        }
+    }
+}
+
+/// <summary>The rest of <see cref="PopulateTimesEffect"/>, after one of them was answered.</summary>
+public record PopulateNextEffect(int At, int Of) : Effect
+{
+    public override void Apply(EffectContext x) => PopulateTimesEffect.Next(x, At, Of);
 }
 
 /// <summary>Rhystic Study: "you may draw a card unless that player pays {1}": the player who cast the spell gets to

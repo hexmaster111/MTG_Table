@@ -438,6 +438,8 @@ internal static class TestCards
             "Target opponent looks at the top four cards of your library and separates them into a face-down pile and a face-up pile. Put one pile into your hand and the other into your graveyard."),
         ["Francisco, Fowl Marauder"] = Card("Francisco, Fowl Marauder", "normal", "{1}{B}", 2, "Legendary Creature — Bird Pirate", "B", "0", "1", null,
             "Flying\nFrancisco can't block.\nWhenever one or more Pirates you control deal damage to a player, Francisco explores.\nPartner (You can have two commanders if both have partner.)"),
+        ["Full Flowering"] = Card("Full Flowering", "normal", "{X}{X}{G}", 1, "Sorcery", "G", null, null, null,
+            "Populate X times. (To populate, create a token that's a copy of a creature token you control. Do this X times.)"),
         ["Galvanizing Sawship"] = Card("Galvanizing Sawship", "normal", "{5}{R}", 6, "Artifact — Spacecraft", "R", "6", "5", null,
             "Station (Tap another creature you control: Put charge counters equal to its power on this Spacecraft. Station only as a sorcery. It's an artifact creature at 3+.)\n3+ | Flying, haste"),
         ["Gatekeeper of Malakir"] = Card("Gatekeeper of Malakir", "normal", "{B}{B}", 2, "Creature — Vampire Warrior", "B", "2", "2", null,

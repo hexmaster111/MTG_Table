@@ -187,6 +187,60 @@ public class SpellTests
         Assert.All(t.A.Battlefield.Where(c => c.IsToken), c => Assert.True(Rules.HasKeyword(t.G, c, "indestructible")));
     }
 
+    private static (TestGame T, GameCard Spell) Flowering(int x, params string[] tokens)
+    {
+        var t = new TestGame(["Full Flowering", "Hill Giant", "Grizzly Bears", .. Enumerable.Repeat("Forest", 2 * x + 1)]);
+        foreach (var name in tokens)
+        {
+            var c = t.Play(t.A, name);
+            t.Do(1, new CopyAction(c.CardId));
+            t.MoveTo(t.A, c, Zone.Exile);
+        }
+        // {X}{X}{G}: two Forests for each X.
+        t.Lands(t.A, Enumerable.Repeat("Forest", 2 * x + 1).ToArray());
+        t.G.Pending.Clear();
+        var spell = t.ToHand(t.A, "Full Flowering");
+        t.Do(1, new CastAction(spell.CardId, X: x));
+        return (t, spell);
+    }
+
+    [Fact]
+    public void FullFlowering_OneKindOfToken_PopulatesXTimesWithoutAsking()
+    {
+        var (t, spell) = Flowering(3, "Hill Giant");
+        Assert.True(t.PendingFrom(spell).Of.Supported);
+        t.Resolve(spell);
+        Assert.Equal(4, t.Tokens(t.A));
+        Assert.All(t.A.Battlefield.Where(c => c.IsToken), c => Assert.Equal("Hill Giant", c.Id.Name));
+        Assert.Empty(t.G.Pending);
+    }
+
+    [Fact]
+    public void FullFlowering_PicksTheTokenEachTime()
+    {
+        var (t, spell) = Flowering(3, "Hill Giant", "Grizzly Bears");
+        GameCard Token(string name) => t.A.Battlefield.Last(c => c.IsToken && c.Id.Name == name);
+        t.Resolve(spell);
+        Assert.Equal(2, t.Tokens(t.A));
+        t.Resolve(spell, TestGame.Pick(Token("Hill Giant")));
+        t.Resolve(spell, TestGame.Pick(Token("Hill Giant"))); // the copy just made
+        t.Resolve(spell, TestGame.Pick(Token("Grizzly Bears")));
+        Assert.Equal(3, t.A.Battlefield.Count(c => c.IsToken && c.Id.Name == "Hill Giant"));
+        Assert.Equal(2, t.A.Battlefield.Count(c => c.IsToken && c.Id.Name == "Grizzly Bears"));
+        Assert.Empty(t.G.Pending);
+    }
+
+    [Theory]
+    [InlineData(0, true)]
+    [InlineData(2, false)]
+    public void FullFlowering_XIsZeroOrNoTokens_DoesNothing(int x, bool token)
+    {
+        var (t, spell) = Flowering(x, token ? ["Hill Giant"] : []);
+        t.Resolve(spell);
+        Assert.Equal(token ? 1 : 0, t.Tokens(t.A));
+        Assert.Empty(t.G.Pending);
+    }
+
     // ---- Regeneration and "can't be regenerated" ----
 
     [Fact]

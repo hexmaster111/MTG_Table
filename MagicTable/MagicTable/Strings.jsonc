@@ -429,6 +429,7 @@
     "rules.faceDownPile": "{cards} face down",
     "rules.exploreScryWhat": "scry 1: the card to put on the bottom of your library",
     "rules.manifestDread": "Manifest dread: look at the top two cards of your library, manifest one of them and put the other into your graveyard",
+    "rules.populate": "Populate ({n} of {of}): create a token that's a copy of a creature token you control",
     "rules.exploit": "Exploit: you may sacrifice a creature",
     "rules.exploitWhat": "a creature to sacrifice",
     "rules.fromHandMv": "a {what} with mana value {n} or less",

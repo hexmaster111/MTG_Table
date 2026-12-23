@@ -17,10 +17,11 @@
         "text": "Populate X times.",
         "effects": [
           {
-            "effect": "byHand",
-            "text": "Populate X times."
+            "effect": "populateTimes",
+            "times": -1
           }
         ],
+        "supported": true,
         "choices": []
       }
     ],

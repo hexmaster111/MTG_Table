@@ -2789,7 +2789,10 @@ public static partial class Parser
         if (Regex.IsMatch(s, @"^each player gains control of all creatures they own$", I)) return new OwnersRegainEffect();
         if (Regex.IsMatch(s, $@"^attach (?:this Aura|{self}) to that creature$", I) && st.EventCard) return new AttachToEventEffect();
         if (Regex.IsMatch(s, @"^populate$", I))
-            return new PopulateEffect(st.Add(new ChoiceSpec(ChoiceKind.Card, "a creature token to copy", CardFilter.Parse("creature token"), Zone.Battlefield, Whose.You, 1, 1)));
+            return new PopulateEffect(st.Add(PopulateEffect.Choice));
+        if ((m = Regex.Match(s, @"^populate (?:(?<n>\w+) times|twice)$", I)).Success
+            && (!m.Groups["n"].Success ? 2 : m.Groups["n"].Value == "X" ? -1 : Number(m.Groups["n"].Value)) is { } populates)
+            return new PopulateTimesEffect(populates);
         // Relic of Progenitus: "Target player exiles a card from their graveyard": they pick it.
         if (Regex.IsMatch(s, @"^target player exiles a card from their graveyard$", I))
         {
