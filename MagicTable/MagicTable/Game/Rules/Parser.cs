@@ -2199,10 +2199,12 @@ public static partial class Parser
                 effects.Add(new SetXManaValueEffect(st.LastCard));
                 sentence = $"{lmv.Groups["who"].Value} {lmv.Groups["v"].Value} X life";
             }
+            // X of this sentence, from the game.
+            XCount? sentenceX = null;
             if (Regex.Match(sentence, @"^(?<who>you|target player|target opponent|each opponent|each player) (?<v>gains?|loses?) life equal to (?<x>.+)$", I) is { Success: true } leq
                 && XOf(leq.Groups["x"].Value) is { } lex)
             {
-                xFrom = lex;
+                xFrom = sentenceX = lex; // counted anew: X may be another number by then (Rin and Seri)
                 sentence = $"{leq.Groups["who"].Value} {leq.Groups["v"].Value} X life";
             }
             // Wild Mongrel: "This creature gets +1/+1 and becomes the color of your choice until end of turn": the color by hand.
@@ -2309,7 +2311,6 @@ public static partial class Parser
                 continue;
             }
             // X from the game: ", where X is the number of creatures you control"; "draw a card for each creature you control".
-            XCount? sentenceX = null;
             // Aura Mutation: "where X is that enchantment's mana value": the card picked before.
             if (Regex.Match(sentence, @", where X is that [\w ]+'s mana value$", I) is { Success: true } wmv && st.LastCard >= 0)
             {
@@ -2396,6 +2397,14 @@ public static partial class Parser
                 if (XOf(dex.Groups["x"].Value) is not { } xc) { ByHand(raw); continue; }
                 xFrom = sentenceX = xc;
                 sentence = $"{dex.Groups["pre"].Value} X damage to {dex.Groups["to"].Value}";
+            }
+            // Rin and Seri: "Rin and Seri deals damage to any target equal to the number of Dogs you control". Not an amount
+            // of "it" or "that card" (FromEvent): after a target, that isn't always the card the trigger is about.
+            if (Regex.Match(sentence, @"^(?<pre>.+? deals) damage to (?<to>.+?) equal to (?<x>.+)$", I) is { Success: true } dte
+                && XOf(dte.Groups["x"].Value) is { FromEvent: false } dtx)
+            {
+                xFrom = sentenceX = dtx;
+                sentence = $"{dte.Groups["pre"].Value} X damage to {dte.Groups["to"].Value}";
             }
             // Lotleth Giant: "it deals 1 damage to target opponent for each creature card in your graveyard"; Shepherd of
             // Rot: "Each player loses 1 life for each Zombie on the battlefield".

@@ -73,8 +73,37 @@
         "text": "{R}{G}{W}, {T}: Rin and Seri deals damage to any target equal to the number of Dogs you control. You gain life equal to the number of Cats you control.",
         "effects": [
           {
-            "effect": "byHand",
-            "text": "Rin and Seri deals damage to any target equal to the number of Dogs you control."
+            "effect": "recountX",
+            "from": {
+              "yours": {
+                "types": [
+                  "Dog"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              }
+            }
+          },
+          {
+            "effect": "damage",
+            "n": -1,
+            "to": {
+              "slot": 0
+            }
+          },
+          {
+            "effect": "recountX",
+            "from": {
+              "yours": {
+                "types": [
+                  "Cat"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              }
+            }
           },
           {
             "effect": "life",
@@ -83,7 +112,24 @@
           }
         ],
         "supported": true,
-        "choices": [],
+        "choices": [
+          {
+            "kind": "anyTarget",
+            "prompt": "any target",
+            "filter": {
+              "types": [
+                "creature",
+                "planeswalker"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
         "cost": {
           "mana": "{R}{G}{W}",
           "tap": true

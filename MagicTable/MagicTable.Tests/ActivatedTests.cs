@@ -407,4 +407,45 @@ public class ActivatedTests
         Assert.Equal(4, t.Power(rats));
         Assert.Equal(life - 3, t.A.Life);
     }
+
+    [Fact]
+    public void RinAndSeri_DamageForTheDogsAndLifeForTheCats()
+    {
+        var t = new TestGame(["Rin and Seri, Inseparable", "Isamaru, Hound of Konda"], ["Hill Giant"]);
+        t.AllLands(t.A);
+        var rin = t.Play(t.A, "Rin and Seri, Inseparable");
+        t.Play(t.A, "Isamaru, Hound of Konda");
+        var ability = Rules.Abilities(rin).Single(a => a.Text.StartsWith("{R}{G}{W}"));
+        Assert.True(ability.Supported);
+        Assert.DoesNotContain(ability.Effects, e => e is ByHandEffect);
+
+        // Rin and Seri is a Dog and a Cat itself: two Dogs, one Cat.
+        int mine = t.A.Life, theirs = t.B.Life;
+        t.Activate(rin, "{R}{G}{W}", TestGame.PlayerChoice(t.B));
+        Assert.Equal(theirs - 2, t.B.Life);
+        Assert.Equal(mine + 1, t.A.Life);
+
+        // Without the other Dog, a creature takes one damage.
+        t.MoveTo(t.A, t.Card(t.A, "Isamaru, Hound of Konda"), Zone.Hand);
+        t.UntapAll();
+        var giant = t.Play(t.B, "Hill Giant");
+        t.Activate(rin, "{R}{G}{W}", TestGame.Pick(giant));
+        Assert.Equal(2, t.Toughness(giant));
+        Assert.Equal(mine + 2, t.A.Life);
+    }
+
+    [Fact]
+    public void DamageToATargetEqualToANumber_OfASpellAndATrigger()
+    {
+        var t = new TestGame(["Spitting Earth", "Foundry Champion", "Grizzly Bears"], ["Hill Giant"]);
+        t.Lands(t.A, "Mountain", "Mountain", "Forest");
+        var giant = t.Play(t.B, "Hill Giant");
+        t.Resolve(t.CastSpell(t.A, "Spitting Earth"), TestGame.Pick(giant));
+        Assert.Equal(1, t.Toughness(giant));
+
+        t.Play(t.A, "Grizzly Bears");
+        var life = t.B.Life;
+        t.Resolve(t.Play(t.A, "Foundry Champion"), TestGame.PlayerChoice(t.B));
+        Assert.Equal(life - 2, t.B.Life);
+    }
 }
