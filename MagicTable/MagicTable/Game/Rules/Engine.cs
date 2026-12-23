@@ -1643,6 +1643,11 @@ public static partial class Rules
     {
         // "At the beginning of your upkeep, if you control five or more lands, ...": no trigger at all when it isn't so.
         if (Abilities(source) is var abs && ability >= 0 && ability < abs.Length && abs[ability].Effects is [IfStateEffect ise] && !ise.Cond.Holds(g, seat, source)) return;
+        if (ability >= 0 && ability < abs.Length && abs[ability].Effects is [EchoEffect echo])
+        {
+            AskEcho(g, seat, source, echo);
+            return;
+        }
         if (ability >= 0 && ability < source.Info.Abilities.Length && source.Info.Abilities[ability].OncePerTurn)
         {
             if (source.OnceTurns.GetValueOrDefault(ability) == g.Turn) return;

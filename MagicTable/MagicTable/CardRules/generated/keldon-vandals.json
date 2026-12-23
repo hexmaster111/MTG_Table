@@ -18,6 +18,24 @@
     "abilities": [
       {
         "kind": "triggered",
+        "text": "Echo {2}{R}",
+        "effects": [
+          {
+            "effect": "echo",
+            "cost": "{2}{R}"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "upkeep",
+          "self": true,
+          "whose": "you"
+        },
+        "optional": true
+      },
+      {
+        "kind": "triggered",
         "text": "When this creature enters, destroy target artifact.",
         "effects": [
           {

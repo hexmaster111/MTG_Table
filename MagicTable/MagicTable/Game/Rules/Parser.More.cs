@@ -562,6 +562,7 @@ public static partial class Parser
         Match m;
         if (InfectTrigger(when, self) is { } infect) return infect;
         if (Regex.IsMatch(when, $@"^When(?:ever)? (?:{self}'s cumulative upkeep is paid|you pay {self}'s cumulative upkeep)$")) return new(TriggerEvent.UpkeepPaid, true);
+        if (Regex.IsMatch(when, $@"^When(?:ever)? {self}'s echo cost is paid$")) return new(TriggerEvent.EchoPaid, true);
         if (Regex.IsMatch(when, $@"^When(?:ever)? a player doesn't pay {self}'s cumulative upkeep$")) return new(TriggerEvent.UpkeepUnpaid, true);
         if ((m = Regex.Match(when, $@"^When the last (?<k>\S+) counter is removed from {self}$")).Success)
             return new(TriggerEvent.LastCounterRemoved, true) { CounterKind = m.Groups["k"].Value };

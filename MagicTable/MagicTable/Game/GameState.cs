@@ -489,6 +489,8 @@ public sealed class GamePlayer
     public bool CityBlessing;
     /// <summary>Turn number this player's most recent turn started (0: not yet). Summoning sickness.</summary>
     public int LastTurnStart;
+    /// <summary>The one before that (0: there was none): what came since then still has its echo to pay.</summary>
+    public int PreviousTurnStart;
     /// <summary>Out of the game (lost or conceded, <see cref="LoseAction"/>): skipped when the turn passes, not
     /// attacked, their area on the table folded away. Undone by the same action.</summary>
     public bool Lost;

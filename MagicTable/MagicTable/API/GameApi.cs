@@ -181,7 +181,7 @@ public static class GameApi
             ModesEffect m => m.Modes.SelectMany(x => x).ToArray(), IfAttackersEffect ia => ia.Then, IfEnlistedEffect ie => ie.Then,
             IfEventPowerEffect ip => ip.Then, IfXAtLeastEffect ix => ix.Then, AllEffect all => all.Effects, IfStateEffect st => st.Then, IfStateElseEffect se => [..se.Then, ..se.Else],
             IfControlAtMostEffect ca => ca.Then, IfPowerEffect pw => pw.Then, WatchCombatDamageEffect wc => wc.Then, UnlessPaysEffect up => up.Else, AsSeatEffect a => a.Inner, PlayerMayEffect pm => pm.Then.Effects,
-            EndureEffect en => [en.Spirit], CumulativeUpkeepEffect cu => cu.Pay ?? [],
+            EndureEffect en => [en.Spirit], CumulativeUpkeepEffect cu => cu.Pay ?? [], EchoEffect eo => eo.Pay ?? [],
             GrantAbilityEffect ga => ga.Granted.SelectMany(a => a.Effects).ToArray(),
             EntersAsCopyEffect ec => ec.Except.SelectMany(e => e.Abilities).SelectMany(a => a.Effects).ToArray(),
             _ => [],

@@ -69,10 +69,12 @@ public static class Advisor
                 // A commander that went to the command zone: "Graveyard" / "Exile" or "Command zone", not "Do it" / "Skip".
                 DoText = ab.Effects is [CommanderStayEffect cs] ? Strings.Get($"rules.commanderStayDo.{cs.To}")
                     : ab.Effects is [CumulativePayEffect] ? Strings.Get("rules.cumulativeDo")
-                    : ab.Effects is [RecoverEffect] ? Strings.Get("rules.recoverDo") : null,
+                    : ab.Effects is [RecoverEffect] ? Strings.Get("rules.recoverDo")
+                    : ab.Effects is [EchoEffect] ? Strings.Get("rules.echoDo") : null,
                 SkipText = ab.Effects is [CommanderStayEffect] ? Strings.Get("rules.commanderStaySkip")
                     : ab.Effects is [CumulativePayEffect] ? Strings.Get("rules.cumulativeSkip")
-                    : ab.Effects is [RecoverEffect] ? Strings.Get("rules.recoverSkip") : null,
+                    : ab.Effects is [RecoverEffect] ? Strings.Get("rules.recoverSkip")
+                    : ab.Effects is [EchoEffect] ? Strings.Get("rules.echoSkip") : null,
             });
         }
 

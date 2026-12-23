@@ -1838,6 +1838,11 @@
     "rules.cumulativeLife": "{n} life",
     "rules.cumulativeDo": "Pay",
     "rules.cumulativeSkip": "Sacrifice it",
+    // Echo: the upkeep after a permanent came under a player's control
+    "rules.echo": "Echo: pay {cost}, or sacrifice {card}",
+    "rules.echoOrFree": "{free} (or: {cost})",
+    "rules.echoDo": "Pay",
+    "rules.echoSkip": "Sacrifice it",
     // Recover: a creature died, and a card in the graveyard can be paid for
     "rules.recover": "Recover: pay {cost} to return {card} to your hand, or exile it",
     "rules.recoverHalfLife": "half your life, rounded up,",
@@ -2008,6 +2013,7 @@
     // Vanishing and fading, each upkeep
     "log.rules.countdown": "{card}: {kind} counter removed ({n} left)",
     "log.rules.faded": "{card} was sacrificed (no {kind} counter left to remove)",
+    "log.rules.echoUnpaid": "{card} was sacrificed (echo not paid)",
     "log.rules.cumulativeUnpaid": "{card} was sacrificed (cumulative upkeep not paid)",
     "log.rules.recoverUnpaid": "{card} was exiled (recover not paid)",
     "log.rules.flipped": "coin flips: {won} won, {lost} lost",

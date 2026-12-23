@@ -44,7 +44,8 @@ public class DeckCardTests
 
     /// <summary>Text the parser takes without a word, though the game does nothing with it.</summary>
     [Theory]
-    [InlineData("Creature — Elf", "Echo {2}{R}", "! Echo {2}{R}")]
+    [InlineData("Creature — Elf", "Echo {X}", "! Echo {X}")]
+    [InlineData("Creature — Elf", "Echo—Celebrate an opponent.", "! Echo—Celebrate an opponent.")]
     [InlineData("Creature — Elf", "Flying, banding", "! banding")]
     [InlineData("Instant", "Draw a card.\nRecover—Discard a card.", "~ Recover—Discard a card.")]
     [InlineData("Instant", "Draw a card.\nRecover {X}{B}", "! Recover {X}{B}")]

@@ -7,7 +7,7 @@ namespace MagicTable.Game;
 /// <summary>
 /// What a card's text says that the game doesn't do, for Tools/deckcards.cs and the DeckCardTests. Stricter than
 /// <see cref="Ability.Supported"/>, which only knows about text the parser made an ability of: the parser takes keyword
-/// lines ("Echo {2}{R}"), mana abilities and casting costs without making one, and doesn't read back faces. Here every
+/// lines ("Banding"), mana abilities and casting costs without making one, and doesn't read back faces. Here every
 /// printed line has to be accounted for, by a supported ability or by a rule below; one that isn't is a gap.
 /// </summary>
 public static class CardCoverage

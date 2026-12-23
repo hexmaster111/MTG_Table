@@ -294,6 +294,13 @@ public static partial class Parser
                 continue;
             }
 
+            if (Echo(line, self) is { } echo)
+            {
+                keywords.Add("echo");
+                abilities.Add(echo);
+                continue;
+            }
+
             if (Vanishing(line) is { } vanishing)
             {
                 keywords.Add(line.Split(' ')[0].ToLowerInvariant());
@@ -1503,6 +1510,7 @@ public static partial class Parser
             return new Ability(AbilityKind.Static, line, [new LoseInsteadEffect(zm.Groups["start"].Success ? 0 : int.Parse(zm.Groups["n"].Value))], true, []);
         if (s0 == "If an opponent would gain life, that player loses that much life instead") return new Ability(AbilityKind.Static, line, [new TaintedRemedyEffect()], true, []);
         if (s0 == "You may spend mana as though it were mana of any color") return new Ability(AbilityKind.Static, line, [new AnyColorSpendEffect()], true, []);
+        if (s0 == "You may pay {0} rather than pay the echo cost for permanents you control") return new Ability(AbilityKind.Static, line, [new FreeEchoEffect()], true, []);
         if (s0 == "Once each turn, you may pay {0} rather than pay the mana cost for a colorless spell you cast from your hand")
             return new Ability(AbilityKind.Static, line, [new FreeColorlessEffect()], true, []);
         if ((zm = Regex.Match(s0, @"^(?<f>[\w ]+?) spells you cast cost \{(?<n>\d+)\} less to cast$")).Success && CardFilter.Parse(zm.Groups["f"].Value) is { Loose: false } crf)

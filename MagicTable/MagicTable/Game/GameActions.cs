@@ -732,7 +732,8 @@ public record NextTurnAction : GameAction
         g.Turn++;
         g.Phase = TurnPhase.Upkeep;
         g.WaitingBeforeEndStep = [];
-        g.Player(g.ActiveSeat).LastTurnStart = g.Turn;
+        var starting = g.Player(g.ActiveSeat);
+        (starting.PreviousTurnStart, starting.LastTurnStart) = (starting.LastTurnStart, g.Turn);
         // Goad lasts until the goading player's next turn.
         foreach (var c in g.Players.SelectMany(p => p.Battlefield))
         {
