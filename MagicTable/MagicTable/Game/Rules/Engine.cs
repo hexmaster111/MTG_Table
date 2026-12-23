@@ -590,10 +590,12 @@ public static partial class Rules
         return n;
     }
 
-    /// <summary>Darksteel Monolith that can make this spell free now, if any.</summary>
+    /// <summary>The permanent that lets this spell be cast for free now, if any (Darksteel Monolith, or the one its own condition asks for).</summary>
     public static GameCard? FreeCastBy(GameState g, GamePlayer p, GameCard card, Zone zone) =>
         // Obscuring Haze: "If you control a commander, you may cast this spell without paying its mana cost": that commander.
         zone == Zone.Hand && card.Info.FreeIfCommander ? p.Battlefield.FirstOrDefault(c => c.IsCommander && !c.FaceDown)
+        // Massacre: your Swamp, while an opponent has a Plains.
+        : zone == Zone.Hand && card.Info.FreeIfLands is { } lands ? lands.Met(g, p)
         : zone == Zone.Hand && (card.Info.Colors ?? "x") == "" && !card.Info.FrontType.Contains("Land")
             ? p.Battlefield.FirstOrDefault(s => s.FreeCastTurn != g.Turn && Abilities(s).Any(a => a.Kind == AbilityKind.Static && a.Effects.Any(e => e is FreeColorlessEffect)))
             : null;

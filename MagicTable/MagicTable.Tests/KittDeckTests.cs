@@ -196,6 +196,51 @@ public class KittDeckTests
     }
 
     [Fact]
+    public void Massacre_FreeOnlyWhileAnOpponentHasAPlainsAndYouASwamp()
+    {
+        var t = new TestGame(["Massacre", "Swamp", "Plains", "Grizzly Bears"], ["Plains", "Swamp", "Hill Giant", "Grizzly Bears"]);
+        var massacre = t.ToHand(t.A, "Massacre");
+        void NotFree()
+        {
+            Assert.Null(Rules.FreeCastBy(t.G, t.A, massacre, Zone.Hand));
+            Assert.Throws<GameRuleException>(() => t.Do(t.A.Seat, new CastAction(massacre.CardId)));
+        }
+        NotFree();
+        t.Play(t.A, "Plains"); // the wrong way around
+        t.Play(t.B, "Swamp");
+        NotFree();
+        var swamp = t.Play(t.A, "Swamp"); // your own Plains doesn't count
+        NotFree();
+        t.Play(t.B, "Plains");
+        Assert.Same(swamp, Rules.FreeCastBy(t.G, t.A, massacre, Zone.Hand));
+        Assert.Throws<GameRuleException>(() => t.Do(t.A.Seat, new CastAction(massacre.CardId, PayCost: true))); // free is a choice
+
+        var mine = t.Play(t.A, "Grizzly Bears");
+        var theirs = t.Play(t.B, "Grizzly Bears");
+        var giant = t.Play(t.B, "Hill Giant");
+        t.Do(t.A.Seat, new CastAction(massacre.CardId));
+        Assert.False(swamp.Tapped);
+        t.Resolve(t.PendingFrom(massacre));
+        Assert.Equal(Zone.Graveyard, t.ZoneOf(mine));
+        Assert.Equal(Zone.Graveyard, t.ZoneOf(theirs));
+        Assert.Equal(1, t.Toughness(giant));
+    }
+
+    [Fact]
+    public void Massacre_FreeWithALandUrborgMakesASwamp()
+    {
+        var t = new TestGame(["Massacre", "Forest"], ["Urborg, Tomb of Yawgmoth", "Plains"]);
+        var massacre = t.ToHand(t.A, "Massacre");
+        var forest = t.Play(t.A, "Forest");
+        t.Play(t.B, "Plains");
+        Assert.Null(Rules.FreeCastBy(t.G, t.A, massacre, Zone.Hand));
+        t.Play(t.B, "Urborg, Tomb of Yawgmoth");
+        Assert.Same(forest, Rules.FreeCastBy(t.G, t.A, massacre, Zone.Hand));
+        t.Do(t.A.Seat, new CastAction(massacre.CardId));
+        Assert.NotNull(t.PendingFrom(massacre));
+    }
+
+    [Fact]
     public void Vigor_DamageToOtherCreaturesBecomesCounters_AndItShufflesBackIn()
     {
         var t = new TestGame(["Vigor", "Grizzly Bears"], ["Hill Giant", "Shock", "Shock"]);

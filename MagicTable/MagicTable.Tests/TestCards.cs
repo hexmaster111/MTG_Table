@@ -726,6 +726,8 @@ internal static class TestCards
             "Enchant creature\nAt the beginning of your upkeep, return enchanted creature and all Auras attached to that creature to their owners' hands."),
         ["Maskwood Nexus"] = Card("Maskwood Nexus", "normal", "{4}", 4, "Artifact", "", null, null, null,
             "Creatures you control are every creature type. The same is true for creature spells you control and creature cards you own that aren't on the battlefield.\n{3}, {T}: Create a 2/2 blue Shapeshifter creature token with changeling. (It is every creature type.)"),
+        ["Massacre"] = Card("Massacre", "normal", "{2}{B}{B}", 4, "Sorcery", "B", null, null, null,
+            "If an opponent controls a Plains and you control a Swamp, you may cast this spell without paying its mana cost.\nAll creatures get -2/-2 until end of turn."),
         ["Massacre Wurm"] = Card("Massacre Wurm", "normal", "{3}{B}{B}{B}", 6, "Creature — Phyrexian Wurm", "B", "6", "5", null,
             "When this creature enters, creatures your opponents control get -2/-2 until end of turn.\nWhenever a creature an opponent controls dies, that player loses 2 life."),
         ["Master of Etherium"] = Card("Master of Etherium", "normal", "{2}{U}", 3, "Artifact Creature — Vedalken Wizard", "U", "*", "*", null,

@@ -40,6 +40,7 @@ public class DeckCardTests
         Assert.Empty(Gaps("Forest")); // reminder text only
         Assert.Empty(Gaps("Land", "{T}: Add {W}, {U}, or {B}."));
         Assert.Empty(Gaps("Creature — Elf", "First strike, protection from red"));
+        Assert.Empty(Gaps("Creature — Elf", "If an opponent controls an Island and you control a Forest, you may cast this spell without paying its mana cost.")); // Rushwood Legate
     }
 
     /// <summary>Text the parser takes without a word, though the game does nothing with it.</summary>
@@ -68,6 +69,8 @@ public class DeckCardTests
     [InlineData("Creature — Elf", "Opponent dredge 4", "! Opponent dredge 4")]
     [InlineData("Creature — Elf", "Made-up keyword", "! Made-up keyword")]
     [InlineData("Creature — Elf", "Extort {2}", "! Extort {2}")]
+    [InlineData("Instant", "If you control two or more green permanents that share an artist, you may cast this spell without paying its mana cost.\nDraw a card.",
+        "! If you control two or more green permanents that share an artist, you may cast this spell without paying its mana cost.")]
     [InlineData("Instant", "Undaunted {2}\nDraw a card.", "! Undaunted {2}")]
     [InlineData("Land", "{T}, Sacrifice a creature: Add {B}{B}. Spend this mana only to cast Elf spells.", "! {T}, Sacrifice a creature: Add {B}{B}. Spend this mana only to cast Elf spells.")]
     [InlineData("Land", "{T}, Sacrifice a creature, Exile a card you own: Add {B}{B}.", "! {T}, Sacrifice a creature, Exile a card you own: Add {B}{B}.")]

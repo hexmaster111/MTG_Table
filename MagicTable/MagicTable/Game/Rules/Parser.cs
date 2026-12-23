@@ -66,6 +66,7 @@ public static partial class Parser
         public bool SpendOnlyForetell { get; init; }
         public CardFilter? AffinityFor { get; init; }
         public bool FreeIfCommander { get; init; }
+        public FreeIfLands? FreeIfLands { get; init; }
         public bool BeforeCombatDamage { get; init; }
         public int StationCreature { get; init; }
     }
@@ -110,6 +111,7 @@ public static partial class Parser
         string? spendOnlyForetell = null; // the mana it makes
         CardFilter? affinityFor = null;
         var freeIfCommander = false;
+        FreeIfLands? freeIfLands = null;
         var beforeCombatDamage = false;
         string[]? modeNames = null; // Battle of Hoover Dam: "choose NCR or Legion", then a bullet per mode
         (string Head, int N, List<string> Modes, bool DifferentPlayers, bool Unused, bool UpTo)? trigModal = null; // Caesar: "When you do, choose two —" and its bullets
@@ -565,6 +567,11 @@ public static partial class Parser
                 freeIfCommander = true;
                 continue;
             }
+            if (FreeIfLands.Parse(line) is { } freeLands)
+            {
+                freeIfLands = freeLands;
+                continue;
+            }
             // Berserk.
             if (Regex.IsMatch(line, @"^Cast this spell only before the combat damage step\.?$"))
             {
@@ -640,7 +647,7 @@ public static partial class Parser
             FlashbackExtra = flashbackExtra, Suspend = suspend, Foretell = foretell, Evoke = evoke, Morph = morph, Escape = escape is { Cost: not "" } ? escape : null, Kicker = kicker, ManaPerCounter = manaPerCounter, ManaInstead = manaInstead, ManaWithoutTap = manaNoTap, Miracle = miracle, Dredge = dredge, LifeColors = lifeColors, ManaFromLands = manaFromLands, PaidManaLines = paidMana.ToArray(),
             SpendOnly = spendOnly, SpendOnlyMana = spendOnly != null ? spendOnlyForetell ?? "*" : "", SpendOnlyChosenType = spendOnlyChosenType, SpendOnlyUncounterable = spendOnlyUncounterable,
             SpendOnlyForetell = spendOnlyForetell != null,
-            AffinityFor = affinityFor, FreeIfCommander = freeIfCommander, BeforeCombatDamage = beforeCombatDamage,
+            AffinityFor = affinityFor, FreeIfCommander = freeIfCommander, FreeIfLands = freeIfLands, BeforeCombatDamage = beforeCombatDamage,
             StationCreature = stations.Count > 0 ? StationCreatureAt(text, stations.Max(s => s.N)) : 0,
         };
     }

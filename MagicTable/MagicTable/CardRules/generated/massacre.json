@@ -37,6 +37,10 @@
       }
     ],
     "colors": "B",
-    "manaValue": 4
+    "manaValue": 4,
+    "freeIfLands": {
+      "theirs": "Plains",
+      "yours": "Swamp"
+    }
   }
 }

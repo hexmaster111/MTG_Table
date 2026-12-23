@@ -100,6 +100,8 @@ public record CardInfo(string Type, string? Power = null, string? Toughness = nu
     public CardFilter? AffinityFor { get; init; }
     /// <summary>Obscuring Haze: "If you control a commander, you may cast this spell without paying its mana cost."</summary>
     public bool FreeIfCommander { get; init; }
+    /// <summary>Massacre: "If an opponent controls a Plains and you control a Swamp, you may cast this spell without paying its mana cost."</summary>
+    public FreeIfLands? FreeIfLands { get; init; }
     /// <summary>Berserk: "Cast this spell only before the combat damage step."</summary>
     public bool BeforeCombatDamage { get; init; }
 
@@ -134,7 +136,7 @@ public record CardInfo(string Type, string? Power = null, string? Toughness = nu
                 : ManaOf(FrontType, string.Join("\n", (text ?? "").Split('\n').Where(l => !p.PaidManaLines.Contains(Parser.StripReminder(l).Trim())))),
             SacrificeForMana = p.SacrificeForMana, Suspend = p.Suspend, Foretell = p.Foretell, Evoke = p.Evoke, Morph = p.Morph, Escape = p.Escape, Kicker = p.Kicker, ManaPerCounter = p.ManaPerCounter, ManaInstead = p.ManaInstead, ManaWithoutTap = p.ManaWithoutTap, Miracle = p.Miracle, Dredge = p.Dredge, LifeColors = p.LifeColors, ManaFromLands = p.ManaFromLands,
             SpendOnly = p.SpendOnly, SpendOnlyMana = p.SpendOnlyMana, SpendOnlyChosenType = p.SpendOnlyChosenType, SpendOnlyForetell = p.SpendOnlyForetell, SpendOnlyUncounterable = p.SpendOnlyUncounterable,
-            AffinityFor = p.AffinityFor, FreeIfCommander = p.FreeIfCommander, BeforeCombatDamage = p.BeforeCombatDamage,
+            AffinityFor = p.AffinityFor, FreeIfCommander = p.FreeIfCommander, FreeIfLands = p.FreeIfLands, BeforeCombatDamage = p.BeforeCombatDamage,
         };
     }
 
