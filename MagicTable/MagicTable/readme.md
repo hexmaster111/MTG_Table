@@ -144,7 +144,8 @@ checks that every line is read and has rules, not that they play out right). `do
 adds the cards that are missing to `MagicTable.Tests/DeckCards.txt`, lists the ones with unsupported text in
 `deck_card_gaps.tsv` (decks, card, gaps) and runs those tests. Run it again after adding a deck or fixing a card.
 `dotnet run --no-cache Tools/deckcard-loop.cs` works through that list with Claude, one session and one commit per card
-(`-n 5` for five cards, `--card "Name"` to pick one, `--dry-run` to only see the prompt).
+(`-n 5` for five cards, `--card "Name"` to pick one, `--dry-run` to only see the prompt, `--verbose` for every step).
+It starts no more cards once the 5-hour or weekly usage limit is 80% used (`--max-usage 90` to change that).
 
 `MagicTable.E2E` (xUnit + Playwright) runs the real app on a free port and drives the table and phone pages in
 headless Chromium: tapping buttons, checking what the pages show and that layouts don't wrap, with no script
