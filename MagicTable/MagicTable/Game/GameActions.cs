@@ -121,6 +121,8 @@ public record MoveAction(int CardId, Zone To, int? ToSeat = null, bool Bottom = 
     public bool ByEffect { get; init; }
     /// <summary>A spell being cast, waiting in the graveyard to resolve: not really put into a graveyard yet.</summary>
     public bool Casting { get; init; }
+    /// <summary>A countered permanent spell: it is on the battlefield already, but goes to the graveyard from the stack.</summary>
+    public bool Countered { get; init; }
 
     public override string Apply(GameState g)
     {
@@ -143,6 +145,16 @@ public record MoveAction(int CardId, Zone To, int? ToSeat = null, bool Bottom = 
     private string Move(GameState g)
     {
         var (from, fromZone, card) = g.Find(CardId);
+        // Cosmic Intervention: "If a permanent you control would be put into a graveyard from the battlefield this turn, exile
+        // it instead" (and it may come back); Flaying Tendrils: "If a creature would die this turn, exile it instead".
+        if (fromZone == Zone.Battlefield && To == Zone.Graveyard && !Countered && ExileInstead.For(g, from, card) is { } instead)
+        {
+            g.Notes.Add(Strings.Get("log.rules.exiledInstead", new { card = card.Id.Name }));
+            var exiled = (this with { To = Zone.Exile }).Move(g);
+            // A token is gone for good.
+            if (instead.Return && !card.IsToken) instead.ReturnLater(g, card);
+            return exiled;
+        }
         // Whip of Erebos, unearth-likes: "If it would leave the battlefield, exile it instead of putting it anywhere else."
         if (fromZone == Zone.Battlefield && To != Zone.Battlefield && card.ExileIfLeaves)
         {

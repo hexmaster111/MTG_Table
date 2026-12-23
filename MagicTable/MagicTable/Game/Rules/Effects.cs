@@ -372,6 +372,7 @@ public sealed class EffectContext
 [JsonDerivedType(typeof(ReturnExiledEffect), "returnExiled")]
 [JsonDerivedType(typeof(DelayedReturnEffect), "delayedReturn")]
 [JsonDerivedType(typeof(ReturnIdsEffect), "returnIds")]
+[JsonDerivedType(typeof(ExileInsteadEffect), "exileInstead")]
 [JsonDerivedType(typeof(StatLifeEffect), "statLife")]
 [JsonDerivedType(typeof(PlayerMayEffect), "playerMay")]
 [JsonDerivedType(typeof(FogEffect), "fog")]
@@ -625,6 +626,9 @@ public record DelayedReturnEffect(int Slot) : Effect
 /// <summary>These cards, if still exiled, to the battlefield under their owners' control.</summary>
 public record ReturnIdsEffect(int[] Ids) : Effect
 {
+    /// <summary>Cards exiled later by the same effect are added to it (<see cref="ExileInstead.ReturnLater"/>).</summary>
+    public bool Together { get; init; }
+
     public override void Apply(EffectContext x)
     {
         foreach (var id in Ids)
@@ -2122,7 +2126,7 @@ public record CounterSpellEffect(int Slot) : Effect
             {
                 x.G.Pending.RemoveAll(t => t.SourceCardId == id || t.EventCardId == id);
                 var before = x.G.Pending.Count;
-                new MoveAction(id, Zone.Graveyard) { Seat = x.Seat }.Apply(x.G);
+                new MoveAction(id, Zone.Graveyard) { Seat = x.Seat, Countered = true }.Apply(x.G);
                 for (var i = x.G.Pending.Count - 1; i >= before; i--)
                     if (x.G.Pending[i].EventCardId == id) x.G.Pending.RemoveAt(i);
                 x.G.LastPermanentCast = null;

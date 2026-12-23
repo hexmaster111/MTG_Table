@@ -567,6 +567,8 @@ public sealed class GameState
     /// <summary>Players combat damage can't be dealt to this turn (Druid's Deliverance: "Prevent all combat damage that
     /// would be dealt to you this turn"): seat → the turn. Old turns' are ignored.</summary>
     public Dictionary<int, int> PlayerFogTurn = [];
+    /// <summary>"If a creature would die this turn, exile it instead" (<see cref="ExileInstead"/>). Old turns' are ignored.</summary>
+    public List<ExileInstead> ExileInsteads = [];
     /// <summary>Tokens that left the battlefield this turn (they're nowhere now), for what triggered on them to see
     /// them as they last were (The Ozolith: "put those counters on The Ozolith").</summary>
     public Dictionary<int, GameCard> GoneTokens = [];

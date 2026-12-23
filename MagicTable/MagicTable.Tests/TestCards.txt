@@ -576,3 +576,6 @@ Body Double
 Spark Double
 Mercurial Pretender
 Blood Artist
+Cosmic Intervention
+Flaying Tendrils
+Malicious Eclipse

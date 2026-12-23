@@ -1785,6 +1785,7 @@
     // A goaded creature sent at a player who goaded it, while it could attack someone else
     "log.rules.goadedTarget": "{card} is goaded by {player}: it must attack {others} instead",
     // A delayed return ("at the beginning of the next end step")
+    "rules.returnAllAtEnd": "Return the exiled cards to the battlefield",
     "rules.returnAtEnd": "Return the exiled card to the battlefield",
     "error.block.champion": "{card} has less power than {champion}, so it can't block.",
     "error.block.cant": "{card} can't block.",
@@ -1817,6 +1818,9 @@
     "log.rules.declined": "{player} didn't take {card}'s choice: {text}",
     "log.rules.enlisted": "{card} enlisted {helper} (+{n}/+0)",
     "log.rules.exchangedLife": "{a} and {b} exchange life totals",
+    // Flaying Tendrils: "If a creature would die this turn, exile it instead"; Cosmic Intervention: and it comes back
+    "log.rules.exileThisTurn": "{what} that would go to a graveyard this turn is exiled instead",
+    "log.rules.exileAndReturnThisTurn": "{what} that would go to a graveyard this turn is exiled instead, and returns at the next end step",
     "log.rules.exiledInstead": "{card} is exiled instead",
     "log.rules.exiledWith": "{card} is exiled with {source} instead of dying",
     "log.rules.voidExiled": "{card} is exiled with a void counter instead ({source})",
