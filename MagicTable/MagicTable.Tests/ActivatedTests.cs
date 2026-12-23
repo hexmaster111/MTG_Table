@@ -271,4 +271,89 @@ public class ActivatedTests
         Assert.True(Rules.HasKeyword(t.G, colossus, "trample"));
         Assert.Equal(5, t.Power(arahbo));
     }
+
+    private static GameCard Enchant(TestGame t, GamePlayer p, string aura, GameCard host)
+    {
+        var a = t.Play(p, aura);
+        t.G.Pending.Clear();
+        t.Do(p.Seat, new AttachAction(a.CardId, host.CardId));
+        return a;
+    }
+
+    [Fact]
+    public void EssenceReliquary_ReturnsAPermanentAndYourAurasOnIt()
+    {
+        var t = new TestGame(["Essence Reliquary", "Hill Giant", "Rancor"], ["Pacifism"]);
+        var reliquary = t.Play(t.A, "Essence Reliquary");
+        var giant = t.Play(t.A, "Hill Giant");
+        var rancor = Enchant(t, t.A, "Rancor", giant);
+        var pacifism = Enchant(t, t.B, "Pacifism", giant);
+
+        Assert.True(Rules.Abilities(reliquary).Single().Supported);
+        t.Activate(reliquary, "{T}", TestGame.Pick(giant));
+
+        Assert.Equal(Zone.Hand, t.ZoneOf(giant));
+        Assert.Equal(Zone.Hand, t.ZoneOf(rancor));
+        Assert.Contains(rancor, t.A.Hand);
+        Assert.Empty(t.G.Pending); // Rancor never was in the graveyard
+        Assert.Equal(Zone.Graveyard, t.ZoneOf(pacifism)); // the opponent's falls off
+        Assert.True(reliquary.Tapped);
+        Assert.Equal(Zone.Battlefield, t.ZoneOf(reliquary));
+    }
+
+    [Fact]
+    public void EssenceReliquary_OnlyAnotherPermanentOfYours_OnYourTurn()
+    {
+        var t = new TestGame(["Essence Reliquary", "Hill Giant"], ["Grizzly Bears"]);
+        var reliquary = t.Play(t.A, "Essence Reliquary");
+        var giant = t.Play(t.A, "Hill Giant");
+        var bears = t.Play(t.B, "Grizzly Bears");
+        var options = Rules.Options(t.G, 1, Rules.Abilities(reliquary).Single().Choices[0], reliquary).Select(o => o.Id).ToList();
+        Assert.Contains(giant.CardId, options);
+        Assert.DoesNotContain(reliquary.CardId, options);
+        Assert.DoesNotContain(bears.CardId, options);
+
+        t.TurnOf(2);
+        Assert.Throws<GameRuleException>(() => t.Activate(reliquary, "{T}", TestGame.Pick(giant)));
+        Assert.Equal(Zone.Battlefield, t.ZoneOf(giant));
+    }
+
+    [Fact]
+    public void Hubris_ReturnsEveryonesAuras_WordOfUndoingOnlyYourWhiteOnes()
+    {
+        var t = new TestGame(["Hubris", "Word of Undoing", "Pacifism", "Rancor"], ["Hill Giant", "Rancor"]);
+        var giant = t.Play(t.B, "Hill Giant");
+        var pacifism = Enchant(t, t.A, "Pacifism", giant);
+        var mine = Enchant(t, t.A, "Rancor", giant);
+        var theirs = Enchant(t, t.B, "Rancor", giant);
+        t.Resolve(t.CastSpell(t.A, "Hubris"), TestGame.Pick(giant));
+        Assert.Contains(giant, t.B.Hand);
+        Assert.Contains(theirs, t.B.Hand);
+        Assert.Contains(mine, t.A.Hand);
+        Assert.Contains(pacifism, t.A.Hand);
+
+        t.MoveTo(t.B, giant, Zone.Battlefield);
+        foreach (var a in new[] { pacifism, mine })
+        {
+            t.MoveTo(t.A, a, Zone.Battlefield);
+            t.Do(1, new AttachAction(a.CardId, giant.CardId));
+        }
+        t.G.Pending.Clear();
+        t.Resolve(t.CastSpell(t.A, "Word of Undoing"), TestGame.Pick(giant));
+        Assert.Contains(giant, t.B.Hand);
+        Assert.Contains(pacifism, t.A.Hand);
+        Assert.Equal(Zone.Graveyard, t.ZoneOf(mine));
+    }
+
+    [Fact]
+    public void MarkOfEviction_ReturnsTheEnchantedCreatureAndItself()
+    {
+        var t = new TestGame(["Mark of Eviction"], ["Hill Giant"]);
+        var giant = t.Play(t.B, "Hill Giant");
+        var mark = Enchant(t, t.A, "Mark of Eviction", giant);
+        Rules.TurnEvent(t.G, TriggerEvent.Upkeep, t.A.Seat);
+        t.Resolve(mark);
+        Assert.Contains(giant, t.B.Hand);
+        Assert.Contains(mark, t.A.Hand);
+    }
 }

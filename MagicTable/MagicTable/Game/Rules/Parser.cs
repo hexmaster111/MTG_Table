@@ -3190,6 +3190,14 @@ public static partial class Parser
                 "tap" => new TapEffect(new CardRef(t1), true),
                 _ => new TapEffect(new CardRef(t1), false),
             };
+        // Essence Reliquary: "return another target permanent you control and all Auras you control attached to it to their
+        // owner's hand"; Mark of Eviction: "return enchanted creature and all Auras attached to that creature to ...".
+        if ((m = Regex.Match(s, @"^return (?<what>.+?) and (?:all|each) (?<auras>(?:\w+ )?Auras?)(?: you (?<whose>control|own))? attached to (?:it|that creature|that permanent) to their (?:owner's|owners') hands?$", I)).Success
+            && CardFilter.Parse(m.Groups["auras"].Value) is { Loose: false } af)
+            return CardRefOf(m.Groups["what"].Value, st) is { } enchanted
+                ? new MoveEffect(enchanted, Zone.Hand)
+                    { WithAuras = new(af, m.Groups["whose"].Value == "control" ? Whose.You : Whose.Any, m.Groups["whose"].Value == "own") }
+                : null;
         if ((m = Regex.Match(s, @"^return (?<what>.+?) to (?:its owner's hand|their owners' hands?|your hand)$", I)).Success && !m.Groups["what"].Value.Contains("graveyard"))
             return Target(m.Groups["what"].Value, st) is { } t2 ? new MoveEffect(new CardRef(t2), Zone.Hand) : null;
         if ((m = Regex.Match(s, @"^return (?<what>.+?) from (?<gy>your|a|an opponent's) graveyard to (?<to>your hand|the battlefield)(?<tapped> tapped)?(?: under your control)?$", I)).Success)

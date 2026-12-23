@@ -572,6 +572,8 @@ public record MoveEffect(CardRef What, Zone To, bool Tapped = false, bool Destro
     /// <summary>Emeritus of Ideation: "you may exile eight cards from your graveyard. If you do, ...": with fewer than
     /// this many picked none are moved, and what follows isn't done.</summary>
     public int Need { get; init; }
+    /// <summary>Essence Reliquary: "... and all Auras you control attached to it": these go to the same zone.</summary>
+    public AttachedAuras? WithAuras { get; init; }
 
     public override void Apply(EffectContext x)
     {
@@ -585,6 +587,9 @@ public record MoveEffect(CardRef What, Zone To, bool Tapped = false, bool Destro
         foreach (var c in x.Cards(What).ToList())
         {
             if (Destroy && (Rules.HasKeyword(x.G, c, "indestructible") || Rules.Shielded(x.G, c) || !NoRegen && Rules.Regenerated(x.G, c))) continue;
+            // Before the card itself, or they would fall off it into the graveyard.
+            if (WithAuras != null)
+                foreach (var aura in WithAuras.On(x, c)) new MoveAction(aura.CardId, To, Bottom: Bottom) { Seat = x.Seat }.Apply(x.G);
             int? toSeat = To == Zone.Battlefield && ToController ? x.Seat : To == Zone.Battlefield && ToOwner ? c.Owner : null;
             new MoveAction(c.CardId, To, toSeat, Bottom: Bottom, Tapped: Tapped) { Seat = x.Seat }.Apply(x.G);
             // Oblivion Ring: "the exiled card" is the one it exiled. Tribunal: back when it leaves.
@@ -595,6 +600,13 @@ public record MoveEffect(CardRef What, Zone To, bool Tapped = false, bool Destro
             }
         }
     }
+}
+
+/// <summary>"All Auras attached to it", "all Auras you control attached to it", "all white Auras you own attached to it".</summary>
+public sealed record AttachedAuras(CardFilter Filter, Whose Control = Whose.Any, bool Own = false)
+{
+    public List<GameCard> On(EffectContext x, GameCard host) => Rules.AurasOn(x.G, host)
+        .Where(a => Filter.Matches(a) && (!Own || a.Owner == x.Seat) && Rules.IsWhose(Control, x.G.Find(a.CardId).Player.Seat, x.Seat)).ToList();
 }
 
 /// <summary>Oblivion Ring: "return the exiled card to the battlefield under its owner's control": the cards this exiled.</summary>
