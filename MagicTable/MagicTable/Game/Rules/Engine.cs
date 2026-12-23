@@ -566,19 +566,39 @@ public static partial class Rules
         return cost;
     }
 
-    /// <summary>Generic mana a spell costs less: Foundry Inspector, Cloud Key, affinity for artifacts (its own or
-    /// Mycosynth Golem's), undaunted.</summary>
-    public static int CostReduction(GameState g, GamePlayer p, GameCard card)
+    /// <summary>The effects of <paramref name="p"/>'s permanents that make this spell cost less.</summary>
+    private static IEnumerable<CostReduceEffect> CostReducers(GamePlayer p, GameCard card)
     {
-        var n = 0;
         foreach (var s in p.Battlefield.Where(c => !c.FaceDown))
         foreach (var e in Abilities(s).Where(a => a.Kind == AbilityKind.Static).SelectMany(a => a.Effects).OfType<CostReduceEffect>())
         {
             // Sage of the Beyond: a foretold card, a commander, flashback...
             if (e.NotFromHand && p.Hand.Contains(card)) continue;
-            var f = e.ChosenType ? s.ChosenMode is { } t ? CardFilter.Parse(t) : null : e.Filter;
-            if (f != null && f.Matches(card)) n += e.N;
+            if (e.ChosenType && !(s.ChosenMode is { } t && CardFilter.Parse(t).Matches(card))) continue;
+            if (e.Filter?.Matches(card) ?? e.ChosenType) yield return e;
         }
+    }
+
+    /// <summary>The cost with the colored mana the spell costs less taken off (Morophon, Ragemonger). Before anything that
+    /// turns its colored symbols into generic mana; <see cref="CostReduction"/> is the generic part.</summary>
+    public static ManaPayment.Cost ReduceColored(GamePlayer p, GameCard card, ManaPayment.Cost cost)
+    {
+        var less = CostReducers(p, card).Where(e => e.Colored != null).ToLookup(e => e.ColoredOnly, e => e.Colored);
+        return ManaPayment.LessColored(cost, string.Concat(less[true]), string.Concat(less[false]));
+    }
+
+    /// <summary>How much mana a cost comes to for this spell, with everything that makes it cost less.</summary>
+    public static int ReducedTotal(GameState g, GamePlayer p, GameCard card, ManaPayment.Cost cost)
+    {
+        cost = ReduceColored(p, card, cost);
+        return Math.Max(0, cost.Generic - CostReduction(g, p, card)) + cost.Pips.Length;
+    }
+
+    /// <summary>Generic mana a spell costs less: Foundry Inspector, Cloud Key, affinity for artifacts (its own or
+    /// Mycosynth Golem's), undaunted.</summary>
+    public static int CostReduction(GameState g, GamePlayer p, GameCard card)
+    {
+        var n = CostReducers(p, card).Sum(e => e.N);
         foreach (var e in card.Info.Abilities.Where(a => a.Kind == AbilityKind.Static).SelectMany(a => a.Effects).OfType<SelfCostReduceEffect>())
             if (g.Players.Sum(q => q.Graveyard.Count(e.Filter.Matches)) >= e.Min) n += e.N;
         // Affinity for Slivers counts Slivers; Mycosynth Golem's grant (and an unreadable one) counts artifacts.

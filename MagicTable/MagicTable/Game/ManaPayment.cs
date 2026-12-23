@@ -64,6 +64,35 @@ public static partial class ManaPayment
         return new Cost(generic + xCount * Math.Max(0, x), pips.ToArray(), xCount);
     }
 
+    /// <summary>The cost with colored mana taken off, as many symbols as possible: a hybrid or Phyrexian symbol can be
+    /// either of its colors. Plain symbols go first, which leaves the ones that can be paid in more ways.</summary>
+    /// <param name="coloredOnly">Colors ("BR") that come off colored symbols only.</param>
+    /// <param name="orGeneric">Colors that take off a generic mana each when there is no symbol left for them.</param>
+    public static Cost LessColored(Cost cost, string coloredOnly, string orGeneric)
+    {
+        var less = coloredOnly + orGeneric;
+        if (less == "") return cost;
+        var takes = Enumerable.Repeat(-1, less.Length).ToArray(); // the symbol each color of `less` comes off
+        // Give the symbol a color, moving another symbol to a different one if it has to (bipartite matching).
+        bool Take(int pip, bool[] tried)
+        {
+            for (var i = 0; i < less.Length; i++)
+            {
+                if (tried[i] || !cost.Pips[pip].Colors.Contains(less[i])) continue;
+                tried[i] = true;
+                if (takes[i] >= 0 && !Take(takes[i], tried)) continue;
+                takes[i] = pip;
+                return true;
+            }
+            return false;
+        }
+        foreach (var pip in Enumerable.Range(0, cost.Pips.Length)
+                     .OrderBy(i => cost.Pips[i] is { OrLife: false, OrGeneric: 0 } p ? p.Colors.Length : 3))
+            Take(pip, new bool[less.Length]);
+        var unused = takes.Skip(coloredOnly.Length).Count(t => t < 0);
+        return cost with { Generic = Math.Max(0, cost.Generic - unused), Pips = cost.Pips.Where((_, i) => !takes.Contains(i)).ToArray() };
+    }
+
     /// <summary>Extra mana units by card id: the land an aura enchants (Wild Growth), whoever controls the aura; and
     /// every land of a player with Mirari's Wake ("Whenever you tap a land for mana, add one mana of any type that land
     /// produced"): one more of its color ("*" for a land of several colors, any of them).</summary>

@@ -21,6 +21,16 @@ public static partial class Parser
         // Sage of the Beyond.
         if ((m = Regex.Match(s0, @"^Spells you cast from anywhere other than your hand cost \{(?<n>\d+)\} less to cast$")).Success)
             return S(new CostReduceEffect(CardFilter.Any, int.Parse(m.Groups["n"].Value)) { NotFromHand = true });
+        // Morophon, Ragemonger: "Minotaur spells you cast cost {B}{R} less to cast. This effect reduces only the amount of
+        // colored mana you pay." Without that sentence it can be generic mana too (Aang, Master of Elements).
+        if ((m = Regex.Match(s0, @"^(?:Spells|(?<f>[\w ]+?) spells) (?:you cast|you cast (?<type>of the chosen type)|(?<type>of the chosen type) you cast) cost (?:\{(?<n>\d+)\})?(?:\{(?<c>[WUBRG])\})+ less to cast(?<only>\. This effect reduces only the amount of colored mana you pay)?$")).Success
+            && (m.Groups["f"].Success ? CardFilter.Parse(m.Groups["f"].Value) : CardFilter.Any) is { Loose: false } colf)
+            return S(new CostReduceEffect(colf, m.Groups["n"].Success ? int.Parse(m.Groups["n"].Value) : 0)
+            {
+                Colored = string.Concat(m.Groups["c"].Captures.Select(c => c.Value)),
+                ColoredOnly = m.Groups["only"].Success,
+                ChosenType = m.Groups["type"].Success,
+            });
         // Vivien, Monsters' Advocate.
         if (s0 == "You may look at the top card of your library any time") return S(new LookTopEffect());
         if ((m = Regex.Match(s0, @"^You may cast (?<f>[\w ]+?) spells from the top of your library$")).Success && CardFilter.Parse(m.Groups["f"].Value) is { Loose: false } topf)

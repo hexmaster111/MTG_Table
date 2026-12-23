@@ -867,17 +867,17 @@ public static class TableGame
     private static int? MaxKicks(GameState g, GameCard c)
     {
         if (Rules.KickerOf(g, c.Owner, c) is not { } k || g.Players.FirstOrDefault(p => p.Seat == c.Owner) is not { } p) return null;
-        var baseCost = ManaPayment.Parse(Foretelling.CastCost(c) ?? c.Info.ManaCost ?? "", 0);
+        var baseCost = Foretelling.CastCost(c) ?? c.Info.ManaCost ?? "";
         // How many times the part that isn't mana can be paid.
         var most = k.Multi ? 20 : 1;
         if (k.Extra != null) while (most > 0 && Rules.KickerExtraProblem(g, p, c, k, most) != null) most--;
         if (most == 0) return 0;
         var kick = ManaPayment.Parse(k.Cost, 0);
         if (kick.Generic + kick.Pips.Length == 0) return most; // Chocobo Kick: no mana to pay for it
-        var each = kick.Generic + kick.Pips.Length;
-        var left = ManaPayment.Amount(ManaPayment.Sources(g, p, c, c)) - baseCost.Generic - baseCost.Pips.Length;
-        var n = Math.Max(0, left / each);
-        return Math.Min(n, most);
+        var available = ManaPayment.Amount(ManaPayment.Sources(g, p, c, c));
+        var n = 0;
+        while (n < most && Rules.ReducedTotal(g, p, c, ManaPayment.Parse(baseCost + string.Concat(Enumerable.Repeat(k.Cost, n + 1)))) <= available) n++;
+        return n;
     }
 
     // Exact units when a tap makes more than one mana: Sol Ring "CC", a Forest with Wild Growth "GG".
@@ -898,10 +898,11 @@ public static class TableGame
     private static int? MaxX(GameState g, GameCard c)
     {
         if ((Foretelling.CastCost(c) ?? c.Info.ManaCost) is not { } mc || !mc.Contains("{X}") || g.Players.FirstOrDefault(p => p.Seat == c.Owner) is not { } p) return null;
-        var cost = ManaPayment.Parse(mc, 0);
         var tax = c.IsCommander ? c.TimesCast * CommanderTaxAction.PerCast : 0;
         var available = ManaPayment.Amount(ManaPayment.Sources(g, p, c, c));
-        return Math.Max(0, (available - cost.Generic - cost.Pips.Length - tax) / Math.Max(1, cost.XCount));
+        var x = 0;
+        while (x < 99 && Rules.ReducedTotal(g, p, c, ManaPayment.Parse(mc, x + 1).Plus(tax)) <= available) x++;
+        return x;
     }
 
     private static string Shown(GameCard c) => c.FaceDown || c.Foretold ? Strings.Get("card.aFaceDown") : c.Id.Name;

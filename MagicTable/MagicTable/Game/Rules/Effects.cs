@@ -3026,6 +3026,11 @@ public record CostReduceEffect(CardFilter? Filter, int N) : Effect
     public bool ChosenType { get; init; }
     /// <summary>Sage of the Beyond: "Spells you cast from anywhere other than your hand".</summary>
     public bool NotFromHand { get; init; }
+    /// <summary>Morophon: the colored mana it costs less ("WUBRG"), besides the generic <see cref="N"/>.</summary>
+    public string? Colored { get; init; }
+    /// <summary>"This effect reduces only the amount of colored mana you pay." Otherwise colored mana the spell doesn't
+    /// need is generic mana less.</summary>
+    public bool ColoredOnly { get; init; }
 }
 
 /// <summary>Mycosynth Golem: "Artifact creature spells you cast have affinity for artifacts."</summary>

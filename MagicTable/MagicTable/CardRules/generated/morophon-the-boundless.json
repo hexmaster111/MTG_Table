@@ -48,7 +48,21 @@
       {
         "kind": "static",
         "text": "Spells of the chosen type you cast cost {W}{U}{B}{R}{G} less to cast. This effect reduces only the amount of colored mana you pay.",
-        "effects": [],
+        "effects": [
+          {
+            "effect": "costReduce",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "chosenType": true,
+            "colored": "WUBRG",
+            "coloredOnly": true
+          }
+        ],
+        "supported": true,
         "choices": []
       },
       {

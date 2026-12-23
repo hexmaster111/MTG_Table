@@ -1366,7 +1366,8 @@ public record CastAction(int CardId, int X = 0, bool Suspend = false, int Kicks 
         // Chocobo Kick: "Kicker—Return a land you control to its owner's hand": there must be one to return.
         if (kicks > 0 && Rules.KickerExtraProblem(g, p, card, kicker!, kicks) is { } extraProblem) throw new GameRuleException(extraProblem);
         var tax = zone == Zone.Command && card.IsCommander ? card.TimesCast * CommanderTaxAction.PerCast : 0;
-        var cost = ManaPayment.Parse(manaCost, x).Plus(tax);
+        // Morophon: less colored mana.
+        var cost = Rules.ReduceColored(p, card, ManaPayment.Parse(manaCost, x).Plus(tax));
         // Stolen Strategy: "you may spend mana as though it were mana of any color to cast those spells".
         if (zone == Zone.Exile && card.PlayableAnyColor && card.PlayableTurn == g.Turn) cost = cost with { Generic = cost.Generic + cost.Pips.Length, Pips = [] };
         // Dauthi Voidwalker: "You may play it this turn without paying its mana cost".
