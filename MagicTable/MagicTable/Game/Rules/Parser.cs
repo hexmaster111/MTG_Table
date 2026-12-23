@@ -1113,7 +1113,7 @@ public static partial class Parser
         }
         // Genesis: "At the beginning of your upkeep, if this creature is in your graveyard, ...": works from the graveyard.
         if (Regex.Match(effect, $@"^if (?:this card|this creature|{self}) is in your graveyard, (?<rest>.+)$", I) is { Success: true } igy
-            && trigger is { Event: TriggerEvent.Upkeep or TriggerEvent.EndStep or TriggerEvent.DrawStep or TriggerEvent.MainPhase or TriggerEvent.BeginCombat })
+            && trigger is { Event: TriggerEvent.Upkeep or TriggerEvent.EndStep or TriggerEvent.DrawStep or TriggerEvent.MainPhase or TriggerEvent.BeginCombat or TriggerEvent.SecondMain })
         {
             var (ge, gc, gok, gopt, gx) = Effects(igy.Groups["rest"].Value, self, 0, []);
             return new Ability(AbilityKind.Triggered, line, ge, gok, gc, Trigger: trigger, Optional: gopt, XFrom: gx) { FromGraveyard = true, OncePerTurn = once };
@@ -1377,8 +1377,9 @@ public static partial class Parser
             case "At the beginning of each combat": return new(TriggerEvent.BeginCombat, true, Whose: Whose.Any);
             case "At the beginning of each opponent's upkeep": return new(TriggerEvent.Upkeep, true, Whose: Whose.Opponents);
             case "At the beginning of the end step" or "At the beginning of each player's end step": return new(TriggerEvent.EndStep, true, Whose: Whose.Any);
-            case "At the beginning of your second main phase" or "At the beginning of your postcombat main phase":
-                return new(TriggerEvent.EndCombat, true, Whose: Whose.You);
+            case "At the beginning of your second main phase" or "At the beginning of your postcombat main phase"
+                or "At the beginning of each of your postcombat main phases":
+                return new(TriggerEvent.SecondMain, true, Whose: Whose.You);
         }
 
         // Teval's Judgment: once for all the cards leaving together (see Rules.AfterAction).
@@ -1780,7 +1781,7 @@ public static partial class Parser
             if (inner.StartsWith("At the beginning of "))
             {
                 var gt = Triggered(inner, "this creature");
-                return gt.Supported && gt.Trigger is { Event: TriggerEvent.Upkeep or TriggerEvent.EndStep or TriggerEvent.DrawStep or TriggerEvent.MainPhase or TriggerEvent.BeginCombat } tt
+                return gt.Supported && gt.Trigger is { Event: TriggerEvent.Upkeep or TriggerEvent.EndStep or TriggerEvent.DrawStep or TriggerEvent.MainPhase or TriggerEvent.BeginCombat or TriggerEvent.SecondMain } tt
                     ? gt with { Text = line, Trigger = tt with { Host = true } } : Reminder(AbilityKind.Static, line);
             }
             return Reminder(AbilityKind.Static, line);

@@ -129,4 +129,52 @@ public class PhaseTests
         t.Do(1, new NextTurnAction());
         Assert.NotNull(t.MaybePendingFrom(trostani));
     }
+
+    [Fact]
+    public void Kirri_ReturnsAPlantTreefolkOrLand_AtTheSecondMainPhase_EvenWithoutCombat()
+    {
+        var t = new TestGame(["Kirri, Talented Sprout", "Kirri, Talented Sprout", "Grizzly Bears"]);
+        var kirri = t.Play(t.A, "Kirri, Talented Sprout");
+        var forest = t.ToGraveyard(t.A, "Forest");
+        var plant = t.ToGraveyard(t.A, "Kirri, Talented Sprout");
+        var bears = t.ToGraveyard(t.A, "Grizzly Bears");
+
+        t.Do(1, new PhaseAction(TurnPhase.Combat));
+        Assert.Null(t.MaybePendingFrom(kirri));
+        t.Do(1, new PhaseAction(TurnPhase.Main2));
+        var trigger = t.PendingFrom(kirri);
+        Assert.True(trigger.Of.Supported);
+        var options = Rules.Options(t.G, 1, trigger.Of.Choices[0], kirri).Select(o => o.Id).ToList();
+        Assert.Contains(forest.CardId, options);
+        Assert.Contains(plant.CardId, options);
+        Assert.DoesNotContain(bears.CardId, options);
+
+        t.Resolve(kirri, TestGame.Pick(forest));
+        Assert.Equal(Zone.Hand, t.ZoneOf(forest));
+        Assert.Equal(Zone.Graveyard, t.ZoneOf(plant));
+        // Once a turn, and not on another player's.
+        t.Do(1, new PhaseAction(TurnPhase.End));
+        Assert.Null(t.MaybePendingFrom(kirri));
+        t.Do(1, new NextTurnAction());
+        t.Do(2, new PhaseAction(TurnPhase.Main2));
+        Assert.Null(t.MaybePendingFrom(kirri));
+    }
+
+    [Fact]
+    public void SecondMainPhaseTrigger_AfterCombat_IsKeptWhenTheTurnIsPassedStraightAway()
+    {
+        var t = new TestGame(["Kirri, Talented Sprout"]);
+        var kirri = t.Play(t.A, "Kirri, Talented Sprout");
+        t.Do(1, new PhaseAction(TurnPhase.Combat));
+        t.Do(1, new NextTurnAction());
+        Assert.NotNull(t.MaybePendingFrom(kirri));
+
+        // Seen in the second main phase and left waiting: dropped.
+        t.G.Pending.Clear();
+        t.Do(2, new NextTurnAction());
+        t.Do(1, new PhaseAction(TurnPhase.Main2));
+        Assert.NotNull(t.MaybePendingFrom(kirri));
+        t.Do(1, new NextTurnAction());
+        Assert.Null(t.MaybePendingFrom(kirri));
+    }
 }

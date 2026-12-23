@@ -480,10 +480,13 @@ public static partial class Rules
     }
 
     /// <summary>Move the active player's turn forward to <paramref name="to"/> (never back), with what happens as each
-    /// phase on the way begins: main phase and beginning-of-combat triggers, the end step's (delayed ones included).
+    /// phase on the way begins: main phase (first and second) and beginning-of-combat triggers, the end step's (delayed ones included).
     /// The draw step's triggers wait for the turn's draw (see <see cref="DrawStep"/>).</summary>
     public static void ToPhase(GameState g, TurnPhase to)
     {
+        // What the second main phase brings when the turn goes straight through it (combat, then "next turn"): the player
+        // hasn't seen it yet, so it stays to be done, like the end step's.
+        HashSet<int> unseen = [];
         while (g.Phase < to)
         {
             g.Phase++;
@@ -496,8 +499,13 @@ public static partial class Rules
                 case TurnPhase.Combat:
                     TurnEvent(g, TriggerEvent.BeginCombat, g.ActiveSeat);
                     break;
+                case TurnPhase.Main2:
+                    var waiting = g.Pending.Select(t => t.Id).ToHashSet();
+                    TurnEvent(g, TriggerEvent.SecondMain, g.ActiveSeat);
+                    unseen = g.Pending.Select(t => t.Id).Where(id => !waiting.Contains(id)).ToHashSet();
+                    break;
                 case TurnPhase.End:
-                    g.WaitingBeforeEndStep = g.Pending.Select(t => t.Id).ToHashSet();
+                    g.WaitingBeforeEndStep = g.Pending.Select(t => t.Id).Where(id => !unseen.Contains(id)).ToHashSet();
                     // "At the beginning of the next end step" (Grave Betrayal).
                     foreach (var d in g.Delayed)
                     {

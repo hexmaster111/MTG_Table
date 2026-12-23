@@ -364,10 +364,10 @@ public class FaceDownTests
         Assert.Single(t.A.Battlefield, c => c.Manifested);
 
         var survivor = t.Play(t.A, "Defiant Survivor");
-        Rules.TurnEvent(t.G, TriggerEvent.EndCombat, 1);
+        Rules.TurnEvent(t.G, TriggerEvent.SecondMain, 1);
         Assert.Empty(t.G.Pending);
         survivor.Tapped = true;
-        Rules.TurnEvent(t.G, TriggerEvent.EndCombat, 1);
+        Rules.TurnEvent(t.G, TriggerEvent.SecondMain, 1);
         t.Resolve(survivor, TestGame.Pick(t.A.Library[0]));
         Assert.Equal(2, t.A.Battlefield.Count(c => c.Manifested));
     }

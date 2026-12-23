@@ -644,6 +644,8 @@ internal static class TestCards
             "Choose a creature type. Reveal cards from the top of your library until you reveal X creature cards of the chosen type, where X is the number of creatures you control of that type. Put those cards onto the battlefield, then shuffle the rest of the revealed cards into your library."),
         ["Kinetic Ooze"] = Card("Kinetic Ooze", "normal", "{X}{G}", 1, "Creature — Ooze", "G", "0", "0", null,
             "This creature enters with X +1/+1 counters on it.\nWhen this creature enters, destroy up to one target artifact or enchantment with mana value X or less. If X is 5 or more, you draw a card. If X is 10 or more, double the number of +1/+1 counters on any number of other target creatures."),
+        ["Kirri, Talented Sprout"] = Card("Kirri, Talented Sprout", "normal", "{1}{R}{G}{W}", 4, "Legendary Creature — Plant Druid", "WRG", "0", "3", null,
+            "Other Plants and Treefolk you control get +2/+0.\nAt the beginning of each of your postcombat main phases, return target Plant, Treefolk, or land card from your graveyard to your hand."),
         ["Kitchen Finks"] = Card("Kitchen Finks", "normal", "{1}{G/W}{G/W}", 3, "Creature — Ouphe", "WG", "3", "2", null,
             "When this creature enters, you gain 2 life.\nPersist (When this creature dies, if it had no -1/-1 counters on it, return it to the battlefield under its owner's control with a -1/-1 counter on it.)"),
         ["Knockout Maneuver"] = Card("Knockout Maneuver", "normal", "{2}{G}", 3, "Sorcery", "G", null, null, null,
