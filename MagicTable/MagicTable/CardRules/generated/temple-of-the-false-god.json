@@ -9,7 +9,26 @@
   },
   "rules": {
     "type": "Land",
-    "produces": "C",
-    "colors": ""
+    "produces": "?",
+    "colors": "",
+    "manaIf": [
+      {
+        "line": "{T}: Add {C}{C}. Activate only if you control five or more lands.",
+        "mana": "C",
+        "units": "CC",
+        "condition": {
+          "kind": "control",
+          "n": 5,
+          "filter": {
+            "types": [
+              "land"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          }
+        }
+      }
+    ]
   }
 }

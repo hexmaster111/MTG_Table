@@ -85,6 +85,10 @@ public record CardInfo(string Type, string? Power = null, string? Toughness = nu
     /// <summary>Leafkin Druid, Urza's Tower: makes more under a condition (<see cref="GameCard.InsteadUnits"/>).</summary>
     public ManaInstead? ManaInstead { get; init; }
 
+    /// <summary>Tainted Field, Temple of the False God: mana it makes only under a condition ("Activate only if you control
+    /// a Swamp"). Not in <see cref="Produces"/>; what it makes now is <see cref="GameCard.IfMana"/>.</summary>
+    public ManaIf[] ManaIf { get; init; } = [];
+
     /// <summary>Sliver Hive: "{T}: Add one mana of any color. Spend this mana only to cast a Sliver spell.": the mana
     /// (<see cref="SpendOnlyMana"/>, "*") it makes only when paying for a spell matching <see cref="SpendOnly"/> (Cavern of
     /// Souls: a creature spell of the chosen type, <see cref="SpendOnlyChosenType"/>).</summary>
@@ -136,7 +140,7 @@ public record CardInfo(string Type, string? Power = null, string? Toughness = nu
             StationCreature = Power != null ? p.StationCreature : 0,
             FreeMana = p.PaidManaLines.Length == 0 ? null
                 : ManaOf(FrontType, string.Join("\n", (text ?? "").Split('\n').Where(l => !p.PaidManaLines.Contains(Parser.StripReminder(l).Trim())))),
-            SacrificeForMana = p.SacrificeForMana, Suspend = p.Suspend, Foretell = p.Foretell, Evoke = p.Evoke, Morph = p.Morph, Escape = p.Escape, Kicker = p.Kicker, ManaPerCounter = p.ManaPerCounter, ManaInstead = p.ManaInstead, ManaWithoutTap = p.ManaWithoutTap, Miracle = p.Miracle, Dredge = p.Dredge, LifeColors = p.LifeColors, ManaFromLands = p.ManaFromLands,
+            SacrificeForMana = p.SacrificeForMana, Suspend = p.Suspend, Foretell = p.Foretell, Evoke = p.Evoke, Morph = p.Morph, Escape = p.Escape, Kicker = p.Kicker, ManaPerCounter = p.ManaPerCounter, ManaInstead = p.ManaInstead, ManaIf = p.ManaIf, ManaWithoutTap = p.ManaWithoutTap, Miracle = p.Miracle, Dredge = p.Dredge, LifeColors = p.LifeColors, ManaFromLands = p.ManaFromLands,
             SpendOnly = p.SpendOnly, SpendOnlyMana = p.SpendOnlyMana, SpendOnlyChosenType = p.SpendOnlyChosenType, SpendOnlyForetell = p.SpendOnlyForetell, SpendOnlyUncounterable = p.SpendOnlyUncounterable,
             AffinityFor = p.AffinityFor, FreeIfCommander = p.FreeIfCommander, FreeIfLands = p.FreeIfLands, BeforeCombatDamage = p.BeforeCombatDamage, CostLess = p.CostLess,
         };
@@ -180,7 +184,10 @@ public record CardInfo(string Type, string? Power = null, string? Toughness = nu
             // Exotic Orchard: "any color that a land an opponent controls could produce": worked out during the game (ManaFromLands).
             var printed = text.Split('\n');
             var others = printed.Where(l => LandManaSource.Parse(l) == null).ToArray();
-            var fromLands = others.Length < printed.Length;
+            // Tainted Field: "{T}: Add {W} or {B}. Activate only if you control a Swamp.": the same (ManaIf).
+            var conditional = Game.ManaIf.ParseAll(text).Select(i => i.Line).ToHashSet();
+            if (conditional.Count > 0) others = others.Where(l => !conditional.Contains(Parser.StripReminder(l).Trim())).ToArray();
+            var worksOut = others.Length < printed.Length;
             text = string.Join("\n", others);
             if (Regex.IsMatch(text, @"Add (one mana|.{0,20}mana) of any (one )?colou?r", RegexOptions.IgnoreCase)) return "*";
             // Heraldic Banner: "{T}: Add one mana of the chosen color." (the color is the card's, see ManaPayment.Produces).
@@ -190,7 +197,7 @@ public record CardInfo(string Type, string? Power = null, string? Toughness = nu
             foreach (Match m in AddClause.Matches(text))
             foreach (Match s in Symbol.Matches(m.Groups[1].Value))
                 colors.Add(s.Groups[1].Value[0]);
-            if (fromLands && colors.Count == 0) return "?";
+            if (worksOut && colors.Count == 0) return "?";
         }
         return string.Concat("WUBRGC".Where(colors.Contains));
     }
@@ -240,6 +247,40 @@ public sealed record ManaInstead(string Units, StaticCondition Condition)
         Line.Match(line) is { Success: true } m && Parser.Condition(m.Groups["if"].Value) is { } condition
             ? new ManaInstead(new string(m.Groups["c"].Value[0], m.Groups["units"].Length / 3), condition)
             : null;
+}
+
+/// <summary>"{T}: Add {W} or {B}. Activate only if you control a Swamp.", "Metalcraft — {T}: Add one mana of any color.
+/// Activate only if you control three or more artifacts."</summary>
+/// <param name="Line">The ability, as printed.</param>
+/// <param name="Mana">The colors it makes ("WB", "*").</param>
+/// <param name="Units">Exactly what it makes, when that is more than one mana ("CC" Temple of the False God); else "".</param>
+public sealed record ManaIf(string Line, string Mana, string Units, StaticCondition Condition)
+{
+    private static readonly Regex Form = new(
+        @"^(?:[A-Z][\w' ]* — )?\{T\}: Add (?:(?<units>\{(?<c>[WUBRGC])\}(?:\{\k<c>\})+)|(?<any>one mana of any colou?r)|(?<one>\{[WUBRGC]\}(?:(?:, \{[WUBRGC]\})*,? or \{[WUBRGC]\})?))\. Activate only (?<if>if [^.]+)\.$", RegexOptions.Compiled);
+    private static readonly Regex Several = new(@": Add (?:\{[WUBRGC]\}){2,}", RegexOptions.Compiled);
+
+    /// <summary>The abilities like this in a card's text; none if any other of its mana abilities can't be told apart from them.</summary>
+    public static ManaIf[] ParseAll(string text)
+    {
+        if (!text.Contains("Activate only if")) return [];
+        var adds = text.Split('\n').Select(l => Parser.StripReminder(l).Trim()).Where(l => l.Contains(": Add ")).ToArray();
+        var found = adds.Select(Parse).OfType<ManaIf>().ToArray();
+        // How much a tap makes is kept for the card, not for each ability: more than one mana only when the others make one
+        // of the same (Whisperer of the Wilds: {G}, or {G}{G}), so there's never a reason to use those instead.
+        if (adds.Any(l => Several.IsMatch(l))
+            && (found.Count(f => f.Units != "") != 1 || found.First(f => f.Units != "") is var more
+                && adds.Any(l => l != more.Line && l != $"{{T}}: Add {{{more.Mana}}}."))) return [];
+        return found;
+    }
+
+    private static ManaIf? Parse(string line)
+    {
+        if (Form.Match(line) is not { Success: true } m || Parser.Condition(m.Groups["if"].Value["if ".Length..]) is not { } condition) return null;
+        if (m.Groups["units"].Success)
+            return new ManaIf(line, m.Groups["c"].Value, new string(m.Groups["c"].Value[0], m.Groups["units"].Length / 3), condition);
+        return new ManaIf(line, m.Groups["any"].Success ? "*" : string.Concat("WUBRGC".Where(c => m.Groups["one"].Value.Contains(c))), "", condition);
+    }
 }
 
 /// <summary>Suspend N—{cost}: exiled from the hand with N time counters; one comes off each upkeep; cast free at 0.</summary>

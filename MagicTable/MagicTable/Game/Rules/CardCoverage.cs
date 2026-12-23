@@ -135,6 +135,7 @@ public static class CardCoverage
             return info.Abilities.Any(a => a.Kind == AbilityKind.Spell && a.Text.StartsWith(sac.Groups["s"].Value, StringComparison.OrdinalIgnoreCase));
         // Mana.
         if (info.ManaInstead != null && ManaInstead.Parse(line) != null) return true; // Leafkin Druid
+        if (info.ManaIf.Any(i => i.Line == line)) return true; // Tainted Field
         if (line.Contains("Spend this mana only")) return info.SpendOnly != null && (info.SpendOnlyUncounterable || !line.Contains("can't be countered"));
         // Path of Ancestry: the mana, and a trigger made of the rest (AbilityGaps says if that isn't supported).
         if (Regex.Match(line, @"^(?<mana>\{T\}: Add [^.]+\.) (?<when>When that mana is spent to cast .+)$") is { Success: true } spent)

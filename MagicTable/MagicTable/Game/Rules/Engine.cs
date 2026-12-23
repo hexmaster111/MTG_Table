@@ -137,13 +137,21 @@ public static partial class Rules
             c.GrantedMana = mana;
             c.LandMana = "";
             c.InsteadUnits = "";
+            c.IfMana = "";
         }
         ManaPayment.RefreshLandMana(g);
         RefreshDevoid(g);
         // Last: the condition may count what the rest of this changes.
         foreach (var p in g.Players)
-        foreach (var c in p.Battlefield)
-            if (!c.FaceDown && c.Info.ManaInstead is { } instead && Holds(g, p, instead.Condition, c)) c.InsteadUnits = instead.Units;
+        foreach (var c in p.Battlefield.Where(c => !c.FaceDown))
+        {
+            if (c.Info.ManaInstead is { } instead && Holds(g, p, instead.Condition, c)) c.InsteadUnits = instead.Units;
+            foreach (var made in c.Info.ManaIf.Where(i => Holds(g, p, i.Condition, c)))
+            {
+                c.IfMana += made.Mana;
+                if (made.Units != "") c.InsteadUnits = made.Units;
+            }
+        }
     }
 
     /// <summary>Which permanents another card gives devoid (<see cref="GameCard.GrantedDevoid"/>). Kept on the card because
@@ -2407,7 +2415,8 @@ public static partial class Rules
     {
         "graveyard" => p.Graveyard.Count >= c.N,
         "commander" => p.Battlefield.Any(x => x.IsCommander && x.Owner == p.Seat),
-        "control" => c.Filter is { } f && p.Battlefield.Count(x => (!c.Other || x != source) && f.Matches(x)) >= Math.Max(1, c.N),
+        "control" => c.Filter is { } f && ManaPayment.LandTypesFor(g, f) is var landTypes
+            && p.Battlefield.Count(x => (!c.Other || x != source) && (f.Matches(x) || landTypes.Length > 0 && f.Matches(x, landTypes))) >= Math.Max(1, c.N),
         "blessing" => p.CityBlessing,
         "opponentPoison" => MostOpponentPoison(g, p.Seat) >= c.N,
         "selfCreature" => source != null && IsCreature(source),

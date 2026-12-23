@@ -136,6 +136,9 @@ public static partial class ManaPayment
         .SelectMany(c => c.Info.Abilities.Where(x => x.Kind == AbilityKind.Static).SelectMany(x => x.Effects))
         .OfType<LandTypeEffect>().Select(e => e.Type).Distinct().ToArray();
 
+    /// <summary><see cref="AllLandTypes"/> when <paramref name="f"/> asks for a basic land type ("a Swamp"); else none.</summary>
+    public static string[] LandTypesFor(GameState g, CardFilter f) => f.Tapped == null && f.Types.Any(BasicColor.ContainsKey) ? AllLandTypes(g) : [];
+
     /// <summary>What <paramref name="c"/> taps for now: its own mana, plus the color of each basic land type every land
     /// has (Urborg: any land can tap for {B}). <paramref name="landTypes"/>: from <see cref="AllLandTypes"/>.
     /// <paramref name="free"/>: only what tapping it is enough for, not mana that costs mana (<see cref="CardInfo.FreeMana"/>).</summary>
@@ -149,7 +152,8 @@ public static partial class ManaPayment
         // Gemhide Sliver: "All Slivers have "{T}: Add one mana of any color."".
         if (c.GrantedMana != "") own = Merge(own, c.GrantedMana);
         // Exotic Orchard. With {C} of its own (Gond Gate), that stays a choice.
-        if (c.LandMana != "") own = Letters(own + c.LandMana) is var made && made == "WUBRG" ? "*" : made;
+        // Tainted Field, while you control a Swamp: the same.
+        if (c.LandMana + c.IfMana != "") own = Letters(own + c.LandMana + c.IfMana) is var made && made == "WUBRG" ? "*" : made;
         if (landTypes.Length == 0 || !c.Type.Contains("Land") || own == "*" || c.Info.ManaUnits != "") return own;
         var colors = own + string.Concat(landTypes.Select(t => BasicColor[t]));
         return string.Concat("WUBRGC".Where(colors.Contains));
@@ -165,6 +169,8 @@ public static partial class ManaPayment
     /// spent only on some things (Cavern of Souls).</summary>
     private static string CouldProduce(GameCard land, string[] landTypes) =>
         (FixedUnits(land) == "" ? "" : Letters(Produces(land, landTypes) + land.Info.SpendOnlyMana
+            // Tainted Field's {W} and {B}, whether or not there is a Swamp.
+            + string.Concat(land.Info.ManaIf.Select(i => i.Mana))
             // Phyrexian Tower's {B}, whether or not there is a creature to sacrifice.
             + string.Concat(Rules.Abilities(land).Where(a => a is { Kind: AbilityKind.Activated, Supported: true, Cost.Sacrifice: not null })
                 .SelectMany(a => a.Effects).OfType<AddManaEffect>().Select(e => e.Colors))))
@@ -271,6 +277,8 @@ public static partial class ManaPayment
 
     /// <summary>How much mana one tap of <paramref name="c"/> makes, with what auras and the like add (<see cref="Extras"/>).</summary>
     public static int MadeBy(GameState g, GameCard c) =>
+        // Temple of the False God with four lands: nothing.
+        c.Info.ManaIf.Length > 0 && Produces(c, AllLandTypes(g)) == "" ? 0 :
         (FixedUnits(c)?.Length ?? (g.TryFind(c.CardId) is { Zone: Zone.Battlefield } f ? PaidNet(g, f.Player, c) : null) ?? 1) + Extras(g).GetValueOrDefault(c.CardId, "").Length;
 
     /// <summary>One mana a source makes: <see cref="Colors"/> is the choice ("*" any color).</summary>

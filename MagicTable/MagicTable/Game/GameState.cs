@@ -431,6 +431,9 @@ public sealed class GameCard
     /// <summary>What <see cref="CardInfo.ManaInstead"/> makes now ("GG" Leafkin Druid); "" while its condition doesn't
     /// hold. Worked out by Rules.RefreshGrants.</summary>
     public string InsteadUnits = "";
+    /// <summary>What <see cref="CardInfo.ManaIf"/> makes now (Tainted Field: "WB" with a Swamp): WUBRGC letters or "*", ""
+    /// while no condition holds. More than one mana ("CC") is in <see cref="InsteadUnits"/> too. Worked out by Rules.RefreshGrants.</summary>
+    public string IfMana = "";
     /// <summary>Another card gives it devoid (Slivdrazi Monstrosity). Worked out by Rules.RefreshGrants.</summary>
     public bool GrantedDevoid;
 

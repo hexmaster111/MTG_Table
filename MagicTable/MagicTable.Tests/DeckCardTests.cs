@@ -41,6 +41,7 @@ public class DeckCardTests
         Assert.Empty(Gaps("Blasphemous Act"));
         Assert.Empty(Gaps("Forest")); // reminder text only
         Assert.Empty(Gaps("Land", "{T}: Add {W}, {U}, or {B}."));
+        Assert.Empty(Gaps("Land", "{T}: Add {B}.\n{T}: Add {R}. Activate only if you control a Swamp or a Mountain.")); // Blazemire Verge
         Assert.Empty(Gaps("Creature — Elf", "First strike, protection from red"));
         Assert.Empty(Gaps("Creature — Elf", "If an opponent controls an Island and you control a Forest, you may cast this spell without paying its mana cost.")); // Rushwood Legate
     }
@@ -85,6 +86,9 @@ public class DeckCardTests
         "~ {T}: Add X mana of any one color, where X is the greatest toughness among other creatures you control.")]
     [InlineData("Creature — Elf", "{T}: Add X {G} or X {W}, where X is the number of other creatures you control.",
         "! {T}: Add X {G} or X {W}, where X is the number of other creatures you control.")]
+    // A condition that isn't understood; and more mana than another ability, of another color.
+    [InlineData("Land", "{T}: Add {C}.\n{T}: Add {W} or {B}. Activate only if you control a Swamp named Bob.", "~ {T}: Add {W} or {B}. Activate only if you control a Swamp named Bob.")]
+    [InlineData("Land", "{T}: Add {C}.\n{T}: Add {G}{G}. Activate only if you control a Forest.", "~ {T}: Add {G}{G}. Activate only if you control a Forest.")]
     [InlineData("Land", "{T}: Add {U}. If you played a land this turn, add {B} instead.", "~ {T}: Add {U}. If you played a land this turn, add {B} instead.")]
     [InlineData("Land", "{T}: Add {C}. If you control creatures named Mine Worker and Power Plant Worker, add {C}{C}{C} instead.", "~ {T}: Add {C}. If you control creatures named Mine Worker and Power Plant Worker, add {C}{C}{C} instead.")]
     [InlineData("Artifact", "{1}, {T}, Discard a card: Add {B}{G}.", "~ {1}, {T}, Discard a card: Add {B}{G}.")]

@@ -9,7 +9,25 @@
   },
   "rules": {
     "type": "Land",
-    "produces": "WBC",
-    "colors": ""
+    "produces": "C",
+    "colors": "",
+    "manaIf": [
+      {
+        "line": "{T}: Add {W} or {B}. Activate only if you control a Swamp.",
+        "mana": "WB",
+        "units": "",
+        "condition": {
+          "kind": "control",
+          "filter": {
+            "types": [
+              "Swamp"
+            ],
+            "noneOf": [],
+            "colors": "",
+            "notColors": ""
+          }
+        }
+      }
+    ]
   }
 }
