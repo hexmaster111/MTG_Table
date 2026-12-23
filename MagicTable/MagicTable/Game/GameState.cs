@@ -555,6 +555,10 @@ public sealed class GameState
     /// once for all the cards together (cleared by <see cref="Rules.Snapshot"/>).</summary>
     public HashSet<(int CardId, int Ability)> TriggeredTogether = [];
 
+    /// <summary>Spells put into a hand as they resolved, in this action (<see cref="Buybacks"/>): they waited in the graveyard,
+    /// but went from the stack, so they didn't leave a graveyard.</summary>
+    public HashSet<int> FromStack = [];
+
     /// <summary>The last spell cast, when it was a permanent (it goes straight onto the battlefield): a counterspell
     /// cast right after it can still counter it (Overwhelming Intellect). Null after any other spell.</summary>
     public int? LastPermanentCast;

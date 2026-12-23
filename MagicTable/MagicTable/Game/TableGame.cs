@@ -55,6 +55,7 @@ public record CardView(
     string[]? Keywords = null, // battlefield: every keyword it has now ("flying", "first", "deathtouch"), granted ones too
     int? AttackWalker = null, // in combat: the planeswalker it attacks (of AttackTarget), while that is still on the battlefield
     string? KickerExtra = null, // its kicker's cost that isn't mana ("Return a land you control to its owner's hand"; hidden cards: null)
+    bool Buyback = false, // the kicker is a buyback cost: paid, the card goes to its owner's hand as it resolves
     bool Gift = false, // the kicker is a gift ("Gift a card": KickerExtra), asked as a promise
     PreparedView? Prepare = null, // battlefield: its prepare spell, castable (a copy) while it is prepared
     FaceUpView[]? FaceUp = null, // battlefield, face down, for its controller: the ways to turn it face up by paying for it
@@ -745,6 +746,7 @@ public static class TableGame
                 .. (c.StaticTypes.Every && Rules.IsCreature(c) ? true : c.AllCreatureTypes) is { } all ? [all ? "allTypes" : "noTypes"] : Array.Empty<string>()] : null,
             controller != null && c.InCombat ? Rules.AttackedWalker(g, c)?.CardId : null,
             hidden ? null : KickerShown(g, c, controller)?.Extra,
+            !hidden && KickerShown(g, c, controller) is { Buyback: true },
             !hidden && KickerShown(g, c, controller) is { Gift: not null },
             controller is { } pc && !hidden ? PreparedOf(g, c, viewer, pc) : null,
             controller is { } fc && !hidden ? FaceUpOf(g, c, fc) : null,
@@ -858,7 +860,7 @@ public static class TableGame
     {
         if (Rules.KickerOf(g, c.Owner, c) is not { } k || g.Players.FirstOrDefault(p => p.Seat == c.Owner) is not { } p) return null;
         var baseCost = ManaPayment.Parse(Foretelling.CastCost(c) ?? c.Info.ManaCost ?? "", 0);
-        if (k.Extra != null && Rules.KickerExtraProblem(g, p, k) != null) return 0;
+        if (k.Extra != null && Rules.KickerExtraProblem(g, p, c, k) != null) return 0;
         var kick = ManaPayment.Parse(k.Cost, 0);
         if (kick.Generic + kick.Pips.Length == 0) return 1; // Chocobo Kick: no mana to pay for it
         var each = kick.Generic + kick.Pips.Length;

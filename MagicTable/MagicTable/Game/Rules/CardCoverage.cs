@@ -118,7 +118,8 @@ public static class CardCoverage
         if (Is(@"^(?:Mega)?morph\b")) return info.Morph != null;
         if (Is(@"^Suspend\b")) return info.Suspend != null;
         if (Is(@"^Escape—")) return info.Escape != null;
-        if (Is(@"^(?:Kicker|Multikicker|Replicate|Gift)\b")) return info.Kicker != null;
+        if (Is(@"^(?:Kicker|Multikicker|Replicate|Gift)\b")) return info.Kicker is { Buyback: false };
+        if (Is(@"^Buyback(?: \{|—)")) return info.Kicker is { Buyback: true };
         if (Is(@"^Affinity for\b")) return info.AffinityFor is { Loose: false };
         // How it may be cast.
         if (Is(@"^If you control a commander, you may cast this spell without paying its mana cost\.$")) return info.FreeIfCommander;

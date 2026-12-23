@@ -187,6 +187,7 @@ public sealed class EffectContext
 [JsonDerivedType(typeof(UnblockableEffect), "unblockable")]
 [JsonDerivedType(typeof(EachSearchEffect), "eachSearch")]
 [JsonDerivedType(typeof(IfKickedEffect), "ifKicked")]
+[JsonDerivedType(typeof(ForgoBuybackEffect), "forgoBuyback")]
 [JsonDerivedType(typeof(IfCastEffect), "ifCast")]
 [JsonDerivedType(typeof(GrantKeywordEffect), "grantKeyword")]
 [JsonDerivedType(typeof(GainKeywordsEffect), "gainKeywords")]

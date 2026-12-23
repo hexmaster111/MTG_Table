@@ -243,4 +243,7 @@ public sealed record KickerInfo(string Cost, bool Multi)
 
     /// <summary>Replicate: a copy of the spell for each time it was paid (a token, for a permanent spell).</summary>
     public bool Replicate { get; init; }
+
+    /// <summary>Buyback: paid, the card goes to its owner's hand as the spell resolves (<see cref="Buybacks"/>); it isn't "kicked".</summary>
+    public bool Buyback { get; init; }
 }

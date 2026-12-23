@@ -1230,7 +1230,7 @@ public record RemoveBoostAction(int CardId, int Index) : GameAction
 /// </summary>
 /// <param name="X">The value of {X} in the cost.</param>
 /// <param name="Suspend">Suspend it instead of casting it (cards with no mana cost, like Mox Tantalite, always are).</param>
-/// <param name="Kicks">Times its kicker cost is paid too (0 or 1; multikicker any).</param>
+/// <param name="Kicks">Times its kicker or buyback cost is paid too (0 or 1; multikicker any).</param>
 /// <param name="PayCost">Pay its mana cost even when Darksteel Monolith could make it free (keeping that for later).</param>
 /// <param name="Half">Split card (Find // Finality): 1 casts the second half instead of the first. A prepared creature
 /// on the battlefield: 1 casts a copy of its prepare spell (<see cref="Preparing"/>).</param>
@@ -1338,7 +1338,7 @@ public record CastAction(int CardId, int X = 0, bool Suspend = false, int Kicks 
             throw new GameRuleException(Strings.Get("error.cast.kicker", new { card = name }));
         if (kicks > 0) manaCost += string.Concat(Enumerable.Repeat(kicker!.Cost, kicks));
         // Chocobo Kick: "Kicker—Return a land you control to its owner's hand": there must be one to return.
-        if (kicks > 0 && Rules.KickerExtraProblem(g, p, kicker!) is { } extraProblem) throw new GameRuleException(extraProblem);
+        if (kicks > 0 && Rules.KickerExtraProblem(g, p, card, kicker!) is { } extraProblem) throw new GameRuleException(extraProblem);
         var tax = zone == Zone.Command && card.IsCommander ? card.TimesCast * CommanderTaxAction.PerCast : 0;
         var cost = ManaPayment.Parse(manaCost, x).Plus(tax);
         // Stolen Strategy: "you may spend mana as though it were mana of any color to cast those spells".
@@ -1382,14 +1382,15 @@ public record CastAction(int CardId, int X = 0, bool Suspend = false, int Kicks 
         var name = card.Id.Name;
         // Replicate (Hatchery Sliver): a copy for each time it was paid, not kicked.
         var replicate = Kicks > 0 && Rules.KickerOf(g, Seat, card) is { Replicate: true };
-        card.Kicked = replicate ? 0 : Kicks;
+        var buyback = Kicks > 0 && Rules.KickerOf(g, Seat, card) is { Buyback: true };
+        card.Kicked = replicate || buyback ? 0 : Kicks;
         if (zone == Zone.Graveyard)
         {
             p.GraveyardUseTurn = g.Turn;
             if (card.Info.Flashback == null && Rules.GraveyardCastSource(g, Seat, card, true) is { } allowedBy)
                 g.Notes.Add(Strings.Get("log.rules.castFromGraveyard", new { source = allowedBy }));
         }
-        if (Kicks > 0) g.Notes.Add(Strings.Get(replicate ? "log.rules.replicated" : Kicks == 1 ? "log.rules.kicked" : "log.rules.kickedTimes", new { n = Kicks }));
+        if (Kicks > 0) g.Notes.Add(Strings.Get(replicate ? "log.rules.replicated" : buyback ? "log.rules.buyback" : Kicks == 1 ? "log.rules.kicked" : "log.rules.kickedTimes", new { n = Kicks }));
         if (Half == 1) g.Notes.Add(Strings.Get("log.rules.castHalf", new { half = HalfName(card, 1) }));
 
         card.CastX = X;
@@ -1451,7 +1452,7 @@ public record CastAction(int CardId, int X = 0, bool Suspend = false, int Kicks 
             new MoveAction(CardId, exiled ? Zone.Exile : Zone.Graveyard) { Seat = Seat, Casting = true }.Apply(g);
             g.Played = new PlayedCards(Seat, [shown], ++g.RevealCount, "cast");
             g.LastPermanentCast = null;
-            Rules.SpellCast(g, Seat, card, X);
+            Rules.SpellCast(g, Seat, card, X, buyback);
             if (replicate) for (var k = 0; k < Kicks; k++) Rules.SpellCast(g, Seat, card, X);
             Rules.Cast(g, card, p);
             Rules.ManaSpentOn(g, card, p, plan.Payment);

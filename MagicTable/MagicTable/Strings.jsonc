@@ -254,6 +254,7 @@
     "cast.askHalf": "Cast which half of {card}?",
     "cast.askKick": "Kick {card}? (+{cost})",
     "cast.askGift": "Promise an opponent a gift for {card}? ({cost})",
+    "cast.askBuyback": "Pay buyback for {card}? (+{cost}, it returns to your hand as it resolves)",
     "cast.askKicks": "Kick {card} how many times? (+{cost} each)",
     "cast.askReplicate": "Replicate {card} how many times? (+{cost} each, a copy for each)",
     // Suspending a card from the hand (Mox Tantalite)
@@ -405,6 +406,8 @@
     "rules.escapeWhat": "{n} other cards to exile",
     // A kicker cost that isn't mana, paid as the spell is cast ("Kicker—Return a land you control to its owner's hand")
     "rules.kickerCost": "Kicker: {cost}",
+    // The same for a buyback cost ("Buyback—Sacrifice a land")
+    "rules.buybackCost": "Buyback: {cost}",
     // Explore, a nonland card was revealed: the question that waits for the creature's controller
     "rules.explore": "{creature} explores: put {card} back on top of your library or into your graveyard",
     "rules.exploreWhere": "where {card} goes",
@@ -1680,6 +1683,10 @@
     "rules.level": "level {n}",
     "log.rules.sagaDone": "{card} is done and sacrificed",
     "log.rules.kicked": "kicked",
+    // Buyback: paid as it is cast; then as the spell resolves
+    "log.rules.buyback": "buyback paid",
+    "log.rules.boughtBack": "{card} returned to {player}'s hand (buyback)",
+    "log.rules.buybackForgone": "{card}'s buyback wasn't paid",
     // A kicker cost paid in life (Phyrexian Scuta: "Kicker—Pay 3 life")
     "log.rules.paidLife": "{player} paid {n} life",
     // A Vehicle crewed: an artifact creature until end of turn
@@ -2144,6 +2151,9 @@
     // Cast: kicked, but the kicker's other cost can't be paid ("Return a land you control to its owner's hand")
     "error.cast.afterCombatDamage": "{card} can only be cast before the combat damage step",
     "error.cast.kickerExtra": "Can't kick it: {cost}",
+    "error.cast.buybackExtra": "Can't pay its buyback: {cost}",
+    // Resolving a spell before its buyback's other cost was picked ("Buyback: Sacrifice a land")
+    "error.rules.buybackFirst": "First pay for {card} ({cost})",
     // Cast: a land on someone else's turn
     "error.cast.landNotYourTurn": "Lands can only be played on your own turn. Use Play to put it out anyway.",
     // Cast: second land this turn

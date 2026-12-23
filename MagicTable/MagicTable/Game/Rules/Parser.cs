@@ -324,6 +324,10 @@ public static partial class Parser
                 // "Kicker—Return a land you control to its owner's hand", "Kicker—{2}{R}, Sacrifice a land", "Kicker—Pay 3 life".
                 if (Regex.Match(line, @"^Kicker—(?:(?<mana>(?:\{[^}]+\})+), )?(?<extra>.+?)\.?$") is { Success: true } xk && KickerExtra(xk.Groups["extra"].Value) is { } xki)
                     kicker = xki with { Cost = xk.Groups["mana"].Value };
+                // "Buyback {3}", "Buyback—Sacrifice a land", "Buyback—Discard two cards". (Not with a kicker too: one extra cost a card.)
+                if (kicker == null && Regex.Match(line, @"^Buyback(?: (?<mana>(?:\{[^}]+\})+)|—(?<extra>.+?)\.?)$") is { Success: true } bb
+                    && (bb.Groups["mana"].Success ? new KickerInfo(bb.Groups["mana"].Value, false) : KickerExtra(bb.Groups["extra"].Value)) is { } bbi)
+                    kicker = bbi with { Buyback = true };
                 // Gift: "Gift a card": promising it is a free kicker.
                 if (Regex.Match(line, @"^Gift (?:a|an) (?<g>card|Food|Treasure|tapped Fish|Octopus)\b") is { Success: true } gf)
                     kicker = new KickerInfo("", false)
@@ -765,11 +769,14 @@ public static partial class Parser
     /// <summary>Crew N: tap any number of other untapped creatures you control with total power N or more; the Vehicle
     /// becomes an artifact creature until end of turn.</summary>
     /// <summary>A kicker cost that isn't mana: "Return a land you control to its owner's hand", "Sacrifice two lands",
-    /// "Pay 3 life". Null if not understood.</summary>
+    /// "Discard two cards", "Pay 3 life". Null if not understood.</summary>
     private static KickerInfo? KickerExtra(string extra)
     {
         if (Regex.Match(extra, @"^Pay (?<n>\d+) life$") is { Success: true } pl)
             return new KickerInfo("", false) { Extra = extra, ExtraLife = int.Parse(pl.Groups["n"].Value) };
+        if (Regex.Match(extra, @"^Discard (?<n>a|one|two|three) cards?$") is { Success: true } dc && Number(dc.Groups["n"].Value) is { } dn)
+            return new KickerInfo("", false)
+                { Extra = extra, ExtraPick = new ChoiceSpec(ChoiceKind.Card, "discard " + extra["Discard ".Length..], CardFilter.Any, Zone.Hand, Whose.You, dn, dn) };
         var m = Regex.Match(extra, @"^(?<v>Return|Sacrifice) (?<n>a|an|one|two|three) (?<f>[\w ]+?)(?: you control)?(?<hand> to its owner's hand| to their owners' hands)?$");
         if (!m.Success || m.Groups["v"].Value == "Return" && !m.Groups["hand"].Success || Number(m.Groups["n"].Value) is not { } n) return null;
         if (CardFilter.Parse(m.Groups["f"].Value) is not { Loose: false } f) return null;

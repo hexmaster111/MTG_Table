@@ -18,6 +18,9 @@ public sealed record PendingTrigger(int Id, int Seat, int SourceCardId, string N
     /// <summary>Imp's Mischief: another player picks its targets (and resolves it); it stays <see cref="Seat"/>'s.</summary>
     public int? Chooser { get; init; }
 
+    /// <summary>A spell cast with its buyback paid (not a copy of it): see <see cref="Buybacks"/>.</summary>
+    public bool Buyback { get; init; }
+
     /// <summary>An ability the card had from another card (<see cref="GameCard.Granted"/>) as it triggered.</summary>
     public Ability? Extra { get; init; }
 
@@ -1058,10 +1061,10 @@ public static partial class Rules
 
     /// <summary>A kicker cost that isn't mana (Chocobo Kick: "Return a land you control to its owner's hand"): why
     /// <paramref name="p"/> can't pay it now, or null.</summary>
-    public static string? KickerExtraProblem(GameState g, GamePlayer p, KickerInfo k) =>
-        k.ExtraPick is { } pick && p.Battlefield.Count(c => !c.FaceDown && pick.Filter.Matches(c)) < pick.Min
+    public static string? KickerExtraProblem(GameState g, GamePlayer p, GameCard card, KickerInfo k) =>
+        k.ExtraPick is { } pick && p.Cards(pick.Zone).Count(c => c != card && !c.FaceDown && pick.Filter.Matches(c)) < pick.Min
             || k.ExtraLife > 0 && p.Life < k.ExtraLife
-            ? Strings.Get("error.cast.kickerExtra", new { cost = k.Extra }) : null;
+            ? Strings.Get(k.Buyback ? "error.cast.buybackExtra" : "error.cast.kickerExtra", new { cost = k.Extra }) : null;
 
     /// <summary>Pays a kicker cost that isn't mana: the life now; the permanents to return or sacrifice are picked
     /// right away, before the spell resolves (it waits for that pick).</summary>
@@ -1095,8 +1098,10 @@ public static partial class Rules
             else if (!IsInstantOrSorcery(card)) GiveGift(g, p.Seat, card);
         }
         if (k.ExtraPick is not { } pick) return;
-        Effect pay = k.ExtraReturn ? new MoveEffect(new CardRef(0), Zone.Hand) : new SacrificeEffect(new CardRef(0));
-        Custom(g, p.Seat, card, new Ability(AbilityKind.Triggered, Strings.Get("rules.kickerCost", new { cost = k.Extra }), [pay], true, [pick]));
+        Effect pay = k.ExtraReturn ? new MoveEffect(new CardRef(0), Zone.Hand)
+            : pick.Zone == Zone.Hand ? new DiscardChosenEffect(0) : new SacrificeEffect(new CardRef(0));
+        Custom(g, p.Seat, card, new Ability(AbilityKind.Triggered, Strings.Get(k.Buyback ? "rules.buybackCost" : "rules.kickerCost", new { cost = k.Extra }), [pay], true, [pick])
+            { OnSkip = k.Buyback ? [new ForgoBuybackEffect()] : null });
     }
 
     /// <summary>Why <paramref name="blocker"/> can't block <paramref name="attacker"/>, or null: "can't be blocked this
@@ -1241,6 +1246,7 @@ public static partial class Rules
     public static Before Snapshot(GameState g)
     {
         g.TriggeredTogether.Clear();
+        g.FromStack.Clear();
         return new(
             g.Players.SelectMany(p => p.Battlefield).Where(c => !c.Tapped).Select(c => c.CardId).ToHashSet(),
             g.Players.SelectMany(p => p.Battlefield).Where(c => c.FaceDown).Select(c => c.CardId).ToHashSet(),
@@ -1258,7 +1264,7 @@ public static partial class Rules
             if (before.Life?.GetValueOrDefault(p.Seat, p.Life) is { } was && p.Life < was) p.Stats.LifeLost += was - p.Life;
         RefreshGrants(g);
         foreach (var p in g.Players)
-            if (before.Graveyards?.GetValueOrDefault(p.Seat) is { Count: > 0 } was && was.Any(id => !p.Graveyard.Any(c => c.CardId == id)))
+            if (before.Graveyards?.GetValueOrDefault(p.Seat) is { Count: > 0 } was && was.Any(id => !g.FromStack.Contains(id) && !p.Graveyard.Any(c => c.CardId == id)))
                 TurnEvent(g, TriggerEvent.LeavesGraveyard, p.Seat);
         foreach (var p in g.Players)
         foreach (var c in p.Battlefield.ToList())
@@ -1588,14 +1594,14 @@ public static partial class Rules
     }
 
     /// <summary>A spell was cast: its effects wait for the caster to pick targets and resolve it.</summary>
-    public static void SpellCast(GameState g, int seat, GameCard card, int x)
+    public static void SpellCast(GameState g, int seat, GameCard card, int x, bool buyback = false)
     {
         var i = Array.FindIndex(card.Info.Abilities, a => a.Kind == AbilityKind.Spell);
         if (i < 0) return;
         // Storm: a copy for each spell cast before it this turn (counted before this one is).
         var copies = card.Info.Keywords.Contains("storm") ? g.Players.Sum(p => p.CreatureSpellsThisTurn + p.OtherSpellsThisTurn) : 0;
         for (var k = 0; k <= copies; k++)
-            g.Pending.Add(new PendingTrigger(g.NextPendingId++, seat, card.CardId, card.Id.Name, card.Info, i, null, x));
+            g.Pending.Add(new PendingTrigger(g.NextPendingId++, seat, card.CardId, card.Id.Name, card.Info, i, null, x) { Buyback = buyback && k == 0 });
         if (copies > 0) g.Notes.Add(Strings.Get("log.rules.storm", new { card = card.Id.Name, n = copies }));
     }
 
@@ -1774,6 +1780,8 @@ public static partial class Rules
         // hand, countered by hand) is still allowed for any of them.
         if (!skip && Above(g, p) is { } top)
             throw new GameRuleException(Strings.Get("error.stack.notTop", new { card = p.Name, top = top.Name }));
+        if (!skip && Buybacks.Unpaid(g, p) is { } unpaid)
+            throw new GameRuleException(Strings.Get("error.rules.buybackFirst", new { card = p.Name, cost = unpaid.Of.Text }));
         var chooser = g.Name(seat);
         seat = p.Seat; // Imp's Mischief: picked by another player, still its controller's
         var ab = p.Of;
@@ -1791,6 +1799,8 @@ public static partial class Rules
         if (skip || !ab.Supported)
         {
             g.Pending.Remove(p);
+            // Done by hand: it resolved. (Skipping one the game can do: it was countered, or has no target.)
+            if (!ab.Supported) Buybacks.Resolved(g, p);
             SagaDone(g, p.SourceCardId);
             return Strings.Get(ab.Supported ? "log.rules.skipped" : "log.rules.byHand", new { player = name, card = p.Name });
         }
@@ -1804,7 +1814,7 @@ public static partial class Rules
         // Gift: the opponent gets it first.
         if (ab.Kind == AbilityKind.Spell && p.Custom == null && source.Kicked > 0 && source.Info.Kicker?.Gift != null) GiveGift(g, seat, source);
         if (ab.OnceIfDone && p.Custom == null && g.TryFind(p.SourceCardId) is { } od) od.Card.OnceTurns[p.Ability] = g.Turn;
-        var targets = Run(g, seat, source, ab, picked, seed, p.X, p.EventCardId, p.EventSeat, p.Turn);
+        var targets = Run(g, seat, source, ab, picked, seed, p.X, p.EventCardId, p.EventSeat, p.Turn, () => Buybacks.Resolved(g, p));
         // Paradigm: "After you first resolve a spell with this name, ...".
         if (ab.Kind == AbilityKind.Spell && p.Custom == null && source.Info.Keywords.Contains("paradigm") && g.TryFind(source.CardId) is { Zone: Zone.Exile }
             && g.Player(seat) is var pp && !pp.Paradigms.Any(id => g.TryFind(id)?.Card.Id.Name == source.Id.Name))
@@ -2074,7 +2084,7 @@ public static partial class Rules
     }
 
     /// <summary>Run the effects; returns the " → targets" part of the log.</summary>
-    private static string Run(GameState g, int seat, GameCard source, Ability ab, int[][] picked, int seed, int x, int? eventCard, int? eventSeat = null, int turn = 0)
+    private static string Run(GameState g, int seat, GameCard source, Ability ab, int[][] picked, int seed, int x, int? eventCard, int? eventSeat = null, int turn = 0, Action? resolved = null)
     {
         var targets = TargetsText(g, seat, source, ab, picked); // before anything moves
         // Diffusion Sliver: targeting an opponent's Sliver costs {2} more, or it is countered.
@@ -2093,6 +2103,7 @@ public static partial class Rules
         var ctx = new EffectContext { G = g, Seat = seat, Source = source, Answers = picked, Seed = seed, X = x, EventCardId = eventCard, EventSeat = eventSeat,
             TriggerTurn = turn == 0 ? g.Turn : turn };
         ctx.Run(ab.Effects);
+        resolved?.Invoke(); // not when it was countered above
         CheckDeaths(g, ctx.Touched);
         return targets;
     }

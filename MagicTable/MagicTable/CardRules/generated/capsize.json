@@ -50,6 +50,10 @@
       "buyback"
     ],
     "colors": "U",
-    "manaValue": 3
+    "manaValue": 3,
+    "kicker": {
+      "cost": "{3}",
+      "buyback": true
+    }
   }
 }

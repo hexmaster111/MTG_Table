@@ -49,6 +49,8 @@ public class DeckCardTests
     [InlineData("Creature — Elf", "Evoke—Celebrate an opponent.", "! Evoke—Celebrate an opponent.")]
     [InlineData("Creature — Elf", "Morph—Discard a card.", "! Morph—Discard a card.")]
     [InlineData("Creature — Elf", "Morph {X}{B}{B}", "! Morph {X}{B}{B}")]
+    [InlineData("Instant", "Buyback—Pay 3 life, Discard a card at random.\nDraw a card.", "~ Buyback—Pay 3 life, Discard a card at random.")]
+    [InlineData("Instant", "Kicker {2}\nBuyback {4}\nDraw a card.", "! Buyback {4}")]
     [InlineData("Creature — Elf", "Opponent dredge 4", "! Opponent dredge 4")]
     [InlineData("Creature — Elf", "Made-up keyword", "! Made-up keyword")]
     [InlineData("Land", "{T}, Sacrifice a creature: Add {B}{B}. Spend this mana only to cast Elf spells.", "! {T}, Sacrifice a creature: Add {B}{B}. Spend this mana only to cast Elf spells.")]
