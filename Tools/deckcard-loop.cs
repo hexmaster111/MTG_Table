@@ -31,7 +31,7 @@ Directory.SetCurrentDirectory(root);
 var max = int.MaxValue;
 string? model = null, first = null, replay = null;
 bool dryRun = false, verbose = false;
-var maxUsage = 80.0;
+var maxUsage = 90.0;
 for (var i = 0; i < args.Length; i++)
 {
     switch (args[i])
