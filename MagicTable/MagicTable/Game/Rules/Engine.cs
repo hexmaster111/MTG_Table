@@ -552,7 +552,7 @@ public static partial class Rules
     }
 
     /// <summary>Generic mana a spell costs less: Foundry Inspector, Cloud Key, affinity for artifacts (its own or
-    /// Mycosynth Golem's).</summary>
+    /// Mycosynth Golem's), undaunted.</summary>
     public static int CostReduction(GameState g, GamePlayer p, GameCard card)
     {
         var n = 0;
@@ -570,6 +570,8 @@ public static partial class Rules
         if (card.Info.AffinityFor is { } aff) n += p.Battlefield.Count(c => !c.FaceDown && aff.Matches(c));
         else if (card.Info.Keywords.Contains("affinity") || StaticsOf<AffinityGrantEffect>(p).Any(e => e.Filter.Matches(card)))
             n += p.Battlefield.Count(c => c.Type.Contains("Artifact"));
+        // Undaunted: {1} less for each opponent still in the game.
+        if (card.Info.Keywords.Contains("undaunted")) n += g.Players.Count(q => q != p && !q.Lost);
         return n;
     }
 

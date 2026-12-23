@@ -256,6 +256,8 @@ internal static class TestCards
             "Exile X target creatures. For each creature exiled this way, its controller creates a 2/2 green Boar creature token."),
         ["Cursed Windbreaker"] = Card("Cursed Windbreaker", "normal", "{2}{U}", 3, "Artifact — Equipment", "U", null, null, null,
             "When this Equipment enters, manifest dread, then attach this Equipment to that creature. (Look at the top two cards of your library. Put one onto the battlefield face down as a 2/2 creature and the other into your graveyard. Turn it face up any time for its mana cost if it's a creature card.)\nEquipped creature has flying.\nEquip {3}"),
+        ["Curtains' Call"] = Card("Curtains' Call", "normal", "{5}{B}", 6, "Instant", "B", null, null, null,
+            "Undaunted (This spell costs {1} less to cast for each opponent.)\nDestroy two target creatures."),
         ["Cut // Ribbons"] = Card("Cut // Ribbons", "aftermath", "{1}{R} // {X}{B}{B}", 4, "Sorcery // Sorcery", "R", null, null, null,
             "Cut deals 4 damage to target creature.\n—\nAftermath (Cast this spell only from your graveyard. Then exile it.)\nEach opponent loses X life."),
         ["Darksteel Ingot"] = Card("Darksteel Ingot", "normal", "{3}", 3, "Artifact", "", null, null, null,

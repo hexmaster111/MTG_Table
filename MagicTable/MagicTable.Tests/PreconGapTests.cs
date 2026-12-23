@@ -124,4 +124,39 @@ public class PreconGapTests
         Assert.Equal(8, t.Power(baloth));
         Assert.True(Rules.HasKeyword(t.G, baloth, "trample"));
     }
+
+    /// <summary>Undaunted: {1} less for each opponent, counting only those still in the game, and never less colored mana.</summary>
+    [Theory]
+    [InlineData(false, false, 5)]
+    [InlineData(true, false, 4)]
+    [InlineData(true, true, 5)]
+    public void Undaunted_CostsOneLessForEachOpponentInTheGame(bool threePlayers, bool oneLost, int lands)
+    {
+        var t = new TestGame(["Curtains' Call"], ["Grizzly Bears", "Serra Angel"], threePlayers ? [] : null);
+        var bears = t.Play(t.B, "Grizzly Bears");
+        var angel = t.Play(t.B, "Serra Angel");
+        if (oneLost) t.C.Lost = true;
+        // One Swamp for the {B}, and one land too few in all.
+        t.Play(t.A, "Swamp");
+        for (var i = 0; i < lands - 2; i++) t.Play(t.A, "Plains");
+        Assert.Throws<GameRuleException>(() => t.Cast(t.A, "Curtains' Call"));
+        t.Play(t.A, "Island");
+        t.Cast(t.A, "Curtains' Call");
+        Assert.Equal(lands, t.A.Battlefield.Count(c => c.Tapped));
+        t.Resolve(t.PendingFor(t.A), TestGame.Pick(bears, angel));
+        Assert.Equal(Zone.Graveyard, t.ZoneOf(bears));
+        Assert.Equal(Zone.Graveyard, t.ZoneOf(angel));
+    }
+
+    [Fact]
+    public void Undaunted_StillNeedsTheColoredMana()
+    {
+        var t = new TestGame(["Curtains' Call"], [], []);
+        for (var i = 0; i < 4; i++) t.Play(t.A, "Plains");
+        for (var i = 0; i < 2; i++) t.Play(t.A, "Island");
+        Assert.Throws<GameRuleException>(() => t.Cast(t.A, "Curtains' Call"));
+        t.Play(t.A, "Swamp");
+        t.Cast(t.A, "Curtains' Call");
+        Assert.Equal(4, t.A.Battlefield.Count(c => c.Tapped));
+    }
 }

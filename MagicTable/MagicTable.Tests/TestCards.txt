@@ -582,3 +582,4 @@ Malicious Eclipse
 Crypt Ghast
 Pontiff of Blight
 Blind Obedience
+Curtains' Call
