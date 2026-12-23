@@ -1747,6 +1747,7 @@
     "error.block.skulk": "{card} has skulk: creatures with greater power can't block it",
     "error.rules.entered2": "Only if two or more creatures entered the battlefield under your control this turn ({n} so far)",
     "error.rules.onceEachTurn": "{card}: only once each turn",
+    "error.rules.timesEachTurn": "{card}: no more than {n} times each turn",
     "error.rules.equalToughness": "The chosen creatures must all have the same toughness",
     "error.rules.oneGraveyard": "All of them from the same graveyard",
     "error.rules.differentCards": "The same card can't be picked twice",

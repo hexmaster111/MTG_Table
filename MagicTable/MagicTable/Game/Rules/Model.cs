@@ -469,6 +469,8 @@ public sealed record Ability(AbilityKind Kind, string Text, Effect[] Effects, bo
     /// <summary>"Activate only as a sorcery" ("sorcery"), "only during your turn" ("yourTurn"), "only if two or more
     /// creatures entered the battlefield under your control this turn" ("entered2").</summary>
     public string? OnlyIf { get; init; }
+    /// <summary>"Activate no more than twice each turn" (<see cref="GameCard.Activations"/> counts them); 0: any number.</summary>
+    public int MaxPerTurn { get; init; }
     /// <summary>Battle of Hoover Dam: works only when this mode was chosen as it entered.</summary>
     public string? RequiresMode { get; init; }
     /// <summary>A Class's: works only once the Class is this level or higher (the abilities after its "{cost}: Level N").
@@ -488,7 +490,7 @@ public sealed record Ability(AbilityKind Kind, string Text, Effect[] Effects, bo
     /// automatic payment uses these too (ManaPayment.PaidOptions).</summary>
     [JsonIgnore]
     public AddManaEffect? PaidMana =>
-        this is { Kind: AbilityKind.Activated, Supported: true, OnlyIf: null, FromHand: false, FromGraveyard: false, Effects: [.. var before, AddManaEffect { PerCounter: null } made] }
+        this is { Kind: AbilityKind.Activated, Supported: true, OnlyIf: null, MaxPerTurn: 0, FromHand: false, FromGraveyard: false, Effects: [.. var before, AddManaEffect { PerCounter: null } made] }
         && Cost is { Tap: true } && (Cost.Mana is { Length: > 0 } || Cost.TapOthers is { Filter.Loose: false, CrewPower: 0 }) && Cost.Mana?.Contains('X') != true
         && before.All(e => e is RecountXEffect) && Cost == new AbilityCost(Cost.Mana, true, 0, false, false, 0, TapOthers: Cost.TapOthers) ? made : null;
     /// <summary>An ability that taps the card only to add mana, whatever else it costs: <see cref="PaidMana"/>, and "{T},

@@ -26,16 +26,14 @@
             "who": {
               "self": true
             }
-          },
-          {
-            "effect": "byHand",
-            "text": "Activate no more than twice each turn."
           }
         ],
+        "supported": true,
         "choices": [],
         "cost": {
           "mana": "{R}"
-        }
+        },
+        "maxPerTurn": 2
       }
     ],
     "keywords": [

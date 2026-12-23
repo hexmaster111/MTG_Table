@@ -913,9 +913,17 @@ public static partial class Parser
             };
             effectText = effectText.Remove(ao.Index, ao.Length);
         }
+        // Pit Imp: "Activate no more than twice each turn."; Sewer Rats: "... three times each turn."
+        var maxPerTurn = 0;
+        if (Regex.Match(effectText, @"\s*Activate no more than (?:(?<twice>twice)|(?<n>\w+) times) each turn\.", RegexOptions.IgnoreCase) is { Success: true } nm
+            && (nm.Groups["twice"].Success ? 2 : Number(nm.Groups["n"].Value)) is > 0 and var most)
+        {
+            maxPerTurn = most;
+            effectText = effectText.Remove(nm.Index, nm.Length);
+        }
         var (effects, all, ok, optional, x) = Effects(effectText, self, choices.Count, choices);
         return new Ability(AbilityKind.Activated, line, effects, ok, all, cost, Optional: optional, XFrom: x)
-            { OnlyIf = onlyIf, FromGraveyard = effects.Any(e => e is ReturnSelfEffect or ReturnSelfToHandEffect) };
+            { OnlyIf = onlyIf, MaxPerTurn = maxPerTurn, FromGraveyard = effects.Any(e => e is ReturnSelfEffect or ReturnSelfToHandEffect) };
     }
 
     private static AbilityCost? Cost(string text, string self, List<ChoiceSpec> choices)

@@ -341,6 +341,8 @@ public sealed class GameCard
     public HashSet<int> GoadedBy = [];
     /// <summary>"Triggers only once each turn": ability index → turn it last triggered.</summary>
     public Dictionary<int, int> OnceTurns = [];
+    /// <summary>"Activate no more than twice each turn": ability index → the turn it was last activated and how often then.</summary>
+    public Dictionary<int, (int Turn, int Count)> Activations = [];
     /// <summary>Abilities other cards give it ("All Slivers have "..."", Sliver Gravemother's encore), after its own;
     /// and the mana they let it tap for ("*"). Worked out by Rules.RefreshGrants.</summary>
     public Ability[] Granted = [];
@@ -372,6 +374,7 @@ public sealed class GameCard
         c.BlockedBy = [..BlockedBy];
         c.CrewedBy = [..CrewedBy];
         c.OnceTurns = new(OnceTurns);
+        c.Activations = new(Activations);
         c.HitSeats = [..HitSeats];
         c.LastCounters = new(LastCounters);
         c.Imprinted = [.. Imprinted];
@@ -398,6 +401,7 @@ public sealed class GameCard
         HideawayCardId = null;
         CrewedByTurn = 0;
         ModesUsed.Clear();
+        Activations.Clear();
         TempKeywords.Clear();
         TempAbilities = [];
         PutBy = null;

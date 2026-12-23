@@ -1934,6 +1934,8 @@ public static partial class Rules
             case "once" when card.OnceTurns.GetValueOrDefault(index) == g.Turn:
                 throw new GameRuleException(Strings.Get("error.rules.onceEachTurn", new { card = card.Id.Name }));
         }
+        if (ab.MaxPerTurn > 0 && ActivatedThisTurn(g, card, index) >= ab.MaxPerTurn)
+            throw new GameRuleException(Strings.Get("error.rules.timesEachTurn", new { card = card.Id.Name, n = ab.MaxPerTurn }));
         if (cost.Tap && card.Tapped) throw new GameRuleException(Strings.Get("error.rules.tapped", new { card = card.Id.Name }));
         if (cost.TapHost)
         {
@@ -1972,6 +1974,10 @@ public static partial class Rules
         return (ab, payment);
     }
 
+    /// <summary>How often ability <paramref name="index"/> was activated this turn (counted only for <see cref="Ability.MaxPerTurn"/>).</summary>
+    private static int ActivatedThisTurn(GameState g, GameCard card, int index) =>
+        card.Activations.TryGetValue(index, out var done) && done.Turn == g.Turn ? done.Count : 0;
+
     public static string Activate(GameState g, int seat, int cardId, int index, int[][]? answers, int seed, int[]? sources = null, int xValue = 0)
     {
         var (_, _, card) = g.Find(cardId);
@@ -1992,6 +1998,7 @@ public static partial class Rules
         // "{X}: ...": the X paid.
         var x = cost.Mana?.Contains("{X}") == true ? Math.Max(0, xValue) : 0;
         if (ab.OnlyIf == "once") card.OnceTurns[index] = g.Turn;
+        if (ab.MaxPerTurn > 0) card.Activations[index] = (g.Turn, ActivatedThisTurn(g, card, index) + 1);
         if (ab.FromGraveyard) p.GraveyardUseTurn = g.Turn;
         // Geralf: "where X is the sacrificed creature's toughness": as it was before it went.
         // Altar of Dementia: "... power"; "... mana value".

@@ -356,4 +356,55 @@ public class ActivatedTests
         Assert.Contains(giant, t.B.Hand);
         Assert.Contains(mark, t.A.Hand);
     }
+
+    [Fact]
+    public void FireBellyChangeling_PumpsNoMoreThanTwiceEachTurn()
+    {
+        var t = new TestGame(["Fire-Belly Changeling", "Fire-Belly Changeling"], []);
+        t.TurnOf(t.A.Seat);
+        t.AllLands(t.A);
+        var one = t.Play(t.A, "Fire-Belly Changeling");
+        var two = t.Play(t.A, "Fire-Belly Changeling");
+        Assert.All(Rules.Abilities(one), a => Assert.True(a.Supported && a.ByHand == null));
+        t.Activate(one, "{R}");
+        t.Activate(one, "{R}");
+        Assert.Equal(3, t.Power(one));
+        var tapped = t.A.Battlefield.Count(c => c.Tapped);
+        Assert.Throws<GameRuleException>(() => t.Activate(one, "{R}"));
+        Assert.Equal(3, t.Power(one));
+        Assert.Equal(tapped, t.A.Battlefield.Count(c => c.Tapped)); // nothing paid
+
+        // Each has its own count.
+        t.Activate(two, "{R}");
+        Assert.Equal(2, t.Power(two));
+
+        // Again on the next turn, the opponent's too.
+        t.TurnOf(t.B.Seat);
+        t.UntapAll();
+        t.Activate(one, "{R}");
+        t.Activate(one, "{R}");
+        Assert.Throws<GameRuleException>(() => t.Activate(one, "{R}"));
+
+        // Back on the battlefield it is a new creature.
+        t.UntapAll();
+        t.MoveTo(t.A, one, Zone.Hand);
+        t.Play(t.A, one);
+        t.Activate(one, "{R}");
+        Assert.Equal(2, t.Power(one));
+    }
+
+    [Fact]
+    public void SewerRats_PumpsNoMoreThanThreeTimesEachTurn()
+    {
+        var t = new TestGame(["Sewer Rats"], []);
+        t.TurnOf(t.A.Seat);
+        t.AllLands(t.A);
+        var rats = t.Play(t.A, "Sewer Rats");
+        var life = t.A.Life;
+        for (var i = 0; i < 3; i++) t.Activate(rats, "{B}");
+        t.UntapAll();
+        Assert.Throws<GameRuleException>(() => t.Activate(rats, "{B}"));
+        Assert.Equal(4, t.Power(rats));
+        Assert.Equal(life - 3, t.A.Life);
+    }
 }
