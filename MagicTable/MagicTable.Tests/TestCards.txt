@@ -594,3 +594,8 @@ Dread Return
 Battle Screech
 Lava Dart
 Twinned Vision
+Deep Forest Hermit
+Blastoderm
+Parallax Wave
+Tidewalker
+Orcish Mine

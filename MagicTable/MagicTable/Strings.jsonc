@@ -1965,6 +1965,9 @@
     "log.rules.auraFell": "{card} went to the graveyard ({host} left)",
     // Animate Dead left the battlefield, so the creature it brought back is sacrificed
     "log.rules.sacrificedHost": "{card} was sacrificed ({source} left)",
+    // Vanishing and fading, each upkeep
+    "log.rules.countdown": "{card}: {kind} counter removed ({n} left)",
+    "log.rules.faded": "{card} was sacrificed (no {kind} counter left to remove)",
     "log.rules.cumulativeUnpaid": "{card} was sacrificed (cumulative upkeep not paid)",
     "log.rules.flipped": "coin flips: {won} won, {lost} lost",
     "log.rules.decayed": "{card} was sacrificed (decayed)",

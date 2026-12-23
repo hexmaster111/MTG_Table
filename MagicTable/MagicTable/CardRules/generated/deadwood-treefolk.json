@@ -17,6 +17,62 @@
     "manaCost": "{5}{G}",
     "abilities": [
       {
+        "kind": "static",
+        "text": "Vanishing 3",
+        "effects": [
+          {
+            "effect": "entersWithCounters",
+            "n": 3,
+            "kind": "time"
+          }
+        ],
+        "supported": true,
+        "choices": []
+      },
+      {
+        "kind": "triggered",
+        "text": "Vanishing 3",
+        "effects": [
+          {
+            "effect": "ifState",
+            "cond": {
+              "kind": "selfCounters",
+              "n": 1,
+              "counter": "time"
+            },
+            "then": [
+              {
+                "effect": "countdown",
+                "kind": "time"
+              }
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "upkeep",
+          "self": true,
+          "whose": "you"
+        }
+      },
+      {
+        "kind": "triggered",
+        "text": "Vanishing 3",
+        "effects": [
+          {
+            "effect": "sacrificeSelf"
+          }
+        ],
+        "supported": true,
+        "choices": [],
+        "trigger": {
+          "event": "lastCounterRemoved",
+          "self": true,
+          "counterKind": "time"
+        }
+      },
+      {
         "kind": "triggered",
         "text": "When this creature enters or leaves the battlefield, return another target creature card from your graveyard to your hand.",
         "effects": [],

@@ -17,7 +17,7 @@ public enum Whose { Any, You, Opponents }
 public enum TriggerEvent { Enters, Dies, Attacks, LeavesBattlefield, Upkeep, EndStep, Sacrificed, Created, Cast, CountersPut, Crime, Chapter,
     YouAttack, Exploits, Rolled, CombatDamagePlayer, EndCombat, DealsCombatDamage, LifeGained, DrawStep, BecomesTapped,
     Blocks, BecomesBlocked, TurnedFaceUp, Draws, Discards, Cycled, IsDealtDamage, DealsDamage,
-    MainPhase, BeginCombat, Monstrous, Graveyarded, PlayerAttacked, LevelUp, LeavesGraveyard, UpkeepPaid, UpkeepUnpaid, CoinWon, CoinLost, ManifestsDread, Explores, Foretells, ManaSpent }
+    MainPhase, BeginCombat, Monstrous, Graveyarded, PlayerAttacked, LevelUp, LeavesGraveyard, UpkeepPaid, UpkeepUnpaid, CoinWon, CoinLost, ManifestsDread, Explores, Foretells, ManaSpent, LastCounterRemoved }
 
 [JsonConverter(typeof(JsonStringEnumConverter<ChoiceKind>))]
 public enum ChoiceKind { Card, Player, AnyTarget, Library, Top, Spell, CreatureType, Color, Mode, Ability }
@@ -439,6 +439,8 @@ public sealed record TriggerSpec(TriggerEvent Event, bool Self, bool Others = fa
     /// <summary>Bloodline Pretender: "Whenever another creature you control of the chosen type enters": only a card of
     /// the type chosen for this one (<see cref="GameCard.ChosenMode"/>).</summary>
     public bool ChosenType { get; init; }
+    /// <summary>"When the last ore counter is removed from this" (<see cref="TriggerEvent.LastCounterRemoved"/>): "ore".</summary>
+    public string? CounterKind { get; init; }
     /// <summary>A Class's "When this Class becomes level N" (<see cref="TriggerEvent.LevelUp"/>): the level.</summary>
     public int? Level { get; init; }
 }

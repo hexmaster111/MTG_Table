@@ -563,6 +563,8 @@ public static partial class Parser
         if (InfectTrigger(when, self) is { } infect) return infect;
         if (Regex.IsMatch(when, $@"^When(?:ever)? (?:{self}'s cumulative upkeep is paid|you pay {self}'s cumulative upkeep)$")) return new(TriggerEvent.UpkeepPaid, true);
         if (Regex.IsMatch(when, $@"^When(?:ever)? a player doesn't pay {self}'s cumulative upkeep$")) return new(TriggerEvent.UpkeepUnpaid, true);
+        if ((m = Regex.Match(when, $@"^When the last (?<k>\S+) counter is removed from {self}$")).Success)
+            return new(TriggerEvent.LastCounterRemoved, true) { CounterKind = m.Groups["k"].Value };
         if ((m = Regex.Match(when, @"^Whenever you (?<r>win|lose) a coin flip$")).Success) return new(m.Groups["r"].Value == "win" ? TriggerEvent.CoinWon : TriggerEvent.CoinLost, true);
         // "Whenever you cast a spell from your graveyard", "Whenever you cast an instant or sorcery spell from your hand".
         if ((m = Regex.Match(when, @"^Whenever (?<who>you|an opponent|a player) casts? (?:a|an) (?:(?<f>.+?) )?spell(?<mv> with mana value \d+ or (?:less|greater))? from (?:your|their) (?<z>graveyard|hand)$")).Success

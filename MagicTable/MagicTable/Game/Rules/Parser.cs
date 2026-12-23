@@ -287,6 +287,13 @@ public static partial class Parser
                 line = line.Remove(cul.Index, cul.Length);
             }
 
+            if (Vanishing(line) is { } vanishing)
+            {
+                keywords.Add(line.Split(' ')[0].ToLowerInvariant());
+                abilities.AddRange(vanishing);
+                continue;
+            }
+
             // Keyword lines: "Flying, deathtouch", "Equip {1}", "Flashback {G}", "Cycling {2}".
             var kw = KeywordLine(line);
             if (kw != null)

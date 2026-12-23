@@ -565,7 +565,8 @@ public record CounterAction(int CardId, string Counter, int Delta) : GameAction
         if (name.Length is 0 or > 20) throw new GameRuleException(Strings.Get("error.counterName20"));
         if (Delta == 0) throw new GameRuleException(Strings.Get("error.nothingToChange"));
 
-        card.Counters[name] = card.Counters.GetValueOrDefault(name) + Delta;
+        var had = card.Counters.GetValueOrDefault(name);
+        card.Counters[name] = had + Delta;
         var opposite = name switch { "+1/+1" => "-1/-1", "-1/-1" => "+1/+1", _ => null };
         if (opposite != null && card.Counters.GetValueOrDefault(opposite) > 0 && card.Counters[name] > 0)
         {
@@ -575,6 +576,7 @@ public record CounterAction(int CardId, string Counter, int Delta) : GameAction
         }
         foreach (var k in card.Counters.Where(kv => kv.Value <= 0 && kv.Key != "loyalty").Select(kv => kv.Key).ToList())
             card.Counters.Remove(k);
+        Rules.CountersRemoved(g, card, name, had);
         // A planeswalker with no loyalty left goes to the graveyard.
         if (name == "loyalty") Rules.WalkersOutOfLoyalty(g);
 

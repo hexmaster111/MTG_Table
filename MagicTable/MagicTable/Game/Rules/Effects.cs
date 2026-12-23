@@ -328,6 +328,7 @@ public sealed class EffectContext
 [JsonDerivedType(typeof(NoteEffect), "note")]
 [JsonDerivedType(typeof(PayEffect), "pay")]
 [JsonDerivedType(typeof(CumulativeUpkeepEffect), "cumulativeUpkeep")]
+[JsonDerivedType(typeof(CountdownEffect), "countdown")]
 [JsonDerivedType(typeof(CumulativePayEffect), "cumulativePay")]
 [JsonDerivedType(typeof(CumulativeDeclineEffect), "cumulativeDecline")]
 [JsonDerivedType(typeof(FlipCoinEffect), "flipCoin")]
@@ -843,9 +844,11 @@ public record RemoveCountersAmongEffect(int N, string Kind) : Effect
         var left = N;
         foreach (var c in cards)
         {
-            var take = Math.Min(left, c.Counters[Kind]);
+            var had = c.Counters[Kind];
+            var take = Math.Min(left, had);
             c.Counters[Kind] -= take;
             if (c.Counters[Kind] == 0) c.Counters.Remove(Kind);
+            Rules.CountersRemoved(x.G, c, Kind, had);
             left -= take;
             if (left == 0) break;
         }

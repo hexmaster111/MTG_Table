@@ -2012,7 +2012,9 @@ public static partial class Rules
             var change = cost.IsLoyalty ? cost.Loyalty : -cost.RemoveCounters;
             // Innkeeper's Talent: a loyalty ability's + counters are put on by its controller too.
             if (change > 0) change = CountersMade(g, p, change, kind, seat);
-            card.Counters[kind] = card.Counters.GetValueOrDefault(kind) + change;
+            var had = card.Counters.GetValueOrDefault(kind);
+            card.Counters[kind] = had + change;
+            CountersRemoved(g, card, kind, had);
         }
         void ToGraveyard(int id) => new MoveAction(id, Zone.Graveyard) { Seat = seat }.Apply(g);
         if (ab.ModeOnce) card.ModesUsed.Add(index);
