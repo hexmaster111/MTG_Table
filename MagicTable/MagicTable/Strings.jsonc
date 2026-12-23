@@ -417,6 +417,16 @@
     "rules.exploreGraveyard": "into your graveyard",
     // Twists and Turns: scry 1 before a creature explores
     "rules.exploreScry": "Scry 1, then {card} explores",
+    // Two piles (Fact or Fiction): one player separates the cards, another chooses the pile for the hand
+    "rules.separate": "Separate the top {n} cards of {player}'s library into two piles",
+    "rules.separateFaceDown": "Separate the top {n} cards of {player}'s library into a face-up pile and a face-down pile",
+    "rules.firstPile": "the cards of the first pile (the rest are the other pile)",
+    "rules.faceUpPile": "the cards of the face-up pile (the rest are the face-down pile)",
+    "rules.choosePile": "Choose a pile: it goes into {player}'s hand, the other one into their graveyard",
+    "rules.choosePileBottom": "Choose a pile: it goes into {player}'s hand, the other one on the bottom of their library",
+    "rules.pileToHand": "the pile that goes into {player}'s hand",
+    "rules.emptyPile": "an empty pile",
+    "rules.faceDownPile": "{cards} face down",
     "rules.exploreScryWhat": "scry 1: the card to put on the bottom of your library",
     "rules.manifestDread": "Manifest dread: look at the top two cards of your library, manifest one of them and put the other into your graveyard",
     "rules.exploit": "Exploit: you may sacrifice a creature",
@@ -1170,6 +1180,7 @@
     // Cards just played, shown small to everyone
     "played.cast": "{name} cast {cards}",
     "played.hand": "{name} reveals their hand: {cards}",
+    "played.revealed": "{name} reveals {cards}",
     "played.exiled": "{name} exiled {cards} to play this turn",
 
     // ==== Phone: playing ====
@@ -1779,6 +1790,9 @@
     "log.rules.fogToYou": "all combat damage that would be dealt to {player} this turn is prevented",
     // Vigor: damage to another creature prevented, that many +1/+1 counters instead
     "log.rules.vigor": "{source}: damage to {card} prevented, {n} +1/+1 counters instead",
+    "log.rules.separated": "two piles: {first} | {second}",
+    "log.rules.tookPile": "{player} puts {hand} into their hand and {rest} into their graveyard",
+    "log.rules.tookPileBottom": "{player} puts {hand} into their hand and {rest} on the bottom of their library",
     "log.rules.revealedTop": "revealed {card}",
     // A triggered ability's "if ..." no longer holds as it resolves
     "log.rules.conditionGone": "{card}: its condition no longer holds",

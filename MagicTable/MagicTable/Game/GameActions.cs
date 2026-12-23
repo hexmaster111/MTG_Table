@@ -688,7 +688,7 @@ public record NextTurnAction : GameAction
         // What the player whose turn ends left waiting: they had their turn to do it (or did it by hand). What their
         // end step brought stays, to be done after.
         var endStep = g.Pending.Where(t => !g.WaitingBeforeEndStep.Contains(t.Id)).Select(t => t.Id).ToHashSet();
-        Rules.DeclineDredges(g, g.ActiveSeat, t => !endStep.Contains(t.Id));
+        Rules.DeclineQuestions(g, g.ActiveSeat, t => !endStep.Contains(t.Id));
         var left = g.Pending.RemoveAll(t => t.Seat == g.ActiveSeat && g.WaitingBeforeEndStep.Contains(t.Id));
         if (left > 0) g.Notes.Add(Strings.Plural("log.rules.dropped", left));
         g.Played = null;
@@ -1610,7 +1610,7 @@ public record LoseAction(int? Target = null, bool Lost = true, bool Concede = fa
         {
             // Nobody attacks a player who isn't there; what they had waiting goes away.
             foreach (var c in g.Players.SelectMany(q => q.Battlefield).Where(c => c.AttackTarget == p.Seat)) c.AttackTarget = null;
-            Rules.DeclineDredges(g, p.Seat, _ => true);
+            Rules.DeclineQuestions(g, p.Seat, _ => true);
             g.Pending.RemoveAll(t => (t.Chooser ?? t.Seat) == p.Seat);
             Leave(g, p);
         }

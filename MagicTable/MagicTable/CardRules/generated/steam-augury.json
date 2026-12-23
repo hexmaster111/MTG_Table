@@ -18,19 +18,28 @@
         "text": "Reveal the top five cards of your library and separate them into two piles. An opponent chooses one of those piles. Put that pile into your hand and the other into your graveyard.",
         "effects": [
           {
-            "effect": "byHand",
-            "text": "Reveal the top five cards of your library and separate them into two piles."
-          },
-          {
-            "effect": "byHand",
-            "text": "An opponent chooses one of those piles."
-          },
-          {
-            "effect": "byHand",
-            "text": "Put that pile into your hand and the other into your graveyard."
+            "effect": "piles",
+            "n": 5,
+            "restTo": "graveyard"
           }
         ],
-        "choices": []
+        "supported": true,
+        "choices": [
+          {
+            "kind": "player",
+            "prompt": "an opponent to choose a pile",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "opponents",
+            "min": 1,
+            "max": 1
+          }
+        ]
       }
     ],
     "colors": "UR",

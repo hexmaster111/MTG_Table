@@ -21,19 +21,29 @@
         "text": "When this creature enters, reveal the top five cards of your library. An opponent separates those cards into two piles. Put one pile into your hand and the other into your graveyard.",
         "effects": [
           {
-            "effect": "byHand",
-            "text": "reveal the top five cards of your library."
-          },
-          {
-            "effect": "byHand",
-            "text": "An opponent separates those cards into two piles."
-          },
-          {
-            "effect": "byHand",
-            "text": "Put one pile into your hand and the other into your graveyard."
+            "effect": "piles",
+            "n": 5,
+            "opponentSeparates": true,
+            "restTo": "graveyard"
           }
         ],
-        "choices": [],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "player",
+            "prompt": "an opponent to separate the cards",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "opponents",
+            "min": 1,
+            "max": 1
+          }
+        ],
         "trigger": {
           "self": true
         }

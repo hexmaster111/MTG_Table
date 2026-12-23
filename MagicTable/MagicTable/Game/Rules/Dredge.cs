@@ -20,7 +20,7 @@ public record DrawsEffect(Draws[] Left) : Effect
 
 /// <summary>The answer to "draw a card, or dredge?": the card picked is dredged; none (or skipped, or it can't be
 /// anymore) and the card is drawn. Then what waited for it in <see cref="Waiting"/>, the context of the ability that draws.</summary>
-public record DredgeEffect([property: JsonIgnore] EffectContext Waiting, Draws[] Left) : Effect
+public record DredgeEffect([property: JsonIgnore] EffectContext Waiting, Draws[] Left) : Effect, IHeldQuestion
 {
     public override void Apply(EffectContext x)
     {
@@ -112,10 +112,10 @@ public static partial class Rules
     }
 
     /// <summary>The questions <paramref name="seat"/> won't answer anymore (their turn is over, they are out of the
-    /// game): the cards are drawn, so that what waits for them (another player's Windfall) isn't lost.</summary>
-    public static void DeclineDredges(GameState g, int seat, Func<PendingTrigger, bool> which)
+    /// game): the cards are drawn (the first pile is taken), so that what waits for them (another player's Windfall) isn't lost.</summary>
+    public static void DeclineQuestions(GameState g, int seat, Func<PendingTrigger, bool> which)
     {
-        while (g.Pending.FirstOrDefault(t => t.Seat == seat && t.Custom?.Effects is [DredgeEffect] && which(t)) is { } t)
+        while (g.Pending.FirstOrDefault(t => t.Seat == seat && t.Custom?.Effects is [IHeldQuestion] && which(t)) is { } t)
             Resolve(g, seat, t.Id, null, skip: true, 0);
     }
 }

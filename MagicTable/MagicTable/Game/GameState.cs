@@ -523,7 +523,7 @@ public record GameSetup(GameFormat Format, int StartingLife, int StartingSeat, S
 public record RevealedCard(int Seat, GameCard Card, int Seq);
 
 /// <summary>Cards just played (cast) or exiled to be played, shown small to everyone until the active player does
-/// something else or the turn ends. <paramref name="Kind"/>: "cast" or "exiled".</summary>
+/// something else or the turn ends. <paramref name="Kind"/>: "cast", "exiled", "hand" or "revealed".</summary>
 public record PlayedCards(int Seat, GameCard[] Cards, int Seq, string Kind);
 
 /// <summary>The latest dice roll or coin flip, for the table to throw the dice from that player's side.
