@@ -161,6 +161,8 @@ public static partial class Rules
             var e = aura.Info.Abilities.Where(x => x.Kind == AbilityKind.Static).SelectMany(x => x.Effects).OfType<BecomeAttachedEffect>().First();
             var real = c.Real;
             (c.TrueInfo, c.Info, c.BecameBy) = (real, e.Become(real), aura.CardId);
+            c.AllCreatureTypes = null;
+            c.BasePt = null;
             c.TempKeywords.Clear();
             g.Notes.Add(e.Land ? Strings.Get("log.rules.becomesLand", new { card = c.Id.Name, aura = aura.Id.Name, types = e.Subtypes })
                 : Strings.Get("log.rules.becomes", new { card = c.Id.Name, aura = aura.Id.Name, power = e.Power, toughness = e.Toughness, types = e.Subtypes }));
@@ -173,7 +175,8 @@ public static partial class Rules
     public static void AddTypes(GameState g, GameCard c, string types, string colors)
     {
         if (g.TryFind(c.CardId) is not { Zone: Zone.Battlefield }) return;
-        if (types != "" && !HasSubtype(c, types.Trim())) c.ExtraTypes += (c.Type.Contains('—') ? " " : " — ") + types.Trim();
+        // Printed or added types only: one that is every creature type for now keeps this one afterwards.
+        if (types != "" && !Subtypes(c).Contains(types.Trim())) c.ExtraTypes += ((c.Info.Type + c.ExtraTypes).Contains('—') ? " " : " — ") + types.Trim();
         foreach (var col in colors) if (!(c.Info.Colors ?? "").Contains(col) && !c.ExtraColors.Contains(col)) c.ExtraColors += col;
     }
 
@@ -182,8 +185,8 @@ public static partial class Rules
             || c.Type.IndexOf('—') is var dash and >= 0 && c.Type[(dash + 1)..].Split(" // ")[0].Split(' ').Contains(type);
 
     /// <summary>Changeling (printed, or "gains all creature types"): it is every creature type.</summary>
-    public static bool IsChangeling(GameCard c) =>
-        c.Info.Keywords.Contains("changeling") || c.TempKeywords.Contains("changeling") || c.AnimatedKeywords.Contains("changeling");
+    public static bool IsChangeling(GameCard c) => c.AllCreatureTypes ??
+        (c.Info.Keywords.Contains("changeling") || c.TempKeywords.Contains("changeling") || c.AnimatedKeywords.Contains("changeling"));
 
     /// <summary>Creature types to choose from ("Choose a creature type"): those of the cards in the game the chooser can
     /// see, the ones on their battlefield first.</summary>
@@ -1197,10 +1200,10 @@ public static partial class Rules
         }
     }
 
-    /// <summary>Whether the two have a creature type in common. A face-down card has none.</summary>
+    /// <summary>Whether the two have a creature type in common. A face-down card has none of its own.</summary>
     public static bool SharesCreatureType(GameCard a, GameCard b)
     {
-        if (a.FaceDown || b.FaceDown) return false;
+        if (a.FaceDown && a.AllCreatureTypes != true || b.FaceDown && b.AllCreatureTypes != true) return false;
         if (IsChangeling(a) && IsChangeling(b)) return true;
         static IEnumerable<string> Types(GameCard c) => c.Type.IndexOf('—') is var dash and >= 0
             ? c.Type[(dash + 1)..].Split(" // ")[0].Split(' ').Where(CardFilter.IsCreatureType) : [];
@@ -2241,7 +2244,7 @@ public static partial class Rules
     /// <summary>Current power; null when not a number (*).</summary>
     public static int? Power(GameState g, GamePlayer controller, GameCard c)
     {
-        var printed = c.Animated != null ? c.AnimatedP.ToString() : CardInfo.Face(c.Info.Power, c.Transformed && c.Id.IsDoubleFaced);
+        var printed = c.BasePt is { } set ? set.P.ToString() : c.Animated != null ? c.AnimatedP.ToString() : CardInfo.Face(c.Info.Power, c.Transformed && c.Id.IsDoubleFaced);
         if (!int.TryParse(printed, out var pw))
         {
             if (BaseStat(g, controller, c, true) is not { } bp) return null;
@@ -2266,7 +2269,7 @@ public static partial class Rules
     /// <summary>Current toughness, with or without damage; null when not a number (*).</summary>
     public static int? Toughness(GameState g, GamePlayer controller, GameCard c, bool withDamage)
     {
-        var printed = c.Animated != null ? c.AnimatedT.ToString() : CardInfo.Face(c.Info.Toughness, c.Transformed && c.Id.IsDoubleFaced);
+        var printed = c.BasePt is { } set ? set.T.ToString() : c.Animated != null ? c.AnimatedT.ToString() : CardInfo.Face(c.Info.Toughness, c.Transformed && c.Id.IsDoubleFaced);
         if (!int.TryParse(printed, out var t))
         {
             if (BaseStat(g, controller, c, false) is not { } bt) return null;

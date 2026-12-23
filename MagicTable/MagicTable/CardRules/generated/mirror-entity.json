@@ -21,10 +21,38 @@
         "text": "{X}: Until end of turn, creatures you control have base power and toughness X/X and gain all creature types.",
         "effects": [
           {
-            "effect": "byHand",
-            "text": "Until end of turn, creatures you control have base power and toughness X/X and gain all creature types."
+            "effect": "basePt",
+            "who": {
+              "group": {
+                "types": [
+                  "creature"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              },
+              "groupWhose": "you"
+            },
+            "p": -1,
+            "t": -1
+          },
+          {
+            "effect": "creatureTypes",
+            "who": {
+              "group": {
+                "types": [
+                  "creature"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              },
+              "groupWhose": "you"
+            },
+            "all": true
           }
         ],
+        "supported": true,
         "choices": [],
         "cost": {
           "mana": "{X}"

@@ -713,8 +713,8 @@ public static class TableGame
             c.IsToken, c.Tapped, c.FaceDown || c.Foretold, c.Transformed, c.X, c.Y, c.Z,
             new Dictionary<string, int>(c.Counters),
             c.IsCommander, c.TimesCast * CommanderTaxAction.PerCast,
-            c.FaceDown ? (controller != null ? "2" : null) : unstationed ? null : CardInfo.Face(c.Info.Power, back),
-            c.FaceDown ? (controller != null ? "2" : null) : unstationed ? null : CardInfo.Face(c.Info.Toughness, back),
+            c.BasePt is { } bp ? bp.P.ToString() : c.FaceDown ? (controller != null ? "2" : null) : unstationed ? null : CardInfo.Face(c.Info.Power, back),
+            c.BasePt is { } bt ? bt.T.ToString() : c.FaceDown ? (controller != null ? "2" : null) : unstationed ? null : CardInfo.Face(c.Info.Toughness, back),
             c.Boosts.Select(b => new BoostView(b.Power, b.Toughness, b.SourceCardId,
                     b.SourceCardId is { } id ? Name(id) : null, Damage: b.Damage))
                 .Concat(controller is { } ctl && g.Players.FirstOrDefault(p => p.Seat == ctl) is { } cp
@@ -741,7 +741,8 @@ public static class TableGame
             cast?.Blocked, cast?.SplitBlocked, cast?.PayWith,
             c.Tapped && !hidden ? c.TappedFor : null,
             !hidden && KickerShown(g, c, controller) is { Replicate: true },
-            controller != null && !hidden ? [.. Rules.KeywordsOf(g, c), .. Rules.Goaders(g, c).Count > 0 ? ["goaded"] : Array.Empty<string>(), .. c.Prepared ? ["prepared"] : Array.Empty<string>()] : null,
+            controller != null && !hidden ? [.. Rules.KeywordsOf(g, c), .. Rules.Goaders(g, c).Count > 0 ? ["goaded"] : Array.Empty<string>(), .. c.Prepared ? ["prepared"] : Array.Empty<string>(),
+                .. c.AllCreatureTypes is { } all ? [all ? "allTypes" : "noTypes"] : Array.Empty<string>()] : null,
             controller != null && c.InCombat ? Rules.AttackedWalker(g, c)?.CardId : null,
             hidden ? null : KickerShown(g, c, controller)?.Extra,
             !hidden && KickerShown(g, c, controller) is { Gift: not null },

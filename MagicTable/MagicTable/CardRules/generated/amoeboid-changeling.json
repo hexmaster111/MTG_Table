@@ -21,11 +21,11 @@
         "text": "{T}: Target creature gains all creature types until end of turn.",
         "effects": [
           {
-            "effect": "note",
-            "text": "Target creature gains all creature types until end of turn",
+            "effect": "creatureTypes",
             "who": {
               "slot": 0
-            }
+            },
+            "all": true
           }
         ],
         "supported": true,
@@ -55,11 +55,30 @@
         "text": "{T}: Target creature loses all creature types until end of turn.",
         "effects": [
           {
-            "effect": "byHand",
-            "text": "Target creature loses all creature types until end of turn."
+            "effect": "creatureTypes",
+            "who": {
+              "slot": 0
+            }
           }
         ],
-        "choices": [],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
         "cost": {
           "tap": true
         }

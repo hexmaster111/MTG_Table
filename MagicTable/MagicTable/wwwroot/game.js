@@ -71,6 +71,7 @@ const KEYWORDS = {
     menace: ['#d8443a', '😈'], hexproof: ['#3fc2b8', '🛡️'], shroud: ['#8aa0b0', '🌫️'], indestructible: ['#c9ced6', '💎'],
     haste: ['#ff6a3c', '⚡'], defender: ['#8a7c6a', '🧱'], intimidate: ['#5a4a7a', '👊'], skulk: ['#4a5a4a', '🐾'],
     protection: ['#e8d27a', '🔰'], goaded: ['#e0402a', '🎯'], prepared: ['#b48cff', '📖'],
+    allTypes: ['#d46cd0', '🧬'], noTypes: ['#77757f', '🚫'],
 };
 const RINGS = 3; // more than this and the art disappears; the rest only get a badge
 

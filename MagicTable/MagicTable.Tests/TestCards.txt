@@ -524,3 +524,7 @@ Woodland Changeling
 Phyrexian Tower
 Priest of Yawgmoth
 Orcish Lumberjack
+Amoeboid Changeling
+Nameless Inversion
+Shields of Velis Vel
+Mirror Entity

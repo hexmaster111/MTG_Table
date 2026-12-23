@@ -52,6 +52,15 @@ public sealed record CardFilter(string[] Types, string[] NoneOf, string Colors, 
     /// <summary>"Elf", "Shapeshifter": a word a changeling has (it is every creature type).</summary>
     public static bool IsCreatureType(string word) => word.Length > 0 && char.IsUpper(word[0]) && !NotCreatureTypes.Contains(word);
 
+    /// <summary>A type line without its creature types ("Artifact Creature — Equipment Elf" -> "Artifact Creature —
+    /// Equipment"). A planeswalker's own type (Jace) isn't one.</summary>
+    public static string WithoutCreatureTypes(string type) => string.Join(" // ", type.Split(" // ").Select(face =>
+    {
+        if (face.IndexOf('—') is not (var dash and >= 0) || face.Contains("Planeswalker")) return face;
+        var kept = face[(dash + 1)..].Split(' ', StringSplitOptions.RemoveEmptyEntries).Where(w => w != "—" && !IsCreatureType(w)).ToArray();
+        return face[..dash].TrimEnd() + (kept.Length > 0 ? " — " + string.Join(" ", kept) : "");
+    }));
+
     private static readonly Dictionary<string, char> ColorWords = new()
         { ["white"] = 'W', ["blue"] = 'U', ["black"] = 'B', ["red"] = 'R', ["green"] = 'G' };
 
@@ -184,7 +193,7 @@ public sealed record CardFilter(string[] Types, string[] NoneOf, string Colors, 
     private bool StatOk(GameCard c)
     {
         if (Stat == null) return true;
-        var printed = Stat == "power" ? c.Info.Power : c.Info.Toughness;
+        var printed = c.BasePt is { } set ? (Stat == "power" ? set.P : set.T).ToString() : Stat == "power" ? c.Info.Power : c.Info.Toughness;
         if (!int.TryParse(printed?.Split(" // ")[0], out var v)) return false;
         foreach (var (name, n) in c.Counters)
             if (CounterPt.Match(name) is { Success: true } m) v += int.Parse(m.Groups[Stat == "power" ? 1 : 2].Value) * n;
@@ -199,7 +208,7 @@ public sealed record CardFilter(string[] Types, string[] NoneOf, string Colors, 
         : w.EndsWith('s') && w.Length > 3 && !w.EndsWith("ss") ? w[..^1]
         : w;
 
-    public bool Matches(GameCard c) => Matches(c.Info, c.IsToken, c.ExtraTypes + c.TempTypes, c.ExtraColors, Rules.IsChangeling(c), c.GainedDevoid) && StatOk(c) && KeywordOk(c) && (!Attacking || c.InCombat && c.Blocking == null)
+    public bool Matches(GameCard c) => Matches(c.Info, c.IsToken, "", c.ExtraColors, Rules.IsChangeling(c), c.GainedDevoid, c.FrontType) && StatOk(c) && KeywordOk(c) && (!Attacking || c.InCombat && c.Blocking == null)
         && (Name == null || c.Id.Name == Name) && (!Commander || c.IsCommander) && (Tapped is not { } tp || c.Tapped == tp)
         && (FaceDown is not { } fd || (c.FaceDown || c.LeftFaceDown) == fd);
 
@@ -225,14 +234,16 @@ public sealed record CardFilter(string[] Types, string[] NoneOf, string Colors, 
 
     /// <summary>With the land types every land has now (Urborg: "Swamp").</summary>
     public bool Matches(GameCard c, string[] landTypes) =>
-        Matches(c.Info, c.IsToken, c.ExtraTypes + c.TempTypes + (landTypes.Length > 0 && c.Type.Contains("Land") ? " " + string.Join(" ", landTypes) : ""), c.ExtraColors, Rules.IsChangeling(c), c.GainedDevoid)
+        Matches(c.Info, c.IsToken, (landTypes.Length > 0 && c.Type.Contains("Land") ? " " + string.Join(" ", landTypes) : ""), c.ExtraColors, Rules.IsChangeling(c), c.GainedDevoid, c.FrontType)
         && StatOk(c) && KeywordOk(c);
 
     /// <param name="allCreatureTypes">Changeling: it has every creature type. Null: from <paramref name="info"/>'s keywords.</param>
+    /// <param name="typeNow">Its front type line as it is now, instead of the printed one.</param>
     /// <param name="noOwnColors">Devoid it was given: only <paramref name="extraColors"/> count.</param>
-    public bool Matches(CardInfo info, bool isToken, string extraTypes = "", string extraColors = "", bool? allCreatureTypes = null, bool noOwnColors = false)
+    public bool Matches(CardInfo info, bool isToken, string extraTypes = "", string extraColors = "", bool? allCreatureTypes = null, bool noOwnColors = false,
+        string? typeNow = null)
     {
-        var type = info.FrontType + extraTypes;
+        var type = (typeNow ?? info.FrontType) + extraTypes;
         var every = allCreatureTypes ?? info.Keywords.Contains("changeling");
         bool Has(string word) => every && IsCreatureType(word) || Regex.IsMatch(type, $@"\b{Regex.Escape(word)}\b", RegexOptions.IgnoreCase);
         if (NonToken && isToken || Token && !isToken) return false;

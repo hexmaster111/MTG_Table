@@ -148,6 +148,8 @@ public record AnimateEffect(CardRef Who, int P, int T, string Types, string[] Ke
         foreach (var c in x.Cards(Who))
         {
             (c.Animated, c.AnimatedP, c.AnimatedT) = (Types, P, T);
+            c.BasePt = null;
+            if (c.AllCreatureTypes == false && (Types != "" || Keywords.Contains("changeling"))) c.AllCreatureTypes = null;
             if (Forever)
             {
                 c.AnimatedForever = true;
@@ -541,6 +543,8 @@ public record BecomeFrogEffect(CardRef? Card, int PlayerSlot = -1) : Effect
             c.TrueInfo = real;
             c.Info = new CardInfo(type, P.ToString(), T.ToString()) { Colors = Colors ?? real.Colors, ManaValue = real.ManaValue };
             c.TempKeywords.Clear();
+            c.BasePt = null;
+            if (Subtype != null) c.AllCreatureTypes = null;
             if (Colors != null) c.ExtraColors = "";
             x.G.Notes.Add(Strings.Get("log.rules.loseAbilities", new { card = c.Id.Name, pt = $"{P}/{T}", what = Subtype ?? Strings.Get("log.rules.creatureWord") }));
         }

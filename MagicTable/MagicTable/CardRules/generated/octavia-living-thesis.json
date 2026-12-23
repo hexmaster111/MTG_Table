@@ -27,11 +27,32 @@
         "text": "Whenever you cast or copy an instant or sorcery spell, target creature has base power and toughness 8/8 until end of turn.",
         "effects": [
           {
-            "effect": "byHand",
-            "text": "target creature has base power and toughness 8/8 until end of turn."
+            "effect": "basePt",
+            "who": {
+              "slot": 0
+            },
+            "p": 8,
+            "t": 8
           }
         ],
-        "choices": [],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1
+          }
+        ],
         "trigger": {
           "event": "cast",
           "others": true,

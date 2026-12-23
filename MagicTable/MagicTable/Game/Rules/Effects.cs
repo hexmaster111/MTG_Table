@@ -14,6 +14,8 @@ public sealed record CardRef(int Slot = -1, bool Self = false, bool Event = fals
     public bool Created { get; init; }
     /// <summary>Oran-Rief: "each green creature that entered this turn" (with <see cref="Group"/>).</summary>
     public bool EnteredThisTurn { get; init; }
+    /// <summary>"creatures target player controls": only those of the player picked in this slot (with <see cref="Group"/>).</summary>
+    public int? PlayerSlot { get; init; }
     /// <summary>"enchanted creature": the card the source is attached to.</summary>
     public bool Host { get; init; }
 }
@@ -86,7 +88,7 @@ public sealed class EffectContext
         if (r.Created) return Created.Where(c => G.TryFind(c.CardId) is { Zone: Zone.Battlefield }).ToList();
         if (r.Event) return EventCardId is { } e && G.TryFind(e) is { Zone: Zone.Battlefield } ev ? [ev.Card] : [];
         if (r.Group is { } f)
-            return G.Players.Where(p => Rules.IsWhose(r.GroupWhose, p.Seat, Seat))
+            return G.Players.Where(p => r.PlayerSlot is { } ps ? Slot(ps).Contains(-p.Seat) : Rules.IsWhose(r.GroupWhose, p.Seat, Seat))
                 .SelectMany(p => p.Battlefield).Where(c => f.Matches(c) && (!r.EnteredThisTurn || c.EnteredTurn == G.Turn)).ToList();
         return Slot(r.Slot).Where(id => id > 0).Select(id => G.TryFind(id)?.Card).OfType<GameCard>().ToList();
     }
@@ -345,6 +347,8 @@ public sealed class EffectContext
 [JsonDerivedType(typeof(ForetellRuleEffect), "foretellRule")]
 [JsonDerivedType(typeof(EvokeSacrificeEffect), "evokeSacrifice")]
 [JsonDerivedType(typeof(BecomeForetoldEffect), "becomeForetold")]
+[JsonDerivedType(typeof(CreatureTypesEffect), "creatureTypes")]
+[JsonDerivedType(typeof(BasePtEffect), "basePt")]
 [JsonDerivedType(typeof(ForetellFromHandEffect), "foretellFromHand")]
 [JsonDerivedType(typeof(IfStateElseEffect), "ifStateElse")]
 [JsonDerivedType(typeof(AttachToMadeEffect), "attachToMade")]

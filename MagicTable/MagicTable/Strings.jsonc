@@ -914,6 +914,8 @@
     "kw.skulk": "Skulk",
     "kw.protection": "Protection",
     "kw.prepared": "Prepared (its controller may cast a copy of its spell)",
+    "kw.allTypes": "Every creature type until end of turn",
+    "kw.noTypes": "No creature types until end of turn",
     "kw.goaded": "Goaded (must attack, and not who goaded it)",
     // Tapping a land / rock that makes one of several colors
     "action.tapFor": "Tap for {mana}",
@@ -1872,6 +1874,9 @@
     // Turn to Frog, Snakeform, Sudden Spoiling: {pt} "1/1", {what} the creature type ("Frog") or the word below
     "log.rules.loseAbilities": "{card} is a {pt} {what} with no abilities until end of turn",
     "log.rules.creatureWord": "creature",
+    // Amoeboid Changeling
+    "log.rules.allCreatureTypes": "{card} is every creature type until end of turn",
+    "log.rules.noCreatureTypes": "{card} has no creature types until end of turn",
     "log.rules.fellOff": "{card} fell off {host} (protection from {what})",
     // Evoke: cast for another cost ({cost} may be words: "Exile a green card from your hand"), then sacrificed as it enters
     "action.evoke": "Evoke {cost}",

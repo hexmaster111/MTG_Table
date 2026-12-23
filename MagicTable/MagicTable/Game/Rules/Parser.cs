@@ -2604,6 +2604,7 @@ public static partial class Parser
             if (ci.Groups["k2"].Success) ce.Add(new CounterEffect(1, ci.Groups["k2"].Value, who) { IfType = Cap(ci.Groups["t2"].Value) });
             return ce;
         }
+        if (TypesAndBase(s, st) is { } tab) return tab;
         if (Clause(s, st) is { } one) return [one];
         // Merfolk Cave-Diver: "this creature gets +1/+0 until end of turn and can't be blocked this turn".
         if (Regex.Match(s, @"^(?<get>(?<who>.+?) gets? \S+ until end of turn) and can't be blocked this turn$", I) is { Success: true } gub)

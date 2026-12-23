@@ -46,7 +46,27 @@ public sealed class GameCard
     /// <summary>It left the battlefield face down: set only while what looks at it leaving ("whenever a face-down creature
     /// dies") is looked for, when it is face up in another zone already.</summary>
     public bool LeftFaceDown;
-    public string Type => Info.Type + ExtraTypes + TempTypes; // MTGJson type line, "" for tokens without one
+    public string Type => TypeLine(Info.Type); // MTGJson type line, "" for tokens without one
+    /// <summary><see cref="Type"/> without the back face's.</summary>
+    public string FrontType => TypeLine(Info.FrontType);
+
+    private string TypeLine(string printed)
+    {
+        if (AllCreatureTypes != false) return printed + ExtraTypes + TempTypes;
+        var before = Math.Min(TypesLostBefore, ExtraTypes.Length);
+        var kept = CardFilter.WithoutCreatureTypes(printed + ExtraTypes[..before]);
+        var temp = string.Concat(TempTypes.Split(' ', StringSplitOptions.RemoveEmptyEntries).Where(w => !CardFilter.IsCreatureType(w)).Select(w => " " + w));
+        var added = ExtraTypes[before..];
+        return kept + (added != "" && !added.Contains('—') && !kept.Contains('—') ? " —" : "") + added + temp;
+    }
+
+    /// <summary>Until end of turn, it has every creature type (true: "gains all creature types") or none (false: "loses
+    /// all creature types", but for those it was given since). Null: what is printed. See <see cref="CreatureTypesEffect"/>.</summary>
+    public bool? AllCreatureTypes;
+    /// <summary>How much of <see cref="ExtraTypes"/> it had when it lost its creature types.</summary>
+    public int TypesLostBefore;
+    /// <summary>Its base power and toughness until end of turn (Mirror Entity); null: its own.</summary>
+    public (int P, int T)? BasePt;
     /// <summary>Types it has for now: crewed or stationed (" Creature"), or a land that became a creature (" Creature Elemental").</summary>
     public string TempTypes => (Crewed || Stationed || DiedAsCreature ? " Creature" : "") + (Animated != null ? " Creature " + Animated : "");
     /// <summary>Until end of turn, a creature with these subtypes ("Elemental") and <see cref="AnimatedP"/> /
@@ -327,6 +347,8 @@ public sealed class GameCard
         Tapped = faceDown = Transformed = Docked = Crewed = HomeDocked = PlacedByHand = Monstrous = Prepared = Manifested = Evoked = false;
         Animated = null;
         AnimatedForever = false;
+        AllCreatureTypes = null;
+        BasePt = null;
         AnimatedKeywords = [];
         HomeX = HomeY = null;
         TappedFor = null;

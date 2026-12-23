@@ -21,11 +21,32 @@
         "text": "{T}: Target creature other than this creature has base power and toughness 0/2 until end of turn.",
         "effects": [
           {
-            "effect": "byHand",
-            "text": "Target creature other than this creature has base power and toughness 0/2 until end of turn."
+            "effect": "basePt",
+            "who": {
+              "slot": 0
+            },
+            "t": 2
           }
         ],
-        "choices": [],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "another target creature",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "min": 1,
+            "max": 1,
+            "other": true
+          }
+        ],
         "cost": {
           "tap": true
         }
