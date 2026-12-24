@@ -37,11 +37,34 @@
         "text": "II — Any number of target Shapeshifter creatures you control have base power and toughness 4/4.",
         "effects": [
           {
-            "effect": "byHand",
-            "text": "Any number of target Shapeshifter creatures you control have base power and toughness 4/4."
+            "effect": "basePt",
+            "who": {
+              "slot": 0
+            },
+            "p": 4,
+            "t": 4,
+            "forever": true
           }
         ],
-        "choices": [],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "any number of target Shapeshifter creatures you control",
+            "filter": {
+              "types": [
+                "Shapeshifter",
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "whose": "you",
+            "max": 99
+          }
+        ],
         "trigger": {
           "event": "chapter",
           "self": true,
@@ -58,8 +81,23 @@
             "effect": "chosen"
           },
           {
-            "effect": "byHand",
-            "text": "Each creature with power 4 or greater you control deals damage equal to its power to that permanent."
+            "effect": "eachHits",
+            "who": {
+              "group": {
+                "types": [
+                  "creature"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": "",
+                "stat": "power",
+                "statN": 4
+              },
+              "groupWhose": "you"
+            },
+            "to": {
+              "slot": 0
+            }
           }
         ],
         "supported": true,

@@ -439,6 +439,7 @@ public sealed class EffectContext
 [JsonDerivedType(typeof(DoubleCountersEffect), "doubleCounters")]
 [JsonDerivedType(typeof(DoublePowerEffect), "doublePower")]
 [JsonDerivedType(typeof(FightEffect), "fight")]
+[JsonDerivedType(typeof(EachHitsEffect), "eachHits")]
 [JsonDerivedType(typeof(CantBlockTurnEffect), "cantBlockTurn")]
 [JsonDerivedType(typeof(IfStateEffect), "ifState")]
 [JsonDerivedType(typeof(FlipEffect), "flip")]

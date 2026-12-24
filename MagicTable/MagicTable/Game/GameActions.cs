@@ -721,7 +721,7 @@ public record NextTurnAction : GameAction
             c.TempKeywords.Clear();
             c.ColorLayers = [.. c.ColorLayers.Where(l => !l.EndOfTurn)];
             c.AllCreatureTypes = null;
-            c.BasePt = null;
+            c.BasePtForNow = null;
             c.TempAbilities = [];
             if (c.TrueInfo is { } real && c.BecameBy == null) (c.Info, c.TrueInfo) = (real, null);
             c.Borrowed = null;

@@ -284,6 +284,15 @@ public static partial class Parser
             && (m.Groups["a"].Value.StartsWith("target", StringComparison.OrdinalIgnoreCase) ? Target(m.Groups["a"].Value, st) : st.LastCard >= 0 ? st.LastCard : null) is { } bitA
             && Target(m.Groups["b"].Value, st) is { } bitB)
             return new FightEffect(new CardRef(bitA), new CardRef(bitB)) { OneSided = true };
+        // The Bears of Littjara: "Each creature with power 4 or greater you control deals damage equal to its power to that
+        // permanent"; Moonlight Hunt: "Each creature you control that's a Wolf or a Werewolf ... to that creature"; Bartz
+        // and Boko: "each other Bird you control ... to target creature an opponent controls"; Sarkhan the Mad: "target
+        // player or planeswalker".
+        if ((m = Regex.Match(s, @"^each (?<other>other )?(?<who>(?:(?!\btarget\b).)+?) deals damage equal to its power to (?:(?<that>that (?:creature|permanent|planeswalker))|(?<to>target .+))$", I)).Success
+            && (!m.Groups["that"].Success || st.LastCard >= 0)
+            && CardRefOf("each " + Regex.Replace(m.Groups["who"].Value, @"^(?<a>.+?) you control (?<b>(?:with|that's) .+)$", "${a} ${b} you control", I), st) is { Group: not null } hitters
+            && (m.Groups["that"].Success ? st.LastCard : Target(m.Groups["to"].Value, st)) is { } hit)
+            return new EachHitsEffect(hitters, new CardRef(hit), m.Groups["other"].Success);
         if (Regex.IsMatch(s, @"^you win the game$", I)) return new WinEffect();
         // Bow of Nylea: "Put up to four target cards from your graveyard on the bottom of your library in any order".
         if ((m = Regex.Match(s, @"^put (?<what>(?:up to \w+ )?target [\w ]*?cards?) from your graveyard on (?:the )?(?<end>bottom|top) of your library(?: in any order)?$", I)).Success

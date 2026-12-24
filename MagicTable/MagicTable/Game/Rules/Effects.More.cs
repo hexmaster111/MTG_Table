@@ -152,7 +152,9 @@ public record AnimateEffect(CardRef Who, int P, int T, string Types, string[] Ke
         foreach (var c in x.Cards(Who))
         {
             (c.Animated, c.AnimatedP, c.AnimatedT) = (Types, P, T);
-            c.BasePt = null;
+            // Newer than what it was given before, for good or for now.
+            if (Forever) c.BasePtForNow = c.BasePtForGood = null;
+            else c.BasePtForNow = c.BasePtForGood != null ? (P, T) : null;
             if (c.AllCreatureTypes == false && (Types != "" || Keywords.Contains("changeling"))) c.AllCreatureTypes = null;
             if (Forever)
             {
@@ -349,16 +351,67 @@ public record FightEffect(CardRef A, CardRef B) : Effect
 
         void Hurt(GameCard c, int n, GameCard by)
         {
-            if (n <= 0) return;
-            x.Touched.Add(c.CardId);
-            if (Rules.PreventDamage(x.G, c, by, n)) return;
-            Rules.DamagedBy(x.G, c, by);
-            Rules.HurtCard(x.G, by, c, n);
-            Rules.Damaged(x.G, by, c, 0, n, false);
-            // Deathtouch: any damage is enough.
-            if (Rules.HasKeyword(x.G, by, "deathtouch") && Rules.IsCreature(c) && !Rules.HasKeyword(x.G, c, "indestructible")
-                && !Rules.UmbraArmor(x.G, c) && !Rules.Regenerated(x.G, c) && x.G.TryFind(c.CardId) is { Zone: Zone.Battlefield })
-                x.Move(c, Zone.Graveyard);
+            if (Hit(x, c, n, by) && Rules.HasKeyword(x.G, by, "deathtouch")) Deathtouched(x, c);
+        }
+    }
+
+    /// <summary><paramref name="by"/> deals <paramref name="n"/> damage to <paramref name="c"/>. False if it dealt none.</summary>
+    public static bool Hit(EffectContext x, GameCard c, int n, GameCard by)
+    {
+        if (n <= 0) return false;
+        x.Touched.Add(c.CardId);
+        if (Rules.PreventDamage(x.G, c, by, n)) return false;
+        Rules.DamagedBy(x.G, c, by);
+        Rules.HurtCard(x.G, by, c, n);
+        Rules.Damaged(x.G, by, c, 0, n, false);
+        return true;
+    }
+
+    /// <summary>Dealt damage by a source with deathtouch: any is enough.</summary>
+    public static void Deathtouched(EffectContext x, GameCard c)
+    {
+        if (Rules.IsCreature(c) && !Rules.HasKeyword(x.G, c, "indestructible") && !Rules.UmbraArmor(x.G, c) && !Rules.Regenerated(x.G, c)
+            && x.G.TryFind(c.CardId) is { Zone: Zone.Battlefield })
+            x.Move(c, Zone.Graveyard);
+    }
+}
+
+/// <summary>"Each creature with power 4 or greater you control deals damage equal to its power to that permanent": all the
+/// permanents of the group <see cref="Who"/> at once, each a source of its own, to the card or player picked in
+/// <see cref="To"/> (which may be one of them). <see cref="Other"/>: "each other Bird you control".</summary>
+public record EachHitsEffect(CardRef Who, CardRef To, bool Other = false) : Effect
+{
+    public override void Apply(EffectContext x)
+    {
+        if (Who.Group is not { } group) return;
+        var hits = new List<(GameCard By, int N)>();
+        foreach (var by in x.Cards(Who with { Group = group with { Stat = null, CreatureKeyword = null } }).ToList())
+        {
+            if (Other && by.CardId == x.Source.CardId || !Rules.MatchesWithStats(x.G, group, by)) continue;
+            var controller = x.G.Find(by.CardId).Player;
+            var n = Rules.Power(x.G, controller, by) ?? 0;
+            if (n > 0 && Rules.Unmask(x.G, by)) n = Rules.Power(x.G, controller, by) ?? 0; // as in a fight
+            if (n > 0) hits.Add((by, n));
+        }
+        foreach (var c in x.Cards(To).Where(c => x.G.TryFind(c.CardId) is { Zone: Zone.Battlefield }).ToList())
+        {
+            var deathtouch = false;
+            foreach (var (by, n) in hits)
+                if (FightEffect.Hit(x, c, n, by))
+                {
+                    x.DamageDealt += n;
+                    deathtouch |= Rules.HasKeyword(x.G, by, "deathtouch");
+                }
+            if (deathtouch) FightEffect.Deathtouched(x, c); // once all have dealt theirs
+        }
+        foreach (var p in x.Players(Game.Who.Target, To.Slot).ToList())
+        foreach (var (by, n) in hits.Where(h => !Rules.Fogged(x.G, h.By, false)))
+        {
+            if (Rules.HurtPlayer(x.G, by, p, n)) x.LifeLost += n;
+            x.DamageDealt += n;
+            if (p.Seat != x.Seat) x.Me.Stats.Dealt(n);
+            Rules.DealtDamage(x.G, by, p.Seat);
+            Rules.Damaged(x.G, by, null, p.Seat, n, false);
         }
     }
 }
@@ -655,7 +708,7 @@ public record BecomeFrogEffect(CardRef? Card, int PlayerSlot = -1) : Effect
             c.TrueInfo = c.Unflipped;
             c.Info = new CardInfo(type, P.ToString(), T.ToString()) { Colors = Colors ?? real.Colors, ManaValue = real.ManaValue };
             c.TempKeywords.Clear();
-            c.BasePt = null;
+            c.BasePtForNow = c.BasePtForGood != null ? (P, T) : null; // newer than the one for good
             if (Subtype != null) (c.AllCreatureTypes, c.TypesSetAt) = (null, x.G.NextStamp++);
             if (Colors != null) c.SetColors(Colors, true);
             x.G.Notes.Add(Strings.Get("log.rules.loseAbilities", new { card = c.Id.Name, pt = $"{P}/{T}", what = Subtype ?? Strings.Get("log.rules.creatureWord") }));

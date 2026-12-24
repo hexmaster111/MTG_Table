@@ -4,7 +4,7 @@ namespace MagicTable.Game;
 
 // "Target creature gains / loses all creature types until end of turn" (Amoeboid Changeling, Nameless Inversion) and
 // "has base power and toughness N/N until end of turn" (Mirror Entity does both). Kept on the card
-// (GameCard.AllCreatureTypes, GameCard.BasePt) until the turn ends or it leaves. The newest effect counts: gaining
+// (GameCard.AllCreatureTypes, GameCard.BasePtForNow) until the turn ends or it leaves. The newest effect counts: gaining
 // after losing gives them all, losing after gaining takes them all, a type added after losing them stays.
 
 /// <summary>"Gains all creature types until end of turn" (<see cref="All"/>), or loses them all.</summary>
@@ -24,14 +24,17 @@ public record CreatureTypesEffect(CardRef Who, bool All) : Effect
     }
 }
 
-/// <summary>"Has base power and toughness 4/4 until end of turn" (-1: X). Counters and +N/+N still add to it.</summary>
+/// <summary>"Has base power and toughness 4/4 until end of turn" (-1: X), or <see cref="Forever"/>: for as long as it stays
+/// on the battlefield. Counters and +N/+N still add to it.</summary>
 public record BasePtEffect(CardRef Who, int P, int T) : Effect
 {
+    public bool Forever { get; init; }
+
     public override void Apply(EffectContext x)
     {
         foreach (var c in x.Cards(Who).Where(c => x.G.TryFind(c.CardId) is { Zone: Zone.Battlefield }).ToList())
         {
-            c.BasePt = (P < 0 ? x.X : P, T < 0 ? x.X : T);
+            c.SetBasePt(P < 0 ? x.X : P, T < 0 ? x.X : T, Forever);
             x.Touched.Add(c.CardId); // 0/0, or less than its damage
         }
     }
@@ -46,7 +49,13 @@ public static partial class Parser
     private static List<Effect>? TypesAndBase(string s, State st)
     {
         var body = Regex.Replace(s, @"^until end of turn, | until end of turn$", "", I);
-        if (body.Length == s.Length) return null; // for good (Oko), or a static ability
+        if (body.Length == s.Length)
+            // For good, if it has targets (The Bears of Littjara: "Any number of target Shapeshifter creatures you control have
+            // base power and toughness 4/4"); without any it's a static ability.
+            return Regex.Match(s, @"^(?<who>(?:[\w ]+ )?target [\w ]+?)(?: each)? ha(?:ve|s) base power and toughness (?<p>\d+)/(?<t>\d+)$", I) is { Success: true } good
+                && !Regex.IsMatch(good.Groups["who"].Value, @"\b(?:and|if|may|gets?|gains?|loses?|becomes?|has|have|controls|perpetually)\b", I)
+                && CardRefOf(good.Groups["who"].Value, st) is { } them
+                ? [new BasePtEffect(them, int.Parse(good.Groups["p"].Value), int.Parse(good.Groups["t"].Value)) { Forever = true }] : null;
         var m = Regex.Match(body, @"^(?<who>.+?)(?: each)? (?:(?:gets? (?<p>[+-](?:\d+|X))/(?<t>[+-](?:\d+|X))|ha(?:ve|s) base power and toughness (?<bp>\d+|X)/(?<bt>\d+|X))(?:$|,? and |, ))?(?:(?<types>gain|lose)s? all creature types(?:$|,? and ))?(?:gains? (?<kws>[\w ,-]+))?$", I);
         if (!m.Success || !m.Groups["types"].Success && !m.Groups["bp"].Success) return null;
         var who = m.Groups["who"].Value;

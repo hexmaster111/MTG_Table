@@ -2438,9 +2438,10 @@ public static partial class Parser
                 sentence = $"{gfe.Groups["who"].Value} {gfe.Groups["get"].Value} {sign}X/{sign}X until end of turn";
             }
             // Caesar: "Caesar deals damage equal to the number of creature tokens you control to target opponent".
-            // (Not "its power" of a creature the same sentence targets: Fall of the Hammer, read by ClauseMore.)
+            // (Not "its power" of a creature the same sentence targets, or of each creature of a group: Fall of the
+            // Hammer, Bartz and Boko, read by ClauseMore.)
             if (Regex.Match(sentence, @"^(?<pre>.+? deals) damage equal to (?<x>.+?) to (?<to>(?:target|each|any) .+)$", I) is { Success: true } dex
-                && !(dex.Groups["x"].Value == "its power" && Regex.IsMatch(dex.Groups["pre"].Value, @"\b(?:target creature(?: you control)?|it|that creature) deals$", I)))
+                && !(dex.Groups["x"].Value == "its power" && Regex.IsMatch(dex.Groups["pre"].Value, @"\b(?:target creature(?: you control)?|it|that creature) deals$|^(?:.+, then )?each ", I)))
             {
                 if (XOf(dex.Groups["x"].Value) is not { } xc) { ByHand(raw); continue; }
                 xFrom = sentenceX = xc;

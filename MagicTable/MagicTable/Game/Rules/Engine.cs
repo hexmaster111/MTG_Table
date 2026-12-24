@@ -190,7 +190,7 @@ public static partial class Rules
                 && a.Info.Abilities.Any(x => x.Kind == AbilityKind.Static && x.Effects.Any(e => e is BecomeAttachedEffect)));
             if (aura == null)
             {
-                if (c.BecameBy != null) (c.Info, c.TrueInfo, c.BecameBy) = (c.Unflipped, null, null);
+                if (c.BecameBy != null) (c.Info, c.TrueInfo, c.BecameBy, c.BasePtCovered) = (c.Unflipped, null, null, false);
                 continue;
             }
             if (c.BecameBy == aura.CardId) continue;
@@ -200,7 +200,8 @@ public static partial class Rules
             c.AllCreatureTypes = null;
             c.TypesSetAt = aura.Stamp;
             if (c.Info.Colors != real.Colors) c.ColorLayers = []; // the aura sets its colors, later
-            c.BasePt = null;
+            c.BasePtForNow = null;
+            c.BasePtCovered = !e.Land;
             c.TempKeywords.Clear();
             g.Notes.Add(e.Land ? Strings.Get("log.rules.becomesLand", new { card = c.Id.Name, aura = aura.Id.Name, types = e.Subtypes })
                 : Strings.Get("log.rules.becomes", new { card = c.Id.Name, aura = aura.Id.Name, power = e.Power, toughness = e.Toughness, types = e.Subtypes }));
@@ -808,6 +809,15 @@ public static partial class Rules
     /// <summary><paramref name="f"/> matches <paramref name="c"/>, "modified" included (counters, Equipment, or an Aura
     /// its controller controls).</summary>
     public static bool Matches(GameState g, CardFilter f, GameCard c) => f.Matches(c) && (!f.Modified || IsModified(g, c));
+
+    /// <summary>As <see cref="MatchesNow"/>, but "with power 4 or greater" looks at the power it
+    /// has now, with what it gets until end of turn and from other permanents. Not for what decides power itself.</summary>
+    public static bool MatchesWithStats(GameState g, CardFilter f, GameCard c)
+    {
+        if (f.Stat == null || g.TryFind(c.CardId) is not { Zone: Zone.Battlefield } at) return MatchesNow(g, f, c);
+        return MatchesNow(g, f with { Stat = null }, c)
+            && (f.Stat == "power" ? Power(g, at.Player, c) : Toughness(g, at.Player, c, false)) is { } n && (f.StatLess ? n <= f.StatN : n >= f.StatN);
+    }
 
     public static bool IsModified(GameState g, GameCard c) =>
         c.Counters.Any(kv => kv.Value > 0) || g.TryFind(c.CardId) is { } f && g.Players.Any(p => p.Battlefield.Any(a => a.AttachedTo == c.CardId

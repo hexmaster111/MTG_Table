@@ -72,7 +72,8 @@ public static partial class Rules
         copy.AllCreatureTypes = null;
         copy.TypesSetAt = 0;
         copy.Stamp = g.NextStamp++;
-        copy.BasePt = null;
+        copy.BasePtForNow = copy.BasePtForGood = null;
+        copy.BasePtCovered = false;
         copy.AttachedTo = copy.AttackTarget = null;
         if (!onField) (copy.Owner, copy.StaticTypes) = (controller.Seat, StaticTypes.None);
         if (!onField) g.AutoPlace(controller, copy);

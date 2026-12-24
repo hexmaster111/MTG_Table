@@ -106,8 +106,20 @@ public sealed class GameCard
     public bool GraveyardFromField;
     /// <summary>How much of <see cref="ExtraTypes"/> it had when it lost its creature types.</summary>
     public int TypesLostBefore;
-    /// <summary>Its base power and toughness until end of turn (Mirror Entity); null: its own.</summary>
-    public (int P, int T)? BasePt;
+    /// <summary>The base power and toughness an effect gave it, instead of its own; null: none did.</summary>
+    public (int P, int T)? BasePt => BasePtForNow ?? (BasePtCovered ? null : BasePtForGood);
+    /// <summary>Until end of turn (Mirror Entity), and for as long as it stays (The Bears of Littjara).</summary>
+    public (int P, int T)? BasePtForNow, BasePtForGood;
+    /// <summary>The aura it became something else by (<see cref="BecameBy"/>) came after <see cref="BasePtForGood"/>, which
+    /// doesn't count until that has left.</summary>
+    public bool BasePtCovered;
+
+    /// <summary>The newest effect counts: one for good ends the one until end of turn.</summary>
+    public void SetBasePt(int p, int t, bool forGood)
+    {
+        if (forGood) (BasePtForGood, BasePtForNow, BasePtCovered) = ((p, t), null, false);
+        else BasePtForNow = (p, t);
+    }
     /// <summary>Types it has for now: crewed or stationed (" Creature"), or a land that became a creature (" Creature Elemental").</summary>
     public string TempTypes => (Crewed || Stationed || DiedAsCreature ? " Creature" : "") + (Animated != null ? " Creature " + Animated : "");
     /// <summary>Until end of turn, a creature with these subtypes ("Elemental") and <see cref="AnimatedP"/> /
@@ -519,7 +531,8 @@ public sealed class GameCard
         AnimatedForever = false;
         AllCreatureTypes = null;
         TypesSetAt = 0;
-        BasePt = null;
+        BasePtForNow = BasePtForGood = null;
+        BasePtCovered = false;
         AnimatedKeywords = [];
         HomeX = HomeY = null;
         TappedFor = null;
