@@ -57,6 +57,7 @@ public class DeckCardTests
     [InlineData("Instant", "Cast this spell only during combat after blockers are declared.\nDraw a card.", "! Cast this spell only during combat after blockers are declared.")]
     [InlineData("Instant", "Draw a card.\nRecover—Discard a card.", "~ Recover—Discard a card.")]
     [InlineData("Instant", "Draw a card.\nRecover {X}{B}", "! Recover {X}{B}")]
+    [InlineData("Instant", "Draw a card.\nFuse", "! Fuse")] // no other half
     [InlineData("Creature — Elf", "Vanishing—Discard a card.", "! Vanishing—Discard a card.")]
     [InlineData("Creature — Elf", "Fading X", "! Fading X")]
     [InlineData("Creature — Elf", "Cycling—Discard a card.", "! Cycling—Discard a card.")]

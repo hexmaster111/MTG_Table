@@ -1236,7 +1236,7 @@ const CV_FAN = 2; // cards shown either side of the one looked at, like the rest
 
 // An icon for each of a card's moves (by action id; the colors one gets its pip).
 const CV_ICONS = {
-    cast: '✨', castHalf: '✨', castPaying: '💰', castPayingHalf: '💰', castPrepared: '📖', prepare: '📖', suspend: '⏳', foretell: '🔮', evoke: '🍂', castFaceDown: '🂠', play: '▶', playTapped: '⤵', playFaceDown: '🂠',
+    cast: '✨', castHalf: '✨', castFused: '✨', castPaying: '💰', castPayingHalf: '💰', castPrepared: '📖', prepare: '📖', suspend: '⏳', foretell: '🔮', evoke: '🍂', castFaceDown: '🂠', play: '▶', playTapped: '⤵', playFaceDown: '🂠',
     tap: '↷', transform: '🔄', faceDown: '🂠', turnFaceUp: '🔓', turnFaceUp1: '🔓', dock: '⛲', undock: '⛲', copy: '🧬', reveal: '👁', detach: '⛓', remove: '🗑',
     taxUp: '👑', taxDown: '👑', toHand: '✋', toGraveyard: '🪦', toExile: '🌀', toCommand: '👑', toGraveyardKeep: '🪦',
     toExileKeep: '🌀', toLibraryTop: '⤒', toLibraryBottom: '⤓',
@@ -1278,6 +1278,8 @@ function cardViewHtml() {
         !c.castBlocked && c.morph?.blocked && esc(c.morph.blocked),
         c.foretell?.blocked && esc(c.foretell.blocked),
         c.split && c.splitBlocked && `<b>${esc(halves[1] ?? '')}:</b> ${esc(c.splitBlocked)}`,
+        // When a half can't be cast, neither can both: said above.
+        !c.castBlocked && !c.splitBlocked && c.fuse?.blocked && `<b>${esc(t('action.castFused'))}:</b> ${esc(c.fuse.blocked)}`,
     ].filter(Boolean) : own && onField && c.prepare?.prepared && c.prepare.blocked ? [`<b>${esc(c.prepare.name)}:</b> ${esc(c.prepare.blocked)}`] : [];
 
     const faceShown = c.name && !(c.faceDown && !own) && c.artUuid;

@@ -53,7 +53,7 @@ public static class CardCoverage
             var faces = (c.Text ?? "").Split("\n—\n");
             gaps.AddRange(LineGaps(info, faces[0]));
             // The second half of a split card has rules of its own; any other back face has none (Rules.Abilities).
-            if (faces.Length > 1 && info.Other != null) gaps.AddRange(LineGaps(info.Other, faces[1]));
+            if (faces.Length > 1 && info.Other != null) gaps.AddRange(LineGaps(info.Other with { Fused = info.Fused }, faces[1]));
             else gaps.AddRange(faces.Skip(1).SelectMany(Lines).Select(l => "! (back face) " + l));
         }
         return gaps.Distinct().ToArray();
@@ -114,6 +114,8 @@ public static class CardCoverage
         if (Is(@"^protection from [\w ]+$")) return info.Keywords.Contains("protection from " + line["protection from ".Length..]);
         if (Is(@"^ward \{\d+\}$") || Is(@"^(?:poisonous|afflict) \d+$")) return true;
         if (info.Abilities.Any(a => a.Text.Equals(line, StringComparison.OrdinalIgnoreCase))) return true; // "backup 1, backup 1"
+        // Both halves together, all of it: not one the game can only do by itself.
+        if (Is(@"^Fuse$")) return info.Fused is { Supported: true } fused && !fused.Effects.SelectMany(GameApi.EachEffect).Any(e => e is ByHandEffect);
         if (Is(@"^Flashback\b")) return info.Flashback != null;
         if (Is(@"^Miracle\b")) return info.Miracle != null;
         if (Is(@"^Dredge \d+$")) return info.Dredge > 0;

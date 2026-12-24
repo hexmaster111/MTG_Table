@@ -68,11 +68,16 @@ public record CardView(
     // Its kicker is squad: a token copy as it enters for each time it is paid.
     bool Squad = false,
     // Casting it costs life too: "X" (picked as it is cast, up to MaxX) or how much.
-    string? PayLife = null);
+    string? PayLife = null,
+    FuseView? Fuse = null); // its owner, in hand: casting both halves of it together ("half": 2)
 
 /// <summary>Casting a card for its evoke cost (Game/Rules/Evoke.cs): the cost as written, the mana in it ("" if none), why it
 /// can't be done now (null: it can), and the mana the game would tap.</summary>
 public record EvokeView(string Cost, string Mana, string? Blocked = null, int[]? PayWith = null);
+
+/// <summary>Casting both halves of a split card with fuse (Game/Rules/Fuse.cs): what that costs, why it can't be done now
+/// (null: it can), and the mana the game would tap.</summary>
+public record FuseView(string Cost, string? Blocked = null, int[]? PayWith = null);
 
 /// <summary>A flashback cost: as written ("{1}{U}, Pay 3 life"), and the mana in it ("" if none).</summary>
 public record FlashbackView(string Cost, string Mana);
@@ -764,7 +769,20 @@ public static class TableGame
             controller == null && !hidden && c.Info.Flashback is { } fb && g.TryFind(c.CardId) is { Zone: Zone.Graveyard } ? new FlashbackView(c.Info.FlashbackExtra?.Text ?? fb, fb) : null,
             hidden || c.Info.FreeMana == null ? null : ManaPayment.Produces(c, ManaPayment.AllLandTypes(g), free: true),
             !hidden && KickerShown(g, c, controller) is { Squad: true },
-            hidden || c.Info.LifeCost is not { } life ? null : life.X ? "X" : life.Life.ToString());
+            hidden || c.Info.LifeCost is not { } life ? null : life.X ? "X" : life.Life.ToString(),
+            controller == null && viewer == c.Owner ? FuseOf(g, c) : null);
+    }
+
+    /// <summary>Casting both halves of a card in its owner's hand; null when it has no fuse (or is somewhere else).</summary>
+    private static FuseView? FuseOf(GameState g, GameCard c)
+    {
+        if (c.IsToken || Fusing.AsFused(c.Info) is not { ManaCost: { } cost } || g.TryFind(c.CardId) is not { Zone: Zone.Hand } f) return null;
+        try
+        {
+            var plan = CastAction.AsHalf(c, f.Zone, Fusing.Both, () => CastAction.Check(g, f.Player.Seat, f.Player, f.Zone, c, 0));
+            return new FuseView(cost, PayWith: plan.Payment.Tapped.Select(t => t.CardId).ToArray());
+        }
+        catch (GameRuleException ex) { return new FuseView(cost, ex.Message); }
     }
 
     /// <summary>Casting a card in its owner's hand or command zone for its evoke cost; null when it has none (or is somewhere else).</summary>

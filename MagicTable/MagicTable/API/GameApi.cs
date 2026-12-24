@@ -114,7 +114,7 @@ public static class GameApi
             }
             infos[i] = InfoFrom(c);
             // Tokens its abilities make: looked up now, so playing them doesn't need the catalog.
-            foreach (var e in infos[i].Abilities.Concat(infos[i].Other?.Abilities ?? []).SelectMany(a => a.Effects)) await FillTokens(e);
+            foreach (var e in infos[i].Abilities.Concat(infos[i].Other?.Abilities ?? []).Concat(infos[i].Fused is { } fused ? [fused] : []).SelectMany(a => a.Effects)) await FillTokens(e);
             if (infos[i].Kicker?.GiftEffect is { } gift) await FillTokens(gift);
         }
         return infos;
@@ -148,6 +148,7 @@ public static class GameApi
                     { Colors = c.Colors, ManaValue = ManaPayment.Parse(otherCost ?? "", 0) is var oc0 ? oc0.Generic + oc0.Pips.Length : 0 }
                     .WithRules(otherName, otherText),
             };
+            info = Fusing.WithFuse(info, c.Name);
         }
         // Prepare cards: only the creature, with the spell it can cast copies of while prepared.
         if (c.Layout == "prepare" && c.Type.Split(" // ") is [var creature, var spellType, ..])
@@ -179,7 +180,7 @@ public static class GameApi
             IfTurnEffect it => it.Then, IfKickedEffect ik => ik.Then, IfMilledEffect im => im.Then, IfExiledEffect ied => [..ied.Then, ..ied.Else], IfControlEffect ic => [..ic.Then, ..ic.Else],
             ConditionalEffect c => c.Then, IfMoreEffect mo => mo.Then, DelayedEffect d => d.Then,
             ModesEffect m => m.Modes.SelectMany(x => x).ToArray(), IfAttackersEffect ia => ia.Then, IfEnlistedEffect ie => ie.Then,
-            IfEventPowerEffect ip => ip.Then, IfXAtLeastEffect ix => ix.Then, AllEffect all => all.Effects, IfStateEffect st => st.Then, IfStateElseEffect se => [..se.Then, ..se.Else],
+            IfEventPowerEffect ip => ip.Then, IfXAtLeastEffect ix => ix.Then, AllEffect all => all.Effects, FusedHalfEffect fh => fh.Effects, IfStateEffect st => st.Then, IfStateElseEffect se => [..se.Then, ..se.Else],
             IfControlAtMostEffect ca => ca.Then, IfPowerEffect pw => pw.Then, WatchCombatDamageEffect wc => wc.Then, UnlessPaysEffect up => up.Else, AsSeatEffect a => a.Inner, PlayerMayEffect pm => pm.Then.Effects,
             EndureEffect en => [en.Spirit], CumulativeUpkeepEffect cu => cu.Pay ?? [], EchoEffect eo => eo.Pay ?? [],
             GrantAbilityEffect ga => ga.Granted.SelectMany(a => a.Effects).ToArray(),

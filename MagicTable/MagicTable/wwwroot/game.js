@@ -247,6 +247,7 @@ export function cardActions(card, zone) {
         if (zone !== 'Sideboard' && !card.token && card.split) {
             if (!card.aftermath || zone !== 'Graveyard') list.push(castAction(card, { half: 0 }));
             if (!card.aftermath || zone === 'Graveyard') list.push(castAction(card, { half: 1 }));
+            if (card.fuse) list.push(castAction(card, { half: 2 }));
         } else if (zone !== 'Sideboard' && !card.token) list.push(castAction(card));
         // Darksteel Monolith would make it free: paying instead keeps the free cast for another spell this turn.
         if (zone !== 'Sideboard' && !card.token && card.freeBy) list.push(castAction(card, { payCost: true }));
@@ -365,12 +366,14 @@ export function faceUpAction(card, option = Math.max(0, card.faceUp.findIndex(f 
     };
 }
 
-/** The halves of a split card: [{ half: 0, name: 'Find', cost }, { half: 1, name: 'Finality', cost }]. */
+/** The halves of a split card: [{ half: 0, name: 'Find', cost }, { half: 1, name: 'Finality', cost }],
+    and both together for a card in hand with fuse. */
 function halvesOf(card) {
     const names = (card.name ?? '').split(' // ');
     return [
         { half: 0, name: names[0], cost: card.manaCost },
         { half: 1, name: names[1] ?? names[0], cost: card.splitCost },
+        ...(card.fuse ? [{ half: 2, name: card.name, label: t('action.castFused'), cost: card.fuse.cost }] : []),
     ];
 }
 
@@ -505,14 +508,14 @@ export function castAction(card, { payCost = false, half, evoke = false, faceDow
         id: 'cast', label: t('action.cast'),
         run: async seat => {
             const halves = halvesOf(card);
-            const i = await chooseOption(t('cast.askHalf', { card: card.name }), halves.map(h => `${h.name}${h.cost ? ` ${h.cost}` : ''}`));
+            const i = await chooseOption(t('cast.askHalf', { card: card.name }), halves.map(h => `${h.label ?? h.name}${h.cost ? ` ${h.cost}` : ''}`));
             if (i === null) return;
             return castAction(card, { payCost, half: halves[i].half }).run(seat);
         },
     };
     if (card.split) {
         const h = halvesOf(card)[half];
-        card = { ...card, name: h.name, manaCost: h.cost, maxX: half ? null : card.maxX, payLife: half ? null : card.payLife, kicker: half ? null : card.kicker };
+        card = { ...card, name: h.name, manaCost: h.cost, payWith: half === 2 ? card.fuse.payWith : card.payWith, maxX: half ? null : card.maxX, payLife: half ? null : card.payLife, kicker: half ? null : card.kicker };
     }
     // In a graveyard: cast for its flashback cost.
     const flashback = card.flashback?.cost;
@@ -523,8 +526,8 @@ export function castAction(card, { payCost = false, half, evoke = false, faceDow
     // Darksteel Monolith: free unless the player picks paying for it.
     const free = !land && card.freeBy && !payCost;
     return {
-        id: (payCost ? 'castPaying' : 'cast') + (half ? 'Half' : ''),
-        label: card.split ? `${t('action.castHalf', { half: card.name })}${card.manaCost ? ` ${card.manaCost}` : ''}`
+        id: (payCost ? 'castPaying' : 'cast') + (half === 2 ? 'Fused' : half ? 'Half' : ''),
+        label: card.split ? `${half === 2 ? t('action.castFused') : t('action.castHalf', { half: card.name })}${card.manaCost ? ` ${card.manaCost}` : ''}`
             : land ? t('action.playLand')
             : free ? t('action.castFree', { source: card.freeBy })
             : flashback ? t('action.flashback', { cost: flashback })

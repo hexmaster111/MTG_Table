@@ -240,6 +240,8 @@
     "action.castPaying": "Cast paying {cost}",
     // Cast one half of a split card (Find // Finality); its cost follows
     "action.castHalf": "Cast {half}",
+    // Cast both halves of a split card with fuse (Wear // Tear); their cost follows
+    "action.castFused": "Fuse: cast both",
     // A prepared creature: cast a copy of its prepare spell; and the same marked by hand
     "action.castPrepared": "Cast a copy of {spell}",
     // A manifested creature card: pay its mana cost to turn it face up
@@ -1760,6 +1762,8 @@
     "log.rules.notSo.powerExactly": "its power isn't exactly {n}",
     "log.rules.notSo.diedCount": "fewer than {type} creatures died this turn",
     "log.rules.castHalf": "cast as {half}",
+    // Log note: both halves of a split card with fuse were cast (Wear // Tear)
+    "log.rules.fused": "both halves, fused",
     "log.rules.kickedTimes": "kicked {n} times",
     "error.rules.mvTooHigh": "{card}'s mana value is more than the {n} sacrificed",
     "error.block.unblockable": "{card} can't be blocked this turn",
@@ -2262,6 +2266,9 @@
     "error.cantTurnFaceUp": "This card can't be turned face up by paying for it.",
     "error.cantBePrepared": "{card} has no prepare spell.",
     "error.cast.noHalf": "{card} has no other half to cast.",
+    // Fuse: both halves of a card without it were asked for, or not from the hand
+    "error.cast.noFuse": "{card} has no fuse: only one half can be cast.",
+    "error.cast.fuseFromHand": "Both halves of {card} can only be cast together from your hand.",
     // Aftermath: the second half is cast from the graveyard only
     "error.cast.aftermath": "{half} (aftermath) can only be cast from your graveyard.",
     // Cast: not enough untapped mana sources

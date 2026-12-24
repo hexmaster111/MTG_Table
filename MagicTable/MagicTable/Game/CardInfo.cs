@@ -128,6 +128,9 @@ public record CardInfo(string Type, string? Power = null, string? Toughness = nu
     /// <summary>Aftermath: <see cref="Other"/> is cast only from the graveyard, and exiled after.</summary>
     public bool Aftermath { get; init; }
 
+    /// <summary>Fuse (Wear // Tear): what casting both halves together from the hand does (<see cref="Fusing"/>). Null: no fuse.</summary>
+    public Ability? Fused { get; init; }
+
     /// <summary>Station: with this many charge counters it is an artifact creature with its printed power and toughness
     /// ("It's an artifact creature at 8+"). 0: never (a Planet, a Spacecraft without power and toughness).</summary>
     public int StationCreature { get; init; }

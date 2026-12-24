@@ -54,7 +54,7 @@ internal sealed class TestGame
         if (!TestCards.Cards.TryGetValue(name, out var c))
             throw new ArgumentException($"{name} isn't in TestCards: add it to TestCards.txt and run Tools/gen_test_cards.cs");
         var info = GameApi.InfoFrom(c);
-        foreach (var e in info.Abilities.Concat(info.Other?.Abilities ?? []).SelectMany(a => a.Effects).SelectMany(GameApi.EachEffect))
+        foreach (var e in info.Abilities.Concat(info.Other?.Abilities ?? []).Concat(info.Fused is { } fused ? [fused] : []).SelectMany(a => a.Effects).SelectMany(GameApi.EachEffect))
             if (e is TokenEffect t) t.Card = TestCards.Tokens.GetValueOrDefault(t.Label);
         return info;
     }

@@ -1261,7 +1261,8 @@ public record RemoveBoostAction(int CardId, int Index) : GameAction
 /// <param name="Suspend">Suspend it instead of casting it (cards with no mana cost, like Mox Tantalite, always are).</param>
 /// <param name="Kicks">Times its kicker or buyback cost is paid too (0 or 1; multikicker, replicate and squad any).</param>
 /// <param name="PayCost">Pay its mana cost even when Darksteel Monolith could make it free (keeping that for later).</param>
-/// <param name="Half">Split card (Find // Finality): 1 casts the second half instead of the first. A prepared creature
+/// <param name="Half">Split card (Find // Finality): 1 casts the second half instead of the first, 2 both
+/// together (fuse, <see cref="Fusing"/>). A prepared creature
 /// on the battlefield: 1 casts a copy of its prepare spell (<see cref="Preparing"/>).</param>
 /// <param name="Sources">The mana sources (card ids; mana pool entries too) the player picked to pay with; null: the
 /// game picks (<see cref="ManaPayment"/>).</param>
@@ -1287,10 +1288,16 @@ public record CastAction(int CardId, int X = 0, bool Suspend = false, int Kicks 
         {
             // A prepare spell isn't a half of its card: see Preparing.
             if (full.PrepareSpell is { } spell) throw new GameRuleException(Strings.Get("error.cast.notPrepared", new { card = card.Id.Name, spell }));
-            if (half != 1 || full.Other is not { } other) throw new GameRuleException(Strings.Get("error.cast.noHalf", new { card = card.Id.Name }));
-            if (full.Aftermath && zone != Zone.Graveyard)
+            if (half == Fusing.Both)
+            {
+                if (Fusing.AsFused(full) is not { } fused) throw new GameRuleException(Strings.Get("error.cast.noFuse", new { card = card.Id.Name }));
+                if (zone != Zone.Hand) throw new GameRuleException(Strings.Get("error.cast.fuseFromHand", new { card = card.Id.Name }));
+                card.Info = fused;
+            }
+            else if (half != 1 || full.Other is not { } other) throw new GameRuleException(Strings.Get("error.cast.noHalf", new { card = card.Id.Name }));
+            else if (full.Aftermath && zone != Zone.Graveyard)
                 throw new GameRuleException(Strings.Get("error.cast.aftermath", new { card = card.Id.Name, half = HalfName(card, 1) }));
-            card.Info = other;
+            else card.Info = other;
         }
         try { return body(); }
         finally { card.Info = full; }
@@ -1435,6 +1442,7 @@ public record CastAction(int CardId, int X = 0, bool Suspend = false, int Kicks 
             g.Notes.Add(Strings.Get("log.rules.castFromTop", new { source = topBy }));
         if (Kicks > 0) g.Notes.Add(Strings.Get(replicate ? "log.rules.replicated" : buyback ? "log.rules.buyback" : squad > 0 ? "log.rules.squad" : Kicks == 1 ? "log.rules.kicked" : "log.rules.kickedTimes", new { n = Kicks }));
         if (Half == 1) g.Notes.Add(Strings.Get("log.rules.castHalf", new { half = HalfName(card, 1) }));
+        if (Half == Fusing.Both) g.Notes.Add(Strings.Get("log.rules.fused"));
 
         card.CastX = X;
         card.CastAs = card.Info.IsSpell || plan.Land ? null : new PermanentSpell(card.Id, card.Real, X, card.Kicked, FaceDown, Evoke, squad);

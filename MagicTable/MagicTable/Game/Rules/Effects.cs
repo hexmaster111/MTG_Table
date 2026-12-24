@@ -236,6 +236,7 @@ public sealed class EffectContext
 [JsonDerivedType(typeof(AddManaEffect), "addMana")]
 [JsonDerivedType(typeof(AddTypeEffect), "addType")]
 [JsonDerivedType(typeof(ModesEffect), "modes")]
+[JsonDerivedType(typeof(FusedHalfEffect), "fusedHalf")]
 [JsonDerivedType(typeof(ChooseModeEffect), "chooseMode")]
 [JsonDerivedType(typeof(IfAttackersEffect), "ifAttackers")]
 [JsonDerivedType(typeof(IfEnlistedEffect), "ifEnlisted")]
