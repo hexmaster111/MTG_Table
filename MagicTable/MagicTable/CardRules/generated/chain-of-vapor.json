@@ -25,12 +25,35 @@
             "to": "hand"
           },
           {
-            "effect": "byHand",
-            "text": "Then that permanent's controller may sacrifice a land of their choice."
-          },
-          {
-            "effect": "byHand",
-            "text": "If the player does, they may copy this spell and may choose a new target for that copy."
+            "effect": "offerCopy",
+            "cost": [
+              {
+                "effect": "sacrifice",
+                "what": {
+                  "slot": 0
+                },
+                "stopIfNone": true
+              }
+            ],
+            "picks": [
+              {
+                "kind": "card",
+                "prompt": "land to sacrifice",
+                "filter": {
+                  "types": [
+                    "land"
+                  ],
+                  "noneOf": [],
+                  "colors": "",
+                  "notColors": ""
+                },
+                "zone": "battlefield",
+                "whose": "you",
+                "min": 1,
+                "max": 1
+              }
+            ],
+            "costText": "sacrifice a land"
           }
         ],
         "supported": true,

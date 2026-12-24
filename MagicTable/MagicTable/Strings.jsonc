@@ -1864,6 +1864,9 @@
     "rules.recoverHalfLife": "half your life, rounded up,",
     "rules.recoverDo": "Pay",
     "rules.recoverSkip": "Exile it",
+    // The Chains (Chain Lightning): asked of the player who was hit, or whose permanent was
+    "rules.copyThis": "You may copy {card}",
+    "rules.copyThisFor": "You may {cost} to copy {card}",
     "rules.payOrElse": "Pay {cost}, or {player} gets {card}'s effect (skip to not pay)",
     // Ghostly Prison: asked of an attacking player for one attacker (skip: it goes back off the front line)
     "rules.attackTax": "Pay {cost} for {card} to attack ({by}); skip to take it out of combat",

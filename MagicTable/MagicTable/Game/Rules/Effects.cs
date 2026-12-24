@@ -181,6 +181,8 @@ public sealed class EffectContext
 [JsonDerivedType(typeof(TokenExtraEffect), "tokenExtra")]
 [JsonDerivedType(typeof(CopySelfEffect), "copySelf")]
 [JsonDerivedType(typeof(CopySpellEffect), "copySpell")]
+[JsonDerivedType(typeof(OfferCopyEffect), "offerCopy")]
+[JsonDerivedType(typeof(CopyThisSpellEffect), "copyThisSpell")]
 [JsonDerivedType(typeof(RandomFromGraveyardEffect), "randomFromGraveyard")]
 [JsonDerivedType(typeof(LookPutEffect), "lookPut")]
 [JsonDerivedType(typeof(SacrificeThenFetchEffect), "sacrificeThenFetch")]

@@ -727,3 +727,8 @@ Lovisa Coldeyes
 Feldon of the Third Path
 Heat Shimmer
 Patron of the Vein
+Chain Lightning
+Chain of Vapor
+Chain of Plasma
+Chain of Acid
+Chain of Smog

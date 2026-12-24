@@ -24,12 +24,15 @@
             }
           },
           {
-            "effect": "byHand",
-            "text": "Then that player or that permanent's controller may pay {R}{R}."
-          },
-          {
-            "effect": "byHand",
-            "text": "If the player does, they may copy this spell and may choose a new target for that copy."
+            "effect": "offerCopy",
+            "cost": [
+              {
+                "effect": "pay",
+                "cost": "{R}{R}"
+              }
+            ],
+            "picks": [],
+            "costText": "pay {R}{R}"
           }
         ],
         "supported": true,
