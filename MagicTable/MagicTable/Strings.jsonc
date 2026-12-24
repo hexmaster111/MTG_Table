@@ -219,6 +219,9 @@
     "action.dock": "Into mana bar",
     // Turn a double-faced card over
     "action.transform": "Transform",
+    // Turn a flip card upside down, and back
+    "action.flip": "Flip",
+    "action.unflip": "Flip back",
     // Turn a face-down card face up
     "action.faceUp": "Turn face up",
     // Turn a card face down
@@ -1757,6 +1760,8 @@
     "log.rules.staysFaceDown": "{card} is revealed and stays face down",
     "log.rules.returnedToHand": "{card} goes back to the hand",
     "log.rules.prepared": "{card} is prepared",
+    // A flip card (Nezumi Graverobber): name is its other half
+    "log.rules.flips": "{card} flips: it is {name} now",
     "log.rules.unprepared": "{card} is no longer prepared",
     "log.rules.notSo.power": "its power isn't {n} or greater",
     "log.rules.notSo.powerExactly": "its power isn't exactly {n}",
@@ -2106,6 +2111,9 @@
     "log.untappedAll": "{player} untapped {permanents}",
     // Transformed a double-faced card
     "log.transformed": "{player} transformed {card}",
+    // Flipped a flip card by hand (name: its other half), and back
+    "log.flipped": "{player} flipped {card}: it is {name}",
+    "log.unflipped": "{player} turned {card} back to its normal half",
     // Turned a card face down
     "log.madePrepared": "{player} marked {card} prepared",
     "log.madeUnprepared": "{player} marked {card} unprepared",

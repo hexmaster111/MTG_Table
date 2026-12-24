@@ -11,9 +11,9 @@
     "toughness": "1 // 2"
   },
   "rules": {
-    "type": "Creature — Rat Rogue // Legendary Creature — Rat Wizard",
-    "power": "2 // 4",
-    "toughness": "1 // 2",
+    "type": "Creature — Rat Rogue",
+    "power": "2",
+    "toughness": "1",
     "manaCost": "{1}{B}",
     "abilities": [
       {
@@ -28,8 +28,18 @@
             "to": "exile"
           },
           {
-            "effect": "byHand",
-            "text": "If no cards are in that graveyard, flip this creature."
+            "effect": "ifGraveyardEmpty",
+            "of": {
+              "slot": 0
+            },
+            "then": [
+              {
+                "effect": "flip",
+                "who": {
+                  "self": true
+                }
+              }
+            ]
           }
         ],
         "supported": true,
@@ -55,6 +65,51 @@
       }
     ],
     "colors": "B",
-    "manaValue": 2
+    "manaValue": 2,
+    "flip": {
+      "type": "Legendary Creature — Rat Wizard",
+      "power": "4",
+      "toughness": "2",
+      "manaCost": "{1}{B}",
+      "abilities": [
+        {
+          "kind": "activated",
+          "text": "{4}{B}: Put target creature card from a graveyard onto the battlefield under your control.",
+          "effects": [
+            {
+              "effect": "move",
+              "what": {
+                "slot": 0
+              },
+              "to": "battlefield",
+              "toController": true
+            }
+          ],
+          "supported": true,
+          "choices": [
+            {
+              "kind": "card",
+              "prompt": "target creature card",
+              "filter": {
+                "types": [
+                  "creature"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              },
+              "zone": "graveyard",
+              "min": 1,
+              "max": 1
+            }
+          ],
+          "cost": {
+            "mana": "{4}{B}"
+          }
+        }
+      ],
+      "colors": "B",
+      "manaValue": 2
+    }
   }
 }

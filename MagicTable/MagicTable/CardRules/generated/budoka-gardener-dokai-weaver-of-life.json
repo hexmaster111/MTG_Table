@@ -11,9 +11,9 @@
     "toughness": "1 // 3"
   },
   "rules": {
-    "type": "Creature — Human Monk // Legendary Creature — Human Monk",
-    "power": "2 // 3",
-    "toughness": "1 // 3",
+    "type": "Creature — Human Monk",
+    "power": "2",
+    "toughness": "1",
     "manaCost": "{1}{G}",
     "abilities": [
       {
@@ -29,8 +29,27 @@
             "toController": true
           },
           {
-            "effect": "byHand",
-            "text": "If you control ten or more lands, flip this creature."
+            "effect": "ifState",
+            "cond": {
+              "kind": "control",
+              "n": 10,
+              "filter": {
+                "types": [
+                  "land"
+                ],
+                "noneOf": [],
+                "colors": "",
+                "notColors": ""
+              }
+            },
+            "then": [
+              {
+                "effect": "flip",
+                "who": {
+                  "self": true
+                }
+              }
+            ]
           }
         ],
         "supported": true,
@@ -58,6 +77,57 @@
       }
     ],
     "colors": "G",
-    "manaValue": 2
+    "manaValue": 2,
+    "flip": {
+      "type": "Legendary Creature — Human Monk",
+      "power": "3",
+      "toughness": "3",
+      "manaCost": "{1}{G}",
+      "abilities": [
+        {
+          "kind": "activated",
+          "text": "{4}{G}{G}, {T}: Create an X/X green Elemental creature token, where X is the number of lands you control.",
+          "effects": [
+            {
+              "effect": "recountX",
+              "from": {
+                "yours": {
+                  "types": [
+                    "land"
+                  ],
+                  "noneOf": [],
+                  "colors": "",
+                  "notColors": ""
+                }
+              }
+            },
+            {
+              "effect": "token",
+              "n": 1,
+              "label": "*/* Elemental",
+              "xSize": true
+            }
+          ],
+          "supported": true,
+          "choices": [],
+          "cost": {
+            "mana": "{4}{G}{G}",
+            "tap": true
+          },
+          "xFrom": {
+            "yours": {
+              "types": [
+                "land"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            }
+          }
+        }
+      ],
+      "colors": "G",
+      "manaValue": 2
+    }
   }
 }

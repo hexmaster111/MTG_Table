@@ -447,7 +447,7 @@ public record RevealTopToHandEffect : Effect
 /// "opponentMore" (an opponent controls more of Filter than you), "graveyard" (at least N of Filter in your graveyard),
 /// "opponentMoreHand" (an opponent has more cards in hand than you), "anyHandAtMost" (a player has N or fewer),
 /// "opponentPoison" (an opponent has at least N poison counters), "defendingPoison" (the player the source attacks has),
-/// "unprepared" (the source isn't prepared), "foretold", "castFromExile" (how this spell was cast), "always".</param>
+/// "handAtLeast" (N or more cards in your hand), "unprepared" (the source isn't prepared), "foretold", "castFromExile" (how this spell was cast), "always".</param>
 /// <param name="Other">"control", "controlNone": not counting the source ("another colorless creature").</param>
 public sealed record StateCond(string Kind, int N = 0, CardFilter? Filter = null, string? Counter = null, bool Other = false)
 {
@@ -476,6 +476,7 @@ public sealed record StateCond(string Kind, int N = 0, CardFilter? Filter = null
             "foretold" => source.CastForetoldTurn == g.Turn,
             "gainedLife" => p.LifeGainedTurn == g.Turn && p.LifeGainedThisTurn >= Math.Max(N, 1),
             "handExactly" => p.Hand.Count == N,
+            "handAtLeast" => p.Hand.Count >= N,
             "opponentPoison" => Rules.MostOpponentPoison(g, seat) >= N,
             "defendingPoison" => here != null && Rules.AttackedSeat(g, here, p) is { } at && g.Player(at).Counters.GetValueOrDefault("poison") >= N,
             "always" => true,
@@ -651,7 +652,7 @@ public record BecomeFrogEffect(CardRef? Card, int PlayerSlot = -1) : Effect
             var real = c.Real;
             // Its card types and supertypes stay; its creature types become Frog.
             var type = Subtype == null ? real.FrontType : real.FrontType.Split(" — ")[0] + " — " + Subtype;
-            c.TrueInfo = real;
+            c.TrueInfo = c.Unflipped;
             c.Info = new CardInfo(type, P.ToString(), T.ToString()) { Colors = Colors ?? real.Colors, ManaValue = real.ManaValue };
             c.TempKeywords.Clear();
             c.BasePt = null;

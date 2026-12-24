@@ -89,7 +89,7 @@ Parallel.For(0, cards.Length, i =>
     var c = cards[i];
     var info = GameApi.InfoFrom(c);
     var gaps = new List<(string Shape, string Sentence, string Ability)>();
-    foreach (var a in info.Abilities.Concat(info.Other?.Abilities ?? []))
+    foreach (var a in info.EveryAbility)
     {
         var byHand = a.Effects.OfType<ByHandEffect>().Select(e => e.Text).ToList();
         if (a.Supported && byHand.Count == 0) continue;

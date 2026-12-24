@@ -168,6 +168,10 @@ internal static class TestCards
             "Oxen you control have double strike.\nWhenever Bruse Tarl enters or attacks, exile the top card of your library. If it's a land card, create a 2/2 white Ox creature token. Otherwise, you may cast it until the end of your next turn."),
         ["Bubbling Muck"] = Card("Bubbling Muck", "normal", "{B}", 1, "Sorcery", "B", null, null, null,
             "Until end of turn, whenever a player taps a Swamp for mana, that player adds an additional {B}."),
+        ["Budoka Gardener // Dokai, Weaver of Life"] = Card("Budoka Gardener // Dokai, Weaver of Life", "flip", "{1}{G} // ", 2, "Creature — Human Monk // Legendary Creature — Human Monk", "G", "2 // 3", "1 // 3", null,
+            "{T}: You may put a land card from your hand onto the battlefield. If you control ten or more lands, flip this creature.\n—\n{4}{G}{G}, {T}: Create an X/X green Elemental creature token, where X is the number of lands you control."),
+        ["Budoka Pupil // Ichiga, Who Topples Oaks"] = Card("Budoka Pupil // Ichiga, Who Topples Oaks", "flip", "{1}{G}{G} // ", 3, "Creature — Human Monk // Legendary Creature — Spirit", "G", "2 // 4", "2 // 3", null,
+            "Whenever you cast a Spirit or Arcane spell, you may put a ki counter on this creature.\nAt the beginning of the end step, if there are two or more ki counters on this creature, you may flip it.\n—\nTrample\nRemove a ki counter from Ichiga: Target creature gets +2/+2 until end of turn."),
         ["Burn the Impure"] = Card("Burn the Impure", "normal", "{1}{R}", 2, "Instant", "R", null, null, null,
             "Burn the Impure deals 3 damage to target creature. If that creature has infect, Burn the Impure deals 3 damage to that creature's controller."),
         ["Burnt Offering"] = Card("Burnt Offering", "normal", "{B}", 1, "Instant", "B", null, null, null,
@@ -682,6 +686,8 @@ internal static class TestCards
             "10,000 Needles — Whenever this creature attacks, it gets +9999/+0 until end of turn."),
         ["Jungle Lion"] = Card("Jungle Lion", "normal", "{G}", 1, "Creature — Cat", "G", "2", "1", null,
             "This creature can't block."),
+        ["Jushi Apprentice // Tomoya the Revealer"] = Card("Jushi Apprentice // Tomoya the Revealer", "flip", "{1}{U} // ", 2, "Creature — Human Wizard // Legendary Creature — Human Wizard", "U", "1 // 2", "2 // 3", null,
+            "{2}{U}, {T}: Draw a card. If you have nine or more cards in hand, flip this creature.\n—\n{3}{U}{U}, {T}: Target player draws X cards, where X is the number of cards in your hand."),
         ["K'rrik, Son of Yawgmoth"] = Card("K'rrik, Son of Yawgmoth", "normal", "{4}{B/P}{B/P}{B/P}", 7, "Legendary Creature — Phyrexian Horror Minion", "B", "2", "2", null,
             "({B/P} can be paid with either {B} or 2 life.)\nLifelink\nFor each {B} in a cost, you may pay 2 life rather than pay that mana.\nWhenever you cast a black spell, put a +1/+1 counter on K'rrik."),
         ["Kami of Whispered Hopes"] = Card("Kami of Whispered Hopes", "normal", "{2}{G}", 3, "Creature — Spirit", "G", "1", "1", null,
@@ -868,6 +874,8 @@ internal static class TestCards
             "All Slivers have \"{3}, Sacrifice this permanent: Destroy target permanent.\""),
         ["Nettle Drone"] = Card("Nettle Drone", "normal", "{2}{R}", 3, "Creature — Eldrazi Drone", "", "3", "1", null,
             "Devoid (This card has no color.)\n{T}: This creature deals 1 damage to each opponent.\nWhenever you cast a colorless spell, untap this creature."),
+        ["Nezumi Graverobber // Nighteyes the Desecrator"] = Card("Nezumi Graverobber // Nighteyes the Desecrator", "flip", "{1}{B} // ", 2, "Creature — Rat Rogue // Legendary Creature — Rat Wizard", "B", "2 // 4", "1 // 2", null,
+            "{1}{B}: Exile target card from an opponent's graveyard. If no cards are in that graveyard, flip this creature.\n—\n{4}{B}: Put target creature card from a graveyard onto the battlefield under your control."),
         ["Nicanzil, Current Conductor"] = Card("Nicanzil, Current Conductor", "normal", "{G}{U}", 2, "Legendary Creature — Merfolk Scout", "UG", "2", "3", null,
             "Whenever a creature you control explores a land card, you may put a land card from your hand onto the battlefield tapped.\nWhenever a creature you control explores a nonland card, put a +1/+1 counter on Nicanzil."),
         ["Niko Defies Destiny"] = Card("Niko Defies Destiny", "saga", "{1}{W}{U}", 3, "Enchantment — Saga", "WU", null, null, null,
@@ -1477,6 +1485,7 @@ internal static class TestCards
     /// <summary>Tokens by the label the parser gives them ("1/1 Insect").</summary>
     public static readonly Dictionary<string, TokenCard> Tokens = new()
     {
+        ["*/* Elemental"] = new TokenCard("Elemental", "Token Creature — Elemental", "*", "*", "d07787f4-9cc9-532c-8917-b4afb42e49b9", "008695e6-6d6f-4c16-bf05-377e8cc5f5ff", null, null, false, ""),
         ["*/* Horror"] = new TokenCard("Horror", "Token Creature — Horror", "*", "*", "341c37dc-2ba1-5179-b682-ec15a944c513", "fadae5ee-1973-4905-8b37-69e826523905", null, null, false, ""),
         ["*/* Phyrexian Minion"] = new TokenCard("Phyrexian Minion", "Token Creature — Phyrexian Minion", "*", "*", "399734a1-fe83-56ec-89cd-ef707c0fcfd8", "f85b3716-0352-4401-afae-e5927f2acae0", null, null, false, ""),
         ["*/* Spirit"] = new TokenCard("Spirit", "Token Creature — Spirit", "*", "*", "ce47d822-2ec8-5683-91d7-96716305caac", "8ea4fc2f-95a4-49d0-b06e-b88d19637737", null, null, false, ""),

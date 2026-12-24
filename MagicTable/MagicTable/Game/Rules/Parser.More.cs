@@ -202,6 +202,8 @@ public static partial class Parser
         // Prepare cards: "this creature becomes prepared", "target creature becomes unprepared", "each creature you control becomes prepared".
         if ((m = Regex.Match(s, @"^(?<who>.+?) becomes? (?<un>un)?prepared$", I)).Success)
             return CardRefOf(m.Groups["who"].Value, st) is { } prep ? new PrepareEffect(prep, m.Groups["un"].Success) : null;
+        // Flip cards: "flip this creature", "flip it", "flip Erayo": always the card itself (not "flip a coin").
+        if (Regex.IsMatch(s, $@"^flip (?:{self}|it)$", I) && CardRefOf("this creature", st) is { Self: true } flip) return new FlipEffect(flip);
         if (Regex.IsMatch(s, @"^tap (?:enchanted|equipped) creature$", I) && CardRefOf(s[4..], st) is { } tapHost) return new TapEffect(tapHost, true);
         // Myr Battlesphere: "you may tap X untapped Myr you control": any number of them, and X is how many were tapped.
         if ((m = Regex.Match(s, @"^tap X untapped (?<what>[\w -]+?) you control$", I)).Success && CardFilter.Parse(m.Groups["what"].Value) is { Loose: false } txf)
@@ -624,6 +626,7 @@ public static partial class Parser
         if (c == "this spell was cast from exile") return new StateCond("castFromExile");
         if ((m = Regex.Match(c, @"^you gained (?:(?<n>\d+) or more )?life this turn$")).Success) return new StateCond("gainedLife", m.Groups["n"].Success ? int.Parse(m.Groups["n"].Value) : 1);
         if ((m = Regex.Match(c, @"^you have exactly (?<n>\w+) cards in your hand$")).Success && Number(m.Groups["n"].Value) is { } hx) return new StateCond("handExactly", hx);
+        if ((m = Regex.Match(c, @"^you have (?<n>\w+) or more cards in (?:your )?hand$")).Success && Number(m.Groups["n"].Value) is { } hl) return new StateCond("handAtLeast", hl);
         if ((m = Regex.Match(c, $@"^(?:there are (?<n>\w+) or more (?<k>\S+) counters on {self}|{self} has (?<n>\w+) or more (?<k>\S+) counters on it)$")).Success && Number(m.Groups["n"].Value) is { } cn)
             return new StateCond("selfCounters", cn, Counter: m.Groups["k"].Value);
         if (Regex.IsMatch(c, $@"^{self} is untapped$")) return new StateCond("untapped");

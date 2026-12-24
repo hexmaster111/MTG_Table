@@ -441,6 +441,8 @@ public sealed class EffectContext
 [JsonDerivedType(typeof(FightEffect), "fight")]
 [JsonDerivedType(typeof(CantBlockTurnEffect), "cantBlockTurn")]
 [JsonDerivedType(typeof(IfStateEffect), "ifState")]
+[JsonDerivedType(typeof(FlipEffect), "flip")]
+[JsonDerivedType(typeof(IfGraveyardEmptyEffect), "ifGraveyardEmpty")]
 [JsonDerivedType(typeof(IfKeywordEffect), "ifKeyword")]
 [JsonDerivedType(typeof(LoseKeywordEffect), "loseKeyword")]
 [JsonDerivedType(typeof(DamagePoisonsAtZeroEffect), "damagePoisonsAtZero")]

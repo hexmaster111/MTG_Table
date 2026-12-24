@@ -220,7 +220,7 @@ public record MoveAction(int CardId, Zone To, int? ToSeat = null, bool Bottom = 
         var leftFaceDown = left && card.FaceDown;
         var leftTypes = left ? card.AllCreatureTypes : null;
         var leftStatic = left ? card.StaticTypes : null;
-        var leftCopy = left && card.Printed != null ? new PrintedCard(card.Id, card.Real) : null;
+        var leftCopy = left && (card.Printed != null || card.Flipped) ? new PrintedCard(card.Id, card.Real) : null;
         // Rules that follow it leaving: auras on it go to the graveyard; leaving Animate Dead sacrifices its creature.
         var fallOff = left ? Rules.AurasOn(g, card) : [];
         int? sacrificeHost = left && card.AttachedTo is { } hostId && Rules.SacrificesHost(card) ? hostId : null;
@@ -235,7 +235,7 @@ public record MoveAction(int CardId, Zone To, int? ToSeat = null, bool Bottom = 
             card.LastReturns = Rules.ReturnsWhenDying(g, card);
             card.LastAttachments = g.AttachedTo(from, card).Select(a => a.CardId).ToArray();
         }
-        if (To == Zone.Graveyard && fromZone != Zone.Graveyard && !card.IsToken && (card.Printed?.Info ?? card.Real).FrontType.Contains("Creature"))
+        if (To == Zone.Graveyard && fromZone != Zone.Graveyard && !card.IsToken && (card.Printed?.Info ?? card.Unflipped).FrontType.Contains("Creature"))
             g.Player(card.Owner).CreatureToGraveyardTurn = g.Turn;
         if (left)
         {
@@ -318,7 +318,7 @@ public record MoveAction(int CardId, Zone To, int? ToSeat = null, bool Bottom = 
         {
             // What looks at it leaving sees it as it was: face down.
             var printed = new PrintedCard(card.Id, card.Info);
-            if (leftCopy != null) (card.Id, card.Info) = (leftCopy.Id, leftCopy.Info); // as the copy it was (Clone)
+            if (leftCopy != null) (card.Id, card.Info) = (leftCopy.Id, leftCopy.Info); // as the copy it was (Clone), or flipped
             card.LeftFaceDown = leftFaceDown;
             card.AllCreatureTypes = leftTypes; // and with the creature types it had
             card.StaticTypes = card.LeftTypes = leftStatic!;
@@ -543,12 +543,18 @@ public record UntapAllAction : GameAction
     }
 }
 
-/// <summary>Turn a double-faced card over.</summary>
+/// <summary>Turn a double-faced card over, or a flip card upside down (and back, if that was a mistake).</summary>
 public record TransformAction(int CardId) : GameAction
 {
     public override string Apply(GameState g)
     {
         var card = g.FindOnBattlefield(CardId);
+        if (!card.FaceDown && card.Unflipped.Flip != null)
+        {
+            var was = card.Flipped;
+            Rules.SetFlipped(g, card, !was);
+            return Strings.Get(was ? "log.unflipped" : "log.flipped", new { player = g.Name(Seat), card = card.Id.Name, name = Rules.FlipName(card) });
+        }
         if (!card.Id.IsDoubleFaced) throw new GameRuleException(Strings.Get("error.noBackFace", new { card = card.Id.Name }));
         card.Transformed = !card.Transformed;
         return Strings.Get("log.transformed", new { player = g.Name(Seat), card = card.Id.Name });

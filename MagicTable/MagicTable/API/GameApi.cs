@@ -114,7 +114,7 @@ public static class GameApi
             }
             infos[i] = InfoFrom(c);
             // Tokens its abilities make: looked up now, so playing them doesn't need the catalog.
-            foreach (var e in infos[i].Abilities.Concat(infos[i].Other?.Abilities ?? []).Concat(infos[i].Fused is { } fused ? [fused] : []).SelectMany(a => a.Effects)) await FillTokens(e);
+            foreach (var e in infos[i].EveryAbility.SelectMany(a => a.Effects)) await FillTokens(e);
             if (infos[i].Kicker?.GiftEffect is { } gift) await FillTokens(gift);
         }
         return infos;
@@ -168,6 +168,19 @@ public static class GameApi
                     .WithRules(spellName, spellText),
             };
         }
+        // Flip cards: only the normal half, until it is flipped. The other half keeps its mana cost and colors.
+        if (c.Layout == "flip" && c.Type.Split(" // ") is [var normal, var flipType, ..])
+        {
+            var flipText = c.Text?.Split("\n—\n") is [_, var t, ..] ? t : null;
+            var flipName = c.Name.Split(" // ") is [_, var fn, ..] ? fn : c.Name;
+            info = info with
+            {
+                Type = normal, Power = CardInfo.Face(c.Power, false), Toughness = CardInfo.Face(c.Toughness, false),
+                Flip = new CardInfo(flipType, CardInfo.Face(c.Power, true), CardInfo.Face(c.Toughness, true), CardInfo.ManaOf(flipType, flipText), info.ManaCost)
+                    { Colors = c.Colors, ManaValue = c.ManaValue }
+                    .WithRules(flipName, flipText),
+            };
+        }
         return info;
     }
 
@@ -177,7 +190,7 @@ public static class GameApi
         yield return e;
         Effect[] inner = e switch
         {
-            IfTurnEffect it => it.Then, IfKickedEffect ik => ik.Then, IfMilledEffect im => im.Then, IfExiledEffect ied => [..ied.Then, ..ied.Else], IfControlEffect ic => [..ic.Then, ..ic.Else],
+            IfTurnEffect it => it.Then, IfKickedEffect ik => ik.Then, IfGraveyardEmptyEffect ig => ig.Then, IfMilledEffect im => im.Then, IfExiledEffect ied => [..ied.Then, ..ied.Else], IfControlEffect ic => [..ic.Then, ..ic.Else],
             ConditionalEffect c => c.Then, IfMoreEffect mo => mo.Then, DelayedEffect d => d.Then,
             ModesEffect m => m.Modes.SelectMany(x => x).ToArray(), IfAttackersEffect ia => ia.Then, IfEnlistedEffect ie => ie.Then,
             IfEventPowerEffect ip => ip.Then, IfXAtLeastEffect ix => ix.Then, AllEffect all => all.Effects, FusedHalfEffect fh => fh.Effects, IfStateEffect st => st.Then, IfStateElseEffect se => [..se.Then, ..se.Else],

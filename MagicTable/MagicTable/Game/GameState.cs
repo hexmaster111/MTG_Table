@@ -37,12 +37,19 @@ public sealed class GameCard
     /// an effect made of it (Turn to Frog, Lignify; face down too).</summary>
     public required CardInfo Info
     {
-        get => (FaceDown || LeftFaceDown) && TrueInfo == null ? CardInfo.FaceDown : info;
+        get => TrueInfo != null ? info : FaceDown || LeftFaceDown ? CardInfo.FaceDown : Up(info);
         set => info = value;
     }
     private CardInfo info = CardInfo.Unknown;
     /// <summary>What is on the other side of a face-down card; the same as <see cref="Info"/> for a face-up one.</summary>
-    public CardInfo Real => TrueInfo ?? info;
+    public CardInfo Real => Up(Unflipped);
+    /// <summary><see cref="Real"/>, but the normal half of a flipped flip card: what is copied, and what it is again once it
+    /// leaves. Anything that puts <see cref="Info"/> back later has to keep this one.</summary>
+    public CardInfo Unflipped => TrueInfo ?? info;
+    /// <summary>A flip card (Nezumi Graverobber) turned upside down: it is its other half (<see cref="CardInfo.Flip"/>)
+    /// until it leaves the battlefield. Not copied: a copy of it is the normal half. See <see cref="Rules.SetFlipped"/>.</summary>
+    public bool Flipped;
+    private CardInfo Up(CardInfo normal) => Flipped && normal.Flip is { } flip ? flip : normal;
     /// <summary>Put onto the battlefield face down by manifesting it: it can be turned face up for its mana cost if it's a
     /// creature card (<see cref="FaceDownCards"/>). Until it is turned face up or leaves.</summary>
     public bool Manifested;
@@ -154,7 +161,7 @@ public sealed class GameCard
 
     /// <summary>What a copy of it is: what it really is, with the keywords a token was made with.</summary>
     private CardInfo Copiable => IsToken && AnimatedKeywords.Length > 0 && !(AnimatedForever && Animated != null)
-        ? Real with { Keywords = [.. Real.Keywords.Union(AnimatedKeywords)] } : Real;
+        ? Unflipped with { Keywords = [.. Unflipped.Keywords.Union(AnimatedKeywords)] } : Unflipped;
 
     /// <summary>What a copy of it was as it last left the battlefield: a creature that died is copied as it was there
     /// (Clone as what it copied, a face-down creature as a nameless 2/2).</summary>
@@ -185,7 +192,7 @@ public sealed class GameCard
         else if (CopyLayers.Count == 0) CopyLayers.Add(new CopyLayer(Id, Copiable, Transformed, Printed));
         // The keywords a token was made with are part of what it was.
         if (IsToken && !(AnimatedForever && Animated != null)) AnimatedKeywords = [];
-        if (!IsToken) Printed ??= new PrintedCard(Id, Real);
+        if (!IsToken) Printed ??= new PrintedCard(Id, Unflipped);
         if (!of.FaceDown) (Id, Transformed) = (of.Id, of.Transformed);
         SetReal(info);
         if (until != CopyUntil.Forever)
@@ -507,7 +514,7 @@ public sealed class GameCard
         if (Printed is { } printed) (Id, Info, Printed) = (printed.Id, printed.Info, null);
         CopyLayers.Clear();
         BecameBy = null;
-        Tapped = faceDown = Transformed = Docked = Crewed = HomeDocked = PlacedByHand = Monstrous = Prepared = Manifested = Masked = UnmaskedByTapping = Evoked = false;
+        Tapped = faceDown = Transformed = Flipped = Docked = Crewed = HomeDocked = PlacedByHand = Monstrous = Prepared = Manifested = Masked = UnmaskedByTapping = Evoked = false;
         Animated = null;
         AnimatedForever = false;
         AllCreatureTypes = null;

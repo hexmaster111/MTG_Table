@@ -44,7 +44,7 @@ export function cardHtml(card, { sleeveUuid = null, peek = false, large = false,
         const url = backUrl(card, sleeveUuid);
         face = url ? `<img src="${url}" alt="${th('card.faceDownTitle')}" draggable="false">` : '<div class="card-back"></div>';
     } else if (card.artUuid) {
-        face = `<img src="${(large ? cardArt.full : cardArt.thumb)(card.artUuid, card.transformed)}" alt="${esc(card.name)}" draggable="false">`;
+        face = `<img src="${(large ? cardArt.full : cardArt.thumb)(card.artUuid, card.transformed)}" alt="${esc(card.name)}"${card.flipped ? ' class="flipped"' : ''} draggable="false">`;
     } else {
         face = `<div class="card-text"><b>${esc(card.name)}</b><small>${th('card.token')}</small></div>`;
     }
@@ -143,7 +143,7 @@ export function manaGroups(cards) {
         const names = attached.map(a => a.name ?? '?').sort().join('+');
         // Counters on it (Llanowar Reborn's graft counter, charge counters): a stack of its own, so they show.
         const counters = Object.entries(c.counters ?? {}).filter(([, n]) => n > 0).sort(([a], [b]) => a.localeCompare(b));
-        const key = `${c.tapped ? 't' : 'u'}|${c.name ?? '?'}|${c.transformed ? 1 : 0}|${names}|${counters.map(([k, n]) => `${k}=${n}`).join(',')}`;
+        const key = `${c.tapped ? 't' : 'u'}|${c.name ?? '?'}|${c.transformed || c.flipped ? 1 : 0}|${names}|${counters.map(([k, n]) => `${k}=${n}`).join(',')}`;
         if (!groups.has(key)) groups.set(key, { key, tapped: c.tapped, name: c.name ?? t('card.faceDownTitle'), cards: [], attached: [], counters });
         groups.get(key).cards.push(c);
         groups.get(key).attached.push(...attached);
@@ -237,7 +237,8 @@ export function cardActions(card, zone) {
             ? { id: 'undock', label: t('action.undock'), run: seat => act(seat, { kind: 'place', cardId: id, x: 0.5, y: 0.66, auto: true }) }
             : { id: 'dock', label: t('action.dock'), run: seat => act(seat, { kind: 'place', cardId: id, x: card.x, y: card.y, docked: true }) });
         if (card.prepare) list.push({ id: 'prepare', label: t(card.prepare.prepared ? 'action.unprepare' : 'action.prepare'), run: seat => act(seat, { kind: 'prepare', cardId: id }) });
-        if (card.doubleFaced) list.push({ id: 'transform', label: t('action.transform'), run: seat => act(seat, { kind: 'transform', cardId: id }) });
+        if (card.flipCard) list.push({ id: 'transform', label: t(card.flipped ? 'action.unflip' : 'action.flip'), run: seat => act(seat, { kind: 'transform', cardId: id }) });
+        else if (card.doubleFaced) list.push({ id: 'transform', label: t('action.transform'), run: seat => act(seat, { kind: 'transform', cardId: id }) });
         list.push(
             { id: 'faceDown', label: t(card.faceDown ? 'action.faceUp' : 'action.faceDown'), run: seat => act(seat, { kind: 'faceDown', cardId: id }) },
             { id: 'copy', label: t('action.copy'), run: seat => act(seat, { kind: 'copy', cardId: id }) },

@@ -37,7 +37,7 @@ foreach (var (n, k) in uses)
     if (c == null) { missing.Add(n); continue; }
     var info = GameApi.InfoFrom(c);
     var gaps = new List<string>();
-    foreach (var a in info.Abilities.Concat(info.Other?.Abilities ?? []))
+    foreach (var a in info.EveryAbility)
     {
         if (!a.Supported) gaps.Add("! " + Cell(a.Text));
         else if (a.ByHand is { Length: > 0 } bh) gaps.AddRange(bh.Select(b => "~ " + Cell(b)));

@@ -66,7 +66,7 @@ public static partial class Rules
         copy.CopyLayers.Clear(); // what it is now, for good
         copy.IsCommander = false;
         copy.TimesCast = 0;
-        copy.Tapped = copy.Prepared = copy.Masked = false;
+        copy.Tapped = copy.Prepared = copy.Masked = copy.Flipped = false;
         copy.Counters.Clear();
         copy.Boosts.Clear();
         copy.AllCreatureTypes = null;

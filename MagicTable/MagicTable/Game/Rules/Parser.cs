@@ -2512,6 +2512,13 @@ public static partial class Parser
                     var iks = new CardRef(st.LastCard);
                     ifSo = then => new IfKeywordEffect(iks, ikw, then);
                 }
+                // Nezumi Graverobber: "Exile target card from an opponent's graveyard. If no cards are in that graveyard, ...".
+                else if (Regex.IsMatch(ifm.Groups["c"].Value, @"^(?:no cards are in that graveyard|there are no cards in that graveyard)$")
+                    && st.LastCard >= 0 && choices[st.LastCard] is { Zone: Zone.Graveyard, Max: 1 })
+                {
+                    var ige = new CardRef(st.LastCard);
+                    ifSo = then => new IfGraveyardEmptyEffect(ige, then);
+                }
                 else if (StateCondOf(ifm.Groups["c"].Value, self) is { } isc) ifSo = then => new IfStateEffect(isc, then);
                 if (ifSo != null) sentence = ifm.Groups["rest"].Value;
             }

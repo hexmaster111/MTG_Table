@@ -122,6 +122,13 @@ public record CardInfo(string Type, string? Power = null, string? Toughness = nu
     /// else the card is only its creature.</summary>
     public string? PrepareSpell { get; init; }
 
+    /// <summary>Flip card (Nezumi Graverobber // Nighteyes the Desecrator): what it is once flipped
+    /// (<see cref="GameCard.Flipped"/>), with the mana cost and colors of the normal half. Null for other cards.</summary>
+    public CardInfo? Flip { get; init; }
+
+    /// <summary>The abilities of all it can be: its own, its other halves' and casting both together.</summary>
+    public IEnumerable<Ability> EveryAbility => [.. Abilities, .. Other?.Abilities ?? [], .. Flip?.Abilities ?? [], .. Fused is { } fused ? [fused] : Array.Empty<Ability>()];
+
     /// <summary>A split card: either half can be cast.</summary>
     public bool HasHalves => Other != null && PrepareSpell == null;
 

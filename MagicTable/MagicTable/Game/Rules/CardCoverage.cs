@@ -47,13 +47,14 @@ public static class CardCoverage
     public static string[] Gaps(CardSummary c)
     {
         var info = GameApi.InfoFrom(c);
-        var gaps = AbilityGaps(info).Concat(info.Other is { } o ? AbilityGaps(o) : []).ToList();
+        var gaps = AbilityGaps(info).Concat(info.Other is { } o ? AbilityGaps(o) : []).Concat(info.Flip is { } f ? AbilityGaps(f) : []).ToList();
         if (CardRulesFile.Manual(c.Name) == null)
         {
             var faces = (c.Text ?? "").Split("\n—\n");
             gaps.AddRange(LineGaps(info, faces[0]));
-            // The second half of a split card has rules of its own; any other back face has none (Rules.Abilities).
+            // The second half of a split card or a flip card has rules of its own; any other back face has none (Rules.Abilities).
             if (faces.Length > 1 && info.Other != null) gaps.AddRange(LineGaps(info.Other with { Fused = info.Fused }, faces[1]));
+            else if (faces.Length > 1 && info.Flip != null) gaps.AddRange(LineGaps(info.Flip, faces[1]));
             else gaps.AddRange(faces.Skip(1).SelectMany(Lines).Select(l => "! (back face) " + l));
         }
         return gaps.Distinct().ToArray();

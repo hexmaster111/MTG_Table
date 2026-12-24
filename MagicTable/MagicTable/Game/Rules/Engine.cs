@@ -190,13 +190,13 @@ public static partial class Rules
                 && a.Info.Abilities.Any(x => x.Kind == AbilityKind.Static && x.Effects.Any(e => e is BecomeAttachedEffect)));
             if (aura == null)
             {
-                if (c.BecameBy != null) (c.Info, c.TrueInfo, c.BecameBy) = (c.Real, null, null);
+                if (c.BecameBy != null) (c.Info, c.TrueInfo, c.BecameBy) = (c.Unflipped, null, null);
                 continue;
             }
             if (c.BecameBy == aura.CardId) continue;
             var e = aura.Info.Abilities.Where(x => x.Kind == AbilityKind.Static).SelectMany(x => x.Effects).OfType<BecomeAttachedEffect>().First();
             var real = c.Real;
-            (c.TrueInfo, c.Info, c.BecameBy) = (real, e.Become(real), aura.CardId);
+            (c.TrueInfo, c.Info, c.BecameBy) = (c.Unflipped, e.Become(real), aura.CardId);
             c.AllCreatureTypes = null;
             c.TypesSetAt = aura.Stamp;
             if (c.Info.Colors != real.Colors) c.ColorLayers = []; // the aura sets its colors, later

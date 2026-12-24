@@ -35,7 +35,7 @@ public record SquadEffect(int N) : Effect
                 new CopyAction(x.Source.CardId) { Seat = x.Seat, ToSeat = x.Seat }.Apply(x.G);
             else
             {
-                var token = new GameCard { CardId = x.G.NextCardId++, Owner = x.Seat, IsToken = true, Id = x.Source.Id, Info = x.Source.Real };
+                var token = new GameCard { CardId = x.G.NextCardId++, Owner = x.Seat, IsToken = true, Id = x.Source.Id, Info = x.Source.Unflipped };
                 x.G.AutoPlace(x.Me, token);
                 x.Me.Battlefield.Add(token);
                 x.G.BringToFront(token);

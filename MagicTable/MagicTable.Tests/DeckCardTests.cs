@@ -41,6 +41,7 @@ public class DeckCardTests
         Assert.Empty(Gaps("Blasphemous Act"));
         Assert.Empty(Gaps("Wake the Dead"));
         Assert.Empty(Gaps("Instant", "Cast this spell only during combat.\nDraw a card."));
+        Assert.Empty(Gaps("Nezumi Graverobber // Nighteyes the Desecrator")); // both halves
         Assert.Empty(Gaps("Forest")); // reminder text only
         Assert.Empty(Gaps("Land", "{T}: Add {W}, {U}, or {B}."));
         Assert.Empty(Gaps("Land", "{T}: Add {B}.\n{T}: Add {R}. Activate only if you control a Swamp or a Mountain.")); // Blazemire Verge
@@ -140,6 +141,15 @@ public class DeckCardTests
     [InlineData("Creature — Elf", "When this creature enters, create a token that's a copy of target creature, except it's a Food artifact and it loses all other card types.",
         "! When this creature enters, create a token that's a copy of target creature, except it's a Food artifact and it loses all other card types.")]
     [InlineData("Creature — Elf", "Flying\n—\nHaste", "! (back face) Haste")]
+    // Not flipping a card.
+    [InlineData("Artifact", "{2}, {T}: Flip a coin. If you win the flip, destroy all nonland permanents.", "! {2}, {T}: Flip a coin. If you win the flip, destroy all nonland permanents.")]
     public void Coverage_reports_text_the_parser_skips(string type, string text, string gap) =>
         Assert.Equal([gap], Gaps(type, text));
+
+    [Theory]
+    [InlineData("Flying", "Flying, banding", "! banding")]
+    [InlineData("{1}{B}: Exile target card from an opponent's graveyard. If only lands are in that graveyard, flip this creature.", "Flying", "~ If only lands are in that graveyard, flip this creature.")]
+    [InlineData("{1}: Target opponent loses 1 life. If no cards are in that graveyard, flip this creature.", "Flying", "~ If no cards are in that graveyard, flip this creature.")]
+    public void Coverage_checks_both_halves_of_a_flip_card(string normal, string flipped, string gap) =>
+        Assert.Equal([gap], CardCoverage.Gaps(TestCards.Cards["Nezumi Graverobber // Nighteyes the Desecrator"] with { Name = "Test Card // Other Card", Text = normal + "\n—\n" + flipped }));
 }

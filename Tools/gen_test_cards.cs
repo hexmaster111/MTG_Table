@@ -32,7 +32,7 @@ foreach (var n in names)
     sb.AppendLine($"        [{S(c.Name)}] = Card({S(c.Name)}, {S(c.Layout)}, {S(c.ManaCost)}, {c.ManaValue}, {S(c.Type)}, {S(c.Colors)}, {S(c.Power)}, {S(c.Toughness)}, {S(c.Loyalty)},");
     sb.AppendLine($"            {S(c.Text)}),");
     var info = GameApi.InfoFrom(c);
-    foreach (var e in info.Abilities.Concat(info.Other?.Abilities ?? []).SelectMany(a => a.Effects).SelectMany(GameApi.EachEffect))
+    foreach (var e in info.EveryAbility.SelectMany(a => a.Effects).SelectMany(GameApi.EachEffect))
         if (e is TokenEffect t) labels.Add(t.Label);
 }
 sb.AppendLine("    };");

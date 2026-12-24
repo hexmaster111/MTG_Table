@@ -69,6 +69,9 @@ public record CardView(
     bool Squad = false,
     // Casting it costs life too: "X" (picked as it is cast, up to MaxX) or how much.
     string? PayLife = null,
+    // Battlefield: a flip card (it can be flipped by hand), and whether it is flipped (its art upside down).
+    bool FlipCard = false,
+    bool Flipped = false,
     FuseView? Fuse = null); // its owner, in hand: casting both halves of it together ("half": 2)
 
 /// <summary>Casting a card for its evoke cost (Game/Rules/Evoke.cs): the cost as written, the mana in it ("" if none), why it
@@ -770,6 +773,7 @@ public static class TableGame
             hidden || c.Info.FreeMana == null ? null : ManaPayment.Produces(c, ManaPayment.AllLandTypes(g), free: true),
             !hidden && KickerShown(g, c, controller) is { Squad: true },
             hidden || c.Info.LifeCost is not { } life ? null : life.X ? "X" : life.Life.ToString(),
+            controller != null && !c.FaceDown && c.Unflipped.Flip != null, !c.FaceDown && c.Flipped,
             controller == null && viewer == c.Owner ? FuseOf(g, c) : null);
     }
 
