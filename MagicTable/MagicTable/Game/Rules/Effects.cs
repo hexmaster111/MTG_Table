@@ -3336,19 +3336,3 @@ public record IfTurnElseEffect(string Condition, Effect[] Then, Effect[] Else) :
         x.Run(new IfTurnEffect(Condition, []).Holds(x.G, x.Seat) ? Then : Else);
     }
 }
-
-/// <summary>Imp's Mischief: "Change the target of target spell": the spell's targets are picked as it resolves, so
-/// the caster of this one picks them instead (<see cref="PendingTrigger.Chooser"/>).</summary>
-public record RedirectSpellEffect(int Slot) : Effect
-{
-    public override void Apply(EffectContext x)
-    {
-        foreach (var id in x.Slot(Slot))
-        {
-            var i = x.G.Pending.FindIndex(t => t.SourceCardId == id && t.Custom == null && t.Of.Kind == AbilityKind.Spell);
-            if (i < 0) continue;
-            x.G.Pending[i] = x.G.Pending[i] with { Chooser = x.Seat };
-            x.G.Notes.Add(Strings.Get("log.rules.redirected", new { player = x.Me.Name, card = x.G.Pending[i].Name }));
-        }
-    }
-}

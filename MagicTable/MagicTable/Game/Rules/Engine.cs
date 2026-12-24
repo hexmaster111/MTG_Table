@@ -27,8 +27,17 @@ public sealed record PendingTrigger(int Id, int Seat, int SourceCardId, string N
     /// <summary>An activated ability on the stack; null for triggers and spells.</summary>
     public ActivatedAbility? Activated { get; init; }
 
-    // An activated one: its choices were made as it was activated.
-    public Ability Of => Activated is { } on ? on.Ability with { Choices = [] } : ForEventSeat(Custom ?? Extra ?? Info.Abilities[Ability]);
+    /// <summary>Willbender: this player changes its target, once its controller has made its choices.</summary>
+    public int? RedirectBy { get; init; }
+
+    /// <summary>Its choices are made, and <see cref="Chooser"/> picks another target instead of one of them.</summary>
+    public Retarget? Retarget { get; init; }
+
+    /// <summary>The ability with what there is to pick now. An activated one: its choices were made as it was activated.</summary>
+    public Ability Of => Retarget is { } re ? re.Question(Full) : Activated != null ? Full with { Choices = [] } : Full;
+
+    /// <summary>The ability with all its choices, also those made already.</summary>
+    public Ability Full => Activated?.Ability ?? ForEventSeat(Custom ?? Extra ?? Info.Abilities[Ability]);
 
     /// <summary>"target planeswalker that player controls": the player who set it off.</summary>
     private Ability ForEventSeat(Ability a) => EventSeat is { } es && a.Choices.Any(c => c.EventPlayer)
@@ -1769,6 +1778,7 @@ public static partial class Rules
 
     public static List<OptionView> Options(GameState g, int seat, ChoiceSpec spec, GameCard source)
     {
+        if (spec.Not is { } not) return Options(g, seat, spec with { Not = null }, source).Where(o => o.Id != not).ToList();
         var players = g.Players.Where(p => spec.OnlySeat is { } only ? p.Seat == only : IsWhose(spec.Whose, p.Seat, seat)).ToList();
         // Shroud: no one's spells or abilities target it; hexproof: no opponent's.
         var targeted = spec.Zone == Zone.Battlefield && Regex.IsMatch(spec.Prompt, @"\btarget\b", RegexOptions.IgnoreCase);
@@ -1795,11 +1805,13 @@ public static partial class Rules
             case ChoiceKind.Spell:
                 // Spells waiting to resolve (not the one doing the countering).
                 return g.Pending.Where(t => t.Custom == null && t.Of.Kind == AbilityKind.Spell && t.SourceCardId != source.CardId && spec.Filter.Matches(t.Info, false)
-                        && IsWhose(spec.Whose, t.Seat, seat))
+                        && IsWhose(spec.Whose, t.Seat, seat) && (!spec.SingleTarget || MayHaveSingleTarget(g, t)))
+                    // An Aura spell's target is picked by its enter trigger. No other permanent spell has one.
+                    .Concat(spec.SingleTarget ? g.Pending.Where(t => t.SourceCardId != source.CardId && IsAuraSpell(g, t) && spec.Filter.Matches(t.Info, false) && IsWhose(spec.Whose, t.Seat, seat)) : [])
                     .DistinctBy(t => t.SourceCardId)
                     .Select(t => new OptionView(t.SourceCardId, t.Name + (t.Seat != seat ? Strings.Get("choice.whose", new { name = g.Name(t.Seat) }) : "")))
                     // A permanent spell just cast is already on the battlefield: still counterable right after.
-                    .Concat(g.LastPermanentCast is { } lp && lp != source.CardId && g.TryFind(lp) is { Zone: Zone.Battlefield } lf && spec.Filter.Matches(lf.Card)
+                    .Concat(!spec.SingleTarget && g.LastPermanentCast is { } lp && lp != source.CardId && g.TryFind(lp) is { Zone: Zone.Battlefield } lf && spec.Filter.Matches(lf.Card)
                         ? [new OptionView(lp, (lf.Player.Seat != seat ? Shown(lf.Card) : lf.Card.Id.Name) + (lf.Player.Seat != seat ? Strings.Get("choice.whose", new { name = lf.Player.Name }) : ""))] : [])
                     .ToList();
             case ChoiceKind.Ability:
@@ -1940,7 +1952,8 @@ public static partial class Rules
 
     /// <summary>Waiting triggers that are the same as <paramref name="t"/>: same card, same ability (itself first).</summary>
     public static IEnumerable<PendingTrigger> SameAs(GameState g, PendingTrigger t) =>
-        t.Activated != null ? [t] : g.Pending.Where(p => p.Activated == null && p.Seat == t.Seat && p.SourceCardId == t.SourceCardId && p.Ability == t.Ability && ReferenceEquals(p.Custom, t.Custom) || p == t);
+        t.Activated != null ? [t] : g.Pending.Where(p => p.Activated == null && p.Seat == t.Seat && p.Chooser == t.Chooser
+            && p.RedirectBy == null && t.RedirectBy == null && p.Retarget == null && t.Retarget == null && p.SourceCardId == t.SourceCardId && p.Ability == t.Ability && ReferenceEquals(p.Custom, t.Custom) || p == t);
 
     public static string Resolve(GameState g, int seat, int pendingId, int[][]? answers, bool skip, int seed)
     {
@@ -1962,6 +1975,13 @@ public static partial class Rules
         var source = g.TryFind(p.SourceCardId)?.Card ?? new GameCard { CardId = p.SourceCardId, Owner = seat, Id = new MtgCardId(p.Name, "", "", null), Info = p.Info };
         var name = chooser;
 
+        // Willbender: its choices are made already, but for the new target. Not picking one leaves it as it was.
+        int[][]? made = null;
+        if (p.Retarget is { } re)
+        {
+            made = Retargeted(g, p, re, source, skip ? [] : CheckAnswers(g, seat, ab, source, answers)[0]);
+            (ab, skip) = (p.Full, false);
+        }
         if (skip && ab.OnSkip is { } onSkip)
         {
             g.Pending.Remove(p);
@@ -1978,12 +1998,20 @@ public static partial class Rules
             SagaDone(g, p.SourceCardId);
             return Strings.Get(ab.Supported ? "log.rules.skipped" : "log.rules.byHand", new { player = name, card = p.Name });
         }
-        if (p.Activated is { } activated) return ResolveActivated(g, p, activated, seed);
-        var picked = CheckAnswers(g, seat, ab, source, answers);
+        if (p.Activated is { } activated) return ResolveActivated(g, p, made != null ? activated with { Picked = made } : activated, seed);
+        if (made != null && made[p.Retarget!.Slot].Length == 0)
+        {
+            g.Pending.Remove(p);
+            SagaDone(g, p.SourceCardId);
+            return Strings.Get("log.rules.targetsGone", new { player = g.Name(seat), card = p.Name, text = Short(ab.Text) });
+        }
+        var picked = made ?? CheckAnswers(g, seat, ab, source, answers);
         // Marshal's Anthem: "up to X target creature cards".
         for (var i = 0; i < ab.Choices.Length; i++)
             if (ab.Choices[i].MaxIsX && (ab.XFrom is { } mx ? CountX(g, seat, mx, source) : p.X) is var maxX && picked[i].Length > maxX)
                 throw new GameRuleException(Strings.Get("error.rules.tooMany", new { what = ab.Choices[i].Prompt, n = maxX }));
+        if (p.RedirectBy is { } by && AskNewTarget(g, p, picked, by, source))
+            return Strings.Get("log.rules.newTargetAsked", new { player = name, card = p.Name, targets = TargetsText(g, seat, source, ab, picked), other = g.Name(by) });
         g.Pending.Remove(p);
         // Gift: the opponent gets it first.
         if (ab.Kind == AbilityKind.Spell && p.Custom == null && source.Kicked > 0 && source.Info.Kicker?.Gift != null) GiveGift(g, seat, source);
@@ -2192,7 +2220,7 @@ public static partial class Rules
         else if (cost.DiscardSelf) ToGraveyard(card.CardId);
         if (ab.FromHand && cost.DiscardSelf) Cycled(g, seat, card);
 
-        if (CouldBeCountered(g, seat, ab, card)) return PutOnStack(g, seat, card, index, ab, picked, x);
+        if (CouldBeCountered(g, seat, ab, card, picked)) return PutOnStack(g, seat, card, index, ab, picked, x);
         var targets = Run(g, seat, card, ab, picked, seed, x, null);
         if (ab.TapsForMana)
         {

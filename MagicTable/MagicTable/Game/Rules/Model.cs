@@ -299,6 +299,10 @@ public sealed record ChoiceSpec(ChoiceKind Kind, string Prompt, CardFilter Filte
     public string? CounterKind { get; init; }
     /// <summary>Ability choices: which waiting abilities.</summary>
     public AbilityTarget? Abilities { get; init; }
+    /// <summary>Spell and ability choices: only one with a single target (Willbender).</summary>
+    public bool SingleTarget { get; init; }
+    /// <summary>Not this one: the target that is being changed (<see cref="Retarget"/>).</summary>
+    public int? Not { get; init; }
     /// <summary>Proliferate: players with counters (poison, energy) too.</summary>
     public bool PlayersWithCounters { get; init; }
     /// <summary>Library choices: graveyard cards too (The Hunger Tide Rises: "your library and/or graveyard").</summary>

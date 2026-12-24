@@ -207,7 +207,7 @@ public record CopySpellEffect(int Slot, int N = 1) : Effect
                 continue;
             }
             for (var i = 0; i < N; i++)
-                x.G.Pending.Add(spell with { Id = x.G.NextPendingId++, Seat = x.Seat, Chooser = null, Buyback = false });
+                x.G.Pending.Add(spell with { Id = x.G.NextPendingId++, Seat = x.Seat, Chooser = null, RedirectBy = null, Retarget = null, Buyback = false });
             x.G.Notes.Add(Strings.Get("log.rules.spellCopied", new { player = x.Me.Name, card = spell.Name }));
             if (!ThenReturn) continue;
             x.G.Pending.Remove(spell);

@@ -1643,6 +1643,7 @@ public record LoseAction(int? Target = null, bool Lost = true, bool Concede = fa
             // Nobody attacks a player who isn't there; what they had waiting goes away.
             foreach (var c in g.Players.SelectMany(q => q.Battlefield).Where(c => c.AttackTarget == p.Seat)) c.AttackTarget = null;
             Rules.DeclineQuestions(g, p.Seat, _ => true);
+            Rules.RedirectorLeft(g, p.Seat);
             g.Pending.RemoveAll(t => (t.Chooser ?? t.Seat) == p.Seat);
             Leave(g, p);
         }

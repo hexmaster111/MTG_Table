@@ -1909,6 +1909,8 @@
     "log.rules.enchantsPlayer": "{card} enchants {player}",
     "log.rules.freeCast": "cast for {0} ({card})",
     "log.rules.puzzleBox": "{player} put their hand on the bottom of their library and drew {n}",
+    "log.rules.newTargetAsked": "{player}: {card}{targets}. {other} picks a new target",
+    "log.rules.targetStays": "{card} has no other legal target: it stays the same",
     "log.rules.redirected": "{player} picks the targets of {card} now",
     "log.rules.spellCopied": "{player} copies {card}",
     "log.rules.spellReturned": "{card} goes back to its owner's hand",

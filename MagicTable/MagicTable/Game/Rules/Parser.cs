@@ -3142,9 +3142,8 @@ public static partial class Parser
         if (Regex.IsMatch(s, $@"^put {self} on top of its owner's library$", I)) return new MoveEffect(new CardRef(Self: true), Zone.Library);
         // Cauldron Familiar.
         if (Regex.IsMatch(s, $@"^return {self} from your graveyard to the battlefield$", I)) return new ReturnSelfEffect();
-        // Imp's Mischief.
-        if (Regex.IsMatch(s, @"^change the target of target spell(?: with a single target)?$", I))
-            return new RedirectSpellEffect(st.LastCard = st.Add(new ChoiceSpec(ChoiceKind.Spell, "target spell", CardFilter.Any, Zone.Graveyard, Whose.Any, 1, 1)));
+        // Imp's Mischief, Willbender.
+        if (RedirectClause(s, st) is { } redirect) return redirect;
         // Mortuary.
         if (Regex.IsMatch(s, @"^put that card on top of your library$", I) && st.EventCard) return new EventToLibraryEffect();
         // Sacrifice: "add X {B}" (X from "an amount of {B} equal to ...").

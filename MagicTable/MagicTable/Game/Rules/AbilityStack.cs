@@ -34,23 +34,30 @@ public static partial class Rules
     private static IEnumerable<OptionView> AbilityOptions(GameState g, int seat, ChoiceSpec spec, GameCard source)
     {
         var what = spec.Abilities!;
-        var abilities = g.Pending.Where(t => t.Custom == null && what.Matches(t.Of.Kind, t.Info) && IsWhose(spec.Whose, t.Seat, seat))
+        var abilities = g.Pending.Where(t => t.Custom == null && what.Matches(t.Of.Kind, t.Info) && IsWhose(spec.Whose, t.Seat, seat)
+                && (!spec.SingleTarget || t.SourceCardId != source.CardId && !IsAuraSpell(g, t) && MayHaveSingleTarget(g, t)))
             .Select(t => new OptionView(AbilityTarget.FirstId + t.Id, Strings.Get("choice.abilityOf", new { card = t.Name, text = Short(t.Of.Text) })
                 + (t.Seat != seat ? Strings.Get("choice.whose", new { name = g.Name(t.Seat) }) : "")));
         return what.Spells ? Options(g, seat, spec with { Kind = ChoiceKind.Spell }, source).Concat(abilities) : abilities;
     }
 
-    /// <summary>Whether another player could respond to the ability by countering it: with a permanent whose ability does
+    /// <summary>Whether another player could respond to the ability by countering it or changing its target: with a permanent whose ability does
     /// that and can be used now, or with a card in their hand or library they have the mana for. Which of the two it is
-    /// isn't told apart, so that an ability waiting doesn't give their hand away.</summary>
-    private static bool CouldBeCountered(GameState g, int seat, Ability ab, GameCard source)
+    /// isn't told apart, so that an ability waiting doesn't give their hand away. In the same way, with a face-down creature it
+    /// is enough that one of their hidden cards could do it when turned face up (Willbender).</summary>
+    private static bool CouldBeCountered(GameState g, int seat, Ability ab, GameCard source, int[][] picked)
     {
         // Mana abilities don't use the stack; casting the card itself isn't an ability.
         if (ab.TapsForMana || ab.Effects.Any(e => e is AddManaEffect or CastSelfFromGraveyardEffect)) return false;
+        var single = SingleTarget(ab, picked) != null;
         foreach (var q in g.Players.Where(q => q.Seat != seat && !q.Lost))
         {
             bool Counters(Ability a) => a.Supported && a.Choices.Any(c => c is { Kind: ChoiceKind.Ability, Abilities: { } what }
-                && what.Matches(AbilityKind.Activated, source.Info) && IsWhose(c.Whose, seat, q.Seat));
+                && what.Matches(AbilityKind.Activated, source.Info) && IsWhose(c.Whose, seat, q.Seat) && (!c.SingleTarget || single));
+            var down = q.Battlefield.Where(c => c.FaceDown).ToList();
+            if (down.Count > 0 && down.Concat(q.Hand).Concat(q.Library).Any(c => c.Real.Morph is { } morph
+                    && c.Real.Abilities.Any(a => a.Trigger is { Event: TriggerEvent.TurnedFaceUp, Self: true } && Counters(a))
+                    && ManaPayment.Pay(AnyColor(g, q, ManaPayment.Parse(morph.Cost, 0)), ManaPayment.Sources(g, q), q.Life) != null)) return true;
             foreach (var c in q.Battlefield.Where(c => !c.FaceDown).ToList())
             {
                 var abilities = Abilities(c);
@@ -59,7 +66,7 @@ public static partial class Rules
             }
             foreach (var c in q.Hand.Concat(q.Library))
                 foreach (var a in c.Info.Abilities)
-                    if (Counters(a) && (a.Kind != AbilityKind.Activated || a.FromHand)
+                    if (Counters(a) && a.Trigger?.Event != TriggerEvent.TurnedFaceUp && (a.Kind != AbilityKind.Activated || a.FromHand)
                         && ManaPayment.Pay(ManaPayment.Parse(a.Kind == AbilityKind.Activated ? a.Cost!.Mana : c.Info.ManaCost), ManaPayment.Sources(g, q), q.Life) != null)
                         return true;
         }
@@ -121,7 +128,14 @@ public static partial class Parser
     /// ability, or triggered ability", "... you don't control"; null if it is another wording.</summary>
     private static Effect? CounterAbilityClause(string s, State st)
     {
-        var m = Regex.Match(s, @"^counter (?<t>target (?<list>[\w ,]*?\bability(?:,? or [\w ]+? spell)?)(?<you> you don't control)?(?: from an? (?<src>[\w ,]+?)(?: source)?)?)$", RegexOptions.IgnoreCase);
+        if (!s.StartsWith("counter ", StringComparison.OrdinalIgnoreCase) || AbilityChoice(s["counter ".Length..]) is not { } choice) return null;
+        return new CounterSpellEffect(st.LastAbility = st.Add(choice));
+    }
+
+    /// <summary>"target spell or ability", "target activated or triggered ability from an artifact source".</summary>
+    private static ChoiceSpec? AbilityChoice(string s)
+    {
+        var m = Regex.Match(s, @"^(?<t>target (?<list>[\w ,]*?\bability(?:,? or [\w ]+? spell)?)(?<you> you don't control)?(?: from an? (?<src>[\w ,]+?)(?: source)?)?)$", RegexOptions.IgnoreCase);
         if (!m.Success) return null;
         bool activated = false, triggered = false, spells = false;
         var kinds = new List<string>(); // of spells
@@ -138,8 +152,8 @@ public static partial class Parser
         var filter = kinds.Count > 0 ? CardFilter.Parse(string.Join(" or ", kinds)) : CardFilter.Any;
         var source = m.Groups["src"].Success ? CardFilter.Parse(m.Groups["src"].Value) : null;
         if (filter.Loose || source is { Loose: true } || source != null && (spells || kinds.Count > 0)) return null;
-        return new CounterSpellEffect(st.LastAbility = st.Add(new ChoiceSpec(ChoiceKind.Ability, m.Groups["t"].Value, filter, Zone.Graveyard,
+        return new ChoiceSpec(ChoiceKind.Ability, m.Groups["t"].Value, filter, Zone.Graveyard,
             m.Groups["you"].Success ? Whose.Opponents : Whose.Any, 1, 1)
-            { Abilities = new AbilityTarget(activated, triggered, source, spells || kinds.Count > 0) }));
+            { Abilities = new AbilityTarget(activated, triggered, source, spells || kinds.Count > 0) };
     }
 }
