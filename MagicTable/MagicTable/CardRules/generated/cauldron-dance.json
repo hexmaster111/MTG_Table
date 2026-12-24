@@ -35,7 +35,7 @@
             ]
           },
           {
-            "effect": "byHand",
+            "effect": "delayedBounce",
             "text": "Return it to your hand at the beginning of the next end step."
           },
           {
@@ -56,10 +56,12 @@
             ]
           },
           {
-            "effect": "byHand",
+            "effect": "delayedSacrifice",
+            "slot": 1,
             "text": "Its controller sacrifices it at the beginning of the next end step."
           }
         ],
+        "supported": true,
         "choices": [
           {
             "kind": "card",

@@ -301,6 +301,60 @@ public class OneOffSpellTests
     }
 
     [Fact]
+    public void CauldronDance_OneBackToHandAndOneSacrificedAtTheNextEndStep()
+    {
+        var t = new TestGame(["Cauldron Dance", "Grizzly Bears", "Hill Giant"]);
+        var bears = t.ToGraveyard(t.A, "Grizzly Bears");
+        var giant = t.ToHand(t.A, "Hill Giant");
+        t.TurnOf(t.A.Seat);
+        t.G.Phase = TurnPhase.Combat;
+        var dance = t.CastSpell(t.A, "Cauldron Dance");
+        Assert.True(t.PendingFrom(dance).Of.Supported);
+        t.Resolve(dance, TestGame.Pick(bears), TestGame.Pick(giant));
+        foreach (var c in new[] { bears, giant })
+        {
+            Assert.Equal(Zone.Battlefield, t.ZoneOf(c));
+            Assert.Contains("haste", c.TempKeywords);
+        }
+
+        Rules.ToPhase(t.G, TurnPhase.End);
+        foreach (var p in t.G.Pending.ToList()) t.Resolve(p);
+        Assert.Equal(Zone.Hand, t.ZoneOf(bears));
+        Assert.Equal(Zone.Graveyard, t.ZoneOf(giant));
+    }
+
+    [Fact]
+    public void CauldronDance_NothingFromHand_AndADeadCreatureStaysDead()
+    {
+        var t = new TestGame(["Cauldron Dance", "Grizzly Bears", "Hill Giant"]);
+        var bears = t.ToGraveyard(t.A, "Grizzly Bears");
+        var giant = t.ToHand(t.A, "Hill Giant");
+        var delayed = t.G.Delayed.Count;
+        t.Resolve(t.CastSpell(t.A, "Cauldron Dance"), TestGame.Pick(bears), TestGame.Pick());
+        Assert.Equal(Zone.Hand, t.ZoneOf(giant));
+        Assert.Equal(delayed + 1, t.G.Delayed.Count); // only the return
+        t.Do(t.A.Seat, new MoveAction(bears.CardId, Zone.Graveyard));
+
+        Rules.ToPhase(t.G, TurnPhase.End);
+        foreach (var p in t.G.Pending.ToList()) t.Resolve(p);
+        Assert.Equal(Zone.Graveyard, t.ZoneOf(bears));
+    }
+
+    [Fact]
+    public void SurpriseDeployment_BackToHandAtTheNextEndStep()
+    {
+        var t = new TestGame(["Surprise Deployment", "Hill Giant"]);
+        var giant = t.ToHand(t.A, "Hill Giant");
+        var spell = t.CastSpell(t.A, "Surprise Deployment");
+        Assert.True(t.PendingFrom(spell).Of.Supported);
+        t.Resolve(spell, TestGame.Pick(giant));
+        Assert.Equal(Zone.Battlefield, t.ZoneOf(giant));
+        Rules.ToPhase(t.G, TurnPhase.End);
+        t.Resolve(t.G.Pending.Last());
+        Assert.Equal(Zone.Hand, t.ZoneOf(giant));
+    }
+
+    [Fact]
     public void HarvestSeason_SearchesABasicForEachTappedCreatureYouControl()
     {
         var t = new TestGame(["Harvest Season", "Grizzly Bears", "Llanowar Elves", "Garza's Assassin"], ["Grizzly Bears"]);

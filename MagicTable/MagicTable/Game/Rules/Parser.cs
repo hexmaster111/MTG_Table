@@ -2338,10 +2338,21 @@ public static partial class Parser
                 continue;
             }
             // Wake the Dead: "Sacrifice those creatures at the beginning of the next end step"; Come Back Wrong: "Sacrifice it
-            // at the beginning of your next end step" (on your own turn, so the same end step).
-            if (Regex.IsMatch(sentence, @"^Sacrifice (?:those creatures|them|it|that creature|the creature) at the beginning of (?:the|your) next end step$", I) && st.LastCard >= 0)
+            // at the beginning of your next end step" (on your own turn, so the same end step). Cauldron Dance: "Its controller
+            // sacrifices it at the beginning of the next end step".
+            if (Regex.IsMatch(sentence, @"^(?:Sacrifice (?:those creatures|them|it|that creature|the creature)|Its controller sacrifices it) at the beginning of (?:the|your) next end step$", I) && st.LastCard >= 0)
             {
                 effects.Add(new DelayedSacrificeEffect(st.LastCard, raw.Trim()));
+                continue;
+            }
+            // Cauldron Dance: "Return it to your hand at the beginning of the next end step"; Dragon Mask: "... to its owner's
+            // hand ..."; Surprise Deployment: "At the beginning of the next end step, return that creature to your hand". Only for
+            // a card this has on the battlefield (not one it exiled, like Feather).
+            if (Regex.IsMatch(sentence, @"^(?:Return (?:it|that creature) to (?:your|its owner's) hand at the beginning of the next end step|At the beginning of the next end step, return (?:it|that creature) to (?:your|its owner's) hand)$", I)
+                && st.LastCard >= 0
+                && (effects.OfType<MoveEffect>().LastOrDefault(e => e.What.Slot == st.LastCard)?.To ?? st.Choices[st.LastCard].Zone) == Zone.Battlefield)
+            {
+                effects.Add(new DelayedBounceEffect(st.LastCard, raw.Trim()));
                 continue;
             }
             // X from the game: ", where X is the number of creatures you control"; "draw a card for each creature you control".

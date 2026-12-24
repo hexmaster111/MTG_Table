@@ -555,6 +555,27 @@ public record DelayedSacrificeEffect(int Slot, string Text) : Effect
     }
 }
 
+/// <summary>Cauldron Dance: "Return it to your hand at the beginning of the next end step": the ones picked in
+/// <see cref="Slot"/>, to their owner's hand if they are still on the battlefield then.</summary>
+public record DelayedBounceEffect(int Slot, string Text) : Effect
+{
+    public override void Apply(EffectContext x)
+    {
+        var ids = x.Slot(Slot).Where(id => id > 0 && x.G.TryFind(id) is { Zone: Zone.Battlefield }).ToArray();
+        if (ids.Length > 0) new DelayedEffect([new BounceIdsEffect(ids)], Text).Apply(x);
+    }
+}
+
+/// <summary>The cards with these ids go to their owners' hands, if still on the battlefield.</summary>
+public record BounceIdsEffect(int[] Ids) : Effect
+{
+    public override void Apply(EffectContext x)
+    {
+        foreach (var id in Ids)
+            if (x.G.TryFind(id) is { Zone: Zone.Battlefield } f) x.Move(f.Card, Zone.Hand);
+    }
+}
+
 /// <summary>Soul's Majesty: "Draw cards equal to the power of target creature you control": X is its power.</summary>
 public record SetXPowerEffect(int Slot) : Effect
 {

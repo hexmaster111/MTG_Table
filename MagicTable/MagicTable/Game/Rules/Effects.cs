@@ -457,6 +457,8 @@ public sealed class EffectContext
 [JsonDerivedType(typeof(SacrificeColoredEffect), "sacrificeColored")]
 [JsonDerivedType(typeof(GainControlAllEffect), "gainControlAll")]
 [JsonDerivedType(typeof(DelayedSacrificeEffect), "delayedSacrifice")]
+[JsonDerivedType(typeof(DelayedBounceEffect), "delayedBounce")]
+[JsonDerivedType(typeof(BounceIdsEffect), "bounceIds")]
 [JsonDerivedType(typeof(SetXPowerEffect), "setXPower")]
 [JsonDerivedType(typeof(RevealTopSplitEffect), "revealTopSplit")]
 [JsonDerivedType(typeof(PilesEffect), "piles")]

@@ -706,3 +706,5 @@ Bond of Agony
 Unsettled Mariner
 Frost Titan
 Prodigal Sorcerer
+Cauldron Dance
+Surprise Deployment

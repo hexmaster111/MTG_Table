@@ -51,6 +51,7 @@ public class DeckCardTests
     /// <summary>Text the parser takes without a word, though the game does nothing with it.</summary>
     [Theory]
     [InlineData("Creature — Elf", "Echo {X}", "! Echo {X}")]
+    [InlineData("Instant", "Exile target creature. Return it to its owner's hand at the beginning of the next end step.", "~ Return it to its owner's hand at the beginning of the next end step.")]
     [InlineData("Creature — Elf", "Echo—Celebrate an opponent.", "! Echo—Celebrate an opponent.")]
     [InlineData("Creature — Elf", "Flying, banding", "! banding")]
     [InlineData("Instant", "Cast this spell only during combat after blockers are declared.\nDraw a card.", "! Cast this spell only during combat after blockers are declared.")]
