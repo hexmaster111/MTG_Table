@@ -703,3 +703,6 @@ Hatred
 Withering Boon
 Fumarole
 Bond of Agony
+Unsettled Mariner
+Frost Titan
+Prodigal Sorcerer

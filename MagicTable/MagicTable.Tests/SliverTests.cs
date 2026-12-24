@@ -398,6 +398,80 @@ public class SliverTests
     }
 
     [Fact]
+    public void UnsettledMariner_TaxesTargetingYouOrYourPermanents()
+    {
+        var t = new TestGame(["Unsettled Mariner", "Forest", "Shock"], ["Shock", "Shock", "Shock", "Shock", "Grizzly Bears"]);
+        var mariner = t.Play(t.A, "Unsettled Mariner");
+        var bears = t.Play(t.B, "Grizzly Bears");
+        Assert.True(Rules.Abilities(mariner).All(a => a.Supported));
+
+        // The player: countered, then paid for.
+        t.Resolve(t.CastSpell(t.B, "Shock"), TestGame.PlayerChoice(t.A));
+        Assert.Equal(20, t.A.Life);
+        t.Lands(t.B, "Mountain");
+        t.Resolve(t.CastSpell(t.B, "Shock"), TestGame.PlayerChoice(t.A));
+        Assert.Equal(18, t.A.Life);
+        Assert.All(t.B.Battlefield.Where(c => c.IsLand), l => Assert.True(l.Tapped));
+
+        // A permanent (itself too): no mana left.
+        t.Resolve(t.CastSpell(t.B, "Shock"), TestGame.Pick(mariner));
+        Assert.Equal(Zone.Battlefield, t.ZoneOf(mariner));
+
+        // Their own creature, and what the Mariner's controller targets, cost nothing.
+        t.Resolve(t.CastSpell(t.B, "Shock"), TestGame.Pick(bears));
+        Assert.Equal(Zone.Graveyard, t.ZoneOf(bears));
+        t.Resolve(t.CastSpell(t.A, "Shock"), TestGame.PlayerChoice(t.A));
+        Assert.Equal(16, t.A.Life);
+    }
+
+    [Fact]
+    public void UnsettledMariner_CountersAnActivatedAbility()
+    {
+        var t = new TestGame(["Unsettled Mariner"], ["Prodigal Sorcerer"]);
+        t.Play(t.A, "Unsettled Mariner");
+        var tim = t.Play(t.B, "Prodigal Sorcerer");
+        t.Activate(tim, "{T}", TestGame.PlayerChoice(t.A));
+        Assert.Equal(20, t.A.Life);
+        Assert.True(tim.Tapped);
+        tim.Tapped = false;
+        t.Lands(t.B, "Mountain");
+        t.Activate(tim, "{T}", TestGame.PlayerChoice(t.A));
+        Assert.Equal(19, t.A.Life);
+    }
+
+    [Fact]
+    public void UnsettledMariner_CountersAnAuraSpell_NotOnePutOntoTheBattlefield()
+    {
+        var t = new TestGame(["Unsettled Mariner"], ["Pacifism", "Pacifism"]);
+        var mariner = t.Play(t.A, "Unsettled Mariner");
+        t.Lands(t.B, "Plains", "Plains");
+        t.Cast(t.B, "Pacifism"); // taps both
+        var cast = t.B.Battlefield.Single(c => c.Id.Name == "Pacifism");
+        t.Resolve(cast, TestGame.Pick(mariner));
+        Assert.Equal(Zone.Graveyard, t.ZoneOf(cast));
+
+        var put = t.Play(t.B, "Pacifism");
+        t.Resolve(put, TestGame.Pick(mariner));
+        Assert.Equal(mariner.CardId, put.AttachedTo);
+    }
+
+    [Fact]
+    public void FrostTitan_TaxesOnlyTargetingItself()
+    {
+        var t = new TestGame(["Frost Titan", "Grizzly Bears"], ["Shock", "Shock", "Shock"]);
+        var titan = t.Play(t.A, "Frost Titan");
+        var bears = t.Play(t.A, "Grizzly Bears");
+        t.G.Pending.Clear();
+        t.Resolve(t.CastSpell(t.B, "Shock"), TestGame.Pick(bears));
+        Assert.Equal(Zone.Graveyard, t.ZoneOf(bears));
+        t.Resolve(t.CastSpell(t.B, "Shock"), TestGame.Pick(titan));
+        Assert.Empty(titan.Boosts);
+        t.Lands(t.B, "Mountain", "Mountain");
+        t.Resolve(t.CastSpell(t.B, "Shock"), TestGame.Pick(titan));
+        Assert.Equal(-2, titan.Boosts.Single().Toughness);
+    }
+
+    [Fact]
     public void SliverOverlord_TakesASliverForGood()
     {
         var t = new TestGame(["Sliver Overlord"], ["Muscle Sliver"]);

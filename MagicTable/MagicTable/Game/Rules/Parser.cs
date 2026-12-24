@@ -1198,10 +1198,11 @@ public static partial class Parser
     private static Ability? Special(string line, string self)
     {
         Match m;
-        // Diffusion Sliver.
-        if ((m = Regex.Match(line, @"^Whenever an? (?<f>[\w -]+?) you control becomes the target of a spell or ability an opponent controls, counter that spell or ability unless its controller pays (?<cost>(?:\{[^}]+\})+)\.?$")).Success
-            && CardFilter.Parse(m.Groups["f"].Value) is { Loose: false } ttf)
-            return new Ability(AbilityKind.Static, line, [new TargetTaxEffect(ttf, m.Groups["cost"].Value)], true, []);
+        // Diffusion Sliver, Unsettled Mariner ("you or a permanent you control"), Frost Titan ("this creature"), "equipped creature".
+        if ((m = Regex.Match(line, $@"^Whenever (?:(?<self>this \w+|{self})|(?<att>(?:equipped|enchanted) \w+)|(?<you>you or )?(?:an?|(?<other>another)) (?<f>[\w -]+?) you control) becomes the target of a spell or ability an opponent controls, counter (?:it|that spell or ability) unless (?:its controller|that player) pays (?<cost>(?:\{{[^}}]+\}})+)\.?$")).Success
+            && (m.Groups["f"].Success ? CardFilter.Parse(m.Groups["f"].Value) : CardFilter.Any) is { Loose: false } ttf)
+            return new Ability(AbilityKind.Static, line, [new TargetTaxEffect(ttf, m.Groups["cost"].Value)
+                { You = m.Groups["you"].Success, Other = m.Groups["other"].Success, Self = m.Groups["self"].Success, Attached = m.Groups["att"].Success }], true, []);
         // Aradesh, the Founder.
         if (Regex.IsMatch(line, @"^Whenever a creature you control attacks, if it enlisted a creature this combat, the creature that attacked gains double strike until end of turn\. If that creature's power is (?<n>\d+) or greater, draw a card\.?$"))
         {

@@ -17,9 +17,22 @@
     "manaCost": "{4}{U}{U}",
     "abilities": [
       {
-        "kind": "triggered",
+        "kind": "static",
         "text": "Whenever this creature becomes the target of a spell or ability an opponent controls, counter that spell or ability unless its controller pays {2}.",
-        "effects": [],
+        "effects": [
+          {
+            "effect": "targetTax",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "cost": "{2}",
+            "self": true
+          }
+        ],
+        "supported": true,
         "choices": []
       },
       {

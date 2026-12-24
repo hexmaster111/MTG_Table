@@ -1188,7 +1188,24 @@ public record GrantAbilityEffect(CardFilter Filter, bool AllPlayers, Ability[] G
 /// <summary>Diffusion Sliver: "Whenever a Sliver creature you control becomes the target of a spell or ability an
 /// opponent controls, counter that spell or ability unless its controller pays {2}." Checked as the spell or ability
 /// resolves with its targets (Rules.TargetTax): paid from its controller's untapped mana if they can, else countered.</summary>
-public record TargetTaxEffect(CardFilter Filter, string Cost) : Effect;
+public record TargetTaxEffect(CardFilter Filter, string Cost) : Effect
+{
+    /// <summary>Unsettled Mariner: "you or a permanent you control".</summary>
+    public bool You { get; init; }
+    /// <summary>"another permanent you control": not the card itself.</summary>
+    public bool Other { get; init; }
+    /// <summary>Frost Titan: "this creature": only the card itself.</summary>
+    public bool Self { get; init; }
+    /// <summary>"equipped creature", "enchanted creature": only what the card is attached to, whoever controls that.</summary>
+    public bool Attached { get; init; }
+
+    /// <summary>Whether it is about this target: a card <paramref name="owner"/> controls, or (null) that player.</summary>
+    public bool Watches(GamePlayer controller, GameCard source, GamePlayer owner, GameCard? card) =>
+        card == null ? You && owner == controller
+        : Attached ? source.AttachedTo == card.CardId
+        : Self ? source == card
+        : owner == controller && !(Other && source == card) && Filter.Matches(card);
+}
 
 /// <summary>Static, everyone's: "Slivers can't be blocked except by Slivers" (Shifting Sliver).</summary>
 public record BlockOnlyByEffect(CardFilter Attackers, CardFilter Blockers) : Effect;
@@ -2235,12 +2252,7 @@ public record CounterSpellEffect(int Slot) : Effect
             // gone, and no "dies" from it.
             if (gone == 0 && id == x.G.LastPermanentCast && x.G.TryFind(id) is { Zone: Zone.Battlefield })
             {
-                x.G.Pending.RemoveAll(t => t.SourceCardId == id || t.EventCardId == id);
-                var before = x.G.Pending.Count;
-                new MoveAction(id, Zone.Graveyard) { Seat = x.Seat, Countered = true }.Apply(x.G);
-                for (var i = x.G.Pending.Count - 1; i >= before; i--)
-                    if (x.G.Pending[i].EventCardId == id) x.G.Pending.RemoveAt(i);
-                x.G.LastPermanentCast = null;
+                Rules.CounterPermanentSpell(x.G, x.Seat, id);
                 gone = 1;
             }
             // A copy that is in no zone (a prepare spell's): it is just gone.

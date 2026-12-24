@@ -2201,45 +2201,73 @@ public static partial class Rules
         return Strings.Get("log.rules.activated", new { player = p.Name, card = card.Id.Name, text = Short(ab.Text), targets });
     }
 
-    /// <summary>Diffusion Sliver: for each of the targets that's a card an opponent controls, each of their
-    /// <see cref="TargetTaxEffect"/>s matching it: its cost, paid from <paramref name="seat"/>'s untapped mana. Null if
-    /// all are paid (or there are none); else the log text of it being countered (nothing else happens).</summary>
-    private static string? TargetTax(GameState g, int seat, Ability ab, int[][] picked)
+    /// <summary>Counter a permanent spell (its card is on the battlefield already): to its owner's graveyard, its enter
+    /// triggers gone, and nothing sees it leave.</summary>
+    public static void CounterPermanentSpell(GameState g, int seat, int id)
+    {
+        g.Pending.RemoveAll(t => t.SourceCardId == id || t.EventCardId == id);
+        var before = g.Pending.Count;
+        new MoveAction(id, Zone.Graveyard) { Seat = seat, Countered = true }.Apply(g);
+        for (var i = g.Pending.Count - 1; i >= before; i--)
+            if (g.Pending[i].EventCardId == id) g.Pending.RemoveAt(i);
+        if (g.LastPermanentCast == id) g.LastPermanentCast = null;
+    }
+
+    /// <summary>Whether this is an Aura that was just cast getting what it enchants: the target of the Aura spell. (One put
+    /// onto the battlefield some other way doesn't target.)</summary>
+    private static bool IsAuraSpell(GameState g, int seat, GameCard source, Ability ab) =>
+        ab is { Kind: AbilityKind.Triggered, Trigger.Event: TriggerEvent.Enters, Effects: [AttachEffect or EnchantPlayerEffect] }
+        && ab.Text.StartsWith("Enchant ", StringComparison.OrdinalIgnoreCase)
+        && source.CastTurn == g.Turn && source.CastSeat == seat && source.AttachedTo == null && source.CastAs?.Info.Type.Contains("Aura") == true
+        && g.TryFind(source.CardId) is { Zone: Zone.Battlefield };
+
+    /// <summary>Ward, Diffusion Sliver, Unsettled Mariner: for each target that's an opponent or a card an opponent
+    /// controls, its ward and each <see cref="TargetTaxEffect"/> watching it: the cost, paid from <paramref name="seat"/>'s
+    /// untapped mana. Null if all are paid (or there are none); else the log text of it being countered (nothing else
+    /// happens).</summary>
+    private static string? TargetTax(GameState g, int seat, GameCard source, Ability ab, int[][] picked)
     {
         var p = g.Player(seat);
+        var aura = IsAuraSpell(g, seat, source, ab);
+        // Nothing to pay for: it can't be countered.
+        if ((aura || ab.Kind == AbilityKind.Spell) && Uncounterable(g, source)) return null;
+
+        bool Paid(string cost, string paidLog, string counteredLog, object args)
+        {
+            if (ManaPayment.Pay(ManaPayment.Parse(cost), ManaPayment.Sources(g, p), p.Life) is not { } payment)
+            {
+                g.Notes.Add(Strings.Get(counteredLog, args));
+                if (aura) CounterPermanentSpell(g, seat, source.CardId);
+                return false;
+            }
+            ManaPayment.TapFor(g, seat, payment);
+            g.Notes.Add(Strings.Get(paidLog, args));
+            return true;
+        }
+
+        var seen = new HashSet<int>(); // targeted twice by the same spell: it became the target once
         for (var i = 0; i < ab.Choices.Length && i < picked.Length; i++)
         {
             var spec = ab.Choices[i];
-            if (spec.Zone != Zone.Battlefield || spec.Kind is not (ChoiceKind.Card or ChoiceKind.AnyTarget)
-                || !Regex.IsMatch(spec.Prompt, @"\btarget\b", RegexOptions.IgnoreCase)) continue;
+            if (spec.Zone != Zone.Battlefield || spec.Kind is not (ChoiceKind.Card or ChoiceKind.AnyTarget or ChoiceKind.Player)
+                || !aura && !Regex.IsMatch(spec.Prompt, @"\btarget\b", RegexOptions.IgnoreCase)) continue;
             foreach (var id in picked[i])
             {
-                if (id <= 0 || g.TryFind(id) is not { Zone: Zone.Battlefield } f || f.Player == p) continue;
+                if (!seen.Add(id)) continue;
+                GamePlayer owner;
+                GameCard? card = null;
+                if (id < 0) owner = g.Player(-id);
+                else if (g.TryFind(id) is { Zone: Zone.Battlefield } f) (owner, card) = (f.Player, f.Card);
+                else continue;
+                var target = card != null ? Shown(card) : owner.Name;
                 // Ward {N}: countered unless its controller pays {N} (paid from untapped mana when it can be).
-                if (KeywordAmount(g, f.Card, "ward") is > 0 and var ward)
-                {
-                    var args = new { player = p.Name, card = f.Card.Id.Name, cost = $"{{{ward}}}" };
-                    if (ManaPayment.Pay(ManaPayment.Parse($"{{{ward}}}"), ManaPayment.Sources(g, p), p.Life) is not { } wpay)
-                    {
-                        g.Notes.Add(Strings.Get("log.rules.wardCountered", args));
-                        return "";
-                    }
-                    ManaPayment.TapFor(g, seat, wpay);
-                    g.Notes.Add(Strings.Get("log.rules.wardPaid", args));
-                }
-                foreach (var s in f.Player.Battlefield.Where(s => !s.FaceDown).ToList())
+                if (owner != p && card != null && KeywordAmount(g, card, "ward") is > 0 and var ward
+                    && !Paid($"{{{ward}}}", "log.rules.wardPaid", "log.rules.wardCountered", new { player = p.Name, card = target, cost = $"{{{ward}}}" })) return "";
+                foreach (var q in g.Players.Where(q => q != p))
+                foreach (var s in q.Battlefield.Where(s => !s.FaceDown).ToList())
                 foreach (var e in Abilities(s).Where(a => a.Kind == AbilityKind.Static).SelectMany(a => a.Effects).OfType<TargetTaxEffect>())
-                {
-                    if (!e.Filter.Matches(f.Card)) continue;
-                    var args = new { player = p.Name, source = s.Id.Name, card = f.Card.Id.Name, cost = e.Cost };
-                    if (ManaPayment.Pay(ManaPayment.Parse(e.Cost), ManaPayment.Sources(g, p), p.Life) is not { } pay)
-                    {
-                        g.Notes.Add(Strings.Get("log.rules.diffusionCountered", args));
-                        return "";
-                    }
-                    ManaPayment.TapFor(g, seat, pay);
-                    g.Notes.Add(Strings.Get("log.rules.diffusionPaid", args));
-                }
+                    if (e.Watches(q, s, owner, card)
+                        && !Paid(e.Cost, "log.rules.diffusionPaid", "log.rules.diffusionCountered", new { player = p.Name, source = s.Id.Name, card = target, cost = e.Cost })) return "";
             }
         }
         return null;
@@ -2274,7 +2302,7 @@ public static partial class Rules
     {
         var targets = TargetsText(g, seat, source, ab, picked); // before anything moves
         // Diffusion Sliver: targeting an opponent's Sliver costs {2} more, or it is countered.
-        if (TargetTax(g, seat, ab, picked) is { } countered) return countered;
+        if (TargetTax(g, seat, source, ab, picked) is { } countered) return countered;
         // Clown Car: "roll X six-sided dice" as it enters: the X it was cast with.
         if (x == 0 && ab.XFrom == null && ab.Trigger is { Event: TriggerEvent.Enters } && source.CastX > 0) x = source.CastX;
         if (ab.XFrom is { FromEvent: true } xe)

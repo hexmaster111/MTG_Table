@@ -126,6 +126,9 @@ public class DeckCardTests
     [InlineData("Creature — Elf", "{1}: This creature becomes a copy of target creature, except its name is Lazav and it has this ability.", "! {1}: This creature becomes a copy of target creature, except its name is Lazav and it has this ability.")]
     [InlineData("Land", "As long as you control the biggest land, lands you control have \"{T}: Add one mana of any color.\"",
         "! As long as you control the biggest land, lands you control have \"{T}: Add one mana of any color.\"")]
+    // Not a mana cost.
+    [InlineData("Creature — Elf", "Whenever you or a permanent you control becomes the target of a spell or ability an opponent controls, counter that spell or ability unless that player pays 4 life.",
+        "! Whenever you or a permanent you control becomes the target of a spell or ability an opponent controls, counter that spell or ability unless that player pays 4 life.")]
     [InlineData("Creature — Elf", "Flying\n—\nHaste", "! (back face) Haste")]
     public void Coverage_reports_text_the_parser_skips(string type, string text, string gap) =>
         Assert.Equal([gap], Gaps(type, text));
