@@ -2956,6 +2956,7 @@ public static partial class Parser
         // Swords to Plowshares: "Its controller gains life equal to its power"; Condemn: "... its toughness".
         if ((m = Regex.Match(s, @"^its controller gains life equal to its (?<stat>power|toughness)$", I)).Success && st.LastCard >= 0)
             return new StatLifeEffect(st.LastCard, m.Groups["stat"].Value.Equals("toughness", StringComparison.OrdinalIgnoreCase));
+        if (NextUpkeepClause(s, st) is { } nextUpkeep) return nextUpkeep;
         // Path to Exile: "Its controller may search their library ..."; Questing Phelddagrif: "Target opponent may draw a card":
         // that player's to do or not.
         // (Searches: EachSearchEffect, below.)
@@ -3294,6 +3295,10 @@ public static partial class Parser
                 : KeywordList(m.Groups["kw"].Value) is { } gkw ? new GainKeywordsEffect(nr, gkw) : new NoteEffect(s, nr);
         if ((m = Regex.Match(s, @"^draw (?<n>\w+) cards?$", I)).Success && Number(m.Groups["n"].Value) is { } dn)
             return new DrawEffect(Who.You, dn);
+        // Arcane Denial: "(its controller may) draw up to two cards".
+        if ((m = Regex.Match(s, @"^draw up to (?<n>\w+) cards?$", I)).Success && Number(m.Groups["n"].Value) is { } un && un > 0)
+            return new DrawUpToEffect(st.Add(new ChoiceSpec(ChoiceKind.Mode, "how many cards to draw", CardFilter.Any, Zone.Battlefield, Whose.You, 0, 1)
+                { Labels = [.. Enumerable.Range(1, un).Select(k => k == 1 ? "1 card" : $"{k} cards")] }));
         if ((m = Regex.Match(s, @"^mill (?<n>\w+) cards?$", I)).Success && Number(m.Groups["n"].Value) is { } mn)
             return new MillEffect(Who.You, mn);
 

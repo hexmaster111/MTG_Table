@@ -18,6 +18,9 @@ public sealed record PendingTrigger(int Id, int Seat, int SourceCardId, string N
     /// <summary>Imp's Mischief: another player picks its targets (and resolves it); it stays <see cref="Seat"/>'s.</summary>
     public int? Chooser { get; init; }
 
+    /// <summary>In <see cref="GameState.Delayed"/>: waits for the next turn's upkeep, not the next end step.</summary>
+    public bool NextUpkeep { get; init; }
+
     /// <summary>A spell cast with its buyback paid (not a copy of it): see <see cref="Buybacks"/>.</summary>
     public bool Buyback { get; init; }
 
@@ -553,16 +556,23 @@ public static partial class Rules
                 case TurnPhase.End:
                     g.WaitingBeforeEndStep = g.Pending.Select(t => t.Id).Where(id => !unseen.Contains(id)).ToHashSet();
                     // "At the beginning of the next end step" (Grave Betrayal).
-                    foreach (var d in g.Delayed)
-                    {
-                        g.Pending.Add(d);
-                        g.Triggered.Add(d.Name);
-                    }
-                    g.Delayed.Clear();
+                    FireDelayed(g, upkeep: false);
                     TurnEvent(g, TriggerEvent.EndStep, g.ActiveSeat);
                     break;
             }
         }
+    }
+
+    /// <summary>The delayed triggers whose time has come, except those of players who are out: the next end step's, or
+    /// (<paramref name="upkeep"/>) the next turn's upkeep's.</summary>
+    public static void FireDelayed(GameState g, bool upkeep)
+    {
+        foreach (var d in g.Delayed.Where(d => d.NextUpkeep == upkeep && !g.Player(d.Seat).Lost))
+        {
+            g.Pending.Add(d with { Turn = g.Turn });
+            g.Triggered.Add(d.Name);
+        }
+        g.Delayed.RemoveAll(d => d.NextUpkeep == upkeep);
     }
 
     /// <summary>The active player did something only done in a main phase (played a land, cast a sorcery-speed spell):

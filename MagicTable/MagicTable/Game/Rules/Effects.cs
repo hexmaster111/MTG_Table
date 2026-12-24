@@ -213,6 +213,8 @@ public sealed class EffectContext
 [JsonDerivedType(typeof(PickDestroyedEffect), "pickDestroyed")]
 [JsonDerivedType(typeof(ReturnChosenEffect), "returnChosen")]
 [JsonDerivedType(typeof(DelayedEffect), "delayed")]
+[JsonDerivedType(typeof(NextUpkeepEffect), "nextUpkeep")]
+[JsonDerivedType(typeof(DrawUpToEffect), "drawUpTo")]
 [JsonDerivedType(typeof(PhyrexianColorEffect), "phyrexianColor")]
 [JsonDerivedType(typeof(ChosenColorLandExtraEffect), "chosenColorLandExtra")]
 [JsonDerivedType(typeof(TurnManaExtraEffect), "turnManaExtra")]

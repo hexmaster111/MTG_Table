@@ -25,10 +25,23 @@
             "text": "You may have that player shuffle."
           },
           {
-            "effect": "byHand",
-            "text": "Draw a card at the beginning of the next turn's upkeep."
+            "effect": "nextUpkeep",
+            "slot": -1,
+            "then": {
+              "kind": "triggered",
+              "text": "Draw a card.",
+              "effects": [
+                {
+                  "effect": "draw",
+                  "n": 1
+                }
+              ],
+              "supported": true,
+              "choices": []
+            }
           }
         ],
+        "supported": true,
         "choices": [],
         "optional": true
       }

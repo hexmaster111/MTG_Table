@@ -715,7 +715,7 @@ public sealed class GameState
 
     /// <summary>Triggered abilities and cast spells waiting to be resolved (Rules/Engine.cs).</summary>
     public List<PendingTrigger> Pending = [];
-    /// <summary>Delayed triggers ("at the beginning of the next end step"): moved to <see cref="Pending"/> then.</summary>
+    /// <summary>Delayed triggers ("at the beginning of the next end step", "... the next turn's upkeep"): moved to <see cref="Pending"/> then.</summary>
     public List<PendingTrigger> Delayed = [];
     /// <summary>Votes being cast (Vault 11): vote id → each voter's pick (card id, 0 for none).</summary>
     public Dictionary<int, Dictionary<int, int>> Votes = [];

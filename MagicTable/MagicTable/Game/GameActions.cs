@@ -758,6 +758,8 @@ public record NextTurnAction : GameAction
             if (c.PlayableNextTurnOf == g.ActiveSeat) c.PlayableNextTurnOf = 0;
         }
         g.Player(g.ActiveSeat).Stats.Turns++;
+        // "At the beginning of the next turn's upkeep" (Arcane Denial), whoever's turn it is.
+        Rules.FireDelayed(g, upkeep: true);
         Rules.TurnEvent(g, TriggerEvent.Upkeep, g.ActiveSeat);
         foreach (var saga in g.Player(g.ActiveSeat).Battlefield.Where(c => c.Type.Contains("Saga") && !c.FaceDown).ToList())
             Rules.AddLore(g, saga, g.Player(g.ActiveSeat));

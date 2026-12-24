@@ -21,12 +21,55 @@
             "effect": "counterSpell"
           },
           {
-            "effect": "byHand",
-            "text": "Its controller may draw up to two cards at the beginning of the next turn's upkeep."
+            "effect": "nextUpkeep",
+            "who": "controllerOf",
+            "then": {
+              "kind": "triggered",
+              "text": "Draw up to two cards.",
+              "effects": [
+                {
+                  "effect": "drawUpTo"
+                }
+              ],
+              "supported": true,
+              "choices": [
+                {
+                  "kind": "mode",
+                  "prompt": "how many cards to draw",
+                  "filter": {
+                    "types": [],
+                    "noneOf": [],
+                    "colors": "",
+                    "notColors": ""
+                  },
+                  "zone": "battlefield",
+                  "whose": "you",
+                  "max": 1,
+                  "labels": [
+                    "1 card",
+                    "2 cards"
+                  ]
+                }
+              ],
+              "optional": true
+            },
+            "spell": true
           },
           {
-            "effect": "byHand",
-            "text": "You draw a card at the beginning of the next turn's upkeep."
+            "effect": "nextUpkeep",
+            "slot": -1,
+            "then": {
+              "kind": "triggered",
+              "text": "Draw a card.",
+              "effects": [
+                {
+                  "effect": "draw",
+                  "n": 1
+                }
+              ],
+              "supported": true,
+              "choices": []
+            }
           }
         ],
         "supported": true,

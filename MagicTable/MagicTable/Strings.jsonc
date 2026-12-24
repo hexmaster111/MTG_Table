@@ -1930,6 +1930,8 @@
     "log.rules.nothingDestroyed": "no creature card went to a graveyard",
     // Grave Betrayal: {card} comes back at the next end step
     "log.rules.delayed": "{card} returns at the beginning of the next end step",
+    // Arcane Denial: at the beginning of the next turn's upkeep, {player} does {text}
+    "log.rules.nextUpkeep": "{card}, next turn's upkeep, {player}: {text}",
     "log.rules.countered": "{card} was countered",
     "log.rules.abilityCountered": "{card}'s ability was countered: {text}",
     "log.rules.cantBeCountered": "{card} can't be countered",
