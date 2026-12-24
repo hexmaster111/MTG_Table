@@ -81,6 +81,8 @@ public sealed record CardFilter(string[] Types, string[] NoneOf, string Colors, 
     public bool Multicolored { get; init; }
     /// <summary>"outlaw spell", "outlaw creature": one of <see cref="Outlaws"/>.</summary>
     public bool Outlaw { get; init; }
+    /// <summary>"creature that's a Food or a Golem": also one of these types.</summary>
+    public string[]? OneOf { get; init; }
     private static readonly string[] Outlaws = ["Assassin", "Mercenary", "Pirate", "Rogue", "Warlock"];
     /// <summary>"face-down creature" (true), "face-up creature" (false).</summary>
     public bool? FaceDown { get; init; }
@@ -109,6 +111,10 @@ public sealed record CardFilter(string[] Types, string[] NoneOf, string Colors, 
 
     public static CardFilter Parse(string phrase)
     {
+        // "creature that's a Wolf or a Werewolf". Only types: "that's a token or a Rabbit" stays loose.
+        const string aType = @"an? (?<t>(?-i:[A-Z][\w-]+)|artifact|creature|enchantment|land|planeswalker)";
+        if (Regex.Match(phrase, $@"^(?<head>[\w -]+?) that's {aType}(?:, {aType})*,? or {aType}$") is { Success: true } oneOf)
+            return Parse(oneOf.Groups["head"].Value) with { OneOf = oneOf.Groups["t"].Captures.Select(t => t.Value).ToArray() };
         var noAbilities = phrase.EndsWith(" with no abilities");
         if (noAbilities) phrase = phrase[..^" with no abilities".Length];
         if (Regex.Match(phrase, @" with devoid$") is { Success: true } dv) return Parse(phrase[..dv.Index]) with { Devoid = true, NoAbilities = noAbilities };
@@ -260,6 +266,7 @@ public sealed record CardFilter(string[] Types, string[] NoneOf, string Colors, 
         if (Basic && !Has("Basic")) return false;
         if (Types.Length > 0 && !(AnyType ? Types.Any(Has) : Types.All(Has))) return false;
         if (Outlaw && !Outlaws.Any(Has)) return false;
+        if (OneOf != null && !OneOf.Any(Has)) return false;
         if (NoneOf.Any(Has)) return false;
         // Colors unknown (tokens typed by name): don't rule it out.
         if (Foretell && info.Foretell == null) return false;

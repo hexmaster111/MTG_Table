@@ -147,6 +147,7 @@ public static partial class Parser
             if (m.Success) rest = rest[m.Length..];
             return m.Success;
         }
+        var had = false; // "has haste and "At the beginning of ..."": the ability without another "has"
         const string its = "(?:(?:it|he|she)(?:'s| is)|is)", end = @"(?=$|,| and\b)";
         while (rest != "")
         {
@@ -167,15 +168,18 @@ public static partial class Parser
                 });
             }
             else if (Next($@"{its} (?<p>\d+)/(?<t>\d+){end}")) all.Add(new CopyException { If = onlyIf, Power = m.Groups["p"].Value, Toughness = m.Groups["t"].Value });
-            else if (Next($@"(?:(?:it|he|she) )?isn't legendary{end}")) all.Add(new CopyException { If = onlyIf, NotLegendary = true });
+            else if (Next($@"(?:(?:(?:it|he|she|the token|the copy) )?isn't|(?:it|he|she)'s not) legendary{end}")) all.Add(new CopyException { If = onlyIf, NotLegendary = true });
             else if (Next($@"(?:it )?enters with (?<n>\w+) additional (?<k>\+1/\+1|loyalty) counters? on it(?: if it's an? (?<t>creature|planeswalker))?{end}"))
             {
                 if ((m.Groups["n"].Value is "a" or "an" ? 1 : Number(m.Groups["n"].Value)) is not { } n || n <= 0) return null;
                 all.Add(new CopyException { If = m.Groups["t"].Success ? Capital(m.Groups["t"].Value) : onlyIf, Counters = n, CounterKind = m.Groups["k"].Value });
             }
             else if (Next($@"(?:(?:it|he|she) )?has (?<kws>{CopyKeyword}(?:(?:,? and |, ){CopyKeyword})*){end}"))
+            {
+                had = true;
                 all.Add(new CopyException { If = onlyIf, Keywords = Regex.Matches(m.Groups["kws"].Value, CopyKeyword).Select(k => k.Value.Split(' ')[0]).ToArray() });
-            else if (Next(@"(?:(?:it|he|she) )?has ""(?<inner>[^""]+)"""))
+            }
+            else if (Next((had ? "(?:(?:(?:it|he|she) )?has )?" : "(?:(?:it|he|she) )?has ") + @"""(?<inner>[^""]+)"""))
             {
                 var inner = m.Groups["inner"].Value.Trim();
                 var given = Regex.IsMatch(inner, @"^(When|Whenever|At)\b") ? Triggered(inner, AnySelf)

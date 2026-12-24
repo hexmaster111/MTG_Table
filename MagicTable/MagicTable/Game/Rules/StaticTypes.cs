@@ -50,7 +50,7 @@ public record AddCreatureTypeEffect(CardFilter[] Filters, TypeGiven Given, strin
     public bool Replaces { get; init; }
 
     /// <summary>Who gets it depends on creature types (Rukarumel's "Slivers you control").</summary>
-    internal bool ByType => Filters.Any(f => f.Types.Concat(f.NoneOf).Any(CardFilter.IsCreatureType));
+    internal bool ByType => Filters.Any(f => f.Types.Concat(f.NoneOf).Concat(f.OneOf ?? []).Any(CardFilter.IsCreatureType));
 
     public override void Apply(EffectContext x) { }
 }

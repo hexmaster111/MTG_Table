@@ -1097,26 +1097,26 @@ public static partial class Parser
         // "if a creature died this turn, ...": doesn't trigger when it isn't so.
         if (Regex.Match(effect, @"^if (?<c>.+?) this turn, (?<rest>.+)$") is { Success: true } ic && TurnCondition(ic.Groups["c"].Value) is { } cond)
         {
-            var (te, tc, tok, topt, tx) = Effects(ic.Groups["rest"].Value, self, 0, [], eventCard: trigger.AboutCard);
+            var (te, tc, tok, topt, tx) = Effects(ic.Groups["rest"].Value, self, 0, [], eventCard: trigger.AboutCard, eventDied: trigger.Event == TriggerEvent.Dies);
             return new Ability(AbilityKind.Triggered, line, [new IfTurnEffect(cond, te)], tok, tc, Trigger: trigger, Optional: topt, XFrom: tx);
         }
         // Loyal Subordinate: "if you control your commander, ...".
         if (Regex.Match(effect, @"^if you control your commander, (?<rest>.+)$") is { Success: true } icm)
         {
-            var (ce, cc, cok, copt, cx) = Effects(icm.Groups["rest"].Value, self, 0, [], eventCard: trigger.AboutCard);
+            var (ce, cc, cok, copt, cx) = Effects(icm.Groups["rest"].Value, self, 0, [], eventCard: trigger.AboutCard, eventDied: trigger.Event == TriggerEvent.Dies);
             return new Ability(AbilityKind.Triggered, line, [new IfTurnEffect("commander", ce)], cok, cc, Trigger: trigger, Optional: copt, XFrom: cx);
         }
         // Josu Vess: "if he was kicked, ...".
         if (Regex.Match(effect, $@"^if (?:(?:it|he|she|they|{self}) was kicked|the gift was promised), (?<rest>.+)$") is { Success: true } ik)
         {
-            var (ke, kc, kok, kopt, kx) = Effects(ik.Groups["rest"].Value, self, 0, [], eventCard: trigger.AboutCard);
+            var (ke, kc, kok, kopt, kx) = Effects(ik.Groups["rest"].Value, self, 0, [], eventCard: trigger.AboutCard, eventDied: trigger.Event == TriggerEvent.Dies);
             return new Ability(AbilityKind.Triggered, line, [new IfKickedEffect(ke)], kok, kc, Trigger: trigger, Optional: kopt, XFrom: kx);
         }
         // "When this creature enters, if you cast it, ..."; The Sibsig Ceremony: "Whenever a creature you control enters, if
         // you cast it, ...".
         if (trigger.Event == TriggerEvent.Enters && Regex.Match(effect, @"^if you cast it, (?<rest>.+)$") is { Success: true } icst)
         {
-            var (ce2, cc2, cok2, copt2, cx2) = Effects(icst.Groups["rest"].Value, self, 0, [], eventCard: trigger.AboutCard);
+            var (ce2, cc2, cok2, copt2, cx2) = Effects(icst.Groups["rest"].Value, self, 0, [], eventCard: trigger.AboutCard, eventDied: trigger.Event == TriggerEvent.Dies);
             return new Ability(AbilityKind.Triggered, line, [new IfCastEffect(ce2)], cok2, cc2, Trigger: trigger, Optional: copt2, XFrom: cx2) { OncePerTurn = once };
         }
         // Balduvian Fallen: "it gets +1/+0 until end of turn for each {B} or {R} spent this way": X is how much was.
@@ -1147,7 +1147,7 @@ public static partial class Parser
             // Combat damage (Old Gnawbone: "create that many Treasure tokens"): only when that reads in full, so what's
             // left to do by hand still says "that many".
             if (trigger.Event != TriggerEvent.DealsCombatDamage || many == effect
-                || Effects(many, self, 0, [], eventCard: trigger.AboutCard) is { Ok: true } me && !me.Effects.Any(e => e is ByHandEffect))
+                || Effects(many, self, 0, [], eventCard: trigger.AboutCard, eventDied: trigger.Event == TriggerEvent.Dies) is { Ok: true } me && !me.Effects.Any(e => e is ByHandEffect))
                 effect = many;
         }
         // All Hallow's Eve: "if this card is exiled with a scream counter on it, ...": works from exile.
@@ -1171,7 +1171,7 @@ public static partial class Parser
         if (Regex.Match(effect, @"^(?<rest>you lose \d+ life) unless (?<c>you control .+?)\.?$") is { Success: true } unl
             && StateCondOf(unl.Groups["c"].Value, self) is { Kind: "control", N: 1 } ucond)
         {
-            var (ue, uc, uok, uopt, ux) = Effects(unl.Groups["rest"].Value, self, 0, [], eventCard: trigger.AboutCard);
+            var (ue, uc, uok, uopt, ux) = Effects(unl.Groups["rest"].Value, self, 0, [], eventCard: trigger.AboutCard, eventDied: trigger.Event == TriggerEvent.Dies);
             return new Ability(AbilityKind.Triggered, line, [new IfStateEffect(ucond with { Kind = "controlNone", N = 0 }, ue)], uok, uc, Trigger: trigger, Optional: uopt, XFrom: ux) { OncePerTurn = once };
         }
         // Other intervening "if" conditions: by hand.
@@ -1192,7 +1192,7 @@ public static partial class Parser
                 return new Ability(AbilityKind.Triggered, line, keep, true, keepChoices, Trigger: trigger) { OnSkip = [new SacrificeSelfEffect()] };
         }
         var (effects, choices, ok, optional, x) = Effects(effect, self, 0, [], eventCard: trigger.AboutCard || trigger.ToCreature,
-            spellEvent: trigger.Event is TriggerEvent.Cast or TriggerEvent.ManaSpent);
+            spellEvent: trigger.Event is TriggerEvent.Cast or TriggerEvent.ManaSpent, eventDied: trigger.Event == TriggerEvent.Dies);
         return new Ability(AbilityKind.Triggered, line, effects, ok, choices, Trigger: trigger, Optional: optional, XFrom: x) { OncePerTurn = once, OnceIfDone = onceDone };
     }
 
@@ -1875,7 +1875,7 @@ public static partial class Parser
     /// <summary>The effects of a piece of text. <paramref name="first"/>: number of the first new choice (cost
     /// choices come before). <paramref name="eventCard"/>: "it" means the card that triggered it.</summary>
     private static (Effect[] Effects, ChoiceSpec[] Choices, bool Ok, bool Optional, XCount? X) Effects(string text, string self, int first,
-        List<ChoiceSpec> before, bool eventCard = false, bool spellEvent = false)
+        List<ChoiceSpec> before, bool eventCard = false, bool spellEvent = false, bool eventDied = false)
     {
         XCount? xFrom = null;
         var choices = new List<ChoiceSpec>(before);
@@ -1883,7 +1883,7 @@ public static partial class Parser
         var ok = true;
         var optional = false;
         var unread = new HashSet<string>(); // sentences not read (ByHandEffect)
-        var st = new State(self, choices, eventCard) { SpellEvent = spellEvent };
+        var st = new State(self, choices, eventCard) { SpellEvent = spellEvent, EventDied = eventDied };
         if (WholeText(StripReminder(text), st) is { } whole) return (whole, choices.ToArray(), true, false, null);
         // Nissa, Who Shakes the World: "You get an emblem with "Lands you control have indestructible." ...": a static
         // ability the player keeps, then the rest.
@@ -2174,6 +2174,9 @@ public static partial class Parser
             if (Regex.IsMatch(sentence, @"^(?:If|When) you do, ", I) && si > 0 && Regex.IsMatch(sents[si - 1].Trim(), @"^you may return an?(?:other)? ", I)
                 && effects.LastOrDefault() is MoveEffect { To: Zone.Hand, What.Slot: var rs and >= 0 } rmv && rs < choices.Count && choices[rs] is { Min: 1, Max: 1 })
                 effects[^1] = rmv with { Need = 1 };
+            // Brenard: "Whenever ... dies, you may exile it. If you do, ...": not when it has left the graveyard.
+            if (Regex.IsMatch(sentence, @"^(?:If|When) you do, ", I) && effects.LastOrDefault() is MoveEffect { What.Died: true } dmv)
+                effects[^1] = dmv with { Need = 1 };
             sentence = Regex.Replace(sentence, @"^(Then|When you do,|When they do,|If you do,) ", "", RegexOptions.IgnoreCase);
             // Keeper of the Accord: "if that player controls more lands than you, ..." around the rest.
             CardFilter? more = null;
@@ -2329,6 +2332,12 @@ public static partial class Parser
                 && effects.LastOrDefault() is MoveEffect { Destroy: true, What.Slot: >= 0 } cbw)
             {
                 effects.Add(new ReturnChosenEffect(cbw.What.Slot));
+                continue;
+            }
+            // Feldon, Kiki-Jiki: "Create a token that's a copy of ... Sacrifice it at the beginning of the next end step".
+            if (st.LastMade && Regex.IsMatch(sentence, @"^Sacrifice (?:it|them|that token|those tokens|the tokens?) at the beginning of the next end step$", I))
+            {
+                effects.Add(new DelayedSacrificeEffect(-1, raw.Trim()) { Tokens = true });
                 continue;
             }
             // Wake the Dead: "Sacrifice those creatures at the beginning of the next end step"; Come Back Wrong: "Sacrifice it
@@ -2805,6 +2814,8 @@ public static partial class Parser
         public readonly bool EventCard = eventCard;
         /// <summary>"that spell" is the spell that set off a cast trigger.</summary>
         public bool SpellEvent;
+        /// <summary>The card that set off the trigger did it by dying: "exile it" is from the graveyard.</summary>
+        public bool EventDied;
         public int LastPlayer = -1, ChosenType = -1;
         public int LastCard { get; set { field = value; LastMade = false; } } = -1;
         /// <summary>The ability countered just before ("Its controller draws a card").</summary>

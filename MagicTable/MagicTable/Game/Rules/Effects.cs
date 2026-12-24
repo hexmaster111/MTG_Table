@@ -18,6 +18,8 @@ public sealed record CardRef(int Slot = -1, bool Self = false, bool Event = fals
     public int? PlayerSlot { get; init; }
     /// <summary>"enchanted creature": the card the source is attached to.</summary>
     public bool Host { get; init; }
+    /// <summary>With <see cref="Event"/>: the creature that died, in the graveyard ("Whenever a creature dies, exile it").</summary>
+    public bool Died { get; init; }
 }
 
 /// <summary>Everything an effect needs while it runs.</summary>
@@ -89,7 +91,7 @@ public sealed class EffectContext
         if (r.Self) return G.TryFind(Source.CardId) is { Zone: Zone.Battlefield } s ? [s.Card] : [];
         if (r.Host) return G.TryFind(Source.CardId) is { Zone: Zone.Battlefield, Card.AttachedTo: { } on } && G.TryFind(on) is { Zone: Zone.Battlefield } host ? [host.Card] : [];
         if (r.Created) return Created.Where(c => G.TryFind(c.CardId) is { Zone: Zone.Battlefield }).ToList();
-        if (r.Event) return EventCardId is { } e && G.TryFind(e) is { Zone: Zone.Battlefield } ev ? [ev.Card] : [];
+        if (r.Event) return EventCardId is { } e && G.TryFind(e) is { } ev && ev.Zone == (r.Died ? Zone.Graveyard : Zone.Battlefield) ? [ev.Card] : [];
         if (r.Group is { } f)
             return G.Players.Where(p => r.PlayerSlot is { } ps ? Slot(ps).Contains(-p.Seat) : Rules.IsWhose(r.GroupWhose, p.Seat, Seat))
                 .SelectMany(p => p.Battlefield).Where(c => f.Matches(c) && (!r.EnteredThisTurn || c.EnteredTurn == G.Turn)).ToList();

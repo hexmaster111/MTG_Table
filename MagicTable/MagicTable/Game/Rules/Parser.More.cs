@@ -87,6 +87,15 @@ public static partial class Parser
         if ((m = Regex.Match(s0, @"^Each (?<f>[\w ]+?) you control with (?:a|one or more) (?:(?<k>[+-]?\S+) )?counters? on it ha(?:s|ve) (?<kws>[^""]+)$")).Success
             && KeywordList(m.Groups["kws"].Value) is { } wck && CardFilter.Parse(m.Groups["f"].Value) is { Loose: false } wcf)
             return S(new GrantKeywordEffect(wcf with { WithCounter = m.Groups["k"].Success ? m.Groups["k"].Value : "*" }, false, false, wck));
+        // Brenard: "Each creature you control that's a Food or a Golem gets +2/+2 and has trample"; Lovisa Coldeyes: everyone's.
+        if ((m = Regex.Match(s0, @"^Each (?<other>other )?(?<f>[\w ]*?creature)(?<you> you control)? (?<types>that's an? [^.:""]+?) gets (?<p>[+-]\d+)/(?<t>[+-]\d+)(?: and has (?<kws>[^""]+))?$")).Success
+            && CardFilter.Parse(m.Groups["f"].Value + " " + m.Groups["types"].Value) is { Loose: false, OneOf: not null } oof)
+        {
+            var (other, all) = (m.Groups["other"].Success, !m.Groups["you"].Success);
+            var lord = new LordEffect(other, oof, int.Parse(m.Groups["p"].Value), int.Parse(m.Groups["t"].Value)) { AllPlayers = all };
+            if (!m.Groups["kws"].Success) return S(lord);
+            if (KeywordList(m.Groups["kws"].Value) is { } ofk) return S(lord, new GrantKeywordEffect(oof, other, false, ofk) { AllPlayers = all });
+        }
         // "Black creatures get +1/+1", "Creatures with flying get +2/+0", "Creatures without flying get -2/-0": everyone's.
         if ((m = Regex.Match(s0, $@"^(?<f>(?:(?:white|blue|black|red|green|nonwhite|nonblue|nonblack|nonred|nongreen) )?[Cc]reatures(?: with(?:out)? (?:{Kw}))?) get (?<p>[+-]\d+)/(?<t>[+-]\d+)$", I)).Success
             && CardFilter.Parse(m.Groups["f"].Value) is { Loose: false } alf)
@@ -321,7 +330,7 @@ public static partial class Parser
         if (st.LastCard < 0 && st.EventCard && (m = Regex.Match(s, @"^(?<v>exile|destroy|sacrifice) (?:it|that creature|that card)$", I)).Success)
             return m.Groups["v"].Value.ToLowerInvariant() switch
             {
-                "exile" => new MoveEffect(new CardRef(Event: true), Zone.Exile),
+                "exile" => new MoveEffect(new CardRef(Event: true) { Died = st.EventDied }, Zone.Exile),
                 "destroy" => new MoveEffect(new CardRef(Event: true), Zone.Graveyard, Destroy: true),
                 _ => new SacrificeEffect(new CardRef(Event: true)),
             };
@@ -360,9 +369,13 @@ public static partial class Parser
         if (Regex.IsMatch(s, @"^(?:it's|they're) still (?:an? )?(?:land|artifact|enchantment)s?$", I)) return new NothingEffect();
 
         // ---- Copies, wheels, mass bounce ----
-        if ((m = Regex.Match(s, @"^create (?<n>a|two|three) tokens? that(?:'s| are) (?:a )?cop(?:y|ies) of (?<what>.+)$", I)).Success && !m.Groups["what"].Value.Contains("except")
-            && !Regex.IsMatch(m.Groups["what"].Value, $"^{self}$", I) && CardRefOf(m.Groups["what"].Value, st) is { } cpy)
-            return new CopyTokenEffect(cpy, N(m.Groups["n"].Value));
+        if ((m = Regex.Match(s, @"^create (?<n>a|two|three) tokens? that(?:'s| are) (?:a )?cop(?:y|ies) of (?<what>[^""]+?)(?:,? except (?<ex>.+))?$", I)).Success
+            && (m.Groups["ex"].Success || !Regex.IsMatch(m.Groups["what"].Value, $"^{self}$", I))
+            && (m.Groups["ex"].Success ? CopyExceptions(m.Groups["ex"].Value) : []) is { } cex && CardRefOf(m.Groups["what"].Value, st) is { } cpy)
+        {
+            st.LastMade = true; // "It gains haste": the token
+            return new CopyTokenEffect(cpy, N(m.Groups["n"].Value)) { Except = cex };
+        }
         if ((m = Regex.Match(s, @"^(?<who>each player|you|target player|each opponent) discards? (?:their|your) hand$", I)).Success && WhoOf(m.Groups["who"].Value, st) is { } dw)
         {
             st.Subject = m.Groups["who"].Value;

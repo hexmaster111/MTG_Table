@@ -229,6 +229,7 @@ public record MoveAction(int CardId, Zone To, int? ToSeat = null, bool Bottom = 
             card.LastPower = Rules.Power(g, from, card) ?? 0;
             card.LastToughness = Rules.Toughness(g, from, card, false) ?? 0;
             card.LastController = from.Seat;
+            card.RememberCopiable();
             card.LastCounters = new(card.Counters);
             card.LastChosenMode = card.ChosenMode;
             card.LastReturns = Rules.ReturnsWhenDying(g, card);
@@ -799,27 +800,7 @@ public record CopyAction(int CardId) : GameAction
         var (owner, zone, card) = g.Find(CardId);
         var controller = ToSeat is { } ts ? g.Player(ts) : owner;
         if (zone != Zone.Battlefield) throw new GameRuleException(Strings.Get("error.copyOnlyBattlefield"));
-        var copy = card.Clone();
-        copy.CardId = g.NextCardId++;
-        copy.IsToken = true;
-        copy.Printed = null;
-        copy.CopyLayers.Clear(); // what it is now, for good
-        copy.IsCommander = false;
-        copy.TimesCast = 0;
-        copy.Tapped = copy.Prepared = copy.Masked = false;
-        copy.Counters.Clear();
-        copy.Boosts.Clear();
-        copy.AllCreatureTypes = null;
-        copy.TypesSetAt = 0;
-        copy.Stamp = g.NextStamp++;
-        copy.BasePt = null;
-        copy.AttachedTo = copy.AttackTarget = null;
-        if (!copy.Docked) (copy.X, copy.Y) = g.FreeSpot(controller, copy, card);
-        controller.Battlefield.Add(copy);
-        g.BringToFront(copy);
-        Rules.Entered(g, copy, controller);
-        Rules.Created(g, copy, controller);
-        TokenAction.Extras(g, controller, 1);
+        Rules.CopyToken(g, controller, card, [], false);
         return Strings.Get("log.tokenCopy", new { player = g.Name(Seat), card = Shown(card) });
     }
 }

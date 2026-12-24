@@ -15,8 +15,58 @@
       {
         "kind": "spell",
         "text": "Choose one or both — • Create a token that's a copy of target artifact. • Create a token that's a copy of target creature, except it's an artifact in addition to its other types.",
-        "effects": [],
-        "choices": []
+        "effects": [
+          {
+            "effect": "copyToken",
+            "what": {
+              "slot": 0
+            }
+          },
+          {
+            "effect": "copyToken",
+            "what": {
+              "slot": 1
+            },
+            "except": [
+              {
+                "types": [
+                  "Artifact"
+                ]
+              }
+            ]
+          }
+        ],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target artifact",
+            "filter": {
+              "types": [
+                "artifact"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "max": 1
+          },
+          {
+            "kind": "card",
+            "prompt": "target creature",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
+            "max": 1
+          }
+        ]
       }
     ],
     "colors": "U",

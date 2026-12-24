@@ -19,9 +19,11 @@
           {
             "effect": "move",
             "what": {
-              "event": true
+              "event": true,
+              "died": true
             },
-            "to": "exile"
+            "to": "exile",
+            "need": 1
           },
           {
             "effect": "byHand",
@@ -58,7 +60,7 @@
           {
             "effect": "gainKeywords",
             "who": {
-              "slot": 0
+              "created": true
             },
             "keywords": [
               "haste"

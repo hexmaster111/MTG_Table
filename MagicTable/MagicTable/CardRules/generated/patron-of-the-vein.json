@@ -59,7 +59,8 @@
           {
             "effect": "move",
             "what": {
-              "event": true
+              "event": true,
+              "died": true
             },
             "to": "exile"
           },

@@ -44,6 +44,47 @@ public record BecomeCopyEffect(CardRef Who, CardRef Of, CopyUntil Until = CopyUn
 
 public static partial class Rules
 {
+    /// <summary>A token that's a copy of <paramref name="of"/>, "except ...", for <paramref name="controller"/>: a permanent,
+    /// or a card in another zone. With <paramref name="last"/>, a permanent that has left, as it last was.</summary>
+    public static GameCard CopyToken(GameState g, GamePlayer controller, GameCard of, CopyException[] except, bool last)
+    {
+        var onField = !last && g.TryFind(of.CardId) is { Zone: Zone.Battlefield };
+        var copy = of.Clone();
+        if (!onField)
+        {
+            copy.ResetBattlefieldState();
+            copy.Imprinted = [];
+            copy.UntilLeaves = [];
+            copy.Suspended = false;
+            copy.Kicked = copy.CastTurn = copy.CastX = copy.EscapedTurn = 0;
+        }
+        copy.CopyExcept(except, last ? of.LastCopiable : null);
+        copy.LastCopiable = null;
+        copy.CardId = g.NextCardId++;
+        copy.IsToken = true;
+        copy.Printed = null;
+        copy.CopyLayers.Clear(); // what it is now, for good
+        copy.IsCommander = false;
+        copy.TimesCast = 0;
+        copy.Tapped = copy.Prepared = copy.Masked = false;
+        copy.Counters.Clear();
+        copy.Boosts.Clear();
+        copy.AllCreatureTypes = null;
+        copy.TypesSetAt = 0;
+        copy.Stamp = g.NextStamp++;
+        copy.BasePt = null;
+        copy.AttachedTo = copy.AttackTarget = null;
+        if (!onField) (copy.Owner, copy.StaticTypes) = (controller.Seat, StaticTypes.None);
+        if (!onField) g.AutoPlace(controller, copy);
+        else if (!copy.Docked) (copy.X, copy.Y) = g.FreeSpot(controller, copy, of);
+        controller.Battlefield.Add(copy);
+        g.BringToFront(copy);
+        Entered(g, copy, controller);
+        Created(g, copy, controller);
+        TokenAction.Extras(g, controller, 1);
+        return copy;
+    }
+
     /// <summary>It became a land, or stopped being one: into the mana bar, or out of it.</summary>
     internal static void CopyMoves(GameState g, GameCard c, bool wasLand)
     {

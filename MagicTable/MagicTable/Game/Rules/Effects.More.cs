@@ -164,22 +164,31 @@ public record AnimateEffect(CardRef Who, int P, int T, string Types, string[] Ke
     }
 }
 
-/// <summary>"Create a token that's a copy of target creature": a copy under the ability's controller.</summary>
+/// <summary>"Create a token that's a copy of target creature": a copy under the ability's controller. It may be of a card
+/// that isn't on the battlefield: "that creature" that died (as it last was there), a card in a graveyard or in exile.</summary>
 public record CopyTokenEffect(CardRef What, int N = 1) : Effect
 {
     /// <summary>Rite of Replication: "If this spell was kicked, create five of those tokens instead".</summary>
     public int KickedN { get; init; }
+    /// <summary>"except it's a 1/1 Food Golem artifact creature in addition to its other types and it has ...".</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public CopyException[]? Except { get => field; init => field = value is { Length: 0 } ? null : value; }
 
     public override void Apply(EffectContext x)
     {
         var n = KickedN > 0 && x.Source.Kicked > 0 ? KickedN : N;
-        foreach (var c in x.Cards(What).ToList())
+        // The source or the card that set it off: also when it's gone by now.
+        int? one = What.Self ? x.Source.CardId : What.Event ? x.EventCardId : null;
+        List<GameCard> of = one is not { } id ? x.Cards(What).ToList() : (x.G.TryFind(id)?.Card ?? x.G.GoneTokens.GetValueOrDefault(id)) is { } c1 ? [c1] : [];
+        foreach (var c in of)
+        {
+            var last = one != null && x.G.TryFind(c.CardId) is not { Zone: Zone.Battlefield };
             for (var i = 0; i < Rules.TokensMade(x.G, x.Seat, n); i++)
             {
-                var before = x.Me.Battlefield.Count;
-                new CopyAction(c.CardId) { Seat = x.Seat, ToSeat = x.Seat }.Apply(x.G);
-                x.Created.AddRange(x.Me.Battlefield.Skip(before).Take(1));
+                x.Created.Add(Rules.CopyToken(x.G, x.Me, c, Except ?? [], last));
+                x.G.Notes.Add(Strings.Get("log.tokenCopy", new { player = x.Me.Name, card = last && c.LastCopiable is { FaceDown: true } ? Strings.Get("card.aFaceDown") : Rules.Shown(c) }));
             }
+        }
     }
 }
 
@@ -549,9 +558,12 @@ public record GainControlAllEffect(CardRef Who) : Effect
 /// <see cref="Slot"/>, as they are now.</summary>
 public record DelayedSacrificeEffect(int Slot, string Text) : Effect
 {
+    /// <summary>Feldon: "Create a token that's a copy of ... Sacrifice it ...": the tokens made, not what was picked.</summary>
+    public bool Tokens { get; init; }
+
     public override void Apply(EffectContext x)
     {
-        var ids = x.Slot(Slot).Where(id => id > 0 && x.G.TryFind(id) is { Zone: Zone.Battlefield }).ToArray();
+        var ids = (Tokens ? x.Created.Select(c => c.CardId) : x.Slot(Slot)).Where(id => id > 0 && x.G.TryFind(id) is { Zone: Zone.Battlefield }).ToArray();
         if (ids.Length > 0) new DelayedEffect([new SacrificeIdsEffect(ids)], Text).Apply(x);
     }
 }

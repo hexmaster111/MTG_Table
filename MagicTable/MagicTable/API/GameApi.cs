@@ -185,6 +185,7 @@ public static class GameApi
             EndureEffect en => [en.Spirit], CumulativeUpkeepEffect cu => cu.Pay ?? [], EchoEffect eo => eo.Pay ?? [],
             GrantAbilityEffect ga => ga.Granted.SelectMany(a => a.Effects).ToArray(),
             BecomeCopyEffect bc => bc.Except.SelectMany(e => e.Abilities).SelectMany(a => a.Effects).ToArray(),
+            CopyTokenEffect { Except: { } ce } => ce.SelectMany(e => e.Abilities).SelectMany(a => a.Effects).ToArray(),
             EntersAsCopyEffect ec => ec.Except.SelectMany(e => e.Abilities).SelectMany(a => a.Effects).ToArray(),
             _ => [],
         };

@@ -21,24 +21,53 @@
         "text": "{2}{R}, {T}: Create a token that's a copy of target creature card in your graveyard, except it's an artifact in addition to its other types. It gains haste. Sacrifice it at the beginning of the next end step.",
         "effects": [
           {
-            "effect": "byHand",
-            "text": "Create a token that's a copy of target creature card in your graveyard, except it's an artifact in addition to its other types."
+            "effect": "copyToken",
+            "what": {
+              "slot": 0
+            },
+            "except": [
+              {
+                "types": [
+                  "Artifact"
+                ]
+              }
+            ]
           },
           {
             "effect": "gainKeywords",
             "who": {
-              "self": true
+              "created": true
             },
             "keywords": [
               "haste"
             ]
           },
           {
-            "effect": "byHand",
-            "text": "Sacrifice it at the beginning of the next end step."
+            "effect": "delayedSacrifice",
+            "slot": -1,
+            "text": "Sacrifice it at the beginning of the next end step.",
+            "tokens": true
           }
         ],
-        "choices": [],
+        "supported": true,
+        "choices": [
+          {
+            "kind": "card",
+            "prompt": "target creature card in your graveyard",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "graveyard",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          }
+        ],
         "cost": {
           "mana": "{2}{R}",
           "tap": true

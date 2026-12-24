@@ -19,7 +19,44 @@
       {
         "kind": "static",
         "text": "Each creature you control that's a Food or a Golem gets +2/+2 and has trample.",
-        "effects": [],
+        "effects": [
+          {
+            "effect": "lord",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "oneOf": [
+                "Food",
+                "Golem"
+              ]
+            },
+            "p": 2,
+            "t": 2
+          },
+          {
+            "effect": "grantKeyword",
+            "filter": {
+              "types": [
+                "creature"
+              ],
+              "noneOf": [],
+              "colors": "",
+              "notColors": "",
+              "oneOf": [
+                "Food",
+                "Golem"
+              ]
+            },
+            "keywords": [
+              "trample"
+            ]
+          }
+        ],
+        "supported": true,
         "choices": []
       },
       {
@@ -29,15 +66,53 @@
           {
             "effect": "move",
             "what": {
-              "event": true
+              "event": true,
+              "died": true
             },
-            "to": "exile"
+            "to": "exile",
+            "need": 1
           },
           {
-            "effect": "byHand",
-            "text": "If you do, create a token that's a copy of that creature, except it's a 1/1 Food Golem artifact creature in addition to its other types and it has \"{2}, {T}, Sacrifice this token: You gain 3 life.\"."
+            "effect": "copyToken",
+            "what": {
+              "event": true
+            },
+            "except": [
+              {
+                "types": [
+                  "Food",
+                  "Golem",
+                  "Artifact",
+                  "Creature"
+                ],
+                "power": "1",
+                "toughness": "1"
+              },
+              {
+                "abilities": [
+                  {
+                    "kind": "activated",
+                    "text": "{2}, {T}, Sacrifice this token: You gain 3 life.",
+                    "effects": [
+                      {
+                        "effect": "life",
+                        "delta": 3
+                      }
+                    ],
+                    "supported": true,
+                    "choices": [],
+                    "cost": {
+                      "mana": "{2}",
+                      "tap": true,
+                      "sacrificeSelf": true
+                    }
+                  }
+                ]
+              }
+            ]
           }
         ],
+        "supported": true,
         "choices": [],
         "trigger": {
           "event": "dies",

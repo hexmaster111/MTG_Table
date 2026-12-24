@@ -24,6 +24,9 @@ public record Boost(int Power, int Toughness, int? SourceCardId, bool Damage = f
 /// <see cref="Filter"/> controlled by <see cref="Whose"/> (relative to <see cref="Seat"/>, who cast it), on <see cref="Turn"/>.</summary>
 public record DamageFog(int Turn, int Seat, CardFilter Filter, Whose Whose, bool CombatOnly);
 
+/// <summary>See <see cref="GameCard.LastCopiable"/>.</summary>
+public sealed record LastCopiable(MtgCardId Id, CardInfo Info, bool Transformed, bool FaceDown);
+
 /// <summary>A physical card (or token) in this game. CardId is unique within one game.</summary>
 public sealed class GameCard
 {
@@ -152,6 +155,24 @@ public sealed class GameCard
     /// <summary>What a copy of it is: what it really is, with the keywords a token was made with.</summary>
     private CardInfo Copiable => IsToken && AnimatedKeywords.Length > 0 && !(AnimatedForever && Animated != null)
         ? Real with { Keywords = [.. Real.Keywords.Union(AnimatedKeywords)] } : Real;
+
+    /// <summary>What a copy of it was as it last left the battlefield: a creature that died is copied as it was there
+    /// (Clone as what it copied, a face-down creature as a nameless 2/2).</summary>
+    public LastCopiable? LastCopiable;
+
+    public void RememberCopiable() => LastCopiable = new LastCopiable(Id, FaceDown ? CardInfo.FaceDown : Copiable, Transformed, FaceDown);
+
+    /// <summary>This new token is a copy "except ..." of what it was cloned from, or (<paramref name="last"/>) of what that
+    /// last was on the battlefield.</summary>
+    public void CopyExcept(CopyException[] except, LastCopiable? last)
+    {
+        if (last == null && except.Length == 0) return;
+        last ??= new LastCopiable(Id, FaceDown ? CardInfo.FaceDown : Copiable, Transformed, FaceDown);
+        FaceDown = false;
+        (Id, Transformed) = last.FaceDown ? (new MtgCardId(Strings.Get("card.faceDownTitle"), "", "", null), false) : (last.Id, last.Transformed);
+        if (!(AnimatedForever && Animated != null)) AnimatedKeywords = []; // in Copiable
+        SetReal(except.Aggregate(last.Info, (info, e) => e.On(info)));
+    }
 
     /// <summary>It becomes a copy of <paramref name="of"/> as printed (not its counters, or what effects do to it), until
     /// the end of the turn, the next turn of <paramref name="seat"/>, or for good.</summary>
