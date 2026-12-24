@@ -21,8 +21,9 @@
             "n": 2
           },
           {
-            "effect": "byHand",
-            "text": "Exile Inspiring Refrain with three time counters on it."
+            "effect": "exileSelf",
+            "counters": 3,
+            "kind": "time"
           }
         ],
         "supported": true,

@@ -1631,9 +1631,10 @@ public static partial class Rules
     {
         RefreshGrants(g);
         foreach (var p in g.Players)
-        foreach (var c in p.Battlefield.Concat(p.Graveyard).ToList())
+        foreach (var c in p.Battlefield.Concat(p.Graveyard).Concat(p.Exile.Where(c => c.Counters.Count > 0)).ToList())
         {
             var abilities = Abilities(c);
+            var inExile = p.Exile.Contains(c);
             // Genesis: "if this creature is in your graveyard": only from there; the others only from the battlefield.
             var inGraveyard = p.Graveyard.Contains(c);
             for (var i = 0; i < abilities.Length; i++)
@@ -1643,10 +1644,10 @@ public static partial class Rules
                 var seat = p.Seat;
                 if (abilities[i].Trigger is { Host: true } ht && ht.Event == ev)
                 {
-                    if (inGraveyard || c.AttachedTo is not { } hostId || g.TryFind(hostId) is not { Zone: Zone.Battlefield } host) continue;
+                    if (inGraveyard || inExile || c.AttachedTo is not { } hostId || g.TryFind(hostId) is not { Zone: Zone.Battlefield } host) continue;
                     seat = host.Player.Seat;
                 }
-                if (abilities[i].Trigger is { } t && abilities[i].FromGraveyard == inGraveyard && t.Event == ev && (t.EnchantedPlayer ? c.EnchantedSeat == activeSeat : IsWhose(t.Whose, activeSeat, seat)) && ModeOk(c, abilities[i])
+                if (abilities[i].Trigger is { } t && abilities[i].FromGraveyard == inGraveyard && abilities[i].FromExile == inExile && t.Event == ev && (t.EnchantedPlayer ? c.EnchantedSeat == activeSeat : IsWhose(t.Whose, activeSeat, seat)) && ModeOk(c, abilities[i])
                     && (t.NthDraw == 0 || t.NthDraw == g.Player(activeSeat).DrawnThisTurn)
                     && (dealers == null || t.Filter is not { } df || dealers.Any(df.Matches))
                     // "if that player controls more creatures than you": no trigger at all when it isn't so.

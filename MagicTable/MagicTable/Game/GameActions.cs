@@ -272,6 +272,7 @@ public record MoveAction(int CardId, Zone To, int? ToSeat = null, bool Bottom = 
         if (fromZone == Zone.Exile)
         {
             card.Suspended = false;
+            if (To != Zone.Exile) card.Counters.Clear(); // time, scream, void counters
             card.ForetoldTurn = 0;
             card.ForetoldLess = null;
         }

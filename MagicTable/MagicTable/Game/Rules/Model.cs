@@ -477,6 +477,8 @@ public sealed record Ability(AbilityKind Kind, string Text, Effect[] Effects, bo
 {
     /// <summary>Used from the graveyard (Scourge of Nel Toth's cast from there).</summary>
     public bool FromGraveyard { get; init; }
+    /// <summary>A turn trigger that works while the card is in exile ("if this card is exiled with a scream counter on it").</summary>
+    public bool FromExile { get; init; }
     /// <summary>"Activate only as a sorcery" ("sorcery"), "only during your turn" ("yourTurn"), "only if two or more
     /// creatures entered the battlefield under your control this turn" ("entered2").</summary>
     public string? OnlyIf { get; init; }

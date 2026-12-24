@@ -207,6 +207,8 @@ public sealed class EffectContext
 [JsonDerivedType(typeof(CastTargetFromGraveyardEffect), "castTargetFromGraveyard")]
 [JsonDerivedType(typeof(CastSelfFromGraveyardEffect), "castSelfFromGraveyard")]
 [JsonDerivedType(typeof(ExileSelfEffect), "exileSelf")]
+[JsonDerivedType(typeof(ExileCountdownEffect), "exileCountdown")]
+[JsonDerivedType(typeof(ExiledSelfToGraveyardEffect), "exiledSelfToGraveyard")]
 [JsonDerivedType(typeof(MassReturnEffect), "massReturn")]
 [JsonDerivedType(typeof(PickDestroyedEffect), "pickDestroyed")]
 [JsonDerivedType(typeof(ReturnChosenEffect), "returnChosen")]
@@ -2059,9 +2061,18 @@ public record CastSelfFromGraveyardEffect : Effect
 /// <summary>Necromantic Selection: "Exile Necromantic Selection" (from wherever it is: the graveyard, for a spell).</summary>
 public record ExileSelfEffect : Effect
 {
+    /// <summary>"with two scream counters on it": how many, and which. A card with suspend that gets time counters is suspended.</summary>
+    public int Counters { get; init; }
+    public string? Kind { get; init; }
+
     public override void Apply(EffectContext x)
     {
-        if (x.G.TryFind(x.Source.CardId) is { } f && f.Zone != Zone.Exile) x.Move(f.Card, Zone.Exile);
+        if (x.G.TryFind(x.Source.CardId) is not { } f) return;
+        if (f.Zone != Zone.Exile) x.Move(f.Card, Zone.Exile);
+        if (Kind == null || x.G.TryFind(f.Card.CardId) is not { Zone: Zone.Exile, Card: var card }) return;
+        card.Counters[Kind] = Counters;
+        if (Kind == "time" && card.Info.Suspend != null) card.Suspended = true;
+        x.G.Notes.Add(Strings.Get("log.rules.exiledWithCounters", new { card = card.Id.Name, counters = Strings.Plural("log.counters", Counters, new { counter = Kind }) }));
     }
 }
 
@@ -2070,6 +2081,8 @@ public record ExileSelfEffect : Effect
 /// black Zombies in addition to their other colors and types" (<see cref="AddTypes"/>, <see cref="AddColors"/>).</summary>
 public record MassReturnEffect(CardFilter Filter, bool AllGraveyards, bool Tapped) : Effect
 {
+    /// <summary>"Each player returns all creature cards from their graveyard to the battlefield": each gets their own.</summary>
+    public bool EachOwn { get; init; }
     public string AddTypes { get; init; } = "";
     public string AddColors { get; init; } = "";
 
@@ -2079,7 +2092,7 @@ public record MassReturnEffect(CardFilter Filter, bool AllGraveyards, bool Tappe
         var notes = x.G.Notes.Count;
         foreach (var c in cards)
         {
-            x.Move(c, Zone.Battlefield, Tapped, x.Seat);
+            x.Move(c, Zone.Battlefield, Tapped, EachOwn ? c.Owner : x.Seat);
             Rules.AddTypes(x.G, c, AddTypes, AddColors);
         }
         // One line, not "... entered tapped" for each of them.

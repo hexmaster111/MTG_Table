@@ -1150,6 +1150,8 @@ public static partial class Parser
                 || Effects(many, self, 0, [], eventCard: trigger.AboutCard) is { Ok: true } me && !me.Effects.Any(e => e is ByHandEffect))
                 effect = many;
         }
+        // All Hallow's Eve: "if this card is exiled with a scream counter on it, ...": works from exile.
+        if (ExileCountdown(line, effect, trigger, self) is { } countdown) return countdown;
         // Genesis: "At the beginning of your upkeep, if this creature is in your graveyard, ...": works from the graveyard.
         if (Regex.Match(effect, $@"^if (?:this card|this creature|{self}) is in your graveyard, (?<rest>.+)$", I) is { Success: true } igy
             && trigger is { Event: TriggerEvent.Upkeep or TriggerEvent.EndStep or TriggerEvent.DrawStep or TriggerEvent.MainPhase or TriggerEvent.BeginCombat or TriggerEvent.SecondMain })
@@ -3104,11 +3106,18 @@ public static partial class Parser
         if ((m = Regex.Match(s, @"^return all (?<f>[\w -]+?) cards from your graveyard to the battlefield(?<t> tapped)?$", I)).Success
             && CardFilter.Parse(m.Groups["f"].Value) is { Loose: false } mrf2)
             return new MassReturnEffect(mrf2, false, m.Groups["t"].Success);
+        // Roar of Reclamation: "Each player returns all artifact cards from their graveyard to the battlefield".
+        if ((m = Regex.Match(s, @"^each player returns all (?<f>[\w -]+?) cards from their graveyard to the battlefield(?<t> tapped)?$", I)).Success
+            && CardFilter.Parse(m.Groups["f"].Value) is { Loose: false } mrf3)
+            return new MassReturnEffect(mrf3, true, m.Groups["t"].Success) { EachOwn = true };
         // Necromantic Selection: "return a creature card put into a graveyard this way to the battlefield under your control".
         if ((m = Regex.Match(s, @"^return an? (?<f>[\w -]+?) card put into a graveyard this way to the battlefield under your control$", I)).Success
             && CardFilter.Parse(m.Groups["f"].Value) is { Loose: false } pdf)
             return new PickDestroyedEffect(pdf);
         if (Regex.IsMatch(s, $@"^exile {self}$", I)) return new ExileSelfEffect();
+        // All Hallow's Eve; Inspiring Refrain ("with three time counters on it").
+        if ((m = Regex.Match(s, $@"^exile {self} with (?<n>\w+) (?<k>[\w-]+) counters? on it$", I)).Success && Number(m.Groups["n"].Value) is { } exn and > 0)
+            return new ExileSelfEffect { Counters = exn, Kind = m.Groups["k"].Value.ToLowerInvariant() };
         // Grave Betrayal: "return it to the battlefield under your control with an additional +1/+1 counter on it at the
         // beginning of the next end step"; Avacyn, Angel of Horror: "return that card to the battlefield under your control at
         // the beginning of the next end step".

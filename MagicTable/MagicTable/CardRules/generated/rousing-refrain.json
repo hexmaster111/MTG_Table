@@ -26,8 +26,9 @@
             "text": "Until end of turn, you don't lose this mana as steps and phases end."
           },
           {
-            "effect": "byHand",
-            "text": "Exile Rousing Refrain with three time counters on it."
+            "effect": "exileSelf",
+            "counters": 3,
+            "kind": "time"
           }
         ],
         "choices": []
