@@ -233,6 +233,12 @@ public static partial class Parser
                 return Target(fp.Groups["p"].Value, st) is { } fps ? look with { PlayerSlot = fps } : null;
             return CardRefOf(who, st) is { } fw ? look with { Card = fw } : null;
         }
+        // Rainbow Crow: "this creature becomes the color of your choice until end of turn"; Scuttlemutt: "target creature
+        // becomes the color or colors of your choice ..."; Prismatic Lace: for good; Shyft: "(you may) have this creature become ...".
+        if ((m = Regex.Match(s, @"^(?:have )?(?<who>.+?) becomes? the (?:color|(?<many>color or colors|colors)) of your choice(?<eot> until end of turn)?$", I)).Success
+            && CardRefOf(m.Groups["who"].Value, st) is { } recolored)
+            return new BecomeColorEffect(recolored, st.Add(new ChoiceSpec(ChoiceKind.Color, m.Groups["many"].Success ? "one or more colors" : "a color",
+                CardFilter.Any, Zone.Battlefield, Whose.You, 1, m.Groups["many"].Success ? 5 : 1)), m.Groups["eot"].Success);
         // Aether Snap.
         if (Regex.IsMatch(s, @"^remove all counters from all permanents$", I)) return new RemoveAllCountersEffect();
         // Vampire Hexmage: "Remove all counters from target permanent".

@@ -439,8 +439,26 @@ public sealed class GameCard
 
     /// <summary>Devoid it was given, not printed: a card printed with devoid already has no <see cref="CardInfo.Colors"/>.</summary>
     public bool GainedDevoid => GrantedDevoid || TempKeywords.Contains("devoid") || AnimatedKeywords.Contains("devoid");
-    /// <summary>Its colors now (WUBRG letters): none while face down; devoid takes its own away, not the ones an effect adds.</summary>
-    public string Colors => (GainedDevoid ? "" : Info.Colors ?? "") + ExtraColors;
+    /// <summary>Its colors now (WUBRG letters): none while face down; devoid takes its own away, not the ones an effect adds.
+    /// An effect that set them (<see cref="SetColors"/>) replaces all it had until then, and devoid too.</summary>
+    public string Colors => (ColorsSet ?? (GainedDevoid ? "" : Info.Colors ?? "")) + AddedColors;
+
+    /// <summary>Effects that set its colors ("becomes the color of your choice", Wild Mongrel): the last one counts.
+    /// Never changed in place (<see cref="Clone"/> shares it).</summary>
+    public ColorLayer[] ColorLayers = [];
+    /// <summary>The colors an effect set, instead of its own; null: none did.</summary>
+    public string? ColorsSet => ColorLayers.Length > 0 ? ColorLayers[^1].Colors : null;
+    /// <summary>The <see cref="ExtraColors"/> that count: the ones added since its colors were last set.</summary>
+    public string AddedColors => ColorLayers.Length > 0 ? ExtraColors[Math.Min(ColorLayers[^1].ExtraBefore, ExtraColors.Length)..] : ExtraColors;
+
+    /// <summary>It becomes these colors (WUBRG letters, "" for colorless) and no others, until end of turn or for as long
+    /// as it stays on the battlefield.</summary>
+    public void SetColors(string colors, bool endOfTurn)
+    {
+        // One for good hides all the ones before it; one until end of turn only for now.
+        var before = endOfTurn ? ColorLayers : [];
+        ColorLayers = [.. before, new ColorLayer(colors, ExtraColors.Length, endOfTurn)];
+    }
 
     public GameCard Clone()
     {
@@ -488,6 +506,7 @@ public sealed class GameCard
         PutBy = null;
         GoadedBy.Clear();
         ExtraTypes = ExtraColors = "";
+        ColorLayers = [];
         GrantedDevoid = false;
         ChosenColor = ChosenMode = null;
         Level = 1;
@@ -502,6 +521,10 @@ public sealed class GameCard
         Boosts.Clear();
     }
 }
+
+/// <summary>An effect that set a card's colors (<see cref="GameCard.SetColors"/>).</summary>
+/// <param name="ExtraBefore">How much of <see cref="GameCard.ExtraColors"/> it had then: those are replaced too.</param>
+public sealed record ColorLayer(string Colors, int ExtraBefore, bool EndOfTurn);
 
 public sealed class GamePlayer
 {

@@ -29,8 +29,12 @@
             }
           },
           {
-            "effect": "byHand",
-            "text": "becomes the color of your choice until end of turn"
+            "effect": "becomeColor",
+            "card": {
+              "self": true
+            },
+            "slot": 1,
+            "endOfTurn": true
           }
         ],
         "supported": true,
@@ -45,6 +49,20 @@
               "notColors": ""
             },
             "zone": "hand",
+            "whose": "you",
+            "min": 1,
+            "max": 1
+          },
+          {
+            "kind": "color",
+            "prompt": "a color",
+            "filter": {
+              "types": [],
+              "noneOf": [],
+              "colors": "",
+              "notColors": ""
+            },
+            "zone": "battlefield",
             "whose": "you",
             "min": 1,
             "max": 1

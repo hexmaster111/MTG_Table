@@ -217,7 +217,7 @@ public sealed record CardFilter(string[] Types, string[] NoneOf, string Colors, 
         : w.EndsWith('s') && w.Length > 3 && !w.EndsWith("ss") ? w[..^1]
         : w;
 
-    public bool Matches(GameCard c) => Matches(c.Info, c.IsToken, "", c.ExtraColors, Rules.IsChangeling(c), c.GainedDevoid, c.FrontType) && StatOk(c) && KeywordOk(c) && (!Attacking || c.InCombat && c.Blocking == null)
+    public bool Matches(GameCard c) => Matches(c.Info, c.IsToken, "", c.AddedColors, Rules.IsChangeling(c), c.GainedDevoid, c.FrontType, c.ColorsSet) && StatOk(c) && KeywordOk(c) && (!Attacking || c.InCombat && c.Blocking == null)
         && (Name == null || c.Id.Name == Name) && (!Commander || c.IsCommander) && (Tapped is not { } tp || c.Tapped == tp)
         && (FaceDown is not { } fd || (c.FaceDown || c.LeftFaceDown) == fd);
 
@@ -243,14 +243,15 @@ public sealed record CardFilter(string[] Types, string[] NoneOf, string Colors, 
 
     /// <summary>With the land types every land has now (Urborg: "Swamp").</summary>
     public bool Matches(GameCard c, string[] landTypes) =>
-        Matches(c.Info, c.IsToken, (landTypes.Length > 0 && c.Type.Contains("Land") ? " " + string.Join(" ", landTypes) : ""), c.ExtraColors, Rules.IsChangeling(c), c.GainedDevoid, c.FrontType)
+        Matches(c.Info, c.IsToken, (landTypes.Length > 0 && c.Type.Contains("Land") ? " " + string.Join(" ", landTypes) : ""), c.AddedColors, Rules.IsChangeling(c), c.GainedDevoid, c.FrontType, c.ColorsSet)
         && StatOk(c) && KeywordOk(c);
 
     /// <param name="allCreatureTypes">Changeling: it has every creature type. Null: from <paramref name="info"/>'s keywords.</param>
     /// <param name="typeNow">Its front type line as it is now, instead of the printed one.</param>
     /// <param name="noOwnColors">Devoid it was given: only <paramref name="extraColors"/> count.</param>
+    /// <param name="colorsSet">The colors an effect set (<see cref="GameCard.ColorsSet"/>), instead of its own.</param>
     public bool Matches(CardInfo info, bool isToken, string extraTypes = "", string extraColors = "", bool? allCreatureTypes = null, bool noOwnColors = false,
-        string? typeNow = null)
+        string? typeNow = null, string? colorsSet = null)
     {
         var type = (typeNow ?? info.FrontType) + extraTypes;
         var every = allCreatureTypes ?? info.Keywords.Contains("changeling");
@@ -263,7 +264,7 @@ public sealed record CardFilter(string[] Types, string[] NoneOf, string Colors, 
         // Colors unknown (tokens typed by name): don't rule it out.
         if (Foretell && info.Foretell == null) return false;
         if (Devoid && !noOwnColors && !info.Keywords.Contains("devoid")) return false;
-        if ((noOwnColors ? "" : info.Colors) is { } col0)
+        if ((colorsSet ?? (noOwnColors ? "" : info.Colors)) is { } col0)
         {
             var col = col0 + extraColors;
             if (Colors != "" && !Colors.Any(col.Contains)) return false;

@@ -711,6 +711,7 @@ public record NextTurnAction : GameAction
         {
             c.Boosts.RemoveAll(b => b.SourceCardId == null);
             c.TempKeywords.Clear();
+            c.ColorLayers = [.. c.ColorLayers.Where(l => !l.EndOfTurn)];
             c.AllCreatureTypes = null;
             c.BasePt = null;
             c.TempAbilities = [];

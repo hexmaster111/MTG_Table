@@ -84,10 +84,10 @@ public class ActivatedTests
         var t = new TestGame(["Wild Mongrel", "Terror"]);
         var mongrel = t.Play(t.A, "Wild Mongrel");
         var terror = t.ToHand(t.A, "Terror");
-        t.Activate(mongrel, "Discard", TestGame.Pick(terror));
+        t.Activate(mongrel, "Discard", TestGame.Pick(terror), [3]);
         Assert.Equal(Zone.Graveyard, t.ZoneOf(terror));
         Assert.Equal(3, t.Power(mongrel));
-        Assert.Contains(t.G.Notes, n => n.Contains("color of your choice"));
+        Assert.Equal("B", mongrel.Colors);
     }
 
     [Fact]

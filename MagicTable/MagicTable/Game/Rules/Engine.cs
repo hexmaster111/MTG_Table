@@ -187,6 +187,7 @@ public static partial class Rules
             (c.TrueInfo, c.Info, c.BecameBy) = (real, e.Become(real), aura.CardId);
             c.AllCreatureTypes = null;
             c.TypesSetAt = aura.Stamp;
+            if (c.Info.Colors != real.Colors) c.ColorLayers = []; // the aura sets its colors, later
             c.BasePt = null;
             c.TempKeywords.Clear();
             g.Notes.Add(e.Land ? Strings.Get("log.rules.becomesLand", new { card = c.Id.Name, aura = aura.Id.Name, types = e.Subtypes })
@@ -203,7 +204,8 @@ public static partial class Rules
         // Printed or added types only: one that is every creature type for now, or has this one from another card
         // (GameCard.StaticTypes), keeps this one afterwards.
         if (types != "" && !SubtypesIn(c.OwnType).Contains(types.Trim())) c.ExtraTypes += ((c.Info.Type + c.ExtraTypes).Contains('—') ? " " : " — ") + types.Trim();
-        foreach (var col in colors) if (!(c.Info.Colors ?? "").Contains(col) && !c.ExtraColors.Contains(col)) c.ExtraColors += col;
+        // Set to that color only for now, it still has to be added: it stays afterwards.
+        foreach (var col in colors) if ((c.ColorLayers.Length > 0 || !(c.Info.Colors ?? "").Contains(col)) && !c.AddedColors.Contains(col)) c.ExtraColors += col;
     }
 
     public static bool HasSubtype(GameCard c, string type) =>

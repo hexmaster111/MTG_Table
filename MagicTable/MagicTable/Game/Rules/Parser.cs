@@ -2241,14 +2241,6 @@ public static partial class Parser
                 xFrom = sentenceX = lex; // counted anew: X may be another number by then (Rin and Seri)
                 sentence = $"{leq.Groups["who"].Value} {leq.Groups["v"].Value} X life";
             }
-            // Wild Mongrel: "This creature gets +1/+1 and becomes the color of your choice until end of turn": the color by hand.
-            if (Regex.Match(sentence, @"^(?<who>.+?) gets (?<pt>[+-]\d+/[+-]\d+) and becomes the color of your choice until end of turn$", I) is { Success: true } gbc
-                && Sentence($"{gbc.Groups["who"].Value} gets {gbc.Groups["pt"].Value} until end of turn", st) is { } gbe)
-            {
-                effects.AddRange(gbe);
-                effects.Add(new ByHandEffect("becomes the color of your choice until end of turn"));
-                continue;
-            }
             // Brass's Bounty: "For each land you control, create a Treasure token": the same as "... for each land you control".
             if (Regex.Match(sentence, @"^For each (?<f>[^,]+), (?<rest>(?:create|draw) .+)$", I) is { Success: true } fem && !fem.Groups["f"].Value.Contains("this way"))
                 sentence = $"{fem.Groups["rest"].Value} for each {fem.Groups["f"].Value}";
@@ -2877,6 +2869,10 @@ public static partial class Parser
         if (Regex.Match(s, @"^(?<get>(?<who>.+?) gets? \S+ until end of turn) and can't be blocked this turn$", I) is { Success: true } gub)
             return Clause(gub.Groups["get"].Value, st) is { } get
                 && Clause((gub.Groups["who"].Value.Contains("target ", I2) ? "it" : gub.Groups["who"].Value) + " can't be blocked this turn", st) is { } ub ? [get, ub] : null;
+        // Wild Mongrel: "this creature gets +1/+1 and becomes the color of your choice until end of turn".
+        if (Regex.Match(s, @"^(?<who>.+?) gets (?<pt>[+-]\d+/[+-]\d+) and (?<color>becomes the colors? (?:or colors )?of your choice until end of turn)$", I) is { Success: true } gbc)
+            return Clause($"{gbc.Groups["who"].Value} gets {gbc.Groups["pt"].Value} until end of turn", st) is { } gets
+                && Clause((gbc.Groups["who"].Value.Contains("target ", I2) ? "it" : gbc.Groups["who"].Value) + " " + gbc.Groups["color"].Value, st) is { } color ? [gets, color] : null;
         // Fae Offering: "create a Clue token, a Food token, and a Treasure token".
         if (Regex.Match(s, @"^create (?<items>an? .+? token(?:,? (?:and )?an? .+? token)+)$", I) is { Success: true } tl)
         {

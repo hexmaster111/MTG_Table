@@ -1966,6 +1966,8 @@
     "log.rules.copyEnds": "{card} is no longer a copy: it's {now} again",
     "log.rules.entersAsCopy": "{card} enters as a copy of {copied}",
     "log.rules.becomes": "{card} is a {power}/{toughness} {types} with no other abilities while {aura} is attached",
+    "log.rules.becomesColor": "{card} becomes {color}",
+    "log.rules.becomesColorForNow": "{card} becomes {color} until end of turn",
     "log.rules.becomesLand": "{card} is a colorless {types} land with no other abilities while {aura} is attached",
     "log.rules.frog": "{card} is a 1/1 blue Frog with no abilities until end of turn",
     // Turn to Frog, Snakeform, Sudden Spoiling: {pt} "1/1", {what} the creature type ("Frog") or the word below

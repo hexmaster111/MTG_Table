@@ -643,8 +643,26 @@ public record BecomeFrogEffect(CardRef? Card, int PlayerSlot = -1) : Effect
             c.TempKeywords.Clear();
             c.BasePt = null;
             if (Subtype != null) (c.AllCreatureTypes, c.TypesSetAt) = (null, x.G.NextStamp++);
-            if (Colors != null) c.ExtraColors = "";
+            if (Colors != null) c.SetColors(Colors, true);
             x.G.Notes.Add(Strings.Get("log.rules.loseAbilities", new { card = c.Id.Name, pt = $"{P}/{T}", what = Subtype ?? Strings.Get("log.rules.creatureWord") }));
+        }
+    }
+}
+
+/// <summary>Wild Mongrel: "becomes the color of your choice until end of turn"; Prismatic Lace: "becomes the color or
+/// colors of your choice" (for good). The colors picked in <see cref="Slot"/> replace the ones it had.</summary>
+public record BecomeColorEffect(CardRef Card, int Slot, bool EndOfTurn) : Effect
+{
+    public override void Apply(EffectContext x)
+    {
+        var colors = string.Concat(x.Slot(Slot).Where(id => id is >= 1 and <= 5).Distinct().Order().Select(id => "WUBRG"[id - 1]));
+        if (colors == "") return;
+        foreach (var c in x.Cards(Card).ToList())
+        {
+            if (x.G.TryFind(c.CardId) is not { Zone: Zone.Battlefield }) continue;
+            c.SetColors(colors, EndOfTurn);
+            x.G.Notes.Add(Strings.Get(EndOfTurn ? "log.rules.becomesColorForNow" : "log.rules.becomesColor",
+                new { card = Rules.Shown(c), color = string.Join("/", colors.Select(ch => Strings.Get($"color.{ch}"))) }));
         }
     }
 }

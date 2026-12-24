@@ -226,6 +226,7 @@ public sealed class EffectContext
 [JsonDerivedType(typeof(ReturnEventEffect), "returnEvent")]
 [JsonDerivedType(typeof(CounterSpellEffect), "counterSpell")]
 [JsonDerivedType(typeof(ChooseColorEffect), "chooseColor")]
+[JsonDerivedType(typeof(BecomeColorEffect), "becomeColor")]
 [JsonDerivedType(typeof(PayLifeAsEntersEffect), "payLifeAsEnters")]
 [JsonDerivedType(typeof(PaySpellLifeEffect), "paySpellLife")]
 [JsonDerivedType(typeof(TypePumpEffect), "typePump")]

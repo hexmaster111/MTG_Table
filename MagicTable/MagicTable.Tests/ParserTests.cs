@@ -76,11 +76,12 @@ public class ParserTests
     }
 
     [Fact]
-    public void WildMongrel_ColorChangeIsLeftByHand()
+    public void WildMongrel_PumpAndColorChange()
     {
         var ab = TestGame.AbilityOf("Wild Mongrel", "Discard a card");
         Assert.True(ab.Supported);
-        Assert.Equal(["becomes the color of your choice until end of turn"], ab.ByHand!);
+        Assert.Empty(ab.ByHand ?? []);
+        Assert.Contains(ab.Effects, e => e is BecomeColorEffect { Card.Self: true, EndOfTurn: true, Slot: 1 });
         Assert.Contains(ab.Effects, e => e is PumpEffect { P: 1, T: 1 });
     }
 
