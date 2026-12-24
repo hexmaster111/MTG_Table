@@ -1347,9 +1347,9 @@ public record CastAction(int CardId, int X = 0, bool Suspend = false, int Kicks 
         if (g.Phase == TurnPhase.End && !flash) throw new GameRuleException(Strings.Get("error.cast.endStep", new { card = name }));
         // Sorcery speed: only with nothing on the stack (instants and flash respond to it).
         if (!flash && Rules.StackTop(g) is { } waiting) throw new GameRuleException(Strings.Get("error.cast.stackNotEmpty", new { card = name, top = waiting.Name }));
-        // Berserk: "Cast this spell only before the combat damage step."
-        if (card.Info.BeforeCombatDamage && (g.CombatDoneTurn == g.Turn || g.Phase > TurnPhase.Combat))
-            throw new GameRuleException(Strings.Get("error.cast.afterCombatDamage", new { card = name }));
+        // Wake the Dead: "Cast this spell only during combat on an opponent's turn."
+        if (card.Info.CastTiming is { } timing && !timing.Met(g, seat))
+            throw new GameRuleException(Strings.Get("error.cast.timing", new { card = name, line = timing.Line }));
         if (!evoke && Suspends(card, zone, suspend))
         {
             var sc = card.Info.Suspend!;

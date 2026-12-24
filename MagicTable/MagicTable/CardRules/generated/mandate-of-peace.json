@@ -30,6 +30,11 @@
       }
     ],
     "colors": "W",
-    "manaValue": 2
+    "manaValue": 2,
+    "castTiming": {
+      "line": "Cast this spell only during combat.",
+      "from": "combat",
+      "to": "combat"
+    }
   }
 }

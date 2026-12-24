@@ -39,6 +39,8 @@ public class DeckCardTests
         Assert.Empty(Gaps("Serra Angel")); // keywords
         Assert.Empty(Gaps("Spoils of Adventure"));
         Assert.Empty(Gaps("Blasphemous Act"));
+        Assert.Empty(Gaps("Wake the Dead"));
+        Assert.Empty(Gaps("Instant", "Cast this spell only during combat.\nDraw a card."));
         Assert.Empty(Gaps("Forest")); // reminder text only
         Assert.Empty(Gaps("Land", "{T}: Add {W}, {U}, or {B}."));
         Assert.Empty(Gaps("Land", "{T}: Add {B}.\n{T}: Add {R}. Activate only if you control a Swamp or a Mountain.")); // Blazemire Verge
@@ -51,6 +53,7 @@ public class DeckCardTests
     [InlineData("Creature — Elf", "Echo {X}", "! Echo {X}")]
     [InlineData("Creature — Elf", "Echo—Celebrate an opponent.", "! Echo—Celebrate an opponent.")]
     [InlineData("Creature — Elf", "Flying, banding", "! banding")]
+    [InlineData("Instant", "Cast this spell only during combat after blockers are declared.\nDraw a card.", "! Cast this spell only during combat after blockers are declared.")]
     [InlineData("Instant", "Draw a card.\nRecover—Discard a card.", "~ Recover—Discard a card.")]
     [InlineData("Instant", "Draw a card.\nRecover {X}{B}", "! Recover {X}{B}")]
     [InlineData("Creature — Elf", "Vanishing—Discard a card.", "! Vanishing—Discard a card.")]

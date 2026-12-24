@@ -2233,9 +2233,10 @@
     "error.cast.notYours": "{card} isn't yours to cast",
     // Cast: X out of range
     "error.cast.x": "X must be 0 to 99",
+    // Cast: a spell that says when it may be cast; {line} is that sentence of the card ("Cast this spell only during combat.")
+    "error.cast.timing": "{card} can't be cast now: {line}",
     "error.cast.kicker": "{card} can't be kicked that many times",
     // Cast: kicked, but the kicker's other cost can't be paid ("Return a land you control to its owner's hand")
-    "error.cast.afterCombatDamage": "{card} can only be cast before the combat damage step",
     "error.cast.kickerExtra": "Can't kick it: {cost}",
     "error.cast.squadExtra": "Can't pay its squad cost that many times: {cost}",
     "error.cast.buybackExtra": "Can't pay its buyback: {cost}",

@@ -68,7 +68,7 @@ public static partial class Parser
         public CardFilter? AffinityFor { get; init; }
         public bool FreeIfCommander { get; init; }
         public FreeIfLands? FreeIfLands { get; init; }
-        public bool BeforeCombatDamage { get; init; }
+        public CastTiming? CastTiming { get; init; }
         public SpellLifeCost? LifeCost { get; init; }
         public CostLessPer? CostLess { get; init; }
         public int StationCreature { get; init; }
@@ -116,7 +116,7 @@ public static partial class Parser
         CostLessPer? costLess = null;
         var freeIfCommander = false;
         FreeIfLands? freeIfLands = null;
-        var beforeCombatDamage = false;
+        CastTiming? castTiming = null;
         SpellLifeCost? lifeCost = null;
         string[]? modeNames = null; // Battle of Hoover Dam: "choose NCR or Legion", then a bullet per mode
         (string Head, int N, List<string> Modes, bool DifferentPlayers, bool Unused, bool UpTo)? trigModal = null; // Caesar: "When you do, choose two —" and its bullets
@@ -577,10 +577,10 @@ public static partial class Parser
                 freeIfLands = freeLands;
                 continue;
             }
-            // Berserk.
-            if (Regex.IsMatch(line, @"^Cast this spell only before the combat damage step\.?$"))
+            // Berserk, Wake the Dead: "Cast this spell only during combat on an opponent's turn."
+            if (castTiming == null && CastTiming.Parse(line) is { } timing)
             {
-                beforeCombatDamage = true;
+                castTiming = timing;
                 continue;
             }
             // Toxic Deluge: "As an additional cost to cast this spell, pay X life."
@@ -664,7 +664,7 @@ public static partial class Parser
             FlashbackExtra = flashbackExtra, Suspend = suspend, Foretell = foretell, Evoke = evoke, Morph = morph, Escape = escape is { Cost: not "" } ? escape : null, Kicker = kicker, ManaPerCounter = manaPerCounter, ManaInstead = manaInstead, ManaIf = ManaIf.ParseAll(text ?? ""), ManaWithoutTap = manaNoTap, Miracle = miracle, Dredge = dredge, LifeColors = lifeColors, ManaFromLands = manaFromLands, PaidManaLines = paidMana.ToArray(),
             SpendOnly = spendOnly, SpendOnlyMana = spendOnly != null ? spendOnlyForetell ?? "*" : "", SpendOnlyChosenType = spendOnlyChosenType, SpendOnlyUncounterable = spendOnlyUncounterable,
             SpendOnlyForetell = spendOnlyForetell != null,
-            AffinityFor = affinityFor, FreeIfCommander = freeIfCommander, FreeIfLands = freeIfLands, BeforeCombatDamage = beforeCombatDamage, LifeCost = lifeCost, CostLess = costLess,
+            AffinityFor = affinityFor, FreeIfCommander = freeIfCommander, FreeIfLands = freeIfLands, CastTiming = castTiming, LifeCost = lifeCost, CostLess = costLess,
             StationCreature = stations.Count > 0 ? StationCreatureAt(text, stations.Max(s => s.N)) : 0,
         };
     }

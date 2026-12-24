@@ -52,6 +52,12 @@
       }
     ],
     "colors": "B",
-    "manaValue": 2
+    "manaValue": 2,
+    "castTiming": {
+      "line": "Cast this spell only during combat on an opponent's turn.",
+      "from": "combat",
+      "to": "combat",
+      "yourTurn": false
+    }
   }
 }
